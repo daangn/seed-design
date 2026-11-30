@@ -22,6 +22,8 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
     BottomSheetBackdrop: (props: { children?: React.ReactNode }) => <view>{props.children}</view>,
     BottomSheetPositioner: Passthrough,
     useBottomSheetContext: () => React.useContext(Context),
+    // 시트 엔진 밖의 실제 훅처럼 `enable-scroll`만 준다. 실제 모듈을 불러오면 첫 mount commit이 측정되지 않는다.
+    useBottomSheetScrollHandoff: () => ({ "enable-scroll": true }),
     useBottomSheetTrigger: () => ({ triggerProps: { bindtap: tap } }),
     useBottomSheetCloseButton: () => ({ closeButtonProps: { bindtap: tap } }),
   };
@@ -58,7 +60,7 @@ function Example({ count }: { count: number }) {
   );
 }
 
-// List의 SheetScrollGesture가 touch 위치를 읽으므로 detail을 채워 보낸다.
+// 기기처럼 touch 이벤트의 detail(위치)을 채워 보낸다.
 function fireTouch(target: Element, name: "touchstart" | "touchend") {
   const init = { eventType: "bindEvent", eventName: name, detail: { x: 0, y: 0 } };
   const event = createEvent(`bindEvent:${name}`, target, init);
