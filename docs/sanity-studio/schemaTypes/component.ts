@@ -1,4 +1,4 @@
-import { ComponentIcon } from "@sanity/icons";
+import { ComponentIcon } from "@sanity/icons/Component";
 import { defineField, defineType, ALL_FIELDS_GROUP } from "sanity";
 
 const statusOptions = [
