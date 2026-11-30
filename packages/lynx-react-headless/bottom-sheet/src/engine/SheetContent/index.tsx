@@ -239,6 +239,8 @@ export function SheetContent(props: SheetContentProps): ReactElement {
         ...(hasFitSnapPoint ? {} : { width: `${maxSnapSize}px` }),
       }}
       event-through={false}
+      // 세로 시트의 바깥 view와 같은 이유로 Android에서 플랫폼 터치를 소비한다.
+      native-interaction-enabled={true}
       main-thread:ref={setContentMTRef}
       main-thread:bindtouchstart={handleOnly ? undefined : handleTouchStartMT}
       main-thread:bindtouchmove={handleOnly ? undefined : handleTouchMoveMT}
@@ -298,6 +300,9 @@ export function SheetContent(props: SheetContentProps): ReactElement {
       main-thread:ref={setSheetMTRef}
       implicit-animation="false"
       event-through={false}
+      // Android view는 기본으로 플랫폼 터치를 소비하지 않아, 시트를 끄는 동안 아래의 native 스크롤 영역도 함께
+      // 스크롤된다. iOS는 기본값이 true다.
+      native-interaction-enabled={true}
       main-thread:bindtouchstart={handleOnly ? undefined : handleTouchStartMT}
       main-thread:bindtouchmove={handleOnly ? undefined : handleTouchMoveMT}
       main-thread:bindtouchend={handleOnly ? undefined : handleTouchEndMT}
