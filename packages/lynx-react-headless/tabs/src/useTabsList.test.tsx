@@ -123,3 +123,53 @@ it("aligns without animation once every trigger before the selected one is measu
   rerender(<Subject value="two" />);
   expect(scrollCalls()).toEqual([{ offset: 32, smooth: true }]);
 });
+
+it("retries the alignment when contentsizechanged arrives without the scroll the call should have caused", async () => {
+  const listRef = React.createRef<NodesRef>();
+  const { container } = render(
+    <Tabs.Root defaultValue="three">
+      <Tabs.List ref={listRef}>
+        <Tabs.Trigger value="one" data-testid="one">
+          one
+        </Tabs.Trigger>
+        <Tabs.Trigger value="two" data-testid="two">
+          two
+        </Tabs.Trigger>
+        <Tabs.Trigger value="three" data-testid="three">
+          three
+        </Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>,
+  );
+  const list = container.querySelector("scroll-view");
+  const content = list?.firstElementChild;
+  if (!list || !content || !listRef.current) throw new Error("Expected the tabs list.");
+
+  const invoke = vi.fn((_options: uiMethodOptions) => ({ exec: () => {} }));
+  Reflect.set(listRef.current, "invoke", invoke);
+  const scrollCalls = () => invoke.mock.calls.map(([options]) => options.params);
+
+  await act(async () => {
+    fireBindEvent(list, "layoutchange", { width: 150 });
+    fireBindEvent(content, "layoutchange", { width: 332 });
+    await Promise.resolve();
+  });
+  for (const value of ["one", "two", "three"]) {
+    const trigger = container.querySelector(`[data-testid="${value}"]`);
+    if (!trigger) throw new Error(`Expected trigger ${value}.`);
+    fireBindEvent(trigger, "layoutchange", { width: 100 });
+  }
+  expect(scrollCalls()).toEqual([{ offset: 132, smooth: false }]);
+
+  // Android가 내용 크기를 알기 전의 호출을 무시하면 scroll 이벤트 없이 이 이벤트만 온다.
+  fireBindEvent(list, "contentsizechanged", { scrollLeft: Number.NaN, scrollWidth: 332 });
+  expect(scrollCalls()).toEqual([
+    { offset: 132, smooth: false },
+    { offset: 132, smooth: false },
+  ]);
+
+  fireBindEvent(list, "scroll", { scrollLeft: 132, scrollWidth: 332 });
+  invoke.mockClear();
+  fireBindEvent(list, "contentsizechanged", { scrollLeft: Number.NaN, scrollWidth: 332 });
+  expect(scrollCalls()).toEqual([]);
+});

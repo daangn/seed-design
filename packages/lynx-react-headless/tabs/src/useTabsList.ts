@@ -123,6 +123,8 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
   const hadViewportInsetsRef = React.useRef(false);
   const selectedValueRef = React.useRef(value);
   const skipsNextScrollAnimationRef = React.useRef(true);
+  // scroll 이벤트로 반영을 확인하기 전까지의 마지막 `scrollTo` 호출이다.
+  const pendingScrollRef = React.useRef<{ offset: number; smooth: boolean } | null>(null);
   const [geometryRevision, setGeometryRevision] = React.useState(0);
   const triggerOrder = React.useMemo(() => getTabsTriggerValues(children), [children]);
 
@@ -204,7 +206,9 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
         metricsRef.current.contentWidth = scrollWidth;
         requestContentInsets();
         setGeometryRevision((revision) => revision + 1);
+        return true;
       }
+      return false;
     },
     [requestContentInsets],
   );
@@ -212,6 +216,7 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
   const handleScroll = React.useCallback<ScrollViewHandler>(
     (event) => {
       "background only";
+      pendingScrollRef.current = null;
       updateScrollMetrics(event.detail.scrollLeft, event.detail.scrollWidth);
     },
     [updateScrollMetrics],
@@ -220,13 +225,21 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
   const handleContentSizeChanged = React.useCallback<ContentSizeChangedHandler>(
     (event) => {
       "background only";
-      updateScrollMetrics(event.detail.scrollLeft, event.detail.scrollWidth);
+      // 내용 폭이 바뀌면 정렬 effect가 목표를 다시 계산한다.
+      if (updateScrollMetrics(event.detail.scrollLeft, event.detail.scrollWidth)) return;
+
+      // Android는 내용 크기를 알기 전의 `scrollTo`를 무시할 때가 있다. 이때 scroll 이벤트 없이
+      // `scrollLeft`가 NaN인 이 이벤트만 오고 정렬 입력은 그대로라, 같은 호출을 다시 보낸다.
+      const pending = pendingScrollRef.current;
+      if (pending && metricsRef.current.currentOffset !== pending.offset)
+        invokeScrollToOffset(scrollRef.current, pending.offset, pending.smooth);
     },
     [updateScrollMetrics],
   );
 
   React.useEffect(() => {
     "background only";
+    pendingScrollRef.current = null;
     const selectedRect = value === undefined ? undefined : triggerRects[value];
     const isSelectedMeasured =
       selectedRect !== undefined &&
@@ -269,6 +282,7 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
     skipsNextScrollAnimationRef.current = false;
     if (targetOffset === currentOffset) return;
 
+    pendingScrollRef.current = { offset: targetOffset, smooth };
     invokeScrollToOffset(scrollRef.current, targetOffset, smooth);
   }, [geometryRevision, items, scrollAlign, triggerRects, value]);
 
