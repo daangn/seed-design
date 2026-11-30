@@ -792,6 +792,7 @@ describe("drag release", () => {
     props: {
       flingEnabled?: boolean;
       resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
+      onPositionChange?: (position: number) => void;
     } = {},
   ) {
     const onOpenChange = vi.fn();
@@ -903,6 +904,28 @@ describe("drag release", () => {
       canceled: true,
     });
     expect(targets).toEqual([300]);
+  });
+
+  it("reports the sheet position on the main thread while it drags and snaps", async () => {
+    type PositionGlobals = typeof globalThis & { __sheetPositions?: number[] };
+    const sheet = await renderSheet({
+      onPositionChange: (position) => {
+        "main thread";
+        ((globalThis as PositionGlobals).__sheetPositions ??= []).push(position);
+      },
+    });
+    const positions = () =>
+      runOnMainThread(() => {
+        "main thread";
+        const recorded = (globalThis as PositionGlobals).__sheetPositions ?? [];
+        (globalThis as PositionGlobals).__sheetPositions = [];
+        return recorded;
+      })();
+    expect((await positions()).at(-1)).toBe(300);
+    await sheet.drag(-180);
+    expect(await positions()).toEqual([480]);
+    await finish(500);
+    expect(await positions()).toEqual([500]);
   });
 
   it("snaps to the nearest point on a fast release when flingEnabled is false", async () => {

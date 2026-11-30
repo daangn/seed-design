@@ -49,6 +49,7 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
       enableDragToClose,
       flingEnabled,
       resolveRelease,
+      onPositionChange,
       claimedGestureAngles,
     } = props;
     const sheetProgress = useMotionValueRef<number>(0);
@@ -166,6 +167,7 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
         enableDragToClose,
         flingEnabled,
         resolveRelease,
+        onPositionChange,
         presenceStateMTRef,
         claimedGestureAngles,
       }),
@@ -198,6 +200,7 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
         enableDragToClose,
         flingEnabled,
         resolveRelease,
+        onPositionChange,
         presenceStateMTRef,
         claimedGestureAngles,
       ],

@@ -70,6 +70,8 @@ export interface SnapOptions {
   onBeforeDismiss?: () => void;
   onEntered?: () => void;
   sheetProgress?: MainThreadRef<MotionValue<number>>;
+  /** main thread 함수다. 시트 위치가 바뀔 때마다 그 위치(열린 크기, px)로 부른다. */
+  onPositionChange?: (position: number) => void;
   onUnmount?: () => void;
   onResurrected?: () => void;
   presenceStateMTRef?: MainThreadRef<PresenceState>;
@@ -104,6 +106,7 @@ export function useSnap({
   onBeforeDismiss,
   onEntered,
   sheetProgress,
+  onPositionChange,
   onUnmount,
   onResurrected,
   presenceStateMTRef: presenceStateMTRefProp,
@@ -315,9 +318,9 @@ export function useSnap({
 
   useMotionValueRefEvent(yRef, "change", (v) => {
     "main thread";
-    if (applySheetTransformMT(v) && sheetProgress?.current) {
-      sheetProgress.current.set(getSheetProgress(v, progressMappingMTRef.current));
-    }
+    if (!applySheetTransformMT(v)) return;
+    sheetProgress?.current?.set(getSheetProgress(v, progressMappingMTRef.current));
+    onPositionChange?.(v);
   });
 
   /** background가 시트 view의 인라인 style을 다시 쓴 뒤 현재 위치를 되살린다. */
