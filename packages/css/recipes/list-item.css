@@ -126,6 +126,9 @@
     }
 }
 @media (hover: hover) and (pointer: fine) {
+    .seed-list-item__content::before {
+        transition: none;
+    }
     .seed-list-item__content:not(:is(:disabled, [disabled], [data-disabled]))[data-hover]::before {
         background-color: var(--seed-color-bg-transparent-pressed);
         inset-inline: var(--seed-dimension-x1_5);
