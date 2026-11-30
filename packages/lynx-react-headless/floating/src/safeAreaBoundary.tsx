@@ -1,12 +1,15 @@
 import * as React from "@lynx-js/react";
 import { getRectByRef } from "@lynx-js/lynx-ui-common";
 import type { CSSProperties, IntrinsicElements, NodesRef } from "@lynx-js/types";
-import { type SafeAreaInsets, useSafeArea } from "@seed-design/lynx-react-use-safe-area";
+import { useSafeArea } from "@seed-design/lynx-react-use-safe-area";
 
 /** @internal overlay 레이어의 window 기준 inset. floating 레이어 패키지가 이 패키지를 통해 쓴다. */
 export { OverlaySafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 
 import type { Rect } from "./computePosition.js";
+import { toRect } from "./getSafeAreaBoundary.js";
+
+export { getSafeAreaBoundary } from "./getSafeAreaBoundary.js";
 
 type ViewProps = IntrinsicElements["view"];
 
@@ -83,10 +86,6 @@ export interface FloatingBoundary {
   safeArea: Rect | null;
 }
 
-function toRect(left: number, top: number, right: number, bottom: number): Rect {
-  return { left, top, right, bottom, width: right - left, height: bottom - top };
-}
-
 let pendingRootRect: Promise<Rect> | null = null;
 
 /**
@@ -147,24 +146,4 @@ export async function measureFloatingBoundary(
   const right = Math.max(left, Math.min(root.right, safeArea.right));
   const bottom = Math.max(top, Math.min(root.bottom, safeArea.bottom));
   return { root, boundary: toRect(left, top, right, bottom), safeArea };
-}
-
-/**
- * 위치 계산 경계를 반환합니다. `container`에서 `insets`를 뺀 안전 영역과 `root`의 교집합입니다.
- *
- * `container`는 inset이 가리키는 가장자리를 가진 rect입니다. 화면을 덮는 레이어 안이면 레이어 rect, 그런
- * 레이어 없이 페이지 안이면 `root`를 넘깁니다. `relativeTo: "screen"` 기준이 플랫폼마다 달라도 같은 기준으로
- * 측정한 rect끼리 계산합니다. 레이어가 Lynx view 밖까지 덮을 수 있으므로 root와 교집합을 씁니다. `insets`가
- * 없으면 0으로 봅니다.
- */
-export function getSafeAreaBoundary(
-  root: Rect,
-  container: Rect,
-  insets: SafeAreaInsets | undefined,
-): Rect {
-  const left = Math.max(root.left, container.left + (insets?.left ?? 0));
-  const top = Math.max(root.top, container.top + (insets?.top ?? 0));
-  const right = Math.max(left, Math.min(root.right, container.right - (insets?.right ?? 0)));
-  const bottom = Math.max(top, Math.min(root.bottom, container.bottom - (insets?.bottom ?? 0)));
-  return toRect(left, top, right, bottom);
 }
