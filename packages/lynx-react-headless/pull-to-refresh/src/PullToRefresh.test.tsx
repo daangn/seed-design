@@ -455,6 +455,24 @@ describe("PullToRefresh MT", () => {
     expect(onPtrPullStart).toHaveBeenCalledTimes(2);
   });
 
+  it("touchstart 이벤트가 gesture begin보다 늦게 와도 같은 터치의 다시 begin으로 당김을 반복하지 않는다", async () => {
+    const onPtrPullStart = vi.fn();
+    const onPtrPullEnd = vi.fn();
+    await mount({ onPtrPullStart, onPtrPullEnd });
+    // iOS `enableMultiTouch`는 gesture arena에 touchstart를 먼저 보내고 touch 이벤트를 나중에 보냅니다.
+    gesture("onBegin", 100, 100, "touchstart");
+    touch(".root", "touchstart", "capture-bind");
+    gesture("onUpdate", 120);
+    gesture("onEnd", 120);
+    gesture("onBegin", 125, 100, "touchmove");
+    gesture("onUpdate", 125);
+    gesture("onUpdate", 160);
+    gesture("onEnd", 160);
+    await flush();
+    expect(onPtrPullStart).toHaveBeenCalledTimes(1);
+    expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
+  });
+
   it("slop 안에서 끝난 native gesture가 다시 begin하면 터치 시작점에서 판정을 이어간다", async () => {
     const onPtrPullStart = vi.fn();
     await mount({ onPtrPullStart });

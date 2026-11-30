@@ -102,7 +102,10 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   const indicatorSize = useMainThreadRef(0);
   const prevented = useMainThreadRef(false);
   const scrollTop = useMainThreadRef(0);
-  /** `touching`은 같은 터치에서 native gesture가 다시 begin했는지 가리기 위해 touchstart마다 끕니다. */
+  /**
+   * `touching`은 같은 터치에서 native gesture가 다시 begin했는지 가리기 위해 touchstart마다 끄고 첫 update에서 켭니다.
+   * iOS `enableMultiTouch`에서는 touchstart 이벤트가 gesture begin보다 늦게 오므로 begin에서 켜면 바로 꺼집니다.
+   */
   const contact = useMainThreadRef<{
     x: number;
     y: number;
@@ -273,7 +276,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
         x: event.params.clientX,
         y: event.params.clientY,
         decision: "pending",
-        touching: true,
+        touching: false,
       };
     }
     beginPull(engine.current, contact.current.y);
@@ -281,6 +284,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   gesture.onUpdate((event, manager) => {
     "main thread";
     const touch = contact.current;
+    touch.touching = true;
     if (touch.decision === "pending") {
       const dx = event.params.clientX - touch.x;
       const dy = event.params.clientY - touch.y;
