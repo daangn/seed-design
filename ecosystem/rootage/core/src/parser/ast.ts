@@ -62,7 +62,7 @@ export interface GradientLit {
   stops: GradientStopLit[];
 }
 
-export const HAPTIC_SYSTEM_PRESETS = ["select", "lightFeedback", "success", "error"] as const;
+export const HAPTIC_SYSTEM_PRESETS = ["selection", "success", "error"] as const;
 export type HapticSystemPreset = (typeof HAPTIC_SYSTEM_PRESETS)[number];
 
 /**

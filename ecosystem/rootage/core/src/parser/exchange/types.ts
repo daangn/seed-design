@@ -59,7 +59,7 @@ export type Gradient = {
 };
 
 // Copy of `HAPTIC_SYSTEM_PRESETS` in ../ast.ts; format types stay import-free.
-export type HapticSystem = "select" | "lightFeedback" | "success" | "error";
+export type HapticSystem = "selection" | "success" | "error";
 export type HapticLit = { sharpness: number; intensity: number } | { system: HapticSystem };
 export type Haptic = {
   type: "haptic";

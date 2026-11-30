@@ -115,14 +115,14 @@ describe("parseValue", () => {
   });
 
   it("should parse a haptic system preset value", () => {
-    const hapticValue: Document.Haptic = { type: "haptic", value: { system: "select" } };
+    const hapticValue: Document.Haptic = { type: "haptic", value: { system: "selection" } };
     const result = parseValue(hapticValue);
-    expect(result).toEqual(factory.createHapticLit({ system: "select" }));
+    expect(result).toEqual(factory.createHapticLit({ system: "selection" }));
   });
 
   it("should parse a haptic token reference", () => {
-    const hapticValue: Document.Haptic = { type: "haptic", value: "$haptic.preset.select" };
+    const hapticValue: Document.Haptic = { type: "haptic", value: "$haptic.preset.selection" };
     const result = parseValue(hapticValue);
-    expect(result).toEqual(factory.createTokenLit("$haptic.preset.select"));
+    expect(result).toEqual(factory.createTokenLit("$haptic.preset.selection"));
   });
 });

@@ -816,7 +816,7 @@ describe("validate", () => {
 
     it("should return true if a haptic property holds a haptic literal or token", () => {
       for (const value of [
-        "{ type: haptic, value: { system: select } }",
+        "{ type: haptic, value: { system: selection } }",
         "$haptic.preset.success",
         "$haptic.semantic.confirm",
       ]) {

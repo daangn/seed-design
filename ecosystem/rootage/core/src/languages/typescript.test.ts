@@ -832,8 +832,8 @@ test("getComponentSpecMjs should omit haptic properties, literal or token, and a
             {
               states: ["pressed"],
               slots: {
-                root: { pressHaptic: { type: "haptic", value: { system: "select" } } },
-                icon: { pressHaptic: { type: "haptic", value: "$haptic.preset.select" } },
+                root: { pressHaptic: { type: "haptic", value: { system: "selection" } } },
+                icon: { pressHaptic: { type: "haptic", value: "$haptic.preset.selection" } },
               },
             },
           ],

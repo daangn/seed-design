@@ -106,22 +106,12 @@ declare const artifact: {
           };
         };
       };
-      "$haptic.preset.select": {
+      "$haptic.preset.selection": {
         "values": {
           "default": {
             "type": "haptic";
             "value": {
-              "system": "select";
-            };
-          };
-        };
-      };
-      "$haptic.preset.light-feedback": {
-        "values": {
-          "default": {
-            "type": "haptic";
-            "value": {
-              "system": "lightFeedback";
+              "system": "selection";
             };
           };
         };

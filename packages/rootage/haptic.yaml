@@ -50,16 +50,11 @@ data:
         default:
           type: haptic
           value: { sharpness: 0.90, intensity: 1.00 }
-    $haptic.preset.select:
+    $haptic.preset.selection:
       values:
         default:
           type: haptic
-          value: { system: select }
-    $haptic.preset.light-feedback:
-      values:
-        default:
-          type: haptic
-          value: { system: lightFeedback }
+          value: { system: selection }
     $haptic.preset.success:
       values:
         default:

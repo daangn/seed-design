@@ -277,9 +277,9 @@ test("stringifier.value should stringify a haptic primitive as documentation tex
 });
 
 test("stringifier.value should stringify a haptic system preset as documentation text", () => {
-  const result = value(factory.createHapticLit({ system: "lightFeedback" }));
+  const result = value(factory.createHapticLit({ system: "selection" }));
 
-  expect(result).toEqual("system: lightFeedback");
+  expect(result).toEqual("system: selection");
 });
 
 test("stringifier.valueOrToken should reject a haptic value", () => {

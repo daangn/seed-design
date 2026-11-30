@@ -110,9 +110,9 @@ describe("parseValue", () => {
   });
 
   it("should parse a haptic system preset value", () => {
-    const hapticValue: Document.Haptic = { type: "haptic", value: { system: "lightFeedback" } };
+    const hapticValue: Document.Haptic = { type: "haptic", value: { system: "selection" } };
     const result = parseValue(hapticValue);
-    expect(result).toEqual(factory.createHapticLit({ system: "lightFeedback" }));
+    expect(result).toEqual(factory.createHapticLit({ system: "selection" }));
   });
 
   it.each([
@@ -121,6 +121,8 @@ describe("parseValue", () => {
     ["a non-number field", '{ sharpness: "0.5", intensity: 0.5 }'],
     ["a missing field", "{ sharpness: 0.5 }"],
     ["an extra field", "{ sharpness: 0.5, intensity: 0.5, duration: 100 }"],
+    ["the former select name", "{ system: select }"],
+    ["the removed light feedback preset", "{ system: lightFeedback }"],
     ["an unknown system preset", "{ system: warning }"],
     ["primitive and preset fields mixed", "{ sharpness: 0.5, intensity: 0.5, system: success }"],
     ["a bare preset name", "success"],

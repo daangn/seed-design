@@ -241,11 +241,11 @@ data:
         default:
           type: haptic
           value: { sharpness: 0.15, intensity: 1 }
-    $haptic.preset.light-feedback:
+    $haptic.preset.selection:
       values:
         default:
           type: haptic
-          value: { system: lightFeedback }
+          value: { system: selection }
 `),
     );
 
