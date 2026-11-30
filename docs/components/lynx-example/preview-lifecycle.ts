@@ -13,6 +13,7 @@ interface ThemeConfigurableLynxView {
 interface ConfigurableLynxView extends ThemeConfigurableLynxView {
   browserConfig?: Record<string, unknown>;
   injectStyleRules?: string[];
+  transformSP: boolean;
   transformVH: boolean;
   transformVW: boolean;
   url?: string;
@@ -84,6 +85,7 @@ export function initializeLynxView(
   element.browserConfig = { lynxSdkVersion: LYNX_WEB_RUNTIME_SDK_VERSION };
   element.transformVW = true;
   element.transformVH = options.transformVH;
+  element.transformSP = true;
   configureLynxView(element, options);
   element.injectStyleRules = options.safeAreaInsets
     ? [...options.styleRules, ...getSafeAreaPreviewRules(options.safeAreaInsets)]
