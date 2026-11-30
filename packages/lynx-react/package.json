@@ -1,6 +1,6 @@
 {
   "name": "@seed-design/lynx-react",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/daangn/seed-design.git",
@@ -79,7 +79,7 @@
     "@seed-design/lynx-react-page-banner": "^1.0.2",
     "@seed-design/lynx-react-popover": "^1.1.1",
     "@seed-design/lynx-react-progress": "^1.0.1",
-    "@seed-design/lynx-react-pull-to-refresh": "^1.1.3",
+    "@seed-design/lynx-react-pull-to-refresh": "^1.1.4",
     "@seed-design/lynx-react-quantity-picker": "^1.0.2",
     "@seed-design/lynx-react-radio-group": "^1.0.2",
     "@seed-design/lynx-react-scale-feedback": "^1.1.2",
