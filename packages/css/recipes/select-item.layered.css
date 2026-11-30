@@ -23,7 +23,7 @@
     content: "";
     z-index: -1;
     border-radius: var(--seed-radius-r3);
-    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), inset-inline var(--seed-duration-d3) var(--seed-timing-function-easing);
+    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), inset-inline-start var(--seed-duration-d3) var(--seed-timing-function-easing), inset-inline-end var(--seed-duration-d3) var(--seed-timing-function-easing);
     position: absolute;
     inset: 0;
   }

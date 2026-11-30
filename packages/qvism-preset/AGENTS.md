@@ -25,7 +25,8 @@
 - interactive affordance → 먼저 `engaged`를 검토한다. 생성 단계에서 hover 가능한 환경은 `:hover`, 터치 환경은 `:is(:active, [data-active])`로 풀린다(`ecosystem/postcss-engaged`).
 - `active` → 눌린 순간만 표현하는 press-only semantics일 때만 쓴다. 기본 interactive 상태에는 쓰지 않는다 → `engaged`를 쓴다.
 - 그 밖의 상태(`disabled`, `focusVisible`, `checked` 등) → `src/utils/pseudo.ts`의 상수를 `pseudo()`로 조합한다.
-- engaged 배경 → `::before`로 배경을 깔고 `not(disabled)`로 disabled를 뺀다. engaged 상태에서 `insetInline`·`borderRadius`가 바뀌면 `::before`의 transition에 `inset-inline`·`border-radius`를 넣는다. 기준 구현은 `src/recipes/list-item.ts`다.
+- engaged 배경 → `::before`로 배경을 깔고 `not(disabled)`로 disabled를 뺀다. engaged 상태에서 `insetInline`·`borderRadius`가 바뀌면 `::before`의 transition에 `inset-inline-start`·`inset-inline-end`·`border-radius`를 넣는다. 기준 구현은 `src/recipes/list-item.ts`다.
+- transition 대상에는 논리 속성 shorthand(`inset-inline`, `padding-block` 등)를 적지 않는다 → longhand로 나눠 적는다. WebKit은 shorthand로 적힌 대상을 트랜지션하지 않는다. 값을 주는 선언(`insetInline: ...`)은 shorthand여도 된다.
 
 ### 상태 기반 selector
 
