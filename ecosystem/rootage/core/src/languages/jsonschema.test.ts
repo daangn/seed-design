@@ -398,7 +398,7 @@ test("getJsonSchema should generate jsonschema for component spec", () => {
                   "properties": {
                     "system": {
                       "type": "string",
-                      "enum": ["select", "lightFeedback", "success", "error"]
+                      "enum": ["selection", "success", "error"]
                     }
                   },
                   "required": ["system"],

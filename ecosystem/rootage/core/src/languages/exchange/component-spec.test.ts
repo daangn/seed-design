@@ -458,11 +458,11 @@ metadata:
 data:
   collection: global
   tokens:
-    $haptic.preset.select:
+    $haptic.preset.selection:
       values:
         default:
           type: haptic
-          value: { system: select }
+          value: { system: selection }
 `),
     );
     const spec = Authoring.parseComponentSpecDocument(
@@ -482,7 +482,7 @@ data:
     base:
       pressed:
         root:
-          pressHaptic: $haptic.preset.select
+          pressHaptic: $haptic.preset.selection
     tone=strong:
       pressed:
         root:
@@ -499,7 +499,7 @@ data:
     const transformed = getComponentSpecModel(resolved);
 
     expect(transformed.data.definitions.map(({ definitions }) => definitions[0]!.slots)).toEqual([
-      { root: { pressHaptic: { type: "haptic", value: "$haptic.preset.select" } } },
+      { root: { pressHaptic: { type: "haptic", value: "$haptic.preset.selection" } } },
       { root: { pressHaptic: { type: "haptic", value: { sharpness: 0.9, intensity: 1 } } } },
     ]);
     expect(Exchange.parseComponentSpecDocument(transformed)).toEqual(resolved);
