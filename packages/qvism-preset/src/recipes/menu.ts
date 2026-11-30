@@ -251,6 +251,13 @@ export const menuItem = defineSlotRecipe({
         borderRadius: menuItemVars.base.pressed.root.cornerRadius,
       },
 
+      // the highlight changes shape as it appears, so skip the transition when motion is reduced
+      "@media (prefers-reduced-motion: reduce)": {
+        "&::before": {
+          transition: "none",
+        },
+      },
+
       [pseudo(not(disabled), active)]: createContentScaleStyles(),
 
       [pseudo(focusVisible)]: {
