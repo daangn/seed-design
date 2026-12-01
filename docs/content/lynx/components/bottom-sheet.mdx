@@ -232,6 +232,25 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
 </BottomSheetRoot>
 ```
 
+### Position Change
+
+`onPositionChange`는 시트 위치가 바뀔 때마다 시트가 열린 높이(px)를 받습니다. 드래그, snap, 열림·닫힘 애니메이션의 매 프레임에 호출됩니다. main thread에서 실행되므로 함수 첫 줄에 `"main thread"` directive가 있어야 합니다. 시트를 끄는 동안 시트 안의 스크롤 영역 높이를 시트 높이에 맞출 때처럼, 렌더링을 기다리지 않고 요소를 바꿀 때 사용하세요.
+
+```tsx
+const listMTRef = useMainThreadRef<MainThread.Element>(null);
+
+<BottomSheetRoot
+  snapPoints={["40%", "80%"]}
+  onPositionChange={(position) => {
+    "main thread";
+    // 헤더 높이 56px을 뺀 만큼 목록을 보여 줍니다.
+    listMTRef.current?.setStyleProperty("height", `${Math.max(0, position - 56)}px`);
+  }}
+>
+  {/* <view main-thread:ref={listMTRef}>...</view> */}
+</BottomSheetRoot>
+```
+
 ### Scroll Handoff
 
 `BottomSheetBody`는 스크롤 영역과 시트 드래그를 조정합니다. 목록이 스크롤된 상태에서 시작한 제스처와 맨 위에서 위로 미는 제스처는 목록이 스크롤하고, 맨 위에서 아래로 끄는 제스처는 시트를 끕니다.

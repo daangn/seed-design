@@ -296,6 +296,12 @@ export interface SheetRootProps extends ComponentBasicProps {
    */
   resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
   /**
+   * 시트 위치(열린 크기, px)가 바뀔 때마다 불린다. 드래그, snap, 열림·닫힘 애니메이션의 매 프레임을 포함한다.
+   * main thread에서 실행되므로 함수 본문 첫 줄에 `"main thread"` directive가 있어야 한다. 시트 위치에 맞춰 시트
+   * 안의 요소 크기를 바꿀 때 쓴다.
+   */
+  onPositionChange?: (position: number) => void;
+  /**
    * Angle ranges (in degrees) where gestures should be claimed by the Sheet.
    * Each entry is [minAngle, maxAngle]. Gestures within these angle ranges
    * will trigger sheet movement, while gestures outside these ranges are passed through.

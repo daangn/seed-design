@@ -70,6 +70,8 @@ export interface SnapOptions {
   onBeforeDismiss?: () => void;
   onEntered?: () => void;
   sheetProgress?: MainThreadRef<MotionValue<number>>;
+  /** main thread 함수다. 시트 위치가 바뀔 때마다 그 위치(열린 크기, px)로 부른다. */
+  onPositionChange?: (position: number) => void;
   onUnmount?: () => void;
   onResurrected?: () => void;
   presenceStateMTRef?: MainThreadRef<PresenceState>;
@@ -104,6 +106,7 @@ export function useSnap({
   onBeforeDismiss,
   onEntered,
   sheetProgress,
+  onPositionChange,
   onUnmount,
   onResurrected,
   presenceStateMTRef: presenceStateMTRefProp,
@@ -297,10 +300,11 @@ export function useSnap({
     }
   }
 
+  /** 시트 view에 위치를 적용하고 실제로 적용한 위치를 돌려준다. 시트 view가 없으면 `undefined`다. */
   function applySheetTransformMT(v: number) {
     "main thread";
     const el = sheetMTRef.current;
-    if (!el) return false;
+    if (!el) return undefined;
     const offsets = getResolvedSnapOffsets();
     const maxSnap = offsets.length > 0 ? Math.max(...offsets) : 0;
     const opened = Math.max(sheetSizeMTRef.current, maxSnap);
@@ -310,14 +314,16 @@ export function useSnap({
       transform: getSheetTransform(resolvedSide, transformValue),
       transition: "none",
     });
-    return true;
+    return transformValue;
   }
 
   useMotionValueRefEvent(yRef, "change", (v) => {
     "main thread";
-    if (applySheetTransformMT(v) && sheetProgress?.current) {
-      sheetProgress.current.set(getSheetProgress(v, progressMappingMTRef.current));
-    }
+    const applied = applySheetTransformMT(v);
+    if (applied === undefined) return;
+    sheetProgress?.current?.set(getSheetProgress(v, progressMappingMTRef.current));
+    // 가로 시트는 열린 크기를 넘는 위치를 잘라 그리므로, 화면과 같은 값을 넘긴다.
+    onPositionChange?.(applied);
   });
 
   /** background가 시트 view의 인라인 style을 다시 쓴 뒤 현재 위치를 되살린다. */
