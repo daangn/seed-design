@@ -10,6 +10,17 @@ import type { OverlayViewProps } from "@lynx-js/lynx-ui-overlay";
 
 export type SheetSide = "top" | "bottom" | "left" | "right" | "start" | "end";
 
+/**
+ * Sheet의 snap 지점이다. 숫자는 px, `'50%'` 같은 문자열은 화면 크기에 대한 비율, `'fit'`은 측정한 내용 크기다.
+ * `{ fit: true, min, max }`는 측정한 내용 크기를 `min`·`max`(px 숫자나 비율 문자열) 사이로 맞춘다. 범위가 있는
+ * fit 지점이 있으면 내용 영역도 그 범위로 크기가 제한되어, `max`를 넘는 내용은 스크롤되고 `min`보다 작은 내용은
+ * 빈 공간 없이 시트를 채운다.
+ */
+export type SheetSnapPoint =
+  | number
+  | string
+  | { fit: true; min?: number | string; max?: number | string };
+
 export interface SheetRootRef {
   snapTo: (index: number, opts?: { animate?: boolean; snapAnimation?: SheetTransition }) => void;
   expand: (opts?: { animate?: boolean; snapAnimation?: SheetTransition }) => void;
@@ -64,6 +75,23 @@ export interface SheetTransitionTween {
 }
 
 export type SheetTransition = SheetTransitionSpring | SheetTransitionTween;
+
+/** 드래그를 놓은 시점의 정보다. 위치와 변화량은 시트가 열린 크기(px) 기준이며, 양수가 더 열린 방향이다. */
+export interface SheetReleaseInfo {
+  /** 드래그를 시작할 때의 snap 목표 index(진행 중 애니메이션이 있었다면 그 목표) */
+  index: number;
+  /** 놓은 시점의 시트 위치(열린 크기, px) */
+  offset: number;
+  /** 드래그 시작 위치에서 offset까지의 변화(px). 양수면 더 열린 방향, 음수면 닫히는 방향 */
+  delta: number;
+  /** 놓은 시점의 속도(px/s). 양수면 더 열린 방향, 음수면 닫히는 방향 */
+  velocity: number;
+  /** touchcancel로 끝났는지 */
+  canceled: boolean;
+}
+
+/** `{ snap }`은 그 index로 snap하고, `{ close: true }`는 놓은 자리에서 닫는다. `undefined`는 기본 판정을 쓴다. */
+export type SheetReleaseDecision = { snap: number } | { close: true } | undefined;
 
 /**
  * The main content of the Sheet.
@@ -158,15 +186,17 @@ export interface SheetRootProps extends ComponentBasicProps {
    * - 'fit' dynamically resolves to the measured content height for `top` / `bottom`,
    *   and the measured content width for `left` / `right` / `start` / `end`
    * @defaultValue ['fit']
+   * - `{ fit: true, min, max }` resolves to the measured content size clamped to `min` and `max`
    * The index order follows the order of this array.
    * @example snapPoints={['fit', '80%']} // First snap fits content, second is 80% of screen
+   * @example snapPoints={[{ fit: true, min: 320, max: '50%' }, { fit: true, min: 320, max: 640 }]}
    * @zh Sheet 的吸附点。可以是像素数值、百分比或 'fit'。
    * - 数字被视为像素值
    * - 百分比（例如 '50%'）在 `top` / `bottom` 模式下相对于屏幕高度，在 `left` / `right` / `start` / `end` 模式下相对于屏幕宽度
    * - 'fit' 在 `top` / `bottom` 模式下动态解析为测量的内容高度，在 `left` / `right` / `start` / `end` 模式下动态解析为测量的内容宽度
    * 索引顺序与该数组顺序一致。
    */
-  snapPoints?: Array<number | string>;
+  snapPoints?: SheetSnapPoint[];
   /**
    * The initial snap point index.
    * @zh 初始吸附点索引。
@@ -179,6 +209,20 @@ export interface SheetRootProps extends ComponentBasicProps {
    * `value` 表示换算后的像素值。
    */
   onSnapChange?: (index: number, value: number) => void;
+  /**
+   * 시트가 스냅 지점으로 움직이기 시작할 때 목표를 알린다. 애니메이션이 끝나면 onSnapChange가 이어서 불린다.
+   * 목표 index가 직전 목표와 다를 때만 불리며, 열릴 때의 첫 스냅은 항상 알린다. 닫힘은 알리지 않는다.
+   * 진행 중인 스냅이 새 스냅에 끊기면 새 목표만 알리고, 끊긴 스냅의 onSnapChange는 불리지 않는다.
+   * `value`는 px로 환산한 스냅 지점이다.
+   */
+  onActiveSnapChange?: (index: number, value: number) => void;
+  /**
+   * 배경(Backdrop)이 어두워지는 snap 지점 index다. 시트가 `snapPoints[fadeFromIndex]` 위치 이상이면 배경 농도가
+   * 1, 그보다 작은 snap 지점 중 가장 큰 위치(없으면 닫힌 위치) 이하이면 0이고, 그 사이에서는 위치에 비례해
+   * 바뀐다. snap 지점이 크기 순서가 아니어도 위치로 비교한다. 범위를 벗어난 index는 가까운 끝 지점으로 맞추며,
+   * 지정하지 않거나 아직 측정하지 않은 `'fit'` 지점이면 가장 크게 열린 크기를 기준으로 0에서 1로 바뀐다.
+   */
+  fadeFromIndex?: number;
   /**
    * The height of the Sheet container (screen height).
    * Used in vertical sheet mode (`top` / `bottom`) for percentage snap points
@@ -238,6 +282,19 @@ export interface SheetRootProps extends ComponentBasicProps {
    * @default true
    */
   enableDragToClose?: boolean;
+  /**
+   * 드래그를 놓을 때 속도로 위치를 투사해 snap 지점을 고를지 정한다. false면 놓은 위치에서 가장 가까운 snap
+   * 지점(또는 닫힘 기준선 아래면 닫힘)으로 간다.
+   * @defaultValue true
+   */
+  flingEnabled?: boolean;
+  /**
+   * 드래그를 놓을 때 기본 판정보다 먼저 불려 결과를 정한다. main thread에서 실행되므로 함수 본문 첫 줄에
+   * `"main thread"` directive가 있어야 한다. `{ snap }`이면 fling 없이 그 index로 snap하고, `{ close: true }`이면
+   * 놓은 자리에서 닫으며(`enableDragToClose`와 관계없이), `undefined`이면 기본 판정을 쓴다.
+   * `delta`·`velocity`는 양수가 더 열리는 방향이다.
+   */
+  resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
   /**
    * Angle ranges (in degrees) where gestures should be claimed by the Sheet.
    * Each entry is [minAngle, maxAngle]. Gestures within these angle ranges

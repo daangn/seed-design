@@ -20,10 +20,16 @@ export {
   BottomSheetRoot,
   type BottomSheetRootProps,
   type BottomSheetRootRef,
+  type BottomSheetSnapPoint,
   BottomSheetTitle,
   type BottomSheetTitleProps,
   BottomSheetTrigger,
   type BottomSheetTriggerProps,
 } from "./BottomSheet";
+export {
+  useBottomSheetNoDrag,
+  useBottomSheetScrollHandoff,
+  type UseBottomSheetScrollHandoffOptions,
+} from "@seed-design/lynx-react-bottom-sheet";
 
 export * as BottomSheet from "./BottomSheet.namespace";

@@ -20,7 +20,7 @@ export function SheetHandle(props: SheetHandleProps): ReactElement {
       main-thread:bindtouchstart={dragHandlers.handleTouchStartMT}
       main-thread:bindtouchmove={dragHandlers.handleTouchMoveMT}
       main-thread:bindtouchend={dragHandlers.handleTouchEndMT}
-      main-thread:bindtouchcancel={dragHandlers.handleTouchEndMT}
+      main-thread:bindtouchcancel={dragHandlers.handleTouchCancelMT}
     >
       {children}
     </view>

@@ -3,18 +3,20 @@ import type { ReactElement } from "@lynx-js/react";
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: adapt style typing, finish canceled drags, and keep the position across
-// layer-size style updates.
+// layer-size style updates, and share the gesture owner, release options and ranged fit sizes with
+// its children.
 
-import { runOnMainThread, useEffect, useMemo, useRef } from "@lynx-js/react";
+import { runOnMainThread, useEffect, useMainThreadRef, useMemo, useRef } from "@lynx-js/react";
 
 import { useMemoizedFn } from "@lynx-js/lynx-ui-common";
 
 import { SheetDragContext, useSheetContext } from "../context";
+import type { SheetGestureOwner } from "../context";
 import { useSnap, useSnapTouches } from "../hooks";
-import type { SheetContentProps, SheetTransition } from "../types";
-import { getDefaultRubberBand } from "../utils";
+import type { SheetContentProps, SheetSnapPoint, SheetTransition } from "../types";
+import { getDefaultRubberBand, isFitSnapPoint, needsViewportSize } from "../utils";
 
-const DEFAULT_SNAP_POINTS: Array<number | string> = ["fit"];
+const DEFAULT_SNAP_POINTS: SheetSnapPoint[] = ["fit"];
 const DEFAULT_TRANSITION: SheetTransition = {
   type: "spring",
   stiffness: 200,
@@ -47,10 +49,14 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     dismissThreshold = 0.15,
     handleOnly,
     enableDragToClose = true,
+    flingEnabled = true,
+    resolveRelease,
     screenHeight,
     screenWidth,
     layerSize,
     onSnapChange,
+    onActiveSnapChange,
+    fadeFromIndex,
     onShowChange,
     claimedGestureAngles,
     presenceStateMTRef,
@@ -63,8 +69,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
   const isTop = resolvedSide === "top";
   // % snap point는 레이어 크기 없이 계산할 수 없으므로, 크기를 받기 전 진입은 fit처럼 대기시킨다.
   const waitForViewport =
-    (isHorizontal ? screenWidth : screenHeight) === undefined &&
-    snapPoints.some((p) => String(p).trim().endsWith("%"));
+    (isHorizontal ? screenWidth : screenHeight) === undefined && snapPoints.some(needsViewportSize);
   const effectiveRubberBand = rubberBand ?? getDefaultRubberBand(resolvedSide);
 
   // 컨트롤러가 반영한 상태를 외부 변경으로 다시 처리하면 진입·닫기 애니메이션이 중복 실행된다.
@@ -112,6 +117,8 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     onDragStartMT,
     onDragEndSnapMT,
     onDragEndCloseMT,
+    snapIndexMTRef,
+    fitSizeLimits,
   } = useSnap({
     snapPoints,
     initialSnap,
@@ -121,7 +128,9 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     screenHeight,
     screenWidth,
     waitForViewport,
+    fadeFromIndex,
     onSnapChange,
+    onActiveSnapChange,
     onDismiss: handleDismissed,
     onBeforeDismiss: handleBeforeDismiss,
     onEntered: handleEntered,
@@ -134,30 +143,35 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     onResurrected: handleResurrected,
   });
 
-  const { handleTouchStartMT, handleTouchMoveMT, handleTouchEndMT } = useSnapTouches({
-    side,
-    enableRTL,
-    dragDisabled,
-    rubberBand: effectiveRubberBand,
-    flingEnabled: true,
-    flingDeceleration: 2000,
-    flingMinVelocity: 200,
-    dismissThreshold,
-    enableDragToClose,
-    yRef,
-    viewportSize,
-    snapOffsets,
-    snapPointValues,
-    minOffset,
-    maxOffset,
-    sheetSizeMTRef,
-    getResolvedSnapOffsets,
-    getResolvedSnapPointValues,
-    claimedGestureAngles,
-    onDragStartMT,
-    onDragEndSnapMT,
-    onDragEndCloseMT,
-  });
+  const gestureOwnerMTRef = useMainThreadRef<SheetGestureOwner>("none");
+  const { handleTouchStartMT, handleTouchMoveMT, handleTouchEndMT, handleTouchCancelMT } =
+    useSnapTouches({
+      side,
+      enableRTL,
+      dragDisabled,
+      rubberBand: effectiveRubberBand,
+      flingEnabled,
+      resolveRelease,
+      flingDeceleration: 2000,
+      flingMinVelocity: 200,
+      dismissThreshold,
+      enableDragToClose,
+      yRef,
+      viewportSize,
+      snapOffsets,
+      snapPointValues,
+      minOffset,
+      maxOffset,
+      sheetSizeMTRef,
+      getResolvedSnapOffsets,
+      getResolvedSnapPointValues,
+      claimedGestureAngles,
+      snapIndexMTRef,
+      gestureOwnerMTRef,
+      onDragStartMT,
+      onDragEndSnapMT,
+      onDragEndCloseMT,
+    });
 
   // 레이어 크기를 받은 렌더에서 새 snap 값으로 대기 중인 진입을 실행한다.
   const resolvePendingSnap = useMemoizedFn(() => {
@@ -200,15 +214,23 @@ export function SheetContent(props: SheetContentProps): ReactElement {
 
   const contextValue = useMemo(
     () => ({
+      gestureOwnerMTRef,
       dragHandlers: {
         handleTouchStartMT,
         handleTouchMoveMT,
         handleTouchEndMT,
+        handleTouchCancelMT,
       },
     }),
-    [handleTouchStartMT, handleTouchMoveMT, handleTouchEndMT],
+    [
+      gestureOwnerMTRef,
+      handleTouchStartMT,
+      handleTouchMoveMT,
+      handleTouchEndMT,
+      handleTouchCancelMT,
+    ],
   );
-  const hasFitSnapPoint = snapPoints.some((p) => String(p).trim() === "fit");
+  const hasFitSnapPoint = snapPoints.some(isFitSnapPoint);
   // 측정 전에는 기존 viewport 단위를 쓴다. 화면 전체 LynxView에서는 두 값이 같다.
   const layerWidth = layerSize.width === undefined ? "100vw" : `${layerSize.width}px`;
   const layerHeight = layerSize.height === undefined ? "100vh" : `${layerSize.height}px`;
@@ -237,6 +259,8 @@ export function SheetContent(props: SheetContentProps): ReactElement {
         height: "100%",
         ...(innerStyle as React.CSSProperties),
         ...(hasFitSnapPoint ? {} : { width: `${maxSnapSize}px` }),
+        ...(fitSizeLimits.min === undefined ? {} : { minWidth: `${fitSizeLimits.min}px` }),
+        ...(fitSizeLimits.max === undefined ? {} : { maxWidth: `${fitSizeLimits.max}px` }),
       }}
       event-through={false}
       // 세로 시트의 바깥 view와 같은 이유로 Android에서 플랫폼 터치를 소비한다. 이 view는 transform이 없어
@@ -248,7 +272,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
       main-thread:bindtouchstart={handleOnly ? undefined : handleTouchStartMT}
       main-thread:bindtouchmove={handleOnly ? undefined : handleTouchMoveMT}
       main-thread:bindtouchend={handleOnly ? undefined : handleTouchEndMT}
-      main-thread:bindtouchcancel={handleOnly ? undefined : handleTouchEndMT}
+      main-thread:bindtouchcancel={handleOnly ? undefined : handleTouchCancelMT}
       main-thread:bindlayoutchange={handleSheetLayoutChangeMT}
     >
       <SheetDragContext.Provider value={contextValue}>{children}</SheetDragContext.Provider>
@@ -309,7 +333,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
       main-thread:bindtouchstart={handleOnly ? undefined : handleTouchStartMT}
       main-thread:bindtouchmove={handleOnly ? undefined : handleTouchMoveMT}
       main-thread:bindtouchend={handleOnly ? undefined : handleTouchEndMT}
-      main-thread:bindtouchcancel={handleOnly ? undefined : handleTouchEndMT}
+      main-thread:bindtouchcancel={handleOnly ? undefined : handleTouchCancelMT}
     >
       <view
         {...rest}
@@ -318,6 +342,9 @@ export function SheetContent(props: SheetContentProps): ReactElement {
           width: "100%",
           ...(innerStyle as React.CSSProperties),
           ...(hasFitSnapPoint ? {} : { height: `${maxSnapSize}px` }),
+          // 범위가 있는 fit 지점은 내용 영역도 그 범위로 제한해, 넘치는 내용은 스크롤되고 작은 내용은 시트를 채운다.
+          ...(fitSizeLimits.min === undefined ? {} : { minHeight: `${fitSizeLimits.min}px` }),
+          ...(fitSizeLimits.max === undefined ? {} : { maxHeight: `${fitSizeLimits.max}px` }),
         }}
         main-thread:ref={setContentMTRef}
         main-thread:bindlayoutchange={handleSheetLayoutChangeMT}

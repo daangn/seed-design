@@ -1,11 +1,14 @@
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: internalized and adapted to the SEED workspace.
+// Modified by SEED Design: internalized and adapted to the SEED workspace, report canceled gestures,
+// and wait for a child that owns the gesture.
 import { useMainThreadRef } from "@lynx-js/react";
+import type { MainThreadRef } from "@lynx-js/react";
 
 import type { MainThread } from "@lynx-js/types";
 
+import type { SheetGestureOwner } from "../context";
 import type { SheetSide } from "../types";
 import { getDefaultClaimedGestureAngles, resolveSheetSide } from "../utils";
 
@@ -15,10 +18,13 @@ export interface UseDragOptions {
   side?: SheetSide;
   enableRTL?: boolean;
   claimedGestureAngles?: [number, number][];
+  /** 자식이 이 제스처의 주인을 정하는 ref다. `pending`·`child`인 동안 claim하지 않는다. */
+  gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
   onStartMT?: (e: MainThread.TouchEvent) => void;
   onFirstMoveMT?: (e: MainThread.TouchEvent) => void;
   onMoveMT: (e: MainThread.TouchEvent) => void;
-  onEndMT: (e: MainThread.TouchEvent) => void;
+  /** `canceled`는 touchcancel로 끝났을 때 true다. */
+  onEndMT: (e: MainThread.TouchEvent, canceled: boolean) => void;
 }
 
 function isAngleInRanges(angle: number, ranges: [number, number][]) {
@@ -35,6 +41,7 @@ export function useDrag({
   side = "bottom",
   enableRTL = false,
   claimedGestureAngles = getDefaultClaimedGestureAngles(resolveSheetSide(side, enableRTL)),
+  gestureOwnerMTRef,
   onStartMT,
   onFirstMoveMT,
   onMoveMT,
@@ -64,6 +71,11 @@ export function useDrag({
     if (isMainAxisLockedMTRef.current) {
       return;
     }
+    // 자식의 touchmove가 버블로 먼저 와서 주인을 정한다. 정해지기 전이나 자식이 가진 제스처는 거리와 관계없이 받지 않는다.
+    const owner = gestureOwnerMTRef?.current;
+    if (!gestureLockedMTRef.current && (owner === "pending" || owner === "child")) {
+      return;
+    }
 
     const deltaX = event.detail.x - touchStartMTRef.current.x;
     const deltaY = event.detail.y - touchStartMTRef.current.y;
@@ -87,18 +99,30 @@ export function useDrag({
     }
   }
 
-  function handleTouchEndMT(event: MainThread.TouchEvent) {
+  function finishGestureMT(event: MainThread.TouchEvent, canceled: boolean) {
     "main thread";
     if (!isMainAxisLockedMTRef.current) {
-      onEndMT(event);
+      onEndMT(event, canceled);
     }
     gestureLockedMTRef.current = false;
     isMainAxisLockedMTRef.current = false;
+    if (gestureOwnerMTRef) gestureOwnerMTRef.current = "none";
+  }
+
+  function handleTouchEndMT(event: MainThread.TouchEvent) {
+    "main thread";
+    finishGestureMT(event, false);
+  }
+
+  function handleTouchCancelMT(event: MainThread.TouchEvent) {
+    "main thread";
+    finishGestureMT(event, true);
   }
 
   return {
     handleTouchStartMT,
     handleTouchMoveMT,
     handleTouchEndMT,
+    handleTouchCancelMT,
   };
 }

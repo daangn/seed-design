@@ -64,6 +64,12 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
     BottomSheetBackdrop,
     BottomSheetPositioner: (props: { children?: React.ReactNode }) => <>{props.children}</>,
     useBottomSheetContext: () => React.useContext(Context),
+    // 실제 훅은 시트 엔진 밖에서 `enable-scroll`만 준다.
+    useBottomSheetScrollHandoff: (
+      await vi.importActual<typeof import("@seed-design/lynx-react-bottom-sheet")>(
+        "@seed-design/lynx-react-bottom-sheet",
+      )
+    ).useBottomSheetScrollHandoff,
     useBottomSheetTrigger: () => ({ triggerProps: { bindtap: sheetMocks.triggerTap } }),
     useBottomSheetCloseButton: (props: Pick<LynxPressableProps, "bindtap"> = {}) => ({
       closeButtonProps: {
@@ -455,9 +461,9 @@ describe("BottomSheet window safe area", () => {
       </SeedProvider>,
     );
 
-    return (sheetMocks.contentProps.at(-1)?.["innerStyle"] as Record<string, unknown>)[
-      "paddingBottom"
-    ];
+    return (
+      sheetMocks.contentProps.at(-1)?.["innerStyle"] as Record<string, unknown> | undefined
+    )?.["paddingBottom"];
   }
 
   it("pads a native overlay sheet by the window inset", () => {
