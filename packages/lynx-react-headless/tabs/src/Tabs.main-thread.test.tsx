@@ -143,4 +143,164 @@ describe("Tabs headless main-thread indicator", () => {
       addInlineStyle.mockRestore();
     }
   });
+
+  it("keeps indicator and visual selection in sync when a fast swipe fires willchange without changing pages", async () => {
+    const { container, getByTestId } = render(
+      <Tabs.Root defaultValue="two">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+          <Tabs.Trigger value="three">three</Tabs.Trigger>
+          <Tabs.Indicator data-testid="indicator" />
+        </Tabs.List>
+        <Tabs.Carousel swipeable>
+          <Tabs.CarouselCamera>
+            <Tabs.Content value="one">
+              <text>One</text>
+            </Tabs.Content>
+            <Tabs.Content value="two">
+              <text>Two</text>
+            </Tabs.Content>
+            <Tabs.Content value="three">
+              <text>Three</text>
+            </Tabs.Content>
+          </Tabs.CarouselCamera>
+        </Tabs.Carousel>
+        <IndicatorProbe />
+        <ContextProbe />
+      </Tabs.Root>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    fireBindEvent(getTrigger(container, "one"), "layoutchange", { width: 80, left: 0 });
+    fireBindEvent(getTrigger(container, "two"), "layoutchange", { width: 100, left: 80 });
+    fireBindEvent(getTrigger(container, "three"), "layoutchange", { width: 120, left: 180 });
+    await waitSchedule();
+
+    const secondStyle = { transform: "translateX(80px)", width: "100px" };
+    const indicator = getByTestId("indicator");
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+    const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
+    const setInlineStyles = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
+    try {
+      // 빠른 스와이프로 willchange가 발생했지만 페이지가 넘어가지 않고 되돌아온 상황이다.
+      fireBindEvent(pager, "offsetchange", { offset: 1.15 });
+      fireBindEvent(pager, "willchange", { index: 2, isDragged: true });
+      await waitSchedule();
+
+      addInlineStyle.mockClear();
+      fireBindEvent(pager, "offsetchange", { offset: 1.00002 });
+      fireEvent.touchend(pager, {});
+      await waitSchedule();
+
+      expect(addInlineStyle.mock.calls).toEqual([
+        [indicator, "transform", secondStyle.transform],
+        [indicator, "width", secondStyle.width],
+        [indicator, "transition-duration", undefined],
+      ]);
+      expect(setInlineStyles.mock.calls.filter(([element]) => element === indicator)).toHaveLength(
+        0,
+      );
+      expect(getProbeState(container, "indicator-style")).toEqual({
+        style: secondStyle,
+        transitionsEnabled: true,
+      });
+      expect(getProbeState(container, "context")).toEqual({ value: "two", visualValue: "two" });
+    } finally {
+      addInlineStyle.mockRestore();
+      setInlineStyles.mockRestore();
+    }
+  });
+
+  it("previews visual selection across the midpoint without overwriting indicator style and reverts on cancel", async () => {
+    const { container, getByTestId } = render(
+      <Tabs.Root defaultValue="two">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+          <Tabs.Trigger value="three">three</Tabs.Trigger>
+          <Tabs.Indicator data-testid="indicator" />
+        </Tabs.List>
+        <Tabs.Carousel swipeable>
+          <Tabs.CarouselCamera>
+            <Tabs.Content value="one">
+              <text>One</text>
+            </Tabs.Content>
+            <Tabs.Content value="two">
+              <text>Two</text>
+            </Tabs.Content>
+            <Tabs.Content value="three">
+              <text>Three</text>
+            </Tabs.Content>
+          </Tabs.CarouselCamera>
+        </Tabs.Carousel>
+        <IndicatorProbe />
+        <ContextProbe />
+      </Tabs.Root>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    fireBindEvent(getTrigger(container, "one"), "layoutchange", { width: 80, left: 0 });
+    fireBindEvent(getTrigger(container, "two"), "layoutchange", { width: 100, left: 80 });
+    fireBindEvent(getTrigger(container, "three"), "layoutchange", { width: 120, left: 180 });
+    await waitSchedule();
+
+    const secondStyle = { transform: "translateX(80px)", width: "100px" };
+    const indicator = getByTestId("indicator");
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+    const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
+    const setInlineStyles = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
+    try {
+      fireBindEvent(pager, "offsetchange", { offset: 1.6 });
+      await waitSchedule();
+      expect(getProbeState(container, "context")).toEqual({
+        value: "two",
+        visualValue: "three",
+      });
+      expect(getProbeState(container, "indicator-style")).toEqual({
+        style: secondStyle,
+        transitionsEnabled: true,
+      });
+      expect(setInlineStyles.mock.calls.filter(([element]) => element === indicator)).toHaveLength(
+        0,
+      );
+
+      addInlineStyle.mockClear();
+      fireBindEvent(pager, "offsetchange", { offset: 1.4 });
+      fireBindEvent(pager, "offsetchange", { offset: 1 });
+      await waitSchedule();
+      expect(getProbeState(container, "context")).toEqual({
+        value: "two",
+        visualValue: "two",
+      });
+      expect(addInlineStyle.mock.calls.slice(-3)).toEqual([
+        [indicator, "transform", secondStyle.transform],
+        [indicator, "width", secondStyle.width],
+        [indicator, "transition-duration", undefined],
+      ]);
+
+      addInlineStyle.mockClear();
+      fireBindEvent(pager, "offsetchange", { offset: -0.15 });
+      await waitSchedule();
+      expect(addInlineStyle.mock.calls).toEqual([
+        [indicator, "transform", "translateX(0px)"],
+        [indicator, "width", "80px"],
+        [indicator, "transition-duration", undefined],
+      ]);
+
+      addInlineStyle.mockClear();
+      fireBindEvent(pager, "offsetchange", { offset: 2.15 });
+      await waitSchedule();
+      expect(addInlineStyle.mock.calls).toEqual([
+        [indicator, "transform", "translateX(180px)"],
+        [indicator, "width", "120px"],
+        [indicator, "transition-duration", undefined],
+      ]);
+    } finally {
+      addInlineStyle.mockRestore();
+      setInlineStyles.mockRestore();
+    }
+  });
 });

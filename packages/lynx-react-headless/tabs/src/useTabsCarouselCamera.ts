@@ -1,4 +1,5 @@
 import * as React from "@lynx-js/react";
+import { runOnBackground } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import type {
   ViewPagerChangeEvent,
@@ -24,7 +25,9 @@ export function useTabsCarouselCamera({
   const tabsContext = useTabsContext();
   const carouselContext = useTabsCarouselContext();
   const swipingRef = React.useRef(false);
-  const { indicatorRef, pagerValues, triggerRects } = tabsContext;
+  const { indicatorRef, pagerValues, triggerRects, handlePagerWillChange } = tabsContext;
+  const pagerCount = pagerValues.length;
+  const lastVisualIndexRef = React.useMainThreadRef<number | null>(null);
   const indicatorRects = React.useMemo(
     () => pagerValues.map((value) => triggerRects[value] ?? null),
     [pagerValues, triggerRects],
@@ -50,20 +53,14 @@ export function useTabsCarouselCamera({
     (event: ViewPagerWillChangeEvent) => {
       "background only";
       bindwillchange?.(event);
-      if (event.detail.isDragged) {
-        tabsContext.handlePagerWillChange(event.detail.index);
-        if (carouselContext.swipeable && !swipingRef.current) {
-          swipingRef.current = true;
-          carouselContext.onSwipeStart?.();
-        }
+      // native viewpager는 페이지가 넘어가지 않고 되돌아가는 빠른 스와이프에서도 willchange를 보내고
+      // change를 보내지 않으므로, 선택 미리보기는 실제 offset 변화(handleIndicatorOffsetChange)에서 갱신한다.
+      if (event.detail.isDragged && carouselContext.swipeable && !swipingRef.current) {
+        swipingRef.current = true;
+        carouselContext.onSwipeStart?.();
       }
     },
-    [
-      bindwillchange,
-      carouselContext.onSwipeStart,
-      carouselContext.swipeable,
-      tabsContext.handlePagerWillChange,
-    ],
+    [bindwillchange, carouselContext.onSwipeStart, carouselContext.swipeable],
   );
 
   const handleChange = React.useCallback(
@@ -90,11 +87,23 @@ export function useTabsCarouselCamera({
       "main thread";
 
       const position = Number(event.detail.offset);
-      if (!Number.isFinite(position)) return;
+      if (!Number.isFinite(position) || pagerCount === 0) return;
 
-      const lowerIndex = Math.max(0, Math.floor(position));
-      const upperIndex = Math.min(indicatorRects.length - 1, Math.ceil(position));
-      const progress = Math.max(0, Math.min(1, position - lowerIndex));
+      const clampedPosition = Math.max(0, Math.min(pagerCount - 1, position));
+      const nearestPage = Math.round(clampedPosition);
+      const isSettled = Math.abs(clampedPosition - nearestPage) < 1e-4;
+      const effectivePosition = isSettled ? nearestPage : clampedPosition;
+
+      const lowerIndex = Math.floor(effectivePosition);
+      const upperIndex = Math.min(pagerCount - 1, Math.ceil(effectivePosition));
+      const progress = effectivePosition - lowerIndex;
+
+      const visualIndex = progress > 0.5 ? upperIndex : lowerIndex;
+      if (lastVisualIndexRef.current !== visualIndex) {
+        lastVisualIndexRef.current = visualIndex;
+        runOnBackground(handlePagerWillChange)(visualIndex);
+      }
+
       const lowerRect = indicatorRects[lowerIndex];
       const upperRect = indicatorRects[upperIndex] ?? lowerRect;
       if (!lowerRect) return;
@@ -109,14 +118,14 @@ export function useTabsCarouselCamera({
       // 느리게 출발하는 easing 때문에 Indicator가 거의 따라오지 못한다. 그동안만 transition을 끄고,
       // 페이지에 닿으면 inline 값을 지워(`undefined`) recipe transition으로 돌아간다.
       // background commit이 inline style을 통째로 바꾸므로 매 frame 다시 쓴다.
-      const transitionDuration = position === Math.round(position) ? undefined : "0s";
+      const transitionDuration = isSettled ? undefined : "0s";
       indicatorRef.current?.setStyleProperties({
         transform: `translateX(${x}px)`,
         width: `${width}px`,
         "transition-duration": transitionDuration as string,
       });
     },
-    [indicatorRects, indicatorRef],
+    [handlePagerWillChange, indicatorRects, indicatorRef, lastVisualIndexRef, pagerCount],
   );
 
   return React.useMemo(
