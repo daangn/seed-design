@@ -73,6 +73,7 @@ export interface SheetContextValue {
   enableDragToClose?: boolean;
   flingEnabled?: boolean;
   resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
+  onPositionChange?: (position: number) => void;
   claimedGestureAngles?: [number, number][];
   presenceStateMTRef?: MainThreadRef<PresenceState>;
 }
