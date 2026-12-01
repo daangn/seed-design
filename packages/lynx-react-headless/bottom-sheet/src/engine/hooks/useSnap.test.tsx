@@ -928,6 +928,27 @@ describe("drag release", () => {
     expect(await positions()).toEqual([500]);
   });
 
+  it("reports the clamped position a horizontal sheet draws past its opened size", async () => {
+    type PositionGlobals = typeof globalThis & { __sheetPositions?: number[] };
+    const sheet = await setup({
+      side: "right",
+      snapPoints: [300],
+      onPositionChange: (position) => {
+        "main thread";
+        ((globalThis as PositionGlobals).__sheetPositions ??= []).push(position);
+      },
+    });
+    // A spring can overshoot the opened size, which the horizontal sheet does not draw.
+    await sheet.frame(320);
+    const positions = await runOnMainThread(() => {
+      "main thread";
+      const recorded = (globalThis as PositionGlobals).__sheetPositions ?? [];
+      (globalThis as PositionGlobals).__sheetPositions = [];
+      return recorded;
+    })();
+    expect(positions).toEqual([300]);
+  });
+
   it("snaps to the nearest point on a fast release when flingEnabled is false", async () => {
     const sheet = await renderSheet({ flingEnabled: false });
     await sheet.drag(-20, { velocity: 3000 });
