@@ -4,7 +4,13 @@
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
 // the sheet position after background style updates, fade the backdrop from a snap point, resolve
 // ranged fit snap points and report snap targets when they start.
-import { runOnBackground, runOnMainThread, useMainThreadRef, useMemo } from "@lynx-js/react";
+import {
+  runOnBackground,
+  runOnMainThread,
+  useEffect,
+  useMainThreadRef,
+  useMemo,
+} from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
 
 import { noop, useMemoizedFn } from "@lynx-js/lynx-ui-common";
@@ -450,6 +456,57 @@ export function useSnap({
     runOnMainThread(controller.showMT)(opts);
   });
 
+  /** 측정한 내용 크기로 fit 지점을 풀어 snap 지점의 위치를 정한다. */
+  function resolveFitSnapPointsMT(fitSize: number) {
+    "main thread";
+    // upstream의 Main Thread 배열 캡처 우회: 로컬 별칭을 통해 map을 호출한다. 별칭 제거 시 map 호출 오류가 보고되어 유지한다.
+    const innerSnapPointValues = snapPointValues;
+    const innerSnapOffsets = snapOffsets;
+    const innerFitSizeRanges = fitSizeRanges;
+    resolvedSnapPointMTRef.current = innerSnapPointValues.map((v, i) =>
+      v === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : v,
+    );
+    resolvedSnapOffsetsMTRef.current = innerSnapOffsets.map((o, i) =>
+      o === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : o,
+    );
+  }
+
+  /** snap 지점의 위치가 바뀌어 fade 구간이 달라졌으면, 멈춰 있거나 snap 중인 시트의 배경 농도 매핑을 다시 만든다. */
+  function refreshFadeProgressMT() {
+    "main thread";
+    if (fadeFromIndex === undefined) return;
+    const presence = controller.presenceStateMTRef.current;
+    if (presence !== PresenceState.Entering && presence !== PresenceState.Entered) return;
+    const mapping = progressMappingMTRef.current;
+    if (mapping.kind === "drag") return;
+    const fade = getFadeRangeMT();
+    if (fade?.lower === mapping.fadeRange?.lower && fade?.upper === mapping.fadeRange?.upper)
+      return;
+    const target = getTargetForSnap(controller.snapIndexMTRef.current);
+    if (target >= 0) beginSnapProgressMT(target);
+  }
+
+  /**
+   * snap 지점이나 viewport가 바뀌면 저장해 둔 fit 결과를 새 값으로 다시 푼다. 내용 크기가 min·max에 걸려 있으면
+   * viewport가 바뀌어도 layoutchange가 오지 않으므로 여기서 맞춘다.
+   */
+  function syncResolvedSnapPointsMT() {
+    "main thread";
+    if (!hasFitSnapPoint) {
+      resolvedSnapPointMTRef.current = [];
+      resolvedSnapOffsetsMTRef.current = [];
+      return;
+    }
+    if (fitSizeMTRef.current <= 0) return;
+    resolveFitSnapPointsMT(fitSizeMTRef.current);
+    refreshFadeProgressMT();
+  }
+
+  // 같은 렌더에서 SheetContent가 대기 중인 진입을 풀기 전에 실행되도록, 그 effect보다 먼저 선언한다.
+  useEffect(() => {
+    runOnMainThread(syncResolvedSnapPointsMT)();
+  }, [snapPointValues, snapOffsets, fitSizeRanges, hasFitSnapPoint]);
+
   function handleSheetLayoutChangeMT(e: {
     detail?: { height?: number; width?: number };
     params?: { height?: number; width?: number };
@@ -459,36 +516,28 @@ export function useSnap({
     const layoutSize = getMainAxisLayoutSize(resolvedSide, e);
     sheetSizeMTRef.current = layoutSize;
 
-    // upstream의 Main Thread 배열 캡처 우회: 로컬 별칭을 통해 map을 호출한다. 별칭 제거 시 map 호출 오류가 보고되어 유지한다.
-    const innerSnapPointValues = snapPointValues;
-    const innerSnapOffsets = snapOffsets;
-    const innerFitSizeRanges = fitSizeRanges;
-
     if (hasFitSnapPoint) {
       if (fitSizeMTRef.current === 0 && layoutSize <= 0) return;
       const previousFitSize = fitSizeMTRef.current;
       const fitSize = layoutSize > 0 ? layoutSize : previousFitSize;
       fitSizeMTRef.current = fitSize;
-      resolvedSnapPointMTRef.current = innerSnapPointValues.map((v, i) =>
-        v === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : v,
-      );
-      resolvedSnapOffsetsMTRef.current = innerSnapOffsets.map((o, i) =>
-        o === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : o,
-      );
+      resolveFitSnapPointsMT(fitSize);
       if (controller.resolvePendingSnapMT()) return;
       // 첫 layout은 자식 배치 전이라 padding만 잡힐 수 있다. 진입 중이거나 열린 fit 지점은 바뀐 크기로 다시 snap한다.
       const presence = controller.presenceStateMTRef.current;
       const index = Math.max(
         0,
-        Math.min(controller.snapIndexMTRef.current, innerSnapPointValues.length - 1),
+        Math.min(controller.snapIndexMTRef.current, snapPointValues.length - 1),
       );
       if (
         fitSize !== previousFitSize &&
         (presence === PresenceState.Entering || presence === PresenceState.Entered) &&
         progressMappingMTRef.current.kind !== "drag" &&
-        innerSnapPointValues[index] === -1
+        snapPointValues[index] === -1
       ) {
         controller.snapToMT(index, { isEntry: presence === PresenceState.Entering });
+      } else {
+        refreshFadeProgressMT();
       }
     } else if (contentSizeMTRef.current !== maxSnapSize) {
       updateContentSizeMT(maxSnapSize);

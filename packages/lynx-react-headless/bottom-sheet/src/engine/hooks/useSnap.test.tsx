@@ -392,6 +392,21 @@ describe("sheet progress across layout changes", () => {
     await sheet.frame(100);
     expect((await sheet.state()).progress).toBeCloseTo(0.5);
   });
+
+  it("moves the fade bounds with a fit snap point while the sheet rests at another point", async () => {
+    const sheet = await setup({
+      snapPoints: [200, { fit: true, min: 100, max: 600 }],
+      fadeFromIndex: 1,
+    });
+    await sheet.layout(400);
+    await sheet.show(false);
+    expect((await sheet.state()).progress).toBe(0);
+
+    // The fit point drops below the resting point, so the resting point is now past the fade.
+    await sheet.layout(100);
+    expect(targets).toEqual([]);
+    expect(await sheet.state()).toMatchObject({ position: 200, progress: 1 });
+  });
 });
 
 describe("fit size changes after the first layout", () => {
@@ -463,6 +478,33 @@ describe("ranged fit snap points", () => {
 
     await sheet.layout(700);
     expect(targets.at(-1)).toBe(500);
+  });
+
+  it("resolves the fit snap points again when the viewport changes", async () => {
+    let api: Snap | undefined;
+    function Harness({ screenHeight }: { screenHeight: number }) {
+      const snap = useSnap({
+        snapPoints: [{ fit: true, min: 100, max: "50%" }, "75%"],
+        screenHeight,
+      });
+      useEffect(() => {
+        api = snap;
+      });
+      return <view main-thread:ref={snap.setSheetMTRef} />;
+    }
+    const offsets = () => runOnMainThread(api!.getResolvedSnapOffsets)();
+    const { rerender } = render(<Harness screenHeight={800} />, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+    await waitSchedule();
+    await runOnMainThread(api!.handleSheetLayoutChangeMT)({ detail: { height: 500 } });
+    expect(await offsets()).toEqual([400, 600]);
+
+    // The content stays at the old max, so no layoutchange follows the new viewport.
+    rerender(<Harness screenHeight={600} />);
+    await waitSchedule();
+    expect(await offsets()).toEqual([300, 450]);
   });
 
   it("keeps the current snap point when expand meets another snap point at the same size", async () => {
