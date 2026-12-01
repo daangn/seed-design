@@ -1,7 +1,8 @@
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: own progress transitions and cancel superseded operations.
+// Modified by SEED Design: own progress transitions, cancel superseded operations and report snap
+// targets when they start.
 
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
@@ -27,6 +28,7 @@ export interface SheetControllerAnimationDeps {
   getTargetForSnap: (index: number) => number;
   getResolvedSnapPointValues: () => number[];
   onSnapChangeMT: (index: number, value: number) => void;
+  onActiveSnapChangeMT: (index: number, value: number) => void;
   enterAnimation: SheetTransition;
   exitAnimation: SheetTransition;
   initialSnap: number;
@@ -54,6 +56,7 @@ export function useSheetController(
     getTargetForSnap,
     getResolvedSnapPointValues,
     onSnapChangeMT,
+    onActiveSnapChangeMT,
     enterAnimation,
     exitAnimation,
     initialSnap,
@@ -82,6 +85,8 @@ export function useSheetController(
   const transitionIdMTRef = useMainThreadRef(0);
   // 완료 전에도 진행 중인 snap의 index를 알아야 크기가 바뀐 fit 지점으로 다시 snap할 수 있다.
   const snapIndexMTRef = useMainThreadRef(initialSnap);
+  // 마지막으로 알린 snap 목표다. 열림 진입마다 -1로 비워 같은 index여도 다시 알린다.
+  const activeSnapIndexMTRef = useMainThreadRef(-1);
 
   function completeSnapTransition(index: number, value: number) {
     "main thread";
@@ -120,6 +125,7 @@ export function useSheetController(
     }
 
     if (presenceStateMTRef.current === PresenceState.Left) {
+      activeSnapIndexMTRef.current = -1;
       enter();
     }
 
@@ -128,6 +134,11 @@ export function useSheetController(
     const defaultConfig = opts?.isEntry ? enterAnimation : undefined;
 
     const clampedIndex = Math.max(0, Math.min(index, values.length - 1));
+    // 같은 목표로 다시 snap하면(같은 지점으로 놓은 drag, fit 재측정) 알리지 않는다.
+    if (activeSnapIndexMTRef.current !== clampedIndex) {
+      activeSnapIndexMTRef.current = clampedIndex;
+      onActiveSnapChangeMT(clampedIndex, values[clampedIndex]);
+    }
 
     if (opts?.animate === false) {
       yRef.current.jump(target);
@@ -156,6 +167,7 @@ export function useSheetController(
     }
 
     enter();
+    activeSnapIndexMTRef.current = -1;
     snapToMT(initialSnap, {
       animate: opts?.animate,
       animationConfig: opts?.animationConfig,

@@ -11,7 +11,13 @@ import type { PresenceState } from "@lynx-js/lynx-ui-presence";
 import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 
-import type { SheetSide, SheetTransition } from "../types";
+import type {
+  SheetReleaseDecision,
+  SheetReleaseInfo,
+  SheetSide,
+  SheetSnapPoint,
+  SheetTransition,
+} from "../types";
 import type { SheetResolvedSide } from "../utils";
 
 export interface SheetMethods {
@@ -46,9 +52,11 @@ export interface SheetContextValue {
   onShowChange?: (show: boolean) => void;
   sheetProgress: MainThreadRef<MotionValue<number>>;
   registerMethods: (methods: SheetMethods | null) => void;
-  snapPoints?: Array<number | string>;
+  snapPoints?: SheetSnapPoint[];
   initialSnap?: number;
   onSnapChange?: (index: number, value: number) => void;
+  onActiveSnapChange?: (index: number, value: number) => void;
+  fadeFromIndex?: number;
   side: SheetSide;
   enableRTL: boolean;
   resolvedSide: SheetResolvedSide;
@@ -63,15 +71,30 @@ export interface SheetContextValue {
   dismissThreshold?: number;
   handleOnly?: boolean;
   enableDragToClose?: boolean;
+  flingEnabled?: boolean;
+  resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
   claimedGestureAngles?: [number, number][];
   presenceStateMTRef?: MainThreadRef<PresenceState>;
 }
 
+/**
+ * 한 제스처를 누가 처리하는지다. 시트 안의 자식(스크롤 목록, 드래그 금지 영역)이 터치 시작 버블에서 먼저 정한다.
+ * - `none`: 자식이 관여하지 않았다. 시트가 평소대로 판정한다.
+ * - `pending`: 스크롤 목록이 아직 정하지 않았다. 시트는 정해질 때까지 claim하지 않는다.
+ * - `child`: 자식이 가졌다. 시트는 이 제스처를 받지 않는다.
+ * - `sheet`: 자식이 시트에 넘겼다. 시트가 평소대로 판정한다.
+ * 제스처가 끝나면 `none`으로 돌린다.
+ */
+export type SheetGestureOwner = "none" | "pending" | "child" | "sheet";
+
 export interface SheetDragContextValue {
+  /** SheetContent 안에서만 있다. */
+  gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
   dragHandlers: {
     handleTouchStartMT: (e: MainThread.TouchEvent) => void;
     handleTouchMoveMT: (e: MainThread.TouchEvent) => void;
     handleTouchEndMT: (e: MainThread.TouchEvent) => void;
+    handleTouchCancelMT: (e: MainThread.TouchEvent) => void;
   };
 }
 

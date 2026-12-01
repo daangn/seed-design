@@ -1,5 +1,5 @@
-import { runOnMainThread, useEffect, type MainThreadRef } from "@lynx-js/react";
-import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { createRef, runOnMainThread, useEffect, type MainThreadRef } from "@lynx-js/react";
+import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { useMotionValueRef, type MotionValue } from "@lynx-js/motion/mini";
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,13 @@ import { SheetRoot } from "../SheetRoot";
 import { SheetContent } from "../SheetContent";
 import { SheetHandle } from "../SheetHandle";
 import { SheetView } from "../SheetView";
+import type { SheetReleaseDecision, SheetReleaseInfo, SheetRootRef } from "../types";
+import { BottomSheetContent, BottomSheetRoot } from "../../BottomSheet";
+import {
+  useBottomSheetNoDrag,
+  useBottomSheetScrollHandoff,
+  type UseBottomSheetScrollHandoffOptions,
+} from "../../useBottomSheetScrollHandoff";
 
 type TestMotion = {
   finish: (target: number) => void;
@@ -340,6 +347,66 @@ describe("sheet progress across layout changes", () => {
     await sheet.frame(300);
     expect((await sheet.state()).progress).toBeCloseTo(0.5);
   });
+
+  it("fades between the snap point below fadeFromIndex and the fadeFromIndex snap point", async () => {
+    const sheet = await setup({ snapPoints: [200, 400, 600], fadeFromIndex: 1 });
+    await sheet.layout(600);
+    await sheet.show(false);
+    expect((await sheet.state()).progress).toBe(0);
+    await sheet.snapTo(2);
+    await sheet.frame(300);
+    expect((await sheet.state()).progress).toBeCloseTo(0.5);
+    await sheet.frame(500);
+    expect((await sheet.state()).progress).toBe(1);
+    await sheet.finish(600);
+    await sheet.drag();
+    await sheet.frame(450);
+    expect((await sheet.state()).progress).toBe(1);
+    await sheet.frame(350);
+    expect((await sheet.state()).progress).toBeCloseTo(0.75);
+    await sheet.close();
+    await sheet.frame(250);
+    expect((await sheet.state()).progress).toBeCloseTo(0.25);
+    await sheet.frame(100);
+    expect((await sheet.state()).progress).toBe(0);
+  });
+
+  it("takes the lower fade bound by position when snap points are not sorted", async () => {
+    const sheet = await setup({ snapPoints: [400, 200, 600], fadeFromIndex: 0, initialSnap: 2 });
+    await sheet.layout(600);
+    await sheet.show(false);
+    expect((await sheet.state()).progress).toBe(1);
+    await sheet.snapTo(1);
+    await sheet.frame(300);
+    expect((await sheet.state()).progress).toBeCloseTo(0.5);
+  });
+
+  it("fades from the closed position when fadeFromIndex is the lowest snap point", async () => {
+    const sheet = await setup({ snapPoints: [200, 400], fadeFromIndex: 0, initialSnap: 1 });
+    await sheet.layout(400);
+    await sheet.show(false);
+    expect((await sheet.state()).progress).toBe(1);
+    await sheet.close();
+    await sheet.frame(300);
+    expect((await sheet.state()).progress).toBe(1);
+    await sheet.frame(100);
+    expect((await sheet.state()).progress).toBeCloseTo(0.5);
+  });
+
+  it("moves the fade bounds with a fit snap point while the sheet rests at another point", async () => {
+    const sheet = await setup({
+      snapPoints: [200, { fit: true, min: 100, max: 600 }],
+      fadeFromIndex: 1,
+    });
+    await sheet.layout(400);
+    await sheet.show(false);
+    expect((await sheet.state()).progress).toBe(0);
+
+    // The fit point drops below the resting point, so the resting point is now past the fade.
+    await sheet.layout(100);
+    expect(targets).toEqual([]);
+    expect(await sheet.state()).toMatchObject({ position: 200, progress: 1 });
+  });
 });
 
 describe("fit size changes after the first layout", () => {
@@ -395,6 +462,76 @@ describe("fit size changes after the first layout", () => {
     await sheet.layout(400);
     expect(targets).toEqual([]);
     expect((await sheet.state()).position).toBe(100);
+  });
+});
+
+describe("ranged fit snap points", () => {
+  it("clamps the measured content size to the range and follows content size changes", async () => {
+    const sheet = await setup({ snapPoints: [{ fit: true, min: 320, max: 500 }] });
+    await sheet.show(false);
+    await sheet.layout(200);
+    expect((await sheet.state()).position).toBe(320);
+
+    await sheet.layout(400);
+    expect(targets.at(-1)).toBe(400);
+    await sheet.finish(400);
+
+    await sheet.layout(700);
+    expect(targets.at(-1)).toBe(500);
+  });
+
+  it("resolves the fit snap points again when the viewport changes", async () => {
+    let api: Snap | undefined;
+    function Harness({ screenHeight }: { screenHeight: number }) {
+      const snap = useSnap({
+        snapPoints: [{ fit: true, min: 100, max: "50%" }, "75%"],
+        screenHeight,
+      });
+      useEffect(() => {
+        api = snap;
+      });
+      return <view main-thread:ref={snap.setSheetMTRef} />;
+    }
+    const offsets = () => runOnMainThread(api!.getResolvedSnapOffsets)();
+    const { rerender } = render(<Harness screenHeight={800} />, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+    await waitSchedule();
+    await runOnMainThread(api!.handleSheetLayoutChangeMT)({ detail: { height: 500 } });
+    expect(await offsets()).toEqual([400, 600]);
+
+    // The content stays at the old max, so no layoutchange follows the new viewport.
+    rerender(<Harness screenHeight={600} />);
+    await waitSchedule();
+    expect(await offsets()).toEqual([300, 450]);
+  });
+
+  it("keeps the current snap point when expand meets another snap point at the same size", async () => {
+    const active: number[] = [];
+    const sheet = await setup({
+      snapPoints: [
+        { fit: true, min: 320, max: "50%" },
+        { fit: true, min: 320, max: 600 },
+      ],
+      onActiveSnapChange: (index) => active.push(index),
+    });
+    await sheet.layout(300);
+    await sheet.show(false);
+    await sheet.snapTo(1, false);
+    expect((await sheet.state()).position).toBe(320);
+    await runOnMainThread(sheet.snap.expandMT)();
+    await waitSchedule();
+    expect(active).toEqual([0, 1]);
+
+    // 내용이 커지면 현재 index의 범위로 다시 snap하고, 두 지점이 갈라진다.
+    await sheet.layout(500);
+    expect(targets.at(-1)).toBe(500);
+    await sheet.finish(500);
+    await runOnMainThread(sheet.snap.collapseMT)();
+    await waitSchedule();
+    expect(targets.at(-1)).toBe(400);
+    expect(active).toEqual([0, 1, 0]);
   });
 });
 
@@ -540,6 +677,394 @@ describe("sheet drag end", () => {
   });
 });
 
+describe("active snap change", () => {
+  // snapPoints [300, 500, 700]은 index 0에서 연다.
+  function finish(target: number) {
+    return runOnMainThread((value: number) => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(value);
+    })(target);
+  }
+
+  async function renderSheet() {
+    const events: string[] = [];
+    const ref = createRef<SheetRootRef>();
+    const { container } = render(
+      <SheetRoot
+        ref={ref}
+        defaultShow
+        snapPoints={[300, 500, 700]}
+        screenHeight={800}
+        onActiveSnapChange={(index, value) => events.push(`active ${index} ${value}`)}
+        onSnapChange={(index, value) => events.push(`snap ${index} ${value}`)}
+      >
+        <SheetContent className="sheet-outer" />
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const position = [...pending.keys()][0];
+    if (!position) throw new Error("Expected the sheet to start entering");
+    const target = container.querySelector(".sheet-outer");
+    if (!target || !ref.current) throw new Error("Expected the sheet to mount");
+    const sheetRef = ref.current;
+    return {
+      events,
+      position,
+      ref: sheetRef,
+      async drag(y: number) {
+        fireEvent.touchstart(target, { detail: { x: 0, y: 0 } });
+        fireEvent.touchmove(target, { detail: { x: 0, y } });
+        fireEvent.touchend(target, { detail: { x: 0, y } });
+        await waitSchedule();
+      },
+      async settle(value: number) {
+        await finish(value);
+        await waitSchedule();
+      },
+    };
+  }
+
+  it("reports the entry snap when the sheet starts opening", async () => {
+    const sheet = await renderSheet();
+    expect(sheet.events).toEqual(["active 0 300"]);
+    await sheet.settle(300);
+    expect(sheet.events).toEqual(["active 0 300"]);
+  });
+
+  it("reports a drag release target when the animation starts and onSnapChange after it ends", async () => {
+    const sheet = await renderSheet();
+    await sheet.settle(300);
+    await sheet.drag(-200);
+    expect(sheet.position.get()).toBe(500);
+    expect(sheet.events).toEqual(["active 0 300", "active 1 500"]);
+    await sheet.settle(500);
+    expect(sheet.events).toEqual(["active 0 300", "active 1 500", "snap 1 500"]);
+  });
+
+  it("does not report a drag released back to the same snap point", async () => {
+    const sheet = await renderSheet();
+    await sheet.settle(300);
+    await sheet.drag(50);
+    expect(targets.at(-1)).toBe(300);
+    await sheet.settle(300);
+    expect(sheet.events).toEqual(["active 0 300"]);
+  });
+
+  it("reports only the new target when a snap interrupts another", async () => {
+    const sheet = await renderSheet();
+    await sheet.settle(300);
+    sheet.ref.snapTo(1);
+    await waitSchedule();
+    sheet.ref.expand();
+    await waitSchedule();
+    expect(sheet.events).toEqual(["active 0 300", "active 1 500", "active 2 700"]);
+    await sheet.settle(700);
+    expect(sheet.events).toEqual(["active 0 300", "active 1 500", "active 2 700", "snap 2 700"]);
+  });
+
+  it("does not report a close, and reports the entry snap again on reopen", async () => {
+    const sheet = await renderSheet();
+    await sheet.settle(300);
+    sheet.ref.close();
+    await waitSchedule();
+    expect(targets.at(-1)).toBe(0);
+    await sheet.settle(0);
+    expect(sheet.events).toEqual(["active 0 300"]);
+    sheet.ref.open();
+    await waitSchedule();
+    expect(sheet.events).toEqual(["active 0 300", "active 0 300"]);
+  });
+});
+
+describe("drag release", () => {
+  type ReleaseGlobals = typeof globalThis & { __sheetReleaseInfo?: SheetReleaseInfo };
+
+  function finish(target: number) {
+    return runOnMainThread((value: number) => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(value);
+    })(target);
+  }
+
+  // snapPoints [300, 500, 700]으로 300에서 연다. 기본 dismissThreshold로 닫힘 기준선은 300 - 120 = 180이다.
+  async function renderSheet(
+    props: {
+      flingEnabled?: boolean;
+      resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
+    } = {},
+  ) {
+    const onOpenChange = vi.fn();
+    const active: number[] = [];
+    const { container } = render(
+      <BottomSheetRoot
+        defaultOpen
+        snapPoints={[300, 500, 700]}
+        screenHeight={800}
+        onOpenChange={onOpenChange}
+        onActiveSnapChange={(index) => active.push(index)}
+        {...props}
+      >
+        <BottomSheetContent className="sheet-outer" />
+      </BottomSheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const position = [...pending.keys()][0];
+    if (!position) throw new Error("Expected the sheet to start entering");
+    await finish(300);
+    await waitSchedule();
+    const target = container.querySelector(".sheet-outer");
+    if (!target) throw new Error("Expected the drag target to mount");
+    targets.length = 0;
+    active.length = 0;
+    return {
+      position,
+      onOpenChange,
+      active,
+      async drag(y: number, { velocity = 0, cancel = false } = {}) {
+        fireEvent.touchstart(target, { detail: { x: 0, y: 0 } });
+        fireEvent.touchmove(target, { detail: { x: 0, y } });
+        position.updateVelocity(velocity);
+        if (cancel) fireEvent.touchcancel(target, { detail: { x: 0, y } });
+        else fireEvent.touchend(target, { detail: { x: 0, y } });
+        await waitSchedule();
+      },
+    };
+  }
+
+  function releaseInfo() {
+    return runOnMainThread(() => {
+      "main thread";
+      const info = (globalThis as ReleaseGlobals).__sheetReleaseInfo;
+      delete (globalThis as ReleaseGlobals).__sheetReleaseInfo;
+      return info;
+    })();
+  }
+
+  it("closes from where it was released when the resolver returns close", async () => {
+    const sheet = await renderSheet({
+      resolveRelease: () => {
+        "main thread";
+        return { close: true };
+      },
+    });
+    await sheet.drag(-100);
+    expect(targets).toEqual([0]);
+    expect(sheet.onOpenChange.mock.calls).toEqual([[false, { reason: "drag" }]]);
+  });
+
+  it("snaps to the index the resolver returns, ignoring the fling", async () => {
+    const sheet = await renderSheet({
+      resolveRelease: () => {
+        "main thread";
+        return { snap: 2 };
+      },
+    });
+    await sheet.drag(-20, { velocity: -3000 });
+    expect(targets).toEqual([700]);
+    expect(sheet.active).toEqual([2]);
+    expect(sheet.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the default decision when the resolver returns undefined", async () => {
+    const sheet = await renderSheet({
+      resolveRelease: (info) => {
+        "main thread";
+        (globalThis as ReleaseGlobals).__sheetReleaseInfo = info;
+        return undefined;
+      },
+    });
+    await sheet.drag(-180);
+    expect(targets).toEqual([500]);
+    expect(sheet.active).toEqual([1]);
+    expect(await releaseInfo()).toEqual({
+      index: 0,
+      offset: 480,
+      delta: 180,
+      velocity: 0,
+      canceled: false,
+    });
+  });
+
+  it("reports a touchcancel to the resolver", async () => {
+    const sheet = await renderSheet({
+      resolveRelease: (info) => {
+        "main thread";
+        (globalThis as ReleaseGlobals).__sheetReleaseInfo = info;
+        return undefined;
+      },
+    });
+    await sheet.drag(60, { cancel: true });
+    expect(await releaseInfo()).toMatchObject({
+      index: 0,
+      offset: 240,
+      delta: -60,
+      canceled: true,
+    });
+    expect(targets).toEqual([300]);
+  });
+
+  it("snaps to the nearest point on a fast release when flingEnabled is false", async () => {
+    const sheet = await renderSheet({ flingEnabled: false });
+    await sheet.drag(-20, { velocity: 3000 });
+    expect(targets).toEqual([300]);
+    expect(sheet.active).toEqual([]);
+  });
+});
+
+describe("scroll handoff", () => {
+  function List(props: UseBottomSheetScrollHandoffOptions) {
+    const handoffProps = useBottomSheetScrollHandoff(props);
+    return (
+      <scroll-view className="list" scroll-orientation="vertical" {...handoffProps}>
+        <view className="list-item" />
+      </scroll-view>
+    );
+  }
+
+  function NoDrag() {
+    const noDragProps = useBottomSheetNoDrag();
+    return <view className="no-drag" {...noDragProps} />;
+  }
+
+  // scroll-view는 testing library의 `fireEvent.scroll` 대상이 아니라 native 이벤트를 직접 보낸다.
+  function scrollTo(element: Element, scrollTop: number) {
+    const init = { eventType: "bindEvent", eventName: "scroll", detail: { scrollTop } };
+    const event = createEvent("bindEvent:scroll", element, init);
+    Object.assign(event, init);
+    element.dispatchEvent(event);
+  }
+
+  // 목록 안에서 시작한 touch가 목록과 시트로 올라가야 한다. @lynx-js/react 0.117의 `fireEvent`는 touch를 버블시키지
+  // 않고 init을 event에 다시 대입해 `bubbles`도 넘길 수 없으므로 `scrollTo`처럼 직접 보낸다. testing library는
+  // main thread 핸들러에 event를 복사해 넘기며 런타임이 붙이는 `stopPropagation`을 빠뜨리므로 함께 넣는다.
+  function touch(element: Element, eventName: string, y: number) {
+    const init = { eventType: "bindEvent", eventName, detail: { x: 0, y } };
+    const event = createEvent(`bindEvent:${eventName}`, element, { ...init, bubbles: true });
+    Object.assign(event, init, {
+      stopPropagation: () => Event.prototype.stopPropagation.call(event),
+    });
+    element.dispatchEvent(event);
+  }
+
+  async function renderSheet(options: UseBottomSheetScrollHandoffOptions = {}) {
+    const { container } = render(
+      <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+        <SheetContent className="sheet-outer">
+          <List {...options} />
+          <NoDrag />
+        </SheetContent>
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const position = [...pending.keys()][0];
+    if (!position) throw new Error("Expected the sheet to start entering");
+    await runOnMainThread(() => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(300);
+    })();
+    await waitSchedule();
+    const query = (selector: string) => {
+      const element = container.querySelector(selector);
+      if (!element) throw new Error(`Expected ${selector} to mount`);
+      return element;
+    };
+    return {
+      position,
+      query,
+      drag(selector: string, moves: number[]) {
+        const target = query(selector);
+        touch(target, "touchstart", 0);
+        for (const y of moves) touch(target, "touchmove", y);
+        touch(target, "touchend", moves.at(-1) ?? 0);
+      },
+    };
+  }
+
+  it("leaves a gesture that starts on a scrolled list to the list", async () => {
+    const sheet = await renderSheet();
+    scrollTo(sheet.query(".list"), 120);
+    sheet.drag(".list-item", [10, 50]);
+    expect(sheet.position.get()).toBe(300);
+
+    // 제스처가 끝나면 주인을 비우므로 목록 밖에서 시작한 다음 제스처는 시트가 받는다.
+    sheet.drag(".sheet-outer", [10, 50]);
+    expect(sheet.position.get()).toBe(250);
+  });
+
+  it("drags the sheet down from a list at its top", async () => {
+    const sheet = await renderSheet();
+    sheet.drag(".list-item", [10, 50]);
+    expect(sheet.position.get()).toBe(250);
+  });
+
+  it("leaves an upward gesture from a list at its top to the list", async () => {
+    const sheet = await renderSheet();
+    sheet.drag(".list-item", [-10, -50]);
+    expect(sheet.position.get()).toBe(300);
+  });
+
+  it("gives every vertical gesture to the sheet when the list does not scroll", async () => {
+    const sheet = await renderSheet({ scrollEnabled: false });
+    expect(sheet.query(".list").getAttribute("enable-scroll")).toBe("false");
+    scrollTo(sheet.query(".list"), 120);
+    sheet.drag(".list-item", [10, 50]);
+    expect(sheet.position.get()).toBe(250);
+  });
+
+  it("ignores a gesture that starts in a no-drag area", async () => {
+    const sheet = await renderSheet();
+    sheet.drag(".no-drag", [10, 50]);
+    expect(sheet.position.get()).toBe(300);
+  });
+
+  it("does not drag an outer sheet with a gesture an inner sheet's list or no-drag area takes", async () => {
+    const { container } = render(
+      <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+        <SheetContent>
+          <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+            <SheetContent>
+              <List />
+              <NoDrag />
+            </SheetContent>
+          </SheetRoot>
+        </SheetContent>
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const positions = [...pending.keys()];
+    expect(positions).toHaveLength(2);
+    await runOnMainThread(() => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(300);
+    })();
+    await waitSchedule();
+    const query = (selector: string) => container.querySelector(selector)!;
+    function drag(selector: string, moves: number[]) {
+      const target = query(selector);
+      touch(target, "touchstart", 0);
+      for (const y of moves) touch(target, "touchmove", y);
+      touch(target, "touchend", moves.at(-1) ?? 0);
+    }
+
+    scrollTo(query(".list"), 120);
+    drag(".list-item", [10, 50]);
+    expect(positions.map((position) => position.get())).toEqual([300, 300]);
+
+    drag(".no-drag", [10, 50]);
+    expect(positions.map((position) => position.get())).toEqual([300, 300]);
+  });
+
+  it("claims in the same move the list hands the gesture over, whatever its distance", async () => {
+    const sheet = await renderSheet();
+    sheet.drag(".list-item", [100]);
+    expect(sheet.position.get()).toBe(200);
+  });
+});
+
 describe("sheet layer measurement", () => {
   function renderSheet(props: { screenHeight?: number; side?: "bottom" | "right" } = {}) {
     const { container } = render(
@@ -632,6 +1157,50 @@ describe("sheet layer measurement", () => {
     expect(outer.style.height).toBe("1266px");
     // 인라인 style 갱신은 기존 인라인 style을 모두 지우므로, main thread가 적용한 위치를 다시 적용해야 한다.
     expect(outer.style.transform).toBe("translate(0px, -300px)");
+  });
+
+  it("limits the content view to the ranged fit sizes and keeps the dragged snap point on a tie", async () => {
+    const active: number[] = [];
+    const ref = createRef<SheetRootRef>();
+    const { container } = render(
+      <SheetRoot
+        ref={ref}
+        defaultShow
+        screenHeight={800}
+        snapPoints={[
+          { fit: true, min: 320, max: "50%" },
+          { fit: true, min: 200, max: 600 },
+        ]}
+        onActiveSnapChange={(index) => active.push(index)}
+      >
+        <SheetContent className="sheet-outer" innerClassName="sheet-inner" />
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const outer = container.querySelector(".sheet-outer");
+    const inner = container.querySelector(".sheet-inner") as HTMLElement | null;
+    if (!outer || !inner || !ref.current) throw new Error("Expected the sheet to mount");
+    expect(inner.style.minHeight).toBe("320px");
+    expect(inner.style.maxHeight).toBe("600px");
+
+    // 내용이 min보다 작아 두 지점이 모두 320이 된다.
+    fireEvent.layoutchange(inner, { detail: { width: 400, height: 320 } });
+    await waitSchedule();
+    await runOnMainThread(() => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(320);
+    })();
+    ref.current.snapTo(1);
+    await waitSchedule();
+    expect(active).toEqual([0, 1]);
+
+    fireEvent.touchstart(outer, { detail: { x: 0, y: 0 } });
+    fireEvent.touchmove(outer, { detail: { x: 0, y: 30 } });
+    fireEvent.touchend(outer, { detail: { x: 0, y: 30 } });
+    await waitSchedule();
+    expect(targets.at(-1)).toBe(320);
+    expect(active).toEqual([0, 1]);
   });
 
   it("keeps the last size when a hidden layer reports zero", async () => {

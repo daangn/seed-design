@@ -1,0 +1,117 @@
+import { useMainThreadRef } from "@lynx-js/react";
+import type { MainThread } from "@lynx-js/types";
+import { useSheetDragContext } from "./engine";
+
+// 시트는 목록이 주인을 정할 때까지 claim하지 않으므로, 이 거리는 목록의 판정에만 쓰인다.
+const SCROLL_DECISION_DISTANCE = 4;
+
+export interface UseBottomSheetScrollHandoffOptions {
+  /** false면 목록이 스크롤하지 않고 세로 제스처를 시트가 모두 받는다. 기본 true */
+  scrollEnabled?: boolean;
+  /** scrollTop이 이 값 이하면 위쪽 끝으로 본다. 기본 0 */
+  topThreshold?: number;
+}
+
+/**
+ * Bottom Sheet 안의 세로 `scroll-view`·`list`에 펼칠 props를 돌려준다. `enable-scroll`을 포함한다.
+ *
+ * 제스처를 시작할 때 목록이 스크롤되어 있으면 목록이 받는다. 위쪽 끝에서 시작하면 손가락을 위로 움직일 때 목록이,
+ * 아래로 움직일 때 시트가 받는다. `scrollEnabled`가 false면 시트가 받는다. 같은 이벤트의 `main-thread:bindscroll`과
+ * touch 핸들러를 직접 넘기면 이 props와 겹치므로 함께 쓰지 않는다. `BottomSheetContent` 밖에서는 판정 없이
+ * `enable-scroll`만 준다.
+ */
+export function useBottomSheetScrollHandoff(
+  options: UseBottomSheetScrollHandoffOptions = {},
+): Record<string, unknown> {
+  const { scrollEnabled = true, topThreshold = 0 } = options;
+  const { gestureOwnerMTRef: ownerRef } = useSheetDragContext();
+  const scrollTopMTRef = useMainThreadRef(0);
+  // 이 목록이 `pending`으로 둔 제스처의 시작 위치다. 다른 자식이 먼저 정한 제스처는 판정하지 않는다.
+  const decisionMTRef = useMainThreadRef<{ deciding: boolean; startY: number }>({
+    deciding: false,
+    startY: 0,
+  });
+
+  if (!ownerRef) return { "enable-scroll": scrollEnabled };
+
+  function handleScrollMT(event: { detail: { scrollTop: number } }) {
+    "main thread";
+    scrollTopMTRef.current = event.detail.scrollTop;
+  }
+
+  function handleTouchStartMT(event: MainThread.TouchEvent) {
+    "main thread";
+    decisionMTRef.current = { deciding: false, startY: event.detail.y };
+    // 안쪽 자식(드래그 금지 영역)이 이미 정했으면 그대로 둔다.
+    if (ownerRef!.current !== "none") return;
+    if (!scrollEnabled) {
+      ownerRef!.current = "sheet";
+    } else if (scrollTopMTRef.current > topThreshold) {
+      ownerRef!.current = "child";
+    } else {
+      ownerRef!.current = "pending";
+      decisionMTRef.current.deciding = true;
+    }
+  }
+
+  function handleTouchMoveMT(event: MainThread.TouchEvent) {
+    "main thread";
+    const decision = decisionMTRef.current;
+    if (decision.deciding && ownerRef!.current === "pending") {
+      const deltaY = event.detail.y - decision.startY;
+      if (Math.abs(deltaY) >= SCROLL_DECISION_DISTANCE) {
+        decision.deciding = false;
+        ownerRef!.current = deltaY > 0 ? "sheet" : "child";
+      }
+    }
+    // 바깥 시트는 owner ref가 달라 이 판정을 모른다. 목록이 받은 이동은 바깥 시트로 올려 보내지 않는다.
+    if (ownerRef!.current === "child") event.stopPropagation();
+  }
+
+  function handleTouchEndMT() {
+    "main thread";
+    decisionMTRef.current.deciding = false;
+    ownerRef!.current = "none";
+  }
+
+  return {
+    "enable-scroll": scrollEnabled,
+    "main-thread:bindscroll": handleScrollMT,
+    "main-thread:bindtouchstart": handleTouchStartMT,
+    "main-thread:bindtouchmove": handleTouchMoveMT,
+    "main-thread:bindtouchend": handleTouchEndMT,
+    "main-thread:bindtouchcancel": handleTouchEndMT,
+  };
+}
+
+/**
+ * 웹의 `data-no-drag`에 해당하는 props를 돌려준다. 이 props를 펼친 요소에서 시작한 제스처는 시트가 받지 않는다.
+ * `BottomSheetContent` 밖에서는 빈 객체다.
+ */
+export function useBottomSheetNoDrag(): Record<string, unknown> {
+  const { gestureOwnerMTRef: ownerRef } = useSheetDragContext();
+  if (!ownerRef) return {};
+
+  function handleTouchStartMT() {
+    "main thread";
+    ownerRef!.current = "child";
+  }
+
+  function handleTouchMoveMT(event: MainThread.TouchEvent) {
+    "main thread";
+    // 시트를 중첩하면 바깥 시트가 이 이동으로 끌리지 않게 한다.
+    if (ownerRef!.current === "child") event.stopPropagation();
+  }
+
+  function handleTouchEndMT() {
+    "main thread";
+    ownerRef!.current = "none";
+  }
+
+  return {
+    "main-thread:bindtouchstart": handleTouchStartMT,
+    "main-thread:bindtouchmove": handleTouchMoveMT,
+    "main-thread:bindtouchend": handleTouchEndMT,
+    "main-thread:bindtouchcancel": handleTouchEndMT,
+  };
+}
