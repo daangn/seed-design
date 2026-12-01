@@ -1,5 +1,16 @@
 # @seed-design/lynx-react
 
+## 1.5.3
+
+### Patch Changes
+
+- 79b6276: Android에서 Bottom Sheet를 끄는 동안 시트 아래의 `scroll-view`·`list`가 함께 스크롤되던 문제를 고칩니다. 시트가 플랫폼 터치를 소비하도록 `native-interaction-enabled`를 켭니다(iOS는 기본값이 켜져 있습니다).
+- 4668094: Android에서 Lynx `Tabs`·`ChipTabs`가 처음 표시될 때 선택한 탭으로 스크롤하지 못하고 처음 위치에 남던 문제를 수정합니다. native scroll-view가 내용 크기를 알기 전에 호출한 스크롤이 무시되면, 뒤이어 오는 `contentsizechanged`에서 현재 위치가 목표와 다를 때 같은 위치로 다시 스크롤합니다.
+- Updated dependencies [79b6276]
+- Updated dependencies [4668094]
+  - @seed-design/lynx-react-bottom-sheet@1.2.1
+  - @seed-design/lynx-react-tabs@1.1.6
+
 ## 1.5.2
 
 ### Patch Changes
