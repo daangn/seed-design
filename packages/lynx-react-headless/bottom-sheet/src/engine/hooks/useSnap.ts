@@ -2,8 +2,15 @@
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
-// the sheet position after background style updates.
-import { runOnBackground, runOnMainThread, useMainThreadRef, useMemo } from "@lynx-js/react";
+// the sheet position after background style updates, fade the backdrop from a snap point, resolve
+// ranged fit snap points and report snap targets when they start.
+import {
+  runOnBackground,
+  runOnMainThread,
+  useEffect,
+  useMainThreadRef,
+  useMemo,
+} from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
 
 import { noop, useMemoizedFn } from "@lynx-js/lynx-ui-common";
@@ -13,17 +20,25 @@ import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 
 import { useSheetController } from "./useSheetController";
-import { getSheetProgress, type ProgressMapping } from "../utils/progress";
-import type { SheetSide, SheetTransition } from "../types";
+import {
+  getSheetProgress,
+  toFadeSpace,
+  type FadeRange,
+  type ProgressMapping,
+} from "../utils/progress";
+import type { SheetSide, SheetSnapPoint, SheetTransition } from "../types";
 import {
   clamp,
   findNearestSnap,
   getDefaultRubberBand,
+  getFitSizeRange,
   getMainAxisLayoutSize,
   getMainAxisSize,
   getMaxSnapSize,
   getSheetTransform,
+  isFitSnapPoint,
   isHorizontalSide,
+  resolveFitSize,
   resolveSheetSide,
   toPxJS,
 } from "../utils";
@@ -35,7 +50,7 @@ export interface SnappingOptions {
 }
 
 export interface SnapOptions {
-  snapPoints: Array<number | string>;
+  snapPoints: SheetSnapPoint[];
   initialSnap?: number;
   snapAnimation?: SheetTransition;
   side?: SheetSide;
@@ -45,7 +60,10 @@ export interface SnapOptions {
   /** true인 동안 snap 요청을 보관했다가 `resolvePendingSnapMT`에서 실행한다. */
   waitForViewport?: boolean;
   rubberBand?: boolean | number | { coeff?: number; max?: number };
+  /** 이 snap 지점 이상에서 배경 농도를 1, 그 아래 snap 지점 이하에서 0으로 둔다. 없으면 열린 크기를 기준으로 한다. */
+  fadeFromIndex?: number;
   onSnapChange?: (index: number, value: number) => void;
+  onActiveSnapChange?: (index: number, value: number) => void;
   onDismiss?: () => void;
   enterAnimation?: SheetTransition;
   exitAnimation?: SheetTransition;
@@ -67,7 +85,9 @@ export function useSnap({
   screenWidth: userScreenWidth,
   waitForViewport = false,
   rubberBand,
+  fadeFromIndex,
   onSnapChange = noop,
+  onActiveSnapChange = noop,
   onDismiss,
   enterAnimation = {
     type: "spring",
@@ -124,15 +144,32 @@ export function useSnap({
 
   const resolvedSnapPointMTRef = useMainThreadRef<number[]>([]);
   const resolvedSnapOffsetsMTRef = useMainThreadRef<number[]>([]);
-  const hasFitSnapPoint = useMemo(
-    () => snapPoints.some((p) => String(p).trim() === "fit"),
-    [snapPoints],
-  );
+  const hasFitSnapPoint = useMemo(() => snapPoints.some(isFitSnapPoint), [snapPoints]);
   // snapTo(index)의 의미를 유지하려면 계산된 스냅 지점도 전달받은 순서를 보존해야 한다.
-  const { snapPointValues, snapOffsets } = useMemo(() => {
+  const { snapPointValues, snapOffsets, fitSizeRanges, fitSizeLimits } = useMemo(() => {
     const values = snapPoints.map((p) => toPxJS(p, viewportSize));
     const offsets = values.map((p) => (p === -1 ? -1 : p));
-    return { snapPointValues: values, snapOffsets: offsets };
+    const ranges = snapPoints.map((p) => getFitSizeRange(p, viewportSize));
+    // 내용 영역은 모든 fit 지점이 담을 수 있는 크기여야 한다. 범위 없는 fit이 하나라도 있으면 상한을 두지 않는다.
+    const fitRanges = snapPoints
+      .filter(isFitSnapPoint)
+      .map((p) => getFitSizeRange(p, viewportSize));
+    const limits: { min?: number; max?: number } = {};
+    if (fitRanges.some((range) => range !== undefined)) {
+      const min = Math.max(...fitRanges.map((range) => range?.min ?? 0));
+      if (min > 0) limits.min = min;
+      if (fitRanges.every((range) => range?.max !== undefined)) {
+        limits.max = Math.max(
+          ...fitRanges.map((range) => Math.max(range?.max ?? 0, range?.min ?? 0)),
+        );
+      }
+    }
+    return {
+      snapPointValues: values,
+      snapOffsets: offsets,
+      fitSizeRanges: ranges,
+      fitSizeLimits: limits,
+    };
   }, [snapPoints, viewportSize]);
 
   const validOffsets = snapOffsets.filter((o) => o !== -1);
@@ -160,16 +197,37 @@ export function useSnap({
     return Math.max(sheetSizeMTRef.current, ...offsets, 0);
   }
 
+  /**
+   * `fadeFromIndex` 지점과 그 아래 가장 가까운 snap 지점 사이의 위치 구간이다. 지정하지 않았거나 fit 지점을
+   * 아직 측정하지 못했으면 없다. snap 지점은 크기 순서가 아닐 수 있어 아래 지점은 위치로 고른다.
+   */
+  function getFadeRangeMT(): FadeRange | undefined {
+    "main thread";
+    if (fadeFromIndex === undefined) return undefined;
+    const offsets = getResolvedSnapOffsets();
+    if (offsets.length === 0) return undefined;
+    const upper = offsets[Math.max(0, Math.min(fadeFromIndex, offsets.length - 1))];
+    if (upper <= 0) return undefined;
+    let lower = 0;
+    for (const offset of offsets) {
+      if (offset > lower && offset < upper) lower = offset;
+    }
+    return { lower, upper };
+  }
+
   function beginSnapProgressMT(target: number) {
     "main thread";
-    const opened = getOpenedSizeMT();
-    const targetProgress = opened > 0 ? Math.max(0, Math.min(1, target / opened)) : 0;
+    const fade = getFadeRangeMT();
+    const opened = fade ? fade.upper - fade.lower : getOpenedSizeMT();
+    const fadeTarget = toFadeSpace(target, fade);
+    const targetProgress = opened > 0 ? Math.max(0, Math.min(1, fadeTarget / opened)) : 0;
     progressMappingMTRef.current = {
       kind: "transition",
-      fromPosition: yRef.current.get(),
+      fromPosition: toFadeSpace(yRef.current.get(), fade),
       fromProgress: sheetProgress?.current?.get() ?? 0,
-      toPosition: target,
+      toPosition: fadeTarget,
       toProgress: targetProgress,
+      fadeRange: fade,
     };
     // 같은 위치로 명시적 snap을 요청해도 현재 크기에 따른 목표 농도를 반영한다.
     if (target === yRef.current.get()) sheetProgress?.current?.set(targetProgress);
@@ -177,27 +235,31 @@ export function useSnap({
 
   function beginCloseProgressMT() {
     "main thread";
+    const fade = getFadeRangeMT();
     progressMappingMTRef.current = {
       kind: "transition",
-      fromPosition: yRef.current.get(),
+      fromPosition: toFadeSpace(yRef.current.get(), fade),
       fromProgress: sheetProgress?.current?.get() ?? 0,
       toPosition: 0,
       toProgress: 0,
+      fadeRange: fade,
     };
     if (yRef.current.get() === 0) sheetProgress?.current?.set(0);
   }
 
   function beginDragProgressMT() {
     "main thread";
-    const position = Math.max(0, yRef.current.get());
+    const fade = getFadeRangeMT();
+    const position = toFadeSpace(Math.max(0, yRef.current.get()), fade);
     const progress = sheetProgress?.current?.get() ?? 0;
-    const opened = Math.max(position, getOpenedSizeMT());
+    const opened = fade ? fade.upper - fade.lower : Math.max(position, getOpenedSizeMT());
     progressMappingMTRef.current = {
       kind: "drag",
       fromPosition: position,
       fromProgress: progress,
       toPosition: opened,
       toProgress: opened === position ? progress : 1,
+      fadeRange: fade,
     };
   }
 
@@ -272,6 +334,11 @@ export function useSnap({
     }
   }
 
+  function onActiveSnapChangeMT(index: number, value: number) {
+    "main thread";
+    runOnBackground(onActiveSnapChange)(index, value);
+  }
+
   function animateToMT(value: number, cb: () => void = noop, config?: SheetTransition) {
     "main thread";
     const finalConfig = config ?? snapAnimation;
@@ -322,6 +389,7 @@ export function useSnap({
       getTargetForSnap,
       getResolvedSnapPointValues,
       onSnapChangeMT,
+      onActiveSnapChangeMT,
       enterAnimation,
       exitAnimation,
       initialSnap,
@@ -331,13 +399,22 @@ export function useSnap({
     },
   );
 
+  /** 내용이 작아 같은 위치가 된 snap 지점 중 하나를 골랐으면, 현재 목표가 같은 위치일 때 현재 목표를 유지한다. */
+  function keepCurrentSnapOnTieMT(index: number) {
+    "main thread";
+    const offsets = getResolvedSnapOffsets();
+    const current = controller.snapIndexMTRef.current;
+    if (index === -1 || current < 0 || current >= offsets.length) return index;
+    return offsets[current] === offsets[index] ? current : index;
+  }
+
   function expandMT(opts?: SnappingOptions) {
     "main thread";
     const offsets = getResolvedSnapOffsets();
     const valid = offsets.filter((o) => o !== -1);
     if (valid.length === 0) return;
     const maxVal = Math.max(...valid);
-    const idx = offsets.indexOf(maxVal);
+    const idx = keepCurrentSnapOnTieMT(offsets.indexOf(maxVal));
     if (idx !== -1) {
       controller.snapToMT(idx, opts);
     }
@@ -349,7 +426,7 @@ export function useSnap({
     const valid = offsets.filter((o) => o !== -1);
     if (valid.length === 0) return;
     const minVal = Math.min(...valid);
-    const idx = offsets.indexOf(minVal);
+    const idx = keepCurrentSnapOnTieMT(offsets.indexOf(minVal));
     if (idx !== -1) {
       controller.snapToMT(idx, opts);
     }
@@ -379,6 +456,57 @@ export function useSnap({
     runOnMainThread(controller.showMT)(opts);
   });
 
+  /** 측정한 내용 크기로 fit 지점을 풀어 snap 지점의 위치를 정한다. */
+  function resolveFitSnapPointsMT(fitSize: number) {
+    "main thread";
+    // upstream의 Main Thread 배열 캡처 우회: 로컬 별칭을 통해 map을 호출한다. 별칭 제거 시 map 호출 오류가 보고되어 유지한다.
+    const innerSnapPointValues = snapPointValues;
+    const innerSnapOffsets = snapOffsets;
+    const innerFitSizeRanges = fitSizeRanges;
+    resolvedSnapPointMTRef.current = innerSnapPointValues.map((v, i) =>
+      v === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : v,
+    );
+    resolvedSnapOffsetsMTRef.current = innerSnapOffsets.map((o, i) =>
+      o === -1 ? resolveFitSize(fitSize, innerFitSizeRanges[i]) : o,
+    );
+  }
+
+  /** snap 지점의 위치가 바뀌어 fade 구간이 달라졌으면, 멈춰 있거나 snap 중인 시트의 배경 농도 매핑을 다시 만든다. */
+  function refreshFadeProgressMT() {
+    "main thread";
+    if (fadeFromIndex === undefined) return;
+    const presence = controller.presenceStateMTRef.current;
+    if (presence !== PresenceState.Entering && presence !== PresenceState.Entered) return;
+    const mapping = progressMappingMTRef.current;
+    if (mapping.kind === "drag") return;
+    const fade = getFadeRangeMT();
+    if (fade?.lower === mapping.fadeRange?.lower && fade?.upper === mapping.fadeRange?.upper)
+      return;
+    const target = getTargetForSnap(controller.snapIndexMTRef.current);
+    if (target >= 0) beginSnapProgressMT(target);
+  }
+
+  /**
+   * snap 지점이나 viewport가 바뀌면 저장해 둔 fit 결과를 새 값으로 다시 푼다. 내용 크기가 min·max에 걸려 있으면
+   * viewport가 바뀌어도 layoutchange가 오지 않으므로 여기서 맞춘다.
+   */
+  function syncResolvedSnapPointsMT() {
+    "main thread";
+    if (!hasFitSnapPoint) {
+      resolvedSnapPointMTRef.current = [];
+      resolvedSnapOffsetsMTRef.current = [];
+      return;
+    }
+    if (fitSizeMTRef.current <= 0) return;
+    resolveFitSnapPointsMT(fitSizeMTRef.current);
+    refreshFadeProgressMT();
+  }
+
+  // 같은 렌더에서 SheetContent가 대기 중인 진입을 풀기 전에 실행되도록, 그 effect보다 먼저 선언한다.
+  useEffect(() => {
+    runOnMainThread(syncResolvedSnapPointsMT)();
+  }, [snapPointValues, snapOffsets, fitSizeRanges, hasFitSnapPoint]);
+
   function handleSheetLayoutChangeMT(e: {
     detail?: { height?: number; width?: number };
     params?: { height?: number; width?: number };
@@ -388,31 +516,28 @@ export function useSnap({
     const layoutSize = getMainAxisLayoutSize(resolvedSide, e);
     sheetSizeMTRef.current = layoutSize;
 
-    // upstream의 Main Thread 배열 캡처 우회: 로컬 별칭을 통해 map을 호출한다. 별칭 제거 시 map 호출 오류가 보고되어 유지한다.
-    const innerSnapPointValues = snapPointValues;
-    const innerSnapOffsets = snapOffsets;
-
     if (hasFitSnapPoint) {
       if (fitSizeMTRef.current === 0 && layoutSize <= 0) return;
       const previousFitSize = fitSizeMTRef.current;
       const fitSize = layoutSize > 0 ? layoutSize : previousFitSize;
       fitSizeMTRef.current = fitSize;
-      resolvedSnapPointMTRef.current = innerSnapPointValues.map((v) => (v === -1 ? fitSize : v));
-      resolvedSnapOffsetsMTRef.current = innerSnapOffsets.map((o) => (o === -1 ? fitSize : o));
+      resolveFitSnapPointsMT(fitSize);
       if (controller.resolvePendingSnapMT()) return;
       // 첫 layout은 자식 배치 전이라 padding만 잡힐 수 있다. 진입 중이거나 열린 fit 지점은 바뀐 크기로 다시 snap한다.
       const presence = controller.presenceStateMTRef.current;
       const index = Math.max(
         0,
-        Math.min(controller.snapIndexMTRef.current, innerSnapPointValues.length - 1),
+        Math.min(controller.snapIndexMTRef.current, snapPointValues.length - 1),
       );
       if (
         fitSize !== previousFitSize &&
         (presence === PresenceState.Entering || presence === PresenceState.Entered) &&
         progressMappingMTRef.current.kind !== "drag" &&
-        innerSnapPointValues[index] === -1
+        snapPointValues[index] === -1
       ) {
         controller.snapToMT(index, { isEntry: presence === PresenceState.Entering });
+      } else {
+        refreshFadeProgressMT();
       }
     } else if (contentSizeMTRef.current !== maxSnapSize) {
       updateContentSizeMT(maxSnapSize);
@@ -458,5 +583,7 @@ export function useSnap({
     onDragStartMT: controller.onDragStartMT,
     onDragEndSnapMT: controller.onDragEndSnapMT,
     onDragEndCloseMT: controller.onDragEndCloseMT,
+    snapIndexMTRef: controller.snapIndexMTRef,
+    fitSizeLimits,
   };
 }

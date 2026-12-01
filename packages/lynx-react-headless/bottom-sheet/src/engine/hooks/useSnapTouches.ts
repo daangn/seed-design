@@ -1,7 +1,8 @@
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: internalized and adapted to the SEED workspace.
+// Modified by SEED Design: internalized and adapted to the SEED workspace, let the consumer decide a
+// release, and keep the dragged snap point when another one has the same position.
 import { useMainThreadRef } from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
 
@@ -19,7 +20,8 @@ import {
 } from "../utils";
 import { useDrag } from "./useDrag";
 import type { SnappingOptions } from "./useSnap";
-import type { SheetSide } from "../types";
+import type { SheetGestureOwner } from "../context";
+import type { SheetReleaseDecision, SheetReleaseInfo, SheetSide } from "../types";
 
 export interface SnapTouchOptions {
   side?: SheetSide;
@@ -32,6 +34,10 @@ export interface SnapTouchOptions {
   dismissThreshold?: number;
   enableDragToClose?: boolean;
   claimedGestureAngles?: [number, number][];
+  resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
+  /** 진행 중이거나 마지막으로 요청한 snap 목표 index다. */
+  snapIndexMTRef: MainThreadRef<number>;
+  gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
   yRef: MainThreadRef<MotionValue<number>>;
   viewportSize: number;
   snapOffsets: number[];
@@ -64,6 +70,9 @@ export function useSnapTouches({
   sheetSizeMTRef,
   getResolvedSnapOffsets,
   claimedGestureAngles,
+  resolveRelease,
+  snapIndexMTRef,
+  gestureOwnerMTRef,
   onDragStartMT,
   onDragEndSnapMT,
   onDragEndCloseMT,
@@ -73,6 +82,7 @@ export function useSnapTouches({
   const startTouchMainAxisRef = useMainThreadRef<number>(0);
   const startOffsetRef = useMainThreadRef<number>(0);
   const isDraggingMTRef = useMainThreadRef<boolean>(false);
+  const dragStartIndexMTRef = useMainThreadRef<number>(0);
 
   function handleTouchStartMT(e: MainThread.TouchEvent) {
     "main thread";
@@ -92,6 +102,7 @@ export function useSnapTouches({
     if (offsets.length === 0) return;
 
     isDraggingMTRef.current = true;
+    dragStartIndexMTRef.current = snapIndexMTRef.current;
 
     onDragStartMT();
   }
@@ -127,7 +138,16 @@ export function useSnapTouches({
     yRef.current.set(next);
   }
 
-  function handleTouchEndMT() {
+  /** 내용이 작아 같은 위치가 된 snap 지점 중 하나를 골랐으면 드래그를 시작한 목표를 유지한다. */
+  function keepStartSnapOnTieMT(index: number) {
+    "main thread";
+    const offsets = getResolvedSnapOffsets();
+    const start = dragStartIndexMTRef.current;
+    if (start < 0 || start >= offsets.length) return index;
+    return offsets[start] === offsets[index] ? start : index;
+  }
+
+  function handleTouchEndMT(_e: MainThread.TouchEvent, canceled: boolean) {
     "main thread";
     if (!isDraggingMTRef.current) return;
     isDraggingMTRef.current = false;
@@ -137,6 +157,19 @@ export function useSnapTouches({
     if (offsets.length === 0) return;
     const current = yRef.current.get();
     const velocity = yRef.current.getVelocity();
+
+    const decision = resolveRelease?.({
+      index: dragStartIndexMTRef.current,
+      offset: current,
+      delta: current - startOffsetRef.current,
+      velocity,
+      canceled,
+    });
+    if (decision) {
+      if ("close" in decision) onDragEndCloseMT();
+      else onDragEndSnapMT(decision.snap);
+      return;
+    }
 
     const validOffsets = offsets.filter((o) => o !== -1);
     const min = validOffsets.length > 0 ? Math.min(...validOffsets) : 0;
@@ -169,10 +202,10 @@ export function useSnapTouches({
       if (n.value === closed) {
         onDragEndCloseMT();
       } else {
-        onDragEndSnapMT(n.index);
+        onDragEndSnapMT(keepStartSnapOnTieMT(n.index));
       }
     } else {
-      onDragEndSnapMT(index);
+      onDragEndSnapMT(keepStartSnapOnTieMT(index));
     }
   }
 
@@ -180,10 +213,12 @@ export function useSnapTouches({
     handleTouchStartMT: handleTouchStartW,
     handleTouchMoveMT: handleTouchMoveW,
     handleTouchEndMT: handleTouchEndW,
+    handleTouchCancelMT: handleTouchCancelW,
   } = useDrag({
     side,
     enableRTL,
     claimedGestureAngles,
+    gestureOwnerMTRef,
     onStartMT: handleTouchStartMT,
     onFirstMoveMT: handleFirstMoveMT,
     onMoveMT: handleTouchMoveMT,
@@ -194,6 +229,7 @@ export function useSnapTouches({
     handleTouchStartMT: handleTouchStartW,
     handleTouchMoveMT: handleTouchMoveW,
     handleTouchEndMT: handleTouchEndW,
+    handleTouchCancelMT: handleTouchCancelW,
   };
 }
 

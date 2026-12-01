@@ -10,6 +10,7 @@ import {
   type SheetContentProps,
   type SheetRootProps,
   type SheetRootRef,
+  type SheetSnapPoint,
   type SheetTransition,
   type SheetViewProps,
   useSheetContext,
@@ -36,6 +37,9 @@ type ViewProps = IntrinsicElements["view"];
 const SKIP_ANIMATION_TRANSITION: SheetTransition = { type: "tween", duration: 0 };
 
 export type BottomSheetRootRef = SheetRootRef;
+
+/** `snapPoints`의 항목이다. 숫자(px), 비율 문자열, `"fit"`, 범위가 있는 fit(`{ fit: true, min, max }`)을 쓸 수 있다. */
+export type BottomSheetSnapPoint = SheetSnapPoint;
 
 export interface BottomSheetRootProps extends Omit<
   SheetRootProps,

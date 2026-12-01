@@ -9,15 +9,19 @@ export {
   getDefaultRubberBand,
   getMainAxisLayoutSize,
   getMainAxisSize,
+  getFitSizeRange,
   getMaxSnapSize,
   getMainAxisTouchCoordinate,
   getNextMainAxisOffset,
   getSheetTransform,
+  isFitSnapPoint,
   isHorizontalSide,
+  needsViewportSize,
+  resolveFitSize,
   resolveSheetSide,
   toPxJS,
 } from "./direction";
-export type { SheetResolvedSide } from "./direction";
+export type { FitSizeRange, SheetResolvedSide } from "./direction";
 
 export function rubberEffect(original: number, max: number, coeff = 0.3): number {
   "main thread";

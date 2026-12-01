@@ -16,6 +16,7 @@ import {
   BottomSheetRoot as HeadlessBottomSheetRoot,
   useBottomSheetCloseButton,
   useBottomSheetContext,
+  useBottomSheetScrollHandoff,
   useBottomSheetTrigger,
   type BottomSheetBackdropProps as HeadlessBottomSheetBackdropProps,
   type BottomSheetContentProps as HeadlessBottomSheetContentProps,
@@ -23,6 +24,7 @@ import {
   type BottomSheetPositionerProps as HeadlessBottomSheetPositionerProps,
   type BottomSheetRootProps as HeadlessBottomSheetRootProps,
   type BottomSheetRootRef as HeadlessBottomSheetRootRef,
+  type BottomSheetSnapPoint as HeadlessBottomSheetSnapPoint,
 } from "@seed-design/lynx-react-bottom-sheet";
 import {
   createContext,
@@ -47,7 +49,6 @@ import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { IconSlotProvider } from "../Icon/Icon";
 import { getSheetLayerLength } from "../private/SheetLayer";
-import { useSheetScrollGestureProps } from "../private/SheetScrollGesture";
 
 type BottomSheetClassNames = ReturnType<typeof bottomSheet>;
 type LynxForwardRefComponent<T, P> = ForwardRefExoticComponent<
@@ -105,6 +106,8 @@ export const SEED_EXIT_ANIMATION: SheetTransition = {
 
 export type BottomSheetRootRef = HeadlessBottomSheetRootRef;
 
+export type BottomSheetSnapPoint = HeadlessBottomSheetSnapPoint;
+
 export interface BottomSheetRootProps
   extends
     Omit<BottomSheetVariantProps, "closeButton">,
@@ -133,8 +136,9 @@ export const BottomSheetRoot: LynxForwardRefComponent<BottomSheetRootRef, Bottom
       () => ({ headerAlign, closeButton: closeButtonRendered }),
       [headerAlign, closeButtonRendered],
     );
+    // 범위가 있는 fit(`{ fit: true }`)도 내용 크기를 따르므로 같은 상한을 둔다.
     const fitsContent = (rootProps.snapPoints ?? ["fit"]).some(
-      (point) => String(point).trim() === "fit",
+      (point) => typeof point === "object" || String(point).trim() === "fit",
     );
 
     return (
@@ -409,7 +413,7 @@ export const BottomSheetBody: LynxForwardRefComponent<unknown, BottomSheetBodyPr
 >((props, ref) => {
   const { children, className, style } = props;
   const classNames = useClassNames();
-  const gestureProps = useSheetScrollGestureProps();
+  const gestureProps = useBottomSheetScrollHandoff();
 
   return (
     <view

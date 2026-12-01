@@ -177,6 +177,21 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 `onSnapChange`에서는 현재 index와 픽셀로 계산된 높이를 받을 수 있습니다. ref의 `snapTo` 메서드를 사용하면 원하는 높이로 이동할 수 있습니다.
 
+범위가 있는 fit(`{ fit: true, min, max }`)을 쓰면 내용 높이를 따르되 `min`과 `max` 사이로 맞춥니다. `min`·`max`에는 픽셀 숫자나 백분율을 쓸 수 있습니다. 내용이 `max`보다 길면 Body가 스크롤되고, `min`보다 짧으면 시트가 `min` 높이를 채웁니다. 내용 높이가 바뀌면 현재 snap index의 범위로 다시 맞춥니다. 내용이 짧아 두 snap point가 같은 높이가 되면, 드래그를 놓거나 `expand`·`collapse`를 호출해도 현재 index를 유지합니다.
+
+```tsx
+<BottomSheetRoot
+  snapPoints={[
+    { fit: true, min: 320, max: "50%" },
+    { fit: true, min: 320, max: 640 },
+  ]}
+>
+  {/* 처음에는 화면의 절반까지, 끌어 올리면 640px까지 내용에 맞춰 열립니다. */}
+</BottomSheetRoot>
+```
+
+`onActiveSnapChange`는 시트가 snap point로 움직이기 시작할 때 목표 index와 높이를 받습니다. 애니메이션이 끝나면 `onSnapChange`가 이어서 호출되므로, 드래그를 놓는 순간 목표에 맞춰 UI를 바꿀 때 사용하세요. 목표가 직전 목표와 같으면 호출되지 않고, 시트가 열릴 때의 첫 snap은 항상 알립니다. 닫힘은 `onOpenChange`로 알리므로 호출되지 않습니다. 진행 중인 snap이 다른 snap으로 바뀌면 새 목표만 다시 알리고, 중단된 snap의 `onSnapChange`는 호출되지 않습니다.
+
 <LynxComponentExample name="lynx/bottom-sheet/snap-points" height={520}>
   ```json doc-gen:file
   {"file":"examples/lynx/bottom-sheet/snap-points.tsx","codeblock":true}
@@ -189,7 +204,13 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 ### Fade From Index
 
-Lynx는 `fadeFromIndex`를 지원하지 않습니다. snap index에 따른 Backdrop 투명도 변경도 지원하지 않습니다.
+`<BottomSheetRoot>`에 `fadeFromIndex`를 전달하면 Backdrop이 어두워지는 snap point를 정할 수 있습니다. 시트가 `snapPoints[fadeFromIndex]` 높이 이상이면 Backdrop이 완전히 어둡고, 그 바로 아래 snap point 높이 이하에서는 투명하며, 그 사이에서는 시트 위치에 비례해 바뀝니다. 아래 snap point가 없으면 닫힌 위치부터 어두워집니다. 범위를 벗어난 index는 가까운 끝 snap point로 맞춥니다. 지정하지 않으면 가장 크게 열린 높이를 기준으로 농도가 바뀝니다.
+
+```tsx
+<BottomSheetRoot snapPoints={["40%", "80%"]} fadeFromIndex={1}>
+  {/* 40%에서는 Backdrop이 투명하고, 80%로 끌어 올리면서 어두워집니다. */}
+</BottomSheetRoot>
+```
 
 ### Show Handle
 
@@ -221,7 +242,7 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
 
 ### With Scroll Fog
 
-스크롤 힌트가 필요하면 Body 안에 [Scroll Fog](/lynx/components/scroll-fog)와 세로 `<scroll-view>`를 배치하세요. Body의 스크롤 영역 안에서는 `height: "100%"`가 기준으로 삼을 높이가 없으므로, `ScrollFog`에 고정 높이를 지정해야 합니다. fog 방향과 크기는 `ScrollFog`의 `placement`·`size`로, 스크롤바와 스크롤 동작은 `<scroll-view>` prop으로 제어합니다. 다만 이 `<scroll-view>`의 스크롤은 시트 드래그와 조정되지 않아, 스크롤한 상태에서 아래로 끌면 시트도 함께 움직입니다.
+스크롤 힌트가 필요하면 Body 안에 [Scroll Fog](/lynx/components/scroll-fog)와 세로 `<scroll-view>`를 배치하세요. Body의 스크롤 영역 안에서는 `height: "100%"`가 기준으로 삼을 높이가 없으므로, `ScrollFog`에 고정 높이를 지정해야 합니다. fog 방향과 크기는 `ScrollFog`의 `placement`·`size`로, 스크롤바와 스크롤 동작은 `<scroll-view>` prop으로 제어합니다. 이 `<scroll-view>`의 스크롤을 시트 드래그와 조정하려면 [`useBottomSheetScrollHandoff()`](#scroll-handoff)가 돌려준 props를 펼치세요. 펼치지 않으면 스크롤한 상태에서 아래로 끌 때 시트도 함께 움직입니다.
 
 `ScrollFog`는 스크롤 위치와 관계없이 항상 효과를 표시하므로, `<scroll-view>`에 권장 padding인 상단 `20px`, 하단 `80px`을 지정해야 합니다.
 
@@ -230,6 +251,43 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
   {"file":"examples/lynx/bottom-sheet/with-scroll-fog.tsx","codeblock":true}
   ```
 </LynxComponentExample>
+
+### Drag Release
+
+드래그를 놓으면 기본으로 놓은 속도만큼 위치를 투사해 가장 가까운 snap point로 가거나, 닫힘 기준선을 지나면 닫힙니다. `flingEnabled={false}`를 전달하면 속도를 무시하고 놓은 위치에서 가장 가까운 snap point로 갑니다.
+
+`resolveRelease`로 놓았을 때의 결과를 직접 정할 수 있습니다. main thread에서 실행되므로 함수 첫 줄에 `"main thread"` directive가 있어야 합니다. 드래그를 시작할 때의 snap index(`index`), 놓은 위치(`offset`), 시작 위치에서의 변화(`delta`), 속도(`velocity`), touchcancel 여부(`canceled`)를 받습니다. `delta`와 `velocity`는 양수가 더 열리는 방향입니다. `{ snap: index }`를 반환하면 그 snap point로 가고, `{ close: true }`를 반환하면 닫히며, `undefined`를 반환하면 기본 판정을 따릅니다.
+
+```tsx
+<BottomSheetRoot
+  snapPoints={["40%", "80%"]}
+  resolveRelease={({ index, delta }) => {
+    "main thread";
+    // 조금만 끌어 올려도 다음 snap point로 넘깁니다.
+    if (index === 0 && delta > 40) return { snap: 1 };
+    return undefined;
+  }}
+>
+  {/* ... */}
+</BottomSheetRoot>
+```
+
+### Scroll Handoff
+
+`BottomSheetBody`는 스크롤 영역과 시트 드래그를 조정합니다. 목록이 스크롤된 상태에서 시작한 제스처와 맨 위에서 위로 미는 제스처는 목록이 스크롤하고, 맨 위에서 아래로 끄는 제스처는 시트를 끕니다.
+
+Body 밖에 직접 둔 `<scroll-view>`나 `<list>`에는 `useBottomSheetScrollHandoff()`가 돌려준 props를 펼쳐 같은 동작을 줍니다. `scrollEnabled: false`를 넘기면 목록이 스크롤하지 않고 세로 제스처를 시트가 모두 받습니다. `topThreshold`는 맨 위로 볼 `scrollTop` 값입니다. 슬라이더처럼 시트 드래그를 막아야 하는 영역에는 `useBottomSheetNoDrag()`가 돌려준 props를 펼치세요. 그 영역에서 시작한 제스처는 시트가 받지 않습니다. 두 훅은 `BottomSheetContent` 안에서만 판정하며, 그 밖에서는 `useBottomSheetScrollHandoff()`가 `enable-scroll`만 돌려줍니다.
+
+```tsx
+function Notifications() {
+  const handoffProps = useBottomSheetScrollHandoff();
+  return (
+    <list {...handoffProps} scroll-orientation="vertical">
+      {/* ... */}
+    </list>
+  );
+}
+```
 
 ### Handle Only
 

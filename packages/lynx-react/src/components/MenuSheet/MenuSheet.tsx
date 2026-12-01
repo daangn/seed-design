@@ -13,6 +13,7 @@ import {
   BottomSheetRoot as HeadlessBottomSheetRoot,
   useBottomSheetCloseButton,
   useBottomSheetContext,
+  useBottomSheetScrollHandoff,
   useBottomSheetTrigger,
   type BottomSheetBackdropProps as HeadlessBottomSheetBackdropProps,
   type BottomSheetContentProps as HeadlessBottomSheetContentProps,
@@ -51,7 +52,6 @@ import {
 } from "../BottomSheet/BottomSheet";
 import { IconSlotProvider } from "../Icon/Icon";
 import { getSheetLayerLength } from "../private/SheetLayer";
-import { useSheetScrollGestureProps } from "../private/SheetScrollGesture";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -354,7 +354,7 @@ export const MenuSheetList: LynxForwardRefComponent<unknown, MenuSheetListProps>
   const { children, className, style } = props;
   const classNames = useClassNames();
 
-  const gestureProps = useSheetScrollGestureProps();
+  const gestureProps = useBottomSheetScrollHandoff();
 
   return (
     <scroll-view
