@@ -937,11 +937,14 @@ describe("scroll handoff", () => {
   }
 
   // 목록 안에서 시작한 touch가 목록과 시트로 올라가야 한다. @lynx-js/react 0.117의 `fireEvent`는 touch를 버블시키지
-  // 않고 init을 event에 다시 대입해 `bubbles`도 넘길 수 없으므로 `scrollTo`처럼 직접 보낸다.
+  // 않고 init을 event에 다시 대입해 `bubbles`도 넘길 수 없으므로 `scrollTo`처럼 직접 보낸다. testing library는
+  // main thread 핸들러에 event를 복사해 넘기며 런타임이 붙이는 `stopPropagation`을 빠뜨리므로 함께 넣는다.
   function touch(element: Element, eventName: string, y: number) {
     const init = { eventType: "bindEvent", eventName, detail: { x: 0, y } };
     const event = createEvent(`bindEvent:${eventName}`, element, { ...init, bubbles: true });
-    Object.assign(event, init);
+    Object.assign(event, init, {
+      stopPropagation: () => Event.prototype.stopPropagation.call(event),
+    });
     element.dispatchEvent(event);
   }
 
@@ -1015,6 +1018,44 @@ describe("scroll handoff", () => {
     const sheet = await renderSheet();
     sheet.drag(".no-drag", [10, 50]);
     expect(sheet.position.get()).toBe(300);
+  });
+
+  it("does not drag an outer sheet with a gesture an inner sheet's list or no-drag area takes", async () => {
+    const { container } = render(
+      <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+        <SheetContent>
+          <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+            <SheetContent>
+              <List />
+              <NoDrag />
+            </SheetContent>
+          </SheetRoot>
+        </SheetContent>
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const positions = [...pending.keys()];
+    expect(positions).toHaveLength(2);
+    await runOnMainThread(() => {
+      "main thread";
+      (globalThis as TestGlobals).__sheetTestMotion.finish(300);
+    })();
+    await waitSchedule();
+    const query = (selector: string) => container.querySelector(selector)!;
+    function drag(selector: string, moves: number[]) {
+      const target = query(selector);
+      touch(target, "touchstart", 0);
+      for (const y of moves) touch(target, "touchmove", y);
+      touch(target, "touchend", moves.at(-1) ?? 0);
+    }
+
+    scrollTo(query(".list"), 120);
+    drag(".list-item", [10, 50]);
+    expect(positions.map((position) => position.get())).toEqual([300, 300]);
+
+    drag(".no-drag", [10, 50]);
+    expect(positions.map((position) => position.get())).toEqual([300, 300]);
   });
 
   it("claims in the same move the list hands the gesture over, whatever its distance", async () => {

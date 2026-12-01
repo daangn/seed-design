@@ -57,11 +57,15 @@ export function useBottomSheetScrollHandoff(
   function handleTouchMoveMT(event: MainThread.TouchEvent) {
     "main thread";
     const decision = decisionMTRef.current;
-    if (!decision.deciding || ownerRef!.current !== "pending") return;
-    const deltaY = event.detail.y - decision.startY;
-    if (Math.abs(deltaY) < SCROLL_DECISION_DISTANCE) return;
-    decision.deciding = false;
-    ownerRef!.current = deltaY > 0 ? "sheet" : "child";
+    if (decision.deciding && ownerRef!.current === "pending") {
+      const deltaY = event.detail.y - decision.startY;
+      if (Math.abs(deltaY) >= SCROLL_DECISION_DISTANCE) {
+        decision.deciding = false;
+        ownerRef!.current = deltaY > 0 ? "sheet" : "child";
+      }
+    }
+    // 바깥 시트는 owner ref가 달라 이 판정을 모른다. 목록이 받은 이동은 바깥 시트로 올려 보내지 않는다.
+    if (ownerRef!.current === "child") event.stopPropagation();
   }
 
   function handleTouchEndMT() {
@@ -93,6 +97,12 @@ export function useBottomSheetNoDrag(): Record<string, unknown> {
     ownerRef!.current = "child";
   }
 
+  function handleTouchMoveMT(event: MainThread.TouchEvent) {
+    "main thread";
+    // 시트를 중첩하면 바깥 시트가 이 이동으로 끌리지 않게 한다.
+    if (ownerRef!.current === "child") event.stopPropagation();
+  }
+
   function handleTouchEndMT() {
     "main thread";
     ownerRef!.current = "none";
@@ -100,6 +110,7 @@ export function useBottomSheetNoDrag(): Record<string, unknown> {
 
   return {
     "main-thread:bindtouchstart": handleTouchStartMT,
+    "main-thread:bindtouchmove": handleTouchMoveMT,
     "main-thread:bindtouchend": handleTouchEndMT,
     "main-thread:bindtouchcancel": handleTouchEndMT,
   };
