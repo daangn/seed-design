@@ -42,8 +42,14 @@ describe("Lynx 미리보기 lifecycle", () => {
   });
 
   it("비교용 inset을 첫 로드와 theme 변경에 유지하고 설정을 제거하면 초기화한다", () => {
-    const element: { globalProps: unknown; transformVH: boolean; transformVW: boolean } = {
+    const element: {
+      globalProps: unknown;
+      transformSP: boolean;
+      transformVH: boolean;
+      transformVW: boolean;
+    } = {
       globalProps: {},
+      transformSP: false,
       transformVH: false,
       transformVW: false,
     };
@@ -85,6 +91,9 @@ describe("Lynx 미리보기 lifecycle", () => {
       set transformVH(value: boolean) {
         assignments.push(`transformVH:${value}`);
       },
+      set transformSP(value: boolean) {
+        assignments.push(`transformSP:${value}`);
+      },
       set transformVW(value: boolean) {
         assignments.push(`transformVW:${value}`);
       },
@@ -111,6 +120,7 @@ describe("Lynx 미리보기 lifecycle", () => {
       "browserConfig:3.5",
       "transformVW:true",
       "transformVH:false",
+      "transformSP:true",
       "globalProps",
       "injectStyleRules",
       "url",
@@ -125,6 +135,9 @@ describe("Lynx 미리보기 lifecycle", () => {
       },
       set transformVH(value: boolean) {
         assignments.push(`transformVH:${value}`);
+      },
+      set transformSP(value: boolean) {
+        assignments.push(`transformSP:${value}`);
       },
       set transformVW(value: boolean) {
         assignments.push(`transformVW:${value}`);
@@ -152,6 +165,7 @@ describe("Lynx 미리보기 lifecycle", () => {
       "browserConfig:3.5",
       "transformVW:true",
       "transformVH:true",
+      "transformSP:true",
       "globalProps",
       "injectStyleRules",
       "url",
