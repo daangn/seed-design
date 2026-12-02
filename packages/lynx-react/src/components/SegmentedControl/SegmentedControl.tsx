@@ -22,7 +22,7 @@ import {
 } from "../../utils/accessibility";
 import { HStack } from "../Stack";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const segmentedControlItemSeedTagSpec = { name: "SegmentedControlItem", axes: [], defaults: {} };
 
@@ -70,7 +70,7 @@ export const SegmentedControlRoot = React.forwardRef<unknown, SegmentedControlRo
       <SegmentedControlProvider value={api}>
         <view
           {...mergeProps(
-            { "lynx-test-tag": seedTag(segmentedControlSeedTagSpec) },
+            seedTagProps(seedTag(segmentedControlSeedTagSpec)),
             api.rootProps,
             nativeProps,
             ref ? { ref: ref as LynxViewRef } : {},
@@ -153,7 +153,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
     return (
       <view
         {...mergeProps(
-          { flatten: false, "lynx-test-tag": seedTag(segmentedControlItemSeedTagSpec) },
+          { flatten: false, ...seedTagProps(seedTag(segmentedControlItemSeedTagSpec)) },
           itemProps,
           ref ? { ref: ref as LynxViewRef } : {},
           scaleFeedbackTriggerProps,

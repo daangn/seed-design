@@ -107,11 +107,11 @@ describe("Slider", () => {
       </Slider.Root>,
     );
     expect(container.querySelector(".seed-slider__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Slider",
     );
     expect(container.querySelector(".seed-slider-tick")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SliderTick;weight=thin",
     );
   });

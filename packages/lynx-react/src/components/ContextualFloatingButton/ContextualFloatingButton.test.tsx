@@ -85,13 +85,18 @@ describe("ContextualFloatingButton", () => {
   it("tags the root with the drawn variant axes and lets a consumer tag win", () => {
     const { rerender } = render(<ContextualFloatingButton>저장하기</ContextualFloatingButton>);
     expect(getContextualFloatingButtonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ContextualFloatingButton;variant=solid;layout=withText",
     );
 
     rerender(
-      <ContextualFloatingButton lynx-test-tag="save-draft">저장하기</ContextualFloatingButton>,
+      <ContextualFloatingButton ios-platform-accessibility-id="save-draft">
+        저장하기
+      </ContextualFloatingButton>,
     );
-    expect(getContextualFloatingButtonRoot()).toHaveAttribute("lynx-test-tag", "save-draft");
+    expect(getContextualFloatingButtonRoot()).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "save-draft",
+    );
   });
 });

@@ -4,8 +4,12 @@ export interface SeedTagSpec {
   defaults: Readonly<Record<string, unknown>>;
 }
 
+type LynxSystemInfo = { platform?: string };
+
+declare const SystemInfo: LynxSystemInfo | undefined;
+
 /**
- * Builds the `lynx-test-tag` value `seed:<Name>;<axis>=<value>;...` from a recipe's `SeedTagSpec`.
+ * Builds the SEED tag value `seed:<Name>;<axis>=<value>;...` from a recipe's `SeedTagSpec`.
  * Only Rootage variant axes are written, in Rootage order, with the value the recipe draws.
  */
 export function seedTag(spec: SeedTagSpec, values: Record<string, unknown> = {}): string {
@@ -17,4 +21,23 @@ export function seedTag(spec: SeedTagSpec, values: Record<string, unknown> = {})
   }
 
   return tag;
+}
+
+/**
+ * Puts a SEED tag on a native node: `ios-platform-accessibility-id` on iOS, `lynx-test-tag` elsewhere.
+ * iOS `lynx-test-tag` makes the node one accessibility element labelled with the tag in apps that bundle
+ * Lynx DevTool, which hides its children and overrides `accessibility-label`. The iOS prop only sets
+ * `accessibilityIdentifier`.
+ */
+export function seedTagProps(tag: string): {
+  "lynx-test-tag"?: string;
+  "ios-platform-accessibility-id"?: string;
+} {
+  const systemInfo =
+    (globalThis as typeof globalThis & { SystemInfo?: LynxSystemInfo }).SystemInfo ??
+    (typeof SystemInfo === "undefined" ? undefined : SystemInfo);
+
+  return systemInfo?.platform === "iOS"
+    ? { "ios-platform-accessibility-id": tag }
+    : { "lynx-test-tag": tag };
 }

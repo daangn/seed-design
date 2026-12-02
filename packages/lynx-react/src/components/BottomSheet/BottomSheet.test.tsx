@@ -176,21 +176,21 @@ describe("BottomSheet", () => {
       </BottomSheet.Root>,
     );
     expect(container.querySelector(".seed-bottom-sheet-handle__touchArea")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:BottomSheetHandle",
     );
     expect(container.querySelector(".seed-bottom-sheet__closeButton")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:BottomSheetCloseButton",
     );
 
     const { container: overridden } = render(
       <BottomSheet.Root>
-        <BottomSheet.Handle lynx-test-tag="filter-handle" />
+        <BottomSheet.Handle ios-platform-accessibility-id="filter-handle" />
       </BottomSheet.Root>,
     );
     expect(overridden.querySelector(".seed-bottom-sheet-handle__touchArea")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "filter-handle",
     );
   });
@@ -219,7 +219,7 @@ describe("BottomSheet", () => {
         <BottomSheet.Content />
       </BottomSheet.Root>,
     );
-    expect(sheetMocks.contentProps.at(-1)?.["lynx-test-tag"]).toBe(
+    expect(sheetMocks.contentProps.at(-1)?.["ios-platform-accessibility-id"]).toBe(
       "seed:BottomSheet;headerAlignment=left;closeButton=false",
     );
 
@@ -230,16 +230,16 @@ describe("BottomSheet", () => {
         </BottomSheet.Content>
       </BottomSheet.Root>,
     );
-    expect(sheetMocks.contentProps.at(-1)?.["lynx-test-tag"]).toBe(
+    expect(sheetMocks.contentProps.at(-1)?.["ios-platform-accessibility-id"]).toBe(
       "seed:BottomSheet;headerAlignment=center;closeButton=true",
     );
 
     rerender(
       <BottomSheet.Root>
-        <BottomSheet.Content lynx-test-tag="filter-sheet" />
+        <BottomSheet.Content ios-platform-accessibility-id="filter-sheet" />
       </BottomSheet.Root>,
     );
-    expect(sheetMocks.contentProps.at(-1)?.["lynx-test-tag"]).toBe("filter-sheet");
+    expect(sheetMocks.contentProps.at(-1)?.["ios-platform-accessibility-id"]).toBe("filter-sheet");
   });
 
   it("releases the sheet's inline left inset so the positioner can center it", () => {

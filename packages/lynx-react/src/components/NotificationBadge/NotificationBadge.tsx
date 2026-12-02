@@ -12,7 +12,7 @@ import * as React from "@lynx-js/react";
 
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const NotificationBadgeContext = React.createContext<NotificationBadgeVariantProps | null>(null);
 
@@ -38,7 +38,7 @@ export const NotificationBadge = React.forwardRef<unknown, NotificationBadgeProp
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(notificationBadgeSeedTagSpec, variantProps) },
+          seedTagProps(seedTag(notificationBadgeSeedTagSpec, variantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}

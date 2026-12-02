@@ -311,7 +311,7 @@ describe("WheelPicker", () => {
   it("tags the root with the drawn Rootage variant axes", async () => {
     await renderPicker();
     expect(get(".seed-wheel-picker__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:WheelPicker;size=medium",
     );
   });

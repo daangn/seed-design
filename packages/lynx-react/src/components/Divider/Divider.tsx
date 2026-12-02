@@ -4,7 +4,7 @@ import type { LynxHostProps } from "../../types";
 import type { StyleProps } from "../../utils/styled";
 import { Box } from "../Box";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const dividerSeedTagSpec = { name: "Divider", axes: [], defaults: {} };
 
@@ -59,7 +59,7 @@ export const Divider = React.forwardRef<unknown, DividerProps>((props, ref) => {
         {
           "accessibility-element": true,
           "accessibility-role-description": "separator",
-          "lynx-test-tag": seedTag(dividerSeedTagSpec),
+          ...seedTagProps(seedTag(dividerSeedTagSpec)),
         },
         ref ? { ref } : {},
         nativeProps,

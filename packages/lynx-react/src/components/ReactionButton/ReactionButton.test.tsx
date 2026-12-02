@@ -234,7 +234,7 @@ describe("ReactionButton", () => {
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<ReactionButton>좋아요</ReactionButton>);
     expect(getReactionButtonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ReactionButton;size=small",
     );
   });

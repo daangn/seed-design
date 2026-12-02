@@ -9,7 +9,7 @@ import {
   AttachmentDisplayContainer,
 } from "./AttachmentDisplay";
 
-describe("AttachmentDisplay lynx-test-tag", () => {
+describe("AttachmentDisplay ios-platform-accessibility-id", () => {
   it("tags the root, trigger, and image items, letting a consumer tag win", () => {
     const entry = { id: "test", status: "success" as const };
     const { container, rerender } = render(
@@ -19,21 +19,21 @@ describe("AttachmentDisplay lynx-test-tag", () => {
       </AttachmentDisplay.Root>,
     );
     expect(container.querySelector(".seed-attachment-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AttachmentInput",
     );
     expect(container.querySelector(".seed-attachment-input-trigger__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AttachmentInputTrigger",
     );
     expect(container.querySelector(".seed-attachment-input-item__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AttachmentInputItem;type=image",
     );
 
-    rerender(<AttachmentDisplayRoot lynx-test-tag="review-photos" />);
+    rerender(<AttachmentDisplayRoot ios-platform-accessibility-id="review-photos" />);
     expect(container.querySelector(".seed-attachment-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "review-photos",
     );
   });

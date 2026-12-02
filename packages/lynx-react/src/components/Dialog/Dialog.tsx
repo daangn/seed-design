@@ -33,7 +33,7 @@ import type { LynxAccessibilityProps, LynxHostProps, LynxViewRef } from "../../t
 import { useStyleProps, type StyleProps } from "../../utils/styled";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -221,7 +221,7 @@ export const DialogContent = forwardRef<never, DialogContentProps>((props, _ref)
       className={clsx(classNames.content, className)}
       transition={transition}
       dialogContentProps={mergeProps(
-        { "lynx-test-tag": seedTag(dialogSeedTagSpec, variantProps ?? {}) },
+        seedTagProps(seedTag(dialogSeedTagSpec, variantProps ?? {})),
         dialogContentProps ?? {},
       )}
     />

@@ -380,19 +380,25 @@ describe("SelectBox", () => {
             <CheckSelectBox.CheckmarkControl />
           </CheckSelectBox.Trigger>
         </CheckSelectBox.Root>
-        <CheckSelectBox.Root accessibility-label="바나나" lynx-test-tag="banana-box" />
+        <CheckSelectBox.Root
+          accessibility-label="바나나"
+          ios-platform-accessibility-id="banana-box"
+        />
       </CheckSelectBox.Group>,
     );
     const [apple, banana] = container.querySelectorAll(".seed-select-box__root");
 
     expect(container.querySelector(".seed-select-box-group")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectBoxGroup",
     );
-    expect(apple).toHaveAttribute("lynx-test-tag", "seed:SelectBox;layout=vertical");
-    expect(banana).toHaveAttribute("lynx-test-tag", "banana-box");
+    expect(apple).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:SelectBox;layout=vertical",
+    );
+    expect(banana).toHaveAttribute("ios-platform-accessibility-id", "banana-box");
     expect(container.querySelector(".seed-select-box-checkmark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectBoxCheckmark",
     );
 
@@ -402,7 +408,7 @@ describe("SelectBox", () => {
       </HeadlessRadioGroup.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-select-box__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectBox;layout=horizontal",
     );
   });

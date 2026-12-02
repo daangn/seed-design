@@ -237,7 +237,7 @@ describe("Accordion", () => {
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<TestAccordion />);
     expect(getRenderedRoot().querySelector(".seed-accordion__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Accordion;variant=inline;size=medium",
     );
   });

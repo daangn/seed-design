@@ -31,7 +31,7 @@ import {
 } from "../../utils/accessibility";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { HStack } from "../Stack";
 
 /** chip-tablist `gap` token과 같은 값입니다. Headless가 trigger rect를 계산할 때 사용합니다. */
@@ -102,7 +102,7 @@ export const ChipTabsRoot = React.forwardRef<unknown, ChipTabsRootProps>((props,
           <view
             {...mergeProps(
               ref ? { ref: ref as LynxViewRef } : {},
-              { "lynx-test-tag": seedTag(chipTabsSeedTagSpec, variantProps) },
+              seedTagProps(seedTag(chipTabsSeedTagSpec, variantProps)),
               nativeProps,
             )}
             className={clsx(classNames.root, className)}

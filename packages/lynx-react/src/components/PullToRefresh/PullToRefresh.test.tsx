@@ -5,22 +5,22 @@ import { describe, expect, it } from "vitest";
 import { PullToRefreshRoot } from "./PullToRefresh";
 
 describe("PullToRefresh", () => {
-  it("tags the root and lets a consumer lynx-test-tag win", () => {
+  it("tags the root and lets a consumer ios-platform-accessibility-id win", () => {
     render(<PullToRefreshRoot />);
     expect(elementTree.root?.querySelector(".seed-pull-to-refresh__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:PullToRefresh",
     );
 
-    render(<PullToRefreshRoot lynx-test-tag={undefined} />);
+    render(<PullToRefreshRoot ios-platform-accessibility-id={undefined} />);
     expect(elementTree.root?.querySelector(".seed-pull-to-refresh__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:PullToRefresh",
     );
 
-    render(<PullToRefreshRoot lynx-test-tag="feed-refresh" />);
+    render(<PullToRefreshRoot ios-platform-accessibility-id="feed-refresh" />);
     expect(elementTree.root?.querySelector(".seed-pull-to-refresh__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "feed-refresh",
     );
   });

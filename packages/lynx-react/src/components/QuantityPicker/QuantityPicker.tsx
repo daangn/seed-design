@@ -22,7 +22,7 @@ import type { LynxIconElementProps, LynxHostProps, LynxViewRef } from "../../typ
 import { useInsideAccessibilityElement } from "../../utils/accessibility";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { InternalIcon } from "../Icon/Icon";
 
 export type {
@@ -221,7 +221,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
         <view
           {...mergeProps(
             ref ? { ref: ref as LynxViewRef } : {},
-            { "lynx-test-tag": seedTag(quantityPickerSeedTagSpec, { size }) },
+            seedTagProps(seedTag(quantityPickerSeedTagSpec, { size })),
             api.rootProps,
             nativeProps,
           )}

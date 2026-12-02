@@ -13,7 +13,7 @@ import type {
   LynxViewRef,
 } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { useStyleProps, type StyleProps } from "../../utils/styled";
 
@@ -53,7 +53,7 @@ export const ContentPlaceholderRoot = React.forwardRef<unknown, ContentPlacehold
           <view
             {...(ref ? { ref: ref as LynxViewRef } : {})}
             {...mergeProps(
-              { "lynx-test-tag": seedTag(contentPlaceholderSeedTagSpec, variantProps) },
+              seedTagProps(seedTag(contentPlaceholderSeedTagSpec, variantProps)),
               nativeProps,
             )}
             className={clsx(classNames.root, className)}

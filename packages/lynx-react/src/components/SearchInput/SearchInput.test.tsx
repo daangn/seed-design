@@ -173,7 +173,7 @@ describe("SearchInput", () => {
       </SearchInput.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-search-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SearchInput",
     );
   });

@@ -19,7 +19,7 @@ import type { LynxHostProps, LynxStyledElementProps, LynxTextRef } from "../../t
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { InternalIcon, type InternalIconProps } from "../Icon/Icon";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 type LynxSystemInfo = { platform?: string };
 
@@ -107,7 +107,7 @@ export const TextFieldRoot = React.forwardRef<NodesRef, TextFieldRootProps>(
         <ClassNamesProvider value={classes}>
           <view
             {...mergeProps(
-              { ref: mergedRef, "lynx-test-tag": seedTag(textInputSeedTagSpec, variantProps) },
+              { ref: mergedRef, ...seedTagProps(seedTag(textInputSeedTagSpec, variantProps)) },
               api.rootProps,
               nativeProps,
             )}

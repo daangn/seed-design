@@ -484,11 +484,11 @@ describe("Tabs", () => {
   it("tags the root as a Rootage tablist and each trigger as a Rootage tab", () => {
     const { container } = render(<BasicTabs defaultValue="one" />);
     expect(container.querySelector(".seed-tabs__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Tablist;layout=fill;size=small",
     );
     expect(container.querySelector(".seed-tabs__trigger")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Tab;size=small",
     );
   });
@@ -496,7 +496,12 @@ describe("Tabs", () => {
   it("maps triggerLayout to the Rootage tablist layout and lets a consumer tag win", () => {
     function Subject({ tag }: { tag?: string }) {
       return (
-        <Tabs.Root defaultValue="one" triggerLayout="hug" size="medium" lynx-test-tag={tag}>
+        <Tabs.Root
+          defaultValue="one"
+          triggerLayout="hug"
+          size="medium"
+          ios-platform-accessibility-id={tag}
+        >
           <Tabs.List>
             <Tabs.Trigger value="one">첫 번째</Tabs.Trigger>
           </Tabs.List>
@@ -505,13 +510,16 @@ describe("Tabs", () => {
     }
     const { container, rerender } = render(<Subject />);
     const root = () => container.querySelector(".seed-tabs__root");
-    expect(root()).toHaveAttribute("lynx-test-tag", "seed:Tablist;layout=hug;size=medium");
+    expect(root()).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Tablist;layout=hug;size=medium",
+    );
     expect(container.querySelector(".seed-tabs__trigger")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Tab;size=medium",
     );
 
     rerender(<Subject tag="feed-tabs" />);
-    expect(root()).toHaveAttribute("lynx-test-tag", "feed-tabs");
+    expect(root()).toHaveAttribute("ios-platform-accessibility-id", "feed-tabs");
   });
 });

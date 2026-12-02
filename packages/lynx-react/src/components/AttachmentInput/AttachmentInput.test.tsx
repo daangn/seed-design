@@ -102,20 +102,26 @@ describe("AttachmentInput Field state fallback", () => {
       </AttachmentInput.Root>,
     );
     expect(container.querySelector(".seed-attachment-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AttachmentInput",
     );
     expect(container.querySelector(".seed-attachment-input-trigger__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AttachmentInputTrigger",
     );
     const items = container.querySelectorAll(".seed-attachment-input-item__root");
-    expect(items[0]).toHaveAttribute("lynx-test-tag", "seed:AttachmentInputItem;type=general");
-    expect(items[1]).toHaveAttribute("lynx-test-tag", "seed:AttachmentInputItem;type=image");
+    expect(items[0]).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:AttachmentInputItem;type=general",
+    );
+    expect(items[1]).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:AttachmentInputItem;type=image",
+    );
 
-    rerender(<AttachmentInputRoot lynx-test-tag="listing-photos" />);
+    rerender(<AttachmentInputRoot ios-platform-accessibility-id="listing-photos" />);
     expect(container.querySelector(".seed-attachment-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "listing-photos",
     );
   });

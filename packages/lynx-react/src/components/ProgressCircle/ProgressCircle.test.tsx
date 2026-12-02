@@ -105,17 +105,20 @@ describe("ProgressCircle", () => {
   it("tags size, indeterminate derived from value, and tone", () => {
     render(<ProgressCircle.Root />);
     expect(getProgressCircleRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ProgressCircle;size=40;indeterminate=true;tone=neutral",
     );
 
     render(<ProgressCircle.Root size="24" tone="brand" value={40} />);
     expect(getProgressCircleRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ProgressCircle;size=24;indeterminate=false;tone=brand",
     );
 
-    render(<ProgressCircle.Root lynx-test-tag="upload-progress" />);
-    expect(getProgressCircleRoot()).toHaveAttribute("lynx-test-tag", "upload-progress");
+    render(<ProgressCircle.Root ios-platform-accessibility-id="upload-progress" />);
+    expect(getProgressCircleRoot()).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "upload-progress",
+    );
   });
 });

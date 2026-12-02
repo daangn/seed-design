@@ -32,7 +32,7 @@ import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context"
 import { InternalIcon } from "../Icon/Icon";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -106,7 +106,7 @@ export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((prop
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(accordionSeedTagSpec, variantProps) },
+          seedTagProps(seedTag(accordionSeedTagSpec, variantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}

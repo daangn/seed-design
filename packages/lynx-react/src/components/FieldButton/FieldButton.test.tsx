@@ -213,19 +213,19 @@ describe("FieldButton", () => {
   it("tags the root as the Rootage InputButton without states", () => {
     render(<FieldButton.Root />);
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:InputButton;size=large",
     );
 
     render(<FieldButton.Root size="medium" invalid disabled />);
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:InputButton;size=medium",
     );
 
-    render(<FieldButton.Root lynx-test-tag="region-picker" />);
+    render(<FieldButton.Root ios-platform-accessibility-id="region-picker" />);
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "region-picker",
     );
   });

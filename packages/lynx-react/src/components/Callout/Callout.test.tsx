@@ -155,6 +155,9 @@ describe("Callout", () => {
 
   it("tags the root with the drawn tone", () => {
     render(<Callout.Root />);
-    expect(getCalloutRoot()).toHaveAttribute("lynx-test-tag", "seed:Callout;tone=neutral");
+    expect(getCalloutRoot()).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Callout;tone=neutral",
+    );
   });
 });

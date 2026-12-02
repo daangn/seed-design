@@ -92,7 +92,7 @@ describe("Skeleton", () => {
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<Skeleton />);
     expect(getSkeletonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Skeleton;radius=8;tone=neutral",
     );
   });

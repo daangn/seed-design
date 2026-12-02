@@ -53,7 +53,7 @@ describe("ContentPlaceholder", () => {
   it("tags the root", () => {
     render(<ContentPlaceholderRoot />);
     expect(getRoot().querySelector(".seed-content-placeholder__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ContentPlaceholder",
     );
   });

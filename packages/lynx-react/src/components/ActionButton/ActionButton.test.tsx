@@ -248,7 +248,7 @@ describe("ActionButton", () => {
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<ActionButton>Submit</ActionButton>);
     expect(getActionButtonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ActionButton;variant=brandSolid;size=medium;layout=withText",
     );
   });
@@ -260,18 +260,21 @@ describe("ActionButton", () => {
       </ActionButton>,
     );
     expect(getActionButtonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ActionButton;variant=neutralWeak;size=small;layout=withText",
     );
   });
 
-  it("lets a consumer lynx-test-tag win and keeps the default for undefined", () => {
-    render(<ActionButton lynx-test-tag="checkout-submit">Submit</ActionButton>);
-    expect(getActionButtonRoot()).toHaveAttribute("lynx-test-tag", "checkout-submit");
-
-    render(<ActionButton lynx-test-tag={undefined}>Submit</ActionButton>);
+  it("lets a consumer ios-platform-accessibility-id win and keeps the default for undefined", () => {
+    render(<ActionButton ios-platform-accessibility-id="checkout-submit">Submit</ActionButton>);
     expect(getActionButtonRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
+      "checkout-submit",
+    );
+
+    render(<ActionButton ios-platform-accessibility-id={undefined}>Submit</ActionButton>);
+    expect(getActionButtonRoot()).toHaveAttribute(
+      "ios-platform-accessibility-id",
       "seed:ActionButton;variant=brandSolid;size=medium;layout=withText",
     );
   });

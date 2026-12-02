@@ -8,7 +8,7 @@ import * as React from "@lynx-js/react";
 
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 /**
  * @platform Lynx
@@ -27,7 +27,7 @@ export const MannerTempBadge = React.forwardRef<unknown, MannerTempBadgeProps>((
     <view
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        { "lynx-test-tag": seedTag(mannerTempBadgeSeedTagSpec, variantProps) },
+        seedTagProps(seedTag(mannerTempBadgeSeedTagSpec, variantProps)),
         nativeProps,
       )}
       className={clsx(classes.root, className)}

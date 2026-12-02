@@ -172,29 +172,29 @@ describe("Badge", () => {
       </Badge.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Badge;size=medium;variant=solid;tone=neutral",
     );
   });
 
-  it("tags passed variants and lets a consumer lynx-test-tag win", () => {
+  it("tags passed variants and lets a consumer ios-platform-accessibility-id win", () => {
     render(
       <Badge.Root tone="brand" variant="outline" size="large">
         <Badge.Label>추천</Badge.Label>
       </Badge.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Badge;size=large;variant=outline;tone=brand",
     );
 
     render(
-      <Badge.Root lynx-test-tag="listing-status">
+      <Badge.Root ios-platform-accessibility-id="listing-status">
         <Badge.Label>거래중</Badge.Label>
       </Badge.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "listing-status",
     );
   });

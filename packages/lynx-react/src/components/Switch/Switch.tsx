@@ -20,7 +20,7 @@ import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { ScaleFeedbackContentContext } from "../../contexts";
 import {
   AccessibilityElementScope,
@@ -148,7 +148,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(switchSeedTagSpec, switchVariantProps) },
+          seedTagProps(seedTag(switchSeedTagSpec, switchVariantProps)),
           scaleFeedbackTriggerProps,
           rootProps,
           { "accessibility-label": resolvedAccessibilityLabel },
@@ -196,7 +196,7 @@ export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((prop
         {...mergeProps(
           {
             flatten: false,
-            "lynx-test-tag": seedTag(switchmarkSeedTagSpec, switchmarkVariantProps),
+            ...seedTagProps(seedTag(switchmarkSeedTagSpec, switchmarkVariantProps)),
           },
           ref ? { ref: ref as LynxViewRef } : {},
           !hasScaledContent ? (styledContext?.scaleFeedbackTargetProps ?? {}) : {},

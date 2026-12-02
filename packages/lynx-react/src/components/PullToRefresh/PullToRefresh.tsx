@@ -16,7 +16,7 @@ import {
 } from "@seed-design/lynx-css/recipes/pull-to-refresh";
 import type { LynxHostProps } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { withProvider, withContext } = createSlotRecipeContext(pullToRefresh);
 
@@ -35,7 +35,7 @@ export const PullToRefreshRoot: ForwardRefExoticComponent<
   PropsWithoutRef<PullToRefreshRootProps> & RefAttributes<NodesRef>
 > = withProvider<NodesRef, PullToRefreshRootProps>(HeadlessRoot, "root", {
   defaultProps: {
-    "lynx-test-tag": seedTag(pullToRefreshSeedTagSpec),
+    ...seedTagProps(seedTag(pullToRefreshSeedTagSpec)),
   } as Partial<PullToRefreshRootProps>,
 });
 export const PullToRefreshIndicator: ForwardRefExoticComponent<

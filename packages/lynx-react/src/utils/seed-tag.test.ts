@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { seedTag } from "./seed-tag";
+import { seedTag, seedTagProps } from "./seed-tag";
 
 const spec = {
   name: "ActionButton",
@@ -34,5 +34,25 @@ describe("seedTag", () => {
     expect(seedTag({ name: "Float", axes: [], defaults: {} }, { placement: "top-start" })).toBe(
       "seed:Float",
     );
+  });
+});
+
+describe("seedTagProps", () => {
+  const global = globalThis as unknown as { SystemInfo?: { platform?: string } };
+  const original = global.SystemInfo;
+
+  afterEach(() => {
+    global.SystemInfo = original;
+  });
+
+  it("uses lynx-test-tag outside iOS", () => {
+    global.SystemInfo = { platform: "Android" };
+    expect(seedTagProps("seed:Badge")).toEqual({ "lynx-test-tag": "seed:Badge" });
+  });
+
+  // iOS lynx-test-tag turns the node into one accessibility element labelled with the tag.
+  it("uses ios-platform-accessibility-id on iOS", () => {
+    global.SystemInfo = { platform: "iOS" };
+    expect(seedTagProps("seed:Badge")).toEqual({ "ios-platform-accessibility-id": "seed:Badge" });
   });
 });

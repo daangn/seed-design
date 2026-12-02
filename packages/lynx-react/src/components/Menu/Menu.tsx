@@ -28,7 +28,7 @@ import {
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useViewport } from "../../hooks/useViewport";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import type { LynxHostProps, LynxTextRef, LynxViewProps, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { IconSlotProvider, PrefixIcon, SuffixIcon } from "../Icon/Icon";
@@ -262,7 +262,7 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
       {...mergeProps(
         {
           bindtransitionend: handleTransitionEnd,
-          "lynx-test-tag": seedTag(menuSeedTagSpec, { size }),
+          ...seedTagProps(seedTag(menuSeedTagSpec, { size })),
         },
         contentProps,
         ref ? { ref } : {},
@@ -403,7 +403,7 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
           {...(ref ? { ref: ref as LynxViewRef } : {})}
           className={clsx(classes.root, className)}
           {...mergeProps(
-            { flatten: false, "lynx-test-tag": seedTag(menuItemSeedTagSpec, { size, tone }) },
+            { flatten: false, ...seedTagProps(seedTag(menuItemSeedTagSpec, { size, tone })) },
             scaleFeedbackTriggerProps,
             rootProps,
             nativeProps,

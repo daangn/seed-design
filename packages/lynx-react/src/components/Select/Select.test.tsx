@@ -213,15 +213,15 @@ describe("Select", () => {
     render(<TestSelect />);
     const root = getRenderedRoot();
     expect(root.querySelector(".select-trigger")?.parentElement).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Select;size=large",
     );
     expect(root.querySelector(".select-trigger")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectTrigger;size=large",
     );
     expect(root.querySelector(".seed-select-item__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectItem;size=large",
     );
 
@@ -238,11 +238,11 @@ describe("Select", () => {
       </Select.Root>,
     );
     expect(getRenderedRoot().querySelector(".medium-trigger")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectTrigger;size=medium",
     );
     expect(getRenderedRoot().querySelector(".medium-item")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SelectItem;size=medium",
     );
   });

@@ -80,18 +80,24 @@ describe("Field", () => {
     const { getByText } = getRenderedQueries();
 
     expect(getRenderedRoot().querySelector(".seed-field__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Field",
     );
-    expect(getByText("제목")).toHaveAttribute("lynx-test-tag", "seed:FieldLabel;weight=medium");
-    expect(getByText("강조")).toHaveAttribute("lynx-test-tag", "seed:FieldLabel;weight=bold");
+    expect(getByText("제목")).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:FieldLabel;weight=medium",
+    );
+    expect(getByText("강조")).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:FieldLabel;weight=bold",
+    );
   });
 
-  it("lets a consumer lynx-test-tag win on the root", () => {
-    render(<Field.Root lynx-test-tag="profile-name" />);
+  it("lets a consumer ios-platform-accessibility-id win on the root", () => {
+    render(<Field.Root ios-platform-accessibility-id="profile-name" />);
 
     expect(getRenderedRoot().querySelector(".seed-field__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "profile-name",
     );
   });

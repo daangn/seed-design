@@ -15,7 +15,7 @@ import type { LynxHostProps, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { IconSlotProvider } from "../Icon/Icon";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(searchInput);
 
@@ -79,7 +79,7 @@ export const SearchInputRoot = React.forwardRef<NodesRef, SearchInputRootProps>(
           <ClassNamesProvider value={classes}>
             <view
               {...mergeProps(
-                { ref: mergedRef, "lynx-test-tag": seedTag(searchInputSeedTagSpec) },
+                { ref: mergedRef, ...seedTagProps(seedTag(searchInputSeedTagSpec)) },
                 nativeProps,
               )}
               className={clsx(classes.root, className)}

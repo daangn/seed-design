@@ -8,7 +8,7 @@ import {
 import clsx from "clsx";
 
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 
@@ -36,7 +36,7 @@ export const BadgeRoot = React.forwardRef<unknown, BadgeRootProps>((props, ref) 
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(badgeSeedTagSpec, variantProps) },
+          seedTagProps(seedTag(badgeSeedTagSpec, variantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}

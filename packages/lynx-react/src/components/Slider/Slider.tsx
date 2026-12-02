@@ -21,7 +21,7 @@ import {
 
 import type { LynxHostProps } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 export type SliderValues = number[];
 
@@ -180,7 +180,7 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
       <SliderDecorationContext.Provider value={decorationContext}>
         <view
           {...mergeProps(
-            { "lynx-test-tag": seedTag(sliderSeedTagSpec) },
+            seedTagProps(seedTag(sliderSeedTagSpec)),
             api.rootProps,
             nativeProps,
             forwardedRef ? { ref: forwardedRef } : {},
@@ -285,7 +285,7 @@ export const SliderTick = React.forwardRef<NodesRef, SliderTickProps>((props, re
     <view
       {...mergeProps(
         ref ? { ref } : {},
-        { "lynx-test-tag": seedTag(sliderTickSeedTagSpec, variantProps) },
+        seedTagProps(seedTag(sliderTickSeedTagSpec, variantProps)),
         context.getTickProps(value),
         nativeProps,
       )}

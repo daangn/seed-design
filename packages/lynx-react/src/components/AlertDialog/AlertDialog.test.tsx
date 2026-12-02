@@ -254,7 +254,7 @@ describe("AlertDialog", () => {
   });
 
   it("tags the content view and lets dialogContentProps win", () => {
-    const userTagProps = { "lynx-test-tag": "delete-confirm" } as ViewProps;
+    const userTagProps = { "ios-platform-accessibility-id": "delete-confirm" } as ViewProps;
     const { container } = render(
       <AlertDialog.Root defaultOpen>
         <AlertDialog.Positioner>
@@ -264,7 +264,9 @@ describe("AlertDialog", () => {
     );
     flushPresence();
     expect(
-      container.querySelector(".seed-alert-dialog__content")?.getAttribute("lynx-test-tag"),
+      container
+        .querySelector(".seed-alert-dialog__content")
+        ?.getAttribute("ios-platform-accessibility-id"),
     ).toBe("seed:AlertDialog");
 
     const { container: overridden } = render(
@@ -276,7 +278,9 @@ describe("AlertDialog", () => {
     );
     flushPresence();
     expect(
-      overridden.querySelector(".seed-alert-dialog__content")?.getAttribute("lynx-test-tag"),
+      overridden
+        .querySelector(".seed-alert-dialog__content")
+        ?.getAttribute("ios-platform-accessibility-id"),
     ).toBe("delete-confirm");
   });
 

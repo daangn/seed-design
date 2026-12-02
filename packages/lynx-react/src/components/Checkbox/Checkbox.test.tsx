@@ -229,15 +229,15 @@ describe("Checkbox", () => {
       </Checkbox.Group>,
     );
     expect(container.querySelector(".seed-checkbox-group__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:CheckboxGroup",
     );
     expect(getCheckboxRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Checkbox;weight=regular;size=medium",
     );
     expect(getCheckboxControl()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Checkmark;variant=square;tone=brand;size=medium",
     );
 
@@ -250,21 +250,21 @@ describe("Checkbox", () => {
         checked
         accessibility-label="알림"
       >
-        <Checkbox.Control lynx-test-tag="notify-mark" />
+        <Checkbox.Control ios-platform-accessibility-id="notify-mark" />
       </Checkbox.Root>,
     );
     expect(getCheckboxRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Checkbox;weight=bold;size=large",
     );
-    expect(getCheckboxControl()).toHaveAttribute("lynx-test-tag", "notify-mark");
+    expect(getCheckboxControl()).toHaveAttribute("ios-platform-accessibility-id", "notify-mark");
     rerender(
       <Checkbox.Root size="large" variant="ghost" tone="neutral" accessibility-label="알림">
         <Checkbox.Control />
       </Checkbox.Root>,
     );
     expect(getCheckboxControl()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Checkmark;variant=ghost;tone=neutral;size=large",
     );
   });

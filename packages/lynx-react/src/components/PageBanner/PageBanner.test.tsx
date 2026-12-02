@@ -262,7 +262,7 @@ describe("PageBanner", () => {
       </PageBanner.Root>,
     );
     expect(getPageBannerRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:PageBanner;tone=neutral;variant=weak",
     );
 
@@ -274,17 +274,17 @@ describe("PageBanner", () => {
       </PageBanner.Root>,
     );
     expect(getPageBannerRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:PageBanner;tone=critical;variant=solid",
     );
 
     render(
-      <PageBanner.Root lynx-test-tag="notice-banner">
+      <PageBanner.Root ios-platform-accessibility-id="notice-banner">
         <PageBanner.Content>
           <PageBanner.Description>Body</PageBanner.Description>
         </PageBanner.Content>
       </PageBanner.Root>,
     );
-    expect(getPageBannerRoot()).toHaveAttribute("lynx-test-tag", "notice-banner");
+    expect(getPageBannerRoot()).toHaveAttribute("ios-platform-accessibility-id", "notice-banner");
   });
 });

@@ -44,7 +44,7 @@ import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { IconSlotProvider } from "../Icon/Icon";
 import { getSheetLayerLength } from "../private/SheetLayer";
 import { useSheetScrollGestureProps } from "../private/SheetScrollGesture";
@@ -257,10 +257,12 @@ export const BottomSheetContent: LynxForwardRefComponent<unknown, BottomSheetCon
         {...mergeProps(
           ref ? { ref } : {},
           {
-            "lynx-test-tag": seedTag(bottomSheetSeedTagSpec, {
-              headerAlignment: headerAlign,
-              closeButton,
-            }),
+            ...seedTagProps(
+              seedTag(bottomSheetSeedTagSpec, {
+                headerAlignment: headerAlign,
+                closeButton,
+              }),
+            ),
           },
           restProps,
         )}
@@ -324,7 +326,7 @@ export function BottomSheetHandle(props: BottomSheetHandleProps): ReactElement {
   return (
     <HeadlessBottomSheetHandle
       className={classNames.touchArea}
-      {...mergeProps({ "lynx-test-tag": seedTag(bottomSheetHandleSeedTagSpec) }, rest)}
+      {...mergeProps(seedTagProps(seedTag(bottomSheetHandleSeedTagSpec)), rest)}
     >
       <view className={clsx(classNames.root, className)} style={style as never}>
         {children}
@@ -488,7 +490,7 @@ export const BottomSheetCloseButton: LynxForwardRefComponent<unknown, BottomShee
             closeButtonProps,
             scaleFeedbackTriggerProps,
             scaleFeedbackTargetProps,
-            { "lynx-test-tag": seedTag(closeButtonSeedTagSpec) },
+            seedTagProps(seedTag(closeButtonSeedTagSpec)),
             nativeProps,
             ref ? ({ ref: ref as LynxViewRef } as Record<string, unknown>) : {},
           )}

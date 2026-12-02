@@ -49,7 +49,7 @@ import type {
 } from "../../types";
 import { toArray } from "../../utils/children";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { InternalIcon, type InternalIconProps } from "../Icon/Icon";
 
 export type {
@@ -246,7 +246,7 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
           <view
             {...(ref ? { ref: ref as LynxViewRef } : {})}
             className={className}
-            {...mergeProps({ "lynx-test-tag": seedTag(selectSeedTagSpec, { size }) }, nativeProps)}
+            {...mergeProps(seedTagProps(seedTag(selectSeedTagSpec, { size })), nativeProps)}
           >
             {children}
           </view>
@@ -311,7 +311,7 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
       ref={trigger.rootRef as LynxViewRef}
       className={clsx(classes.root, className)}
       {...mergeProps(
-        { flatten: false, "lynx-test-tag": seedTag(selectTriggerSeedTagSpec, { size }) },
+        { flatten: false, ...seedTagProps(seedTag(selectTriggerSeedTagSpec, { size })) },
         scaleFeedbackTriggerProps,
         rootProps,
         nativeProps,
@@ -616,7 +616,7 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
           ref={api.rootRef as LynxViewRef}
           className={clsx(classes.root, className)}
           {...mergeProps(
-            { flatten: false, "lynx-test-tag": seedTag(selectItemSeedTagSpec, { size }) },
+            { flatten: false, ...seedTagProps(seedTag(selectItemSeedTagSpec, { size })) },
             scaleFeedbackTriggerProps,
             rootProps,
             nativeProps,

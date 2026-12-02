@@ -149,9 +149,12 @@ describe("Switch", () => {
         </Switch.Control>
       </Switch.Root>,
     );
-    expect(getSwitchRoot(container)).toHaveAttribute("lynx-test-tag", "seed:Switch;size=32");
+    expect(getSwitchRoot(container)).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Switch;size=32",
+    );
     expect(container.querySelector(".seed-switchmark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Switchmark;tone=brand;size=32",
     );
 
@@ -162,9 +165,12 @@ describe("Switch", () => {
         </Switch.Control>
       </Switch.Root>,
     );
-    expect(getSwitchRoot(container)).toHaveAttribute("lynx-test-tag", "seed:Switch;size=24");
+    expect(getSwitchRoot(container)).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Switch;size=24",
+    );
     expect(container.querySelector(".seed-switchmark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Switchmark;tone=neutral;size=24",
     );
   });
