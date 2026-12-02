@@ -163,7 +163,15 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 ### Max Height
 
-`BottomSheetBody`는 내용이 넘치면 세로로 스크롤합니다. 스크롤 영역을 최대 300px로 제한하려면 Body에 `maxHeight`를 지정하세요.
+`BottomSheetContent`의 `maxHeight`로 기본 최대 높이(화면 높이의 90%) 대신 다른 값을 지정할 수 있습니다. 숫자는 픽셀이고, `"75%"` 같은 백분율은 snap point처럼 `BottomSheetPositioner` 레이어의 높이를 기준으로 합니다. 지정한 값도 위쪽 inset을 넘지 않습니다. 시트 높이가 내용에 맞춰 정해질 때만 적용되므로, `"fit"` 없이 snap point만 지정하면 무시됩니다.
+
+<LynxComponentExample name="lynx/bottom-sheet/content-max-height" height={600}>
+  ```json doc-gen:file
+  {"file":"examples/lynx/bottom-sheet/content-max-height.tsx","codeblock":true}
+  ```
+</LynxComponentExample>
+
+시트 전체가 아니라 스크롤 영역만 제한하려면 `BottomSheetBody`에 `maxHeight`를 지정하세요. 아래 예제는 Body를 최대 300px로 제한합니다.
 
 <LynxComponentExample name="lynx/bottom-sheet/max-height" height={520}>
   ```json doc-gen:file

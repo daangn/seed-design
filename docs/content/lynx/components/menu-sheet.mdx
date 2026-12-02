@@ -131,6 +131,14 @@ export function App() {
 
 항목이 많으면 시트가 최대 높이에서 멈추고 목록만 스크롤됩니다. 목록이 스크롤된 상태에서 시작한 제스처는 목록만 움직이고, 목록이 맨 위에 있을 때 아래로 끌어야 시트가 움직입니다.
 
+최대 높이는 기본으로 화면 높이의 90%입니다. `MenuSheetContent`의 `maxHeight`로 다른 값을 지정할 수 있습니다. 숫자는 픽셀이고, `"50%"` 같은 백분율은 시트가 그려지는 레이어의 높이를 기준으로 합니다. 지정한 값도 위쪽 inset을 넘지 않습니다.
+
+```tsx
+<MenuSheetContent maxHeight="50%" title="항목이 많은 메뉴">
+  {/* ... */}
+</MenuSheetContent>
+```
+
 <LynxComponentExample name="lynx/menu-sheet/long-content" height={600}>
   ```json doc-gen:file
   {"file":"examples/lynx/menu-sheet/long-content.tsx","codeblock":true}
