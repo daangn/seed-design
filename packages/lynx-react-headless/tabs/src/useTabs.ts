@@ -77,13 +77,21 @@ export function useTabs({
   const syncedPagerRef = React.useRef<{ index: number; pagerValues: string[] } | null>(null);
   const indicatorRef = React.useMainThreadRef<MainThread.Element>(null);
 
-  const pagerValues = React.useMemo(
-    () =>
-      contentValues.filter(
-        (contentValue) => !items.find((item) => item.value === contentValue)?.disabled,
-      ),
-    [contentValues, items],
-  );
+  const pagerValuesRef = React.useRef<string[]>([]);
+  const pagerValues = React.useMemo(() => {
+    const next = contentValues.filter(
+      (contentValue) => !items.find((item) => item.value === contentValue)?.disabled,
+    );
+    const prev = pagerValuesRef.current;
+    if (
+      prev.length === next.length &&
+      prev.every((itemValue, index) => itemValue === next[index])
+    ) {
+      return prev;
+    }
+    pagerValuesRef.current = next;
+    return next;
+  }, [contentValues, items]);
   const triggerRects = React.useMemo(
     () =>
       getTabsTriggerRects(

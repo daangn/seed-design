@@ -379,4 +379,67 @@ describe("Tabs headless main-thread indicator", () => {
       visualValue: "two",
     });
   });
+
+  it("preserves drag preview when trigger items change without changing pagerValues", async () => {
+    function ExtraTriggerTabs({ extraDisabled }: { extraDisabled: boolean }) {
+      return (
+        <Tabs.Root defaultValue="one">
+          <Tabs.List>
+            <Tabs.Trigger value="one">one</Tabs.Trigger>
+            <Tabs.Trigger value="two">two</Tabs.Trigger>
+            <Tabs.Trigger value="extra" disabled={extraDisabled}>
+              extra
+            </Tabs.Trigger>
+            <Tabs.Indicator data-testid="indicator" />
+          </Tabs.List>
+          <Tabs.Carousel swipeable>
+            <Tabs.CarouselCamera>
+              <Tabs.Content value="one">
+                <text>One</text>
+              </Tabs.Content>
+              <Tabs.Content value="two">
+                <text>Two</text>
+              </Tabs.Content>
+            </Tabs.CarouselCamera>
+          </Tabs.Carousel>
+          <ContextProbe />
+        </Tabs.Root>
+      );
+    }
+
+    const { container, rerender } = render(<ExtraTriggerTabs extraDisabled={false} />, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+    await waitSchedule();
+    fireBindEvent(getTrigger(container, "one"), "layoutchange", { width: 80, left: 0 });
+    fireBindEvent(getTrigger(container, "two"), "layoutchange", { width: 100, left: 80 });
+    fireBindEvent(getTrigger(container, "extra"), "layoutchange", { width: 60, left: 180 });
+    await waitSchedule();
+
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+
+    fireBindEvent(pager, "offsetchange", { offset: 0.6 });
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "one",
+      visualValue: "two",
+    });
+
+    // carousel 페이지 목록(pagerValues)에 영향이 없는 trigger 변경은 진행 중인 미리보기를 지우지 않는다.
+    rerender(<ExtraTriggerTabs extraDisabled />);
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "one",
+      visualValue: "two",
+    });
+
+    fireBindEvent(pager, "offsetchange", { offset: 0.8 });
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "one",
+      visualValue: "two",
+    });
+  });
 });
