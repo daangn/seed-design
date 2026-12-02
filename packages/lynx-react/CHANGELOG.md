@@ -1,5 +1,15 @@
 # @seed-design/lynx-react
 
+## 1.5.5
+
+### Patch Changes
+
+- 20cc7dd: iOS에서 SEED 컴포넌트 식별 태그를 `lynx-test-tag` 대신 `ios-platform-accessibility-id`로 넣습니다. Lynx DevTool이 포함된 iOS 앱에서 `lynx-test-tag`가 컴포넌트를 태그 라벨의 접근성 요소 하나로 만들어, 안쪽 요소가 접근성 트리에서 가려지고 `accessibility-label`이 덮이던 문제를 고칩니다. Android 등 다른 플랫폼은 계속 `lynx-test-tag`를 씁니다.
+- ef2bc00: Android에서 Menu·Select를 연 채 화면을 끌면 뒤의 `scroll-view`·`list`가 함께 스크롤되던 문제를 고칩니다. 레이어가 플랫폼 터치를 소비하도록 `native-interaction-enabled`를 켭니다(iOS는 기본값이 켜져 있습니다). 메뉴·목록 안의 스크롤은 그대로 동작합니다.
+- Updated dependencies [ef2bc00]
+  - @seed-design/lynx-react-menu@1.1.2
+  - @seed-design/lynx-react-select@1.1.2
+
 ## 1.5.4
 
 ### Patch Changes
