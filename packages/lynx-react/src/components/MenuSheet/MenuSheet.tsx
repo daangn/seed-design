@@ -51,7 +51,7 @@ import {
   type BottomSheetHandleProps,
 } from "../BottomSheet/BottomSheet";
 import { IconSlotProvider } from "../Icon/Icon";
-import { getSheetLayerLength } from "../private/SheetLayer";
+import { getSheetLayerLength, getSheetMaxHeight, type SheetMaxHeight } from "../private/SheetLayer";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -216,6 +216,12 @@ MenuSheetBackdrop.displayName = "MenuSheetBackdrop";
 export interface MenuSheetContentProps
   extends HeadlessBottomSheetContentProps, LynxAccessibilityProps {
   labelAlign?: MenuSheetLabelAlign;
+  /**
+   * 시트의 최대 높이다. 숫자는 px, `"75%"` 같은 문자열은 시트 레이어 높이에 대한 비율이다. 지정한 값도 상단 안전
+   * 영역을 넘지 않는다.
+   * @default "90%"
+   */
+  maxHeight?: SheetMaxHeight;
 }
 
 export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContentProps> = forwardRef<
@@ -232,6 +238,7 @@ export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContent
     snapAnimation,
     enterAnimation,
     exitAnimation,
+    maxHeight,
     ...contentProps
   } = props;
   const classNames = useClassNames();
@@ -269,7 +276,11 @@ export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContent
           flexDirection: "column",
           minHeight: "0",
           flexShrink: 1,
-          maxHeight: `calc(${menuSheetVars.base.enabled.content.maxHeightFraction} * ${getSheetLayerLength(layerSize.height, "vh")})`,
+          maxHeight: getSheetMaxHeight(
+            maxHeight,
+            menuSheetVars.base.enabled.content.maxHeightFraction,
+            layerSize.height,
+          ),
           paddingBottom: `calc(${CONTENT_PADDING_BOTTOM} + ${safeAreaInsetBottom})`,
           ...innerStyle,
         }}

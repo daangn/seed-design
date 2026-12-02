@@ -231,6 +231,20 @@ describe("MenuSheet", () => {
     });
   });
 
+  it("replaces the height fraction with a Content maxHeight", () => {
+    sheetMocks.layerSize = { width: 757, height: 844 };
+    render(
+      <MenuSheet.Root>
+        <MenuSheet.Content maxHeight="50%" />
+      </MenuSheet.Root>,
+    );
+
+    expect(sheetMocks.contentProps.at(-1)).toMatchObject({
+      style: { paddingBottom: "calc(422px + 62px)" },
+      innerStyle: { maxHeight: "calc(0.5 * 844px)" },
+    });
+  });
+
   it("renders the List as a vertical scroll-view around its laid-out content", () => {
     const { getByText } = render(
       <MenuSheet.Root>

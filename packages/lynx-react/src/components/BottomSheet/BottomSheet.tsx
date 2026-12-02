@@ -48,7 +48,7 @@ import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context"
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { IconSlotProvider } from "../Icon/Icon";
-import { getSheetLayerLength } from "../private/SheetLayer";
+import { getSheetLayerLength, getSheetMaxHeight, type SheetMaxHeight } from "../private/SheetLayer";
 
 type BottomSheetClassNames = ReturnType<typeof bottomSheet>;
 type LynxForwardRefComponent<T, P> = ForwardRefExoticComponent<
@@ -235,7 +235,14 @@ export const BottomSheetBackdrop: LynxForwardRefComponent<unknown, BottomSheetBa
   withContext<unknown, BottomSheetBackdropProps>(HeadlessBottomSheetBackdrop, "backdrop");
 BottomSheetBackdrop.displayName = "BottomSheetBackdrop";
 
-export interface BottomSheetContentProps extends HeadlessBottomSheetContentProps {}
+export interface BottomSheetContentProps extends HeadlessBottomSheetContentProps {
+  /**
+   * 내용에 맞춰 높이가 정해지는 시트(`fit`)의 최대 높이다. 숫자는 px, `"75%"` 같은 문자열은 시트 레이어 높이에 대한
+   * 비율이다. 지정한 값도 상단 안전 영역을 넘지 않는다. 명시적 snap 지점만 쓰는 시트에는 적용되지 않는다.
+   * @default "90%"
+   */
+  maxHeight?: SheetMaxHeight;
+}
 
 export const BottomSheetContent: LynxForwardRefComponent<unknown, BottomSheetContentProps> =
   forwardRef<unknown, BottomSheetContentProps>((props, ref) => {
@@ -246,6 +253,7 @@ export const BottomSheetContent: LynxForwardRefComponent<unknown, BottomSheetCon
       snapAnimation,
       enterAnimation,
       exitAnimation,
+      maxHeight,
       ...restProps
     } = props;
     const classNames = useClassNames();
@@ -297,7 +305,11 @@ export const BottomSheetContent: LynxForwardRefComponent<unknown, BottomSheetCon
           minHeight: "0",
           ...(fitsContent && {
             flexShrink: 1,
-            maxHeight: `calc(${bottomSheetVars.base.enabled.content.maxHeightFraction} * ${getSheetLayerLength(layerSize.height, "vh")})`,
+            maxHeight: getSheetMaxHeight(
+              maxHeight,
+              bottomSheetVars.base.enabled.content.maxHeightFraction,
+              layerSize.height,
+            ),
           }),
           paddingBottom: safeAreaInsetBottom,
           ...innerStyle,

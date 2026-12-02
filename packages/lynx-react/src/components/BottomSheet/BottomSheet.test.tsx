@@ -318,6 +318,43 @@ describe("BottomSheet", () => {
     });
   });
 
+  it("replaces the height fraction with a Content maxHeight", () => {
+    sheetMocks.layerSize = { width: 757, height: 844 };
+    render(
+      <BottomSheet.Root>
+        <BottomSheet.Content maxHeight="75%" />
+      </BottomSheet.Root>,
+    );
+
+    expect(sheetMocks.contentProps.at(-1)).toMatchObject({
+      style: { paddingBottom: "calc(422px + 62px)" },
+      innerStyle: { maxHeight: "calc(0.75 * 844px)" },
+    });
+    expect(sheetMocks.contentProps.at(-1)).not.toHaveProperty("maxHeight");
+  });
+
+  it("takes a px Content maxHeight", () => {
+    render(
+      <BottomSheet.Root>
+        <BottomSheet.Content maxHeight={300} />
+      </BottomSheet.Root>,
+    );
+
+    expect(sheetMocks.contentProps.at(-1)).toMatchObject({
+      innerStyle: { maxHeight: "300px" },
+    });
+  });
+
+  it("ignores a Content maxHeight under explicit snap points", () => {
+    render(
+      <BottomSheet.Root snapPoints={["45%", "80%"]}>
+        <BottomSheet.Content maxHeight="50%" />
+      </BottomSheet.Root>,
+    );
+
+    expect(sheetMocks.contentProps.at(-1)?.["innerStyle"]).not.toHaveProperty("maxHeight");
+  });
+
   it("leaves the height to explicit snap points", () => {
     render(
       <BottomSheet.Root snapPoints={["45%", "80%"]}>
