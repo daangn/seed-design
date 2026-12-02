@@ -268,6 +268,7 @@ const ActivityHome: StaticActivityComponentType<"ActivityHome"> = ({ params }) =
       icon: CompassIcon,
       items: [
         { title: "Tabs", ...to("ActivityTabs", {}) },
+        { title: "Bottom Sheet 안의 Tabs", ...to("ActivityTabsInBottomSheet", {}) },
         { title: "Animated Tabs", ...to("ActivityAnimatedTabs", {}) },
         { title: "Swipeable Tabs", ...to("ActivitySwipeableTabs", {}) },
         { title: "Tabs autoHeight와 지연 로딩", ...to("ActivityTabsAutoHeightLazy", {}) },

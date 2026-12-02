@@ -122,6 +122,7 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivitySwipeableMenuSheet: lazy(() => import("../activities/ActivitySwipeableMenuSheet")),
     ActivitySwipeableTabs: lazy(() => import("../activities/ActivitySwipeableTabs")),
     ActivityTabs: lazy(() => import("../activities/ActivityTabs")),
+    ActivityTabsInBottomSheet: lazy(() => import("../activities/ActivityTabsInBottomSheet")),
     ActivityTabsAutoHeightLazy: lazy(() => import("../activities/ActivityTabsAutoHeightLazy")),
     ActivityTimePicker: lazy(() => import("../activities/ActivityTimePicker")),
     ActivityWheelPicker: lazy(() => import("../activities/ActivityWheelPicker")),
