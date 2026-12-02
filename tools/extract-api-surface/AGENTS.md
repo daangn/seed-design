@@ -1,16 +1,15 @@
 # tools/extract-api-surface
 
-## 디렉토리 개요
-
 지정한 workspace 패키지의 공개 API 표면을 추출하는 CLI다. 사용법과 출력 규칙은 `README.md`를 따른다.
 
-## 파일 작성 컨벤션
+## 검증
+
+- `bun --filter @seed-design/extract-api-surface test && bun --filter @seed-design/extract-api-surface typecheck`
+
+## 규칙
 
 - 실행 진입점은 `src/cli.ts` 하나다. 인자 해석과 파일 입출력만 두고 추출과 렌더링은 모듈로 분리한다.
 - 테스트는 대응하는 구현 옆에 `*.test.ts`로 둔다.
-
-## 코드 작성 컨벤션
-
 - program에는 대상 패키지와 그 workspace 의존성 closure만 넣는다. 패키지 경계를 넘는 import는 선언된 의존성을 거치므로 이것으로 충분하고, docs처럼 무관한 패키지의 선언이 해석 실패를 일으키지 않는다.
 - `typescript`는 루트 devDependency를 사용한다. 추출은 `lib/`·`dist/` 대신 대응하는 소스를 읽는다.
 - 모듈 해석은 `src/program.ts`가 맡는다. 해석 실패는 추출을 멈추는 오류로 다루고, 새로 생긴 해석 공백은 해석 규칙을 고쳐서 메운다.
