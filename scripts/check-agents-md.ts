@@ -185,7 +185,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
     }
 
     // 5. Broken relative Markdown links (outside inline code)
-    const lineWithoutInlineCode = line.replace(/`[^`]*`/g, "");
+    const lineWithoutInlineCode = line.replace(/(`+)[\s\S]*?\1/g, "");
     for (const match of lineWithoutInlineCode.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
       const rawDestination = match[1].trim();
       const rawTarget = rawDestination.startsWith("<")
