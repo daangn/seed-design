@@ -42,7 +42,7 @@ bun skills/seed-change/scripts/changeset-plan.ts --base-ref origin/dev
 "@seed-design/react": patch
 ---
 
-사용자에게 보이는 변경을 설명합니다.
+바뀐 API, 값, 동작을 씁니다.
 ```
 
 현재 요청에서 bump와 메시지가 확정되지 않았으면 파일을 쓰기 전에 초안을 승인받는다. 수정 요청이 있으면 반영한 초안을 다시 보여 준다.
