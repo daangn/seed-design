@@ -139,10 +139,15 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
       const fence = fenceMatch[1];
       const trailing = fenceMatch[2].trim();
       if (!openFence) {
-        openFence = { char: fence[0], length: fence.length };
-        continue;
-      }
-      if (fence[0] === openFence.char && fence.length >= openFence.length && trailing === "") {
+        if (fence[0] !== "`" || !trailing.includes("`")) {
+          openFence = { char: fence[0], length: fence.length };
+          continue;
+        }
+      } else if (
+        fence[0] === openFence.char &&
+        fence.length >= openFence.length &&
+        trailing === ""
+      ) {
         openFence = null;
         continue;
       }
@@ -185,7 +190,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
     }
 
     // 5. Broken relative Markdown links (outside inline code)
-    const lineWithoutInlineCode = line.replace(/(`+)[\s\S]*?\1/g, "");
+    const lineWithoutInlineCode = line.replace(/(`+)[\s\S]*?\1/g, "_");
     for (const match of lineWithoutInlineCode.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
       const rawDestination = match[1].trim();
       const rawTarget = rawDestination.startsWith("<")
