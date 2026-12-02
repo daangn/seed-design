@@ -2,7 +2,7 @@
 
 import postcss, { type Root, type Container } from "postcss";
 
-const IMPORTANT = /\s*!important\s*$/i;
+const IMPORTANT = /!important$/i;
 
 const UNITLESS: Record<string, boolean> = {
   "box-flex": true,
@@ -66,8 +66,9 @@ function decl(parent: Container, name: string, value: CSSValue): void {
 
   if (propName === "css-float") propName = "float";
 
-  if (IMPORTANT.test(valueStr)) {
-    valueStr = valueStr.replace(IMPORTANT, "");
+  const trimmedEnd = valueStr.trimEnd();
+  if (IMPORTANT.test(trimmedEnd)) {
+    valueStr = trimmedEnd.replace(IMPORTANT, "").trimEnd();
     parent.push(postcss.decl({ prop: propName, value: valueStr, important: true }));
   } else {
     parent.push(postcss.decl({ prop: propName, value: valueStr }));
