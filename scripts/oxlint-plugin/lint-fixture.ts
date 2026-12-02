@@ -4,7 +4,7 @@ import path from "node:path";
 
 const repoRoot = path.resolve(import.meta.dir, "../..");
 const vp = path.join(repoRoot, "node_modules/.bin/vp");
-const pluginEntry = path.join(import.meta.dir, "index.mjs");
+const pluginEntry = path.join(import.meta.dir, "index.ts");
 
 interface LintReport {
   diagnostics: {

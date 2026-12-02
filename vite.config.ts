@@ -78,7 +78,7 @@ export default defineConfig({
       "unicorn",
       "vitest",
     ],
-    jsPlugins: ["./scripts/oxlint-plugin/index.mjs"],
+    jsPlugins: ["./scripts/oxlint-plugin/index.ts"],
     ignorePatterns: [
       "**/public",
       "**/node_modules",

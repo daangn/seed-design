@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { lintFixture } from "../lint-fixture";
+import { lintFixture } from "../lint-fixture.ts";
 
 describe("seed/no-relative-cross-package-import", () => {
   it("reports relative imports into another workspace package and nothing else", () => {
