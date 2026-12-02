@@ -244,6 +244,7 @@ export function useTabs({
   const handlePagerWillChange = React.useCallback(
     (targetIndex: number) => {
       "background only";
+      if (pagerValues !== publishStateRef.current.pagerValues) return;
       const nextValue = pagerValues[targetIndex];
       setIndicatorValue(nextValue === publishStateRef.current.value ? undefined : nextValue);
     },
@@ -260,6 +261,12 @@ export function useTabs({
     },
     [pagerValues, setValueInternal],
   );
+
+  // 페이지 목록이 바뀌면 이전 드래그 미리보기 값이 다른 페이지를 가리킬 수 있으므로 비운다.
+  React.useEffect(() => {
+    "background only";
+    setIndicatorValue(undefined);
+  }, [pagerValues]);
 
   // 페이지가 추가·제거되면 선택 index가 같아도 native pager가 다른 페이지로 이동할 수 있다.
   // 사용자가 스와이프해 이미 이동한 index에 selectTab을 다시 보내면 연속 스와이프가 되돌려진다.

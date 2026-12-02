@@ -27,7 +27,8 @@ export function useTabsCarouselCamera({
   const swipingRef = React.useRef(false);
   const { indicatorRef, pagerValues, triggerRects, handlePagerWillChange } = tabsContext;
   const pagerCount = pagerValues.length;
-  const lastVisualIndexRef = React.useMainThreadRef<number | null>(null);
+  const pagerKey = React.useMemo(() => JSON.stringify(pagerValues), [pagerValues]);
+  const lastVisualRef = React.useMainThreadRef<{ pagerKey: string; index: number } | null>(null);
   const indicatorRects = React.useMemo(
     () => pagerValues.map((value) => triggerRects[value] ?? null),
     [pagerValues, triggerRects],
@@ -99,8 +100,11 @@ export function useTabsCarouselCamera({
       const progress = effectivePosition - lowerIndex;
 
       const visualIndex = progress > 0.5 ? upperIndex : lowerIndex;
-      if (lastVisualIndexRef.current !== visualIndex) {
-        lastVisualIndexRef.current = visualIndex;
+      if (
+        lastVisualRef.current?.pagerKey !== pagerKey ||
+        lastVisualRef.current.index !== visualIndex
+      ) {
+        lastVisualRef.current = { pagerKey, index: visualIndex };
         runOnBackground(handlePagerWillChange)(visualIndex);
       }
 
@@ -125,7 +129,7 @@ export function useTabsCarouselCamera({
         "transition-duration": transitionDuration as string,
       });
     },
-    [handlePagerWillChange, indicatorRects, indicatorRef, lastVisualIndexRef, pagerCount],
+    [handlePagerWillChange, indicatorRects, indicatorRef, lastVisualRef, pagerCount, pagerKey],
   );
 
   return React.useMemo(

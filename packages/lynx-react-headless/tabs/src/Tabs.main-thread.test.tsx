@@ -303,4 +303,80 @@ describe("Tabs headless main-thread indicator", () => {
       setInlineStyles.mockRestore();
     }
   });
+
+  it("clears stale drag preview and re-syncs visual index when a leading page is removed", async () => {
+    function DynamicPagesTabs({ disableFirst }: { disableFirst: boolean }) {
+      return (
+        <Tabs.Root defaultValue="three">
+          <Tabs.List>
+            <Tabs.Trigger value="one" disabled={disableFirst}>
+              one
+            </Tabs.Trigger>
+            <Tabs.Trigger value="two">two</Tabs.Trigger>
+            <Tabs.Trigger value="three">three</Tabs.Trigger>
+            <Tabs.Indicator data-testid="indicator" />
+          </Tabs.List>
+          <Tabs.Carousel swipeable>
+            <Tabs.CarouselCamera>
+              <Tabs.Content value="one">
+                <text>One</text>
+              </Tabs.Content>
+              <Tabs.Content value="two">
+                <text>Two</text>
+              </Tabs.Content>
+              <Tabs.Content value="three">
+                <text>Three</text>
+              </Tabs.Content>
+            </Tabs.CarouselCamera>
+          </Tabs.Carousel>
+          <ContextProbe />
+        </Tabs.Root>
+      );
+    }
+
+    const { container, rerender } = render(<DynamicPagesTabs disableFirst={false} />, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+    await waitSchedule();
+    fireBindEvent(getTrigger(container, "one"), "layoutchange", { width: 80, left: 0 });
+    fireBindEvent(getTrigger(container, "two"), "layoutchange", { width: 100, left: 80 });
+    fireBindEvent(getTrigger(container, "three"), "layoutchange", { width: 120, left: 180 });
+    await waitSchedule();
+
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+
+    // 페이지 three(index 2)에서 two(index 1) 쪽으로 드래그해 미리보기 상태(visualIndex=1, two)에 진입한다.
+    fireBindEvent(pager, "offsetchange", { offset: 1.4 });
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "three",
+      visualValue: "two",
+    });
+
+    // 앞쪽 페이지 one이 제거되면 three가 index 1이 된다. 이전 미리보기(two)는 지워지고
+    // 같은 숫자 index 1의 정착 offsetchange가 와도 현재 페이지 목록 기준으로 다시 동기화된다.
+    rerender(<DynamicPagesTabs disableFirst />);
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "three",
+      visualValue: "three",
+    });
+
+    fireBindEvent(pager, "offsetchange", { offset: 1 });
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "three",
+      visualValue: "three",
+    });
+
+    // 이후 새 index 0(two)으로 드래그하면 정상적으로 미리보기된다.
+    fireBindEvent(pager, "offsetchange", { offset: 0.4 });
+    await waitSchedule();
+    expect(getProbeState(container, "context")).toEqual({
+      value: "three",
+      visualValue: "two",
+    });
+  });
 });
