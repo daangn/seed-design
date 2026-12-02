@@ -532,7 +532,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
     const actionChildren = toArray(children).map((child: React.ReactNode, index) => {
       if (typeof child === "string" || typeof child === "number") {
         return (
-          <text key={index} className={classes.actionLabel}>
+          <text key={`__action-label-${index}`} className={classes.actionLabel}>
             {child}
           </text>
         );
