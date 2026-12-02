@@ -36,6 +36,7 @@ const defaultVariant = {
   "triggerLayout": "fill",
   "contentLayout": "hug",
   "size": "small",
+  "tone": "layer",
   "stickyList": false,
   "extendSafeAreaX": false
 };
@@ -63,6 +64,10 @@ export const tabsVariantMap = {
   "size": [
     "small",
     "medium"
+  ],
+  "tone": [
+    "layer",
+    "transparent"
   ],
   "stickyList": [
     true,

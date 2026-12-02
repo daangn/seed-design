@@ -8,8 +8,6 @@ data:
     slots:
       root:
         properties:
-          color:
-            type: color
           strokeBottomWidth:
             type: dimension
           strokeColor:
@@ -34,7 +32,6 @@ data:
     base:
       enabled:
         root:
-          color: $color.bg.layer-default
           strokeBottomWidth: 1px
           strokeColor: $color.stroke.neutral-muted
         indicator:

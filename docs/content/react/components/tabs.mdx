@@ -90,6 +90,21 @@ npx @seed-design/cli@latest add ui:tabs
   ```
 </ComponentExample>
 
+### Tone Transparent
+
+`TabsRoot`에 `tone="transparent"`를 지정하면 `TabsList`가 배경을 그리지 않아 부모 표면의 색이 그대로 보입니다. Bottom Sheet처럼 `bg.layerDefault`가 아닌 표면 위에 놓을 때 사용하세요. 기본값 `layer`는 `bg.layerDefault` 배경을 그립니다.
+
+`stickyList`와 함께 쓰면 스크롤되는 콘텐츠가 목록 뒤로 비쳐 보입니다. 이를 가려야 하면 `TabsList`에 배경을 직접 지정하세요.
+
+<ComponentExample name="react/tabs/tone-transparent">
+  ```json doc-gen:file
+  {
+    "file": "examples/react/tabs/tone-transparent.tsx",
+    "codeblock": true
+  }
+  ```
+</ComponentExample>
+
 ### Transition
 
 `TabsCarousel` 컴포넌트로 `TabsContent` 컴포넌트들을 감싸면 탭 변경시 컨텐츠가 자연스럽게 전환됩니다.

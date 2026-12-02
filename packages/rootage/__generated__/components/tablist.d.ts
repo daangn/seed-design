@@ -11,9 +11,6 @@ declare const artifact: {
       "slots": {
         "root": {
           "properties": {
-            "color": {
-              "type": "color";
-            };
             "strokeBottomWidth": {
               "type": "dimension";
             };
@@ -75,10 +72,6 @@ declare const artifact: {
             ];
             "slots": {
               "root": {
-                "color": {
-                  "type": "color";
-                  "value": "$color.bg.layer-default";
-                };
                 "strokeBottomWidth": {
                   "type": "dimension";
                   "value": {

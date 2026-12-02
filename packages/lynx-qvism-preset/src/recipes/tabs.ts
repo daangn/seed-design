@@ -1,4 +1,5 @@
 import { tablist as vars, tab as triggerVars } from "../vars/component";
+import { vars as tokens } from "../vars";
 import { defineSlotRecipe } from "../utils/define";
 
 const tabs = defineSlotRecipe({
@@ -20,7 +21,6 @@ const tabs = defineSlotRecipe({
     },
     list: {
       position: "relative",
-      backgroundColor: vars.base.enabled.root.color,
     },
     listContent: {
       display: "flex",
@@ -176,6 +176,14 @@ const tabs = defineSlotRecipe({
         },
       },
     },
+    tone: {
+      layer: {
+        list: {
+          backgroundColor: tokens.$color.bg.layerDefault,
+        },
+      },
+      transparent: {},
+    },
     stickyList: {
       true: {
         list: {
@@ -271,6 +279,7 @@ const tabs = defineSlotRecipe({
     triggerLayout: "fill",
     contentLayout: "hug",
     size: "small",
+    tone: "layer",
     stickyList: false,
     transitionEnabled: true,
     extendSafeAreaX: false,
