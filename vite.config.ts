@@ -14,6 +14,27 @@ const biomeFormattedFiles = [
   "css",
 ];
 
+const generatedIgnorePatterns = [
+  "**/__generated__/**",
+  "**/__registry__/**",
+  "packages/css/vars/**",
+  "packages/css/recipes/**",
+  "packages/css/*.css",
+  "packages/css/breakpoints/**",
+  "packages/lynx-css/vars/**",
+  "packages/lynx-css/recipes/**",
+  "packages/lynx-css/*.css",
+  "packages/rootage/components/schema.json",
+  "packages/qvism-preset/src/vars/**",
+  "packages/qvism-preset/src/token.css",
+  "packages/qvism-preset/src/tokens.ts",
+  "packages/lynx-qvism-preset/src/vars/**",
+  "packages/lynx-qvism-preset/src/token.css",
+  "packages/lynx-qvism-preset/src/tokens.ts",
+  "packages/tailwind3-plugin/src/index.ts",
+  "packages/tailwind4-theme/index.css",
+];
+
 export default defineConfig({
   fmt: {
     useTabs: false,
@@ -40,25 +61,8 @@ export default defineConfig({
       "**/.storybook/**",
       "**/.sanity/**",
       "**/__testfixtures__/**",
-      "**/__generated__/**",
-      "**/__registry__/**",
       "**/public/**",
-      "packages/css/vars/**",
-      "packages/css/recipes/**",
-      "packages/css/*.css",
-      "packages/css/breakpoints/**",
-      "packages/lynx-css/vars/**",
-      "packages/lynx-css/recipes/**",
-      "packages/lynx-css/*.css",
-      "packages/rootage/components/schema.json",
-      "packages/qvism-preset/src/vars/**",
-      "packages/qvism-preset/src/token.css",
-      "packages/qvism-preset/src/tokens.ts",
-      "packages/lynx-qvism-preset/src/vars/**",
-      "packages/lynx-qvism-preset/src/token.css",
-      "packages/lynx-qvism-preset/src/tokens.ts",
-      "packages/tailwind3-plugin/src/index.ts",
-      "packages/tailwind4-theme/index.css",
+      ...generatedIgnorePatterns,
     ],
   },
   lint: {
@@ -88,6 +92,7 @@ export default defineConfig({
       "**/out",
       "**/bin",
       "**/__testfixtures__/**",
+      ...generatedIgnorePatterns,
       // Symlinks to skills/ and node_modules. Biome did not follow them; Oxlint would lint the targets twice.
       ".agents/skills",
       ".claude/skills",
@@ -221,7 +226,8 @@ export default defineConfig({
       "jsx-a11y/no-noninteractive-tabindex": "error",
       "jsx-a11y/no-redundant-roles": "error",
       "jsx-a11y/no-static-element-interactions": "error",
-      "jsx-a11y/prefer-tag-over-role": "error",
+      // Headless primitives intentionally attach ARIA roles to generic containers.
+      "jsx-a11y/prefer-tag-over-role": "off",
       "jsx-a11y/role-has-required-aria-props": "error",
       "jsx-a11y/role-supports-aria-props": "error",
       "jsx-a11y/scope": "error",
@@ -297,6 +303,13 @@ export default defineConfig({
         rules: {
           "typescript/no-non-null-assertion": "off",
           "typescript/consistent-type-imports": "off",
+        },
+      },
+      {
+        // Example files render verbatim on the docs site, so inline disable comments would leak into snippets.
+        files: ["docs/examples/**"],
+        rules: {
+          "jsx-a11y/no-noninteractive-tabindex": "off",
         },
       },
     ],
