@@ -1,4 +1,4 @@
-import type { AttachmentFileEntry, NativeFile } from "@seed-design/lynx-react";
+import type { AttachmentFileEntry } from "@seed-design/lynx-react";
 import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-field";
 import { VStack } from "@seed-design/lynx-react";
 

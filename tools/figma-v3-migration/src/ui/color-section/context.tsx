@@ -19,7 +19,7 @@ interface CurrentlyViewing {
   items?: SerializedColorVariablesSuggestionsResults[number]["consumers"][number][];
 }
 
-interface ColorMigrationContext {
+interface ColorMigrationContextValue {
   results: SerializedColorVariablesSuggestionsResults | null;
   progress: Progress;
   currentlyViewing: CurrentlyViewing | null;
@@ -39,7 +39,7 @@ interface ColorMigrationContext {
   >;
 }
 
-const ColorMigrationContext = createContext<ColorMigrationContext | null>(null);
+const ColorMigrationContext = createContext<ColorMigrationContextValue | null>(null);
 
 export function getOldValueId(
   oldValue: SerializedColorVariablesSuggestionsResults[number]["oldValue"],

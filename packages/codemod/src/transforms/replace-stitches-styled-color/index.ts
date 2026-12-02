@@ -7,7 +7,7 @@ import {
 import type { ObjectExpression, ObjectMethod, ObjectProperty, Transform } from "jscodeshift";
 import { createTransformLogger } from "../../utils/logger.js";
 import { getTokenTypeForProperty } from "../../utils/color-properties.js";
-import { processTernaryExpressions, getParentPropertyName } from "../../utils/ast.js";
+import { getParentPropertyName } from "../../utils/ast.js";
 
 // 색상 관련 CSS 속성 목록 (전역 상수)
 const COLOR_PROPERTIES = {
@@ -1489,7 +1489,9 @@ const transform: Transform = (file, api) => {
 
       // 중첩된 삼항 연산자 재귀적 처리
       if (path.node.consequent.type === "ConditionalExpression") {
-        j(path.node.consequent).forEach((p) => processStringLiteral(p.node));
+        j(path.node.consequent).forEach((p) => {
+          processStringLiteral(p.node);
+        });
       }
     }
 
@@ -1499,7 +1501,9 @@ const transform: Transform = (file, api) => {
 
       // 중첩된 삼항 연산자 재귀적 처리
       if (path.node.alternate.type === "ConditionalExpression") {
-        j(path.node.alternate).forEach((p) => processStringLiteral(p.node));
+        j(path.node.alternate).forEach((p) => {
+          processStringLiteral(p.node);
+        });
       }
     }
   });

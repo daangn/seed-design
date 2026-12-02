@@ -185,6 +185,8 @@ export async function getColorVariableSuggestions({
               );
             case "uncheckable":
               return result.oldValue.type === "uncheckable";
+            default:
+              return false;
           }
         });
 

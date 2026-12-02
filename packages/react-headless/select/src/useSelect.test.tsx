@@ -2303,7 +2303,9 @@ describe("useSelect close transition", () => {
     await openWithClick(user, trigger);
 
     const options = Array.from(getListbox(trigger).querySelectorAll("[role='option']"));
-    options.forEach((option, index) => option.setAttribute("data-probe", String(index)));
+    options.forEach((option, index) => {
+      option.setAttribute("data-probe", String(index));
+    });
 
     await user.click(getByText("Banana"));
     expect(trigger).toHaveAttribute("aria-expanded", "false");

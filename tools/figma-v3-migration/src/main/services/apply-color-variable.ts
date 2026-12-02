@@ -85,8 +85,7 @@ async function applyColorVariableToMatchingFills({
                 return newStop;
               }),
             };
-          case "IMAGE":
-          case "VIDEO":
+          default:
             return fill;
         }
       });
@@ -122,8 +121,7 @@ async function applyColorVariableToMatchingFills({
               }),
             };
           }
-          case "IMAGE":
-          case "VIDEO":
+          default:
             return fill;
         }
       });
@@ -185,8 +183,7 @@ async function applyColorVariableToMatchingStrokes({
                 return newStop;
               }),
             };
-          case "IMAGE":
-          case "VIDEO":
+          default:
             return stroke;
         }
       });
@@ -220,8 +217,7 @@ async function applyColorVariableToMatchingStrokes({
               }),
             };
           }
-          case "IMAGE":
-          case "VIDEO":
+          default:
             return stroke;
         }
       });
@@ -250,8 +246,7 @@ function applyColorVariableToMatchingEffects({
 
             return figma.variables.setBoundVariableForEffect(effect, "color", variable);
           }
-          case "LAYER_BLUR":
-          case "BACKGROUND_BLUR":
+          default:
             return effect;
         }
       });
@@ -267,8 +262,7 @@ function applyColorVariableToMatchingEffects({
 
             return figma.variables.setBoundVariableForEffect(effect, "color", variable);
           }
-          case "LAYER_BLUR":
-          case "BACKGROUND_BLUR":
+          default:
             return effect;
         }
       });

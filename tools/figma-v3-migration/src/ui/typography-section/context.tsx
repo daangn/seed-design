@@ -25,7 +25,7 @@ interface CurrentlyViewing {
   item?: SerializedTextStyleSuggestionsResults[number];
 }
 
-interface TypographyMigrationContext {
+interface TypographyMigrationContextValue {
   results: GroupedSerializedTextStyleSuggestionsResults | null;
   progress: Progress;
   currentlyViewing: CurrentlyViewing | null;
@@ -43,7 +43,7 @@ interface TypographyMigrationContext {
   >;
 }
 
-const TypographyMigrationContext = createContext<TypographyMigrationContext | null>(null);
+const TypographyMigrationContext = createContext<TypographyMigrationContextValue | null>(null);
 
 // Progress 계산 함수
 function calculateProgress(results: GroupedSerializedTextStyleSuggestionsResults): Progress {

@@ -974,9 +974,9 @@ describe("useMenu", () => {
       await waitForPositioning();
 
       await user.click(getByText("Open Menu"));
-      getAllByRole("menuitem").forEach((item, index) =>
-        item.setAttribute("data-probe", String(index)),
-      );
+      getAllByRole("menuitem").forEach((item, index) => {
+        item.setAttribute("data-probe", String(index));
+      });
 
       await user.click(getByText("Item 2"));
       expect(getByRole("menu")).not.toHaveAttribute("data-open");

@@ -31,7 +31,7 @@ export function getBreakpoints(collections: AST.TokenCollectionDeclaration[]): B
     throw new Error(`The first mode in "${BREAKPOINT_COLLECTION}" must have minWidth 0`);
   }
 
-  breakpoints.forEach((breakpoint, i) => {
+  for (const [i, breakpoint] of breakpoints.entries()) {
     const prev = breakpoints[i - 1];
 
     if (prev && breakpoint.minWidth <= prev.minWidth) {
@@ -39,7 +39,7 @@ export function getBreakpoints(collections: AST.TokenCollectionDeclaration[]): B
         `Modes in "${BREAKPOINT_COLLECTION}" must be in ascending minWidth order: "${prev.id}" (${prev.minWidth}) comes before "${breakpoint.id}" (${breakpoint.minWidth})`,
       );
     }
-  });
+  }
 
   return breakpoints;
 }

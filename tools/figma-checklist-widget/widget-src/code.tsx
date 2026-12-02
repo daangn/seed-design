@@ -1,5 +1,5 @@
 const { widget } = figma;
-const { AutoLayout, Fragment, SVG, Text, usePropertyMenu, useSyncedState, useEffect } = widget;
+const { AutoLayout, SVG, Text, useSyncedState } = widget;
 
 type CheckState = "unchecked" | "checked" | "not-applicable";
 

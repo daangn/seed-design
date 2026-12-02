@@ -2,7 +2,7 @@
 
 import postcss, { type Root, type Container } from "postcss";
 
-const IMPORTANT: RegExp = /\s*!important\s*$/i;
+const IMPORTANT = /\s*!important\s*$/i;
 
 const UNITLESS: Record<string, boolean> = {
   "box-flex": true,
@@ -54,25 +54,23 @@ function isPrimitive(value: unknown): value is CSSValue {
 function decl(parent: Container, name: string, value: CSSValue): void {
   if (value === false || value === null || value === undefined) return;
 
-  if (!name.startsWith("--")) {
-    name = dashify(name);
-  }
+  let propName = name.startsWith("--") ? name : dashify(name);
 
   let valueStr: string;
   if (typeof value === "number") {
     // Append 'px' if needed
-    valueStr = value === 0 || UNITLESS[name] ? value.toString() : `${value}px`;
+    valueStr = value === 0 || UNITLESS[propName] ? value.toString() : `${value}px`;
   } else {
     valueStr = String(value);
   }
 
-  if (name === "css-float") name = "float";
+  if (propName === "css-float") propName = "float";
 
   if (IMPORTANT.test(valueStr)) {
     valueStr = valueStr.replace(IMPORTANT, "");
-    parent.push(postcss.decl({ prop: name, value: valueStr, important: true }));
+    parent.push(postcss.decl({ prop: propName, value: valueStr, important: true }));
   } else {
-    parent.push(postcss.decl({ prop: name, value: valueStr }));
+    parent.push(postcss.decl({ prop: propName, value: valueStr }));
   }
 }
 
