@@ -77,10 +77,17 @@ function markCopied(button: HTMLElement): void {
  * `aria-hidden`으로 숨김을 알린다. 코드 카드(`data-code-card`)는 선택된 panel만 focus 순서에 넣는다.
  */
 
-/** 이 root에 속한 trigger만(중첩 탭 제외). */
+/**
+ * trigger가 이 root에 속하는지. 중첩 탭과 island 안의 탭은 제외한다. 예제 미리보기 island의 SEED `ChipTabs`도 같은
+ * `[role="tab"][data-ownedby]` 마크업을 그리지만 React가 상태를 관리한다.
+ */
+function ownsTab(root: HTMLElement, tab: Element): boolean {
+  return tab.closest('[data-widget="tabs"], astro-island') === root;
+}
+
 function ownTriggers(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>('[role="tab"][data-ownedby]')).filter(
-    (element) => element.closest('[data-widget="tabs"]') === root,
+    (element) => ownsTab(root, element),
   );
 }
 
@@ -129,7 +136,7 @@ const tabs: Widget = {
   events: ["click", "keydown"],
   handle(event, root) {
     const tab = (event.target as Element).closest<HTMLElement>('[role="tab"][data-ownedby]');
-    if (!tab || tab.closest('[data-widget="tabs"]') !== root) return;
+    if (!tab || !ownsTab(root, tab)) return;
     const value = tab.dataset.value ?? "";
     if (event.type === "click") {
       chooseTab(root, value);
