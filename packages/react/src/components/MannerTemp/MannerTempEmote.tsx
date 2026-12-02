@@ -66,43 +66,43 @@ const createImgProps: (params: {
 });
 
 const l1 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l1)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l1)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l2 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l2)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l2)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l3 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l3)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l3)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l4 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l4)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l4)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l5 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l5)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l5)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l6 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l6)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l6)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l7 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l7)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l7)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l8 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l8)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l8)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l9 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>((props, ref) => (
-  <img {...createImgProps(src.l9)} aria-hidden ref={ref} {...props} />
+  <img {...createImgProps(src.l9)} alt="" aria-hidden ref={ref} {...props} />
 ));
 
 const l10 = forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>(
-  (props, ref) => <img {...createImgProps(src.l10)} aria-hidden ref={ref} {...props} />,
+  (props, ref) => <img {...createImgProps(src.l10)} alt="" aria-hidden ref={ref} {...props} />,
 );
 
 const emotes = {
@@ -128,7 +128,8 @@ export const MannerTempEmotePropsProvider = MannerTempEmotePropsContext.Provider
 
 export const MannerTempEmote = forwardRef<HTMLImageElement, MannerTempEmoteProps>(
   ({ level: __level, ...props }, ref) => {
-    const level = __level ?? useContext(MannerTempEmotePropsContext)?.level ?? "l1";
+    const contextLevel = useContext(MannerTempEmotePropsContext)?.level;
+    const level = __level ?? contextLevel ?? "l1";
     const Emote = emotes[level];
 
     return <Emote ref={ref} {...props} />;

@@ -529,9 +529,13 @@ export const AttachmentInputItemActionButton = React.forwardRef<
     const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
       disabled: context.disabled || context.readOnly,
     });
-    const actionChildren = toArray(children).map((child: React.ReactNode) => {
+    const actionChildren = toArray(children).map((child: React.ReactNode, index) => {
       if (typeof child === "string" || typeof child === "number") {
-        return <text className={classes.actionLabel}>{child}</text>;
+        return (
+          <text key={`__action-label-${index}`} className={classes.actionLabel}>
+            {child}
+          </text>
+        );
       }
       return child;
     });

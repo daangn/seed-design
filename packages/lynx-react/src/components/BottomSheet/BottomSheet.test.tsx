@@ -455,9 +455,9 @@ describe("BottomSheet window safe area", () => {
       </SeedProvider>,
     );
 
-    return (sheetMocks.contentProps.at(-1)?.["innerStyle"] as Record<string, unknown>)[
-      "paddingBottom"
-    ];
+    return (
+      sheetMocks.contentProps.at(-1)?.["innerStyle"] as Record<string, unknown> | undefined
+    )?.["paddingBottom"];
   }
 
   it("pads a native overlay sheet by the window inset", () => {

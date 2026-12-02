@@ -84,6 +84,7 @@ function CollapsibleTrigger({ children, asChild = false }: CollapsibleTriggerPro
 
   if (typeof children === "function") {
     return (
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Internal Figma plugin wrapper; preserve existing markup and styling.
       <div onClick={toggle} style={{ cursor: "pointer" }}>
         {children({ isOpen, toggle })}
       </div>
@@ -91,6 +92,7 @@ function CollapsibleTrigger({ children, asChild = false }: CollapsibleTriggerPro
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Internal Figma plugin wrapper; preserve existing markup and styling.
     <div onClick={toggle} style={{ cursor: "pointer" }}>
       {children}
     </div>
@@ -195,6 +197,7 @@ function CollapsibleGroupToggleAll({ children }: CollapsibleGroupToggleAllProps)
 
   if (typeof children === "function") {
     return (
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Internal Figma plugin wrapper; preserve existing markup and styling.
       <div onClick={() => toggleAll()} style={{ cursor: "pointer" }}>
         {children({ isAllOpen, toggleAll })}
       </div>
@@ -202,6 +205,7 @@ function CollapsibleGroupToggleAll({ children }: CollapsibleGroupToggleAllProps)
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Internal Figma plugin wrapper; preserve existing markup and styling.
     <div onClick={() => toggleAll()} style={{ cursor: "pointer" }}>
       {children}
     </div>

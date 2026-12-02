@@ -1,4 +1,4 @@
-import { Box, Skeleton, VStack } from "@seed-design/react";
+import { Skeleton, VStack } from "@seed-design/react";
 
 export default function SkeletonTone() {
   return (

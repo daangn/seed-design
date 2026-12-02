@@ -14,6 +14,7 @@ export function createWithStateProps(
     const Node = forwardRef<R, P>((props, ref) => {
       const stateProps = {};
       for (const useContext of useContexts) {
+        // oxlint-disable-next-line react/rules-of-hooks -- useContexts is fixed per HOC call, so hooks run in the same order on every render.
         Object.assign(stateProps, useContext({ strict })?.stateProps);
       }
 

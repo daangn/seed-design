@@ -29,10 +29,11 @@ function DrawerHarness({ onApi, ...props }: DrawerHarnessProps) {
 
   return (
     <div>
-      <button data-testid="set-open" onClick={() => api.setIsOpen(true)}>
+      <button type="button" data-testid="set-open" onClick={() => api.setIsOpen(true)}>
         열기 설정
       </button>
       <button
+        type="button"
         data-testid="set-close"
         onClick={() =>
           api.setIsOpen(false, { reason: "closeButton", event: new MouseEvent("click") })
@@ -41,6 +42,7 @@ function DrawerHarness({ onApi, ...props }: DrawerHarnessProps) {
         닫기 설정
       </button>
       <button
+        type="button"
         data-testid="close-drawer"
         onClick={() =>
           api.closeDrawer(false, { reason: "escapeKeyDown", event: new KeyboardEvent("keydown") })
@@ -49,6 +51,7 @@ function DrawerHarness({ onApi, ...props }: DrawerHarnessProps) {
         드로어 닫기
       </button>
       <button
+        type="button"
         data-testid="set-second-snap"
         onClick={() => api.setActiveSnapPoint(api.snapPoints?.[1] ?? null)}
       >
@@ -108,7 +111,7 @@ describe("useDrawer", () => {
 
     function TriggerHarness() {
       const api = useDrawer({ onOpenChange });
-      return <button data-testid="trigger" {...api.triggerProps} />;
+      return <button type="button" data-testid="trigger" {...api.triggerProps} />;
     }
 
     const { getByTestId } = render(<TriggerHarness />);

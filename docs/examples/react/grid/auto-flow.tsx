@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Grid, type GridProps, GridItem, VStack } from "@seed-design/react";
 import { SegmentedControl, SegmentedControlItem } from "seed-design/ui/segmented-control";
 
-type AutoFlow = NonNullable<GridProps["autoFlow"]>;
+type AutoFlowValue = NonNullable<GridProps["autoFlow"]>;
 
 export default function AutoFlow() {
-  const [autoFlow, setAutoFlow] = useState<AutoFlow>("row");
+  const [autoFlow, setAutoFlow] = useState<AutoFlowValue>("row");
 
   const isColumn = autoFlow.startsWith("column");
   const color = isColumn ? "green" : "purple";
@@ -46,7 +46,7 @@ export default function AutoFlow() {
       </Grid>
       <SegmentedControl
         value={autoFlow}
-        onValueChange={(value) => setAutoFlow(value as AutoFlow)}
+        onValueChange={(value) => setAutoFlow(value as AutoFlowValue)}
         aria-label="Auto Flow"
       >
         <SegmentedControlItem value="row">row</SegmentedControlItem>

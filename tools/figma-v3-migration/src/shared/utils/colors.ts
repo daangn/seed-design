@@ -1,5 +1,6 @@
 import { colorMappings } from "@seed-design/migration-index/color";
 import { deltaE } from "color-delta-e";
+import rgbHex from "rgb-hex";
 import type {
   DetachedResultWithColorSuggestions,
   PaletteProperty,
@@ -465,5 +466,3 @@ export async function getVariableSuggestionsFromShadowEffect({
 
   return { type: "variable", variable, suggestions };
 }
-
-import rgbHex from "rgb-hex";

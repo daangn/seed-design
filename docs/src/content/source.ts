@@ -16,7 +16,7 @@
  * - `loadDocsPage`의 await는 route 맨 앞, 그 페이지의 모든 React renderer 호출보다 앞이다.
  */
 import { createHash } from "node:crypto";
-import { type MetaEntry, type PageEntry, toFumadocsSource } from "@fumadocs/astro/source";
+import { toFumadocsSource } from "@fumadocs/astro/source";
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { type CollectionKey, getCollection, render } from "astro:content";
 import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";

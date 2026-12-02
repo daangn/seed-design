@@ -100,9 +100,9 @@ export function usePointerDownOutside(
           return;
         }
 
-        function handleAndDispatch() {
+        const handleAndDispatch = () => {
           callbackRef.current(event);
-        }
+        };
 
         const behavior = pressBehaviorRef.current ?? "confirm";
 

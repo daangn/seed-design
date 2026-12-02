@@ -1,4 +1,4 @@
-import { VStack, Icon, Text, Article, Divider, PullToRefresh } from "@seed-design/react";
+import { VStack, Text, Article, Divider, PullToRefresh } from "@seed-design/react";
 import { type StaticActivityComponentType } from "@stackflow/react/future";
 import { AppBar, AppBarMain } from "seed-design/ui/app-bar";
 import { AppScreen, AppScreenContent } from "seed-design/ui/app-screen";

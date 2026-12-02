@@ -1,7 +1,7 @@
 export const copy = (text: string) => {
   try {
     navigator.clipboard.writeText(text);
-  } catch (_) {
+  } catch {
     const input = document.createElement("input");
     input.style.position = "fixed";
     input.style.top = "0";

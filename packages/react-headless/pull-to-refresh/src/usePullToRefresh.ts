@@ -209,10 +209,10 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
       setContext({ y0: 0, y: -1, displacement: threshold });
       // Settle on rejection too. `end` and `cancel` both no-op while loading, so
       // an unhandled rejection would leave the state stuck at `loading` forever.
-      function settle() {
+      const settle = () => {
         setState("idle");
         setContext({ y0: 0, y: -1, displacement: 0 });
-      }
+      };
       onPtrRefresh().then(settle, settle);
       return;
     }
@@ -343,6 +343,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
       },
     }),
     getIndicatorRenderProps: () => {
+      // oxlint-disable-next-line react/rules-of-hooks -- Public getter method invoked during indicator render to isolate store subscriptions.
       const ctx = useSyncExternalStore(
         (listener) => contextStore.subscribe(listener),
         () => contextStore.getState(),

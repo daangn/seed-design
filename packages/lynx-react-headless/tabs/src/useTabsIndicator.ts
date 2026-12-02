@@ -1,6 +1,7 @@
 import * as React from "@lynx-js/react";
 import { areTabsTriggersMeasured } from "./Tabs.utils.js";
 import { useTabsContext } from "./useTabsContext.js";
+// oxlint-disable-next-line typescript/no-empty-interface -- Keep exported interface shape for public API compatibility.
 export interface UseTabsIndicatorProps {}
 export function useTabsIndicator() {
   const { indicatorRef, items, indicatorIndex, triggerRects, transitionsEnabled } =

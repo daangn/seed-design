@@ -324,10 +324,10 @@ describe("useTablePagination", () => {
       renderHook(() => useTablePagination({ totalItems: 10, pageSizeOptions: [10, 10] })),
     ).toThrow(RangeError);
     expect(() =>
-      renderHook(() => useTablePagination({ totalItems: 10, pageOptions: Array(2) })),
+      renderHook(() => useTablePagination({ totalItems: 10, pageOptions: new Array(2) })),
     ).toThrow(RangeError);
     expect(() =>
-      renderHook(() => useTablePagination({ totalItems: 10, pageSizeOptions: Array(2) })),
+      renderHook(() => useTablePagination({ totalItems: 10, pageSizeOptions: new Array(2) })),
     ).toThrow(RangeError);
   });
 

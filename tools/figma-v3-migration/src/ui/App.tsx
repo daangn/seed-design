@@ -1,4 +1,4 @@
-import { ActionButton, Flex } from "@seed-design/react";
+import { Flex } from "@seed-design/react";
 import { ScanButton } from "common/components/scan-button";
 import { StartCallout } from "common/components/start-callout";
 import { TargetBadges } from "common/components/taget-badges";
@@ -14,7 +14,6 @@ import { TypographyMigrationProvider } from "./typography-section/context";
 import { useEffect } from "react";
 import { useFigmaMetadata } from "./common/context/figma";
 import { usePostHog } from "./common/posthog";
-import { events } from "shared/event";
 
 function Steps() {
   const { targets, selections, loading, currentTab, setCurrentTab, scanCurrentTab } =

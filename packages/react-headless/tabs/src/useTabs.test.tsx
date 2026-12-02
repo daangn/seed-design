@@ -66,7 +66,7 @@ function TabsTrigger(props: React.PropsWithChildren<TriggerProps>) {
   const triggerProps = getTabsTriggerProps(props);
 
   return (
-    <button ref={triggerProps.refs.root} {...triggerProps.rootProps}>
+    <button type="button" ref={triggerProps.refs.root} {...triggerProps.rootProps}>
       {props.children}
     </button>
   );
