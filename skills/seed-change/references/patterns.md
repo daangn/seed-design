@@ -9,7 +9,7 @@
 - 첫 문장에는 바뀐 API, 값, 동작을 쓴다. 작업 과정, 파일 목록, 목적("~하기 위해"), 사용 장면("~위에서도", "~경우에 사용할 수 있습니다")으로 시작하지 않는다.
 - 새 API를 언제 쓰는지 알아야 고를 수 있으면 사용 장면을 첫 문장 아래 불릿 한 줄로 덧붙인다. 그 밖의 배경과 필요한 이유는 문서와 PR에 둔다.
 - 값이 바뀌면 대상, 이전 값, 새 값을 쓴다.
-- 원인과 내부 구현(계산 방식, 렌더와 commit 횟수, 의존 관계, 리팩터링, 생성 스크립트 실행)은 쓰지 않는다.
+- 원인과 내부 구현(계산 방식, 렌더와 commit 횟수 같은 측정 수치, 의존 관계, 리팩터링, 생성 스크립트 실행)은 쓰지 않는다.
 - 메시지는 `~합니다` 체 현재형으로 쓴다. `~했습니다`, `~해요`를 섞지 않는다.
 - 가운뎃점(·)으로 낱말을 잇지 않는다 → 쉼표, "와/과", "및"으로 자연스러운 문장을 만든다.
 - 컴포넌트명, prop, 타입, 명령어, export 경로는 백틱으로 감싼다.
@@ -95,9 +95,7 @@ Bottom Sheet에 드래그로 닫는 기능을 추가합니다.
 
 ## 배포된 항목의 예
 
-배포된 CHANGELOG에서 고른 항목이다. 좋은 예는 위 규칙에 맞게 다듬었다.
-
-### 좋은 예
+배포된 CHANGELOG에서 고른 좋은 예다. 위 규칙에 맞게 다듬었다.
 
 새 값과 적용 대상만 쓴다.
 
@@ -145,40 +143,6 @@ major는 괄호에 할 일을, 본문에 결과를 쓴다.
 
 ```text
 (BREAKING CHANGE: `typography`를 제외한 `@seed-design/css/vars/component` import를 디자인 토큰(`@seed-design/css/vars`)으로 바꿔야 합니다.) `@seed-design/css/vars/component`에서 `typography`만 제공합니다.
-```
-
-### 나쁜 예
-
-배경과 기존 문제를 설명한다 → 첫 문장만 남긴다.
-
-```text
-라이선스를 Apache-2.0으로 명시했습니다. 기존에는 `license` 필드가 비어 있어 저장소 루트의 Apache License 2.0과 일치하지 않았고, 배포물에 `LICENSE`와 `NOTICE`가 포함되지 않아 이용 조건을 확인할 수 없었습니다.
-```
-
-내부 동작과 측정 수치를 쓴다 → 사용자가 보는 결과만 쓴다.
-
-```text
-Tabs·ChipTabs가 처음 표시될 때 trigger마다 폭 측정을 따로 반영해 trigger 수만큼 Main Thread commit을 보내던 문제를 수정합니다. 모든 trigger가 측정되기 전에는 … `@lynx-js/react` 0.125.0에서 trigger 8개인 Tabs의 mount commit이 39회에서 21회로 …
-```
-
-가운뎃점으로 컴포넌트를 나열하고, 두 번째 문장에서 내부 계산 방식을 설명한다.
-
-```text
-가로 모드처럼 좌우 safe area inset이 있는 기기에서 Bottom Sheet 안에 연 Menu·Select·Popover·Help Bubble이 inset만큼 안쪽으로 밀리던 문제를 고칩니다. 이미 safe area 안쪽에 그려진 레이어 안에서는 inset을 다시 빼지 않고 위치 경계를 계산합니다.
-```
-
-소비자에게 영향이 없는 내부 변경을 쓴다.
-
-```text
-`@seed-design/react`에서 `@seed-design/css/vars/component` 의존을 제거하여 ImageFrame `offsetX` `offsetY` 및 ScrollFog `size`의 기본값을 기존과 동일한 값으로 하드코딩합니다.
-```
-
-첫 문장이 "개선합니다"뿐이고, 본문은 내부 구현을 설명한다.
-
-```text
-Lynx 컴포넌트의 pressed 색상 피드백을 개선합니다.
-
-기존 Background Thread의 상태 갱신에 의존하던 pressed 색상 반응을 Main Thread의 `:active` 기반으로 개선하고, …
 ```
 
 ## 파일 형식
