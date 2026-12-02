@@ -78,6 +78,7 @@ export default defineConfig({
       "unicorn",
       "vitest",
     ],
+    jsPlugins: ["./tools/oxlint-plugin/src/index.ts"],
     ignorePatterns: [
       "**/public",
       "**/node_modules",
@@ -293,6 +294,11 @@ export default defineConfig({
       "vitest/no-focused-tests": "warn",
     },
     overrides: [
+      {
+        // packages/AGENTS.md: other workspace packages are imported by package name, not relative path.
+        files: ["packages/**"],
+        rules: { "seed/no-relative-cross-package-import": "error" },
+      },
       {
         files: ["**/tools/**"],
         rules: { "typescript/no-non-null-assertion": "off" },
