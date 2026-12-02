@@ -206,7 +206,7 @@ describe("Tabs headless", () => {
     expect(state()).toMatchObject({ isPressed: false });
   });
 
-  it("previews dragged pager selection before committing and orders consumer callbacks", () => {
+  it("keeps visual selection stable on willchange alone and orders consumer callbacks", () => {
     const order: string[] = [];
     const { container } = render(
       <Tabs.Root defaultValue="one" onValueChange={(value) => order.push(`value:${value}`)}>
@@ -242,7 +242,7 @@ describe("Tabs headless", () => {
     expect(order).toEqual(["will"]);
     order.length = 0;
     fireViewPagerEvent(pager, "willchange", { index: 1, isDragged: true });
-    expect(state()).toMatchObject({ value: "one", visualValue: "two" });
+    expect(state()).toMatchObject({ value: "one", visualValue: "one" });
     expect(getTrigger(container, "one")).toHaveAttribute("accessibility-value", "selected");
     fireViewPagerEvent(pager, "change", { index: 1, isDragged: true });
     fireEvent.touchend(pager, {});
@@ -922,6 +922,91 @@ describe("Tabs headless", () => {
 
     fireViewPagerEvent(pager, "change", { index: 0, isDragged: true });
     expect(onValueChange).toHaveBeenCalledWith("one");
+  });
+
+  it("skips selectTab after dragged pager changes so consecutive swipes are not snapped back", () => {
+    const selectedIndexes: unknown[] = [];
+    function recordSelectTab(node: unknown) {
+      if (!node || typeof node !== "object") return;
+      Reflect.set(node, "invoke", (options: { method: string; params?: { index?: number } }) => {
+        if (options.method === "selectTab") selectedIndexes.push(options.params?.index);
+        return { exec() {} };
+      });
+    }
+
+    const { container } = render(
+      <Tabs.Root defaultValue="one">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+          <Tabs.Trigger value="three">three</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Carousel swipeable>
+          <Tabs.CarouselCamera ref={recordSelectTab}>
+            <Tabs.Content value="one">
+              <text>One</text>
+            </Tabs.Content>
+            <Tabs.Content value="two">
+              <text>Two</text>
+            </Tabs.Content>
+            <Tabs.Content value="three">
+              <text>Three</text>
+            </Tabs.Content>
+          </Tabs.CarouselCamera>
+        </Tabs.Carousel>
+      </Tabs.Root>,
+    );
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+    selectedIndexes.length = 0;
+
+    fireViewPagerEvent(pager, "change", { index: 1, isDragged: true });
+    fireViewPagerEvent(pager, "change", { index: 2, isDragged: true });
+    expect(getTrigger(container, "three")).toHaveAttribute("accessibility-value", "selected");
+    expect(selectedIndexes).toEqual([]);
+
+    fireEvent.tap(getTrigger(container, "one"));
+    expect(getTrigger(container, "one")).toHaveAttribute("accessibility-value", "selected");
+    expect(selectedIndexes).toEqual([0]);
+  });
+
+  it("re-syncs the pager when tapping the controlled value after a rejected drag", () => {
+    const selectedIndexes: unknown[] = [];
+    function recordSelectTab(node: unknown) {
+      if (!node || typeof node !== "object") return;
+      Reflect.set(node, "invoke", (options: { method: string; params?: { index?: number } }) => {
+        if (options.method === "selectTab") selectedIndexes.push(options.params?.index);
+        return { exec() {} };
+      });
+    }
+
+    const { container } = render(
+      <Tabs.Root value="one">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Carousel swipeable>
+          <Tabs.CarouselCamera ref={recordSelectTab}>
+            <Tabs.Content value="one">
+              <text>One</text>
+            </Tabs.Content>
+            <Tabs.Content value="two">
+              <text>Two</text>
+            </Tabs.Content>
+          </Tabs.CarouselCamera>
+        </Tabs.Carousel>
+      </Tabs.Root>,
+    );
+    const pager = container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager to exist.");
+    selectedIndexes.length = 0;
+
+    fireViewPagerEvent(pager, "change", { index: 1, isDragged: true });
+    expect(selectedIndexes).toEqual([]);
+
+    fireEvent.tap(getTrigger(container, "one"));
+    expect(selectedIndexes).toEqual([0]);
   });
 });
 

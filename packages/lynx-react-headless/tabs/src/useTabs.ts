@@ -74,15 +74,24 @@ export function useTabs({
   // 최신 측정값. 화면에 쓰이는 폭만 triggerWidths state로 옮긴다(publishTriggerWidths).
   const measuredWidthsRef = React.useRef<Record<string, number>>({});
   const pagerRef = React.useRef<NodesRef | null>(null);
+  const syncedPagerRef = React.useRef<{ index: number; pagerValues: string[] } | null>(null);
   const indicatorRef = React.useMainThreadRef<MainThread.Element>(null);
 
-  const pagerValues = React.useMemo(
-    () =>
-      contentValues.filter(
-        (contentValue) => !items.find((item) => item.value === contentValue)?.disabled,
-      ),
-    [contentValues, items],
-  );
+  const pagerValuesRef = React.useRef<string[]>([]);
+  const pagerValues = React.useMemo(() => {
+    const next = contentValues.filter(
+      (contentValue) => !items.find((item) => item.value === contentValue)?.disabled,
+    );
+    const prev = pagerValuesRef.current;
+    if (
+      prev.length === next.length &&
+      prev.every((itemValue, index) => itemValue === next[index])
+    ) {
+      return prev;
+    }
+    pagerValuesRef.current = next;
+    return next;
+  }, [contentValues, items]);
   const triggerRects = React.useMemo(
     () =>
       getTabsTriggerRects(
@@ -104,20 +113,29 @@ export function useTabs({
   }, [measured]);
   const transitionsEnabled = measured && measuredBefore;
   const visualValue = indicatorValue ?? value;
-  const indicatorIndex = items.findIndex((item) => item.value === visualValue);
+  const indicatorIndex = items.findIndex((item) => item.value === value);
   const selectedPagerIndex = value === undefined ? -1 : pagerValues.indexOf(value);
-  const publishStateRef = React.useRef({ items, value, indicatorIndex });
-  publishStateRef.current = { items, value, indicatorIndex };
+  const publishStateRef = React.useRef({
+    items,
+    value,
+    indicatorIndex,
+    selectedPagerIndex,
+    pagerValues,
+  });
+  publishStateRef.current = {
+    items,
+    value,
+    indicatorIndex,
+    selectedPagerIndex,
+    pagerValues,
+  };
 
   // 기기는 trigger마다 layoutchange를 따로 보낸다. 모든 trigger가 측정되기 전에는 선택·표시 중인 trigger까지의
   // 폭이 바뀔 때만 state에 옮겨 trigger 수만큼 commit하지 않는다. 측정이 끝난 뒤에는 바로 옮긴다.
   const publishTriggerWidths = React.useCallback(() => {
     const widths = measuredWidthsRef.current;
-    const { items, value, indicatorIndex } = publishStateRef.current;
-    const lastUsedIndex = Math.max(
-      indicatorIndex,
-      items.findIndex((item) => item.value === value),
-    );
+    const { items, indicatorIndex } = publishStateRef.current;
+    const lastUsedIndex = indicatorIndex;
     const complete = items.every(
       // oxlint-disable-next-line eslint/no-prototype-builtins, eslint/prefer-object-has-own -- Object.hasOwn is unavailable in supported Lynx runtimes.
       (item) => Object.prototype.hasOwnProperty.call(widths, item.value),
@@ -135,13 +153,22 @@ export function useTabs({
     "background only";
     publishTriggerWidths();
   }, [items, value, indicatorIndex, publishTriggerWidths]);
-  const setPagerNode = React.useCallback(
-    (node: NodesRef | null) => {
-      pagerRef.current = node;
-      if (node && selectedPagerIndex >= 0) invokeSelectTab(node, selectedPagerIndex, false);
-    },
-    [selectedPagerIndex],
-  );
+  const setPagerNode = React.useCallback((node: NodesRef | null) => {
+    pagerRef.current = node;
+    if (!node) {
+      syncedPagerRef.current = null;
+      return;
+    }
+    const { selectedPagerIndex: index, pagerValues: currentPagerValues } = publishStateRef.current;
+    if (
+      index >= 0 &&
+      (syncedPagerRef.current?.index !== index ||
+        syncedPagerRef.current.pagerValues !== currentPagerValues)
+    ) {
+      invokeSelectTab(node, index, false);
+      syncedPagerRef.current = { index, pagerValues: currentPagerValues };
+    }
+  }, []);
 
   const registerTrigger = React.useCallback((triggerValue: string, disabled: boolean) => {
     setItems((current) => {
@@ -203,6 +230,20 @@ export function useTabs({
   const selectValue = React.useCallback(
     (nextValue: string) => {
       setIndicatorValue(undefined);
+      const {
+        value: currentValue,
+        selectedPagerIndex: currentSelectedIndex,
+        pagerValues: currentPagerValues,
+      } = publishStateRef.current;
+      if (
+        nextValue === currentValue &&
+        currentSelectedIndex >= 0 &&
+        pagerRef.current &&
+        syncedPagerRef.current?.index !== currentSelectedIndex
+      ) {
+        invokeSelectTab(pagerRef.current, currentSelectedIndex, false);
+        syncedPagerRef.current = { index: currentSelectedIndex, pagerValues: currentPagerValues };
+      }
       setValueInternal(nextValue);
     },
     [setValueInternal],
@@ -210,7 +251,10 @@ export function useTabs({
 
   const handlePagerWillChange = React.useCallback(
     (targetIndex: number) => {
-      setIndicatorValue(pagerValues[targetIndex]);
+      "background only";
+      if (pagerValues !== publishStateRef.current.pagerValues) return;
+      const nextValue = pagerValues[targetIndex];
+      setIndicatorValue(nextValue === publishStateRef.current.value ? undefined : nextValue);
     },
     [pagerValues],
   );
@@ -219,17 +263,33 @@ export function useTabs({
     (targetIndex: number) => {
       const nextValue = pagerValues[targetIndex];
       if (nextValue === undefined) return;
+      syncedPagerRef.current = { index: targetIndex, pagerValues };
       setIndicatorValue(undefined);
       setValueInternal(nextValue);
     },
     [pagerValues, setValueInternal],
   );
 
-  // 페이지가 추가·제거되면 선택 index가 같아도 native pager가 다른 페이지로 이동할 수 있다.
+  // 페이지 목록이 바뀌면 이전 드래그 미리보기 값이 다른 페이지를 가리킬 수 있으므로 비운다.
   React.useEffect(() => {
     "background only";
-    if (selectedPagerIndex >= 0) {
-      invokeSelectTab(pagerRef.current, selectedPagerIndex, false);
+    setIndicatorValue(undefined);
+  }, [pagerValues]);
+
+  // 페이지가 추가·제거되면 선택 index가 같아도 native pager가 다른 페이지로 이동할 수 있다.
+  // 사용자가 스와이프해 이미 이동한 index에 selectTab을 다시 보내면 연속 스와이프가 되돌려진다.
+  React.useEffect(() => {
+    "background only";
+    if (selectedPagerIndex < 0) return;
+    if (
+      syncedPagerRef.current?.index === selectedPagerIndex &&
+      syncedPagerRef.current.pagerValues === pagerValues
+    ) {
+      return;
+    }
+    invokeSelectTab(pagerRef.current, selectedPagerIndex, false);
+    if (pagerRef.current) {
+      syncedPagerRef.current = { index: selectedPagerIndex, pagerValues };
     }
   }, [selectedPagerIndex, pagerValues]);
 
