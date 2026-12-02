@@ -19,6 +19,7 @@ import {
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 const GUARD_SCRIPT = join(REPO_ROOT, ".claude/hooks/generated-files-guard.sh");
+const POST_EDIT_LINT_SCRIPT = join(REPO_ROOT, ".claude/hooks/post-edit-lint.sh");
 const POST_EDIT_SCRIPT = join(REPO_ROOT, ".claude/hooks/post-edit-tasks.sh");
 const VALIDATION_SCRIPT = join(REPO_ROOT, ".claude/hooks/validation-reminder.sh");
 const SETTINGS_PATH = join(REPO_ROOT, ".claude/settings.json");
@@ -376,5 +377,43 @@ describe("local pre-commit hook in worktrees", () => {
       env: { PATH: "/usr/bin:/bin" },
     });
     expect(res.status).not.toBe(0);
+  });
+});
+
+describe("post-edit-lint PostToolUse hook", () => {
+  it("exits 2 on lint error and exits 0 on warn-only, unsupported extension, or ignored path", () => {
+    const scratchDir = mkdtempSync(join(REPO_ROOT, "scripts/.tmp-lint-hook-"));
+    tempDirs.push(scratchDir);
+
+    const errorFile = join(scratchDir, "has-error.ts");
+    writeFileSync(errorFile, "export function bad() {\n  debugger;\n}\n");
+
+    const warnOnlyFile = join(scratchDir, "warn-only.ts");
+    writeFileSync(warnOnlyFile, "export function ok(value: any) {\n  return value;\n}\n");
+
+    const markdownFile = join(scratchDir, "notes.md");
+    writeFileSync(markdownFile, "# Notes\n");
+
+    const ignoredDir = join(scratchDir, "lib");
+    mkdirSync(ignoredDir, { recursive: true });
+    const ignoredFile = join(ignoredDir, "ignored.ts");
+    writeFileSync(ignoredFile, "debugger;\n");
+
+    const errRes = spawnSync("bash", [POST_EDIT_LINT_SCRIPT], {
+      cwd: REPO_ROOT,
+      input: JSON.stringify({ tool_input: { file_path: errorFile } }),
+      encoding: "utf-8",
+    });
+    expect(errRes.status).toBe(2);
+    expect(errRes.stderr.length).toBeGreaterThan(0);
+
+    for (const filePath of [warnOnlyFile, markdownFile, ignoredFile]) {
+      const okRes = spawnSync("bash", [POST_EDIT_LINT_SCRIPT], {
+        cwd: REPO_ROOT,
+        input: JSON.stringify({ tool_input: { file_path: filePath } }),
+        encoding: "utf-8",
+      });
+      expect(okRes.status).toBe(0);
+    }
   });
 });

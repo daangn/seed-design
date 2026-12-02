@@ -39,6 +39,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash .claude/hooks/post-edit-lint.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
             "command": "bash .claude/hooks/post-edit-tasks.sh"
           }
         ]
