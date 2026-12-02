@@ -1,5 +1,13 @@
 # @seed-design/lynx-react
 
+## 1.5.4
+
+### Patch Changes
+
+- 80a2b62: Lynx `Tabs`와 `ChipTabs`에서 빠르게 스와이프하거나 페이지가 넘어가지 않고 되돌아올 때 Indicator와 활성 탭 표시가 현재 페이지와 어긋나던 문제를 수정합니다.
+- Updated dependencies [80a2b62]
+  - @seed-design/lynx-react-tabs@1.1.7
+
 ## 1.5.3
 
 ### Patch Changes
