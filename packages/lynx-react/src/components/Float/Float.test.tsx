@@ -79,6 +79,6 @@ describe("Float", () => {
 
   it("tags the root with the Rootage name", () => {
     render(<Float placement="top-start" />);
-    expect(query()).toHaveAttribute("lynx-test-tag", "seed:Float");
+    expect(query()).toHaveAttribute("ios-platform-accessibility-id", "seed:Float");
   });
 });

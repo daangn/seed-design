@@ -112,22 +112,22 @@ describe("Avatar", () => {
     expect(items[1]?.className).toContain("seed-avatar-stack__overlap");
     expect(items[2]?.className).toContain("seed-avatar-stack__overlap");
     expect(root().querySelector(".seed-avatar-stack__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:AvatarStack;size=64",
     );
-    expect(avatars[0]).toHaveAttribute("lynx-test-tag", "seed:Avatar;size=64");
-    expect(avatars[1]).toHaveAttribute("lynx-test-tag", "seed:Avatar;size=24");
+    expect(avatars[0]).toHaveAttribute("ios-platform-accessibility-id", "seed:Avatar;size=64");
+    expect(avatars[1]).toHaveAttribute("ios-platform-accessibility-id", "seed:Avatar;size=24");
   });
 
-  it("tags the root with the default size and lets a consumer lynx-test-tag win", () => {
+  it("tags the root with the default size and lets a consumer ios-platform-accessibility-id win", () => {
     const { rerender } = render(<Avatar.Root />);
     expect(root().querySelector(".seed-avatar__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Avatar;size=48",
     );
-    rerender(<Avatar.Root lynx-test-tag="seller-avatar" />);
+    rerender(<Avatar.Root ios-platform-accessibility-id="seller-avatar" />);
     expect(root().querySelector(".seed-avatar__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seller-avatar",
     );
   });

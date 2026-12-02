@@ -27,7 +27,7 @@ import { Icon } from "../Icon";
 import { IconSlotProvider } from "../Icon/Icon";
 import { getMainLayoutStyle, useStyledAppBar, useStyledAppBarContext } from "./useStyledAppBar";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { getAccessibleText } from "../../utils/accessibility";
 
@@ -144,10 +144,12 @@ export const AppBarRoot = React.forwardRef<unknown, AppBarRootProps>((props, ref
               } as LynxViewProps["style"],
             },
             {
-              "lynx-test-tag": seedTag(appBarSeedTagSpec, {
-                ...resolvedVariantProps,
-                theme: ROOTAGE_THEME[resolvedVariantProps.theme ?? "cupertino"],
-              }),
+              ...seedTagProps(
+                seedTag(appBarSeedTagSpec, {
+                  ...resolvedVariantProps,
+                  theme: ROOTAGE_THEME[resolvedVariantProps.theme ?? "cupertino"],
+                }),
+              ),
             },
             nativeProps,
             ref ? { ref: ref as LynxViewRef } : {},
@@ -305,7 +307,7 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
         iconButtonProps,
         scaleFeedbackTriggerProps,
         scaleFeedbackTargetProps,
-        { "lynx-test-tag": seedTag(iconButtonSeedTagSpec) },
+        seedTagProps(seedTag(iconButtonSeedTagSpec)),
         nativeProps,
         ref ? { ref: ref as LynxViewRef } : {},
       )}
@@ -374,7 +376,7 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
         },
         scaleFeedbackTriggerProps,
         scaleFeedbackTargetProps,
-        { "lynx-test-tag": seedTag(textButtonSeedTagSpec) },
+        seedTagProps(seedTag(textButtonSeedTagSpec)),
         disabled ? omitTapHandlers(nativeProps) : nativeProps,
         ref ? { ref: ref as LynxViewRef } : {},
       )}

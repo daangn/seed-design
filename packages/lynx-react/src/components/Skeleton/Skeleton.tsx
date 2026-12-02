@@ -9,7 +9,7 @@ import * as React from "@lynx-js/react";
 
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { useStyleProps, type StyleProps } from "../../utils/styled";
 
 /**
@@ -55,7 +55,7 @@ export const Skeleton = React.forwardRef<unknown, SkeletonProps>((props, ref) =>
       {...mergeProps(
         {
           "accessibility-elements-hidden": true,
-          "lynx-test-tag": seedTag(skeletonSeedTagSpec, variantProps),
+          ...seedTagProps(seedTag(skeletonSeedTagSpec, variantProps)),
         },
         ref ? { ref: ref as LynxViewRef } : {},
         nativeProps,

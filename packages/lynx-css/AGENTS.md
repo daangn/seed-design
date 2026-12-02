@@ -22,6 +22,6 @@ Lynx용 CSS 변수·Recipe를 배포하는 `@seed-design/lynx-css` 패키지다.
 
 ### 생성물: Recipe의 SeedTagSpec
 
-- 모든 qvism Recipe의 `recipes/*.{mjs,d.ts}` 끝 `<jsName>SeedTagSpec`은 `bun qvism:generate`의 마지막 단계인 `scripts/generate-seed-tag.mjs`가 붙인다. Rootage component id의 PascalCase 이름, Rootage `schema.variants` 축 순서, 그 축에 대한 `@seed-design/lynx-qvism-preset` Recipe의 `defaultVariants`를 담는다. `packages/lynx-react`의 `seedTag`가 이 값으로 `lynx-test-tag`를 만든다.
+- 모든 qvism Recipe의 `recipes/*.{mjs,d.ts}` 끝 `<jsName>SeedTagSpec`은 `bun qvism:generate`의 마지막 단계인 `scripts/generate-seed-tag.mjs`가 붙인다. Rootage component id의 PascalCase 이름, Rootage `schema.variants` 축 순서, 그 축에 대한 `@seed-design/lynx-qvism-preset` Recipe의 `defaultVariants`를 담는다. `packages/lynx-react`의 `seedTag`가 이 값으로 태그 값을 만든다.
 - Recipe 이름이 Rootage id와 다르면 → 스크립트의 `rootageIdByRecipeName`에 추가한다. Rootage spec이 없는 Recipe는 축 없이 이름만 둔다.
 - `recipes/progress-circle.{mjs,d.ts}`는 qvism 대상이 아니다 → Rootage `progress-circle`이나 Recipe 기본값이 바뀌면 `progressCircleSeedTagSpec`을 직접 고친다.

@@ -14,13 +14,13 @@ describe("ChipTabs", () => {
       </ChipTabs.Root>,
     );
     expect(container.querySelector(".seed-chip-tabs__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ChipTablist;variant=neutralOutline",
     );
 
-    rerender(<ChipTabs.Root defaultValue="all" lynx-test-tag="feed-filter" />);
+    rerender(<ChipTabs.Root defaultValue="all" ios-platform-accessibility-id="feed-filter" />);
     expect(container.querySelector(".seed-chip-tabs__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "feed-filter",
     );
   });

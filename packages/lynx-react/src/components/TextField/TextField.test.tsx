@@ -525,7 +525,7 @@ describe("TextField", () => {
       </TextField.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-text-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:TextInput;variant=outline;size=large",
     );
   });

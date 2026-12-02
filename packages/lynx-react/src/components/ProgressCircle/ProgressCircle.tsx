@@ -27,7 +27,7 @@ import {
 } from "@seed-design/lynx-react-progress";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
@@ -234,11 +234,13 @@ export const ProgressCircleRoot = forwardRef<unknown, ProgressCircleRootProps>((
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
           {
-            "lynx-test-tag": seedTag(progressCircleSeedTagSpec, {
-              size,
-              tone,
-              indeterminate: api.indeterminate,
-            }),
+            ...seedTagProps(
+              seedTag(progressCircleSeedTagSpec, {
+                size,
+                tone,
+                indeterminate: api.indeterminate,
+              }),
+            ),
           },
           api.rootProps,
           nativeProps,

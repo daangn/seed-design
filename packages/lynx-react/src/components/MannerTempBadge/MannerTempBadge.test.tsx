@@ -85,16 +85,16 @@ describe("MannerTempBadge", () => {
     expect(onTap).toHaveBeenCalledTimes(1);
   });
 
-  it("tags the root with the level and lets a consumer lynx-test-tag win", () => {
+  it("tags the root with the level and lets a consumer ios-platform-accessibility-id win", () => {
     render(<MannerTempBadge>36.5°C</MannerTempBadge>);
     expect(getRenderedRoot().querySelector(".seed-manner-temp-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:MannerTempBadge;level=l1",
     );
 
-    render(<MannerTempBadge lynx-test-tag="seller-temp">36.5°C</MannerTempBadge>);
+    render(<MannerTempBadge ios-platform-accessibility-id="seller-temp">36.5°C</MannerTempBadge>);
     expect(getRenderedRoot().querySelector(".seed-manner-temp-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seller-temp",
     );
   });

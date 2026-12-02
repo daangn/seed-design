@@ -17,7 +17,7 @@ import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context"
 import { splitMultipleVariantsProps } from "../../utils/split-multiple-variants-props";
 import { useStyleProps, type StyleProps } from "../../utils/styled";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { PropsProvider, useProps, ClassNamesProvider, useClassNames } =
   createSlotRecipeContext(tagGroupItem);
@@ -56,7 +56,7 @@ export const TagGroupRoot = React.forwardRef<unknown, TagGroupRootProps>((props,
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(tagGroupSeedTagSpec, tagGroupVariantProps) },
+          seedTagProps(seedTag(tagGroupSeedTagSpec, tagGroupVariantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}
@@ -108,7 +108,7 @@ export const TagGroupItem = React.forwardRef<unknown, TagGroupItemProps>((props,
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(tagGroupItemSeedTagSpec, itemVariantProps) },
+          seedTagProps(seedTag(tagGroupItemSeedTagSpec, itemVariantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}

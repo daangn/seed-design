@@ -91,18 +91,18 @@ describe("Menu item feedback", () => {
       </MenuRoot>,
     );
     expect(container.querySelector(".seed-menu__content")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Menu;size=medium",
     );
     expect(container.querySelector(".seed-menu-item__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:MenuItem;size=medium;tone=neutral",
     );
 
     rerender(
       <MenuRoot defaultOpen size="small">
         <MenuPositioner>
-          <MenuContent lynx-test-tag="listing-menu">
+          <MenuContent ios-platform-accessibility-id="listing-menu">
             <MenuItem tone="critical" disabled>
               <MenuItemLabel>Delete</MenuItemLabel>
             </MenuItem>
@@ -111,11 +111,11 @@ describe("Menu item feedback", () => {
       </MenuRoot>,
     );
     expect(container.querySelector(".seed-menu__content")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "listing-menu",
     );
     expect(container.querySelector(".seed-menu-item__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:MenuItem;size=small;tone=critical",
     );
   });

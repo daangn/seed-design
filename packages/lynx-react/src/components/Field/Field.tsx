@@ -19,7 +19,7 @@ import clsx from "clsx";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { ClassNamesProvider: FieldClassNamesProvider, useClassNames: useFieldClassNames } =
   createSlotRecipeContext(field);
@@ -48,7 +48,7 @@ export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, ref)
     <HeadlessFieldRoot
       ref={ref}
       invalid={invalid}
-      {...mergeProps({ "lynx-test-tag": seedTag(fieldSeedTagSpec) }, otherProps)}
+      {...mergeProps(seedTagProps(seedTag(fieldSeedTagSpec)), otherProps)}
       className={clsx(classes.root, className)}
     >
       <FieldClassNamesProvider value={classes}>{children}</FieldClassNamesProvider>
@@ -88,10 +88,7 @@ export const FieldLabel = React.forwardRef<unknown, FieldLabelProps>((props, ref
     <FieldLabelClassNamesProvider value={classes}>
       <HeadlessFieldLabel
         ref={ref}
-        {...mergeProps(
-          { "lynx-test-tag": seedTag(fieldLabelSeedTagSpec, variantProps) },
-          nativeProps,
-        )}
+        {...mergeProps(seedTagProps(seedTag(fieldLabelSeedTagSpec, variantProps)), nativeProps)}
         className={clsx(classes.root, className)}
       >
         {children}

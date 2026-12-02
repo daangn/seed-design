@@ -12,7 +12,7 @@ import type { LynxElementProps, LynxHostProps, LynxPressableProps, LynxViewRef }
 import { toArray } from "../../utils/children";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { IconRequired, IconSlotProvider, getIconSlotName } from "../Icon/Icon";
 import { ProgressCircleRange, ProgressCircleRoot, ProgressCircleTrack } from "../ProgressCircle";
 
@@ -202,7 +202,7 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
               flatten: false,
               "accessibility-label": accessibilityLabel,
               "accessibility-role-description": accessibilityRoleDescription,
-              "lynx-test-tag": seedTag(contextualFloatingButtonSeedTagSpec, variantProps),
+              ...seedTagProps(seedTag(contextualFloatingButtonSeedTagSpec, variantProps)),
             },
             ref ? { ref } : {},
             scaleFeedbackTargetProps,

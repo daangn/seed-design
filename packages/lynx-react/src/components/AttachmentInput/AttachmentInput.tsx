@@ -38,7 +38,7 @@ import {
 import type { LynxHostProps, LynxIconElementProps, LynxPressableProps } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
@@ -145,7 +145,7 @@ export const AttachmentInputRoot = React.forwardRef<NodesRef, AttachmentInputRoo
           onSelectError={onSelectError}
           {...fieldState}
           {...mergeProps(
-            { "lynx-test-tag": seedTag(attachmentInputSeedTagSpec, variantProps) },
+            seedTagProps(seedTag(attachmentInputSeedTagSpec, variantProps)),
             nativeProps,
           )}
           style={{ ...safeAreaStyle, ...style }}
@@ -242,7 +242,7 @@ export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInput
         <view
           {...mergeProps(
             forwardedRef ? { ref: forwardedRef } : {},
-            { "lynx-test-tag": seedTag(attachmentInputTriggerSeedTagSpec, variantProps) },
+            seedTagProps(seedTag(attachmentInputTriggerSeedTagSpec, variantProps)),
             triggerProps,
             scaleFeedbackTriggerProps,
             nativeProps,
@@ -342,7 +342,7 @@ export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputIte
             <view
               {...mergeProps(
                 forwardedRef ? { ref: forwardedRef } : {},
-                { "lynx-test-tag": seedTag(attachmentInputItemSeedTagSpec, { type }) },
+                seedTagProps(seedTag(attachmentInputItemSeedTagSpec, { type })),
                 root.stateProps,
                 nativeProps,
               )}

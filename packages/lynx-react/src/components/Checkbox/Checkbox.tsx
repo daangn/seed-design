@@ -32,7 +32,7 @@ import { splitMultipleVariantsProps } from "../../utils/split-multiple-variants-
 import { InternalIcon } from "../Icon/Icon";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 /**
  * @platform Lynx
@@ -167,7 +167,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
           {
             flatten: false,
             "accessibility-label": resolvedAccessibilityLabel,
-            "lynx-test-tag": seedTag(checkboxSeedTagSpec, checkboxVariantProps),
+            ...seedTagProps(seedTag(checkboxSeedTagSpec, checkboxVariantProps)),
           },
           nativeProps,
         )}
@@ -223,7 +223,7 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
       <HeadlessCheckboxControl
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(checkmarkSeedTagSpec, checkmarkVariantProps) },
+          seedTagProps(seedTag(checkmarkSeedTagSpec, checkmarkVariantProps)),
           !hasScaledContent ? (styledContext?.scaleFeedbackTargetProps ?? {}) : {},
           nativeProps,
         )}
@@ -332,7 +332,7 @@ export const CheckboxGroup = React.forwardRef<unknown, CheckboxGroupProps>((prop
       {...mergeProps(
         {
           "accessibility-element": false,
-          "lynx-test-tag": seedTag(checkboxGroupSeedTagSpec),
+          ...seedTagProps(seedTag(checkboxGroupSeedTagSpec)),
         },
         ref ? { ref: ref as LynxViewRef } : {},
         nativeProps,

@@ -118,11 +118,11 @@ describe("TagGroup", () => {
       </TagGroup.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-tag-group__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:TagGroup;size=t3",
     );
     expect(getRenderedRoot().querySelector(".seed-tag-group-item__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:TagGroupItem;size=t3;weight=bold;tone=neutral",
     );
   });

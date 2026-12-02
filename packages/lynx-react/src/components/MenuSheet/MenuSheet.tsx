@@ -29,7 +29,7 @@ import clsx from "clsx";
 
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
 import { OverlaySafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 import { useSafeArea } from "../../hooks/useSafeArea";
@@ -244,7 +244,7 @@ export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContent
       <HeadlessBottomSheetContent
         {...mergeProps(
           ref ? { ref } : {},
-          { "lynx-test-tag": seedTag(menuSheetSeedTagSpec) },
+          seedTagProps(seedTag(menuSheetSeedTagSpec)),
           contentProps,
         )}
         className={clsx(classNames.content, className)}
@@ -449,7 +449,7 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
           scaleFeedbackTriggerProps,
           scaleFeedbackTargetProps,
           pressHandlers,
-          { "lynx-test-tag": seedTag(closeButtonSeedTagSpec) },
+          seedTagProps(seedTag(closeButtonSeedTagSpec)),
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},
         )}
@@ -537,10 +537,12 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
             scaleFeedbackTriggerProps,
             pressHandlers,
             {
-              "lynx-test-tag": seedTag(menuSheetItemSeedTagSpec, {
-                tone,
-                labelAlign: resolvedLabelAlign,
-              }),
+              ...seedTagProps(
+                seedTag(menuSheetItemSeedTagSpec, {
+                  tone,
+                  labelAlign: resolvedLabelAlign,
+                }),
+              ),
             },
             nativeProps,
             ref ? { ref: ref as LynxViewRef } : {},

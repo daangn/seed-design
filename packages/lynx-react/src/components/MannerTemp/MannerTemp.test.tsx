@@ -170,22 +170,22 @@ describe("MannerTemp", () => {
     expect(root.querySelector("image")).toBeNull();
   });
 
-  it("tags the root with the level and lets a consumer lynx-test-tag win", () => {
+  it("tags the root with the level and lets a consumer ios-platform-accessibility-id win", () => {
     render(<MannerTemp>36.5°C</MannerTemp>);
     expect(getRenderedRoot().querySelector(".seed-manner-temp__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:MannerTemp;level=l1",
     );
 
     render(<MannerTemp level="l6">40°C</MannerTemp>);
     expect(getRenderedRoot().querySelector(".seed-manner-temp__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:MannerTemp;level=l6",
     );
 
-    render(<MannerTemp lynx-test-tag="seller-temp">40°C</MannerTemp>);
+    render(<MannerTemp ios-platform-accessibility-id="seller-temp">40°C</MannerTemp>);
     expect(getRenderedRoot().querySelector(".seed-manner-temp__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seller-temp",
     );
   });

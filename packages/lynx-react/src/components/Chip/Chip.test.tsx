@@ -50,7 +50,7 @@ describe("Chip", () => {
     expect(label).toHaveTextContent("버튼 칩");
     expect(label).toHaveClass("seed-chip__label--size_large");
     expect(root).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Chip;variant=outlineStrong;size=large;layout=withText",
     );
   });
@@ -62,18 +62,18 @@ describe("Chip", () => {
       </Chip.Toggle>,
     );
     expect(getChipRoot()).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Chip;variant=solid;size=medium;layout=withText",
     );
 
     rerender(
       <Chip.RadioRoot defaultValue="first">
-        <Chip.RadioItem value="first" lynx-test-tag="sort-recent">
+        <Chip.RadioItem value="first" ios-platform-accessibility-id="sort-recent">
           <Chip.Label>최신순</Chip.Label>
         </Chip.RadioItem>
       </Chip.RadioRoot>,
     );
-    expect(getChipRoot()).toHaveAttribute("lynx-test-tag", "sort-recent");
+    expect(getChipRoot()).toHaveAttribute("ios-platform-accessibility-id", "sort-recent");
   });
 
   it("toggles uncontrolled checked state after the consumer tap handler", () => {

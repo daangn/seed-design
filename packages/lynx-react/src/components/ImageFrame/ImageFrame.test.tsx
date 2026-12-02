@@ -290,22 +290,25 @@ describe("ImageFrame", () => {
       </ImageFrame>,
     );
     expect(query(".seed-image-frame__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ImageFrame;stroke=false",
     );
     expect(query(".seed-image-frame-indicator__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ImageFrameIndicator",
     );
 
     render(<ImageFrame src="" alt="" stroke />);
     expect(query(".seed-image-frame__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ImageFrame;stroke=true",
     );
 
-    render(<ImageFrame src="" alt="" lynx-test-tag="listing-photo" />);
-    expect(query(".seed-image-frame__root")).toHaveAttribute("lynx-test-tag", "listing-photo");
+    render(<ImageFrame src="" alt="" ios-platform-accessibility-id="listing-photo" />);
+    expect(query(".seed-image-frame__root")).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "listing-photo",
+    );
   });
 });
 
@@ -371,16 +374,16 @@ describe("ImageFrameReactionButton", () => {
     expect(button).toHaveAttribute("accessibility-value", "not pressed");
   });
 
-  it("tags the root and lets a consumer lynx-test-tag win", () => {
+  it("tags the root and lets a consumer ios-platform-accessibility-id win", () => {
     render(<ImageFrameReactionButton />);
     expect(query(".seed-image-frame-reaction-button__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ImageFrameReactionButton",
     );
 
-    render(<ImageFrameReactionButton lynx-test-tag="listing-like" />);
+    render(<ImageFrameReactionButton ios-platform-accessibility-id="listing-like" />);
     expect(query(".seed-image-frame-reaction-button__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "listing-like",
     );
   });

@@ -182,7 +182,7 @@ describe("Dialog", () => {
   });
 
   it("tags the content view with the Root size and lets dialogContentProps win", () => {
-    const userTagProps = { "lynx-test-tag": "report-dialog" } as ViewProps;
+    const userTagProps = { "ios-platform-accessibility-id": "report-dialog" } as ViewProps;
     const { container, rerender } = render(
       <Dialog.Root open>
         <Dialog.Positioner>
@@ -191,7 +191,9 @@ describe("Dialog", () => {
       </Dialog.Root>,
     );
     const getContent = () => container.querySelector(".seed-dialog__content");
-    expect(getContent()?.getAttribute("lynx-test-tag")).toBe("seed:Dialog;size=medium");
+    expect(getContent()?.getAttribute("ios-platform-accessibility-id")).toBe(
+      "seed:Dialog;size=medium",
+    );
 
     rerender(
       <Dialog.Root open size="large">
@@ -200,7 +202,9 @@ describe("Dialog", () => {
         </Dialog.Positioner>
       </Dialog.Root>,
     );
-    expect(getContent()?.getAttribute("lynx-test-tag")).toBe("seed:Dialog;size=large");
+    expect(getContent()?.getAttribute("ios-platform-accessibility-id")).toBe(
+      "seed:Dialog;size=large",
+    );
 
     rerender(
       <Dialog.Root open>
@@ -209,7 +213,7 @@ describe("Dialog", () => {
         </Dialog.Positioner>
       </Dialog.Root>,
     );
-    expect(getContent()?.getAttribute("lynx-test-tag")).toBe("report-dialog");
+    expect(getContent()?.getAttribute("ios-platform-accessibility-id")).toBe("report-dialog");
   });
 
   it("lets native Body props override scrolling defaults and computed style", () => {

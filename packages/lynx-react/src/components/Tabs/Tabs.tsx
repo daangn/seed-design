@@ -25,7 +25,7 @@ import {
   useLabelTextAccessibilityProps,
 } from "../../utils/accessibility";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { Box } from "../Box";
 
@@ -135,10 +135,12 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
           {...mergeProps(
             ref ? { ref: ref as LynxViewRef } : {},
             {
-              "lynx-test-tag": seedTag(tablistSeedTagSpec, {
-                layout: variantProps.triggerLayout,
-                size: variantProps.size,
-              }),
+              ...seedTagProps(
+                seedTag(tablistSeedTagSpec, {
+                  layout: variantProps.triggerLayout,
+                  size: variantProps.size,
+                }),
+              ),
             },
             nativeProps,
           )}
@@ -226,7 +228,7 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
     transitionEnabled: context.transitionsEnabled,
   });
   const triggerProps = mergeProps(
-    { flatten: false, "lynx-test-tag": context.tabSeedTag },
+    { flatten: false, ...seedTagProps(context.tabSeedTag) },
     api.triggerProps,
     ref ? { ref: ref as LynxViewRef } : {},
     scaleFeedbackTargetProps,

@@ -38,7 +38,7 @@ import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { IconSlotProvider, InternalIcon, type InternalIconProps } from "../Icon/Icon";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -163,7 +163,7 @@ function renderSelectBoxSurface(options: SelectBoxSurfaceOptions) {
             <view
               {...mergeProps(
                 accessibilityProps,
-                { flatten: false, "lynx-test-tag": seedTag(selectBoxSeedTagSpec, variantProps) },
+                { flatten: false, ...seedTagProps(seedTag(selectBoxSeedTagSpec, variantProps)) },
                 nativeProps,
                 ref ? { ref: ref as LynxViewRef } : {},
               )}
@@ -207,7 +207,7 @@ const SelectBoxGroup = React.forwardRef<unknown, SelectBoxGroupProps>((props, re
     <SelectBoxLayoutContext.Provider value={{ layout }}>
       <view
         {...mergeProps(
-          { "accessibility-element": false, "lynx-test-tag": seedTag(selectBoxGroupSeedTagSpec) },
+          { "accessibility-element": false, ...seedTagProps(seedTag(selectBoxGroupSeedTagSpec)) },
           ref ? { ref: ref as LynxViewRef } : {},
           nativeProps,
         )}
@@ -602,7 +602,7 @@ export const CheckSelectBoxCheckmarkControl = React.forwardRef<
         {...mergeProps(
           {
             "accessibility-elements-hidden": true,
-            "lynx-test-tag": seedTag(selectBoxCheckmarkSeedTagSpec),
+            ...seedTagProps(seedTag(selectBoxCheckmarkSeedTagSpec)),
           },
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},

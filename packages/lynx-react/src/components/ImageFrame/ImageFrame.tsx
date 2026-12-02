@@ -23,7 +23,7 @@ import type {
 } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   handleDimension,
   useStyleProps,
@@ -104,7 +104,7 @@ export const ImageFrame: React.ForwardRefExoticComponent<
       onLoadingStatusChange={onLoadingStatusChange}
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        { "lynx-test-tag": seedTag(imageFrameSeedTagSpec, variantProps) },
+        seedTagProps(seedTag(imageFrameSeedTagSpec, variantProps)),
         nativeProps,
       )}
       className={clsx(classNames.root, className)}
@@ -215,7 +215,7 @@ export const ImageFrameIndicator = React.forwardRef<unknown, ImageFrameIndicator
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(imageFrameIndicatorSeedTagSpec) },
+          seedTagProps(seedTag(imageFrameIndicatorSeedTagSpec)),
           props,
         )}
         className={clsx(classNames.root, className)}
@@ -256,7 +256,7 @@ export const ImageFrameReactionButton = React.forwardRef<unknown, ImageFrameReac
         <Toggle.Root
           {...mergeProps(
             ref ? { ref: ref as LynxViewRef } : {},
-            { "lynx-test-tag": seedTag(imageFrameReactionButtonSeedTagSpec) },
+            seedTagProps(seedTag(imageFrameReactionButtonSeedTagSpec)),
             scaleFeedbackTargetProps,
             scaleFeedbackTriggerProps,
             nativeProps,

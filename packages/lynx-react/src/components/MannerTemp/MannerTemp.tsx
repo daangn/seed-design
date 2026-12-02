@@ -11,7 +11,7 @@ import { isValidElement } from "@lynx-js/react";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 type MannerTempLevel = NonNullable<MannerTempVariantProps["level"]>;
 
@@ -91,7 +91,7 @@ export const MannerTemp = React.forwardRef<unknown, MannerTempProps>((props, ref
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(mannerTempSeedTagSpec, variantProps) },
+          seedTagProps(seedTag(mannerTempSeedTagSpec, variantProps)),
           nativeProps,
         )}
         className={clsx(classes.root, className)}

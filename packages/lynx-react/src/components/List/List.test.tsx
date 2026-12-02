@@ -385,43 +385,46 @@ describe("List", () => {
     );
 
     expect(getRenderedRoot().querySelector(".seed-list")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:List",
     );
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ListHeader;variant=mediumWeak",
     );
     for (const item of ["static-item", "button-item", "checkbox-item"]) {
-      expect(getListItem(item)).toHaveAttribute("lynx-test-tag", "seed:ListItem");
+      expect(getListItem(item)).toHaveAttribute("ios-platform-accessibility-id", "seed:ListItem");
     }
   });
 
   it("tags a passed header variant and lets consumer tags win", () => {
     render(
-      <List.Root lynx-test-tag="settings-list">
-        <ListHeader variant="boldSolid" lynx-test-tag="settings-header">
+      <List.Root ios-platform-accessibility-id="settings-list">
+        <ListHeader variant="boldSolid" ios-platform-accessibility-id="settings-header">
           목록
         </ListHeader>
-        <List.Item className="static-item" lynx-test-tag="settings-row">
+        <List.Item className="static-item" ios-platform-accessibility-id="settings-row">
           <List.Title>제목</List.Title>
         </List.Item>
       </List.Root>,
     );
 
     expect(getRenderedRoot().querySelector(".seed-list")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "settings-list",
     );
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "settings-header",
     );
-    expect(getListItem("static-item")).toHaveAttribute("lynx-test-tag", "settings-row");
+    expect(getListItem("static-item")).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "settings-row",
+    );
 
     render(<ListHeader variant="boldSolid">목록</ListHeader>);
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:ListHeader;variant=boldSolid",
     );
   });

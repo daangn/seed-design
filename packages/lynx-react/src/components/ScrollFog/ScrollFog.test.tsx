@@ -170,6 +170,6 @@ describe("ScrollFog", () => {
 
   it("tags the root with the Rootage name", () => {
     const { container } = render(<ScrollFog />);
-    expect(getRoot(container)).toHaveAttribute("lynx-test-tag", "seed:ScrollFog");
+    expect(getRoot(container)).toHaveAttribute("ios-platform-accessibility-id", "seed:ScrollFog");
   });
 });

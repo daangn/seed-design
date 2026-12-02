@@ -326,18 +326,24 @@ describe("QuantityPicker", () => {
     }
   });
 
-  it("tags the root with its size and lets a consumer lynx-test-tag win", () => {
+  it("tags the root with its size and lets a consumer ios-platform-accessibility-id win", () => {
     let { container } = renderQuantityPicker();
-    expect(getRoot(container)).toHaveAttribute("lynx-test-tag", "seed:QuantityPicker;size=medium");
+    expect(getRoot(container)).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:QuantityPicker;size=medium",
+    );
 
     ({ container } = renderQuantityPicker({ size: "large", layout: "fill", disabled: true }));
-    expect(getRoot(container)).toHaveAttribute("lynx-test-tag", "seed:QuantityPicker;size=large");
+    expect(getRoot(container)).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:QuantityPicker;size=large",
+    );
 
     ({ container } = render(
-      <QuantityPicker.Root min={0} max={5} lynx-test-tag="cart-quantity">
+      <QuantityPicker.Root min={0} max={5} ios-platform-accessibility-id="cart-quantity">
         <QuantityPicker.ValueDisplay />
       </QuantityPicker.Root>,
     ));
-    expect(getRoot(container)).toHaveAttribute("lynx-test-tag", "cart-quantity");
+    expect(getRoot(container)).toHaveAttribute("ios-platform-accessibility-id", "cart-quantity");
   });
 });

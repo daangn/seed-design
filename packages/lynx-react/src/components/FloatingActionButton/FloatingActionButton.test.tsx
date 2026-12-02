@@ -231,7 +231,7 @@ describe("FloatingActionButton Liquid Glass", () => {
       </FloatingActionButtonRoot>,
     );
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:FloatingActionButton;extended=true",
     );
 
@@ -243,15 +243,18 @@ describe("FloatingActionButton Liquid Glass", () => {
       </SeedProvider>,
     );
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:FloatingActionButton;extended=false",
     );
 
     rerender(
-      <FloatingActionButtonRoot lynx-test-tag="compose-fab">
+      <FloatingActionButtonRoot ios-platform-accessibility-id="compose-fab">
         <FloatingActionButtonLabel>글쓰기</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
-    expect(getFloatingActionButtonRoot(container)).toHaveAttribute("lynx-test-tag", "compose-fab");
+    expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "compose-fab",
+    );
   });
 });

@@ -184,47 +184,63 @@ describe("RadioGroup", () => {
     );
     const [apple, banana] = getItems(container);
 
-    expect(container.firstElementChild).toHaveAttribute("lynx-test-tag", "seed:Field");
+    expect(container.firstElementChild).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Field",
+    );
     expect(container.querySelector(".seed-field-label__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:FieldLabel;weight=medium",
     );
     expect(container.querySelector(".seed-radio-group__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:RadioGroup",
     );
-    expect(apple).toHaveAttribute("lynx-test-tag", "seed:Radio;weight=regular;size=medium");
+    expect(apple).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Radio;weight=regular;size=medium",
+    );
     expect(apple.querySelector(".seed-radiomark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Radiomark;tone=brand;size=medium",
     );
-    expect(banana).toHaveAttribute("lynx-test-tag", "seed:Radio;weight=bold;size=large");
+    expect(banana).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seed:Radio;weight=bold;size=large",
+    );
     expect(banana.querySelector(".seed-radiomark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:Radiomark;tone=neutral;size=large",
     );
   });
 
-  it("lets consumer lynx-test-tag values win on every tagged part", () => {
+  it("lets consumer ios-platform-accessibility-id values win on every tagged part", () => {
     const { container } = render(
-      <RadioGroupField.Root accessibility-label="과일" lynx-test-tag="fruit-field">
-        <RadioGroup.Root lynx-test-tag="fruit-group">
-          <RadioGroup.Item value="apple" accessibility-label="사과" lynx-test-tag="fruit-apple">
-            <RadioGroup.ItemControl lynx-test-tag="fruit-apple-mark" />
+      <RadioGroupField.Root accessibility-label="과일" ios-platform-accessibility-id="fruit-field">
+        <RadioGroup.Root ios-platform-accessibility-id="fruit-group">
+          <RadioGroup.Item
+            value="apple"
+            accessibility-label="사과"
+            ios-platform-accessibility-id="fruit-apple"
+          >
+            <RadioGroup.ItemControl ios-platform-accessibility-id="fruit-apple-mark" />
           </RadioGroup.Item>
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
     const [apple] = getItems(container);
 
-    expect(container.firstElementChild).toHaveAttribute("lynx-test-tag", "fruit-field");
+    expect(container.firstElementChild).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "fruit-field",
+    );
     expect(container.querySelector(".seed-radio-group__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "fruit-group",
     );
-    expect(apple).toHaveAttribute("lynx-test-tag", "fruit-apple");
+    expect(apple).toHaveAttribute("ios-platform-accessibility-id", "fruit-apple");
     expect(apple.querySelector(".seed-radiomark__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "fruit-apple-mark",
     );
   });

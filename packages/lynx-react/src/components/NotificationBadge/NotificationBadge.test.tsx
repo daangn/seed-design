@@ -46,7 +46,7 @@ describe("NotificationBadge", () => {
   it("tags the badge with the size it draws, including the positioner's size", () => {
     render(<NotificationBadge>3</NotificationBadge>);
     expect(elementTree.root?.querySelector(".seed-notification-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:NotificationBadge;size=large",
     );
 
@@ -58,13 +58,13 @@ describe("NotificationBadge", () => {
       </view>,
     );
     expect(elementTree.root?.querySelector(".seed-notification-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:NotificationBadge;size=small",
     );
 
-    render(<NotificationBadge lynx-test-tag="chat-unread">3</NotificationBadge>);
+    render(<NotificationBadge ios-platform-accessibility-id="chat-unread">3</NotificationBadge>);
     expect(elementTree.root?.querySelector(".seed-notification-badge__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "chat-unread",
     );
   });

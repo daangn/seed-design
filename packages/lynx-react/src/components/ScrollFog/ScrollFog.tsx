@@ -12,7 +12,7 @@ import clsx from "clsx";
 
 import type { LynxHostProps } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 type LynxForwardRefComponent<T, P> = ForwardRefExoticComponent<
   PropsWithoutRef<P> & RefAttributes<T>
 >;
@@ -130,7 +130,7 @@ export const ScrollFog: LynxForwardRefComponent<NodesRef, ScrollFogProps> = Reac
     <view
       {...mergeProps(
         {
-          "lynx-test-tag": seedTag(scrollFogSeedTagSpec),
+          ...seedTagProps(seedTag(scrollFogSeedTagSpec)),
           style: createRootStyle(style, {
             top: topSize,
             bottom: bottomSize,

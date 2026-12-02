@@ -37,7 +37,7 @@ import {
 import type { LynxHostProps, LynxIconElementProps, LynxPressableProps } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
@@ -84,7 +84,7 @@ export const AttachmentDisplayRoot = React.forwardRef<NodesRef, AttachmentDispla
           <HeadlessAttachmentDisplayRoot
             ref={ref}
             {...mergeProps(
-              { "lynx-test-tag": seedTag(attachmentInputSeedTagSpec, variantProps) },
+              seedTagProps(seedTag(attachmentInputSeedTagSpec, variantProps)),
               rootProps,
             )}
             style={{ ...safeAreaStyle, ...style }}
@@ -333,7 +333,7 @@ export const AttachmentDisplayTrigger = React.forwardRef<NodesRef, AttachmentDis
           {...mergeProps(
             {
               flatten: false,
-              "lynx-test-tag": seedTag(attachmentInputTriggerSeedTagSpec, variantProps),
+              ...seedTagProps(seedTag(attachmentInputTriggerSeedTagSpec, variantProps)),
             },
             context.stateProps,
             triggerProps,
@@ -435,7 +435,7 @@ export const AttachmentDisplayItem = React.forwardRef<NodesRef, AttachmentDispla
           <view
             {...mergeProps(
               ref ? { ref } : {},
-              { "lynx-test-tag": seedTag(attachmentInputItemSeedTagSpec, { type: "image" }) },
+              seedTagProps(seedTag(attachmentInputItemSeedTagSpec, { type: "image" })),
               root.stateProps,
               nativeProps,
             )}

@@ -57,19 +57,19 @@ describe("HelpBubble trigger", () => {
       </HelpBubbleRoot>,
     );
     expect(container.querySelector(".seed-help-bubble__content")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:HelpBubble",
     );
 
     rerender(
       <HelpBubbleRoot defaultOpen>
         <HelpBubblePositioner>
-          <HelpBubbleContent lynx-test-tag="price-help" />
+          <HelpBubbleContent ios-platform-accessibility-id="price-help" />
         </HelpBubblePositioner>
       </HelpBubbleRoot>,
     );
     expect(container.querySelector(".seed-help-bubble__content")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "price-help",
     );
   });

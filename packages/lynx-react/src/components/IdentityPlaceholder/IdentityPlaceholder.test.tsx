@@ -124,18 +124,21 @@ describe("IdentityPlaceholder", () => {
     expect(image).toHaveAttribute("mode", "aspectFill");
   });
 
-  it("tags the root and lets a consumer lynx-test-tag win", () => {
+  it("tags the root and lets a consumer ios-platform-accessibility-id win", () => {
     render(
       <IdentityPlaceholderRoot identity="business">
         <IdentityPlaceholderImage />
       </IdentityPlaceholderRoot>,
     );
     expect(getPlaceholder().placeholderRoot).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:IdentityPlaceholder",
     );
 
-    render(<IdentityPlaceholderRoot lynx-test-tag="seller-avatar" />);
-    expect(getPlaceholder().placeholderRoot).toHaveAttribute("lynx-test-tag", "seller-avatar");
+    render(<IdentityPlaceholderRoot ios-platform-accessibility-id="seller-avatar" />);
+    expect(getPlaceholder().placeholderRoot).toHaveAttribute(
+      "ios-platform-accessibility-id",
+      "seller-avatar",
+    );
   });
 });

@@ -10,7 +10,7 @@ import * as React from "@lynx-js/react";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import businessSource from "./identity-placeholder-business.webp";
 import personSource from "./identity-placeholder-person.webp";
 
@@ -46,7 +46,7 @@ export const IdentityPlaceholderRoot = React.forwardRef<unknown, IdentityPlaceho
           <view
             {...mergeProps(
               ref ? { ref: ref as LynxViewRef } : {},
-              { "lynx-test-tag": seedTag(identityPlaceholderSeedTagSpec, variantProps) },
+              seedTagProps(seedTag(identityPlaceholderSeedTagSpec, variantProps)),
               nativeProps,
             )}
             className={clsx(classNames.root, className)}

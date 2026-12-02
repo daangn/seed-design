@@ -428,7 +428,7 @@ describe("SegmentedTextInput", () => {
       </SegmentedTextInput.Root>,
     );
     expect(getRenderedRoot().querySelector(".seed-segmented-text-input__root")).toHaveAttribute(
-      "lynx-test-tag",
+      "ios-platform-accessibility-id",
       "seed:SegmentedTextInput;size=large",
     );
   });

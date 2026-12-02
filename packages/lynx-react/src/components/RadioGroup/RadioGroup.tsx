@@ -23,7 +23,7 @@ import { splitMultipleVariantsProps } from "../../utils/split-multiple-variants-
 import { InternalIcon } from "../Icon/Icon";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -100,7 +100,7 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
   return (
     <view
       {...mergeProps(
-        { "accessibility-element": false, "lynx-test-tag": seedTag(radioGroupSeedTagSpec) },
+        { "accessibility-element": false, ...seedTagProps(seedTag(radioGroupSeedTagSpec)) },
         ref ? { ref: ref as LynxViewRef } : {},
         nativeProps,
       )}
@@ -172,7 +172,7 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          { "lynx-test-tag": seedTag(radioSeedTagSpec, radioVariantProps) },
+          seedTagProps(seedTag(radioSeedTagSpec, radioVariantProps)),
           scaleFeedbackTriggerProps,
           itemProps,
           { "accessibility-label": accessibilityLabel },
@@ -220,7 +220,7 @@ export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemCon
         <HeadlessRadioGroupItemControl
           {...mergeProps(
             !hasScaledContent ? { flatten: false } : {},
-            { "lynx-test-tag": seedTag(radiomarkSeedTagSpec, radiomarkVariantProps) },
+            seedTagProps(seedTag(radiomarkSeedTagSpec, radiomarkVariantProps)),
             ref ? { ref: ref as LynxViewRef } : {},
             !hasScaledContent ? (styledContext?.scaleFeedbackTargetProps ?? {}) : {},
             nativeProps,

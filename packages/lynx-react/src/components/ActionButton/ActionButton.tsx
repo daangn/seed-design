@@ -27,7 +27,7 @@ import {
 } from "../ProgressCircle";
 import { IconRequired, IconSlotProvider, getIconSlotName } from "../Icon/Icon";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import {
   AccessibilityElementScope,
   getAccessibleText,
@@ -331,7 +331,7 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
           {
             flatten: false,
             style,
-            "lynx-test-tag": seedTag(actionButtonSeedTagSpec, { ...variantAndRest, layout }),
+            ...seedTagProps(seedTag(actionButtonSeedTagSpec, { ...variantAndRest, layout })),
           },
           ref ? { ref } : {},
           scaleFeedbackTargetProps,

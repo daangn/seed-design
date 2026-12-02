@@ -17,7 +17,7 @@ import clsx from "clsx";
 import type { LynxHostProps } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { mergeProps } from "../../utils/merge-props";
-import { seedTag } from "../../utils/seed-tag";
+import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(segmentedTextInput);
 
@@ -83,7 +83,7 @@ export const SegmentedTextInputRoot = React.forwardRef<NodesRef, SegmentedTextIn
             {...mergeProps(
               {
                 ref: mergedRef,
-                "lynx-test-tag": seedTag(segmentedTextInputSeedTagSpec, variantProps),
+                ...seedTagProps(seedTag(segmentedTextInputSeedTagSpec, variantProps)),
               },
               nativeProps,
             )}
