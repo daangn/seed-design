@@ -1,0 +1,13 @@
+{
+  "name": "@seed-design/oxlint-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test src",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vite-plus": "^1.7.0"
+  }
+}

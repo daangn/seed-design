@@ -1,10 +1,10 @@
-# scripts/oxlint-plugin
+# tools/oxlint-plugin
 
-저장소 전용 Oxlint JS 플러그인(`seed/*` 규칙)이다. 루트 `vite.config.ts`의 `lint.jsPlugins`가 `index.ts`를 빌드 없이 불러온다.
+저장소 전용 Oxlint JS 플러그인(`seed/*` 규칙)이다. 루트 `vite.config.ts`의 `lint.jsPlugins`가 `src/index.ts`를 상대 경로로, 빌드 없이 불러온다.
 
 ## 검증
 
-- 규칙 테스트 → `bun test scripts/oxlint-plugin`
+- 규칙 테스트·타입 → `bun --filter @seed-design/oxlint-plugin test && bun --filter @seed-design/oxlint-plugin typecheck`
 - 저장소 전체 → `bun vp lint --quiet`가 error 0건이어야 한다.
 - 실제 오류 확인 → 규칙을 어기는 임시 파일을 대상 경로에 만들고 `bun vp lint --quiet <파일>`로 error를 본 뒤 지운다.
 
@@ -13,10 +13,10 @@
 ### 규칙을 추가할 때
 
 1. `AGENTS.md`·`TECH.md`·`.agents/learnings/`에 이미 적힌 규칙 가운데 AST와 파일 경로만으로 판정할 수 있는 것을 고른다. 타입 정보나 런타임 결과가 필요한 규칙은 옮기지 않는다 → 문서에 둔다.
-2. `rules/<rule-name>.ts`에 `vite-plus/lint/plugins`의 `defineRule`로 규칙 하나를 쓴다. `meta.docs.description`에 원문 문서 경로를 적고, 오류 메시지에는 대신 할 행동을 쓴다. `oxlint`·`@oxlint/plugins`를 직접 import하지 않는다 → `vite-plus/prefer-vite-plus-imports`가 막고, 설치된 Oxlint와 버전이 어긋난다.
-3. `index.ts`의 `rules`에 `<rule-name>`으로 등록한다. 규칙 이름은 `seed/<rule-name>`이 된다.
+2. `src/rules/<rule-name>.ts`에 `vite-plus/lint/plugins`의 `defineRule`로 규칙 하나를 쓴다. `meta.docs.description`에 원문 문서 경로를 적고, 오류 메시지에는 대신 할 행동을 쓴다. `oxlint`·`@oxlint/plugins`를 직접 import하지 않는다 → `vite-plus/prefer-vite-plus-imports`가 막고, 설치된 Oxlint와 버전이 어긋난다.
+3. `src/index.ts`의 `rules`에 `<rule-name>`으로 등록한다. 규칙 이름은 `seed/<rule-name>`이 된다.
 4. 루트 `vite.config.ts`에서 켠다. 원문 규칙이 특정 경로에만 적용되면 `lint.overrides`에 그 경로로 켜고, 저장소 전체면 `lint.rules`에 둔다.
-5. `rules/__testfixtures__/<rule-name>/`에 걸리는 파일·통과하는 파일을 두고, `rules/<rule-name>.test.ts`에서 `lint-fixture.ts`의 `lintFixture(<rule-name>)` 결과를 전체 일치로 검증한다. fixture 폴더 이름이 규칙 이름이다. `lintFixture`가 `seed/<rule-name>`만 켠 설정을 임시로 만들므로 fixture에 `.oxlintrc.json`을 두지 않는다. 검사한 파일 수도 함께 고정해 통과 fixture가 실제로 검사됐는지 확인한다.
+5. `src/rules/__testfixtures__/<rule-name>/`에 걸리는 파일·통과하는 파일을 두고, `src/rules/<rule-name>.test.ts`에서 `src/lint-fixture.ts`의 `lintFixture(<rule-name>)` 결과를 전체 일치로 검증한다. fixture 폴더 이름이 규칙 이름이다. `lintFixture`가 `seed/<rule-name>`만 켠 설정을 임시로 만들므로 fixture에 `.oxlintrc.json`을 두지 않는다. 검사한 파일 수도 함께 고정해 통과 fixture가 실제로 검사됐는지 확인한다.
 6. `bun vp lint --quiet`로 저장소 전체 false positive가 0건인지 확인한다. 걸리는 기존 코드가 있으면 규칙 범위를 좁히거나 원문 규칙의 적용 범위를 다시 확인한다. 기존 코드를 고치는 일은 별도 변경으로 나눈다.
 7. 원문 문서의 규칙은 지우지 않고 lint가 막는다는 사실을 남긴다(`TECH.md`의 `typescript/no-explicit-any` 문장처럼).
 

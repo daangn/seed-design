@@ -2607,6 +2607,13 @@
         "vite-plugin-singlefile": "^2.2.0",
       },
     },
+    "tools/oxlint-plugin": {
+      "name": "@seed-design/oxlint-plugin",
+      "version": "0.0.0",
+      "devDependencies": {
+        "vite-plus": "^1.7.0",
+      },
+    },
     "tools/rootage-cdn": {
       "name": "@seed-design/rootage-cdn",
       "version": "0.0.0",
@@ -4265,6 +4272,8 @@
     "@seed-design/mcp": ["@seed-design/mcp@workspace:packages/mcp"],
 
     "@seed-design/migration-index": ["@seed-design/migration-index@workspace:packages/migration-index"],
+
+    "@seed-design/oxlint-plugin": ["@seed-design/oxlint-plugin@workspace:tools/oxlint-plugin"],
 
     "@seed-design/postcss-engaged": ["@seed-design/postcss-engaged@workspace:ecosystem/postcss-engaged"],
 

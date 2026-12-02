@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const repoRoot = path.resolve(import.meta.dir, "../..");
+const repoRoot = path.resolve(import.meta.dir, "../../..");
 const vp = path.join(repoRoot, "node_modules/.bin/vp");
 const pluginEntry = path.join(import.meta.dir, "index.ts");
 
@@ -40,7 +40,7 @@ export function lintFixture(name: string) {
   }
 }
 
-function parseReport(result: Bun.SyncSubprocess): LintReport {
+function parseReport(result: Bun.SyncSubprocess<"pipe", "pipe">): LintReport {
   const stdout = result.stdout.toString();
   try {
     return JSON.parse(stdout);
