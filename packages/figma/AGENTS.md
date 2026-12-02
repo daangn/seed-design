@@ -4,6 +4,7 @@ Figma 노드를 내부 타입으로 정규화하고 React·Figma pseudo JSX 코�
 
 ## 검증
 
+- 테스트 → `bun test packages/figma`
 - 타입 → `packages/figma`에서 `bunx tsc --noEmit`(CI `sync-figma-entities.yml`과 같은 명령)
 - 소비자(`packages/mcp`, `tools/figma-codegen`)로 확인하기 전 → `bun --filter @seed-design/figma build`
 

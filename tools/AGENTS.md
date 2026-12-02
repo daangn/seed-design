@@ -4,7 +4,7 @@
 
 ## 검증
 
-- 변경한 도구의 `package.json`에 `test` script가 있으면 `bun --filter <패키지 이름> test`, 없으면 `bun --filter <패키지 이름> build`를 실행한다. `figma-*` 도구의 `test`는 `tsc`와 build를 함께 돌린다. `rootage-cdn/`은 자체 `AGENTS.md`를 따른다.
+- 변경한 도구의 `package.json`에 `test` script가 있으면 `bun --filter <패키지 이름> test`, 없으면 `bun --filter <패키지 이름> build`를 실행한다. `typecheck` script가 있으면 함께 실행한다. `figma-*` 도구의 `test`는 `tsc`와 build를 함께 돌린다. `rootage-cdn/`은 자체 `AGENTS.md`를 따른다.
 - `packages/figma`를 쓰는 도구(`figma-codegen`, `figma-mcp`) → `bun --filter @seed-design/figma build`를 먼저 실행한다. 도구는 `lib/` 빌드를 번들한다.
 - Figma 안에서의 동작 → Figma 데스크톱 앱에서 플러그인을 다시 불러와야 하므로 사람에게 확인을 요청한다. 빌드 성공만으로 동작을 보장했다고 보고하지 않는다.
 

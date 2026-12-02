@@ -31,7 +31,7 @@
 
 - 새 상태 selector → 같은 headless 훅을 쓰는 다른 Recipe의 selector를 먼저 확인하고 맞춘다. 예: `useImage`를 쓰는 `avatar.ts`와 `image-frame.ts`는 둘 다 `data-loading-state`를 쓴다.
 - HTML 속성(`hidden`, `disabled`)과 `data-*` 상태 속성이 모두 있음 → `data-*`를 쓴다. HTML 속성은 프레임워크 레이어에서 override될 수 있다.
-- 로딩 중 상태에 `display: none`을 걸지 않는다 → 플레이스홀더는 숨기지 말고 뒤에 깐다. 레이아웃 박스가 사라지면 `loading="lazy"` 이미지가 뷰포트 교차를 감지하지 못해 로드되지 않고, LCP가 하이드레이션 시점까지 밀린다(`#1258` → `#1428` → `#1791`).
+- 로딩 중 상태에 `display: none`을 걸지 않는다 → 플레이스홀더는 숨기지 말고 뒤에 깐다. 레이아웃 박스가 사라지면 `loading="lazy"` 이미지가 뷰포트 교차를 감지하지 못해 로드되지 않고, LCP가 하이드레이션 시점까지 밀린다.
 
 ### 구조와 토큰
 
