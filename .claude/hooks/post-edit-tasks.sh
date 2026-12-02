@@ -1,5 +1,10 @@
-#!/bin/bash
-FILE_PATH=$(jq -r '.tool_response.filePath')
+#!/usr/bin/env bash
+set -u
+
+FILE_PATH="$(jq -r '.tool_response.filePath // .tool_input.file_path // .tool_input.filePath // empty')"
+if [[ -z "$FILE_PATH" ]]; then
+  exit 0
+fi
 
 EXECUTED_COMMANDS=()
 
@@ -21,7 +26,7 @@ run_with_feedback() {
 # docs
 # ============================================================
 if [[ "$FILE_PATH" == *"docs/registry/"* ]]; then
-  run_with_feedback bun --filter @seed-design/docs generate:registry
+  run_with_feedback bun docs:generate
 fi
 
 # ============================================================
@@ -34,12 +39,22 @@ if [[ "$FILE_PATH" == *"packages/rootage/"* ]]; then
 elif [[ "$FILE_PATH" == *"packages/qvism-preset/"* ]]; then
   run_with_feedback bun qvism:generate
 
+elif [[ "$FILE_PATH" == *"packages/lynx-qvism-preset/"* ]]; then
+  run_with_feedback bun qvism:generate
+
 elif [[ "$FILE_PATH" == *"packages/react-headless/"* ]]; then
   run_with_feedback bun headless:build
   run_with_feedback bun --filter @seed-design/react build
 
 elif [[ "$FILE_PATH" == *"packages/react/"* ]]; then
   run_with_feedback bun --filter @seed-design/react build
+
+elif [[ "$FILE_PATH" == *"packages/lynx-react-headless/"* ]]; then
+  run_with_feedback bun lynx-headless:build
+  run_with_feedback bun --filter @seed-design/lynx-react build
+
+elif [[ "$FILE_PATH" == *"packages/lynx-react/"* ]]; then
+  run_with_feedback bun --filter @seed-design/lynx-react build
 
 elif [[ "$FILE_PATH" == *"packages/figma/"* ]]; then
   run_with_feedback bun --filter @seed-design/figma build
@@ -66,9 +81,16 @@ fi
 # Success feedback (only if any commands were executed)
 # ============================================================
 if [[ ${#EXECUTED_COMMANDS[@]} -gt 0 ]]; then
-  echo "✓ All tasks completed successfully:" >&2
+  summary="✓ All tasks completed successfully:"
   for cmd in "${EXECUTED_COMMANDS[@]}"; do
-    echo "  - $cmd" >&2
+    summary+=$'\n'"  - $cmd"
   done
-  exit 2
+  jq -n --arg ctx "$summary" '{
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: $ctx
+    }
+  }'
 fi
+
+exit 0

@@ -24,7 +24,7 @@
     "release": "bun qvism:generate && bun packages:build && bun changeset publish",
     "version": "changeset version && bun install --no-immutable && bun rootage:build && bun install --no-immutable && bun --filter @seed-design/rootage-artifacts rootage:generate && bun tools/rootage-cdn/src/version-change-policy.ts",
     "format:all": "vp fmt",
-    "prepare": "vp config --no-agent",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .vite-hooks || true",
     "test:all": "bun test:unit && bun test:lynx-react",
     "test:unit": "bun test --path-ignore-patterns='**/lynx-react*/**'",
     "test:lynx-react": "bun run --filter '@seed-design/lynx-react*' typecheck && bun run --filter '@seed-design/lynx-react*' test",

@@ -1,1 +1,35 @@
-vp staged
+#!/usr/bin/env sh
+set -eu
+
+if [ "${HUSKY-}" = "0" ] || [ "${VP_GIT_HOOKS-}" = "0" ] || [ "${VITE_GIT_HOOKS-}" = "0" ]; then
+  exit 0
+fi
+
+if [ "${HUSKY-}" = "2" ] || [ "${VP_GIT_HOOKS-}" = "2" ] || [ "${VITE_GIT_HOOKS-}" = "2" ]; then
+  set -x
+fi
+
+WORKTREE_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+COMMON_GIT_DIR="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+MAIN_ROOT=""
+if [ -n "$COMMON_GIT_DIR" ]; then
+  case "$COMMON_GIT_DIR" in
+    /*) MAIN_ROOT="$(cd "$COMMON_GIT_DIR/.." 2>/dev/null && pwd || true)" ;;
+    *) MAIN_ROOT="$(cd "$WORKTREE_ROOT/$COMMON_GIT_DIR/.." 2>/dev/null && pwd || true)" ;;
+  esac
+fi
+
+if [ -d "$WORKTREE_ROOT/node_modules/.bin" ]; then
+  PATH="$WORKTREE_ROOT/node_modules/.bin:$PATH"
+fi
+if [ -n "$MAIN_ROOT" ] && [ "$MAIN_ROOT" != "$WORKTREE_ROOT" ] && [ -d "$MAIN_ROOT/node_modules/.bin" ]; then
+  PATH="$PATH:$MAIN_ROOT/node_modules/.bin"
+fi
+export PATH
+
+if ! command -v vp >/dev/null 2>&1; then
+  echo "pre-commit: 'vp' not found. Run 'bun install' in this worktree first." >&2
+  exit 1
+fi
+
+exec vp staged

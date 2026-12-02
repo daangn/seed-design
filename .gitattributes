@@ -4,7 +4,7 @@
 # The single source of truth for "which files are generated".
 #
 # Consumers that can ask git directly do so instead of repeating these paths:
-#   - .claude/hooks/generated-files-guard.ts    git check-attr
+#   - .claude/hooks/generated-files-guard.sh    git check-attr
 #   - .claude/agents/*, skills/*                git check-attr
 # .coderabbit.yaml and vite.config.ts cannot read gitattributes, so they repeat the
 # list by hand; update them alongside this file.

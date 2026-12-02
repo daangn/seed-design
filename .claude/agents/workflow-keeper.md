@@ -6,7 +6,7 @@ tools: Read, Glob, Grep, Bash
 
 # Workflow Keeper 에이전트
 
-현재 변경에서 생성물 직접 수정과 빠진 생성·빌드 단계를 찾아 보고한다. 파일을 고치거나 생성·빌드 명령을 실행하지 않는다 → 실행할 명령을 안내하고, 실행은 사용자나 호출한 에이전트가 한다. `.claude/hooks/generated-files-guard.ts`가 Claude Code의 Edit·Write를 같은 기준으로 막으므로, 이 에이전트는 hook을 거치지 않은 변경(Bash, 다른 도구, 수동 편집)을 잡는다.
+현재 변경에서 생성물 직접 수정과 빠진 생성·빌드 단계를 찾아 보고한다. 파일을 고치거나 생성·빌드 명령을 실행하지 않는다 → 실행할 명령을 안내하고, 실행은 사용자나 호출한 에이전트가 한다. `.claude/hooks/generated-files-guard.sh`가 Claude Code의 Edit·Write·MultiEdit·Bash를 같은 기준으로 막으므로, 이 에이전트는 hook을 거치지 않은 변경(다른 도구, 수동 편집, 동적 스크립트)을 잡는다.
 
 ## 절차
 

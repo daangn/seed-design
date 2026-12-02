@@ -2,25 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/hooks/generated-files-guard.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/hooks/generated-files-guard.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
+        "matcher": "Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -34,22 +16,26 @@
           {
             "type": "command",
             "command": "jq -r '.tool_input.command' | grep -qE '^(npm|pnpm|yarn)\\s|\\s(npm|pnpm|yarn)\\s|;\\s*(npm|pnpm|yarn)\\s' && { echo '⚠️ Use `bun` instead of npm/pnpm/yarn in this project.' >&2; exit 2; } || exit 0"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/generated-files-guard.sh"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_response.filePath' | xargs bun vp fmt --no-error-on-unmatched-pattern"
+            "command": "jq -r '.tool_response.filePath // .tool_input.file_path // .tool_input.filePath // empty' | while IFS= read -r f; do [ -n \"$f\" ] && bun vp fmt --no-error-on-unmatched-pattern \"$f\"; done"
           }
         ]
       },
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -64,7 +50,7 @@
           {
             "type": "command",
             "command": "bash .claude/hooks/validation-reminder.sh",
-            "timeout": 2000
+            "timeout": 15
           }
         ]
       }
