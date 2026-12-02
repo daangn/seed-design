@@ -127,18 +127,27 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
     }
   }
 
-  let inCodeBlock = false;
+  let openFence: { char: string; length: number } | null = null;
   const h2Headings: Array<{ line: number; text: string }> = [];
 
   for (let idx = 0; idx < lines.length; idx++) {
     const lineNum = idx + 1;
     const line = lines[idx];
 
-    if (/^\s*(`{3,}|~{3,})/.test(line)) {
-      inCodeBlock = !inCodeBlock;
-      continue;
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (fenceMatch) {
+      const fence = fenceMatch[1];
+      const trailing = fenceMatch[2].trim();
+      if (!openFence) {
+        openFence = { char: fence[0], length: fence.length };
+        continue;
+      }
+      if (fence[0] === openFence.char && fence.length >= openFence.length && trailing === "") {
+        openFence = null;
+        continue;
+      }
     }
-    if (inCodeBlock) continue;
+    if (openFence) continue;
 
     // Collect H2 headings
     if (line.startsWith("## ")) {
@@ -175,10 +184,15 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
       });
     }
 
-    // 5. Broken relative Markdown links
-    for (const match of line.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
-      const rawTarget = match[1].trim();
+    // 5. Broken relative Markdown links (outside inline code)
+    const lineWithoutInlineCode = line.replace(/`[^`]*`/g, "");
+    for (const match of lineWithoutInlineCode.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      const rawDestination = match[1].trim();
+      const rawTarget = rawDestination.startsWith("<")
+        ? rawDestination.slice(1, rawDestination.indexOf(">"))
+        : rawDestination.split(/\s+/)[0];
       if (
+        !rawTarget ||
         rawTarget.startsWith("http://") ||
         rawTarget.startsWith("https://") ||
         rawTarget.startsWith("#") ||
@@ -283,14 +297,20 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
 
 function collectTargets(args: string[]): string[] {
   if (args.length > 0) {
-    return args
-      .map((arg) => resolve(process.cwd(), arg))
-      .filter((absPath) => existsSync(absPath))
-      .map((absPath) => realpathSync(absPath))
-      .filter((absPath) => {
-        const relPath = relative(REPO_ROOT, absPath).replaceAll("\\", "/");
-        return !isExcludedPath(relPath);
-      });
+    const resolved: string[] = [];
+    for (const arg of args) {
+      const absPath = resolve(process.cwd(), arg);
+      if (!existsSync(absPath)) {
+        console.error(`Target file not found: ${arg}`);
+        process.exit(1);
+      }
+      const realPath = realpathSync(absPath);
+      const relPath = relative(REPO_ROOT, realPath).replaceAll("\\", "/");
+      if (!isExcludedPath(relPath)) {
+        resolved.push(realPath);
+      }
+    }
+    return resolved;
   }
 
   const glob = new Glob("**/AGENTS.md");
