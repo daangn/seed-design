@@ -47,6 +47,7 @@ const {
 
 function useAppBarClassNames(consumer: string): AppBarClassNames {
   try {
+    // oxlint-disable-next-line react/rules-of-hooks -- Wraps context hook to rethrow with component-specific provider guidance.
     return useAppBarRecipeClassNames();
   } catch {
     throw new Error(`<${consumer}/> must be rendered inside <AppBarRoot/>.`);
@@ -55,6 +56,7 @@ function useAppBarClassNames(consumer: string): AppBarClassNames {
 
 function useAppBarMainClassNames(consumer: string): AppBarMainClassNames {
   try {
+    // oxlint-disable-next-line react/rules-of-hooks -- Wraps context hook to rethrow with component-specific provider guidance.
     return useAppBarMainRecipeClassNames();
   } catch {
     throw new Error(`<${consumer}/> must be rendered inside <AppBarMain/>.`);

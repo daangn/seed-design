@@ -165,6 +165,7 @@ export function ManagedVideo({
       }}
     >
       {shouldMountVideo && (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- Decorative muted background video on the landing page.
         <video
           {...videoProps}
           ref={handleVideoRef}

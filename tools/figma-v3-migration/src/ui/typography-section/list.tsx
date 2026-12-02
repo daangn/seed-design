@@ -99,15 +99,14 @@ function TextStyleGroup({
   itemCount,
 }: Pick<ListEntry, "groupId"> & { itemCount: number }) {
   const { results, setCurrentlyViewingEntryId, currentlyViewing } = useTypographyMigration();
-  if (!results) return null;
-
-  const group = results.find(({ groupId: id }) => id === groupId);
-  if (!group) return null;
-
   const isCurrentlyViewing = useMemo(
     () => currentlyViewing?.group?.groupId === groupId && !currentlyViewing?.item,
     [currentlyViewing, groupId],
   );
+  if (!results) return null;
+
+  const group = results.find(({ groupId: id }) => id === groupId);
+  if (!group) return null;
 
   const isAllItemsSelected = group.items.every((item) => item.selectedNewTextStyleId !== null);
   const selectedItemsCount = group.items.filter(

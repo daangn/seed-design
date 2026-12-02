@@ -18,6 +18,7 @@ export function createWithStateProps(useContexts: AtLeastOne<ContextConfig>) {
           Object.assign(stateProps, contextConfig({ strict: true })?.stateProps);
         } else {
           const { useContext, strict = false } = contextConfig;
+          // oxlint-disable-next-line react/rules-of-hooks -- useContexts is fixed per HOC call, so hooks run in the same order on every render.
           Object.assign(stateProps, useContext({ strict })?.stateProps);
         }
       }
