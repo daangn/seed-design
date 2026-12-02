@@ -72,7 +72,10 @@ const bottomSheet = defineSlotRecipe({
       maxWidth: vars.base.enabled.content.maxWidth,
       // Unlike dialog's, the fraction is of the whole screen, as the snap points are: the top
       // inset only lowers the cap where it outgrows the gap the fraction leaves above the sheet.
-      maxHeight: `min(${vars.base.enabled.content.maxHeightFraction} * 100%, 100% - var(--seed-safe-area-top))`,
+      // A consumer `maxHeight` StyleProp replaces the fraction via the chain but stays under the
+      // inset cap. A keyword value makes the min() invalid, and max-height falls back to `none`.
+      "--seed-box-max-height--responsive": `calc(${vars.base.enabled.content.maxHeightFraction} * 100%)`,
+      maxHeight: "min(var(--seed-box-max-height), 100% - var(--seed-safe-area-top))",
       borderTopLeftRadius: vars.base.enabled.content.topCornerRadius,
       borderTopRightRadius: vars.base.enabled.content.topCornerRadius,
       paddingBottom: "var(--seed-safe-area-bottom)",

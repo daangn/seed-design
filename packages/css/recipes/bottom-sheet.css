@@ -37,7 +37,13 @@
     z-index: calc(var(--sheet-z-index) + var(--layer-index, 0));
     background: var(--seed-color-bg-layer-floating);
     max-width: 480px;
-    max-height: min(0.9 * 100%, 100% - var(--seed-safe-area-top));
+    --seed-box-max-height-base: calc(0.9 * 100%);
+    --seed-box-max-height-sm: var(--seed-box-max-height-base, initial);
+    --seed-box-max-height-md: var(--seed-box-max-height-sm, initial);
+    --seed-box-max-height-lg: var(--seed-box-max-height-md, initial);
+    --seed-box-max-height-xl: var(--seed-box-max-height-lg, initial);
+    --seed-box-max-height: var(--seed-box-max-height-base, initial);
+    max-height: min(var(--seed-box-max-height), 100% - var(--seed-safe-area-top));
     border-top-left-radius: var(--seed-radius-r6);
     border-top-right-radius: var(--seed-radius-r6);
     padding-bottom: var(--seed-safe-area-bottom);
@@ -229,6 +235,9 @@
     animation-timing-function: var(--seed-timing-function-enter-expressive);
 }
 @media (min-width: 480px) {
+    .seed-bottom-sheet__content {
+        --seed-box-max-height: var(--seed-box-max-height-sm, initial);
+    }
     .seed-bottom-sheet__body {
         --seed-box-padding-x: var(--seed-box-padding-x-sm, initial);
         --seed-box-height: var(--seed-box-height-sm, initial);
@@ -237,6 +246,9 @@
     }
 }
 @media (min-width: 768px) {
+    .seed-bottom-sheet__content {
+        --seed-box-max-height: var(--seed-box-max-height-md, initial);
+    }
     .seed-bottom-sheet__body {
         --seed-box-padding-x: var(--seed-box-padding-x-md, initial);
         --seed-box-height: var(--seed-box-height-md, initial);
@@ -245,6 +257,9 @@
     }
 }
 @media (min-width: 1280px) {
+    .seed-bottom-sheet__content {
+        --seed-box-max-height: var(--seed-box-max-height-lg, initial);
+    }
     .seed-bottom-sheet__body {
         --seed-box-padding-x: var(--seed-box-padding-x-lg, initial);
         --seed-box-height: var(--seed-box-height-lg, initial);
@@ -253,6 +268,9 @@
     }
 }
 @media (min-width: 1440px) {
+    .seed-bottom-sheet__content {
+        --seed-box-max-height: var(--seed-box-max-height-xl, initial);
+    }
     .seed-bottom-sheet__body {
         --seed-box-padding-x: var(--seed-box-padding-x-xl, initial);
         --seed-box-height: var(--seed-box-height-xl, initial);
