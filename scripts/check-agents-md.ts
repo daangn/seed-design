@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, normalize, relative, resolve } from "node:path";
 import { Glob } from "bun";
 
-const REPO_ROOT = resolve(import.meta.dir, "..");
+const REPO_ROOT = realpathSync(resolve(import.meta.dir, ".."));
 const DEPRECATED_HEADINGS = new Set([
   "## 디렉토리 개요",
   "## 파일 작성 컨벤션",
@@ -285,9 +285,11 @@ function collectTargets(args: string[]): string[] {
   if (args.length > 0) {
     return args
       .map((arg) => resolve(process.cwd(), arg))
+      .filter((absPath) => existsSync(absPath))
+      .map((absPath) => realpathSync(absPath))
       .filter((absPath) => {
         const relPath = relative(REPO_ROOT, absPath).replaceAll("\\", "/");
-        return !isExcludedPath(relPath) && existsSync(absPath);
+        return !isExcludedPath(relPath);
       });
   }
 

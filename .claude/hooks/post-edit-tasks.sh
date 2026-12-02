@@ -20,15 +20,18 @@ run_with_feedback() {
 # ============================================================
 # AGENTS.md
 # ============================================================
-if [[ "$FILE_PATH" == */AGENTS.md || "$FILE_PATH" == "AGENTS.md" ]] && [[ "$FILE_PATH" != *"/worktrees/"* && "$FILE_PATH" != *".claude/worktrees/"* ]]; then
-  run_with_feedback bun scripts/check-agents-md.ts "$FILE_PATH"
-  LINE_COUNT=$(wc -l < "$FILE_PATH" | tr -d ' ')
-  jq -n --arg path "$FILE_PATH" --arg lines "$LINE_COUNT" '{
-    hookSpecificOutput: {
-      hookEventName: "PostToolUse",
-      additionalContext: ("AGENTS.md 기계 검사 통과 (" + $path + ", " + $lines + "줄). 아래 작성 원칙을 확인하라:\n- 현재 기준으로 유효한 내용만 남겼는가\n- 과거 사정·장황한 배경·일반론이 없는가\n- 상위 AGENTS.md·ARCHITECTURE.md·TECH.md와 겹치지 않는가")
-    }
-  }'
+if [[ "$FILE_PATH" == */AGENTS.md || "$FILE_PATH" == "AGENTS.md" ]]; then
+  CHECKOUT_ROOT=$(git -C "$(dirname "$FILE_PATH")" rev-parse --show-toplevel 2>/dev/null || true)
+  if [[ -n "$CHECKOUT_ROOT" && -f "$CHECKOUT_ROOT/scripts/check-agents-md.ts" ]]; then
+    run_with_feedback bun "$CHECKOUT_ROOT/scripts/check-agents-md.ts" "$FILE_PATH"
+    LINE_COUNT=$(wc -l < "$FILE_PATH" | tr -d ' ')
+    jq -n --arg path "$FILE_PATH" --arg lines "$LINE_COUNT" '{
+      hookSpecificOutput: {
+        hookEventName: "PostToolUse",
+        additionalContext: ("AGENTS.md 기계 검사 통과 (" + $path + ", " + $lines + "줄). 아래 작성 원칙을 확인하라:\n- 현재 기준으로 유효한 내용만 남겼는가\n- 과거 사정·장황한 배경·일반론이 없는가\n- 상위 AGENTS.md·ARCHITECTURE.md·TECH.md와 겹치지 않는가")
+      }
+    }'
+  fi
   exit 0
 fi
 
