@@ -110,7 +110,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
       file: relPath,
       line: 1,
       rule: "no-frontmatter",
-      message: "AGENTS.md에는 YAML frontmatter를 두지 않는다.",
+      message: "Remove YAML frontmatter from AGENTS.md.",
     });
   }
 
@@ -122,7 +122,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
         file: relPath,
         line: 1,
         rule: "title-format",
-        message: `제목은 \`${expectedTitle}\`이어야 한다 (현재: \`${lines[0] ?? ""}\`).`,
+        message: `Expected H1 title \`${expectedTitle}\`, got \`${lines[0] ?? ""}\`.`,
       });
     }
   }
@@ -149,7 +149,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
           file: relPath,
           line: lineNum,
           rule: "deprecated-heading",
-          message: `폐지된 섹션 제목 \`${heading}\` 대신 \`## 검증\`·\`## 규칙\`·\`## 작업 절차\`를 사용한다.`,
+          message: `Deprecated heading \`${heading}\`. Use \`## 검증\`, \`## 규칙\`, or \`## 작업 절차\`.`,
         });
       }
     }
@@ -160,7 +160,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
         file: relPath,
         line: lineNum,
         rule: "no-table",
-        message: "표 대신 짧은 목록을 사용한다.",
+        message: "Use a short bullet list instead of a Markdown table.",
       });
     }
 
@@ -171,7 +171,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
         file: relPath,
         line: lineNum,
         rule: "plain-style",
-        message: "합니다체 대신 한다체를 사용한다.",
+        message: "Use plain declarative Korean (한다체) instead of polite style (합니다체).",
       });
     }
 
@@ -194,7 +194,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
           file: relPath,
           line: lineNum,
           rule: "broken-link",
-          message: `링크 대상이 존재하지 않는다: \`${rawTarget}\`.`,
+          message: `Broken relative link target: \`${rawTarget}\`.`,
         });
       }
     }
@@ -220,14 +220,14 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
               file: relPath,
               line: lineNum,
               rule: "missing-package",
-              message: `존재하지 않는 workspace 패키지 \`${pkgFilter}\` (\`${part}\`).`,
+              message: `Unknown workspace package \`${pkgFilter}\` in \`${part}\`.`,
             });
           } else if (!(scriptName in pkg.scripts)) {
             violations.push({
               file: relPath,
               line: lineNum,
               rule: "missing-script",
-              message: `\`${pkgFilter}\`에 \`${scriptName}\` 스크립트가 없다 (\`${part}\`).`,
+              message: `Script \`${scriptName}\` not found in \`${pkgFilter}\` (\`${part}\`).`,
             });
           }
           continue;
@@ -247,7 +247,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
               file: relPath,
               line: lineNum,
               rule: "missing-script-file",
-              message: `스크립트 파일이 존재하지 않는다: \`${sub}\` (\`${part}\`).`,
+              message: `Script file not found: \`${sub}\` in \`${part}\`.`,
             });
           }
           continue;
@@ -258,7 +258,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
             file: relPath,
             line: lineNum,
             rule: "missing-root-script",
-            message: `루트 또는 현재 패키지에 \`${sub}\` 스크립트가 없다 (\`${part}\`).`,
+            message: `Script \`${sub}\` not found in root or local package.json (\`${part}\`).`,
           });
         }
       }
@@ -273,7 +273,7 @@ function checkFile(absPath: string, workspace: WorkspaceIndex): Violation[] {
         file: relPath,
         line: verifyHeading.line,
         rule: "verify-first",
-        message: "`## 검증` 섹션은 첫 번째 `##` 섹션이어야 한다.",
+        message: "`## 검증` must be the first `##` section.",
       });
     }
   }
