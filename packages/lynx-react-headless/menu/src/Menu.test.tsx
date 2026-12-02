@@ -297,6 +297,9 @@ describe("Menu", () => {
 
     expect(elementTree.root?.querySelector("overlay")).toBeNull();
     expect(styleOf(query(".positioner"))).toContain("position:fixed");
+    // Android에서 레이어를 끌어도 아래의 native 스크롤 영역이 스크롤되지 않도록 플랫폼 터치를 소비합니다.
+    expect(layer()).toHaveAttribute("native-interaction-enabled", "true");
+    expect(layer()).toHaveAttribute("flatten", "false");
   });
 
   it("renders a native overlay with a container and closes on its close request", () => {

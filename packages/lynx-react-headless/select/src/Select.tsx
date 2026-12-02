@@ -355,7 +355,16 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
           ...style,
         }}
       >
-        <view ref={handleLayerRef as ViewProps["ref"]} style={FILL_STYLE} {...nativeProps}>
+        {/* Android view는 기본으로 플랫폼 터치를 소비하지 않아, 열린 동안 끌면 아래의 native 스크롤 영역이
+            함께 스크롤됩니다. 자식에게 상속되며 레이어 안 scroll-view의 스크롤은 막지 않습니다. Lynx 4.1 미만은
+            이 속성만으로 flatten을 막지 않아 터치를 소비할 native view가 없어지므로 flatten도 끕니다. */}
+        <view
+          ref={handleLayerRef as ViewProps["ref"]}
+          style={FILL_STYLE}
+          native-interaction-enabled={true}
+          flatten={false}
+          {...nativeProps}
+        >
           <view style={BACKDROP_STYLE} bindtap={handleBackdropTap}>
             <SafeAreaProbeFallback nodesRef={safeAreaRef} position="absolute" />
           </view>

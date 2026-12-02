@@ -207,6 +207,10 @@ describe("Select", () => {
     expect(elementTree.root?.querySelector("overlay")).toBeNull();
     expect(styleOf(query(".positioner"))).toContain("position:fixed");
     expect(styleOf(query(".positioner"))).toContain("display:none");
+    // Android에서 레이어를 끌어도 아래의 native 스크롤 영역이 스크롤되지 않도록 플랫폼 터치를 소비합니다.
+    const layer = query(".positioner").firstElementChild;
+    expect(layer).toHaveAttribute("native-interaction-enabled", "true");
+    expect(layer).toHaveAttribute("flatten", "false");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
   });
 
