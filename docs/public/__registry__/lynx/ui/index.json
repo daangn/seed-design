@@ -71,6 +71,12 @@
           "itemIds": [
             "progress-circle"
           ]
+        },
+        {
+          "registryId": "lib",
+          "itemIds": [
+            "format-duration"
+          ]
         }
       ]
     },
@@ -122,6 +128,12 @@
           "registryId": "ui",
           "itemIds": [
             "progress-circle"
+          ]
+        },
+        {
+          "registryId": "lib",
+          "itemIds": [
+            "format-duration"
           ]
         }
       ]
