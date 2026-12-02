@@ -137,7 +137,22 @@ Trigger 외의 방식으로 BottomSheet를 열고 닫을 수 있습니다. 이 �
 
 ### Max Height
 
-`<BottomSheetBody>`에 `maxHeight` prop을 전달하여 BottomSheet의 최대 높이를 설정할 수 있습니다.
+BottomSheet는 기본적으로 화면 높이의 90%까지 커지고, 상단 안전 영역을 넘지 않습니다.
+
+`<BottomSheetContent>`에 `maxHeight` prop을 전달하면 90% 대신 다른 최대 높이를 지정할 수 있습니다.
+`%`는 화면 높이를 기준으로 하며, 어떤 값을 지정해도 상단 안전 영역을 넘지 않습니다.
+`"none"` 같은 키워드 값은 상단 안전 영역 제한까지 함께 해제하므로 길이 값을 전달하세요.
+
+<ComponentExample name="react/bottom-sheet/content-max-height">
+  ```json doc-gen:file
+  {
+    "file": "examples/react/bottom-sheet/content-max-height.tsx",
+    "codeblock": true
+  }
+  ```
+</ComponentExample>
+
+본문 안의 특정 영역만 높이를 제한하고 스크롤하게 하려면 그 영역에 `maxHeight`를 지정합니다.
 
 <ComponentExample name="react/bottom-sheet/max-height">
   ```json doc-gen:file
