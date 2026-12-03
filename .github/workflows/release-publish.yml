@@ -211,7 +211,7 @@ jobs:
           PACKAGE_VERSIONS="$(jq -cn --argjson packages "$PUBLISHED_PACKAGES" '$packages | map({name: .name, value: .version}) | from_entries')"
           echo "packageVersions=$PACKAGE_VERSIONS" >> "$GITHUB_OUTPUT"
 
-      # `errors` 기본값이 false라, 켜지 않으면 Slack이 거절해도 스텝이 성공으로 넘어간다.
+      # `errors` defaults to false. Without it the step succeeds even when Slack rejects the message.
       - name: Notify Slack
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:

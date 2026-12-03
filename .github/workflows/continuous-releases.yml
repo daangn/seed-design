@@ -143,7 +143,7 @@ jobs:
           SNAPSHOT_SOURCE_SHA: ${{ needs.resolve.outputs.source-sha }}
           SNAPSHOT_CONTROL_SHA: ${{ needs.resolve.outputs.control-sha }}
         run: |
-          # 게시 대상 선택 로직은 PR이 바꿀 수 없도록 신뢰된 control SHA의 스크립트를 쓰고, manifest와 diff는 PR checkout에서 읽는다.
+          # The publish target selection runs the script from the trusted control SHA so the PR cannot change it. Manifests and the diff are read from the PR checkout.
           SELECT_SCRIPT="$RUNNER_TEMP/list-snapshot-packages.ts"
           git fetch --no-tags origin "$SNAPSHOT_CONTROL_SHA"
           git show "$SNAPSHOT_CONTROL_SHA:.github/scripts/list-snapshot-packages.ts" > "$SELECT_SCRIPT"

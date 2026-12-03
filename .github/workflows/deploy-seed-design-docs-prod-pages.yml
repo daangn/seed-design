@@ -55,19 +55,19 @@ jobs:
     env:
       FIGMA_CACHE_DISABLED: ${{ inputs.skip-figma-cache && '1' || '0' }}
       FIGMA_BYPASS_CACHE_NODE_IDS: ${{ inputs.bypass-cache-node-ids }}
-      # 정적 빌드라 공개 값(`PUBLIC_*`)이 빌드 때 있어야 한다. secret 이름은 Next 시절 그대로다.
+      # The site is a static build, so public values (`PUBLIC_*`) must exist at build time. Secret names keep the Next.js-era prefix.
       PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
       PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
-      # Astro 빌드의 최대 RSS는 4 CPU 측정에서 3.5–4GiB였다. Node 기본 heap 상한보다 크다.
+      # Peak RSS of the Astro build measured 3.5–4GiB on 4 CPUs, above Node's default heap limit.
       NODE_OPTIONS: --max-old-space-size=6144
-      # 안 바뀐 페이지는 렌더링하지 않고 캐시에서 복원한다.
+      # Unchanged pages are restored from the cache instead of being rendered.
       SEED_DOCS_INCREMENTAL_BUILD: "1"
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # 페이지의 수정일과 incremental cacheKey가 Git 이력을 읽는다. 얕은 clone에서는 모든 문서가 배포
-          # 커밋 시각을 받아 커밋마다 모든 페이지가 바뀐다. blob 없이 commit과 tree만 받는다.
+          # Page modified dates and the incremental cacheKey read Git history. In a shallow clone every document gets the
+          # deploy commit's time, so every page changes on every commit. Fetch commits and trees only, without blobs.
           fetch-depth: 0
           filter: blob:none
 
@@ -97,7 +97,7 @@ jobs:
         working-directory: ./docs
         env:
           SEED_DOCS_LYNX_PREBUILT: ${{ steps.cache.outputs.lynx-out-hit == 'true' && '1' || '0' }}
-          # Sanity webhook 빌드의 목적이 새 데이터다. 스냅숏을 못 받으면 빈 표로 배포하지 않고 실패한다.
+          # A Sanity webhook build exists to publish new data. If the snapshot cannot be fetched, fail instead of deploying empty tables.
           SEED_DOCS_REQUIRE_SANITY: "1"
         run: |
           trap 'echo "DOCS_BUILD_PRE_SECONDS=$SECONDS" >> "$GITHUB_ENV"' EXIT
@@ -126,13 +126,13 @@ jobs:
         with:
           phase: report
 
-      # 링크 검사 전에 둔다. 빌드 산출물은 링크가 깨져도 유효한 캐시다.
+      # Runs before the link check. Build outputs are a valid cache even when links are broken.
       - name: Save docs build caches
         uses: ./.github/actions/docs-build-cache
         with:
           phase: save
 
-      # 배포 전에 둔다. 깨진 링크가 프로덕션에 나가는 것보다 배포가 멈추는 편이 낫다.
+      # Runs before the deploy. Stopping the deploy is better than shipping broken links to production.
       - name: Validate docs links
         uses: ./.github/actions/check-docs-links
         with:
@@ -144,8 +144,8 @@ jobs:
           CLOUDFLARE_API_TOKEN=${{ secrets.CF_API_TOKEN }} \
           bun wrangler pages deploy ./docs/out --project-name=seed-design-v3 --branch=${{ github.ref_name }}
 
-      # 이 워크플로는 Sanity webhook으로도 돌아간다. 그때는 PR도 없고 실패 알림이 닿을
-      # 사람도 없어서, 편집한 URL이 링크 검사에 걸리면 사이트가 조용히 갱신되지 않는다.
+      # This workflow also runs from a Sanity webhook. Then there is no PR and no one to receive
+      # a failure, so if an edited URL fails the link check, the site silently stops updating.
       - name: 실패하면 Slack payload를 빌드해요
         if: failure()
         env:
@@ -173,7 +173,7 @@ jobs:
               ]
             }' > /tmp/slack-failure-payload.json
 
-      # `errors` 기본값이 false라, 켜지 않으면 Slack이 거절해도 스텝이 성공으로 넘어간다.
+      # `errors` defaults to false. Without it the step succeeds even when Slack rejects the message.
       - name: 실패를 Slack에 알려요
         if: failure()
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0

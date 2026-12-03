@@ -22,7 +22,7 @@ permissions:
 name: deploy-seed-design-storybook-alpha-pages
 
 concurrency:
-  # 같은 브랜치의 새 push가 이전 미리보기 배포를 대체한다.
+  # A new push to the same branch replaces the previous preview deploy.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
