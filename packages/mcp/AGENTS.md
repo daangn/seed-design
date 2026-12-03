@@ -5,7 +5,7 @@ Figma 데이터를 조회·편집하고 코드를 생성하는 Figma MCP 서버(
 ## 검증
 
 - `bun --filter @seed-design/mcp build`. `packages/figma`를 함께 고쳤으면 `bun --filter @seed-design/figma build`를 먼저 실행한다.
-- hybrid 도구를 추가·수정함 → `seed-verify-figma-mcp-transports` Skill로 REST와 WebSocket 결과를 실제로 비교한다. 비교 실행기는 `bun packages/mcp/scripts/probe-transports.ts --probe <tool> --transport both --file-key <key> --node-id <id>`다. 한쪽만 고쳐도 타입은 통과하고 다른 쪽이 조용히 어긋난다.
+- hybrid 도구를 추가·수정함 → `bun packages/mcp/scripts/probe-transports.ts --probe <tool> --transport both --file-key <key> --node-id <id>`로 REST와 WebSocket 결과를 실제로 비교한다. 한쪽만 고쳐도 타입은 통과하고 다른 쪽이 조용히 어긋난다.
 - WebSocket 확인에는 Figma 데스크톱 앱 조작이 필요하다. 코드를 읽고 "맞을 것"으로 갈음하지 않는다 → 사람이 할 단계를 사용자에게 요청하고, 끝내지 못하면 미검증으로 보고한다.
 
 ## 규칙

@@ -60,7 +60,7 @@ Astro 정적 셸과 Fumadocs 데이터 엔진으로 만드는 SEED 문서 사이
 
 ### Registry snippet
 
-- `registry/{react,lynx}/ui/`는 사용자가 복사해 커스터마이즈하는 공개 API다. API를 바꾸기 전에 최소 사용 코드와 convenience wrapper가 필요한지 `skills/seed-component/references/api-design.md` 기준으로 먼저 정한다. React snippet 절차는 `registry/react/ui/AGENTS.md`에 있다.
+- `registry/{react,lynx}/ui/`는 사용자가 복사해 커스터마이즈하는 공개 API다. API를 바꾸기 전에 최소 사용 코드와 convenience wrapper가 필요한지 먼저 정한다. React snippet 절차는 `registry/react/ui/AGENTS.md`에 있다.
 - React snippet을 바꾸면 vendored copy `examples/stackflow-spa/src/seed-design/ui/`도 `examples/stackflow-spa/AGENTS.md`「Snippet 동기화」대로 맞춘다. Lynx snippet은 `examples/lynx-spa/src/seed-design/ui/`에 같은 파일이 있으면 `examples/lynx-spa/AGENTS.md`「Snippet 동기화」대로 맞춘다.
 
 ### Tailwind

@@ -6,7 +6,6 @@ Lynx 컴포넌트 문서가 실행하는 ReactLynx 예제다. `docs/scripts/lynx
 
 - 타입 → `bun --filter @seed-design/lynx-examples typecheck`(`bun docs:test`에 포함)
 - 빌드·discovery 규칙 → `bun --filter @seed-design/docs build:lynx-examples`
-- native 기기 결과 → `seed-verify-lynx-component` Skill
 
 ## 규칙
 
