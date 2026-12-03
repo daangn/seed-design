@@ -17,7 +17,18 @@ Rspeedy 기반 Lynx SPA 예제 앱이다. Lynx native 기본 장면 검증에 �
 - `lynx.config.ts`의 `enableCSSInlineVariables: true`를 끄지 않는다. SEED 컴포넌트가 inline으로 넘기는 변수(예: `--slider-thumb-left`)와, lynx-css Recipe가 class 안에서 다른 변수를 담는 사용자 정의 속성(예: `--seed-checkmark-pressed-color: var(...)`)이 이 플래그가 켜져 있을 때만 해석된다.
 - `lynx.config.ts`의 asset prefix는 `ASSET_PREFIX`이고, 없으면 dev는 `PORTLESS_URL`, build는 `/`다. host가 이 주소에 접근하지 못하면 main bundle만 열리고 lazy 예제가 로드되지 않는다 → 기기에서 접근 가능한 절대 origin을 준다(예: `http://<LAN 주소>:<port>/`, iOS 시뮬레이터는 `http://127.0.0.1:<port>/`). prefix는 `main.lynx.bundle`에 문자열로 들어가므로 전후 bundle을 byte로 비교할 때는 두 build에 같은 `ASSET_PREFIX`를 쓰거나 비교 전에 prefix를 같은 값으로 치환한다.
 
+- 앱 코드(`src/` 중 `src/seed-design/ui/` 밖)는 registry 컴포넌트를 `src/seed-design/ui/*` 사본에서 상대 경로로 import한다. `@/components/ui/*`를 쓰지 않는다. 이 alias는 `@seed-design/lynx-examples`의 `pluginLynxExamples`가 문서 예제용으로만 docs registry에 연결한다.
+
 ## 작업 절차
+
+### Snippet 동기화
+
+`src/seed-design/ui/<file>.tsx`는 `docs/registry/lynx/ui/<file>.tsx`와 내용이 같은 사본이다.
+
+1. 원본 `docs/registry/lynx/ui/<file>.tsx`를 고친다. 앱 쪽 사본을 임시로 우회 수정하지 않는다 → public snippet contract를 먼저 바로잡고 여기로 복사한다.
+2. 원본을 `src/seed-design/ui/<file>.tsx`에 그대로 복사한다. 앱에 없는 snippet이 필요하면 같은 방식으로 새로 복사한다.
+3. 루트 `AGENTS.md`「생성」대로 `bun docs:generate`를 실행한다.
+4. `for f in examples/lynx-spa/src/seed-design/ui/*.tsx; do cmp "$f" "docs/registry/lynx/ui/$(basename "$f")"; done`의 출력이 없는지 확인한다.
 
 ### workspace 준비
 

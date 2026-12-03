@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "@lynx-js/react";
-import { TabsList, TabsRoot, TabsTrigger } from "@/components/ui/tabs";
+import { TabsList, TabsRoot, TabsTrigger } from "../seed-design/ui/tabs";
 import {
   getPreviewStateDefaultValues,
   type PreviewState,

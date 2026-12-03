@@ -9,9 +9,13 @@ export interface SwitchProps extends SeedSwitch.RootProps {
  * @see https://seed-design.io/lynx/components/switch
  */
 export const Switch = React.forwardRef<unknown, SwitchProps>(
-  ({ label, children, ...otherProps }, ref) => {
+  ({ label, children, "accessibility-label": accessibilityLabel, ...otherProps }, ref) => {
     return (
-      <SeedSwitch.Root ref={ref} {...otherProps}>
+      <SeedSwitch.Root
+        ref={ref}
+        accessibility-label={accessibilityLabel ?? (typeof label === "string" ? label : undefined)}
+        {...otherProps}
+      >
         <SeedSwitch.Control>
           <SeedSwitch.Thumb />
         </SeedSwitch.Control>
@@ -23,7 +27,7 @@ export const Switch = React.forwardRef<unknown, SwitchProps>(
 );
 Switch.displayName = "Switch";
 
-export interface SwitchmarkProps extends SeedSwitch.ControlProps {}
+export interface SwitchmarkProps extends Omit<SeedSwitch.ControlProps, "children"> {}
 
 /**
  * `Switch.Root` 안에서 레이블 없이 스위치 모양만 렌더링합니다.

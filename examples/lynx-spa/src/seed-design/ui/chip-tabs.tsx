@@ -3,6 +3,9 @@ import { forwardRef } from "@lynx-js/react";
 
 export interface ChipTabsRootProps extends SeedChipTabs.RootProps {}
 
+/**
+ * @see https://seed-design.io/lynx/components/chip-tabs
+ */
 export const ChipTabsRoot = SeedChipTabs.Root;
 
 export interface ChipTabsListProps extends SeedChipTabs.ListProps {}
@@ -14,7 +17,7 @@ export interface ChipTabsTriggerProps extends Omit<SeedChipTabs.TriggerProps, "n
 }
 
 export const ChipTabsTrigger = forwardRef<unknown, ChipTabsTriggerProps>((props, ref) => {
-  const { notification, ...otherProps } = props;
+  const { children, notification, ...otherProps } = props;
 
   return (
     <SeedChipTabs.Trigger
@@ -25,7 +28,9 @@ export const ChipTabsTrigger = forwardRef<unknown, ChipTabsTriggerProps>((props,
           <NotificationBadge size="small" accessibility-elements-hidden={true} />
         ) : undefined
       }
-    />
+    >
+      {children}
+    </SeedChipTabs.Trigger>
   );
 });
 ChipTabsTrigger.displayName = "ChipTabsTrigger";
