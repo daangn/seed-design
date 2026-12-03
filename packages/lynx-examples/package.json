@@ -13,11 +13,15 @@
   },
   "scripts": {
     "prepare-workspace": "bun tooling/prepare-workspace.ts",
-    "typecheck": "bun node_modules/typescript/bin/tsc -p tsconfig.json"
+    "typecheck": "bun node_modules/typescript/bin/tsc -p tsconfig.json && bun node_modules/typescript/bin/tsc -p tsconfig.tooling.json"
   },
   "dependencies": {
+    "@karrotmarket/lynx-monochrome-icon": "1.30.0",
+    "@karrotmarket/lynx-multicolor-icon": "1.32.0",
     "@seed-design/lynx-css": "workspace:*",
-    "@seed-design/lynx-react": "workspace:*"
+    "@seed-design/lynx-react": "workspace:*",
+    "@seed-design/lynx-react-bottom-sheet": "workspace:*",
+    "@seed-design/lynx-react-loop-scroll": "workspace:*"
   },
   "peerDependencies": {
     "@lynx-js/react": ">=0.117.0",
@@ -26,6 +30,7 @@
   "devDependencies": {
     "@lynx-js/react": "catalog:",
     "@lynx-js/rspeedy": "catalog:",
+    "@lynx-js/types": "4.1.0",
     "@types/node": "^25.0.0",
     "typescript": "^6.0.3"
   }

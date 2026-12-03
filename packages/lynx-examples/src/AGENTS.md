@@ -1,10 +1,10 @@
-# docs/examples/lynx
+# packages/lynx-examples/src
 
-Lynx 컴포넌트 문서가 실행하는 ReactLynx 예제다. `docs/scripts/lynx-examples`가 컴포넌트 디렉터리마다 브라우저 미리보기 bundle과 native Lynx bundle을 하나씩 빌드한다. 같은 bundle 안에서 Web은 `globalProps.example`, native는 bundle URL의 `example` query(예: `?example=lynx%2Fbadge%2Fpreview`)로 렌더할 예제 ID를 고른다. query에 `e2e=1`이 더 있으면 `standalone.tsx`가 Probelynx E2E 모드(light 고정, safe area 반영, `probelynx-scenario:<id>`·`probelynx-phase:<id>:initial` 접근성 표식)로 렌더한다.
+Lynx 컴포넌트 문서가 실행하는 ReactLynx 예제다. `docs/scripts/lynx-examples`가 컴포넌트 디렉터리마다 브라우저 미리보기 bundle과 native Lynx bundle을 하나씩 빌드한다. 같은 bundle 안에서 Web은 `globalProps.example`, native는 bundle URL의 `example` query(예: `?example=lynx%2Fbadge%2Fpreview`)로 렌더할 예제 ID를 고른다. query에 `e2e=1`이 더 있으면 `docs/lynx-host/standalone.tsx`가 Probelynx E2E 모드(light 고정, safe area 반영, `probelynx-scenario:<id>`·`probelynx-phase:<id>:initial` 접근성 표식)로 렌더한다.
 
 ## 검증
 
-- 타입 → `bun --filter @seed-design/docs typecheck:lynx-examples`(`bun docs:test`에 포함)
+- 타입 → `bun --filter @seed-design/lynx-examples typecheck`(`bun docs:test`에 포함)
 - 빌드·discovery 규칙 → `bun --filter @seed-design/docs build:lynx-examples`
 - native 기기 결과 → `seed-verify-lynx-component` Skill
 
@@ -18,8 +18,8 @@ Lynx 컴포넌트 문서가 실행하는 ReactLynx 예제다. `docs/scripts/lynx
 
 ### 레이아웃
 
-- 예제는 시나리오 콘텐츠만 렌더한다. Seed scope·배경·바깥 여백·가운데 정렬·높이는 호스트(`standalone.tsx`, `examples/lynx-spa`의 `DocsExamplePage.tsx`)가 맡는다 → 예제에서 `useSeedClassName`, `docs-lynx-*-root` 래퍼, 배경색, `height: 100%`·`min-height: 100%`, 가운데 정렬용 래퍼를 쓰지 않는다.
-- 호스트 배치는 `packages/lynx-examples/src/layout.ts`의 `getExampleLayout(id)`가 정한다. 기본 `center`는 예제를 가운데에 둔다 → 가로를 채울 예제는 루트에 `width: 100%`(필요하면 `max-width`)를 둔다.
+- 예제는 시나리오 콘텐츠만 렌더한다. Seed scope·배경·바깥 여백·가운데 정렬·높이는 호스트(`docs/lynx-host/standalone.tsx`, `examples/lynx-spa`의 `DocsExamplePage.tsx`)가 맡는다 → 예제에서 `useSeedClassName`, `docs-lynx-*-root` 래퍼, 배경색, `height: 100%`·`min-height: 100%`, 가운데 정렬용 래퍼를 쓰지 않는다.
+- 호스트 배치는 같은 디렉터리 `layout.ts`의 `getExampleLayout(id)`가 정한다. 기본 `center`는 예제를 가운데에 둔다 → 가로를 채울 예제는 루트에 `width: 100%`(필요하면 `max-width`)를 둔다.
 - `flex-direction`·`align-items`·`justify-content`·`gap`·`flex-wrap`을 쓰는 view에는 `display: flex`를 함께 둔다. native 기본 display는 linear여서 없으면 정렬 속성이 무시된다. `VStack`·`HStack`을 써도 된다. SEED 컴포넌트(예: `TabsContent`)에 준 class에는 `display`를 두지 않는다 → Recipe가 상태별 `display: none`을 정하므로 덮으면 숨김이 깨진다.
 - `Box`·`VStack`·`HStack`의 `style`에 `flex: 1` 축약형을 쓰지 않는다 → native에서 적용되지 않는다. Box는 `flexGrow`·`flexShrink`, Stack은 `grow`·`shrink` prop을 쓰고 필요하면 `style={{ flexBasis: 0 }}`을 더한다.
 - 높이가 정해진 영역을 채워야 하는 예제(자체 스크롤 컨테이너, 하단에 고정한 Footer·CTA 등)는 `layout.ts`에 `fill`로 등록하고 루트를 `flex: 1; min-height: 0`(Box는 `flexGrow`, Stack은 `grow`와 `minHeight="0"`)으로 둔다. 문서 MDX에는 `height`를 준다. 빠지면 `LynxComponentExample`이 오류를 낸다.

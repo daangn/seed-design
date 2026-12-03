@@ -10,7 +10,8 @@ const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 
 export const DOCS_DIRECTORY = resolve(SCRIPT_DIRECTORY, "../..");
 export const REPOSITORY_DIRECTORY = resolve(DOCS_DIRECTORY, "..");
-export const EXAMPLES_DIRECTORY = resolve(DOCS_DIRECTORY, "examples/lynx");
+/** 문서 게시 bundle의 호스트. 예제 entry마다 virtual module이 import한다. */
+export const STANDALONE_MODULE = resolve(DOCS_DIRECTORY, "lynx-host/standalone.tsx");
 export const STAGING_DIRECTORY = resolve(DOCS_DIRECTORY, ".cache/lynx-rspeedy-dist");
 export const DEVELOPMENT_DIRECTORY = resolve(DOCS_DIRECTORY, ".cache/lynx-rspeedy-dev-dist");
 export const PUBLIC_DIRECTORY = resolve(DOCS_DIRECTORY, "public/__lynx__");

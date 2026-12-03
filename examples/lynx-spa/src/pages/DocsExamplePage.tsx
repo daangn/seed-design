@@ -13,7 +13,7 @@ interface DocsExamplePageProps {
 export function DocsExamplePage({ example, onBack }: DocsExamplePageProps) {
   const LazyExample = useMemo(() => lazy(example.load), [example.id, example.load]);
   const layout = getExampleLayout(example.id);
-  const sourcePath = `docs/examples/lynx/${example.component}/${example.scenario}.tsx`;
+  const sourcePath = `packages/lynx-examples/src/${example.component}/${example.scenario}.tsx`;
   const content = (
     <LynxExampleBoundary exampleId={example.id} load={example.load} onBack={onBack}>
       <Suspense

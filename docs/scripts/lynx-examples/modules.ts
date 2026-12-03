@@ -1,11 +1,10 @@
 import { resolve } from "node:path";
 import type { LynxExampleEntry } from "@seed-design/lynx-examples/discovery";
 import { getExampleLayout } from "@seed-design/lynx-examples/layout";
-import { DOCS_DIRECTORY, EXAMPLES_DIRECTORY } from "./constants.js";
+import { DOCS_DIRECTORY, STANDALONE_MODULE } from "./constants.js";
 import { getProbelynxExampleId } from "./e2e-manifest.js";
 
 const VIRTUAL_ENTRIES_DIRECTORY = resolve(DOCS_DIRECTORY, ".cache/lynx-entries");
-const STANDALONE_MODULE = resolve(EXAMPLES_DIRECTORY, "standalone.tsx");
 
 export interface StandaloneModules {
   entries: Record<string, string>;

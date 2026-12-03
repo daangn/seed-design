@@ -1,6 +1,6 @@
 # SEED Lynx SPA
 
-`docs/examples/lynx`의 컴포넌트 예제를 하나의 ReactLynx 앱에서 실행한다. 컴포넌트의 native 동작을 검증할 때는 이 앱을 사용한다. 문서 사이트 빌드나 개별 예제 bundle 서빙은 필요하지 않다.
+`packages/lynx-examples`의 컴포넌트 예제를 하나의 ReactLynx 앱에서 실행한다. 컴포넌트의 native 동작을 검증할 때는 이 앱을 사용한다. 문서 사이트 빌드나 개별 예제 bundle 서빙은 필요하지 않다.
 
 ## 개발 서버
 
@@ -21,7 +21,7 @@ bun lynx:dev
 <실제 서버 origin>/main.lynx.bundle?fullscreen=true&example=lynx%2Faccordion%2Fpreview
 ```
 
-- ID는 `lynx/<component>/<scenario>`이며 `docs/examples/lynx/<component>/<scenario>.tsx`와 대응한다.
+- ID는 `lynx/<component>/<scenario>`이며 `packages/lynx-examples/src/<component>/<scenario>.tsx`와 대응한다.
 - ID 값을 URL 인코딩한다. 기존 query가 있으면 `&example=`을 사용하고, fragment가 있으면 그 앞에 붙인다.
 - query가 없으면 홈을 연다. 비어 있거나 존재하지 않는 ID는 `예제를 찾을 수 없습니다.` 화면으로 표시한다.
 - 정상 예제에서 뒤로 가면 해당 컴포넌트 목록, 한 번 더 뒤로 가면 홈으로 이동한다.
