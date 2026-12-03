@@ -8,14 +8,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@1.0.0, @seed-design/lynx-css@1.0.0" />
 
-<LynxComponentExample name="lynx/image-frame/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/preview" />
 
 ## Installation
 
@@ -69,14 +62,7 @@ Lynx Engine 3.9 이상을 지원합니다.
 
 `ratio`로 이미지 영역의 비율을 지정합니다.
 
-<LynxComponentExample name="lynx/image-frame/ratio">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/ratio.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/ratio" />
 
 ### Border Radius
 
@@ -95,40 +81,19 @@ Lynx Engine 3.9 이상을 지원합니다.
 />
 ```
 
-<LynxComponentExample name="lynx/image-frame/border-radius">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/border-radius.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/border-radius" />
 
 ### Stroke
 
 `stroke` prop으로 테두리 스타일을 적용할 수 있습니다.
 
-<LynxComponentExample name="lynx/image-frame/stroke">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/stroke.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/stroke" />
 
 ### Fallback Image
 
 `fallback`은 로딩 중이거나 오류가 발생했을 때 표시하고, 로딩에 성공하면 언마운트합니다. 다시 표시할 때 유지해야 하는 상태는 부모에서 관리하세요.
 
-<LynxComponentExample name="lynx/image-frame/fallback">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/fallback.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/fallback" />
 
 ### Overlay
 
@@ -136,40 +101,19 @@ Lynx Engine 3.9 이상을 지원합니다.
 
 `ImageFrameFloater`는 [Float](/lynx/foundation/layout/float)를 조합해 기본 간격과 Safe Area 보정을 더합니다. 이미지와 무관한 요소를 배치할 때는 `Float`를 직접 사용할 수 있습니다.
 
-<LynxComponentExample name="lynx/image-frame/overlay">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/overlay.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/overlay" />
 
 #### Multiple Overlays
 
 여러 위치에 오버레이를 동시에 배치할 수 있습니다.
 
-<LynxComponentExample name="lynx/image-frame/overlay-multiple">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/overlay-multiple.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/overlay-multiple" />
 
 #### Custom Overlay
 
 `ImageFrameFloater`는 커스텀 UI도 `children`으로 받습니다.
 
-<LynxComponentExample name="lynx/image-frame/overlay-custom">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/overlay-custom.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/overlay-custom" />
 
 #### Offset
 
@@ -185,14 +129,7 @@ import { ImageFrame, ImageFrameFloater, ImageFrameIndicator } from "@seed-design
 </ImageFrame>
 ```
 
-<LynxComponentExample name="lynx/image-frame/overlay-inset">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/overlay-inset.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/overlay-inset" />
 
 ## Overlay Props
 
@@ -223,11 +160,4 @@ Lynx에서는 비율에 맞는 높이를 계산할 수 있도록 프레임 너�
 
 아래 스위치를 켜고 끄며 같은 예제에서 비교할 수 있습니다. 브라우저에는 비교용 좌우 inset을 적용합니다. 붉은 빗금은 콘텐츠를 피해야 하는 inset 영역이며, 두 경계선 사이는 안전 영역입니다. QR로 연 기기에서는 실제 inset을 사용하므로, 좌우 inset이 모두 `0`이면 차이가 보이지 않을 수 있습니다. 적용 조건은 [Safe Area 가이드](/lynx/getting-started/safe-area)를 참고하세요.
 
-<LynxComponentExample name="lynx/image-frame/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/image-frame/extend-safe-area.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/image-frame/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }} />

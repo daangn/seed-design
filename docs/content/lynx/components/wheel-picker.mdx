@@ -5,14 +5,7 @@ description: 항목을 세로로 스크롤하여 하나 이상의 값을 선택�
 
 <AvailableSince packages="@seed-design/lynx-react@1.0.0, @seed-design/lynx-css@1.0.0" />
 
-<LynxComponentExample name="lynx/wheel-picker/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/wheel-picker/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/wheel-picker/preview" />
 
 ## Installation
 
@@ -36,14 +29,7 @@ npx @seed-design/cli@latest add ui:wheel-picker
 
 ### Customizing Columns
 
-<LynxComponentExample name="lynx/wheel-picker/package-api">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/wheel-picker/package-api.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/wheel-picker/package-api" />
 
 Registry snippet의 `WheelPicker`에 `columns` 배열을 전달해 컬럼을 구성합니다. `WheelPicker`의 `className`과 각 컬럼의 `className`으로 스타일을 조정하고, 컬럼의 `renderLabel`로 항목 label을 바꿀 수 있습니다. 이 예제의 `WheelPickerItemLabel`은 snippet에서 제공하지 않는 label 부품이므로 `@seed-design/lynx-react`에서 가져옵니다.
 
@@ -57,14 +43,7 @@ Registry snippet의 `WheelPicker`에 `columns` 배열을 전달해 컬럼을 구
 
 ### React Element Label
 
-<LynxComponentExample name="lynx/wheel-picker/react-element-label">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/wheel-picker/react-element-label.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/wheel-picker/react-element-label" />
 
 문자열 label은 접근성 값으로 사용됩니다. React 요소를 label로 사용한다면 각 option에 `ariaLabel`을 지정하세요. 접근성 텍스트를 별도로 계산해야 할 때는 `getAriaValueText`를 사용할 수 있습니다. 접근성 값은 `getAriaValueText`, `ariaLabel`, 문자열 label, `value` 순으로 선택합니다. 버튼, 입력 요소와 여러 줄 콘텐츠는 넣지 마세요.
 
@@ -72,14 +51,7 @@ Registry snippet의 `WheelPicker`에 `columns` 배열을 전달해 컬럼을 구
 
 ### Disabled
 
-<LynxComponentExample name="lynx/wheel-picker/states">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/wheel-picker/states.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/wheel-picker/states" />
 
 `disabled`는 조작과 값 변경을 막고 항목을 비활성 색으로 표시합니다. `readOnly`는 사용자 조작으로 값을 변경하지 못하게 하되 활성 색을 유지합니다. Lynx에는 웹의 포커스 유지 동작이 없습니다.
 

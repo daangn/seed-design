@@ -66,14 +66,7 @@ export function Screen() {
 
 화면 아래쪽의 `TextField.Input`에 focus하면 입력 영역과 키보드 사이에 24px 간격이 생기도록 자동 스크롤합니다.
 
-<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/input" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/keyboard-avoiding-scroll-view/input.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/input" height={520} />
 
 <Callout type="warning">
 이 예제는 네이티브 키보드 동작을 사용합니다. QR 코드 패널에서 Lynx Explorer로 실행한 뒤 화면 아래의 주소 입력 영역을 탭해 확인해 주세요.
@@ -83,14 +76,7 @@ export function Screen() {
 
 `TextField.Textarea`에 여러 줄을 입력해 높이가 달라지면 활성 입력 영역의 위치를 다시 계산합니다.
 
-<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/autoresizing-textarea" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/keyboard-avoiding-scroll-view/autoresizing-textarea.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/autoresizing-textarea" height={520} />
 
 <Callout type="warning">
 이 예제는 네이티브 입력 요소의 자동 높이 조절과 키보드 회피 동작을 사용합니다. QR 코드 패널에서 Lynx Explorer로 실행한 뒤 여러 줄을 입력해 확인해 주세요.
@@ -100,14 +86,7 @@ export function Screen() {
 
 `SegmentedTextInput.Segment`에 focus하면 Segment 하나보다 넓은 영역이 키보드에 가리지 않도록 스크롤합니다. 키보드 위 공간에 들어가면 감싸는 `Field.Root`(label·description 포함), 그다음 `SegmentedTextInput.Root`, 마지막으로 focus한 Segment 순서로 영역을 고릅니다. 채운 Segment에서 다음 Segment로 focus가 넘어가도 회피를 이어받아 스크롤 위치를 유지합니다.
 
-<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/segmented-text-input" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/keyboard-avoiding-scroll-view/segmented-text-input.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/segmented-text-input" height={520} />
 
 <Callout type="warning">
 이 예제는 네이티브 키보드 동작을 사용합니다. QR 코드 패널에서 Lynx Explorer로 실행한 뒤 주민등록번호 입력 영역을 탭해 확인해 주세요.
@@ -117,14 +96,7 @@ export function Screen() {
 
 `KeyboardAvoidingScrollView.Footer`에 둔 버튼은 키보드가 열리면 키보드 바로 위로 올라갑니다. focus된 입력 영역은 올라간 버튼과 16px 간격을 두도록 자동 스크롤합니다.
 
-<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/footer" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/keyboard-avoiding-scroll-view/footer.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/footer" height={520} />
 
 <Callout type="warning">
 이 예제는 네이티브 키보드 동작을 사용합니다. QR 코드 패널에서 Lynx Explorer로 실행한 뒤 닉네임 입력 영역을 탭해 확인해 주세요.

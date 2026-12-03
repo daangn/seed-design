@@ -8,14 +8,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.8.0, @seed-design/lynx-css@0.12.0" />
 
-<LynxComponentExample name="lynx/floating-action-button/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/floating-action-button/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/floating-action-button/preview" />
 
 ## Installation
 
@@ -65,40 +58,19 @@ export function NewPostButton() {
 
 `extended` prop으로 label 표시와 레이아웃을 전환할 수 있습니다. 기본값은 `true`입니다.
 
-<LynxComponentExample name="lynx/floating-action-button/extended">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/floating-action-button/extended.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/floating-action-button/extended" />
 
 ### Float Composition
 
 Floating Action Button은 [`Float`](/lynx/foundation/layout/float)와 함께 사용하면 편리합니다. 위치 기준 `Box`에 `position="relative"`를 지정하고, `Float`의 `placement`와 offset으로 버튼을 배치하세요.
 
-<LynxComponentExample name="lynx/floating-action-button/float-composition" height={500}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/floating-action-button/float-composition.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/floating-action-button/float-composition" height={500} />
 
 ### Glass Effect
 
 `glassEffect`로 iOS Liquid Glass를 적용합니다. `style`은 glass 재질(`"regular"`·`"clear"`)을, `interactive`는 glass가 터치에 직접 반응할지를 정합니다. glass일 때는 현재 상태의 배경색이 glass tint가 되고, 그림자를 그리지 않습니다.
 
-<LynxComponentExample name="lynx/floating-action-button/glass-effect">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/floating-action-button/glass-effect.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/floating-action-button/glass-effect" />
 
 <Callout type="warning">
 Liquid Glass는 실험적인 구현입니다. 앱 root `SeedProvider`에 `supportsLiquidGlass`를 넘겨야 활성화되며, 지금은 iOS 26 이상에서만 그립니다. 활성화 방법과 제약은 [Host Integration](/lynx/getting-started/host-integration#liquid-glass-ios)을 참고하세요. 이 예제는 미리보기를 위해 예제 안에서만 `supportsLiquidGlass`를 켭니다.

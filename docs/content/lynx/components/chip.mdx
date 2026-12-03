@@ -8,14 +8,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.5.0, @seed-design/lynx-css@0.9.0" />
 
-<LynxComponentExample name="lynx/chip/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/preview" />
 
 ## Installation
 
@@ -55,145 +48,61 @@ Lynx `Chip`은 별도 `ui:chip` snippet 없이 `@seed-design/lynx-react` 패키�
 
 #### Small
 
-<LynxComponentExample name="lynx/chip/small">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/small.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/small" />
 
 #### Medium
 
-<LynxComponentExample name="lynx/chip/medium">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/medium.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/medium" />
 
 #### Large
 
-<LynxComponentExample name="lynx/chip/large">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/large.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/large" />
 
 ### Variants
 
 #### Solid
 
-<LynxComponentExample name="lynx/chip/solid">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/solid.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/solid" />
 
 #### Outline Strong
 
-<LynxComponentExample name="lynx/chip/outline-strong">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/outline-strong.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/outline-strong" />
 
 #### Outline Weak
 
-<LynxComponentExample name="lynx/chip/outline-weak">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/outline-weak.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/outline-weak" />
 
 ### Prefix Icon
 
-<LynxComponentExample name="lynx/chip/prefix-icon">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/prefix-icon.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/prefix-icon" />
 
 ### Suffix Icon
 
-<LynxComponentExample name="lynx/chip/suffix-icon">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/suffix-icon.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/suffix-icon" />
 
 ### Icon Only
 
 `layout="iconOnly"`에서는 `Icon` 자식과 `accessibility-label`을 함께 전달합니다.
 
-<LynxComponentExample name="lynx/chip/icon-only">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/icon-only.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/icon-only" />
 
 ### Prefix Avatar
 
 [Avatar](/lynx/components/avatar)와 함께 사용할 수 있습니다.
 
-<LynxComponentExample name="lynx/chip/prefix-avatar">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/prefix-avatar.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/prefix-avatar" />
 
 ### Listening to Value Changes
 
 `Chip.Toggle`은 `onCheckedChange`, `Chip.RadioRoot`는 `onValueChange`로 선택 값 변경을 알립니다.
 
-<LynxComponentExample name="lynx/chip/value-changes">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/value-changes.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/value-changes" />
 
 ### Glass Effect
 
 `glassEffect`로 iOS Liquid Glass를 적용합니다. `style`은 glass 재질(`"regular"`·`"clear"`)을, `interactive`는 glass가 터치에 직접 반응할지를 정합니다. glass일 때는 현재 상태의 배경색이 glass tint가 되고, 테두리를 그리지 않습니다.
 
-<LynxComponentExample name="lynx/chip/glass-effect">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/chip/glass-effect.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/chip/glass-effect" />
 
 <Callout type="warning">
 Liquid Glass는 실험적인 구현입니다. 앱 root `SeedProvider`에 `supportsLiquidGlass`를 넘겨야 활성화되며, 지금은 iOS 26 이상에서만 그립니다. 활성화 방법과 제약은 [Host Integration](/lynx/getting-started/host-integration#liquid-glass-ios)을 참고하세요. 이 예제는 미리보기를 위해 예제 안에서만 `supportsLiquidGlass`를 켭니다.

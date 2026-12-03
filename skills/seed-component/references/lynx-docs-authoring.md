@@ -61,14 +61,10 @@ compatibility:
 
 ## 실행 예제 연결
 
-MDX의 `LynxComponentExample name`과 doc-gen `file`은 같은 `<component>/<scenario>`를 가리킨다.
+MDX에는 코드 블록을 쓰지 않고 `name`으로 예제를 지정한다. `height`·`safeAreaInsets` 같은 다른 prop은 그대로 쓴다. 코드 블록은 docs 빌드가 `packages/lynx-examples/src/<component>/<scenario>.tsx`에서 채운다 → children이나 `doc-gen:file` 블록을 넣으면 빌드가 멈춘다.
 
 ```mdx
-<LynxComponentExample name="lynx/switch/value-changes">
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/switch/value-changes.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/switch/value-changes" />
 ```
 
 ## 엔트리 구성

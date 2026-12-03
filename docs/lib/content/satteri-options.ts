@@ -15,6 +15,7 @@ import { omitTypeTableFromText } from "../satteri/omit-type-table";
 import { rehypeWidgetMarkers } from "../satteri/rehype-widget-markers";
 import { rehypeTocTitles } from "../satteri/rehype-toc-titles";
 import { remarkDocGen } from "../satteri/remark-doc-gen";
+import { remarkLynxExampleSource } from "../satteri/remark-lynx-example-source";
 import { remarkApplyLlmsFilter } from "../satteri/remark-llms-filter";
 import {
   filterStructureElement,
@@ -83,6 +84,7 @@ export function createFumadocsOptions(): CollectionOptions & {
         npmGroupId: PACKAGE_MANAGER_GROUP_ID,
       }),
       remarkDocGen({ generators: [fileGenerator()] }),
+      remarkLynxExampleSource(),
       // remarkDocGen이 만든 코드 블록(`"codeblock": { "meta": "title='…'" }`)의 meta도 살리도록 그 뒤에 둔다.
       preserveCodeMeta,
       ...omitTypeTableFromText(

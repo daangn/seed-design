@@ -5,11 +5,7 @@ description: 사용자가 화면을 아래로 당겨 콘텐츠를 새로고침�
 
 <AvailableSince packages="@seed-design/lynx-react@1.0.0, @seed-design/lynx-css@1.0.0" />
 
-<LynxComponentExample name="lynx/pull-to-refresh/preview" height={800}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/pull-to-refresh/preview.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/pull-to-refresh/preview" height={800} />
 
 ## Installation
 
@@ -67,41 +63,25 @@ ListContent는 세로 `<list>`입니다. children은 `<list-item>`으로 구성�
 
 가로로 넘길 수 있는 Tabs Carousel의 Tab 1에만 Pull To Refresh를 배치합니다. Tab 2에서는 새로고침하지 않습니다.
 
-<LynxComponentExample name="lynx/pull-to-refresh/tabs" height={800}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/pull-to-refresh/tabs.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/pull-to-refresh/tabs" height={800} />
 
 ### List
 
 `PullToRefreshListContent`로 `<list>`를 당겨서 새로고침합니다.
 
-<LynxComponentExample name="lynx/pull-to-refresh/list" height={800}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/pull-to-refresh/list.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/pull-to-refresh/list" height={800} />
 
 ### Disabled
 
 `disabled` prop으로 Pull To Refresh를 비활성화할 수 있습니다. 당기는 도중 비활성화하면 당김이 취소됩니다. 이미 시작한 새로고침은 반환한 Promise가 끝날 때까지 유지됩니다.
 
-<LynxComponentExample name="lynx/pull-to-refresh/disabled" height={700}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/pull-to-refresh/disabled.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/pull-to-refresh/disabled" height={700} />
 
 ### Prevent Pull
 
 Root 안의 특정 영역에서 당김을 막으려면 `usePullToRefreshPreventPull()`이 반환한 props를 해당 `<view>`에 전달하세요. 같은 요소에 `main-thread:bindtouchstart`를 함께 지정하지 마세요.
 
-<LynxComponentExample name="lynx/pull-to-refresh/prevent-pull" height={700}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/pull-to-refresh/prevent-pull.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/pull-to-refresh/prevent-pull" height={700} />
 
 ## 웹 버전과의 차이
 

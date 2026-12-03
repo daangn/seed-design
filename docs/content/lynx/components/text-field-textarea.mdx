@@ -10,14 +10,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.4.0, @seed-design/lynx-css@0.7.0" />
 
-<LynxComponentExample name="lynx/text-field-textarea/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/preview" />
 
 React의 `autoFocus`에 대응하는 prop은 지원하지 않습니다. 처음부터 focus해야 한다면 화면이 렌더링된 뒤 `TextFieldTextarea` ref에서 native `focus` UI method를 호출합니다.
 
@@ -45,36 +38,15 @@ npx @seed-design/cli@latest add ui:text-field
 
 #### Enabled
 
-<LynxComponentExample name="lynx/text-field-textarea/enabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/enabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/enabled" />
 
 #### Disabled
 
-<LynxComponentExample name="lynx/text-field-textarea/disabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/disabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/disabled" />
 
 #### Read Only
 
-<LynxComponentExample name="lynx/text-field-textarea/read-only">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/read-only.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/read-only" />
 
 ### Size
 
@@ -82,14 +54,7 @@ npx @seed-design/cli@latest add ui:text-field
 
 Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가 없어 `responsive`는 지원하지 않습니다.
 
-<LynxComponentExample name="lynx/text-field-textarea/size">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/size.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/size" />
 
 ### Sizing
 
@@ -99,25 +64,11 @@ Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가
 
 고정 높이를 사용할 때는 `autoresize={false}`와 명시적인 `height`를 함께 지정합니다.
 
-<LynxComponentExample name="lynx/text-field-textarea/fixed-height">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/fixed-height.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/fixed-height" />
 
 #### Auto Height with Constraints
 
-<LynxComponentExample name="lynx/text-field-textarea/constraints">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/constraints.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/constraints" />
 
 ### Customizable Parts
 
@@ -125,36 +76,15 @@ Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가
 
 `indicator` 또는 `showRequiredIndicator` prop을 사용할 수 있습니다.
 
-<LynxComponentExample name="lynx/text-field-textarea/indicator">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/indicator.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/indicator" />
 
 #### Grapheme Count
 
-<LynxComponentExample name="lynx/text-field-textarea/grapheme-count">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/grapheme-count.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/grapheme-count" />
 
 `value`를 사용자 인식 문자(grapheme cluster) 단위로 나눈 결과를 `onValueChange` 콜백의 `graphemes`와 `slicedGraphemes`로 제공합니다.
 
-<LynxComponentExample name="lynx/text-field-textarea/grapheme-count-controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/grapheme-count-controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/grapheme-count-controlled" />
 
 ### Use Cases
 
@@ -162,36 +92,15 @@ Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가
 
 Lynx는 HTML Form을 지원하지 않습니다. `value`와 `onValueChange`를 사용해 입력값을 React state로 관리할 수 있습니다.
 
-<LynxComponentExample name="lynx/text-field-textarea/controlled-state">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/controlled-state.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/controlled-state" />
 
 #### Formatting
 
-<LynxComponentExample name="lynx/text-field-textarea/formatting">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/formatting.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/formatting" />
 
 #### Slicing
 
-<LynxComponentExample name="lynx/text-field-textarea/slicing">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-textarea/slicing.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-textarea/slicing" />
 
 ### Lynx Usage
 

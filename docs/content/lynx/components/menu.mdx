@@ -8,11 +8,7 @@ compatibility:
       - overlay
 ---
 
-<LynxComponentExample name="lynx/menu/preview" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/preview.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/preview" height={400} />
 
 ## Installation
 
@@ -99,71 +95,43 @@ export function App() {
 
 `MenuTrigger`를 탭하면 닫힌 Menu가 열립니다. `MenuItem`을 탭하거나 바깥 영역을 탭하면 닫힙니다.
 
-<LynxComponentExample name="lynx/menu/preview" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/preview.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/preview" height={400} />
 
 ### Size
 
 `size`로 Menu의 크기를 정합니다. 기본값은 `"medium"`입니다. `"responsive"`는 [`useViewport`](/lynx/hooks/use-viewport)가 반환하는 LynxView 너비를 기준으로 `"small"` 또는 `"medium"`으로 바뀝니다.
 
-<LynxComponentExample name="lynx/menu/size" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/size.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/size" height={400} />
 
 ### With Description
 
 `MenuItem`의 `description`에 항목의 부가 설명을 전달합니다.
 
-<LynxComponentExample name="lynx/menu/with-description" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/with-description.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/with-description" height={400} />
 
 ### Tone
 
 `MenuItem`의 `tone="critical"`로 삭제처럼 주의가 필요한 액션을 표시합니다.
 
-<LynxComponentExample name="lynx/menu/tone" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/tone.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/tone" height={400} />
 
 ### Disabled Items
 
 `disabled` 항목은 탭해도 `bindtap`이 실행되지 않고 Menu를 닫지 않습니다.
 
-<LynxComponentExample name="lynx/menu/disabled" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/disabled.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/disabled" height={400} />
 
 ### Placement
 
 `MenuRoot`의 `placement`로 Menu를 기준 요소의 12개 방향에 배치합니다. 기본값은 `"bottom"`입니다. 화면 가장자리에서 공간이 부족하면 native runtime이 반대쪽으로 뒤집거나 경계 안으로 이동합니다.
 
-<LynxComponentExample name="lynx/menu/placement" height={560}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/placement.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/placement" height={560} />
 
 ### Anchor
 
 `MenuAnchor`는 Menu 위치만 정하고 탭으로 열고 닫지는 않습니다. 이 예제처럼 `open`과 `onOpenChange`로 상태를 제어할 수 있습니다.
 
-<LynxComponentExample name="lynx/menu/anchor" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/anchor.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/anchor" height={400} />
 
 <Callout type="warning">
 Menu가 열려 있는 동안에는 화면 전체를 덮는 레이어가 바깥 탭을 받으므로 Anchor 바깥의 Switch를 탭할 수 없습니다. 이 예제는 Menu가 닫힌 상태에서 Switch로 열고, 항목을 선택해 닫는 과정을 보여줍니다. 바깥 탭을 무시하는 제어는 `onOpenChange`에서 `details.reason === "interactOutside"`를 걸러 구현합니다.
@@ -173,11 +141,7 @@ Menu가 열려 있는 동안에는 화면 전체를 덮는 레이어가 바깥 �
 
 `matchReferenceWidth`를 사용하면 Menu 너비가 Trigger 또는 Anchor 너비와 같아집니다.
 
-<LynxComponentExample name="lynx/menu/match-reference-width" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/match-reference-width.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/match-reference-width" height={400} />
 
 ### Container
 
@@ -185,11 +149,7 @@ Menu가 열려 있는 동안에는 화면 전체를 덮는 레이어가 바깥 �
 
 두 방식 모두 레이어 바깥을 탭하면 아래 화면에 탭을 전달하지 않고 `"interactOutside"` reason으로 닫힙니다.
 
-<LynxComponentExample name="lynx/menu/container" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/container.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/container" height={400} />
 
 ### `onOpenChange` details
 
@@ -199,11 +159,7 @@ Menu가 열려 있는 동안에는 화면 전체를 덮는 레이어가 바깥 �
 - 닫힘: `"trigger"`, `"interactOutside"`, `"itemClick"`
 - `container`를 지정한 native overlay가 닫힘을 요청한 경우(Android 뒤로 가기): `"dismiss"`. `container`가 없으면 전달하지 않으며, Android 뒤로 가기는 Menu가 아니라 host 화면을 닫습니다.
 
-<LynxComponentExample name="lynx/menu/open-change-reason" height={400}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/menu/open-change-reason.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/menu/open-change-reason" height={400} />
 
 ## 웹 버전과의 차이
 

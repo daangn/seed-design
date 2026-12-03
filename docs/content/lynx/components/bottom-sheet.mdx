@@ -10,11 +10,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.1.0, @seed-design/lynx-css@0.1.0" />
 
-<LynxComponentExample name="lynx/bottom-sheet/preview" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/preview.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/preview" height={520} />
 
 ## Installation
 
@@ -103,21 +99,13 @@ export function App() {
 
 `<BottomSheetTrigger>`를 탭하면 Bottom Sheet가 열립니다. Lynx는 `asChild`를 지원하지 않습니다. Trigger는 자식 요소를 감싸는 `<view>`를 렌더링합니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/trigger" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/trigger.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/trigger" height={520} />
 
 ### Controlled
 
 Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpenChange`로 상태를 제어합니다. 다음 예제는 버튼을 탭한 뒤 1초 후 Bottom Sheet를 엽니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/controlled" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/controlled.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/controlled" height={520} />
 
 ### `onOpenChange` Details
 
@@ -145,31 +133,19 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 `<BottomSheetRoot>`의 `headerAlign`으로 title과 description을 왼쪽 또는 가운데에 정렬할 수 있습니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/header-align" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/header-align.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/header-align" height={520} />
 
 ### Long Content
 
 시트 높이가 내용에 맞춰 정해지면 화면 높이의 90%를 넘지 않고, 위쪽 inset이 그보다 크면 inset 아래까지로 제한됩니다. 제한에 닿으면 `BottomSheetBody`가 스크롤됩니다. Body가 스크롤된 상태에서 시작한 제스처는 Body만 움직이고, Body가 맨 위에 있을 때 아래로 끌어야 시트가 움직입니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/long-content" height={600}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/long-content.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/long-content" height={600} />
 
 ### Max Height
 
 `BottomSheetBody`는 내용이 넘치면 세로로 스크롤합니다. 스크롤 영역을 최대 300px로 제한하려면 Body에 `maxHeight`를 지정하세요.
 
-<LynxComponentExample name="lynx/bottom-sheet/max-height" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/max-height.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/max-height" height={520} />
 
 ### Snap Points
 
@@ -177,11 +153,7 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 `onSnapChange`에서는 현재 index와 픽셀로 계산된 높이를 받을 수 있습니다. ref의 `snapTo` 메서드를 사용하면 원하는 높이로 이동할 수 있습니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/snap-points" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/snap-points.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/snap-points" height={520} />
 
 <Callout type="info">
 드래그와 snap 애니메이션의 최종 동작은 QR 코드 패널에서 Lynx Explorer로 확인하세요. 문서 미리보기에서는 기기와 제스처 처리 결과가 다를 수 있습니다.
@@ -195,11 +167,7 @@ Lynx는 `fadeFromIndex`를 지원하지 않습니다. snap index에 따른 Backd
 
 `<BottomSheetContent>`에 `showHandle`을 전달하면 Handle을 표시합니다. 기본값은 `false`입니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/show-handle" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/show-handle.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/show-handle" height={520} />
 
 ### Show Close Button
 
@@ -209,11 +177,7 @@ Lynx는 `fadeFromIndex`를 지원하지 않습니다. snap index에 따른 Backd
 `showCloseButton`을 `false`로 설정하면 닫기 버튼이 표시되지 않습니다.
 이 경우 사용자가 Bottom Sheet를 닫을 수 있는 방법을 제공해야 합니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/show-close-button" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/show-close-button.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/show-close-button" height={520} />
 
 ### Dismissible
 
@@ -225,41 +189,25 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
 
 `ScrollFog`는 스크롤 위치와 관계없이 항상 효과를 표시하므로, `<scroll-view>`에 권장 padding인 상단 `20px`, 하단 `80px`을 지정해야 합니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/with-scroll-fog" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/with-scroll-fog.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/with-scroll-fog" height={520} />
 
 ### Handle Only
 
 `<BottomSheetRoot>`에 `handleOnly`를 전달하면 Bottom Sheet를 움직이는 세로 제스처 영역이 Handle로 제한됩니다. 이 옵션은 `<BottomSheetContent showHandle>`과 함께 사용하세요. 본문이 길 때는 Body 안의 스크롤 영역과 시트 드래그가 겹치지 않도록 이 조합을 권장합니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/handle-only" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/handle-only.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/handle-only" height={520} />
 
 ### Portalled
 
 `container`를 지정하지 않으면 Bottom Sheet는 Lynx view 안에 렌더링됩니다. `container="window"`처럼 native container 이름을 지정하면 host 화면까지 덮는 native overlay에 렌더링됩니다. `overlayLevel`은 overlay의 표시 순서를 정합니다. 이 기능을 사용할 때는 앱의 Lynx Engine이 `<overlay>`를 지원해야 합니다. `container`를 지정하면 시트의 Safe Area 여백은 [`SeedProvider`](/lynx/getting-started/host-integration#overlay-레이어의-safe-area)에 넘긴 `windowSafeAreaInsets`를 따릅니다. 값을 넘기지 않았으면 `safeAreaInsets`를 따릅니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/portalled" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/portalled.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/portalled" height={520} />
 
 ### Skip Animation
 
 `skipAnimation`을 전달하면 Bottom Sheet의 enter, exit, snap 애니메이션을 건너뜁니다.
 
-<LynxComponentExample name="lynx/bottom-sheet/skip-animation" height={520}>
-  ```json doc-gen:file
-  {"file":"../packages/lynx-examples/src/bottom-sheet/skip-animation.tsx","codeblock":true}
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/bottom-sheet/skip-animation" height={520} />
 
 ## 웹 버전과의 차이
 
