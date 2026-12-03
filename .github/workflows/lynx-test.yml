@@ -44,6 +44,15 @@ jobs:
         run: |
           bun -e '
             const version = process.env.LYNX_REACT_VERSION;
+            const floors = new Set();
+            for (const path of new Bun.Glob("packages/**/package.json").scanSync()) {
+              if (path.includes("node_modules")) continue;
+              const range = (await Bun.file(path).json()).peerDependencies?.["@lynx-js/react"];
+              if (range) floors.add(range);
+            }
+            if (floors.size !== 1 || !floors.has(`>=${version}`)) {
+              throw new Error(`Matrix @lynx-js/react ${version} must equal the peer floor in every Lynx package: ${[...floors].join(", ")}`);
+            }
             const patch = `patches/@lynx-js%2Freact@${version}.patch`;
             if (!(await Bun.file(patch).exists())) throw new Error(`${patch} is missing.`);
             const manifest = await Bun.file("package.json").json();

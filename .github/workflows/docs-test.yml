@@ -10,6 +10,7 @@ on:
       - "packages/lynx-css/**"
       - "packages/docs-mcp/**"
       - ".github/workflows/docs-test.yml"
+      - ".github/actions/docs-build-cache/**"
       - ".github/workflows/deploy-docs-archive-worker.yml"
       - ".github/workflows/deploy-seed-design-docs-alpha-pages.yml"
 
