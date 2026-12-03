@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # dev·minor·major는 커밋마다 결과를 남기고, 그 밖의 브랜치는 새 push가 이전 실행을 취소한다.
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,17 +24,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        id: setup-bun
         with:
           bun-version-file: .bun-version
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('**/bun.lock', '**/bun.lockb') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-version }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts

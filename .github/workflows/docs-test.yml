@@ -19,6 +19,11 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  # dev·minor·major는 커밋마다 결과를 남기고, 그 밖의 브랜치는 새 push가 이전 실행을 취소한다.
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,9 +32,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
-
-      - name: Build dependencies
-        run: bun packages:build
+        with:
+          build-packages: true
 
       - name: Run tests
         run: bun docs:test

@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # dev·minor·major는 커밋마다 결과를 남기고, 그 밖의 브랜치는 새 push가 이전 실행을 취소한다.
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest

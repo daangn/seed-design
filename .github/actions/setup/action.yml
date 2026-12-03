@@ -25,14 +25,6 @@ runs:
       with:
         bun-version-file: .bun-version
 
-    - name: Cache Bun dependencies
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: ~/.bun/install/cache
-        key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('**/bun.lock', '**/bun.lockb') }}
-        restore-keys: |
-          ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-version }}-
-
     - name: Generate build cache key
       id: build-cache-key
       if: ${{ inputs.build-packages == 'true' }}
