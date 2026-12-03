@@ -7176,6 +7176,12 @@ html {
   inset: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .seed-menu-item__root:before {
+    transition: none;
+  }
+}
+
 .seed-menu-item__root:after {
   content: "";
   inset-block: 0;
