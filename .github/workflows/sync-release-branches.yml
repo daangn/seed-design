@@ -44,7 +44,12 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: true
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
       - name: Sync release branches
         env:
           VERSION_PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: bash .github/scripts/sync-release-branches.sh
+        run: bun .github/scripts/sync-release-branches.ts

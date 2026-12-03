@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { appendFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -40,7 +41,7 @@ function readManifest(text: string, path: string): JsonRecord {
   const value: unknown = JSON.parse(text);
 
   if (!isRecord(value)) {
-    throw new Error(`${path}가 JSON 객체가 아닙니다.`);
+    throw new Error(`${path} is not a JSON object.`);
   }
 
   return value;
@@ -50,7 +51,7 @@ function readVersion(manifest: JsonRecord, path: string): string {
   const version = manifest.version;
 
   if (typeof version !== "string") {
-    throw new Error(`${path}에 문자열 version이 없습니다.`);
+    throw new Error(`${path} has no string version.`);
   }
 
   return version;
@@ -58,13 +59,13 @@ function readVersion(manifest: JsonRecord, path: string): string {
 
 function readPeerRange(manifest: JsonRecord, path: string, dependencyName: string): string {
   if (!isRecord(manifest.peerDependencies)) {
-    throw new Error(`${path}에 peerDependencies가 없습니다.`);
+    throw new Error(`${path} has no peerDependencies.`);
   }
 
   const range = manifest.peerDependencies[dependencyName];
 
   if (typeof range !== "string") {
-    throw new Error(`${path}에 ${dependencyName} peerDependency가 없습니다.`);
+    throw new Error(`${path} has no ${dependencyName} peerDependency.`);
   }
 
   return range;
@@ -89,7 +90,7 @@ function assertVersionIncreased(input: {
 }): void {
   if (compareStableVersions(input.version, input.baseVersion) <= 0) {
     throw new Error(
-      `${input.packageName} 버전이 올라가지 않았습니다: ${input.baseVersion} -> ${input.version}`,
+      `${input.packageName} version was not bumped: ${input.baseVersion} -> ${input.version}`,
     );
   }
 }
@@ -103,13 +104,13 @@ function assertPeerRange(input: {
 }): void {
   if (input.sourceRange === input.baseRange && input.sourceRange !== input.desiredRange) {
     throw new Error(
-      `${input.dependentManifestPath}의 ${input.dependencyName} peerDependency가 변경되지 않았습니다. 최신 Version Packages PR에서 /bump-peer-deps를 다시 실행해 주세요.`,
+      `The ${input.dependencyName} peerDependency in ${input.dependentManifestPath} was not updated. Run /bump-peer-deps again on the latest Version Packages PR.`,
     );
   }
 
   if (input.sourceRange !== input.desiredRange) {
     throw new Error(
-      `${input.dependentManifestPath}의 ${input.dependencyName} peerDependency가 새 버전과 다릅니다: ${input.sourceRange} (예상: ${input.desiredRange})`,
+      `The ${input.dependencyName} peerDependency in ${input.dependentManifestPath} does not match the new version: ${input.sourceRange} (expected ${input.desiredRange})`,
     );
   }
 }
@@ -186,7 +187,7 @@ function validatePair(input: {
   return { checked: true, dependencyVersion, dependentVersion };
 }
 
-export function validateVersionPeerDependencies(input: {
+function validateVersionPeerDependencies(input: {
   baseCssManifest: string;
   baseLynxCssManifest: string;
   baseLynxReactManifest: string;
@@ -232,7 +233,7 @@ async function runGit(root: string, args: string[]): Promise<string> {
   ]);
 
   if (exitCode !== 0) {
-    throw new Error(`git ${args.join(" ")} 실패: ${stderr.trim()}`);
+    throw new Error(`git ${args.join(" ")} failed: ${stderr.trim()}`);
   }
 
   return stdout;
@@ -240,7 +241,7 @@ async function runGit(root: string, args: string[]): Promise<string> {
 
 function requireOption(value: string | undefined, name: string): string {
   if (!value) {
-    throw new Error(`${name}이 필요합니다.`);
+    throw new Error(`${name} is required.`);
   }
 
   return value;
@@ -248,7 +249,7 @@ function requireOption(value: string | undefined, name: string): string {
 
 function assertSha(value: string, name: string): void {
   if (!SHA_PATTERN.test(value)) {
-    throw new Error(`${name} SHA 형식이 올바르지 않습니다.`);
+    throw new Error(`The ${name} SHA is malformed.`);
   }
 }
 
@@ -274,14 +275,14 @@ function readCliInput(): CliInput {
 async function assertCheckedOutSource(root: string, sourceSha: string): Promise<void> {
   const checkedOutSha = (await runGit(root, ["rev-parse", "HEAD"])).trim();
   if (checkedOutSha !== sourceSha) {
-    throw new Error(`체크아웃한 SHA가 PR head와 다릅니다: ${checkedOutSha}`);
+    throw new Error(`The checked-out SHA does not match the PR head: ${checkedOutSha}`);
   }
 }
 
 async function findMergeBase(root: string, baseSha: string, sourceSha: string): Promise<string> {
   const mergeBaseSha = (await runGit(root, ["merge-base", baseSha, sourceSha])).trim();
   if (!SHA_PATTERN.test(mergeBaseSha)) {
-    throw new Error("PR base와 head의 공통 조상을 찾지 못했습니다.");
+    throw new Error("Could not find a common ancestor of the PR base and head.");
   }
 
   return mergeBaseSha;
@@ -323,14 +324,14 @@ function reportValidation(result: ValidationResult): void {
   reportPair({
     result: result.react,
     successMessage: (react) =>
-      `React ${react.dependentVersion}의 CSS peerDependency가 CSS ${react.dependencyVersion}과 일치합니다.`,
-    skippedMessage: "CSS와 React 버전이 함께 바뀐 PR이 아니므로 검사를 건너뜁니다.",
+      `The CSS peerDependency of React ${react.dependentVersion} matches CSS ${react.dependencyVersion}.`,
+    skippedMessage: "Skipped: this PR does not bump both the CSS and React versions.",
   });
   reportPair({
     result: result.lynxReact,
     successMessage: (lynxReact) =>
-      `Lynx React ${lynxReact.dependentVersion}의 Lynx CSS peerDependency가 Lynx CSS ${lynxReact.dependencyVersion}과 일치합니다.`,
-    skippedMessage: "Lynx CSS와 Lynx React 버전이 함께 바뀐 PR이 아니므로 검사를 건너뜁니다.",
+      `The Lynx CSS peerDependency of Lynx React ${lynxReact.dependentVersion} matches Lynx CSS ${lynxReact.dependencyVersion}.`,
+    skippedMessage: "Skipped: this PR does not bump both the Lynx CSS and Lynx React versions.",
   });
 }
 
@@ -343,7 +344,7 @@ async function main(): Promise<void> {
   reportValidation(result);
 }
 
-export function formatStatusDescription(error: unknown): string {
+function formatStatusDescription(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
 
   return message.replaceAll(/\s+/g, " ").trim().slice(0, STATUS_DESCRIPTION_MAX_LENGTH);
@@ -360,10 +361,8 @@ async function reportFailure(error: unknown): Promise<void> {
   process.exitCode = 1;
 }
 
-if (import.meta.main) {
-  try {
-    await main();
-  } catch (error) {
-    await reportFailure(error);
-  }
+try {
+  await main();
+} catch (error) {
+  await reportFailure(error);
 }

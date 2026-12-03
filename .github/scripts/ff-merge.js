@@ -55,15 +55,15 @@ function renderSummary(report) {
     : `#${report.pullNumber}`;
   const direction = report.sourceBranch
     ? `\`${escapeMarkdown(report.sourceBranch)}\` → \`${TARGET_BRANCH}\``
-    : "확인 실패";
+    : "Unknown";
   const lines = [
-    "# `/ff-merge` 실행 결과",
+    "# `/ff-merge` result",
     "",
-    `- 실행자: @${escapeMarkdown(report.actor)}`,
+    `- Triggered by: @${escapeMarkdown(report.actor)}`,
     `- Pull Request: ${pull}`,
-    `- 실행 결과: [GitHub Actions](${report.runUrl})`,
+    `- Run: [GitHub Actions](${report.runUrl})`,
     "",
-    "| 병합 방향 | 이전 `dev` | 이후 `dev` | 결과 | 상세 |",
+    "| Direction | `dev` before | `dev` after | Result | Details |",
     "| --- | --- | --- | --- | --- |",
     `| ${direction} | ${shortSha(report.baseSha ?? "")} | ${shortSha(report.headSha ?? "")} | ${escapeMarkdown(report.status)} | ${escapeMarkdown(report.detail)} |`,
   ];
@@ -72,12 +72,12 @@ function renderSummary(report) {
     lines.push(
       "",
       "<details>",
-      "<summary>실패 확인 방법</summary>",
+      "<summary>How to investigate the failure</summary>",
       "",
-      "1. 위 상세 사유와 Actions 로그를 확인합니다.",
-      `2. PR이 열린 상태인지, 브랜치 방향이 \`minor|major → ${TARGET_BRANCH}\`인지 확인합니다.`,
-      "3. `dev`와 source 브랜치가 갈라졌다면 source 브랜치를 `dev` 위로 리베이스합니다.",
-      `4. 원격 브랜치가 갱신된 뒤 PR에서 \`${COMMAND}\`를 다시 실행합니다.`,
+      "1. Read the details above and the Actions log.",
+      `2. Check that the PR is open and merges \`minor|major → ${TARGET_BRANCH}\`.`,
+      "3. If `dev` and the source branch have diverged, rebase the source branch onto `dev`.",
+      `4. Once the remote branch is updated, run \`${COMMAND}\` on the PR again.`,
       "",
       "</details>",
     );
@@ -92,16 +92,16 @@ function renderSummary(report) {
  */
 function validatePullRequest(pull, repository) {
   if (pull.state !== "open") {
-    throw new FFMergeError("열린 PR에서만 실행할 수 있습니다.");
+    throw new FFMergeError("Can only run on an open PR.");
   }
   if (pull.draft === true) {
-    throw new FFMergeError("초안 PR에서는 실행할 수 없습니다.");
+    throw new FFMergeError("Cannot run on a draft PR.");
   }
   if (pull.head?.repo?.full_name !== repository || pull.base?.repo?.full_name !== repository) {
-    throw new FFMergeError("같은 저장소의 브랜치로 만든 PR에서만 실행할 수 있습니다.");
+    throw new FFMergeError("Can only run on a PR from a branch in this repository.");
   }
   if (!SOURCE_BRANCHES.has(pull.head?.ref) || pull.base?.ref !== TARGET_BRANCH) {
-    throw new FFMergeError("`minor → dev` 또는 `major → dev` PR에서만 실행할 수 있습니다.");
+    throw new FFMergeError("Can only run on a `minor → dev` or `major → dev` PR.");
   }
 
   return {
@@ -124,18 +124,18 @@ function validateComparison(comparison) {
   switch (comparison.status) {
     case "ahead":
       if (!(comparison.ahead_by > 0)) {
-        throw new FFMergeError("추가할 커밋을 확인하지 못했습니다.");
+        throw new FFMergeError("Could not determine the commits to add.");
       }
       return;
     case "identical":
-      throw new FFMergeError("`dev`가 이미 PR head와 같습니다.");
+      throw new FFMergeError("`dev` already points to the PR head.");
     case "behind":
-      throw new FFMergeError("`dev`가 source 브랜치보다 앞서 있어 fast-forward할 수 없습니다.");
+      throw new FFMergeError("Cannot fast-forward: `dev` is ahead of the source branch.");
     case "diverged":
-      throw new FFMergeError("`dev`와 source 브랜치가 갈라져 있어 fast-forward할 수 없습니다.");
+      throw new FFMergeError("Cannot fast-forward: `dev` and the source branch have diverged.");
     default:
       throw new FFMergeError(
-        `지원하지 않는 GitHub 비교 상태입니다: ${comparison.status ?? "unknown"}`,
+        `Unsupported GitHub comparison status: ${comparison.status ?? "unknown"}`,
       );
   }
 }
@@ -155,10 +155,10 @@ async function inspectRequest({ github, context, expectedBaseSha, expectedHeadSh
   const association = context.payload.comment?.author_association;
 
   if (context.payload.comment?.body !== COMMAND) {
-    throw new FFMergeError(`댓글 내용이 정확히 \`${COMMAND}\`여야 합니다.`);
+    throw new FFMergeError(`The comment must be exactly \`${COMMAND}\`.`);
   }
   if (!ALLOWED_ASSOCIATIONS.has(association)) {
-    throw new FFMergeError("저장소 협업자만 실행할 수 있습니다.");
+    throw new FFMergeError("Only repository collaborators can run this command.");
   }
 
   const { data: permission } = await github.rest.repos.getCollaboratorPermissionLevel({
@@ -167,7 +167,7 @@ async function inspectRequest({ github, context, expectedBaseSha, expectedHeadSh
     username: actor,
   });
   if (!hasWritePermission(permission)) {
-    throw new FFMergeError("저장소 쓰기 권한이 있는 사용자만 실행할 수 있습니다.");
+    throw new FFMergeError("Only users with write access to the repository can run this command.");
   }
 
   const { data: pull } = await github.rest.pulls.get({
@@ -195,17 +195,17 @@ async function inspectRequest({ github, context, expectedBaseSha, expectedHeadSh
     headSha: sourceRef.object?.sha ?? "",
   };
   if (!SHA_PATTERN.test(inspected.baseSha) || !SHA_PATTERN.test(inspected.headSha)) {
-    throw new FFMergeError("현재 base/head SHA 형식이 올바르지 않습니다.");
+    throw new FFMergeError("The current base or head SHA is malformed.");
   }
 
   if (expectedBaseSha && inspected.baseSha !== expectedBaseSha) {
     throw new FFMergeError(
-      "사전 검증 이후 `dev`가 변경되었습니다. 최신 상태에서 다시 실행해 주세요.",
+      "`dev` changed after preflight. Run the command again on the latest state.",
     );
   }
   if (expectedHeadSha && inspected.headSha !== expectedHeadSha) {
     throw new FFMergeError(
-      "사전 검증 이후 source 브랜치가 변경되었습니다. 최신 상태에서 다시 실행해 주세요.",
+      "The source branch changed after preflight. Run the command again on the latest state.",
     );
   }
 
@@ -261,7 +261,7 @@ async function performFastForward({
     ref: `heads/${TARGET_BRANCH}`,
   });
   if (updatedRef.object?.sha !== inspected.headSha) {
-    throw new FFMergeError("갱신 뒤 `dev`가 예상한 PR head를 가리키지 않습니다.");
+    throw new FFMergeError("After the update, `dev` does not point to the expected PR head.");
   }
 
   return inspected;
@@ -279,7 +279,7 @@ async function addReaction({ github, context, core, content }) {
       content,
     });
   } catch (error) {
-    core.warning(`댓글 반응을 추가하지 못했습니다: ${errorMessage(error)}`);
+    core.warning(`Could not add a comment reaction: ${errorMessage(error)}`);
   }
 }
 
@@ -290,11 +290,11 @@ async function reportFailure({ github, context, core, message }) {
   await addReaction({ github, context, core, content: "-1" });
   const runUrl = `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${context.repo.owner}/${context.repo.repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`;
   const body = [
-    `\`${COMMAND}\`를 실행하지 못했습니다.`,
+    `\`${COMMAND}\` failed.`,
     "",
     `> ${message}`,
     "",
-    `[GitHub Actions 실행 결과](${runUrl})에서 자세한 내용을 확인할 수 있습니다.`,
+    `See the [GitHub Actions run](${runUrl}) for details.`,
   ].join("\n");
 
   try {
@@ -305,7 +305,7 @@ async function reportFailure({ github, context, core, message }) {
       body,
     });
   } catch (error) {
-    core.warning(`실패 댓글을 남기지 못했습니다: ${errorMessage(error)}`);
+    core.warning(`Could not post the failure comment: ${errorMessage(error)}`);
   }
 }
 
@@ -322,8 +322,8 @@ async function writeSummary({ core, context, report }) {
         runUrl,
         actor: context.payload.comment?.user?.login ?? context.actor,
         pullNumber: context.issue.number,
-        status: "실패",
-        detail: "알 수 없는 오류가 발생했습니다.",
+        status: "Failed",
+        detail: "An unknown error occurred.",
         ...report,
       }),
     )
@@ -347,8 +347,8 @@ async function preflight({ github, context, core }) {
       context,
       report: {
         ...inspected,
-        status: "사전 검증 완료",
-        detail: "fast-forward 병합 조건을 확인했습니다.",
+        status: "Preflight passed",
+        detail: "The PR can be fast-forward merged.",
       },
     });
   } catch (error) {
@@ -356,7 +356,7 @@ async function preflight({ github, context, core }) {
     await writeSummary({
       core,
       context,
-      report: { status: "실패", detail: message, failure: true },
+      report: { status: "Failed", detail: message, failure: true },
     });
     await reportFailure({ github, context, core, message });
     core.setFailed(message);
@@ -369,7 +369,7 @@ async function preflight({ github, context, core }) {
 async function merge({ github, context, core, getOctokit, appToken }) {
   try {
     if (!appToken) {
-      throw new FFMergeError("GitHub App 토큰을 발급하지 못했습니다.");
+      throw new FFMergeError("Could not create a GitHub App token.");
     }
     const inspected = await performFastForward({
       readGithub: github,
@@ -384,8 +384,8 @@ async function merge({ github, context, core, getOctokit, appToken }) {
       context,
       report: {
         ...inspected,
-        status: "성공",
-        detail: "원래 커밋 SHA를 유지한 채 `dev`를 fast-forward했습니다.",
+        status: "Succeeded",
+        detail: "Fast-forwarded `dev`, keeping the original commit SHAs.",
       },
     });
   } catch (error) {
@@ -398,7 +398,7 @@ async function merge({ github, context, core, getOctokit, appToken }) {
         baseSha: process.env.FF_MERGE_BASE_SHA,
         headSha: process.env.FF_MERGE_HEAD_SHA,
         pullUrl: process.env.FF_MERGE_PULL_URL,
-        status: "실패",
+        status: "Failed",
         detail: message,
         failure: true,
       },

@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { appendFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
@@ -10,7 +11,7 @@ const COMMENT_BUDGET = 60_000;
  */
 const SUMMARY_BUDGET = 340_000;
 
-export interface PackageDiff {
+interface PackageDiff {
   name: string;
   /** Unified diff hunks, starting at the first `@@` line. */
   patch: string;
@@ -22,7 +23,7 @@ export interface PackageDiff {
  * Splits `git diff --no-index <base> <head>` over two `extract-api-surface --out-dir` trees into
  * one diff per package. git keeps `base` and `head` in the paths exactly as they were passed.
  */
-export function parsePackageDiffs(output: string, { base, head }: { base: string; head: string }) {
+function parsePackageDiffs(output: string, { base, head }: { base: string; head: string }) {
   return output
     .split(/^diff --git /m)
     .slice(1)
@@ -33,7 +34,7 @@ export function parsePackageDiffs(output: string, { base, head }: { base: string
         lines.find((line) => line.startsWith(`--- a/${base}/`))?.slice(`--- a/${base}/`.length);
       const hunkStart = lines.findIndex((line) => line.startsWith("@@"));
       if (!path?.endsWith(".txt") || hunkStart === -1)
-        throw new Error(`표면 파일의 diff로 읽을 수 없습니다:\ndiff --git ${lines[0]}`);
+        throw new Error(`Not a diff of an API surface file:\ndiff --git ${lines[0]}`);
 
       const hunks = lines.slice(hunkStart);
 
@@ -51,7 +52,7 @@ export function parsePackageDiffs(output: string, { base, head }: { base: string
  * Omitted packages point to `details` when it holds them, and to the workflow log otherwise, which
  * always carries the full diff.
  */
-export function buildComment(
+function buildComment(
   diffs: PackageDiff[],
   {
     baseLabel,
@@ -64,7 +65,7 @@ export function buildComment(
   const header = [
     "## API surface changes",
     "",
-    `\`${baseLabel}\` 대비 공개 API 표면이 바뀐 패키지예요.`,
+    `Packages whose public API surface changed relative to \`${baseLabel}\`.`,
     "",
     "| Package | + | - |",
     "| --- | --: | --: |",
@@ -103,11 +104,13 @@ export function buildComment(
   const body = [
     header,
     ...sections,
-    ...(omitted.length > 0 ? ["길이 제한으로 일부 패키지의 diff는 생략했어요.", ""] : []),
-    ...(details && inDetails.length > 0
-      ? [`- [workflow 요약](${details.url})에서 확인해 주세요: ${list(inDetails)}`]
+    ...(omitted.length > 0
+      ? ["Some package diffs were omitted to stay within the length limit.", ""]
       : []),
-    ...(inLog.length > 0 ? [`- workflow 로그에서 확인해 주세요: ${list(inLog)}`] : []),
+    ...(details && inDetails.length > 0
+      ? [`- See the [workflow summary](${details.url}): ${list(inDetails)}`]
+      : []),
+    ...(inLog.length > 0 ? [`- See the workflow log: ${list(inLog)}`] : []),
   ].join("\n");
 
   return { body, omitted };
@@ -172,4 +175,4 @@ function main() {
   process.stdout.write(comment?.body ?? "");
 }
 
-if (import.meta.main) main();
+main();

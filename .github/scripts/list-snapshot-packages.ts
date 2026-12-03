@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -12,10 +13,11 @@ type Manifest = {
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
 /**
- * `packages/` 아래 공개 패키지 중 `changedFiles`가 속한 패키지와, 그 패키지에 런타임 의존하는 패키지를 디렉터리 이름순으로 고른다.
- * 의존하는 패키지도 함께 게시해야 그 snapshot이 바뀐 패키지의 snapshot을 가리킨다.
+ * Selects the public packages under `packages/` that contain any of `changedFiles`, plus the
+ * packages that depend on them at runtime, sorted by directory. Dependents are published too so
+ * their snapshots point to the changed packages' snapshots.
  */
-export function selectSnapshotPackages(root: string, changedFiles: string[]) {
+function selectSnapshotPackages(root: string, changedFiles: string[]) {
   const { workspaces = [] }: { workspaces?: string[] } = readJson(path.join(root, "package.json"));
   const packages = workspaces
     .filter((pattern) => pattern.startsWith("packages/"))
@@ -49,14 +51,12 @@ export function selectSnapshotPackages(root: string, changedFiles: string[]) {
     .sort((a, b) => a.localeCompare(b));
 }
 
-if (import.meta.main) {
-  const [baseSha, sourceSha] = process.argv.slice(2);
-  if (!baseSha || !sourceSha)
-    throw new Error("Usage: list-snapshot-packages.ts <base-sha> <source-sha>");
-  const changedFiles = (
-    await Bun.$`git diff --name-only -z --no-renames ${`${baseSha}...${sourceSha}`}`.text()
-  )
-    .split("\0")
-    .filter(Boolean);
-  console.log(selectSnapshotPackages(".", changedFiles).join("\n"));
-}
+const [baseSha, sourceSha] = process.argv.slice(2);
+if (!baseSha || !sourceSha)
+  throw new Error("Usage: list-snapshot-packages.ts <base-sha> <source-sha>");
+const changedFiles = (
+  await Bun.$`git diff --name-only -z --no-renames ${`${baseSha}...${sourceSha}`}`.text()
+)
+  .split("\0")
+  .filter(Boolean);
+console.log(selectSnapshotPackages(".", changedFiles).join("\n"));
