@@ -18,6 +18,24 @@ run_with_feedback() {
 }
 
 # ============================================================
+# AGENTS.md
+# ============================================================
+if [[ "$FILE_PATH" == */AGENTS.md || "$FILE_PATH" == "AGENTS.md" ]]; then
+  CHECKOUT_ROOT=$(git -C "$(dirname "$FILE_PATH")" rev-parse --show-toplevel 2>/dev/null || true)
+  if [[ -n "$CHECKOUT_ROOT" && -f "$CHECKOUT_ROOT/scripts/check-agents-md.ts" ]]; then
+    run_with_feedback bun "$CHECKOUT_ROOT/scripts/check-agents-md.ts" "$FILE_PATH"
+    LINE_COUNT=$(wc -l < "$FILE_PATH" | tr -d ' ')
+    jq -n --arg path "$FILE_PATH" --arg lines "$LINE_COUNT" '{
+      hookSpecificOutput: {
+        hookEventName: "PostToolUse",
+        additionalContext: ("AGENTS.md mechanical checks passed (" + $path + ", " + $lines + " lines). Self-review before moving on:\n- Keep only rules valid for the current codebase\n- Remove past history, verbose background, and generic advice\n- Avoid duplicating parent AGENTS.md, ARCHITECTURE.md, or TECH.md")
+      }
+    }'
+  fi
+  exit 0
+fi
+
+# ============================================================
 # docs
 # ============================================================
 if [[ "$FILE_PATH" == *"docs/registry/"* ]]; then

@@ -1,6 +1,6 @@
 # docs/examples/react
 
-React 문서 페이지에 들어가는 사용 예시다. MDX의 `<ComponentExample name="react/<component>/<scenario>">`가 `components/component-preview.tsx`에서 이 폴더의 파일을 lazy import한다.
+React 문서 페이지에 들어가는 사용 예시다. MDX의 `<ComponentExample name="react/<component>/<scenario>">`가 `src/mdx/islands/ComponentExample.astro`(`src/mdx/islands/example-modules.ts`)에서 이 폴더의 파일을 `import.meta.glob`으로 lazy import한다.
 
 ## 작업 절차
 
