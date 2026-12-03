@@ -90,7 +90,7 @@ Lynx 차이·미지원: 불릿 목록이다. 미지원 항목은 대안을 함�
 ## 끝내기 전 확인
 
 1. 절 순서가 위와 같고 `###` 예제마다 설명 문단이 있다.
-2. `ComponentExample`의 `name`과 `doc-gen:file`의 `file`이 같은 `<platform>/<component>/<scenario>`를 가리키고 파일이 존재한다. `LynxComponentExample`은 `name`만 쓰고 `packages/lynx-examples/src/<component>/<scenario>.tsx`가 존재한다.
+2. `ComponentExample`의 `name`과 `doc-gen:file`의 `file`이 같은 `<platform>/<component>/<scenario>`를 가리키고 파일이 존재한다. `LynxComponentExample`은 코드 children이나 `doc-gen:file` 없이 `name`으로 예제를 지정하고(`height`·`safeAreaInsets` 같은 다른 prop은 그대로 쓴다) `packages/lynx-examples/src/<component>/<scenario>.tsx`가 존재한다.
 3. Props 표 경로가 실제 파일이고, Lynx는 React 대응 문서와 예제 제목·순서가 같다.
 4. CLI 명령에 `@latest`가 있고, 본문에 "~해요"와 가이드 문서로의 링크가 없다.
 5. `AvailableSince`·`compatibility.lynx`는 `docs/AGENTS.md` 규칙대로 확정값만 있다.
