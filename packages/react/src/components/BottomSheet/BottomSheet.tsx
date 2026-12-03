@@ -63,10 +63,11 @@ export const BottomSheetBackdrop = withContext<HTMLDivElement, BottomSheetBackdr
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-export interface BottomSheetContentProps extends Drawer.ContentProps {}
+export interface BottomSheetContentProps
+  extends Drawer.ContentProps, Pick<StyleProps, "maxHeight"> {}
 
 export const BottomSheetContent = withContext<HTMLDivElement, BottomSheetContentProps>(
-  Drawer.Content,
+  withStyleProps(Drawer.Content),
   "content",
 );
 

@@ -2962,8 +2962,14 @@ html {
   overflow-wrap: anywhere;
   z-index: calc(var(--sheet-z-index) + var(--layer-index, 0));
   background: var(--seed-color-bg-layer-floating);
+  --seed-box-max-height-base: calc(.9 * 100%);
+  --seed-box-max-height-sm: var(--seed-box-max-height-base, initial);
+  --seed-box-max-height-md: var(--seed-box-max-height-sm, initial);
+  --seed-box-max-height-lg: var(--seed-box-max-height-md, initial);
+  --seed-box-max-height-xl: var(--seed-box-max-height-lg, initial);
+  --seed-box-max-height: var(--seed-box-max-height-base, initial);
   max-width: 480px;
-  max-height: min(.9 * 100%, 100% - var(--seed-safe-area-top));
+  max-height: min(var(--seed-box-max-height), 100% - var(--seed-safe-area-top));
   border-top-left-radius: var(--seed-radius-r6);
   border-top-right-radius: var(--seed-radius-r6);
   padding-bottom: var(--seed-safe-area-bottom);
@@ -13926,6 +13932,10 @@ html {
     --seed-box-bleed-right: var(--seed-box-bleed-right-sm, initial);
   }
 
+  .seed-bottom-sheet__content {
+    --seed-box-max-height: var(--seed-box-max-height-sm, initial);
+  }
+
   .seed-bottom-sheet__body {
     --seed-box-padding-x: var(--seed-box-padding-x-sm, initial);
     --seed-box-height: var(--seed-box-height-sm, initial);
@@ -14040,6 +14050,10 @@ html {
     --seed-box-bleed-top: var(--seed-box-bleed-top-md, initial);
     --seed-box-bleed-left: var(--seed-box-bleed-left-md, initial);
     --seed-box-bleed-right: var(--seed-box-bleed-right-md, initial);
+  }
+
+  .seed-bottom-sheet__content {
+    --seed-box-max-height: var(--seed-box-max-height-md, initial);
   }
 
   .seed-bottom-sheet__body {
@@ -14158,6 +14172,10 @@ html {
     --seed-box-bleed-right: var(--seed-box-bleed-right-lg, initial);
   }
 
+  .seed-bottom-sheet__content {
+    --seed-box-max-height: var(--seed-box-max-height-lg, initial);
+  }
+
   .seed-bottom-sheet__body {
     --seed-box-padding-x: var(--seed-box-padding-x-lg, initial);
     --seed-box-height: var(--seed-box-height-lg, initial);
@@ -14272,6 +14290,10 @@ html {
     --seed-box-bleed-top: var(--seed-box-bleed-top-xl, initial);
     --seed-box-bleed-left: var(--seed-box-bleed-left-xl, initial);
     --seed-box-bleed-right: var(--seed-box-bleed-right-xl, initial);
+  }
+
+  .seed-bottom-sheet__content {
+    --seed-box-max-height: var(--seed-box-max-height-xl, initial);
   }
 
   .seed-bottom-sheet__body {
