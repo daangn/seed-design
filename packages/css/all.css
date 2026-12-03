@@ -1187,7 +1187,7 @@ html {
 .seed-accordion__trigger--variant_inline:before {
   content: "";
   z-index: -1;
-  transition-property: background-color, inset-inline, border-radius;
+  transition-property: background-color, inset-inline-start, inset-inline-end, border-radius;
   transition-duration: var(--seed-duration-color-transition);
   transition-timing-function: var(--seed-timing-function-easing);
   position: absolute;
@@ -6791,7 +6791,7 @@ html {
 .seed-list-item__content:before {
   content: "";
   z-index: -1;
-  transition-property: background-color, inset-inline, border-radius;
+  transition-property: background-color, inset-inline-start, inset-inline-end, border-radius;
   transition-duration: var(--seed-duration-color-transition);
   transition-timing-function: var(--seed-timing-function-easing);
   position: absolute;
@@ -7157,7 +7157,7 @@ html {
 .seed-menu-item__root:before {
   content: "";
   z-index: -1;
-  transition-property: background-color, inset-inline, border-radius;
+  transition-property: background-color, inset-inline-start, inset-inline-end, border-radius;
   transition-duration: var(--seed-duration-color-transition);
   transition-timing-function: var(--seed-timing-function-easing);
   position: absolute;
@@ -10086,7 +10086,7 @@ html {
   content: "";
   z-index: -1;
   border-radius: var(--seed-radius-r3);
-  transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), inset-inline var(--seed-duration-d3) var(--seed-timing-function-easing);
+  transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), inset-inline-start var(--seed-duration-d3) var(--seed-timing-function-easing), inset-inline-end var(--seed-duration-d3) var(--seed-timing-function-easing);
   position: absolute;
   inset: 0;
 }
