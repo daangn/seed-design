@@ -30,5 +30,5 @@ Rspeedy 기반 Lynx SPA 예제 앱이다. Lynx native 기본 장면 검증에 �
 
 ### Lynx 툴체인 버전
 
-- 이 앱은 `@lynx-js/react`·`@lynx-js/react-rsbuild-plugin`·`@lynx-js/rspeedy`·`@lynx-js/config-rsbuild-plugin`을 정확한 버전으로 고정한다. 다른 workspace에서 이 패키지를 올리면 `docs/package.json`과 같은 버전으로 네 패키지를 함께 맞춘다(`@lynx-js/react`는 `bun add`, 나머지는 `bun add -d`). 어긋나면 `captureMainThreadObject ... was not found in '@lynx-js/react/internal'`이나 `worklet-dev-runtime` 오류로 build가 멈춘다.
-- 맞춘 뒤 `bun.lock`에 `lynx-spa/@lynx-js/...` 중첩 항목이 남지 않았는지 확인한다. `bun add`가 `package.json`의 무관한 항목 순서를 바꾸면 되돌리고, `bun install`이 `no changes`인지 확인한다.
+- `@lynx-js/react`·`@lynx-js/react-rsbuild-plugin`·`@lynx-js/rspeedy`·`@lynx-js/config-rsbuild-plugin`은 루트 `package.json`의 `catalog`가 버전을 정하고, 이 앱과 docs는 `"catalog:"`로 참조한다. 네 패키지는 catalog에서 함께 올린다. 하나만 올리면 `captureMainThreadObject ... was not found in '@lynx-js/react/internal'`이나 `worklet-dev-runtime` 오류로 build가 멈춘다.
+- 이 앱이나 docs에서 네 패키지를 정확한 버전으로 따로 고정하지 않는다 → `catalog:` 참조를 유지한다. 바꾼 뒤 `bun.lock`에 `lynx-spa/@lynx-js/...` 중첩 항목이 없는지 확인한다.

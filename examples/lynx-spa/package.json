@@ -14,7 +14,7 @@
     "@karrotmarket/icon-data": "^1.34.0",
     "@karrotmarket/lynx-monochrome-icon": "1.30.0",
     "@karrotmarket/lynx-multicolor-icon": "1.32.0",
-    "@lynx-js/react": "0.125.0",
+    "@lynx-js/react": "catalog:",
     "@seed-design/lynx-css": "workspace:*",
     "@seed-design/lynx-react": "workspace:*",
     "@seed-design/lynx-react-accordion": "workspace:*",
@@ -49,11 +49,11 @@
     "lynx-console": "^0.14.0"
   },
   "devDependencies": {
-    "@lynx-js/config-rsbuild-plugin": "0.3.0",
+    "@lynx-js/config-rsbuild-plugin": "catalog:",
     "@lynx-js/preact-devtools": "^5.0.1-c0c936b",
     "@lynx-js/qrcode-rsbuild-plugin": "^0.7.0",
-    "@lynx-js/react-rsbuild-plugin": "0.20.4",
-    "@lynx-js/rspeedy": "0.18.1",
+    "@lynx-js/react-rsbuild-plugin": "catalog:",
+    "@lynx-js/rspeedy": "catalog:",
     "@lynx-js/types": "4.1.0",
     "@seed-design/rsbuild-plugin-lynx-icon": "workspace:*",
     "@tailwindcss/postcss": "^4.3.3",
