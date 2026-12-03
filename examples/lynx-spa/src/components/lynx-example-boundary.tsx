@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "@lynx-js/react";
 import { ActionButton, Text, VStack } from "@seed-design/lynx-react";
-import type { LynxExampleId, LynxPlaygroundExample } from "../../../../docs/playground/lynx/types";
+import type { LynxExampleId, LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 
 interface LynxExampleBoundaryProps {
   children: ReactNode;

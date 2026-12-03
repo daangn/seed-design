@@ -22,7 +22,6 @@
     "src/**/*.tsx",
     "../../docs/examples/lynx/**/*.ts",
     "../../docs/examples/lynx/**/*.tsx",
-    "../../docs/playground/lynx/**/*.ts",
     "../../docs/registry/lynx/**/*.ts",
     "../../docs/registry/lynx/**/*.tsx"
   ]

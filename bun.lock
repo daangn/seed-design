@@ -63,6 +63,7 @@
         "@sanity/vision": "^4.20.3",
         "@seed-design/css": "workspace:*",
         "@seed-design/dom-utils": "workspace:*",
+        "@seed-design/lynx-examples": "workspace:*",
         "@seed-design/lynx-react": "workspace:*",
         "@seed-design/lynx-react-loop-scroll": "workspace:*",
         "@seed-design/lynx-react-sortable": "workspace:*",
@@ -292,6 +293,7 @@
         "@karrotmarket/lynx-multicolor-icon": "1.32.0",
         "@lynx-js/react": "catalog:",
         "@seed-design/lynx-css": "workspace:*",
+        "@seed-design/lynx-examples": "workspace:*",
         "@seed-design/lynx-react": "workspace:*",
         "@seed-design/lynx-react-accordion": "workspace:*",
         "@seed-design/lynx-react-action-button": "workspace:*",
@@ -514,6 +516,24 @@
         "@seed-design/rootage-artifacts": "3.6.1",
         "@seed-design/rootage-cli": "0.0.0",
         "@seed-design/rootage-core": "0.0.0",
+      },
+    },
+    "packages/lynx-examples": {
+      "name": "@seed-design/lynx-examples",
+      "version": "0.0.0",
+      "dependencies": {
+        "@seed-design/lynx-css": "workspace:*",
+        "@seed-design/lynx-react": "workspace:*",
+      },
+      "devDependencies": {
+        "@lynx-js/react": "catalog:",
+        "@lynx-js/rspeedy": "catalog:",
+        "@types/node": "^25.0.0",
+        "typescript": "^6.0.3",
+      },
+      "peerDependencies": {
+        "@lynx-js/react": ">=0.117.0",
+        "@lynx-js/rspeedy": "catalog:",
       },
     },
     "packages/lynx-qvism-preset": {
@@ -4157,6 +4177,8 @@
     "@seed-design/figma-spec-widget": ["@seed-design/figma-spec-widget@workspace:tools/figma-spec-widget"],
 
     "@seed-design/lynx-css": ["@seed-design/lynx-css@workspace:packages/lynx-css"],
+
+    "@seed-design/lynx-examples": ["@seed-design/lynx-examples@workspace:packages/lynx-examples"],
 
     "@seed-design/lynx-qvism-preset": ["@seed-design/lynx-qvism-preset@workspace:packages/lynx-qvism-preset"],
 

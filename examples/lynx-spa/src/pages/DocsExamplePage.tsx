@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo } from "@lynx-js/react";
 import { Text, VStack } from "@seed-design/lynx-react";
-import { getExampleLayout } from "../../../../docs/playground/lynx/layout";
-import type { LynxPlaygroundExample } from "../../../../docs/playground/lynx/types";
+import { getExampleLayout } from "@seed-design/lynx-examples/layout";
+import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 import { ProgressCircle } from "@/components/ui/progress-circle";
 import { LynxExampleBoundary } from "../components/lynx-example-boundary.jsx";
 

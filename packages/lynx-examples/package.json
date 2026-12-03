@@ -1,0 +1,32 @@
+{
+  "name": "@seed-design/lynx-examples",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./layout": "./src/layout.ts",
+    "./discovery": "./tooling/discovery.ts",
+    "./paths": "./tooling/paths.ts",
+    "./rsbuild": "./tooling/catalog-plugin.ts",
+    "./workspace": "./tooling/workspace.ts"
+  },
+  "scripts": {
+    "prepare-workspace": "bun tooling/prepare-workspace.ts",
+    "typecheck": "bun node_modules/typescript/bin/tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@seed-design/lynx-css": "workspace:*",
+    "@seed-design/lynx-react": "workspace:*"
+  },
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.117.0",
+    "@lynx-js/rspeedy": "catalog:"
+  },
+  "devDependencies": {
+    "@lynx-js/react": "catalog:",
+    "@lynx-js/rspeedy": "catalog:",
+    "@types/node": "^25.0.0",
+    "typescript": "^6.0.3"
+  }
+}

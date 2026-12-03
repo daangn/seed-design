@@ -1,4 +1,4 @@
-import { DOCS_DIRECTORY, REPOSITORY_DIRECTORY } from "./constants.js";
+import { PACKAGE_DIRECTORY, REPOSITORY_DIRECTORY } from "./paths.js";
 import { verifyLynxWorkspace } from "./workspace.js";
 
 const build = Bun.spawnSync(
@@ -7,4 +7,4 @@ const build = Bun.spawnSync(
 );
 if (build.exitCode !== 0) process.exit(build.exitCode);
 await verifyLynxWorkspace();
-console.log(`Lynx workspace 준비를 확인했습니다: ${DOCS_DIRECTORY}`);
+console.log(`Lynx workspace 준비를 확인했습니다: ${PACKAGE_DIRECTORY}`);

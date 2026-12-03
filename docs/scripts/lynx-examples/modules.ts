@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { getExampleLayout } from "../../playground/lynx/layout.js";
+import type { LynxExampleEntry } from "@seed-design/lynx-examples/discovery";
+import { getExampleLayout } from "@seed-design/lynx-examples/layout";
 import { DOCS_DIRECTORY, EXAMPLES_DIRECTORY } from "./constants.js";
-import type { LynxExampleEntry } from "./discovery.js";
 import { getProbelynxExampleId } from "./e2e-manifest.js";
 
 const VIRTUAL_ENTRIES_DIRECTORY = resolve(DOCS_DIRECTORY, ".cache/lynx-entries");
@@ -46,29 +46,4 @@ export function createStandaloneModules(entries: LynxExampleEntry[]): Standalone
   }
 
   return { entries: standaloneEntries, modules };
-}
-
-export function createCatalogModule(entries: LynxExampleEntry[]): string {
-  const items = [...entries]
-    .sort((a, b) => a.id.localeCompare(b.id))
-    .map((entry) => {
-      const [component, scenario] = entry.entryKey.split("/");
-      return [
-        "  {",
-        `    id: ${JSON.stringify(entry.id)},`,
-        `    component: ${JSON.stringify(component)},`,
-        `    scenario: ${JSON.stringify(scenario)},`,
-        `    load: () => import(${JSON.stringify(entry.sourcePath)}),`,
-        "  },",
-      ].join("\n");
-    });
-
-  return [
-    'import type { LynxPlaygroundExample } from "./types";',
-    "",
-    "export const examples = [",
-    ...items,
-    "] as const satisfies readonly LynxPlaygroundExample[];",
-    "",
-  ].join("\n");
 }

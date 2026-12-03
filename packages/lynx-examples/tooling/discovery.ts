@@ -1,6 +1,6 @@
 import { lstat, readdir, realpath } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
-import { EXAMPLES_DIRECTORY } from "./constants.js";
+import { EXAMPLES_DIRECTORY } from "./paths.js";
 
 const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

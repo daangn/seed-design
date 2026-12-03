@@ -36,6 +36,10 @@
         "rootage.config.{js,ts,cjs,mjs}"
       ]
     },
+    "packages/lynx-examples": {
+      "entry": ["src/{contract,layout}.ts", "tooling/*.ts"],
+      "ignoreDependencies": ["@seed-design/lynx-css", "@seed-design/lynx-react"]
+    },
     "packages/qvism-preset": {
       "entry": ["src/index.{ts,tsx,js,jsx}"]
     },

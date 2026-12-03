@@ -21,7 +21,7 @@ Rspeedy 기반 Lynx SPA 예제 앱이다. Lynx native 기본 장면 검증에 �
 
 ### workspace 준비
 
-`dev`·`build`가 먼저 실행하는 `docs/scripts/lynx-examples/prepare-workspace.ts`는 `ultra -r --build --filter @seed-design/lynx-react build`로 `@seed-design/lynx-react`만 빌드한다. filter에 `+`가 없어 headless 등 의존 workspace lib와 config가 쓰는 plugin lib는 빌드하지 않는다.
+`dev`·`build`가 먼저 실행하는 `@seed-design/lynx-examples`의 `prepare-workspace` script는 `ultra -r --build --filter @seed-design/lynx-react build`로 `@seed-design/lynx-react`만 빌드한다. filter에 `+`가 없어 headless 등 의존 workspace lib와 config가 쓰는 plugin lib는 빌드하지 않는다.
 
 1. 새 worktree에서 처음 띄우기 전에 `bun lynx-headless:build`와 `bun --filter @seed-design/rsbuild-plugin-lynx-icon build`를 실행한다. 루트 `lynx:generate`는 icon plugin을 빌드하지 않는다.
 2. icon plugin lib가 없으면 `lynx.config.ts` 로드에서 `ERR_MODULE_NOT_FOUND`로 멈춘다. CSS 컴파일이 실패해도 dev 서버는 bundle URL을 출력한 채 떠 있고 기기에는 빈 화면만 보인다 → 기기 화면을 판정하기 전에 서버 로그의 `ready built in`과 `Module build failed` 여부를 확인한다.

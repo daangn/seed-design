@@ -8,7 +8,7 @@ import {
   PUBLIC_DIRECTORY,
   STAGING_DIRECTORY,
 } from "./constants.js";
-import type { LynxExampleEntry } from "./discovery.js";
+import type { LynxExampleEntry } from "@seed-design/lynx-examples/discovery";
 import { createE2EManifest } from "./e2e-manifest.js";
 import { getLynxExampleBundleKey } from "./modules.js";
 

@@ -1,6 +1,6 @@
 import IconChevronRightLine from "@karrotmarket/lynx-monochrome-icon/IconChevronRightLine";
 import { Box, SuffixIcon, VStack } from "@seed-design/lynx-react";
-import type { LynxPlaygroundExample } from "../../../../docs/playground/lynx/types";
+import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 import { formatLynxExampleName } from "../utils/lynx-example.js";
 import { List, ListButtonItem } from "@/components/ui/list";
 import { ListHeader } from "@/components/ui/list-header";

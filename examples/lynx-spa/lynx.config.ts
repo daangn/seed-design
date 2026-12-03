@@ -5,8 +5,8 @@ import { registerConsoleShortcuts } from "@lynx-js/qrcode-rsbuild-plugin/shortcu
 import { pluginReactLynx } from "@lynx-js/react-rsbuild-plugin";
 import type { RsbuildPlugin, Rspack } from "@lynx-js/rspeedy";
 import { defineConfig } from "@lynx-js/rspeedy";
+import { pluginLynxExamples } from "@seed-design/lynx-examples/rsbuild";
 import { pluginLynxIcon } from "@seed-design/rsbuild-plugin-lynx-icon";
-import { pluginLynxPlayground } from "../../docs/scripts/lynx-examples/playground-plugin.js";
 
 const LYNX_ICON_ASSET_PATTERN =
   /node_modules\/@karrotmarket\/assets-(monochrome|multicolor)\/svg\//;
@@ -51,7 +51,7 @@ function pluginCompatibleQRCode(): RsbuildPlugin {
   };
 }
 
-export default defineConfig(async () => ({
+export default defineConfig({
   source: {
     entry: { main: "./src/index.tsx" },
     define: {
@@ -60,7 +60,7 @@ export default defineConfig(async () => ({
   },
   plugins: [
     pluginCompatibleQRCode(),
-    await pluginLynxPlayground(),
+    pluginLynxExamples(),
     pluginLynxIcon({ include: LYNX_ICON_ASSET_PATTERN }),
     pluginReactLynx({
       targetSdkVersion: "3.9",
@@ -77,11 +77,6 @@ export default defineConfig(async () => ({
   dev: {
     assetPrefix: ASSET_PREFIX,
     writeToDisk: false,
-  },
-  resolve: {
-    alias: {
-      "@/components/ui": resolve(CONFIG_DIRECTORY, "../../docs/registry/lynx/ui"),
-    },
   },
   server: {
     port: Number(process.env.PORT) || 3000,
@@ -130,4 +125,4 @@ export default defineConfig(async () => ({
   environments: {
     lynx: {},
   },
-}));
+});

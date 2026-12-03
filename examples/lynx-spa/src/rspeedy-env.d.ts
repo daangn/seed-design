@@ -9,8 +9,8 @@ declare module "@karrotmarket/icon-data/*.json" {
   export default data;
 }
 
-declare module "lynx-docs-examples" {
-  import type { LynxPlaygroundExample } from "../../../docs/playground/lynx/types";
+declare module "lynx-examples-catalog" {
+  import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 
   export const examples: readonly LynxPlaygroundExample[];
 }
