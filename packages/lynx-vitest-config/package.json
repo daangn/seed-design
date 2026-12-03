@@ -8,6 +8,10 @@
     "./commits": {
       "types": "./src/commits.d.mts",
       "default": "./src/commits.mjs"
+    },
+    "./renders": {
+      "types": "./src/renders.d.mts",
+      "default": "./src/renders.mjs"
     }
   },
   "peerDependencies": {

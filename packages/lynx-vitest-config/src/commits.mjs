@@ -11,7 +11,7 @@ function waitSchedule() {
 }
 
 // 런타임이 `flushOptions.emptyPatch`를 붙이는 조건과 같다. 0.123 미만에는 플래그가 없어 직접 판정한다.
-function isNonEmpty(payload) {
+export function isNonEmpty(payload) {
   const { patchList, delayedRunOnMainThreadData } = JSON.parse(payload.data);
   return (
     patchList.some((patch) => patch.snapshotPatch?.length > 0) ||
@@ -35,13 +35,17 @@ function record(counts) {
   );
 }
 
-export async function measureCommits(action) {
+/**
+ * `action`을 실행하고 commit이 더 생기지 않을 때까지 기다리며 그 사이의 `rLynxChange` payload를 hydration까지 모두 모은다.
+ * `measureCommits`와 `renders.mjs`가 같은 정착 기준을 쓴다.
+ */
+export async function collectCommits(action) {
   // testing-library가 테스트마다 env를 다시 만들므로 호출할 때 app을 찾는다.
   const app = globalThis.lynxTestingEnv.backgroundThread.globalThis.lynx.getNativeApp();
   const original = app.callLepusMethod;
   const commits = [];
   app.callLepusMethod = function (name, payload, ...rest) {
-    if (name === "rLynxChange" && !payload.patchOptions?.isHydration) commits.push(payload);
+    if (name === "rLynxChange") commits.push(payload);
     return original.call(this, name, payload, ...rest);
   };
   try {
@@ -57,6 +61,13 @@ export async function measureCommits(action) {
   } finally {
     app.callLepusMethod = original;
   }
+  return commits;
+}
+
+export async function measureCommits(action) {
+  const commits = (await collectCommits(action)).filter(
+    (payload) => !payload.patchOptions?.isHydration,
+  );
   const counts = {
     total: commits.length,
     nonEmpty: commits.filter(isNonEmpty).length,
