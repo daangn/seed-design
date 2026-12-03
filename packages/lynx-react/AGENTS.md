@@ -8,6 +8,7 @@
 
 - `bun --filter @seed-design/lynx-react test`: Vitest와 ReactLynx Testing Library
 - `bun --filter @seed-design/lynx-react typecheck`: 소스와 테스트 tsconfig를 둘 다 검사
+- 렌더 스냅숏 갱신 → 패키지 디렉터리에서 `bun run test <경로 일부> -u`. CI와 같은 비교는 `CI=1 bun run test <경로 일부>`(새 스냅숏도 실패로 본다)
 
 ## 규칙
 
@@ -62,8 +63,35 @@ Menu·Select·HelpBubble처럼 화면 위에 뜨는 레이어의 host 규칙이�
 
 ### 렌더 스냅숏
 
-- 렌더·commit 수는 `@seed-design/lynx-vitest-config/renders`의 `expectRenderSnapshot`으로 잰다.
+Lynx 패키지의 렌더·commit 측정 규칙이다. headless(`packages/lynx-react-headless/AGENTS.md`)와 문서 예제(`packages/lynx-examples/AGENTS.md`)의 시나리오 테스트도 이 규칙을 따른다.
+
+- 측정은 `@seed-design/lynx-vitest-config/renders`의 `await expectRenderSnapshot(action, hint)` 하나로 한다. `action`을 실행하고 commit이 더 생기지 않고 예약된 `lynx.requestAnimationFrame`이 없을 때까지 기다린 뒤, 그 구간을 테스트 파일 옆 `__snapshots__/`와 비교한다. `hint`는 스냅숏 이름이 된다 → `"mount"`, `"rerender"`, `"toggle on"`처럼 측정 구간을 쓴다.
+- 기기처럼 `render(ui, { enableMainThread: true, enableBackgroundThread: true })`로 렌더하고, mount는 `render()` 호출 자체를 감싸 hydration commit까지 잰다.
+- 한 파일에서 dual-thread render 뒤에 single-thread render를 하면 ref 식별자가 섞여 ref 테스트가 깨진다 → 렌더 시나리오 블록은 single-thread 테스트들 뒤, 파일 끝에 둔다.
 - 같은 이벤트 key에 Main Thread handler가 있으면 테스트 런타임이 Background handler를 부르지 않는다 → `useScaleFeedback`의 `main-thread:bindlayoutchange`처럼 측정을 덮는 handler는 mock에서 뺀다.
+
+스냅숏 읽기:
+
+- `renders`: background thread 함수 컴포넌트의 렌더 수. 키는 `displayName`(없으면 함수 이름)이다. 스타일드 부품과 headless 부품이 같은 이름(`SwitchControl` 등)이면 합쳐 세므로 2는 두 레이어가 한 번씩 렌더된 것이다. Provider는 `Context`로 센다.
+- `commits.total`: `rLynxChange` 수(hydration 포함). 빈 commit도 native 왕복 비용이다.
+- `commits.nonEmpty`: snapshot patch나 Main Thread 함수 호출을 실은 commit 수.
+- `total`: 같은 테스트의 두 번째 측정부터 붙는 누적값.
+
+비교 범위:
+
+- 스냅숏은 개발 버전(lockfile의 `@lynx-js/react` 0.125.x)에서만 비교한다. 다른 버전(peer 하한 matrix 0.117.0)에서는 `action`만 실행한다. 개발 버전을 바꾸면 `packages/lynx-vitest-config/src/index.mjs`의 기준 버전을 함께 바꾸고 스냅숏을 다시 잰다.
+- 값은 lockfile 설치 그대로 `bun utils:build && bun lynx-headless:build` 뒤에 잰다. headless `lib/`가 오래되면 값이 틀린다.
+- 스냅숏 diff는 리뷰 대상이다. 컴포넌트·headless 동작을 바꿨으면 바뀐 스냅숏마다 늘거나 준 이유를 설명할 수 있어야 한다.
+
+이상 신호. 측정값이 아래에 해당하면 스냅숏을 그대로 갱신하지 말고 원인을 찾아 고치거나, 고치지 못하면 원인 위치와 함께 보고한다.
+
+- 같은 props·같은 element rerender에서 `nonEmpty` > 0. 부모 rerender가 보내는 빈 commit 1회(`total: 1, nonEmpty: 0`)는 구조상 남는다.
+- 값이 같은 native 이벤트(같은 폭의 `layoutchange`, `load` 재발화)를 다시 보냈는데 렌더나 commit이 생긴다.
+- 한 상호작용에서 관련 없는 형제나 항목 전체가 다시 렌더된다. 항목 수를 바꿔 같은 상호작용을 재면 `renders`·`commits.total`이 항목 수에 비례해 는다.
+- 한 컴포넌트가 한 상호작용에서 3회 이상 렌더된다(같은 이름의 스타일드·headless 합산은 레이어 수로 나눠 본다).
+- mount가 항목 수에 비례한 commit을 만든다.
+- disabled 상태의 상호작용이 렌더나 commit을 만든다.
+- `Commits did not settle after N schedules.` 오류. commit이나 frame 예약이 끝없이 이어진다.
 
 ### 웹과의 차이 문서화
 
