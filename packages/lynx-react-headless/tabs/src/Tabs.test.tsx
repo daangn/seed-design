@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
-import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
+import { act, createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 
 import * as Tabs from "./Tabs.namespace.js";
@@ -1061,4 +1062,126 @@ it("keeps children mounted when the public TabsProvider receives a value", () =>
   const { rerender } = render(<Example enabled={false} />);
   rerender(<Example enabled />);
   expect(mount).toHaveBeenCalledTimes(1);
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// trigger 수를 바꿔 같은 상호작용을 재면 항목 수에 비례하는 렌더·commit이 스냅숏 차이로 드러난다.
+describe("Tabs render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function values(count: number) {
+    return Array.from({ length: count }, (_, index) => `tab-${index}`);
+  }
+
+  function CountedTabs({
+    count,
+    disabled,
+    ...rootProps
+  }: Tabs.RootProps & { count: number; disabled?: string }) {
+    return (
+      <Tabs.Root {...rootProps}>
+        <Tabs.List>
+          {values(count).map((value) => (
+            <Tabs.Trigger key={value} value={value} disabled={value === disabled}>
+              {value}
+            </Tabs.Trigger>
+          ))}
+          <Tabs.Indicator />
+        </Tabs.List>
+        {values(count).map((value) => (
+          <Tabs.Content key={value} value={value}>
+            {value}
+          </Tabs.Content>
+        ))}
+      </Tabs.Root>
+    );
+  }
+
+  function triggerAt(container: HTMLElement, index: number) {
+    const trigger = container.querySelectorAll('[accessibility-role-description="tab"]')[index];
+    if (!trigger) throw new Error(`Expected trigger ${index} to exist.`);
+    return trigger;
+  }
+
+  // 기기처럼 trigger마다 layoutchange를 따로 보낸다.
+  async function layoutTriggers(container: HTMLElement, width: number) {
+    for (const trigger of container.querySelectorAll('[accessibility-role-description="tab"]')) {
+      fireLayoutChange(trigger, width);
+      await waitSchedule();
+    }
+  }
+
+  async function mount(ui: React.ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    await expectRenderSnapshot(() => layoutTriggers(view.container, 80), "trigger layout");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i triggers", async (count) => {
+    const view = await mount(<CountedTabs count={count} defaultValue="tab-0" />);
+    await expectRenderSnapshot(() => layoutTriggers(view.container, 80), "same trigger layout");
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedTabs count={count} defaultValue="tab-0" />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(triggerAt(view.container, 1)), "select second");
+    expect(triggerAt(view.container, 1)).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<CountedTabs count={3} value="tab-0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedTabs count={3} value="tab-1" />),
+      "select second",
+    );
+    expect(triggerAt(view.container, 1)).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("disabled trigger", async () => {
+    const view = await mount(<CountedTabs count={3} defaultValue="tab-0" disabled="tab-1" />);
+    await expectRenderSnapshot(
+      () => fireEvent.touchstart(triggerAt(view.container, 1), {}),
+      "press",
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(triggerAt(view.container, 1)), "tap");
+    expect(triggerAt(view.container, 1)).toHaveAttribute("accessibility-value", "not selected");
+  });
+
+  it("carousel swipe", async () => {
+    function CarouselTabs() {
+      return (
+        <Tabs.Root defaultValue="tab-0">
+          <Tabs.List>
+            {values(3).map((value) => (
+              <Tabs.Trigger key={value} value={value}>
+                {value}
+              </Tabs.Trigger>
+            ))}
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Carousel swipeable>
+            <Tabs.CarouselCamera>
+              {values(3).map((value) => (
+                <Tabs.Content key={value} value={value}>
+                  {value}
+                </Tabs.Content>
+              ))}
+            </Tabs.CarouselCamera>
+          </Tabs.Carousel>
+        </Tabs.Root>
+      );
+    }
+    const view = await mount(<CarouselTabs />);
+    const pager = view.container.querySelector("viewpager");
+    if (!pager) throw new Error("Expected viewpager.");
+    await expectRenderSnapshot(() => {
+      fireViewPagerEvent(pager, "willchange", { index: 1, isDragged: true });
+      fireViewPagerEvent(pager, "change", { index: 1, isDragged: true });
+      fireEvent.touchend(pager, {});
+    }, "swipe to second");
+    expect(triggerAt(view.container, 1)).toHaveAttribute("accessibility-value", "selected");
+  });
 });

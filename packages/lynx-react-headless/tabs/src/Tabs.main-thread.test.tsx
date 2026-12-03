@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as Tabs from "./Tabs.namespace.js";
@@ -95,8 +96,7 @@ describe("Tabs headless main-thread indicator", () => {
     });
     expect(getTrigger(container, "two")).toHaveAttribute("accessibility-value", "selected");
 
-    fireEvent.tap(getTrigger(container, "one"));
-    await waitSchedule();
+    await expectRenderSnapshot(() => fireEvent.tap(getTrigger(container, "one")), "select one");
     const firstStyle = { transform: "translateX(0px)", width: "80px" };
     expect(getProbeState(container, "indicator-style")).toEqual({
       style: firstStyle,
@@ -108,8 +108,11 @@ describe("Tabs headless main-thread indicator", () => {
     // 실제 MT setter 입력을 관찰하고 원래 setter도 실행한다.
     const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
     try {
-      fireBindEvent(pager, "offsetchange", { offset: 0.5 });
-      await waitSchedule();
+      // drag 중 indicator는 Main Thread에서만 움직인다. background 렌더·commit이 없어야 한다.
+      await expectRenderSnapshot(
+        () => fireBindEvent(pager, "offsetchange", { offset: 0.5 }),
+        "drag offset",
+      );
       expect(addInlineStyle.mock.calls).toEqual([
         [indicator, "transform", "translateX(40px)"],
         [indicator, "width", "90px"],

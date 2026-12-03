@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { Switch, useSwitchContext } from "./index.js";
 
@@ -208,5 +209,59 @@ describe("Switch.Root", () => {
 
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Switch.Thumb />)).toThrow();
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Switch render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: Switch.RootProps) {
+    return (
+      <Switch.Root className="switch" {...props}>
+        <State />
+      </Switch.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(root(), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(root(), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
+    expect(root()).toHaveTextContent("checked=true");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [checked, setChecked] = useState(false);
+      return <Example checked={checked} onCheckedChange={setChecked} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
+    expect(root()).toHaveTextContent("checked=true");
+  });
+
+  it("controlled checked prop change", async () => {
+    const view = await mount(<Example checked={false} />);
+    await expectRenderSnapshot(() => view.rerender(<Example checked />), "check");
+    expect(root()).toHaveTextContent("checked=true");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<Example disabled />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(root(), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap disabled");
+    expect(root()).toHaveTextContent("checked=false");
+    await expectRenderSnapshot(() => view.rerender(<Example />), "enable");
   });
 });

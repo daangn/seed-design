@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`remeasures changed inset expressions without looping on inline hook options > swap insets 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 2,
+    "List": 2,
+    "Memo(TabsProvider)": 1,
+    "Subject": 1,
+    "TabsProvider": 1,
+    "TabsRoot": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+}
+`;

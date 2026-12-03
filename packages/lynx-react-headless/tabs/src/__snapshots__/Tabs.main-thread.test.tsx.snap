@@ -1,0 +1,54 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Tabs headless main-thread indicator > keeps measured, selected and settled indicator geometry consistent with main-thread offsets > drag offset 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 8,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 5,
+      "ContextProbe": 1,
+      "IndicatorProbe": 1,
+      "Memo(TabsProvider)": 1,
+      "TabsCarouselCamera": 1,
+      "TabsContent": 2,
+      "TabsIndicator": 1,
+      "TabsList": 1,
+      "TabsProvider": 1,
+      "TabsRoot": 1,
+      "TabsTrigger": 2,
+      "TabsTriggerStateProvider": 1,
+    },
+  },
+}
+`;
+
+exports[`Tabs headless main-thread indicator > keeps measured, selected and settled indicator geometry consistent with main-thread offsets > select one 1`] = `
+{
+  "commits": {
+    "nonEmpty": 8,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 5,
+    "ContextProbe": 1,
+    "IndicatorProbe": 1,
+    "Memo(TabsProvider)": 1,
+    "TabsCarouselCamera": 1,
+    "TabsContent": 2,
+    "TabsIndicator": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsRoot": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerStateProvider": 1,
+  },
+}
+`;
