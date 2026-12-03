@@ -16,7 +16,7 @@
     "typecheck": "bun node_modules/typescript/bin/tsc -p tsconfig.json && bun node_modules/typescript/bin/tsc -p tsconfig.tooling.json"
   },
   "dependencies": {
-    "@karrotmarket/lynx-monochrome-icon": "1.30.0",
+    "@karrotmarket/lynx-monochrome-icon": "1.32.0",
     "@karrotmarket/lynx-multicolor-icon": "1.32.0",
     "@seed-design/lynx-css": "workspace:*",
     "@seed-design/lynx-react": "workspace:*",
