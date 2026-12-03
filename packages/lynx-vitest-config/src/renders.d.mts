@@ -3,6 +3,7 @@
  * 스냅숏은 `{ renders, commits: { total, nonEmpty } }`다.
  * - `renders`: background thread 함수 컴포넌트 렌더 수. 컴포넌트 이름(`displayName` 우선)이 키이고 키는 정렬되어 있다.
  * - `commits`: `rLynxChange` 수. `measureCommits`와 달리 hydration commit도 센다.
+ * - `total`: 같은 테스트에서 두 번째 호출부터 붙는다. 그 테스트의 첫 호출부터 이번 호출까지 `renders`·`commits`를 더한 값이다.
  *
  * 반드시 `await`한다. 개발 버전이 아닌 `@lynx-js/react`(peer 하한 matrix)에서는 `action`만 실행하고 비교하지 않는다.
  */

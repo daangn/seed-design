@@ -1,4 +1,4 @@
-import { expect, inject } from "vitest";
+import { expect, inject, onTestFinished } from "vitest";
 
 import { collectCommits, isNonEmpty } from "./commits.mjs";
 
@@ -6,6 +6,10 @@ function componentName(type) {
   if (typeof type !== "function") return undefined;
   const name = type.displayName || type.name || "Anonymous";
   return name === "Fragment" ? undefined : name;
+}
+
+function sortKeys(record) {
+  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
 async function measureRenders(action) {
@@ -26,9 +30,36 @@ async function measureRenders(action) {
     options.__r = previousRender;
   }
   return {
-    renders: Object.fromEntries([...renders].sort(([a], [b]) => (a < b ? -1 : 1))),
+    renders: sortKeys(Object.fromEntries(renders)),
     commits: { total: commits.length, nonEmpty: commits.filter(isNonEmpty).length },
   };
+}
+
+function add(total, metrics) {
+  const renders = { ...total.renders };
+  for (const [name, count] of Object.entries(metrics.renders)) {
+    renders[name] = (renders[name] ?? 0) + count;
+  }
+  return {
+    renders: sortKeys(renders),
+    commits: {
+      total: total.commits.total + metrics.commits.total,
+      nonEmpty: total.commits.nonEmpty + metrics.commits.nonEmpty,
+    },
+  };
+}
+
+// 테스트마다 앞선 측정의 합. 테스트가 끝나면 지워 다음 테스트나 retry로 넘기지 않는다.
+const totalsByTest = new Map();
+
+function accumulate(metrics) {
+  const { testPath, currentTestName } = expect.getState();
+  const key = `${testPath}\0${currentTestName}`;
+  const previous = totalsByTest.get(key);
+  if (previous === undefined) onTestFinished(() => totalsByTest.delete(key));
+  const total = previous === undefined ? metrics : add(previous, metrics);
+  totalsByTest.set(key, total);
+  return previous === undefined ? metrics : { ...metrics, total };
 }
 
 export async function expectRenderSnapshot(action) {
@@ -36,5 +67,5 @@ export async function expectRenderSnapshot(action) {
     await collectCommits(action);
     return;
   }
-  expect(await measureRenders(action)).toMatchSnapshot();
+  expect(accumulate(await measureRenders(action))).toMatchSnapshot();
 }
