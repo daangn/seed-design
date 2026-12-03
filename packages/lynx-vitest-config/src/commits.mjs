@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 
-const MAX_SETTLE_ROUNDS = 20;
+// lynx-ui presence는 animation 시작을 최대 24 frame 기다린다. 열기·닫기가 한 측정 안에서 끝나도록 여유를 둔다.
+const MAX_SETTLE_ROUNDS = 60;
 
 // 테스트가 rAF를 수동 큐로 바꾸거나 timer를 가짜로 바꿔도 측정이 정착하도록, import 시점의 원래 함수를 쓴다.
 const realRequestAnimationFrame = globalThis.requestAnimationFrame;
@@ -16,6 +17,30 @@ async function waitSchedule() {
   await new Promise((resolve) => realRequestAnimationFrame(() => realSetTimeout(resolve)));
 }
 
+// 테스트 환경에는 `lynx.requestAnimationFrame`이 없다. `setup.mjs`가 실제 frame으로 이어 주고, 정착은 남은 frame까지 기다린다.
+// 테스트가 자기 구현으로 덮어쓰면 여기서 세지 않는다.
+const pendingFrames = new Set();
+
+export function installLynxAnimationFrames(lynx) {
+  lynx.requestAnimationFrame = (callback) => {
+    const handle = realRequestAnimationFrame((time) => {
+      pendingFrames.delete(handle);
+      callback(time);
+    });
+    pendingFrames.add(handle);
+    return handle;
+  };
+  lynx.cancelAnimationFrame = (handle) => {
+    pendingFrames.delete(handle);
+    globalThis.cancelAnimationFrame(handle);
+  };
+}
+
+export function cancelLynxAnimationFrames() {
+  for (const handle of pendingFrames) globalThis.cancelAnimationFrame(handle);
+  pendingFrames.clear();
+}
+
 // 런타임이 `flushOptions.emptyPatch`를 붙이는 조건과 같다. 0.123 미만에는 플래그가 없어 직접 판정한다.
 export function isNonEmpty(payload) {
   const { patchList, delayedRunOnMainThreadData } = JSON.parse(payload.data);
@@ -26,7 +51,7 @@ export function isNonEmpty(payload) {
 }
 
 /**
- * `action`을 실행하고 commit이 더 생기지 않을 때까지 기다리며 그 사이의 `rLynxChange` payload를 hydration까지 모두 모은다.
+ * `action`을 실행하고 commit이 더 생기지 않고 예약된 `lynx.requestAnimationFrame`이 없을 때까지 기다리며 그 사이의 `rLynxChange` payload를 hydration까지 모두 모은다.
  */
 export async function collectCommits(action) {
   // testing-library가 테스트마다 env를 다시 만들므로 호출할 때 app을 찾는다.
@@ -40,7 +65,7 @@ export async function collectCommits(action) {
   try {
     await action();
     let settledAt = -1;
-    for (let round = 0; settledAt !== commits.length; round++) {
+    for (let round = 0; settledAt !== commits.length || pendingFrames.size > 0; round++) {
       if (round === MAX_SETTLE_ROUNDS) {
         throw new Error(`Commits did not settle after ${MAX_SETTLE_ROUNDS} schedules.`);
       }

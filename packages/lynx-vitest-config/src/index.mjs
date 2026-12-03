@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { defineConfig, mergeConfig } from "vitest/config";
 
@@ -26,13 +27,15 @@ async function createTestingLibraryConfig() {
   }
 }
 
-export async function createLynxVitestConfig() {
+// `include`: 테스트 파일 glob. 기본은 대상 옆 `src/**/*.test.{ts,tsx}`다.
+export async function createLynxVitestConfig({ include = ["src/**/*.test.{ts,tsx}"] } = {}) {
   const measured = isMeasuredVersion();
   return mergeConfig(
     await createTestingLibraryConfig(),
     defineConfig({
       test: {
-        include: ["src/**/*.test.{ts,tsx}"],
+        include,
+        setupFiles: [fileURLToPath(new URL("./setup.mjs", import.meta.url))],
         // `renders.mjs`가 같은 판정으로 렌더 스냅숏 비교 여부를 정한다.
         provide: { seedLynxMeasuredVersion: measured },
         // 비교하지 않는 버전에서는 렌더 스냅숏이 obsolete로 남는다. CI 기본값 "none"은 이를 실패로 보므로 "new"로 둔다.
