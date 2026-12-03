@@ -135,6 +135,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .seed-accordion__trigger--variant_inline:before {
+      transition: none;
+    }
+
     .seed-accordion__trigger--variant_inline:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]):before {
       background-color: var(--seed-color-bg-transparent-pressed);
       inset-inline: var(--seed-dimension-x1_5);
@@ -173,6 +177,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .seed-accordion__trigger--variant_separated:before {
+      transition: none;
+    }
+
     .seed-accordion__trigger--variant_separated:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]):before {
       background-color: var(--seed-color-bg-transparent-pressed);
     }
