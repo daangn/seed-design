@@ -20,6 +20,7 @@
 - `children` → `{...nativeProps}`에 섞지 않는다. `const { children, ...nativeProps } = restProps`로 분리해 JSX children으로 넘긴다.
 - ref → `forwardRef`에서 null ref를 Lynx primitive에 넘기지 않는다. `{...(ref ? { ref } : {})}`로 있을 때만 전달한다.
 - CSS `inherit` → Lynx가 지원하지 않는다. 필요한 값은 요소에 직접 적용한다.
+- `.at()`·`toSorted()` 같은 ES2022+ 배열 메서드, `Object.hasOwn`, `URL`·`URLSearchParams`, `Intl.DateTimeFormat` 등은 일부 Lynx 런타임과 Android에 없다 → 메시지가 알려 주는 대체 코드를 쓴다. `seed/no-unsupported-lynx-runtime-api`가 막는다. Node에서 도는 테스트 파일은 제외한다. 기기에서 새 미지원 API를 발견하면 이 규칙 목록에 추가한다.
 
 ### 파일과 공개 API
 
