@@ -10,8 +10,8 @@ tools: Read, Glob, Grep, Bash
 
 ## 절차
 
-- 컴포넌트 관련 파일 → `bun skills/seed-component/scripts/component-map.ts <ComponentName>`을 실행한다. 한 번에 한 컴포넌트다. 필드 해석은 `skills/seed-component/references/component-map.md`를 따르고, 결과에 나온 경로만 보고한다. `component.state`가 `ambiguous`면 `ambiguities` 후보로 다시 조회하고, `not-found`면 Glob으로 `**/<kebab-name>*`을 찾는다.
-- 색상 토큰 사용처 → `bun skills/seed-component/scripts/token-map.ts '<token>'`
+- 컴포넌트 관련 파일 → Glob으로 `**/<kebab-name>*`·`**/<ComponentName>*`을 찾고, `grep -rln --exclude-dir=node_modules '<ComponentName>\|<kebab-name>'`로 참조 경로를 보탠다. 찾은 경로만 보고한다.
+- 색상 토큰 사용처 → `grep -rn --exclude-dir=node_modules '<token>'`
 - 패키지 의존 방향과 생성 단계 → `ARCHITECTURE.md`「패키지 의존 방향」「생성 파이프라인」을 인용한다. 흐름을 새로 그리지 않는다.
 - 변경 유형별로 먼저 열 경로 → `ARCHITECTURE.md`「변경 유형별 시작 경로」
 - workspace 의존 → `grep -l "@seed-design" packages/*/package.json packages/react-headless/*/package.json packages/lynx-react-headless/*/package.json`, import 참조 → `grep -rn --exclude-dir=node_modules "from ['\"]@seed-design/" packages/`

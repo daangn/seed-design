@@ -94,11 +94,9 @@ export default defineConfig({
       "**/bin",
       "**/__testfixtures__/**",
       ...generatedIgnorePatterns,
-      // Symlinks to skills/ and node_modules. Biome did not follow them; Oxlint would lint the targets twice.
+      // Symlinks to skills/. Biome did not follow them; Oxlint would lint the targets twice.
       ".agents/skills",
       ".claude/skills",
-      ".claude/plugins/seed-design/skills",
-      "skills/lynx-devtool",
     ],
     rules: {
       "eslint/array-callback-return": ["error", { checkForEach: true }],

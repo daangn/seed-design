@@ -1,22 +1,19 @@
 # skills
 
-저장소 전용 Skill의 단일 원천이다. `.claude/skills`, `.claude/plugins/seed-design/skills`, `.agents/skills`는 이 디렉터리를 가리키는 symlink다 → symlink 쪽 경로를 고치지 말고 여기를 고친다.
+SEED를 쓰는 외부 프로젝트에 배포하는 공개 Skill의 원천이다. `.claude/skills`, `.agents/skills`는 이 디렉터리를 가리키는 symlink다 → symlink 쪽 경로를 고치지 말고 여기를 고친다.
 
 ## 검증
 
-- `scripts/`를 고쳤으면 그 script를 설명하는 reference의 예시 명령으로 실행하고, 인자·출력 필드가 설명과 맞는지 확인한다.
-- reference 파일명·경로나 다른 문서가 링크하는 제목을 바꿨으면 `SKILL.md`와 다른 문서에서 옛 경로·anchor를 검색해 함께 고친다.
+- reference·rule 파일명·경로나 다른 문서가 링크하는 제목을 바꿨으면 `SKILL.md`와 `docs/content/ai-integration/skill/*.mdx`에서 옛 경로·anchor를 검색해 함께 고친다. 문서가 `doc-gen:file`로 Skill 파일을 직접 읽으므로 `bun docs:test`로 확인한다.
 
 ## 규칙
 
 ### 디렉터리
 
-- 새 Skill 디렉터리는 `seed-*` 접두사의 kebab-case로 만들고 `SKILL.md`를 둔다. 기존 `chromatic-diff`는 예외다.
-- 외부 패키지가 배포하는 Skill은 복사하지 않고 루트 devDependency로 버전을 고정한 뒤 `node_modules`의 패키지 디렉터리를 가리키는 symlink로 둔다. 디렉터리명은 Skill의 `name`과 같게 한다(예: `lynx-devtool` → `@lynx-js/skill-lynx-devtool`, CLI `agent-lynx`와 같은 버전). 버전을 올릴 때는 두 패키지를 함께 올린다.
-- 부가 자료는 해당 Skill의 `references/`, `scripts/`, `assets/`에 두고 상대 경로는 Skill 디렉터리 기준으로 쓴다. `agents/openai.yaml`은 OpenAI 에이전트용 표시 metadata다.
-- 여러 Skill이 공유하는 규칙은 각 Skill에 복사하지 말고 이 파일이나 공통 reference 한 곳에 둔다.
-- 실수·우회책에서 얻은 경험은 [학습 기록 관리 규칙](../.agents/learnings/AGENTS.md)에 따라 정리한다. 항상 지킬 규칙으로 확인되면 가장 직접적인 Skill reference로 승격하고 원래 교훈에 이동 경로를 남긴다. 저장소의 학습 경로나 본문을 외부 배포용 `seed-design` Skill에 추가하지 않는다 → 저장소 내부 진입 규칙에서 연결한다.
-- 말투는 루트 `AGENTS.md`「문서」대로 한다체다. 예외: `seed-design`은 `docs/content/ai-integration/skill/`에 그대로 노출되고 외부 프로젝트에 배포되는 공개 Skill이라 합니다체를 유지하고, `chromatic-diff`는 영어 원문을 유지한다.
+- 이 디렉터리에는 외부 사용자용 공개 Skill만 둔다. 저장소 작업 절차를 담은 Skill을 추가하지 않는다 → 저장소 규칙은 가장 좁은 경로의 `AGENTS.md`에 둔다.
+- Skill 디렉터리는 kebab-case로 만들고 `SKILL.md`를 둔다. 부가 자료는 해당 Skill의 `references/`, `rules/`, `assets/`에 두고 상대 경로는 Skill 디렉터리 기준으로 쓴다.
+- `seed-design`은 `docs/content/ai-integration/skill/`에 그대로 노출되고 `npx skills add`로 배포된다. 저장소의 학습 경로나 저장소 내부 절차를 넣지 않는다 → 외부 프로젝트에서 그대로 성립하는 내용만 쓴다.
+- 말투는 합니다체다. 공개 문서와 함께 노출되기 때문이다.
 
 ### `SKILL.md`
 

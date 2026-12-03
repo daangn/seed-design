@@ -40,15 +40,9 @@ bun packages:build
 
 경로별 테스트 명령어는 [AGENTS.md](./AGENTS.md)의 「검증」에 정리돼 있습니다.
 
-## 컴포넌트 작업
-
-컴포넌트를 추가하거나 여러 레이어(rootage 스키마 → qvism recipe → react 패키지 → 문서)에 걸친 변경을 할 때는 레포에 포함된 `seed-component` 스킬을 참고해 주세요. 플랫폼 결정, 카테고리별 패턴, 작업 순서와 검증까지 안내합니다.
-
-Claude Code를 쓰신다면 클론 직후 `/seed-component`로 바로 사용할 수 있습니다. `skills/`가 원천이고 `.claude/skills`가 이 디렉터리로의 심링크입니다.
-
 ## changeset
 
-사용자에게 보이는 변경(기능 추가, 버그 픽스, 스타일 변경)에는 changeset이 필요합니다. `.changeset/*.md`를 직접 작성하지 말고 `seed-change` 스킬의 changeset 분기를 사용해 주세요. 변경된 패키지 후보를 찾고 bump와 유저향 메시지를 확정합니다. Claude Code에서는 `/seed-change`입니다.
+사용자에게 보이는 변경(기능 추가, 버그 픽스, 스타일 변경)에는 changeset이 필요합니다.
 
 문서 수정이나 내부 리팩터링만 있다면 changeset 없이 올려도 됩니다.
 

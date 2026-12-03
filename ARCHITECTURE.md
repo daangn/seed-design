@@ -38,9 +38,3 @@ Rootage YAML이 토큰과 컴포넌트 스키마의 원천이다. 생성 단계�
 - 문서·registry → `docs/`의 대상 하위 경로 (content 영역·section 구조를 바꿀 때만 `packages/docs-mcp/src/config.ts`)
 - Rootage CDN·릴리스 → `tools/rootage-cdn/` (`packages/rootage/`, `.github/workflows/`)
 - 공개 API 표면 diff → `tools/extract-api-surface/` (`.github/workflows/api-surface-diff*.yml`, `.github/scripts/build-api-surface-diff-comment.ts`, `.github/scripts/list-public-packages.ts`)
-
-## 변경 전 영향도 분석
-
-- 컴포넌트 → `bun skills/seed-component/scripts/component-map.ts <ComponentName>`로 원천·생성물·구현·registry·문서·예제·테스트 경로를 한 번에 조회한다. 결과 해석은 `skills/seed-component/references/component-map.md`를 따른다.
-- 색상 토큰 → `bun skills/seed-component/scripts/token-map.ts '<token>'`로 원천·alias·사용처·생성 표면을 조회한다. 대비 검사와 결과 해석은 `skills/seed-component/references/color-token-analysis.md`를 따른다.
-- 두 결과로 여러 패키지·플랫폼의 변경 순서나 changeset 범위를 정할 수 없으면 `seed-change` Skill의 읽기 전용 계획을 쓴다.

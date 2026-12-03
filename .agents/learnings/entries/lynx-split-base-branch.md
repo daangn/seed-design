@@ -10,7 +10,7 @@ related: ["workspace-installation", "verify-baseline-test-failures"]
 
 ## 교훈과 다음 행동
 
-- 폐기: `refactor-lynx-components`는 #2394로 `major`에 병합된 뒤 2026-10-15 dev에 선형 rebase되었고(`2d2f4dfe6..e056828c1`), 1.0.0 릴리스(#2484) 뒤 삭제되었다. Lynx 작업도 이제 dev 기준이라 아래 기준 브랜치 확인 절차는 적용할 작업이 없다. 일반 절차인 `--onto` 이동은 `skills/seed-change/references/submit.md`, 학습 기록 커밋 분리는 `.agents/learnings/AGENTS.md`「기록과 정리」가 맡는다.
+- 폐기: `refactor-lynx-components`는 #2394로 `major`에 병합된 뒤 2026-10-15 dev에 선형 rebase되었고(`2d2f4dfe6..e056828c1`), 1.0.0 릴리스(#2484) 뒤 삭제되었다. Lynx 작업도 이제 dev 기준이라 아래 기준 브랜치 확인 절차는 적용할 작업이 없다. 학습 기록 커밋 분리는 `.agents/learnings/AGENTS.md`「기록과 정리」가 맡는다.
 - 작업 시작과 제출 직전에 선례 PR의 현재 위치를 확인하고, 작업 브랜치 기준과 PR base를 그 브랜치에 맞춘다.
   - `gh pr list --state all --search '<선례 컴포넌트> headless' --json number,title,baseRefName,state`
   - `git branch -a --contains <선례 sha>` → `git show origin/<branch>:<경로>`로 선례 파일을 읽는다.
@@ -44,3 +44,4 @@ related: ["workspace-installation", "verify-baseline-test-failures"]
 - 2026-09-29: Dialog 작업에서 같은 누락이 반복된 근거를 추가했다.
 - 2026-10-22: `refactor-lynx-components`가 dev에 rebase된 뒤 삭제되어 기준 브랜치 확인 절차가 더는 쓰이지 않으므로 `retired`로 바꿨다. 일반화할 수 있는 절차는 `seed-change` submit 참조와 learnings 규칙에 이미 있다.
 - 2026-12-03: Lynx 예제 원천·layout 계약·workspace 준비 script가 `packages/lynx-examples`로 이동해 경로를 고쳤다. 실행 재검증은 하지 않았다.
+- 2026-12-03: 작업자용 Skill이 저장소에서 빠져 폐기 문단의 `--onto` 절차 참조를 지웠다. 아래 폐기된 본문의 Skill 언급은 당시 기록으로 남긴다.

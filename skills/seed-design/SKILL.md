@@ -21,20 +21,6 @@ SEED Design의 공식 문서와 CLI를 단일 원천으로 사용합니다. 이 
 
 공통 스펙이나 Foundations만 묻는다면 프로젝트가 없어도 바로 공통 문서를 읽습니다. 구현 코드까지 함께 묻는다면 공통 문서를 먼저 읽은 다음, 플랫폼을 판별하고 해당 플랫폼 문서를 결합합니다.
 
-### SEED 저장소 작업 라우팅
-
-현재 저장소의 `package.json` 이름이 `@seed-design/project`이고 요청이 소비자 안내가 아닌 저장소 작업이면 아래 전용 스킬을 먼저 읽습니다. 이 표는 입구만 제공하며 각 절차를 이 문서에 복사하지 않습니다.
-
-| 요청 | 사용할 스킬 |
-|---|---|
-| 컴포넌트 경로·API 비교·색상 토큰 조사, 구현·예제 작성 | [`seed-component`](../seed-component/SKILL.md) |
-| 공통 가이드 MDX·Figma SEED-Docs 페이지·React·Lynx 문서 작성, Figma에서 가이드 이관 | [`seed-component-docs`](../seed-component-docs/SKILL.md) |
-| 변경 영향·검증·기준 브랜치 계획, changeset, 명시 요청된 제출 | [`seed-change`](../seed-change/SKILL.md) |
-| deprecated 표시·마이그레이션·제거 | [`seed-deprecation`](../seed-deprecation/SKILL.md) |
-| PR snapshot 생성과 결과 확인 | [`seed-snapshot-release`](../seed-snapshot-release/SKILL.md) |
-
-조회와 계획 결과만으로 파일 작성이나 제출을 시작하지 않습니다. `seed-change`의 브랜치 결과가 `unknown`이면 제출하지 않습니다.
-
 ## 2. 플랫폼 판별
 
 플랫폼에 따라 결과가 달라지는 요청에만 아래 순서를 적용합니다.

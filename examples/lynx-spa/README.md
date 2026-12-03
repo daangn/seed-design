@@ -29,7 +29,7 @@ bun lynx:dev
 
 `lynx://open?url=`을 사용하는 호스트에서는 query를 포함한 bundle URL 전체를 다시 URL 인코딩해 `url` 값에 넣는다. 연결된 기기는 `bunx agent-lynx open <URL> --client <client-id>`로 열 수 있다. 해당 호스트가 받는 HTTP bundle URL 또는 딥 링크를 사용한다.
 
-검증 시 화면 상단의 소스 경로가 목표 예제와 일치하는지 확인한 뒤 실제 입력과 상태 전이를 확인한다. 자세한 실행·증거 수집은 [Lynx 검증 런북](../../skills/seed-verify-lynx-component/references/verification.md)을 따른다.
+검증 시 화면 상단의 소스 경로가 목표 예제와 일치하는지 확인한 뒤 실제 입력과 상태 전이를 확인한다.
 
 ### 런타임 제약
 

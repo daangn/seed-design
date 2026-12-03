@@ -1,7 +1,7 @@
 ---
 id: retired-package-rebase
 description: 오래된 패키지 이동·archive·삭제 PR을 최신 release lane으로 rebase할 때 읽는다. 이동 이후 추가된 파일과 현재 공개 진입점을 확인해 파일 누락이나 잘못된 마이그레이션 안내를 막고, changeset 도구가 중간 이동 경로를 찾는 경우 최종 diff로 판정하는 절차를 다룬다.
-scope: ["packages/**", ".changeset/**", "docs/**", "skills/seed-change/**"]
+scope: ["packages/**", ".changeset/**", "docs/**"]
 status: active
 related: ["public-api-change-notes", "resolve-paths-from-manifests"]
 ---
@@ -28,3 +28,4 @@ related: ["public-api-change-notes", "resolve-paths-from-manifests"]
 - 2026-09-29: #1894 rebase에서 원문 commit `f90da67fa`의 교훈을 새 구조로 이관했다. 이관 과정에서 실행 재검증하지 않았다.
 - 2026-09-29: 원문 commit `66a655500`의 공개 export 확인 근거를 반영했다.
 - 2026-09-29: 원문 commit `b13e5725c`의 중간 경로와 최종 diff 판정 근거를 병합했다.
+- 2026-12-03: 작업자용 Skill이 저장소에서 빠져 사라진 `skills/seed-change/**` 적용 경로를 scope에서 지웠다.
