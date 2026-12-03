@@ -1,14 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import { DOCS_DIRECTORY, REPOSITORY_DIRECTORY } from "./constants.js";
+import { REPOSITORY_DIRECTORY } from "./constants.js";
 
+/** 저장소 기준 경로. Lynx 예제 bundle을 만드는 원천이다. */
 const LYNX_SOURCES = [
-  "examples/lynx",
-  "registry/lynx",
-  "playground/lynx",
-  "scripts/lynx-examples",
-  "lynx.config.ts",
+  "packages/lynx-examples",
+  "docs/examples/lynx",
+  "docs/registry/lynx",
+  "docs/scripts/lynx-examples",
+  "docs/lynx.config.ts",
 ];
 
 interface Manifest {
@@ -44,10 +45,12 @@ function workspacePackages(): Map<string, { directory: string; manifest: Manifes
 function importedWorkspacePackages(packages: ReturnType<typeof workspacePackages>): Set<string> {
   const names = new Set<string>();
   for (const source of LYNX_SOURCES) {
-    const root = resolve(DOCS_DIRECTORY, source);
+    const root = resolve(REPOSITORY_DIRECTORY, source);
     const files = source.endsWith(".ts")
       ? [root]
-      : [...new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: root, absolute: true })];
+      : [...new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: root, absolute: true })].filter(
+          (file) => !file.includes("/node_modules/"),
+        );
     for (const file of files) {
       for (const match of readFileSync(file, "utf8").matchAll(/["'](@seed-design\/[a-z0-9-]+)/g)) {
         if (packages.has(match[1]!)) names.add(match[1]!);

@@ -532,7 +532,7 @@
         "typescript": "^6.0.3",
       },
       "peerDependencies": {
-        "@lynx-js/react": "catalog:",
+        "@lynx-js/react": ">=0.117.0",
         "@lynx-js/rspeedy": "catalog:",
       },
     },
