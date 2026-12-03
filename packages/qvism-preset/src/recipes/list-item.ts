@@ -173,6 +173,13 @@ const listItem = defineSlotRecipe({
           borderRadius: `var(--list-item-border-radius, ${vars.base.pressed.root.cornerRadius})`,
         },
       },
+
+      // the highlight changes shape as it appears, so skip the transition when motion is reduced
+      "@media (prefers-reduced-motion: reduce)": {
+        [pseudo("::before")]: {
+          transition: "none",
+        },
+      },
     },
     title: {
       flexShrink: 0,

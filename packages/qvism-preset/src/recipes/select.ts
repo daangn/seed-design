@@ -497,6 +497,13 @@ export const selectItem = defineSlotRecipe({
         insetInline: selectItemVars.base.pressed.root.marginX,
       },
 
+      // the highlight changes shape as it appears, so skip the transition when motion is reduced
+      "@media (prefers-reduced-motion: reduce)": {
+        "&::before": {
+          transition: "none",
+        },
+      },
+
       [pseudo(not(disabled), active)]: createContentScaleStyles(),
 
       [pseudo(disabled)]: {

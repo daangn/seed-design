@@ -56,6 +56,12 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .seed-menu-item__root:before {
+      transition: none;
+    }
+  }
+
   .seed-menu-item__root:not(:is(:disabled, [disabled], [data-disabled])):is(:active, [data-active]) {
     --seed-content-scale: var(--seed-feedback-scale);
   }
