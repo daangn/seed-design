@@ -22,7 +22,6 @@ permissions:
 name: deploy-seed-design-stackflow-spa-alpha-pages
 
 concurrency:
-  # A new push to the same branch replaces the previous preview deploy.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 

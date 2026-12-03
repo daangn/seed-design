@@ -60,7 +60,6 @@ jobs:
       PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
       # Peak RSS of the Astro build measured 3.5–4GiB on 4 CPUs, above Node's default heap limit.
       NODE_OPTIONS: --max-old-space-size=6144
-      # Unchanged pages are restored from the cache instead of being rendered.
       SEED_DOCS_INCREMENTAL_BUILD: "1"
 
     steps:
@@ -97,7 +96,6 @@ jobs:
         working-directory: ./docs
         env:
           SEED_DOCS_LYNX_PREBUILT: ${{ steps.cache.outputs.lynx-out-hit == 'true' && '1' || '0' }}
-          # A Sanity webhook build exists to publish new data. If the snapshot cannot be fetched, fail instead of deploying empty tables.
           SEED_DOCS_REQUIRE_SANITY: "1"
         run: |
           trap 'echo "DOCS_BUILD_PRE_SECONDS=$SECONDS" >> "$GITHUB_ENV"' EXIT
@@ -126,13 +124,11 @@ jobs:
         with:
           phase: report
 
-      # Runs before the link check. Build outputs are a valid cache even when links are broken.
       - name: Save docs build caches
         uses: ./.github/actions/docs-build-cache
         with:
           phase: save
 
-      # Runs before the deploy. Stopping the deploy is better than shipping broken links to production.
       - name: Validate docs links
         uses: ./.github/actions/check-docs-links
         with:
@@ -144,8 +140,6 @@ jobs:
           CLOUDFLARE_API_TOKEN=${{ secrets.CF_API_TOKEN }} \
           bun wrangler pages deploy ./docs/out --project-name=seed-design-v3 --branch=${{ github.ref_name }}
 
-      # This workflow also runs from a Sanity webhook. Then there is no PR and no one to receive
-      # a failure, so if an edited URL fails the link check, the site silently stops updating.
       - name: Build Slack payload on failure
         if: failure()
         env:

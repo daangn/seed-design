@@ -42,9 +42,6 @@ outputs:
 runs:
   using: composite
   steps:
-    # Hash only tracked files, before build outputs (`packages/*/lib`, the `.ultra.cache.json` that setup restores,
-    # `node_modules`) exist, so no exclude patterns are needed. The Lynx input list below is the only CI list that
-    # must be kept in sync with the real imports by hand (see the Lynx outputs key section in README.md).
     - name: Hash docs cache inputs
       if: ${{ inputs.phase == 'prepare' }}
       shell: bash
@@ -62,7 +59,7 @@ runs:
           exit 1
         fi
         {
-          echo "DOCS_BUILD_SETUP_STARTED_AT=$(date +%s)" # report measures "setup start → end of Build: post".
+          echo "DOCS_BUILD_SETUP_STARTED_AT=$(date +%s)"
           echo "DOCS_CACHE_LOCK_HASH=$LOCK_HASH"
           echo "DOCS_CACHE_LYNX_OUT_HASH=$LYNX_OUT_HASH"
           echo "DOCS_CACHE_ASTRO_CONFIG_HASH=$ASTRO_CONFIG_HASH"
@@ -86,8 +83,6 @@ runs:
           echo "::error::cache-generation, cache-scope and default-branch are required for phase: restore."
           exit 1
         fi
-        # The same compatibility basis as the type table cache entries. Computed after setup (it needs bun).
-        # This hash covers `bun.lock` and all package source directories.
         compat="$(bun -e 'import { typeTableCacheCompatibilityHash } from "./docs/components/type-table/cache-compatibility.ts"; process.stdout.write(typeTableCacheCompatibilityHash)')"
         bench=""
         if [ -n "$BENCHMARK_CACHE_KEY" ]; then bench="benchmark-${BENCHMARK_CACHE_KEY}-"; fi
@@ -125,7 +120,6 @@ runs:
         restore-keys: |
           ${{ runner.os }}-docs-figma-v2-
 
-    # No restore-keys, because partial outputs are useless. On an exact hit the build skips Rspeedy.
     - name: Restore Lynx outputs
       id: restore-lynx-out
       if: ${{ inputs.phase == 'restore' }}
@@ -136,7 +130,6 @@ runs:
           docs/.cache/build-data/lynx-manifest.json
         key: ${{ steps.keys.outputs.lynx-out-key }}
 
-    # About 600MB. Skipped when the Lynx outputs match, since Rspeedy does not run then.
     - name: Restore Lynx Rspack cache
       id: restore-lynx-rspack
       if: ${{ inputs.phase == 'restore' && steps.restore-lynx-out.outputs.cache-hit != 'true' }}
@@ -189,7 +182,6 @@ runs:
         CACHE_SCOPE: ${{ inputs.cache-scope }}
         DEFAULT_BRANCH: ${{ inputs.default-branch }}
       run: |
-        # Read by the save phase and the timings report.
         {
           echo "DOCS_CACHE_FIGMA_MATCHED_KEY=$FIGMA_MATCHED"
           echo "DOCS_CACHE_LYNX_OUT_HIT=${LYNX_OUT_HIT:-false}"
@@ -231,7 +223,6 @@ runs:
           echo "Lookup order: current branch ($CACHE_SCOPE), then default branch ($DEFAULT_BRANCH)."
         } >> "$GITHUB_STEP_SUMMARY"
 
-    # Phase durations (`DOCS_BUILD_*_SECONDS`) and logs (`$RUNNER_TEMP/docs-build-*.log`) come from the workflow's build steps.
     - name: Report docs build timings
       if: ${{ inputs.phase == 'report' }}
       shell: bash
@@ -317,7 +308,6 @@ runs:
           ${{ runner.temp }}/docs-build-timings.json
           ${{ runner.temp }}/docs-build-*.log
 
-    # Only check that outputs exist, without scanning large directories with hashFiles.
     - name: Check docs cache outputs
       id: present
       if: ${{ inputs.phase == 'save' }}

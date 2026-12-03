@@ -155,7 +155,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH_NAME"
           git add packages/figma/src/entities/data/__generated__ .changeset/figma-entity-sync.md
-          # Also stage source files Claude fixed
           if [ "${{ steps.rebuild.outcome }}" == "success" ]; then
             git add packages/figma/src/
           fi
@@ -166,14 +165,12 @@ jobs:
         if: steps.check-diff.outputs.has_changes == 'true'
         id: create-pr
         run: |
-          # Build succeeded: the original build passed, or the rebuild after Claude's fix passed
           BUILD_OK=${{ (steps.build.outcome == 'success' || steps.rebuild.outcome == 'success') && 'true' || 'false' }}
           DRAFT_FLAG=""
           if [ "$BUILD_OK" != "true" ]; then
             DRAFT_FLAG="--draft"
           fi
 
-          # Build status message
           if [ "${{ steps.build.outcome }}" == "success" ]; then
             BUILD_STATUS="✅ 성공"
           elif [ "${{ steps.rebuild.outcome }}" == "success" ]; then

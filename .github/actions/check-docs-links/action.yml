@@ -16,9 +16,6 @@ inputs:
       from `packages/*/CHANGELOG.md`, so a link that rots there cannot be fixed at the source, and
       its older URLs are served through the site's `_redirects`, which lychee cannot see offline.
     required: false
-    # `react/llms-full.txt` is excluded as a whole even though it is not changelog-only. Links found only in this file
-    # are all inside the `# Changelog` section, and `llms/react/**` already contains everything before it,
-    # so excluding it does not reduce coverage.
     default: |
       react/llms-full.txt
       llms/react/updates/changelog.txt
@@ -36,8 +33,6 @@ runs:
     #
     # Wrap `--remap` values in single quotes. The action entrypoint runs `eval lychee ... ${ARGS}`,
     # so a `$1` inside double quotes becomes an empty string during eval.
-    #
-    # Changelog pages are excluded for the same reason `llms-exclude` drops the changelog llms outputs.
     #
     # The main build excludes archive channel links such as `react/v2`. A separate worker serves the archives,
     # so they are not in this output, yet `--remap` would rewrite them to output paths. lychee
@@ -113,9 +108,6 @@ runs:
           count=$((count + 1))
         done < <(find . \( \( -path '*/llms/*' -a -name '*.txt' \) -o -name 'llms.txt' -o -name 'llms-full.txt' \) )
 
-        # If a route disappears or the file naming changes, the copies come out empty and the check
-        # passes without seeing a single link. failIfEmpty in the lychee step below catches that,
-        # but it is clearer to point at the copies as the cause here.
         if [ "$count" -eq 0 ]; then
           echo "No llms text output found under $OUT_DIR." >&2
           echo "The llms routes were renamed or dropped, so their links would go unchecked." >&2
@@ -124,9 +116,6 @@ runs:
 
         echo "Mirrored $count llms text outputs to $MIRROR_DIR ($excluded excluded)"
 
-    # `#heading` links inside a copy point at the copy itself, so this step's fragment check only works
-    # when the copy keeps the real headings. Enabling it after the headings are lost reports every anchor
-    # that exists on the page as broken.
     - name: Check links in the llms text outputs
       uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
       with:

@@ -29,7 +29,6 @@ permissions:
   pull-requests: read
 env:
   KAPTURE_CLI_VERSION: "0.15.3"
-  # If cache validation or restore fails, fall back to a regular capture.
   KAPTURE_CAPTURE_CACHE: "true"
   KAPTURE_CACHE_RETENTION_DAYS: "7"
   KAPTURE_CAPTURE_WORKFLOW: .github/workflows/kapture-capture.yml
@@ -291,7 +290,6 @@ jobs:
         with:
           artifact-ids: ${{ needs.build-head.outputs.artifact-id }}
           path: ${{ runner.temp }}/kapture-storybook/head
-      # Kapture finds and validates the cache. SEED only sets the workflow path and retention period.
       - name: Restore merged head capture matching base
         id: capture-cache
         if: env.KAPTURE_CAPTURE_CACHE == 'true'

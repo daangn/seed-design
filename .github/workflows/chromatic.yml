@@ -22,7 +22,6 @@ on:
 # List of jobs
 jobs:
   chromatic-deployment:
-    # Disabled because visual regression checks moved to Kapture. Remove this condition to re-enable it.
     if: ${{ false }}
     # Operating System
     runs-on: ubuntu-latest

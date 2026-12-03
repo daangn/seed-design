@@ -40,7 +40,6 @@ jobs:
           node-version: "24"
       - id: review
         run: npx --yes --registry=https://registry.npmjs.org/ --@kaptures:registry=https://registry.npmjs.org/ "@kaptures/cli@$KAPTURE_CLI_VERSION" github prepare-review --allow-initial-adoption --adapter-package-json docs/package.json --base-branch "$KAPTURE_BASE_BRANCH" --expected-pr-number "$KAPTURE_PR_NUMBER" --output "${{ runner.temp }}/kapture-review" --receipt "${{ runner.temp }}/kapture-receipt.json" --include-storybook
-      # Only checks the limits of the finished deploy folder. No extra API calls, scheduled jobs or deletions.
       - name: Check Pages upload limits
         id: upload-limits
         if: steps.review.outputs.ready == 'true'

@@ -70,7 +70,6 @@ jobs:
       PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
       # Peak RSS of the Astro build measured 3.5–4GiB on 4 CPUs, above Node's default heap limit.
       NODE_OPTIONS: --max-old-space-size=6144
-      # Unchanged pages are restored from the cache instead of being rendered.
       SEED_DOCS_INCREMENTAL_BUILD: "1"
 
     steps:
@@ -137,7 +136,6 @@ jobs:
           set -o pipefail
           bun run build:post 2>&1 | tee "$RUNNER_TEMP/docs-build-post.log"
 
-      # For the archive build, `build:archive:*` runs the same `build` (pre → astro → post) and then exports it.
       - name: "Build: archive"
         if: ${{ steps.target.outputs.archive-version != '' }}
         working-directory: ./docs
@@ -179,9 +177,6 @@ jobs:
           PAGES_ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
         run: bun scripts/docs-archive/verify-preview.ts
 
-      # Runs after the preview deploy. Blocking the preview reviewers need because of a broken link costs
-      # more. The result goes into the PR comment below and the job fails at the end. The prod workflow
-      # is the one that blocks a deploy, before deploying.
       - name: Validate docs links
         id: links
         continue-on-error: true
@@ -244,8 +239,6 @@ jobs:
               `- Branch Preview URL: ${previewUrl(aliasUrl)}`,
               `- Preview URL: ${previewUrl(deploymentUrl)}`,
               `- Commit: \`${context.sha.slice(0, 7)}\``,
-              // Add no line when the check passes. The job that writes this comment also runs the check,
-              // so a missing line means it passed.
               ...(linksBroken ? [`- ❌ Docs links: broken, see the [run log](${runUrl})`] : []),
             ].join('\n');
 

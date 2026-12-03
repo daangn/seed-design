@@ -20,7 +20,6 @@ permissions:
   contents: read
 
 concurrency:
-  # dev, minor and major keep a result for every commit. On other branches a new push cancels the previous run.
   group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
   cancel-in-progress: true
 
