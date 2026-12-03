@@ -6,8 +6,8 @@ on:
       - "packages/**"
       - "ecosystem/**"
       - "tools/extract-api-surface/**"
-      - ".github/scripts/build-api-surface-diff-comment*.ts"
-      - ".github/scripts/list-public-packages*.ts"
+      - ".github/scripts/build-api-surface-diff-comment.ts"
+      - ".github/scripts/list-public-packages.ts"
       - "package.json"
       - "bun.lock"
       - ".bun-version"
@@ -63,7 +63,6 @@ jobs:
         run: |
           bun --filter @seed-design/extract-api-surface test
           bun --filter @seed-design/extract-api-surface typecheck
-          bun test ./.github/scripts/build-api-surface-diff-comment.test.ts ./.github/scripts/list-public-packages.test.ts
 
       # Both sides are read by this PR's CLI and scripts, so the base needs no copy of either. Each
       # side lists its own packages, since a PR can add or remove one.

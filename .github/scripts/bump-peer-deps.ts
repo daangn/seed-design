@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { appendFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -38,17 +39,17 @@ function readManifest(text: string, path: string): JsonRecord {
   const value: unknown = JSON.parse(text);
 
   if (!isRecord(value)) {
-    throw new Error(`${path}가 JSON 객체가 아닙니다.`);
+    throw new Error(`${path} is not a JSON object.`);
   }
 
   return value;
 }
 
-export function parseStableVersion(version: string): [number, number, number] {
+function parseStableVersion(version: string): [number, number, number] {
   const match = STABLE_VERSION_PATTERN.exec(version);
 
   if (!match) {
-    throw new Error(`안정 버전 형식이 아닙니다: ${version}`);
+    throw new Error(`Not a stable version: ${version}`);
   }
 
   return [Number(match[1]), Number(match[2]), Number(match[3])];
@@ -71,7 +72,7 @@ function findWorkspaceBlock(lockfile: string, workspacePath: string): [number, n
   const start = lockfile.indexOf(marker);
 
   if (start === -1) {
-    throw new Error(`bun.lock에서 ${workspacePath} workspace를 찾지 못했습니다.`);
+    throw new Error(`Could not find the ${workspacePath} workspace in bun.lock.`);
   }
 
   const nextWorkspace = lockfile.indexOf('\n    "', start + marker.length);
@@ -80,7 +81,7 @@ function findWorkspaceBlock(lockfile: string, workspacePath: string): [number, n
   const end = Math.min(...endCandidates);
 
   if (!Number.isFinite(end)) {
-    throw new Error(`bun.lock에서 ${workspacePath} workspace의 끝을 찾지 못했습니다.`);
+    throw new Error(`Could not find the end of the ${workspacePath} workspace in bun.lock.`);
   }
 
   return [start, end];
@@ -97,12 +98,12 @@ function updateLockfilePeerRange(
   const peerDependenciesStart = workspace.indexOf('\n      "peerDependencies": {');
 
   if (peerDependenciesStart === -1) {
-    throw new Error(`bun.lock의 ${workspacePath} workspace에 peerDependencies가 없습니다.`);
+    throw new Error(`The ${workspacePath} workspace in bun.lock has no peerDependencies.`);
   }
 
   const peerDependenciesEnd = workspace.indexOf("\n      },", peerDependenciesStart);
   if (peerDependenciesEnd === -1) {
-    throw new Error(`bun.lock의 ${workspacePath} peerDependencies 끝을 찾지 못했습니다.`);
+    throw new Error(`Could not find the end of the ${workspacePath} peerDependencies in bun.lock.`);
   }
 
   const peerDependencies = workspace.slice(peerDependenciesStart, peerDependenciesEnd);
@@ -113,7 +114,7 @@ function updateLockfilePeerRange(
 
   if (entryStart === -1 || duplicateEntryStart !== -1) {
     throw new Error(
-      `bun.lock의 ${workspacePath} peerDependencies에서 ${dependencyName} 항목을 정확히 하나 찾지 못했습니다.`,
+      `Expected exactly one ${dependencyName} entry in the ${workspacePath} peerDependencies in bun.lock.`,
     );
   }
 
@@ -121,7 +122,7 @@ function updateLockfilePeerRange(
   const entryEnd = peerDependencies.indexOf('",', valueStart);
   if (entryEnd === -1 || peerDependencies.slice(valueStart, entryEnd).includes("\n")) {
     throw new Error(
-      `bun.lock의 ${workspacePath} peerDependencies에서 ${dependencyName} 항목 형식이 올바르지 않습니다.`,
+      `The ${dependencyName} entry in the ${workspacePath} peerDependencies in bun.lock is malformed.`,
     );
   }
 
@@ -159,24 +160,22 @@ function synchronizeCaretPeerRange(
   const dependencyVersion = dependencyManifest.version;
 
   if (typeof dependencyVersion !== "string") {
-    throw new Error(`${pair.dependencyManifestPath}에 문자열 version이 없습니다.`);
+    throw new Error(`${pair.dependencyManifestPath} has no string version.`);
   }
 
   parseStableVersion(dependencyVersion);
 
   if (!isRecord(dependentManifest.peerDependencies)) {
-    throw new Error(`${pair.dependentManifestPath}에 peerDependencies가 없습니다.`);
+    throw new Error(`${pair.dependentManifestPath} has no peerDependencies.`);
   }
 
   const previousRange = dependentManifest.peerDependencies[pair.dependencyName];
   if (typeof previousRange !== "string") {
-    throw new Error(
-      `${pair.dependentManifestPath}에 ${pair.dependencyName} peerDependency가 없습니다.`,
-    );
+    throw new Error(`${pair.dependentManifestPath} has no ${pair.dependencyName} peerDependency.`);
   }
   if (!CARET_STABLE_RANGE_PATTERN.test(previousRange)) {
     throw new Error(
-      `${pair.dependencyName} peerDependency가 caret 안정 버전 범위가 아닙니다: ${previousRange}`,
+      `The ${pair.dependencyName} peerDependency is not a caret range on a stable version: ${previousRange}`,
     );
   }
 
@@ -217,7 +216,7 @@ function synchronizeCaretPeerRange(
   };
 }
 
-export function synchronizePeerDependencyText(input: {
+function synchronizePeerDependencyText(input: {
   cssManifest: string;
   reactManifest: string;
   lockfile: string;
@@ -229,7 +228,7 @@ export function synchronizePeerDependencyText(input: {
   });
 }
 
-export function synchronizeLynxPeerDependencyText(input: {
+function synchronizeLynxPeerDependencyText(input: {
   lynxCssManifest: string;
   lynxReactManifest: string;
   lockfile: string;
@@ -253,7 +252,7 @@ async function runGit(root: string, args: string[]): Promise<string> {
   ]);
 
   if (exitCode !== 0) {
-    throw new Error(`git ${args.join(" ")} 실패: ${stderr.trim()}`);
+    throw new Error(`git ${args.join(" ")} failed: ${stderr.trim()}`);
   }
 
   return stdout;
@@ -289,20 +288,20 @@ async function main(): Promise<void> {
   const sourceSha = values["source-sha"];
 
   if (!root || !baseSha || !sourceSha) {
-    throw new Error("--root, --base-sha, --source-sha가 모두 필요합니다.");
+    throw new Error("--root, --base-sha, and --source-sha are all required.");
   }
   if (!SHA_PATTERN.test(baseSha) || !SHA_PATTERN.test(sourceSha)) {
-    throw new Error("base/source SHA 형식이 올바르지 않습니다.");
+    throw new Error("The base or source SHA is malformed.");
   }
 
   const checkedOutSha = (await runGit(root, ["rev-parse", "HEAD"])).trim();
   if (checkedOutSha !== sourceSha) {
-    throw new Error(`체크아웃한 SHA가 PR head와 다릅니다: ${checkedOutSha}`);
+    throw new Error(`The checked-out SHA does not match the PR head: ${checkedOutSha}`);
   }
 
   const mergeBaseSha = (await runGit(root, ["merge-base", baseSha, sourceSha])).trim();
   if (!SHA_PATTERN.test(mergeBaseSha)) {
-    throw new Error("PR base와 head의 공통 조상을 찾지 못했습니다.");
+    throw new Error("Could not find a common ancestor of the PR base and head.");
   }
 
   const changedDependencyManifests = (
@@ -322,7 +321,7 @@ async function main(): Promise<void> {
 
   if (changedDependencyManifests.length === 0) {
     throw new Error(
-      `${CSS_MANIFEST_PATH} 또는 ${LYNX_CSS_MANIFEST_PATH} 버전 변경이 포함된 PR에서만 실행할 수 있습니다.`,
+      `Can only run on a PR that bumps the version in ${CSS_MANIFEST_PATH} or ${LYNX_CSS_MANIFEST_PATH}.`,
     );
   }
 
@@ -350,11 +349,11 @@ async function main(): Promise<void> {
     });
 
     if (typeof baseVersion !== "string") {
-      throw new Error(`base의 ${CSS_MANIFEST_PATH}에 문자열 version이 없습니다.`);
+      throw new Error(`${CSS_MANIFEST_PATH} on the base has no string version.`);
     }
     if (compareStableVersions(result.cssVersion, baseVersion) <= 0) {
       throw new Error(
-        `${CSS_PACKAGE} 버전이 올라가지 않았습니다: ${baseVersion} -> ${result.cssVersion}`,
+        `${CSS_PACKAGE} version was not bumped: ${baseVersion} -> ${result.cssVersion}`,
       );
     }
 
@@ -376,11 +375,11 @@ async function main(): Promise<void> {
     });
 
     if (typeof baseVersion !== "string") {
-      throw new Error(`base의 ${LYNX_CSS_MANIFEST_PATH}에 문자열 version이 없습니다.`);
+      throw new Error(`${LYNX_CSS_MANIFEST_PATH} on the base has no string version.`);
     }
     if (compareStableVersions(result.cssVersion, baseVersion) <= 0) {
       throw new Error(
-        `${LYNX_CSS_PACKAGE} 버전이 올라가지 않았습니다: ${baseVersion} -> ${result.cssVersion}`,
+        `${LYNX_CSS_PACKAGE} version was not bumped: ${baseVersion} -> ${result.cssVersion}`,
       );
     }
 
