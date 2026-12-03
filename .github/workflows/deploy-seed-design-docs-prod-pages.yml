@@ -146,7 +146,7 @@ jobs:
 
       # This workflow also runs from a Sanity webhook. Then there is no PR and no one to receive
       # a failure, so if an edited URL fails the link check, the site silently stops updating.
-      - name: 실패하면 Slack payload를 빌드해요
+      - name: Build Slack payload on failure
         if: failure()
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -174,7 +174,7 @@ jobs:
             }' > /tmp/slack-failure-payload.json
 
       # `errors` defaults to false. Without it the step succeeds even when Slack rejects the message.
-      - name: 실패를 Slack에 알려요
+      - name: Notify Slack of failure
         if: failure()
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
