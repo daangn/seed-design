@@ -8,14 +8,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.5.0, @seed-design/lynx-css@0.9.0" />
 
-<LynxComponentExample name="lynx/accordion/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/preview" />
 
 ## Installation
 
@@ -49,157 +42,73 @@ npx @seed-design/cli@latest add ui:accordion
 
 기본 `inline` variant는 항목 사이에 구분선을 표시합니다.
 
-<LynxComponentExample name="lynx/accordion/inline">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/inline.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/inline" />
 
 ### Separated
 
 `variant="separated"`를 사용하면 각 항목이 분리된 카드로 표시됩니다.
 
-<LynxComponentExample name="lynx/accordion/separated">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/separated.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/separated" />
 
 ### Multiple
 
 기본적으로 한 항목만 펼칠 수 있습니다. `multiple`을 사용하면 여러 항목을 함께 펼칠 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/multiple">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/multiple.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/multiple" />
 
 ### Always one open
 
 빈 배열은 무시하도록 `onValuesChange`를 처리하면 항상 한 항목을 열어 둘 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/controlled-required-open">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/controlled-required-open.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/controlled-required-open" />
 
 ### Size
 
 Lynx에서는 `medium`과 `large`를 지원하며 기본값은 `medium`입니다.
 
-<LynxComponentExample name="lynx/accordion/size">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/size.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/size" />
 
 ### Prefix
 
 `prefix`에 아이콘 같은 앞쪽 요소를 전달할 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/with-prefix-icon">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/with-prefix-icon.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/with-prefix-icon" />
 
 ### Description
 
 `description`으로 트리거에 설명을 추가할 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/with-description">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/with-description.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/with-description" />
 
 ### Disabled
 
 전체를 비활성화하려면 `Accordion`, 한 항목만 비활성화하려면 `AccordionItem`에 `disabled`를 설정합니다.
 
-<LynxComponentExample name="lynx/accordion/disabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/disabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/disabled" />
 
 ### Controlled
 
 `values`와 `onValuesChange`로 열림 상태를 제어할 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/controlled" />
 
 ### Value Array Changes
 
 이 예제는 트리거를 누르면 현재 `values`와 최근 `onValuesChange` 값을 표시합니다.
 
-<LynxComponentExample name="lynx/accordion/value-changes">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/value-changes.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/value-changes" />
 
 ### Default Expanded
 
 `defaultValues`로 처음 펼칠 항목을 지정할 수 있습니다.
 
-<LynxComponentExample name="lynx/accordion/default-expanded">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/default-expanded.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/default-expanded" />
 
 ### Custom Content
 
 `AccordionContent`는 콘텐츠 스타일을 제공하지 않습니다. 내부 콘텐츠에 패딩, 배경, 타이포그래피를 지정합니다.
 
-<LynxComponentExample name="lynx/accordion/custom-content">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/accordion/custom-content.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/accordion/custom-content" />
 
 ## Web Version Differences
 

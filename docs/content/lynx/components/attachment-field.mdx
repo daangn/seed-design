@@ -5,14 +5,7 @@ description: 호스트 네이티브 파일 선택 결과를 받아 첨부 항목
 
 <AvailableSince packages="@seed-design/lynx-react@0.8.0, @seed-design/lynx-css@0.12.0" />
 
-<LynxComponentExample name="lynx/attachment-field/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-field/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/preview" />
 
 ## Installation
 
@@ -81,21 +74,13 @@ import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-fie
 
 기본 `AttachmentInput`은 파일 선택 trigger와 첨부 항목 목록을 함께 렌더링합니다. trigger를 탭하면 호스트 adapter가 호출되고 반환된 파일이 목록에 추가됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/trigger">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/trigger.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/trigger" />
 
 ### Listening to Accepted File Changes
 
 `acceptedFileEntries`는 검증을 통과한 파일 목록입니다. `onAcceptedFileEntriesChange`는 추가·삭제·상태·순서 변경을 포함한 목록 변화를 전달합니다.
 
-<LynxComponentExample name="lynx/attachment-field/value-changes">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/value-changes.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/value-changes" />
 
 ## Validating Files
 
@@ -103,51 +88,31 @@ import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-fie
 
 `maxFiles`는 최종 파일 개수를 제한합니다. picker에 상한이나 filter를 전달해도 초과 결과는 `TOO_MANY_FILES`로 reject됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/max-files">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/max-files.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/max-files" />
 
 ### Invalid File Type
 
 `accept`는 MIME type(`image/png`, `image/*`) 또는 확장자 패턴을 받을 수 있습니다. 호스트 picker가 제한을 우회해 반환한 파일도 검증하며, 유효하지 않으면 `INVALID_TYPE`과 함께 `onFileReject`가 호출됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/invalid-file-type">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/invalid-file-type.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/invalid-file-type" />
 
 ### File Size
 
 `minFileSize`, `maxFileSize`는 `NativeFile.size`(bytes)를 검증합니다. 범위를 벗어나면 각각 `FILE_TOO_SMALL`, `FILE_TOO_LARGE`로 reject됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/validation">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/validation.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/validation" />
 
 ### Custom Validation
 
 `validate`는 각 `NativeFile`에 대해 custom error code 배열 또는 `null`을 반환합니다. 앱은 `onFileReject`에서 이 값을 오류 메시지로 변환합니다.
 
-<LynxComponentExample name="lynx/attachment-field/custom-validation">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/custom-validation.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/custom-validation" />
 
 ## Managing File Status
 
 각 항목의 상태는 `pending`, `uploading`, `success`, `error` 중 하나입니다. 새 항목은 `pending`으로 시작합니다. 앱은 `onFileAccept`에서 업로드를 시작하고 helper로 진행률과 상태를 갱신합니다. 실제 업로드 API와 재시도 정책은 호스트 앱이 소유합니다.
 
-<LynxComponentExample name="lynx/attachment-field/status">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/status.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/status" />
 
 - `uploading`: `ProgressCircle`이 표시됩니다. `progress`가 없으면 indeterminate 상태입니다.
 - `error`: `onRetry`가 있으면 재시도 action이 표시됩니다. 재시도할 때 같은 id를 `uploading`으로 바꾸고 업로드를 다시 시작합니다.
@@ -159,11 +124,7 @@ import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-fie
 
 사용자 지정 항목을 렌더링할 때는 `SortableAttachmentInputItem`에 현재 `index`를 전달해야 합니다. 스크린 리더는 항목의 파일 이름, 순서, 업로드 상태를 읽고 앞·뒤 이동과 파일 제거 동작을 제공합니다. error 상태에 `onRetry`가 있으면 재시도 동작도 제공합니다. iOS에서는 항목 내부 버튼 대신 이 사용자 지정 접근성 동작을 사용합니다. `readOnly`에서는 이동과 제거가, `disabled`에서는 이동만 비활성화됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/reorderable">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/reorderable.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/reorderable" />
 
 ## Examples
 
@@ -171,71 +132,43 @@ import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-fie
 
 `accept="image/*"`으로 이미지 파일만 허용하고, 호스트가 반환한 `previewUrl`로 썸네일을 표시합니다.
 
-<LynxComponentExample name="lynx/attachment-field/accept-image">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/accept-image.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/accept-image" />
 
 ### Disabled
 
 `disabled`는 trigger와 추가·정렬을 막지만 기존 항목 삭제는 허용합니다. 삭제까지 막으려면 `readOnly` 또는 앱 정책을 사용해야 합니다.
 
-<LynxComponentExample name="lynx/attachment-field/disabled">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/disabled.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/disabled" />
 
 ### Read Only
 
 `readOnly`는 trigger, 추가, 삭제, clear, 정렬을 모두 막습니다. 외부에서 controlled 상태를 hydrate하거나 갱신하는 것은 허용됩니다.
 
-<LynxComponentExample name="lynx/attachment-field/readonly">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/readonly.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/readonly" />
 
 ### Controlled
 
 `acceptedFileEntries`와 `onAcceptedFileEntriesChange`로 목록을 외부에서 제어할 수 있습니다.
 
-<LynxComponentExample name="lynx/attachment-field/controlled">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/controlled.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/controlled" />
 
 ### Custom Inset
 
 `--seed-attachment-input-extend-x` style 변수를 사용하면 항목 가로 목록이 global gutter 바깥까지 확장됩니다. 실제 파일 metadata와 nested field를 함께 사용하는 예제입니다.
 
-<LynxComponentExample name="lynx/attachment-field/custom-inset">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/custom-inset.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/custom-inset" />
 
 ### Field Integration
 
 `Field`와 함께 안내 문구와 오류 상태를 표시할 수 있습니다. HTML form submit 대신 앱의 validation 결과로 `invalid`와 `errorMessage`를 관리합니다.
 
-<LynxComponentExample name="lynx/attachment-field/field">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/field.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/field" />
 
 ### Customizing Items
 
 기본 항목 구성을 바꾸는 방법은 다음 예제에서 확인할 수 있습니다. 대표 사진 배지는 앱의 순서 정책에 맞춰 표시합니다.
 
-<LynxComponentExample name="lynx/attachment-field/customizing-items">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/customizing-items.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/customizing-items" />
 
 ### Video Duration
 
@@ -247,11 +180,7 @@ import { AttachmentField, AttachmentInput } from "@/components/ui/attachment-fie
 
 Lynx에서는 JS로 동영상의 재생시간과 썸네일을 구할 수 없습니다. 호스트 파일 선택 adapter가 썸네일을 `previewUrl`로, 재생시간을 별도 값으로 넘겨야 합니다. 아래 예제는 adapter가 이 두 값을 준다고 가정한 고정 데이터입니다.
 
-<LynxComponentExample name="lynx/attachment-field/video-duration">
-  ```json doc-gen:file
-  { "file": "../packages/lynx-examples/src/attachment-field/video-duration.tsx", "codeblock": true }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/video-duration" />
 
 ## Lynx 미지원 기능과 앱 대안
 
@@ -288,11 +217,4 @@ Lynx에는 브라우저 `form`, `FormData`, `input[type=file]` 제출 경로가 
 
 아래 스위치를 켜고 끄며 같은 예제에서 비교할 수 있습니다. 브라우저에는 비교용 좌우 inset을 적용합니다. 붉은 빗금은 콘텐츠를 피해야 하는 inset 영역이며, 두 경계선 사이는 안전 영역입니다. QR로 연 기기에서는 실제 inset을 사용하므로, 좌우 inset이 모두 `0`이면 차이가 보이지 않을 수 있습니다. 적용 조건은 [Safe Area 가이드](/lynx/getting-started/safe-area)를 참고하세요.
 
-<LynxComponentExample name="lynx/attachment-field/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-field/extend-safe-area.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-field/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }} />

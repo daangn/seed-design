@@ -8,14 +8,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.8.0, @seed-design/lynx-css@0.12.0" />
 
-<LynxComponentExample name="lynx/quantity-picker/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/preview" />
 
 ## Installation
 
@@ -41,14 +34,7 @@ Registry의 `QuantityPicker`는 수량 선택에 필요한 감소 버튼, 값, �
 
 `layout="hug"`는 콘텐츠에 맞는 너비를 유지합니다. 부모가 Flex 레이아웃이고 남은 공간을 채워야 한다면 `layout="fill"`을 사용하세요. 양쪽 버튼 크기는 유지되고 Value Display 영역만 늘어납니다.
 
-<LynxComponentExample name="lynx/quantity-picker/layout">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/layout.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/layout" />
 
 이 예제에서 사용하는 Quantity Picker recipe는 `display: grid`를 사용합니다. Android/iOS Lynx Engine 2.1 이상과 HarmonyOS Lynx Engine 3.4 이상에서 호환됩니다.
 
@@ -56,53 +42,25 @@ Registry의 `QuantityPicker`는 수량 선택에 필요한 감소 버튼, 값, �
 
 `getValueText`를 사용하면 표시되는 수량에 단위나 보조 설명을 덧붙일 수 있습니다. 반환한 값은 Value Display와 접근성 값에 사용할 표시 텍스트이며, 내부 수량 상태나 증감 단위에는 영향을 주지 않습니다.
 
-<LynxComponentExample name="lynx/quantity-picker/value-text">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/value-text.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/value-text" />
 
 ### Controlled
 
 `value`와 `onValueChange`를 사용해 수량 상태를 앱의 상태로 제어할 수 있습니다. 변경 콜백에서 새 숫자를 저장하고, 저장한 값을 다시 `value`로 전달하세요.
 
-<LynxComponentExample name="lynx/quantity-picker/controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/controlled" />
 
 ### Removable
 
 `removable`을 사용하면 값이 `min`에 도달했을 때 Decrement 버튼이 Remove 버튼으로 전환됩니다. 이때 Decrement를 누르면 수량을 변경하지 않고 `onRemove`만 호출합니다. 삭제나 목록에서 제거하는 동작은 `onRemove`에서 처리하세요.
 
-<LynxComponentExample name="lynx/quantity-picker/removable">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/removable.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/removable" />
 
 ### Loading
 
 `loading`으로 모든 action 또는 특정 action의 실행을 일시적으로 막고 loading indicator를 표시할 수 있습니다. `loading={true}`는 Decrement와 Increment 모두에 적용되며, `loading={{ increment: true }}`처럼 객체를 전달하면 해당 action만 막습니다.
 
-<LynxComponentExample name="lynx/quantity-picker/loading">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/quantity-picker/loading.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/quantity-picker/loading" />
 
 `disabled`, `readOnly`, `loading`은 모두 action을 실행하지 못하게 합니다. `disabled`는 두 action을 비활성화하고 접근성 상태에도 disabled를 전달합니다. `readOnly`는 수량 변경과 Remove 콜백 호출을 막지만 값을 다른 상태로 바꾸지는 않습니다. `loading`은 지정된 action만 일시적으로 막으며, 해당 action의 indicator를 표시합니다. 따라서 `removable`의 최솟값에서도 Decrement가 disabled, readOnly 또는 decrement loading이면 `onRemove`가 호출되지 않습니다.
 

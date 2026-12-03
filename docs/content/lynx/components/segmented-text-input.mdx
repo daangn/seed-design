@@ -11,14 +11,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@1.1.0, @seed-design/lynx-css@1.1.0" />
 
-<LynxComponentExample name="lynx/segmented-text-input/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/preview" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -103,14 +96,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 `digits`로 입력받을 자리 수를 정합니다. 기본값은 `7`입니다.
 
-<LynxComponentExample name="lynx/segmented-text-input/resident-number-digits">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/resident-number-digits.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/resident-number-digits" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -120,14 +106,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 `maskedDigits`로 가릴 뒷자리 수를 정하고, `suffix`에 카드사 로고를 넣습니다. 로고 크기는 넣는 쪽에서 정합니다(Figma 기준 30×20).
 
-<LynxComponentExample name="lynx/segmented-text-input/card-number">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/card-number.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/card-number" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -135,14 +114,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 ### State
 
-<LynxComponentExample name="lynx/segmented-text-input/state">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/state.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/state" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -152,14 +124,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 `size`로 크기를 정합니다. 기본값은 `large`입니다. `medium`은 React에서 데스크톱(Breakpoint `lg` 이상) 전용 크기입니다.
 
-<LynxComponentExample name="lynx/segmented-text-input/size">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/size.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/size" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -167,14 +132,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 ### Controlled
 
-<LynxComponentExample name="lynx/segmented-text-input/controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/controlled" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -184,14 +142,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 보안 키패드처럼 값을 밖에서 채워야 하면 해당 Segment를 `readOnly`로 두고 값을 controlled로 관리합니다. `readOnly` Segment는 native 입력 대신 텍스트로 그려져 시스템 키보드가 열리지 않습니다. Segment의 `bindtap`에서 키패드를 열고, 키패드가 `value`를 바꿉니다. 키패드 연동과 값 암호화는 서비스에서 구현합니다.
 
-<LynxComponentExample name="lynx/segmented-text-input/external-keypad">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/external-keypad.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/external-keypad" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -201,14 +152,7 @@ npx @seed-design/cli@latest add ui:card-number-field
 
 snippet이 다루지 않는 형식은 `SegmentedTextInput`을 직접 조합합니다. 입력 Segment마다 `accessibility-label`로 구간 이름을 주세요.
 
-<LynxComponentExample name="lynx/segmented-text-input/composition">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/segmented-text-input/composition.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/segmented-text-input/composition" />
 
 <Callout type="info">
 웹 미리보기에서는 native 입력을 그리지 못해 Segment 배치와 점 표시가 실제와 다릅니다. QR 코드 패널에서 Lynx Explorer로 실행해 확인해 주세요.
@@ -218,14 +162,7 @@ snippet이 다루지 않는 형식은 `SegmentedTextInput`을 직접 조합합�
 
 [Keyboard Avoiding Scroll View](/lynx/components/keyboard-avoiding-scroll-view#segmented-text-input) 안에 두면 Segment에 focus할 때 Field 전체나 `SegmentedTextInput.Root`처럼 Segment보다 넓은 영역이 키보드에 가리지 않도록 스크롤합니다. Segment 사이로 focus가 옮겨 가도 스크롤 위치를 유지합니다.
 
-<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/segmented-text-input" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/keyboard-avoiding-scroll-view/segmented-text-input.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/keyboard-avoiding-scroll-view/segmented-text-input" height={520} />
 
 <Callout type="warning">
 이 예제는 네이티브 키보드 동작을 사용합니다. QR 코드 패널에서 Lynx Explorer로 실행한 뒤 주민등록번호 입력 영역을 탭해 확인해 주세요.

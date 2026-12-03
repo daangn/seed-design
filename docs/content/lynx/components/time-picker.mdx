@@ -6,14 +6,7 @@ featured: true
 
 <AvailableSince packages="@seed-design/lynx-react@1.4.0, @seed-design/lynx-css@1.4.0" />
 
-<LynxComponentExample name="lynx/time-picker/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/preview" />
 
 ## Installation
 
@@ -73,14 +66,7 @@ interface TimePickerValue {
 
 </Callout>
 
-<LynxComponentExample name="lynx/time-picker/controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/controlled" />
 
 ### Use Case
 
@@ -97,14 +83,7 @@ Bottom Sheet는 surface를 여는 trigger가 필요합니다. `FieldButton`처�
 
 Lynx의 Time Picker 전체에는 접근성 이름을 연결할 수 없습니다. 화면 제목이 설명하는 맥락을 스크린 리더에도 전달하려면 `periodAccessibilityLabel`, `hourAccessibilityLabel`, `minuteAccessibilityLabel`에 그 맥락을 포함하세요.
 
-<LynxComponentExample name="lynx/time-picker/inline">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/inline.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/inline" />
 
 #### Bottom Sheet
 
@@ -112,14 +91,7 @@ Lynx의 Time Picker 전체에는 접근성 이름을 연결할 수 없습니다.
 
 Time Picker 위에서 시작한 세로 drag는 휠이 처리합니다. 시트를 drag로 움직이려면 handle이나 Time Picker 바깥 영역에서 시작하세요.
 
-<LynxComponentExample name="lynx/time-picker/bottom-sheet" height={520}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/bottom-sheet.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/bottom-sheet" height={520} />
 
 ### Date 객체와 함께 사용하기
 
@@ -127,14 +99,7 @@ Time Picker 위에서 시작한 세로 drag는 휠이 처리합니다. 시트를
 
 Lynx에는 `Intl`이 없어 `Date.prototype.toLocaleString`으로 지역화된 문자열을 만들 수 없습니다. 이 예제처럼 날짜를 직접 포맷하세요.
 
-<LynxComponentExample name="lynx/time-picker/date-value">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/date-value.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/date-value" />
 
 ### Minute Step
 
@@ -145,27 +110,13 @@ Lynx에는 `Intl`이 없어 `Date.prototype.toLocaleString`으로 지역화된 �
 
 분 컬럼은 순환하지만 경계를 넘어도 시는 유지됩니다. 예를 들어 10시 55분에서 다음 분 항목인 00을 선택하면 10시 00분이 됩니다.
 
-<LynxComponentExample name="lynx/time-picker/minute-step">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/minute-step.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/minute-step" />
 
 ### Disabled
 
 `disabled`를 사용하면 모든 컬럼의 터치 조작과 값 변경을 막고 항목을 비활성 색으로 표시합니다.
 
-<LynxComponentExample name="lynx/time-picker/disabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/disabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/disabled" />
 
 ### Locale
 
@@ -175,14 +126,7 @@ Lynx에는 `Intl`이 없어 locale의 언어 하위 태그 `ko`, `ja`, `en`만 �
 
 각 컬럼의 기본 접근성 이름도 `locale`에 따라 한국어, 영어 또는 일본어로 제공됩니다. 기본값 외의 언어가 필요하거나 맥락을 더 구체적으로 설명하려면 `periodAccessibilityLabel`, `hourAccessibilityLabel`, `minuteAccessibilityLabel`을 직접 지정합니다.
 
-<LynxComponentExample name="lynx/time-picker/localization">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/time-picker/localization.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/time-picker/localization" />
 
 ### Accessibility
 

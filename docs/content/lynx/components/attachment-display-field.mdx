@@ -5,14 +5,7 @@ description: 외부 소스에서 제공된 미디어를 표시하고 호스트 �
 
 <AvailableSince packages="@seed-design/lynx-react@0.8.0, @seed-design/lynx-css@0.12.0" />
 
-<LynxComponentExample name="lynx/attachment-display-field/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/preview" />
 
 ## Installation
 
@@ -72,27 +65,13 @@ npx @seed-design/cli@latest add ui:attachment-display-field-reorderable
 
 기본 `AttachmentDisplay`의 trigger를 탭하면 `onTriggerTap({ addEntries, updateEntryStatus })`가 호출됩니다. picker 결과를 `addEntries`에 전달하면 `maxEntries` 상한과 single mode(`maxEntries={1}`) 치환이 적용됩니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/trigger">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/trigger.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/trigger" />
 
 ### Listening to Entry Changes
 
 `entries`와 `onEntriesChange`로 목록을 외부에서 관리할 수 있습니다. 추가와 삭제 결과는 모두 `onEntriesChange`로 전달됩니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/value-changes">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/value-changes.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/value-changes" />
 
 ## Managing Item Status
 
@@ -104,14 +83,7 @@ npx @seed-design/cli@latest add ui:attachment-display-field-reorderable
 
 예제의 상태 전이는 demo fixture입니다. 실제 앱에서는 호스트 업로드 결과로 상태를 갱신합니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/status">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/status.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/status" />
 
 ## Reordering Entries
 
@@ -119,14 +91,7 @@ npx @seed-design/cli@latest add ui:attachment-display-field-reorderable
 
 사용자 지정 항목을 렌더링할 때는 `SortableAttachmentDisplayItem`에 현재 `index`를 전달해야 합니다. 스크린 리더는 항목 이름, 순서, 업로드 상태를 읽고 앞·뒤 이동과 파일 제거 동작을 제공합니다. error 상태에 `onRetry`가 있으면 재시도 동작도 제공합니다. iOS에서는 항목 내부 버튼 대신 이 사용자 지정 접근성 동작을 사용합니다. `readOnly`에서는 이동과 제거가, `disabled`에서는 이동만 비활성화됩니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/reorderable">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/reorderable.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/reorderable" />
 
 ## Examples
 
@@ -134,79 +99,37 @@ npx @seed-design/cli@latest add ui:attachment-display-field-reorderable
 
 `disabled`는 trigger 추가와 정렬 gesture를 막지만, 기존 항목의 remove action은 허용합니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/disabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/disabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/disabled" />
 
 ### Read Only
 
 `readOnly`는 trigger, remove, 정렬 gesture를 모두 막습니다. 외부에서 `entries`를 갱신하거나 초기 목록을 hydrate하는 것은 허용됩니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/readonly">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/readonly.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/readonly" />
 
 ### Controlled
 
 `entries`와 `onEntriesChange`를 사용하여 외부에서 항목 목록을 제어할 수 있습니다. 외부 reset은 `setEntries([])`처럼 앱 state를 갱신하여 수행합니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/controlled" />
 
 ### Custom Inset
 
 `--seed-attachment-input-extend-x` CSS 변수를 사용하면 가로 목록을 global gutter 바깥으로 확장할 수 있습니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/custom-inset">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/custom-inset.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/custom-inset" />
 
 ### Field Integration
 
 `Field`와 함께 안내 문구와 오류 상태를 표시할 수 있습니다. 예제는 목록이 비었을 때 `invalid`와 error footer를 표시합니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/field">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/field.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/field" />
 
 ### Customizing Items
 
 기본 항목 구성을 바꾸는 방법은 다음 예제에서 확인할 수 있습니다. 첫 번째 항목에는 대표 사진 badge가 표시됩니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/customizing-items">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/customizing-items.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/customizing-items" />
 
 ### Video Duration
 
@@ -216,14 +139,7 @@ npx @seed-design/cli@latest add ui:attachment-display-field-reorderable
 
 Lynx에서는 JS로 동영상의 재생시간과 썸네일을 구할 수 없습니다. 호스트 미디어 picker가 썸네일 URL과 재생시간을 함께 넘겨야 하며, 앱에서 Entry와 함께 관리하세요. 아래 예제는 picker가 이 두 값을 준다고 가정한 고정 데이터입니다.
 
-<LynxComponentExample name="lynx/attachment-display-field/video-duration">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/video-duration.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/video-duration" />
 
 ## State and accessibility
 
@@ -252,11 +168,4 @@ Lynx에서는 JS로 동영상의 재생시간과 썸네일을 구할 수 없습�
 
 아래 스위치를 켜고 끄며 같은 예제에서 비교할 수 있습니다. 브라우저에는 비교용 좌우 inset을 적용합니다. 붉은 빗금은 콘텐츠를 피해야 하는 inset 영역이며, 두 경계선 사이는 안전 영역입니다. QR로 연 기기에서는 실제 inset을 사용하므로, 좌우 inset이 모두 `0`이면 차이가 보이지 않을 수 있습니다. 적용 조건은 [Safe Area 가이드](/lynx/getting-started/safe-area)를 참고하세요.
 
-<LynxComponentExample name="lynx/attachment-display-field/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }}>
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/attachment-display-field/extend-safe-area.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/attachment-display-field/extend-safe-area" safeAreaInsets={{ left: 24, right: 48 }} />

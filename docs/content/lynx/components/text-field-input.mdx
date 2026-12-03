@@ -10,14 +10,7 @@ compatibility:
 
 <AvailableSince packages="@seed-design/lynx-react@0.4.0, @seed-design/lynx-css@0.7.0" />
 
-<LynxComponentExample name="lynx/text-field-input/preview">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/preview.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/preview" />
 
 Lynx의 `TextFieldInput`은 React의 `autoFocus` prop을 지원하지 않습니다. 처음부터 focus해야 한다면 입력에 `id`를 지정하고, 화면이 준비된 뒤 Lynx native input의 `focus` UI method를 호출하세요.
 
@@ -45,36 +38,15 @@ npx @seed-design/cli@latest add ui:text-field
 
 #### Enabled
 
-<LynxComponentExample name="lynx/text-field-input/enabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/enabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/enabled" />
 
 #### Disabled
 
-<LynxComponentExample name="lynx/text-field-input/disabled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/disabled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/disabled" />
 
 #### Read Only
 
-<LynxComponentExample name="lynx/text-field-input/read-only">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/read-only.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/read-only" />
 
 ### Size
 
@@ -82,14 +54,7 @@ npx @seed-design/cli@latest add ui:text-field
 
 Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가 없어 `responsive`는 지원하지 않습니다.
 
-<LynxComponentExample name="lynx/text-field-input/size">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/size.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/size" />
 
 ### Customizable Parts
 
@@ -97,71 +62,29 @@ Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가
 
 #### Prefix
 
-<LynxComponentExample name="lynx/text-field-input/prefix">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/prefix.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/prefix" />
 
 #### Suffix
 
-<LynxComponentExample name="lynx/text-field-input/suffix">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/suffix.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/suffix" />
 
 #### Both Affixes
 
-<LynxComponentExample name="lynx/text-field-input/both-affixes">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/both-affixes.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/both-affixes" />
 
 #### Indicator
 
 `indicator` 또는 `showRequiredIndicator` prop을 사용할 수 있습니다.
 
-<LynxComponentExample name="lynx/text-field-input/indicator">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/indicator.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/indicator" />
 
 #### Grapheme Count
 
-<LynxComponentExample name="lynx/text-field-input/grapheme-count">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/grapheme-count.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/grapheme-count" />
 
 `value`를 사용자 인식 문자(grapheme cluster) 단위로 나눈 결과를 `onValueChange` 콜백의 `graphemes`와 `slicedGraphemes`로 제공합니다.
 
-<LynxComponentExample name="lynx/text-field-input/grapheme-count-controlled">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/grapheme-count-controlled.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/grapheme-count-controlled" />
 
 ### Use Cases
 
@@ -169,36 +92,15 @@ Lynx에서는 `large`와 `medium`을 지원합니다. CSS viewport breakpoint가
 
 Lynx는 HTML Form을 지원하지 않습니다. `value`와 `onValueChange`를 사용해 입력값을 React state로 관리할 수 있습니다.
 
-<LynxComponentExample name="lynx/text-field-input/controlled-state">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/controlled-state.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/controlled-state" />
 
 #### Number Formatting
 
-<LynxComponentExample name="lynx/text-field-input/number-formatting">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/number-formatting.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/number-formatting" />
 
 #### Slicing
 
-<LynxComponentExample name="lynx/text-field-input/slicing">
-  ```json doc-gen:file
-  {
-    "file": "../packages/lynx-examples/src/text-field-input/slicing.tsx",
-    "codeblock": true
-  }
-  ```
-</LynxComponentExample>
+<LynxComponentExample name="lynx/text-field-input/slicing" />
 
 ### Lynx Usage
 
