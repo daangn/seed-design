@@ -8,6 +8,7 @@ on:
       - "packages/css/**"
       - "packages/lynx-react/**"
       - "packages/lynx-css/**"
+      - "packages/lynx-examples/**"
       - "packages/docs-mcp/**"
       - ".github/workflows/docs-test.yml"
       - ".github/actions/docs-build-cache/**"

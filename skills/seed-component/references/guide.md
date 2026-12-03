@@ -10,7 +10,7 @@
 - Styled UI → React `packages/react/src/components/`, Lynx `packages/lynx-react/src/components/`
 - Registry → React `docs/registry/react/ui/`, Lynx `docs/registry/lynx/ui/`
 - 문서 → React `docs/content/react/`, Lynx `docs/content/lynx/`
-- 실행 예제 → React `docs/examples/react/`, `examples/stackflow-spa/`. Lynx `docs/examples/lynx/`, `examples/lynx-spa/`
+- 실행 예제 → React `docs/examples/react/`, `examples/stackflow-spa/`. Lynx `packages/lynx-examples/src/`, `examples/lynx-spa/`
 
 ## 레이어 선택
 

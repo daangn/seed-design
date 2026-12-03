@@ -1,12 +1,12 @@
 # Lynx 문서·예제 작업
 
-컴포넌트 동작은 그대로 두고 Lynx 문서(`docs/content/lynx/components/`)와 실행 예제(`docs/examples/lynx/`)를 쓰거나 고치는 절차다. 기준은 같은 컴포넌트의 React 문서이고, Lynx 런타임 때문에 달라지는 부분만 바꾸고 이유를 적는다. MDX·frontmatter·예제 엔트리·이벤트 핸들러 형식은 [Lynx 문서 작성 규칙](lynx-docs-authoring.md)에 있다.
+컴포넌트 동작은 그대로 두고 Lynx 문서(`docs/content/lynx/components/`)와 실행 예제(`packages/lynx-examples/src/`)를 쓰거나 고치는 절차다. 기준은 같은 컴포넌트의 React 문서이고, Lynx 런타임 때문에 달라지는 부분만 바꾸고 이유를 적는다. MDX·frontmatter·예제 엔트리·이벤트 핸들러 형식은 [Lynx 문서 작성 규칙](lynx-docs-authoring.md)에 있다.
 
 ## 작업 절차
 
 1. 수정 경로의 AGENTS를 읽는다.
    - MDX → `docs/AGENTS.md`
-   - 예제 → `docs/examples/lynx/AGENTS.md`
+   - 예제 → `packages/lynx-examples/src/AGENTS.md`
    - 예제 빌드·manifest → `docs/scripts/lynx-examples/AGENTS.md`
 2. 대상 MDX·예제와 대응 React 시나리오(`docs/content/react/components/<component>.mdx`, `docs/examples/react/<component>/*.tsx`)만 읽는다.
 3. 새·변경 시나리오를 `동일 지원`·`Lynx식 변환`·`미지원`으로 분류해 [React 문서와 맞추기](#react-문서와-맞추기)의 대응 기록을 채운다. 근거 없는 `unknown`은 작성 전에 해소한다.
@@ -33,17 +33,17 @@
 ## 작업 경계
 
 - 설명·코드 노출 오류 → `docs/` 안에서 고친다.
-- 예제 엔트리, 스타일 등록 순서, bundle URL, manifest 문제 → 문서 실행 환경(`docs/examples/lynx/`, `docs/scripts/lynx-examples/`)에서 고친다.
+- 예제 엔트리, 스타일 등록 순서, bundle URL, manifest 문제 → 문서 실행 환경(`packages/lynx-examples/src/`, `docs/scripts/lynx-examples/`)에서 고친다.
 - 실제 호스트 앱에서도 재현되는 API·동작 문제 → 문서용 우회를 만들지 않고 [기존 구현 변경](implementation-workflow.md#기존-구현-변경)으로 분리한다.
 - 브라우저 미리보기에만 있는 한계 → 배포 컴포넌트를 바꾸지 않고 예제 가까이에 [네이티브 전용 안내](lynx-docs-authoring.md#네이티브-전용-안내)를 둔다.
 - 지원하지 않는 기능 → 작동하는 것처럼 흉내 내지 않는다. 실행 예제 없이 근거와 앱 수준 대안을 문서에 남긴다.
-- 확인할 화면이 필요함 → 독립 HTML, 별도 Vite 앱, 임시 React 페이지를 만들지 않고 `docs/examples/lynx/` 예제와 `examples/lynx-spa`로 확인한다.
+- 확인할 화면이 필요함 → 독립 HTML, 별도 Vite 앱, 임시 React 페이지를 만들지 않고 `packages/lynx-examples/src/` 예제와 `examples/lynx-spa`로 확인한다.
 
 ## 배포 경로 확인
 
 알려진 소비 경로는 그대로 쓴다. Registry와 package export 중 무엇을 쓸지 불명확하거나 새 예제를 만들 때만 `docs/registry/lynx/registry-ui.ts` 등록, 현재 Installation·Usage, 예제 import를 함께 확인하고, 문서와 실행 예제에 같은 경로를 쓴다.
 
-- Registry 배포 → Installation은 Registry 설치 방법을 쓰고, Usage·Props·`docs/examples/lynx/` 예제·vendored 앱 예제는 설치된 `@/components/ui/<name>` wrapper를 쓴다. 하위 package API를 설명하는 별도 저수준 예시가 아니면 `@seed-design/lynx-react`로 우회하지 않는다.
+- Registry 배포 → Installation은 Registry 설치 방법을 쓰고, Usage·Props·`packages/lynx-examples/src/` 예제·vendored 앱 예제는 설치된 `@/components/ui/<name>` wrapper를 쓴다. 하위 package API를 설명하는 별도 저수준 예시가 아니면 `@seed-design/lynx-react`로 우회하지 않는다.
 - package-only → `@seed-design/lynx-react`의 실제 공개 export를 직접 쓴다. Registry 설치 단계나 없는 wrapper를 만들지 않는다.
 - package + Registry → 기본 사용법과 실행 예제는 Registry 경로를 쓴다. 저수준 package API는 사용자가 직접 조합해야 하는 내용을 설명할 때만 별도 예시로 둔다.
 - vendored 앱 예제(`examples/lynx-spa/src/seed-design/ui/`)가 영향을 받음 → Registry 원본과 공개 이름을 동기화한다([플랫폼 선택](platform-gate.md#3-platform-specific-source-of-truth)).

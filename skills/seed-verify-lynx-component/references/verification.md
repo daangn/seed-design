@@ -44,7 +44,7 @@ http://192.0.2.10:3000/main.lynx.bundle?example=lynx%2Faccordion%2Fpreview
 ```
 
 - 이미 query가 있으면 `&example=`을 쓰고, ID 값만 URL 인코딩한다. `#` fragment가 있으면 query는 fragment 앞에 둔다.
-- 로딩이 끝나면 대상 시나리오와 화면의 `docs/examples/lynx/<component>/<scenario>.tsx` 경로를 확인한다. query가 적용되지 않아 홈이 계속 보이면 통과가 아니다.
+- 로딩이 끝나면 대상 시나리오와 화면의 `packages/lynx-examples/src/<component>/<scenario>.tsx` 경로를 확인한다. query가 적용되지 않아 홈이 계속 보이면 통과가 아니다.
 - PlayLynx는 query를 `__globalProps`에 넣지 않는다. SPA는 `lynx.getNativeApp().__pageUrl`(native page URL)의 `example` query를 읽는다(`examples/lynx-spa/src/App.tsx`). 이 URL 해석을 바꿨으면 로컬 확인으로 끝내지 않고 실제 기기에서 이 절차를 반드시 실행한다.
 - host가 bundle URL의 query를 지워 `__pageUrl`에 `example`이 남지 않으면 홈이 열린다. query URL로 `Page.reload`해도 화면이 그려지지 않을 수 있다 → 검증 동안만 `App.tsx`에서 `setRoute`를 전역에 노출하고(HMR로 반영된다) `evaluate`로 예제를 연 뒤, 끝나면 되돌린다.
 

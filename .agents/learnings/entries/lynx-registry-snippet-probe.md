@@ -1,7 +1,7 @@
 ---
 id: lynx-registry-snippet-probe
 description: Lynx Registry snippet(`docs/registry/lynx/ui/*.tsx`)의 눌림 상태·Scale Feedback·접근성처럼 렌더 결과를 재현하거나 회귀를 확인할 때 읽는다. snippet을 import하면 `Unexpected token '<'`, 아이콘 모듈 해석 실패, `MainThreadRef: value of a MainThreadRef cannot be accessed in the background thread`가 나는 경우와, 예제가 tap handler 없이 actionable 구성을 써서 interactive가 꺼지는 경우를 다룬다. React snippet이나 공개 패키지 컴포넌트 테스트에는 적용하지 않는다.
-scope: ["docs/registry/lynx/**", "docs/examples/lynx/**", "examples/lynx-spa/src/seed-design/**", "packages/lynx-react/**"]
+scope: ["docs/registry/lynx/**", "packages/lynx-examples/src/**", "examples/lynx-spa/src/seed-design/**", "packages/lynx-react/**"]
 status: active
 related: ["lynx-headless-tree-parity"]
 ---
@@ -19,11 +19,12 @@ related: ["lynx-headless-tree-parity"]
 
 ## 발생 근거와 적용 조건
 
-- 상황(DES-2677): docs 예제 10개가 Registry `ActionableCallout`을 `bindtap` 없이 렌더해 Scale Feedback·눌림 상태·`button` 역할이 모두 꺼져 있었다(587163826부터). lynx-spa `CalloutPage`는 `bindtap`을 넘겨 증상이 드러나지 않았다.
+- 상황: docs 예제 10개가 Registry `ActionableCallout`을 `bindtap` 없이 렌더해 Scale Feedback·눌림 상태·`button` 역할이 모두 꺼져 있었다(587163826부터). lynx-spa `CalloutPage`는 `bindtap`을 넘겨 증상이 드러나지 않았다.
 - 재현: 위 방식의 임시 테스트가 수정 전 `{ flatten: null, traits: null, pressed: false }`로 실패했고, snippet이 기본 빈 `bindtap`을 넘기게 바꾼 뒤 통과했다. 소비자 `bindtap`도 한 번 호출됐다.
 - 시행착오: 상대 경로 import, `vi.mock("@seed-design/lynx-react")`(`preact does not provide an export named 'process'`), 아이콘 symlink(아이콘 패키지 JSX 미변환), 함수형 stub(MainThreadRef 오류)이 차례로 실패했다.
 - jsdom 환경에서 `__ElementAnimate` 호출로 Scale Feedback 애니메이션 자체를 관찰하는 방법은 ActionButton에서도 호출이 잡히지 않아 판별 신호가 되지 못했다. interactive 여부는 위 속성으로 판별한다.
 
 ## 변경 이력
 
-- 2026-09-29: DES-2677 ActionableCallout Scale Feedback 누락 조사에서 작성했다.
+- 2026-09-29: ActionableCallout Scale Feedback 누락 조사에서 작성했다.
+- 2026-12-03: Lynx 예제 원천·layout 계약·workspace 준비 script가 `packages/lynx-examples`로 이동해 경로를 고쳤다. 실행 재검증은 하지 않았다.

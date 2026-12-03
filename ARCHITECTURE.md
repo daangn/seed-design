@@ -31,7 +31,7 @@ Rootage YAML이 토큰과 컴포넌트 스키마의 원천이다. 생성 단계�
 - 웹 Recipe·CSS → `packages/qvism-preset/`, `ecosystem/qvism/` (`packages/css/`, 해당 React 컴포넌트)
 - Lynx Recipe·CSS → `packages/lynx-qvism-preset/`, `packages/lynx-css/` (`packages/lynx-react/`, `docs/content/lynx/`)
 - React 컴포넌트 → `packages/react-headless/*/` 또는 `packages/react/` (`docs/registry/react/ui/`, vendored copy, 관련 문서·예제)
-- Lynx 컴포넌트 → `packages/lynx-react/`, `packages/lynx-react-headless/*/` (`packages/lynx-css/`, `docs/content/lynx/`, `docs/examples/lynx/`)
+- Lynx 컴포넌트 → `packages/lynx-react/`, `packages/lynx-react-headless/*/` (`packages/lynx-css/`, `docs/content/lynx/`, `packages/lynx-examples/src/`)
 - CLI → `packages/cli/` (`docs/content/react/getting-started/cli/`, registry 경로)
 - Figma 변환·codegen → `packages/figma/` (`packages/mcp/`, `tools/figma-codegen/`, `scripts/`)
 - MCP 도구 → `packages/mcp/` 또는 `packages/docs-mcp/` (REST·WebSocket 양쪽 경로, docs section 매핑)
