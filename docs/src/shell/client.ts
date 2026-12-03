@@ -120,11 +120,11 @@ function onPageLoad(): void {
  * import한다.
  */
 function initAnalytics(): void {
-  const key = import.meta.env.NEXT_PUBLIC_POSTHOG_KEY;
+  const key = import.meta.env.PUBLIC_POSTHOG_KEY;
   if (!key) return;
   void import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key, {
-      api_host: import.meta.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+      api_host: import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       defaults: "2026-01-30",
       person_profiles: "identified_only",
     });

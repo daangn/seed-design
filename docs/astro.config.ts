@@ -1,6 +1,6 @@
 /**
  * Astro 설정. Vite 부분(Lynx web-core asset plugin, worker format, postcss 고정, `seed-layered` 조건 3환경,
- * noExternal, envPrefix, `next/dynamic` shim)은 c1a2105fd에서 가져왔다. collections는 `SECTIONS`에서 파생한다.
+ * noExternal, `next/dynamic` shim)은 c1a2105fd에서 가져왔다. collections는 `SECTIONS`에서 파생한다.
  *
  * Vite alias(`@/`) 없이 읽히므로 상대 경로 import만 쓴다.
  *
@@ -23,7 +23,7 @@ import { defaultClientConditions, defaultServerConditions } from "vite";
 import { createFumadocsOptions } from "./lib/content/satteri-options";
 import { sectionsForBuild } from "./src/content/sections";
 
-const archiveChannel = process.env.NEXT_PUBLIC_DOCS_ARCHIVE_CHANNEL;
+const archiveChannel = process.env.SEED_DOCS_ARCHIVE_CHANNEL;
 const root = fileURLToPath(new URL(".", import.meta.url));
 const serverConditions = ["seed-layered", ...defaultServerConditions];
 
@@ -36,16 +36,12 @@ const incrementalBuild = process.env.SEED_DOCS_INCREMENTAL_BUILD === "1";
 const prerenderWorkers = Number(process.env.SEED_DOCS_PRERENDER_WORKERS) || 0;
 
 /**
- * 기존 코드가 읽는 `process.env.NEXT_PUBLIC_*`(Next가 빌드 때 박아 넣던 값)를 Vite에서도 같은 값으로 바꾼다.
- * 브라우저에는 `process`가 없다. 값이 없으면 `undefined` 그대로다.
+ * `lib/docs-archive.ts`는 이 설정 파일과 Bun 스크립트에서도 실행되므로 `import.meta.env` 대신 `process.env`로 채널을
+ * 읽는다. 브라우저에는 `process`가 없으니 빌드 때 값으로 바꾼다. 값이 없으면 `undefined` 그대로다.
  */
-const publicEnvDefine = Object.fromEntries(
-  [
-    "NEXT_PUBLIC_DOCS_ARCHIVE_CHANNEL",
-    "NEXT_PUBLIC_LYNX_BUNDLE_ORIGIN",
-    "NEXT_PUBLIC_STACKFLOW_SPA_URL",
-  ].map((key) => [`process.env.${key}`, JSON.stringify(process.env[key]) ?? "undefined"]),
-);
+const archiveChannelDefine = {
+  "process.env.SEED_DOCS_ARCHIVE_CHANNEL": JSON.stringify(archiveChannel) ?? "undefined",
+};
 
 type VitePlugin = NonNullable<ViteUserConfig["plugins"]>[number];
 
@@ -171,7 +167,7 @@ export default defineConfig({
         },
       },
     },
-    define: publicEnvDefine,
+    define: archiveChannelDefine,
     // Lynx Web runtime의 worker는 ES module이다.
     worker: { format: "es" },
     // `postcss.config.js`는 Lynx 예제 빌드용이다. Vite가 그 파일을 읽으면 Tailwind가 두 번 돈다.
@@ -179,7 +175,6 @@ export default defineConfig({
     // 페이지 HTML이 링크하는 CSS는 서버 쪽 환경이 만든다. 정적 빌드는 `prerender`, dev는 `ssr` 환경이다.
     ssr: { resolve: { conditions: serverConditions } },
     environments: { prerender: { resolve: { conditions: serverConditions } } },
-    envPrefix: ["NEXT_PUBLIC_", "PUBLIC_"],
     resolve: {
       // `conditions`를 지정하면 Vite 기본값이 사라지므로(예: `browser`) 기본 조건을 함께 넘긴다.
       conditions: ["seed-layered", ...defaultClientConditions],
