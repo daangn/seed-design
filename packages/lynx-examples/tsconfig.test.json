@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@lynx-js/rspeedy/client", "vite/client"]
+  },
+  "include": ["tests/**/*.ts", "tests/**/*.tsx"]
+}

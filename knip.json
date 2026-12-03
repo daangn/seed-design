@@ -37,7 +37,7 @@
       ]
     },
     "packages/lynx-examples": {
-      "entry": ["src/{contract,layout}.ts", "src/*/*.tsx", "tooling/*.ts"]
+      "entry": ["src/{contract,layout}.ts", "src/*/*.tsx", "tooling/*.ts", "tests/*.tsx"]
     },
     "packages/qvism-preset": {
       "entry": ["src/index.{ts,tsx,js,jsx}"]

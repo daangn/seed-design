@@ -6,3 +6,5 @@ minimumReleaseAgeExcludes = ["@karrotmarket/assets-monochrome", "@karrotmarket/a
 
 [test]
 preload = ["./scripts/happydom.ts", "./scripts/testing-library.ts"]
+# Lynx 패키지 테스트와 lynx-examples 시나리오 테스트는 Vitest로 돈다(`bun test:lynx-react`).
+pathIgnorePatterns = ["**/lynx-react*/**", "**/lynx-examples/tests/**"]
