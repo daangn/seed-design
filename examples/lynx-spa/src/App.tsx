@@ -272,6 +272,21 @@ function LegacyPageContent({ page }: { page: LegacyPage }) {
   );
 }
 
+/** Lynx 런타임은 `URLSearchParams`를 보장하지 않아 query 값을 직접 읽는다. */
+function getQueryParam(query: string, name: string): string | null {
+  for (const pair of query.split("&")) {
+    const separator = pair.indexOf("=");
+    if ((separator < 0 ? pair : pair.slice(0, separator)) !== name) continue;
+    const value = separator < 0 ? "" : pair.slice(separator + 1).replace(/\+/g, " ");
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+  return null;
+}
+
 export function App(props: { onRender?: () => void }) {
   const [route, setRoute] = useState<Route>({ kind: "home" });
   const [homeCategory, setHomeCategory] = useState<HomeCategory>("docs");
@@ -291,7 +306,7 @@ export function App(props: { onRender?: () => void }) {
     const queryStart = urlWithoutHash.indexOf("?");
     if (queryStart < 0) return;
 
-    const exampleId = new URLSearchParams(urlWithoutHash.slice(queryStart + 1)).get("example");
+    const exampleId = getQueryParam(urlWithoutHash.slice(queryStart + 1), "example");
     if (exampleId !== null) {
       setRoute({ kind: "docs-example", id: exampleId });
     }

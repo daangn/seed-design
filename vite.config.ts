@@ -300,6 +300,26 @@ export default defineConfig({
         rules: { "seed/no-relative-cross-package-import": "error" },
       },
       {
+        // packages/lynx-react/AGENTS.md: code that runs in the Lynx runtime.
+        files: [
+          "packages/lynx-react/src/**",
+          "packages/lynx-react-headless/*/src/**",
+          "docs/examples/lynx/**",
+          "examples/lynx-spa/src/**",
+        ],
+        rules: {
+          "seed/no-unsupported-lynx-runtime-api": "error",
+          "seed/await-render-snapshot": "error",
+          // Suggests `Object.hasOwn`, which seed/no-unsupported-lynx-runtime-api forbids.
+          "eslint/prefer-object-has-own": "off",
+        },
+      },
+      {
+        // Tests run on Node, not in the Lynx runtime.
+        files: ["**/*.test.{ts,tsx}"],
+        rules: { "seed/no-unsupported-lynx-runtime-api": "off" },
+      },
+      {
         files: ["**/tools/**"],
         rules: { "typescript/no-non-null-assertion": "off" },
       },

@@ -49,7 +49,7 @@ function readGlobalPropsExample(): string | undefined {
  * native QR과 Probelynx는 bundle URL query로 예제 ID(`example`)와 E2E 모드(`e2e=1`)를 넘긴다.
  * URL은 background thread에서만 읽을 수 있다.
  */
-function readBundleUrlQuery(): URLSearchParams {
+function readBundleUrlQuery(): string {
   // getNativeApp과 __pageUrl은 공개 타입에 없는 내부 API다. examples/lynx-spa의 App.tsx와 같은 경로로 읽는다.
   const runtime = lynx as typeof lynx & { getNativeApp?: () => { __pageUrl?: string } };
   const bundleUrl = runtime.getNativeApp?.().__pageUrl ?? "";
@@ -57,7 +57,22 @@ function readBundleUrlQuery(): URLSearchParams {
   // 호스트의 URL polyfill은 search를 지원하지 않을 수 있어 query만 분리한다.
   const urlWithoutHash = bundleUrl.split("#", 1)[0] ?? "";
   const queryStart = urlWithoutHash.indexOf("?");
-  return new URLSearchParams(queryStart < 0 ? "" : urlWithoutHash.slice(queryStart + 1));
+  return queryStart < 0 ? "" : urlWithoutHash.slice(queryStart + 1);
+}
+
+/** Lynx 런타임은 `URLSearchParams`를 보장하지 않아 query 값을 직접 읽는다. */
+function getQueryParam(query: string, name: string): string | null {
+  for (const pair of query.split("&")) {
+    const separator = pair.indexOf("=");
+    if ((separator < 0 ? pair : pair.slice(0, separator)) !== name) continue;
+    const value = separator < 0 ? "" : pair.slice(separator + 1).replace(/\+/g, " ");
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+  return null;
 }
 
 /** Probelynx가 접근성 트리에서 찾는 1px native view. 예제를 감싸지 않고 따로 둔다. */
@@ -106,8 +121,8 @@ function StandaloneRoot({ examples }: { examples: LynxStandaloneExamples }) {
   useEffect(() => {
     if (selected !== undefined) return;
     const query = readBundleUrlQuery();
-    setE2e(query.get("e2e") === "1");
-    setSelected(query.get("example"));
+    setE2e(getQueryParam(query, "e2e") === "1");
+    setSelected(getQueryParam(query, "example"));
   }, [selected]);
 
   const current = selected ? examples[selected] : undefined;
