@@ -51,7 +51,7 @@ function pluginCompatibleQRCode(): RsbuildPlugin {
   };
 }
 
-export default defineConfig(async () => ({
+export default defineConfig({
   source: {
     entry: { main: "./src/index.tsx" },
     define: {
@@ -60,7 +60,7 @@ export default defineConfig(async () => ({
   },
   plugins: [
     pluginCompatibleQRCode(),
-    await pluginLynxExamples(),
+    pluginLynxExamples(),
     pluginLynxIcon({ include: LYNX_ICON_ASSET_PATTERN }),
     pluginReactLynx({
       targetSdkVersion: "3.9",
@@ -125,4 +125,4 @@ export default defineConfig(async () => ({
   environments: {
     lynx: {},
   },
-}));
+});

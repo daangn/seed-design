@@ -38,13 +38,13 @@ export function createCatalogModule(entries: LynxExampleEntry[]): string {
  * Lynx 예제 catalog를 `lynx-examples-catalog` 가상 module로 제공하고, 예제의 `@/components/ui` import를 registry로 연결한다.
  * watch 중에 예제가 추가·삭제되면 catalog를 다시 만든다.
  */
-export async function pluginLynxExamples(): Promise<RsbuildPlugin> {
-  const initialEntries = await discoverLynxExamples();
-  const initialCatalogSource = createCatalogModule(initialEntries);
-
+export function pluginLynxExamples(): RsbuildPlugin {
   return {
     name: PLUGIN_NAME,
-    setup(api) {
+    async setup(api) {
+      const initialEntries = await discoverLynxExamples();
+      const initialCatalogSource = createCatalogModule(initialEntries);
+
       api.modifyRspackConfig((config) => {
         let currentEntries = initialEntries;
         let currentCatalogSource = initialCatalogSource;
