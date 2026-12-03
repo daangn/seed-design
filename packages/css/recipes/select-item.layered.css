@@ -28,6 +28,12 @@
     inset: 0;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .seed-select-item__root:before {
+      transition: none;
+    }
+  }
+
   .seed-select-item__root:not(:is(:disabled, [disabled], [data-disabled])):is(:active, [data-active]):before, .seed-select-item__root:not(:is(:disabled, [disabled], [data-disabled]))[data-highlighted]:before {
     background-color: var(--seed-color-bg-transparent-pressed);
     inset-inline: var(--seed-dimension-x2);

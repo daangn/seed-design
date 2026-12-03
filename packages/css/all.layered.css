@@ -1450,6 +1450,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .seed-accordion__trigger--variant_inline:before {
+      transition: none;
+    }
+
     .seed-accordion__trigger--variant_inline:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]):before {
       background-color: var(--seed-color-bg-transparent-pressed);
       inset-inline: var(--seed-dimension-x1_5);
@@ -1482,6 +1486,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .seed-accordion__trigger--variant_separated:before {
+      transition: none;
+    }
+
     .seed-accordion__trigger--variant_separated:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]):before {
       background-color: var(--seed-color-bg-transparent-pressed);
     }
@@ -7070,6 +7078,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .seed-list-item__content:before {
+      transition: none;
+    }
+
     .seed-list-item__content:not(:is(:disabled, [disabled], [data-disabled]))[data-hover]:before {
       background-color: var(--seed-color-bg-transparent-pressed);
       inset-inline: var(--seed-dimension-x1_5);
@@ -10350,6 +10362,12 @@
     transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), inset-inline var(--seed-duration-d3) var(--seed-timing-function-easing);
     position: absolute;
     inset: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .seed-select-item__root:before {
+      transition: none;
+    }
   }
 
   .seed-select-item__root:not(:is(:disabled, [disabled], [data-disabled])):is(:active, [data-active]):before, .seed-select-item__root:not(:is(:disabled, [disabled], [data-disabled]))[data-highlighted]:before {
