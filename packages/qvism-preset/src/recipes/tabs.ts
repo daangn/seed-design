@@ -1,4 +1,5 @@
 import { tablist as vars, tab as triggerVars } from "../vars/component";
+import { vars as tokens } from "../vars";
 import { defineSlotRecipe } from "../utils/define";
 import { active, disabled, focusVisible, hidden, not, pseudo, selected } from "../utils/pseudo";
 import {
@@ -33,7 +34,6 @@ const tabs = defineSlotRecipe({
         display: "none",
       },
 
-      background: vars.base.enabled.root.color,
       // use inset boxShadow instead of border to avoid layout shift
       boxShadow: `inset 0 -${vars.base.enabled.root.strokeBottomWidth} ${vars.base.enabled.root.strokeColor}`,
     },
@@ -218,6 +218,14 @@ const tabs = defineSlotRecipe({
         },
       },
     },
+    tone: {
+      layer: {
+        list: {
+          background: tokens.$color.bg.layerDefault,
+        },
+      },
+      transparent: {},
+    },
     stickyList: {
       true: {
         root: {
@@ -277,6 +285,7 @@ const tabs = defineSlotRecipe({
     triggerLayout: "fill",
     contentLayout: "hug",
     size: "small",
+    tone: "layer",
     stickyList: false,
     extendSafeAreaX: false,
   },

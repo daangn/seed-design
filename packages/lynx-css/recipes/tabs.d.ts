@@ -16,6 +16,10 @@ declare interface TabsVariant {
   */
   size: "small" | "medium";
 /**
+  * @default "layer"
+  */
+  tone: "layer" | "transparent";
+/**
   * @default false
   */
   stickyList: boolean;

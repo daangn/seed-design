@@ -2,7 +2,6 @@ export const vars = {
   "base": {
     "enabled": {
       "root": {
-        "color": "var(--seed-color-bg-layer-default)",
         "strokeBottomWidth": "1px",
         "strokeColor": "var(--seed-color-stroke-neutral-muted)"
       },

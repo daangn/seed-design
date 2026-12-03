@@ -2,8 +2,7 @@
     position: relative
 }
 .seed-tabs__list {
-    position: relative;
-    background-color: var(--seed-color-bg-layer-default)
+    position: relative
 }
 .seed-tabs__listContent {
     display: flex;
@@ -129,6 +128,9 @@
     font-size: var(--seed-font-size-t5);
     line-height: var(--seed-line-height-t5);
     font-weight: var(--seed-font-weight-bold)
+}
+.seed-tabs__list--tone_layer {
+    background-color: var(--seed-color-bg-layer-default)
 }
 .seed-tabs__list--stickyList_true {
     position: sticky;

@@ -68,3 +68,14 @@
   align-items: center;
   justify-content: center;
 }
+
+.tabs-preview__floating-surface {
+  width: 100%;
+  background-color: var(--seed-color-bg-layer-floating);
+}
+
+.tabs-preview__transparent-content {
+  height: 300px;
+  align-items: center;
+  justify-content: center;
+}

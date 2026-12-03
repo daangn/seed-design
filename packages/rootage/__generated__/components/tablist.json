@@ -11,9 +11,6 @@
       "slots": {
         "root": {
           "properties": {
-            "color": {
-              "type": "color"
-            },
             "strokeBottomWidth": {
               "type": "dimension"
             },
@@ -75,10 +72,6 @@
             ],
             "slots": {
               "root": {
-                "color": {
-                  "type": "color",
-                  "value": "$color.bg.layer-default"
-                },
                 "strokeBottomWidth": {
                   "type": "dimension",
                   "value": {

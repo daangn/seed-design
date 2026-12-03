@@ -90,6 +90,7 @@ export const config = defineConfig({
     { route: "/swipeable-tabs", name: "ActivitySwipeableTabs" },
     { route: "/switch", name: "ActivitySwitch" },
     { route: "/tabs", name: "ActivityTabs" },
+    { route: "/tabs-in-bottom-sheet", name: "ActivityTabsInBottomSheet" },
     { route: "/tabs-auto-height-lazy", name: "ActivityTabsAutoHeightLazy" },
     { route: "/time-picker", name: "ActivityTimePicker" },
     { route: "/wheel-picker", name: "ActivityWheelPicker" },
