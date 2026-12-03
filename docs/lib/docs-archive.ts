@@ -1,5 +1,5 @@
 // This value is embedded at build time (`astro.config.ts` define). An unset value keeps the existing Pages build unchanged.
-const DOCS_ARCHIVE_CHANNEL = process.env.NEXT_PUBLIC_DOCS_ARCHIVE_CHANNEL ?? "";
+const DOCS_ARCHIVE_CHANNEL = process.env.SEED_DOCS_ARCHIVE_CHANNEL ?? "";
 
 export type ArchivePlatform = "react" | "lynx";
 

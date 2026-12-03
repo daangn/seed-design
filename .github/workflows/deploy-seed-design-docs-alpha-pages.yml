@@ -65,9 +65,9 @@ jobs:
     env:
       FIGMA_CACHE_DISABLED: ${{ inputs.skip-figma-cache && '1' || '0' }}
       FIGMA_BYPASS_CACHE_NODE_IDS: ${{ inputs.bypass-cache-node-ids }}
-      # 정적 빌드라 공개 값(`NEXT_PUBLIC_*`, 이름은 Next 시절 그대로)이 빌드 때 있어야 한다.
-      NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
-      NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
+      # 정적 빌드라 공개 값(`PUBLIC_*`)이 빌드 때 있어야 한다. secret 이름은 Next 시절 그대로다.
+      PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
+      PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
       # Astro 빌드의 최대 RSS는 4 CPU 측정에서 3.5–4GiB였다. Node 기본 heap 상한보다 크다.
       NODE_OPTIONS: --max-old-space-size=6144
       # 안 바뀐 페이지는 렌더링하지 않고 캐시에서 복원한다.

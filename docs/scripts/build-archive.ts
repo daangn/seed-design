@@ -32,7 +32,7 @@ const build = Bun.spawn(["bun", "run", "build"], {
   cwd: docsDirectory,
   env: {
     ...process.env,
-    NEXT_PUBLIC_DOCS_ARCHIVE_CHANNEL: channel,
+    SEED_DOCS_ARCHIVE_CHANNEL: channel,
     SEED_DOCS_SOURCE_REF: sourceSha,
   },
   stdin: "inherit",

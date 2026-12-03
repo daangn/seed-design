@@ -155,7 +155,7 @@ export const SECTIONS: readonly SectionConfig[] = [
 ];
 
 /**
- * 이번 빌드에 포함할 섹션. archive 채널 빌드(`NEXT_PUBLIC_DOCS_ARCHIVE_CHANNEL`)는 해당 플랫폼만 남긴다.
+ * 이번 빌드에 포함할 섹션. archive 채널 빌드(`SEED_DOCS_ARCHIVE_CHANNEL`)는 해당 플랫폼만 남긴다.
  * 섹션 필터 규칙은 여기 하나뿐이다.
  */
 export function sectionsForBuild(): readonly SectionConfig[] {
