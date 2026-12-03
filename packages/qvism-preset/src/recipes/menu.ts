@@ -8,6 +8,7 @@ import {
   engaged,
   focus,
   focusVisible,
+  media,
   not,
   open,
   pseudo,
@@ -233,6 +234,14 @@ export const menuItem = defineSlotRecipe({
         transitionProperty: "background-color, inset-inline, border-radius",
         transitionDuration: menuItemVars.base.enabled.root.colorDuration,
         transitionTimingFunction: menuItemVars.base.enabled.root.colorTimingFunction,
+      },
+
+      // the hover highlight follows the pointer from item to item, so it switches instantly.
+      // touch press feedback keeps the transition.
+      [media.isHoverableInputDevice]: {
+        "&::before": {
+          transition: "none",
+        },
       },
 
       "&::after": {
