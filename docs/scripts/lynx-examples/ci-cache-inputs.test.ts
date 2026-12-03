@@ -6,7 +6,7 @@ import { REPOSITORY_DIRECTORY } from "./constants.js";
 /** 저장소 기준 경로. Lynx 예제 bundle을 만드는 원천이다. */
 const LYNX_SOURCES = [
   "packages/lynx-examples",
-  "docs/examples/lynx",
+  "docs/lynx-host",
   "docs/registry/lynx",
   "docs/scripts/lynx-examples",
   "docs/lynx.config.ts",

@@ -17,12 +17,5 @@
       "@/components/ui/*": ["../../docs/registry/lynx/ui/*"]
     }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "../../docs/examples/lynx/**/*.ts",
-    "../../docs/examples/lynx/**/*.tsx",
-    "../../docs/registry/lynx/**/*.ts",
-    "../../docs/registry/lynx/**/*.tsx"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

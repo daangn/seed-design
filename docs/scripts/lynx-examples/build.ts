@@ -26,7 +26,7 @@ export async function buildLynxExamples({ mode, cold = false }: BuildLynxExample
 
   if (cold) await rm(CACHE_DIRECTORY, { recursive: true, force: true });
 
-  await verifyLynxWorkspace(DOCS_DIRECTORY);
+  await verifyLynxWorkspace();
   await rm(outputDirectory, { recursive: true, force: true });
 
   const processResult = Bun.spawnSync(

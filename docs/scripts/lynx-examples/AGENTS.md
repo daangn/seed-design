@@ -1,6 +1,6 @@
 # docs/scripts/lynx-examples
 
-`docs/examples/lynx`의 ReactLynx 예제를 컴포넌트마다 bundle 하나로 묶어 Rspeedy로 빌드하고 `docs/public/__lynx__`에 게시한다. 예제 discovery·ID 계약·workspace 준비는 `@seed-design/lynx-examples`(`packages/lynx-examples`)가 맡는다. 브라우저 미리보기와 native Lynx bundle을 manifest 하나로 관리하며, 같은 컴포넌트의 예제 ID는 같은 bundle 경로를 가리킨다. Probelynx E2E용 `e2e-manifest.json`은 같은 manifest에서 만든다(별도 Rspeedy 엔트리 없음).
+`@seed-design/lynx-examples`(`packages/lynx-examples/src`)의 ReactLynx 예제를 컴포넌트마다 bundle 하나로 묶어 Rspeedy로 빌드하고 `docs/public/__lynx__`에 게시한다. 예제 discovery·ID 계약·workspace 준비는 그 패키지가 맡고, 게시 bundle의 호스트는 `docs/lynx-host/standalone.tsx`다. 브라우저 미리보기와 native Lynx bundle을 manifest 하나로 관리하며, 같은 컴포넌트의 예제 ID는 같은 bundle 경로를 가리킨다. Probelynx E2E용 `e2e-manifest.json`은 같은 manifest에서 만든다(별도 Rspeedy 엔트리 없음).
 
 ## 검증
 

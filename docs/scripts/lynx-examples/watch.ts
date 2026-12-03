@@ -1,12 +1,8 @@
 import { watch } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import {
-  DEVELOPMENT_DIRECTORY,
-  DOCS_DIRECTORY,
-  EXAMPLES_DIRECTORY,
-  PUBLIC_DIRECTORY,
-} from "./constants.js";
+import { EXAMPLES_DIRECTORY } from "@seed-design/lynx-examples/paths";
+import { DEVELOPMENT_DIRECTORY, DOCS_DIRECTORY, PUBLIC_DIRECTORY } from "./constants.js";
 import { buildLynxExamples } from "./build.js";
 
 let child: ReturnType<typeof Bun.spawn> | undefined;

@@ -1,11 +1,11 @@
 # packages/lynx-examples
 
-Lynx 예제의 discovery·ID 계약·호스트 배치 규칙과, `examples/lynx-spa`가 쓰는 catalog Rsbuild 플러그인을 제공하는 private 소스 패키지다. 빌드 산출물 없이 docs와 lynx-spa가 `.ts`를 그대로 import한다. 사이트 게시 파이프라인은 `docs/scripts/lynx-examples`에 남는다.
+Lynx 문서 예제(`src/<component>/<scenario>.tsx`)와 discovery·ID 계약·호스트 배치 규칙, `examples/lynx-spa`가 쓰는 catalog Rsbuild 플러그인을 제공하는 private 소스 패키지다. 예제 작성 규칙은 `src/AGENTS.md`에 있다. 빌드 산출물 없이 docs와 lynx-spa가 `.ts`를 그대로 import한다. 사이트 게시 파이프라인은 `docs/scripts/lynx-examples`에 남는다.
 
 ## 검증
 
 - 테스트 → `bun test packages/lynx-examples`
-- 타입 → `bun --filter @seed-design/lynx-examples typecheck`
+- 타입 → `bun --filter @seed-design/lynx-examples typecheck`(예제는 `tsconfig.json`, `tooling/`은 `tsconfig.tooling.json`)
 - 소비자 → `bun --filter lynx-spa build`, `bun --filter @seed-design/docs build:lynx-examples`
 
 ## 규칙

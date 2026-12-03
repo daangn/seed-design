@@ -11,10 +11,7 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["@lynx-js/rspeedy/client"],
-    "paths": {
-      "@/components/ui/*": ["../../registry/lynx/ui/*"]
-    }
+    "types": ["@lynx-js/rspeedy/client"]
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "./rspeedy-env.d.ts"]
+  "include": ["./**/*.ts", "./**/*.tsx"]
 }

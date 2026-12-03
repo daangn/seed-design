@@ -522,12 +522,17 @@
       "name": "@seed-design/lynx-examples",
       "version": "0.0.0",
       "dependencies": {
+        "@karrotmarket/lynx-monochrome-icon": "1.30.0",
+        "@karrotmarket/lynx-multicolor-icon": "1.32.0",
         "@seed-design/lynx-css": "workspace:*",
         "@seed-design/lynx-react": "workspace:*",
+        "@seed-design/lynx-react-bottom-sheet": "workspace:*",
+        "@seed-design/lynx-react-loop-scroll": "workspace:*",
       },
       "devDependencies": {
         "@lynx-js/react": "catalog:",
         "@lynx-js/rspeedy": "catalog:",
+        "@lynx-js/types": "4.1.0",
         "@types/node": "^25.0.0",
         "typescript": "^6.0.3",
       },
