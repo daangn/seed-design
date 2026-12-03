@@ -24,4 +24,4 @@ verified_at: "2026-09-29"
 
 - 2026-09-29: DES-2635 Checkbox Headless 분리·Recipe `:active` 전환에서 처음 기록했다.
 - 2026-10-22: Lynx 1.0 dev 병합 후 브랜치 전제·낡은 참조를 정리했다. 실행 재검증은 하지 않았다. `pressSelectionRef`가 #2364(`ac073875b`)에서 사라져 SegmentedControl 잔존 문장을 지웠다.
-- 2026-11-18: 눌림 상태 캡처 방법을 `skills/seed-verify-lynx-component/references/verification.md` 5절로 옮겼다.
+- 2026-11-18: 눌림 상태 캡처 방법을 저장소 밖 Lynx 검증 절차로 옮겼다.
