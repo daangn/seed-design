@@ -30,7 +30,7 @@
   "devDependencies": {
     "@lynx-js/react": "catalog:",
     "@lynx-js/rspeedy": "catalog:",
-    "@lynx-js/types": "4.1.0",
+    "@lynx-js/types": "4.4.2",
     "@types/node": "^25.0.0",
     "typescript": "^6.0.3"
   }
