@@ -1,5 +1,12 @@
 # @seed-design/css
 
+## 3.5.1
+
+### Patch Changes
+
+- 4809c52: iOS Safari 등 WebKit에서 `Menu`·`ListItem`·`Accordion`·`Select` 아이템의 하이라이트가 사라질 때 좌우 여백 없이 전체 폭으로 펼쳐지던 문제를 수정합니다.
+- 635b5cf: 동작 줄이기(`prefers-reduced-motion: reduce`)를 켠 환경에서 `Menu`·`ListItem`·`Accordion`·`Select` 아이템의 하이라이트를 애니메이션 없이 즉시 표시합니다.
+
 ## 3.5.0
 
 ### Minor Changes
