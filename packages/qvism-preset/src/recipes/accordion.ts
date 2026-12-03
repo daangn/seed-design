@@ -6,7 +6,7 @@ import {
   FOCUS_RING_TRANSITION,
 } from "../utils/focus-ring";
 import { onlyIcon, suffixIcon } from "../utils/icon";
-import { active, disabled, engaged, focusVisible, not, open, pseudo } from "../utils/pseudo";
+import { active, disabled, engaged, focusVisible, media, not, open, pseudo } from "../utils/pseudo";
 import { breakpoints } from "../utils/breakpoint";
 import { createContentScaleStyles } from "../utils/scale-feedback";
 import spec from "@seed-design/rootage-artifacts/components/accordion";
@@ -162,6 +162,13 @@ const accordion = defineSlotRecipe({
             transitionDuration: itemVars.base.enabled.root.colorDuration,
             transitionTimingFunction: itemVars.base.enabled.root.colorTimingFunction,
           },
+          // the hover highlight follows the pointer from item to item, so it switches instantly.
+          // touch press feedback keeps the transition.
+          [media.isHoverableInputDevice]: {
+            [pseudo("::before")]: {
+              transition: "none",
+            },
+          },
           [pseudo(not(disabled), engaged, "::before")]: {
             backgroundColor: itemVars.base.pressed.trigger.color,
             insetInline: itemVars.base.pressed.trigger.marginX,
@@ -190,6 +197,13 @@ const accordion = defineSlotRecipe({
             transitionProperty: "background-color",
             transitionDuration: itemVars.base.enabled.root.colorDuration,
             transitionTimingFunction: itemVars.base.enabled.root.colorTimingFunction,
+          },
+          // the hover highlight follows the pointer from item to item, so it switches instantly.
+          // touch press feedback keeps the transition.
+          [media.isHoverableInputDevice]: {
+            [pseudo("::before")]: {
+              transition: "none",
+            },
           },
           [pseudo(not(disabled), engaged, "::before")]: {
             backgroundColor: itemVars.base.pressed.trigger.color,

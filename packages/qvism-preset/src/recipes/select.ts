@@ -16,6 +16,7 @@ import {
   focusVisible,
   hidden,
   invalid,
+  media,
   not,
   open,
   pseudo,
@@ -479,6 +480,14 @@ export const selectItem = defineSlotRecipe({
         borderRadius: selectItemVars.base.enabled.root.cornerRadius,
 
         transition: `background-color ${selectItemVars.base.enabled.root.colorDuration} ${selectItemVars.base.enabled.root.colorTimingFunction}, inset-inline-start ${selectItemVars.base.enabled.root.marginDuration} ${selectItemVars.base.enabled.root.marginTimingFunction}, inset-inline-end ${selectItemVars.base.enabled.root.marginDuration} ${selectItemVars.base.enabled.root.marginTimingFunction}`,
+      },
+
+      // the highlight follows the pointer from option to option, so on devices that can hover
+      // it switches instantly. touch press feedback keeps the transition.
+      [media.isHoverableInputDevice]: {
+        "&::before": {
+          transition: "none",
+        },
       },
 
       // Active-option / pressed background. In a select-only combobox the list items

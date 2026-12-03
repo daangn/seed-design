@@ -156,6 +156,12 @@ const listItem = defineSlotRecipe({
       // this restriction prevents noninteractive(static/presentation/decorative) list items from having an active style
       // split by device capability just like engaged does
       [media.isHoverableInputDevice]: {
+        // the hover highlight follows the pointer from item to item, so it switches instantly.
+        // touch press feedback keeps the transition.
+        [pseudo("::before")]: {
+          transition: "none",
+        },
+
         [pseudo(not(disabled), "[data-hover]", "::before")]: {
           backgroundColor: vars.base.pressed.root.color,
 
