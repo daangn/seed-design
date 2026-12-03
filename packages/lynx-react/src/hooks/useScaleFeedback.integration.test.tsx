@@ -1,6 +1,6 @@
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { measureCommits } from "@seed-design/lynx-vitest-config/commits";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { mergeProps } from "../utils/merge-props";
 import { ActionButton } from "../components/ActionButton";
@@ -76,11 +76,8 @@ describe("useScaleFeedback Main Thread integration", () => {
       enableBackgroundThread: true,
     });
     await waitSchedule();
-    const commits = await measureCommits(() =>
-      view.rerender(<ScaleFeedbackTarget onTouchStart={first} />),
-    );
-    expect(commits.total).toBeGreaterThan(0);
-    expect(commits.nonEmpty).toBe(0);
+    // 스냅숏의 `nonEmpty`가 0이어야 한다.
+    await expectRenderSnapshot(() => view.rerender(<ScaleFeedbackTarget onTouchStart={first} />));
     const target = view.container.querySelector("#spread-target");
     if (!target) throw new Error("Missing scale feedback target");
     fireEvent.touchstart(target, {});

@@ -1,7 +1,4 @@
-import { appendFileSync, mkdirSync } from "node:fs";
-import path from "node:path";
-
-import { expect, vi } from "vitest";
+import { vi } from "vitest";
 
 const MAX_SETTLE_ROUNDS = 20;
 
@@ -28,25 +25,8 @@ export function isNonEmpty(payload) {
   );
 }
 
-const reportDir = process.env.SEED_LYNX_COMMITS_REPORT_DIR;
-const callsByTest = new Map();
-
-// `bun lynx:commits`가 기준·현재 소스의 측정값을 비교할 때 읽는다. 뒤의 단언이 실패해도 남도록 반환 전에 동기로 쓴다.
-function record(counts) {
-  const { testPath, currentTestName } = expect.getState();
-  const file = path.relative(process.cwd(), testPath);
-  const index = callsByTest.get(`${file}\0${currentTestName}`) ?? 0;
-  callsByTest.set(`${file}\0${currentTestName}`, index + 1);
-  mkdirSync(reportDir, { recursive: true });
-  appendFileSync(
-    path.join(reportDir, `${file.replaceAll(path.sep, "__")}.ndjson`),
-    `${JSON.stringify({ file, test: currentTestName, index, ...counts })}\n`,
-  );
-}
-
 /**
  * `action`을 실행하고 commit이 더 생기지 않을 때까지 기다리며 그 사이의 `rLynxChange` payload를 hydration까지 모두 모은다.
- * `measureCommits`와 `renders.mjs`가 같은 정착 기준을 쓴다.
  */
 export async function collectCommits(action) {
   // testing-library가 테스트마다 env를 다시 만들므로 호출할 때 app을 찾는다.
@@ -71,17 +51,4 @@ export async function collectCommits(action) {
     app.callLepusMethod = original;
   }
   return commits;
-}
-
-export async function measureCommits(action) {
-  const commits = (await collectCommits(action)).filter(
-    (payload) => !payload.patchOptions?.isHydration,
-  );
-  const counts = {
-    total: commits.length,
-    nonEmpty: commits.filter(isNonEmpty).length,
-    bytes: commits.reduce((sum, payload) => sum + payload.data.length, 0),
-  };
-  if (reportDir) record(counts);
-  return counts;
 }

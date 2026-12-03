@@ -8,7 +8,6 @@
 
 - `bun --filter @seed-design/lynx-react test`: Vitest와 ReactLynx Testing Library
 - `bun --filter @seed-design/lynx-react typecheck`: 소스와 테스트 tsconfig를 둘 다 검사
-- `bun lynx:commits [--base <ref>]`: 컴포넌트·headless 동작을 바꿨으면 commit 수를 기준 브랜치와 비교한다. 읽는 법은 「commit 테스트」
 
 ## 규칙
 
@@ -61,27 +60,10 @@ Menu·Select·HelpBubble처럼 화면 위에 뜨는 레이어의 host 규칙이�
 - main thread 애니메이션 → `useMainThreadRef`, `main-thread:ref`, `"main thread"` directive 같은 기존 패턴을 따른다. thread 사이에 공유하는 함수는 각 실행 환경의 directive 규칙을 확인한다.
 - 반복 애니메이션 → React state 대신 `setStyleProperty`·`setStyleProperties`로 스타일을 직접 갱신한다.
 
-### commit 테스트
+### 렌더 스냅숏
 
-- 컴포넌트를 새로 만들거나 Provider·context·handler 전달을 바꾸면 `<Component>.commits.test.tsx`를 추가·갱신한다. 대상 옆에 두고 다른 테스트와 섞지 않는다 → dual-thread render가 single-thread render의 ref 식별자와 섞인다.
-- `render(ui, { enableMainThread: true, enableBackgroundThread: true })`를 `@seed-design/lynx-vitest-config/commits`의 `measureCommits`로 감싸 센다. helper는 hydration commit을 빼고 `{ total, nonEmpty, bytes }`를 돌려준다.
-- 빈 commit도 native 왕복 비용이다 → `nonEmpty`만 보지 말고 `total`을 고정한다.
-- 단언은 `toMatchObject({ total, nonEmpty })`로 쓴다 → `toEqual`은 `bytes`까지 고정한다.
-- 해당하는 시나리오만 둔다.
-  - mount: hydration 이후 mount로 잰다. `render()`는 hydration 전 commit을 hydration 하나로 합치므로, 빈 `<view />`를 `render`한 뒤 `measureCommits(() => view.rerender(<대상 />))`로 mount한다. 항목 N개를 mount하고 `layoutchange`·`load` 같은 native 이벤트를 기기처럼 요소마다 따로 발화해 정착까지 센다. N에 비례하지 않아야 하며 정확한 횟수를 고정한다.
-  - 값이 바뀌지 않는 입력: 정착한 뒤 같은 값의 native 이벤트(같은 폭 `layoutchange`, `load` 재발화)를 다시 보내면 `total`이 0이다.
-  - 같은 props로 rerender: `nonEmpty`가 0이고 `total`을 고정한다. 부모 rerender가 보내는 빈 commit 1회는 구조상 남는다.
-  - 대표 상호작용 1회(선택·토글·열기): 횟수를 고정한다.
-- `bytes`(`payload.data` 길이 합)는 절대값으로 고정하지 않는다. 항목 수를 바꿔 재는 상호작용에서 patch 크기가 항목 수에 비례하지 않는다는 상대 비교에만 쓴다 → `Tabs.commits.test.tsx`.
-- 지금 불변식을 만족하지 못하면 목표 불변식을 `it.fails`로 쓰고, 같은 시나리오의 현재 값을 일반 `it`(`currently …`)으로 바로 옆에 고정한다 → 값이 더 나빠지면 `it`이 깨지고, 최적화하면 둘 다 깨져 알린다. 원인 위치는 주석에 남기고 수치는 단언과 겹치므로 쓰지 않는다. 측정 코드는 파일 안의 작은 함수로 공유한다.
-- 기댓값은 개발 버전(lockfile의 `@lynx-js/react` 0.125.x)에서 잰 값 하나로 고정하고 버전별로 나누지 않는다. `createLynxVitestConfig`가 다른 버전에서는 commit 테스트를 제외한다 → peer 하한 matrix(0.117.0)는 commit 테스트를 돌리지 않는다. 개발 버전을 바꾸면 `packages/lynx-vitest-config/src/index.mjs`의 기준 버전을 함께 바꾸고 기댓값을 다시 잰다. 값은 lockfile 설치 그대로 `bun utils:build && bun lynx-headless:build` 뒤 `bun test:lynx-react`로 잰다.
-- `bun lynx:commits`는 워킹 트리의 commit 테스트를 기준(기본 `origin/dev`와의 merge-base)과 현재 소스에서 각각 실행해 측정값을 비교한다. 두 쪽 모두 각자의 lockfile 버전으로 잰다. 기준은 임시 복사본에 설치하고, 현재 소스는 워킹 트리의 설치 그대로 빌드해 잰다. 회귀가 있거나 현재 테스트가 실패하면 exit 1이다.
-  - 기준이 개발 버전을 설치하지 않으면 commit 테스트가 제외되어 측정값이 없다 → 표 없이 exit 1로 끝난다. 기준은 `--base` 브랜치의 tip이 아니라 HEAD와의 merge-base다 → HEAD와의 merge-base가 개발 버전을 설치하는 브랜치를 `--base`로 넘기고, 그런 공통 조상이 없으면 개발 버전을 설치하는 커밋 위로 rebase한다.
-  - 같은 checkout에서 동시에 두 번 실행하지 않는다. 현재 소스를 워킹 트리에서 그대로 빌드하고 기준 복사본 디렉터리도 checkout마다 하나다 → 앞선 실행이 끝난 뒤 실행하고, 병렬로 재려면 다른 worktree에서 실행한다.
-  - `회귀` → 이번 변경에서 늘었다. 고치거나 원인을 밝힌다. `변화 없음` → 기준에도 같은 값이라 이번 변경의 회귀가 아니다.
-  - `기준 측정 없음` → 시나리오가 기준 소스에 없는 API를 쓰거나 기준에서 앞 단언이 실패해 그 측정까지 가지 못했다. 비교할 수 없으니 현재 값만 본다.
-  - 스택 브랜치는 `--base <부모 브랜치>`로 부모 대비 변화를 본다.
-- 같은 이벤트 key에 Main Thread handler가 있으면 테스트 런타임이 Background handler를 부르지 않는다 → `Tabs.commits.test.tsx`처럼 `useScaleFeedback`의 `main-thread:bindlayoutchange`를 mock에서 뺀다.
+- 렌더·commit 수는 `@seed-design/lynx-vitest-config/renders`의 `expectRenderSnapshot`으로 잰다.
+- 같은 이벤트 key에 Main Thread handler가 있으면 테스트 런타임이 Background handler를 부르지 않는다 → `useScaleFeedback`의 `main-thread:bindlayoutchange`처럼 측정을 덮는 handler는 mock에서 뺀다.
 
 ### 웹과의 차이 문서화
 
