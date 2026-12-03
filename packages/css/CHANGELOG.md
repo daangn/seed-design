@@ -1,5 +1,16 @@
 # @seed-design/css
 
+## 3.6.0
+
+### Minor Changes
+
+- 8df652b: `BottomSheetContent`에 `maxHeight` prop을 추가합니다. 기본 최대 높이(화면 높이의 90%) 대신 `maxHeight="75%"`처럼 다른 값을 지정할 수 있고, 지정한 값도 상단 안전 영역을 넘지 않습니다.
+- e848d2d: hover가 가능한 기기에서 `ListItem`·`Accordion`·`Select` 아이템의 하이라이트를 애니메이션 없이 즉시 표시합니다.
+- 33d5e4a: hover가 가능한 기기에서 `Menu` 아이템의 하이라이트를 애니메이션 없이 즉시 표시합니다.
+- fb006e1: Tabs에 `tone` variant를 추가합니다. 기본값 `layer`는 기존과 같이 `TabsList`에 `bg.layerDefault` 배경을 그리고, `transparent`는 배경을 그리지 않습니다.
+  
+  - Rootage `tablist` 컴포넌트 명세에서 `root.color`를 제거합니다.
+
 ## 3.5.1
 
 ### Patch Changes
