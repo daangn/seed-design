@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/generated-files-guard.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/generated-files-guard.ts"
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/generated-files-guard.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/generated-files-guard.ts"
           }
         ]
       },
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/generated-files-guard.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/generated-files-guard.ts"
           }
         ]
       },
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/post-edit-tasks.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post-edit-tasks.ts"
           }
         ]
       }
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/validation-reminder.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validation-reminder.ts",
             "timeout": 2000
           }
         ]
