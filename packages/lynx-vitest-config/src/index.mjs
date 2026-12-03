@@ -38,6 +38,9 @@ export async function createLynxVitestConfig() {
           : [...configDefaults.exclude, "**/*.commits.test.tsx"],
         // `renders.mjs`가 같은 판정으로 렌더 스냅숏 비교 여부를 정한다.
         provide: { seedLynxMeasuredVersion: measured },
+        // 비교하지 않는 버전에서는 렌더 스냅숏이 obsolete로 남는다. CI 기본값 "none"은 이를 실패로 보므로 "new"로 둔다.
+        // "new"는 obsolete 항목을 지우지 않아 커밋된 스냅숏이 그대로 남는다.
+        ...(measured ? {} : { update: "new" }),
         // 기본 module cache는 workspace 루트 하나를 공유해 패키지를 병렬 실행하면 서로 지운다.
         fsModuleCachePath: path.resolve("node_modules/.vitest-cache"),
       },
