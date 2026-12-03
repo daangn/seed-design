@@ -1,8 +1,8 @@
 import { Suspense, type ReactNode, useCallback, useEffect, useState } from "@lynx-js/react";
 import { ActionButton, Text, useSafeArea, VStack } from "@seed-design/lynx-react";
 import LynxConsole from "lynx-console";
-import type { LynxPlaygroundExample } from "../../../docs/playground/lynx/types";
-import { examples } from "lynx-docs-examples";
+import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
+import { examples } from "lynx-examples-catalog";
 import { AppBar, AppBarBackButton, AppBarLeft, AppBarMain } from "@/components/ui/app-bar";
 import { AccordionPage } from "./pages/AccordionPage.jsx";
 import { ActionButtonPage } from "./pages/ActionButtonPage.jsx";

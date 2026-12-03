@@ -19,7 +19,7 @@ Lynx 컴포넌트 문서가 실행하는 ReactLynx 예제다. `docs/scripts/lynx
 ### 레이아웃
 
 - 예제는 시나리오 콘텐츠만 렌더한다. Seed scope·배경·바깥 여백·가운데 정렬·높이는 호스트(`standalone.tsx`, `examples/lynx-spa`의 `DocsExamplePage.tsx`)가 맡는다 → 예제에서 `useSeedClassName`, `docs-lynx-*-root` 래퍼, 배경색, `height: 100%`·`min-height: 100%`, 가운데 정렬용 래퍼를 쓰지 않는다.
-- 호스트 배치는 `docs/playground/lynx/layout.ts`의 `getExampleLayout(id)`가 정한다. 기본 `center`는 예제를 가운데에 둔다 → 가로를 채울 예제는 루트에 `width: 100%`(필요하면 `max-width`)를 둔다.
+- 호스트 배치는 `packages/lynx-examples/src/layout.ts`의 `getExampleLayout(id)`가 정한다. 기본 `center`는 예제를 가운데에 둔다 → 가로를 채울 예제는 루트에 `width: 100%`(필요하면 `max-width`)를 둔다.
 - `flex-direction`·`align-items`·`justify-content`·`gap`·`flex-wrap`을 쓰는 view에는 `display: flex`를 함께 둔다. native 기본 display는 linear여서 없으면 정렬 속성이 무시된다. `VStack`·`HStack`을 써도 된다. SEED 컴포넌트(예: `TabsContent`)에 준 class에는 `display`를 두지 않는다 → Recipe가 상태별 `display: none`을 정하므로 덮으면 숨김이 깨진다.
 - `Box`·`VStack`·`HStack`의 `style`에 `flex: 1` 축약형을 쓰지 않는다 → native에서 적용되지 않는다. Box는 `flexGrow`·`flexShrink`, Stack은 `grow`·`shrink` prop을 쓰고 필요하면 `style={{ flexBasis: 0 }}`을 더한다.
 - 높이가 정해진 영역을 채워야 하는 예제(자체 스크롤 컨테이너, 하단에 고정한 Footer·CTA 등)는 `layout.ts`에 `fill`로 등록하고 루트를 `flex: 1; min-height: 0`(Box는 `flexGrow`, Stack은 `grow`와 `minHeight="0"`)으로 둔다. 문서 MDX에는 `height`를 준다. 빠지면 `LynxComponentExample`이 오류를 낸다.

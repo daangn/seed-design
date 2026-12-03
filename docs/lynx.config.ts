@@ -3,6 +3,8 @@ import { pluginLynxConfig } from "@lynx-js/config-rsbuild-plugin";
 import { pluginReactLynx } from "@lynx-js/react-rsbuild-plugin";
 import type { Rspack } from "@lynx-js/rspeedy";
 import { defineConfig, rspack } from "@lynx-js/rspeedy";
+import { discoverLynxExamples } from "@seed-design/lynx-examples/discovery";
+import { LYNX_REGISTRY_UI_DIRECTORY, PACKAGE_DIRECTORY } from "@seed-design/lynx-examples/paths";
 import { pluginLynxIcon } from "@seed-design/rsbuild-plugin-lynx-icon";
 import {
   CACHE_DIRECTORY,
@@ -12,7 +14,6 @@ import {
   STAGING_DIRECTORY,
 } from "./scripts/lynx-examples/constants.js";
 import { createLynxCacheDigest } from "./scripts/lynx-examples/cache.js";
-import { discoverLynxExamples } from "./scripts/lynx-examples/discovery.js";
 import { createStandaloneModules } from "./scripts/lynx-examples/modules.js";
 
 export default defineConfig(async () => {
@@ -40,7 +41,7 @@ export default defineConfig(async () => {
     ],
     resolve: {
       alias: {
-        "@/components/ui": resolve(DOCS_DIRECTORY, "registry/lynx/ui"),
+        "@/components/ui": LYNX_REGISTRY_UI_DIRECTORY,
       },
     },
     environments: {
@@ -78,7 +79,10 @@ export default defineConfig(async () => {
         cacheDigest: createLynxCacheDigest(entries),
         buildDependencies: [
           resolve(DOCS_DIRECTORY, "lynx.config.ts"),
-          resolve(DOCS_DIRECTORY, "scripts/lynx-examples/discovery.ts"),
+          resolve(PACKAGE_DIRECTORY, "tooling/discovery.ts"),
+          resolve(PACKAGE_DIRECTORY, "tooling/paths.ts"),
+          resolve(PACKAGE_DIRECTORY, "src/layout.ts"),
+          resolve(PACKAGE_DIRECTORY, "package.json"),
           resolve(DOCS_DIRECTORY, "scripts/lynx-examples/modules.ts"),
           resolve(DOCS_DIRECTORY, "scripts/lynx-examples/manifest.ts"),
           resolve(DOCS_DIRECTORY, "scripts/lynx-examples/web-core-styles.ts"),

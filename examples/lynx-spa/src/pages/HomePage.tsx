@@ -1,5 +1,5 @@
 import { VStack } from "@seed-design/lynx-react";
-import type { LynxPlaygroundExample } from "../../../../docs/playground/lynx/types";
+import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 import { HomeCatalogCategory } from "../components/home-catalog-category.js";
 import { HomeCatalogContent } from "../components/home-catalog-content.js";
 import {

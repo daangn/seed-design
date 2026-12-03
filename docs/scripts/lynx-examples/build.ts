@@ -5,14 +5,14 @@ import {
   DOCS_DIRECTORY,
   STAGING_DIRECTORY,
 } from "./constants.js";
-import { discoverLynxExamples } from "./discovery.js";
+import { discoverLynxExamples } from "@seed-design/lynx-examples/discovery";
 import {
   createDevelopmentManifest,
   createManifestFromBundles,
   publishManifestAndBundles,
   verifyPublishedManifest,
 } from "./manifest.js";
-import { verifyLynxWorkspace } from "./workspace.js";
+import { verifyLynxWorkspace } from "@seed-design/lynx-examples/workspace";
 import { writeLynxWebCoreStyles } from "./web-core-styles.js";
 
 export interface BuildLynxExamplesOptions {
@@ -26,7 +26,7 @@ export async function buildLynxExamples({ mode, cold = false }: BuildLynxExample
 
   if (cold) await rm(CACHE_DIRECTORY, { recursive: true, force: true });
 
-  await verifyLynxWorkspace();
+  await verifyLynxWorkspace(DOCS_DIRECTORY);
   await rm(outputDirectory, { recursive: true, force: true });
 
   const processResult = Bun.spawnSync(

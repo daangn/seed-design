@@ -3,7 +3,7 @@ import "./standalone.css";
 
 import { root, useEffect, useState, type ComponentType } from "@lynx-js/react";
 import { useSafeArea, useSeedClassName } from "@seed-design/lynx-react";
-import type { LynxExampleLayout } from "../../playground/lynx/layout";
+import type { LynxExampleLayout } from "@seed-design/lynx-examples/layout";
 
 export interface LynxStandaloneExample {
   Example: ComponentType;
