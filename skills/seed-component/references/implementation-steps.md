@@ -121,7 +121,7 @@ Snippet 레이어가 있는 컴포넌트의 문서는 다음 형태로 맞춘다
 ## Step 6: Examples
 
 - React → `docs/examples/react/[name]/`. snippet 레이어가 있으면 `seed-design/ui/[name]`에서, `Flex`·`VStack` 같은 Layout 컴포넌트는 `@seed-design/react`에서 import한다.
-- Lynx → `docs/examples/lynx/[name]/[scenario].tsx`. `examples/lynx-spa`가 이 문서 예제를 실행한다. import 경로는 [Lynx 문서·예제 작업](lynx-docs.md#배포-경로-확인)에서 확정한 배포 경로를 따른다.
+- Lynx → `packages/lynx-examples/src/[name]/[scenario].tsx`. `examples/lynx-spa`가 이 문서 예제를 실행한다. import 경로는 [Lynx 문서·예제 작업](lynx-docs.md#배포-경로-확인)에서 확정한 배포 경로를 따른다.
 - snippet API가 바뀜 → 대상 플랫폼의 vendored copy(`examples/stackflow-spa/src/seed-design/ui/`, `examples/lynx-spa/src/seed-design/ui/`)와 예제 앱 빌드를 함께 맞춘다.
 
 ## Step 7: Storybook

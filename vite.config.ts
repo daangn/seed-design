@@ -296,7 +296,7 @@ export default defineConfig({
     overrides: [
       {
         // packages/AGENTS.md: other workspace packages are imported by package name, not relative path.
-        files: ["packages/**"],
+        files: ["packages/**", "examples/**"],
         rules: { "seed/no-relative-cross-package-import": "error" },
       },
       {
@@ -304,7 +304,8 @@ export default defineConfig({
         files: [
           "packages/lynx-react/src/**",
           "packages/lynx-react-headless/*/src/**",
-          "docs/examples/lynx/**",
+          "packages/lynx-examples/src/**",
+          "docs/lynx-host/**",
           "examples/lynx-spa/src/**",
         ],
         rules: {
@@ -333,7 +334,7 @@ export default defineConfig({
       },
       {
         // Example files render verbatim on the docs site, so inline disable comments would leak into snippets.
-        files: ["docs/examples/**"],
+        files: ["docs/examples/**", "packages/lynx-examples/src/**"],
         rules: {
           "jsx-a11y/no-noninteractive-tabindex": "off",
         },

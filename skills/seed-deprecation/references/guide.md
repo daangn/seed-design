@@ -31,7 +31,7 @@ SEED 컴포넌트·옵션·prop·토큰을 deprecated로 선언하고, 문서화
 - Lynx 공개 API: `packages/lynx-react/src/components/**`, `packages/lynx-react/src/hooks/**`, `packages/lynx-react/src/index.ts`와 패키지 `package.json`의 공개 진입점
 - 공개 안내: 해당 Design Guidelines·React 문서·예시, 그리고 아래 Lynx 안내 경로
 
-Lynx 안내 경로는 `docs/content/lynx/**`, `docs/examples/lynx/**`, `examples/lynx-spa/**`다. 이 문서에서 "Lynx 안내 경로"는 이 세 곳을 뜻한다.
+Lynx 안내 경로는 `docs/content/lynx/**`, `packages/lynx-examples/src/**`, `examples/lynx-spa/**`다. 이 문서에서 "Lynx 안내 경로"는 이 세 곳을 뜻한다.
 
 ### 2. JSDoc·메타데이터 추가
 

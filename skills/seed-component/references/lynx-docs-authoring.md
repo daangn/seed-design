@@ -1,6 +1,6 @@
 # 문서와 예제 작성 규칙
 
-Lynx 문서 MDX와 `docs/examples/lynx/` 실행 예제의 형식 규칙이다. 작업 순서, 배포 경로, React 대응 기록은 [Lynx 문서·예제 작업](lynx-docs.md)이 맡는다. 예제 파일 경로·이름, entry 형식, import 출처, `"background only"` 기본 규칙은 `docs/examples/lynx/AGENTS.md`, 새 문서의 frontmatter와 `<AvailableSince />`는 `docs/AGENTS.md`를 따른다.
+Lynx 문서 MDX와 `packages/lynx-examples/src/` 실행 예제의 형식 규칙이다. 작업 순서, 배포 경로, React 대응 기록은 [Lynx 문서·예제 작업](lynx-docs.md)이 맡는다. 예제 파일 경로·이름, entry 형식, import 출처, `"background only"` 기본 규칙은 `packages/lynx-examples/src/AGENTS.md`, 새 문서의 frontmatter와 `<AvailableSince />`는 `docs/AGENTS.md`를 따른다.
 
 읽을 절:
 
@@ -22,8 +22,8 @@ Lynx 문서 MDX와 `docs/examples/lynx/` 실행 예제의 형식 규칙이다. �
 
 기준 예제:
 
-- React `ActionButton` Loading → `docs/examples/lynx/action-button/loading.tsx`. "탭하면 잠시 loading 상태가 된다"는 목적과 문구를 유지하고, `onClick`을 `bindtap`으로 바꾸고, 상태를 바꾸는 핸들러 첫 줄에 `"background only"`를 둔다.
-- React `Switch` Listening to Value Changes → `docs/examples/lynx/switch/value-changes.tsx`. Registry `Switch`에 `label`·`onCheckedChange`를 넘겨 같은 count와 last value를 보여주고, last value는 `JSON.stringify`로 표시한다.
+- React `ActionButton` Loading → `packages/lynx-examples/src/action-button/loading.tsx`. "탭하면 잠시 loading 상태가 된다"는 목적과 문구를 유지하고, `onClick`을 `bindtap`으로 바꾸고, 상태를 바꾸는 핸들러 첫 줄에 `"background only"`를 둔다.
+- React `Switch` Listening to Value Changes → `packages/lynx-examples/src/switch/value-changes.tsx`. Registry `Switch`에 `label`·`onCheckedChange`를 넘겨 같은 count와 last value를 보여주고, last value는 `JSON.stringify`로 표시한다.
 
 ## 문서 페이지
 
@@ -66,14 +66,14 @@ MDX의 `LynxComponentExample name`과 doc-gen `file`은 같은 `<component>/<sce
 ```mdx
 <LynxComponentExample name="lynx/switch/value-changes">
   ```json doc-gen:file
-  {"file":"examples/lynx/switch/value-changes.tsx","codeblock":true}
+  {"file":"../packages/lynx-examples/src/switch/value-changes.tsx","codeblock":true}
   ```
 </LynxComponentExample>
 ```
 
 ## 엔트리 구성
 
-entry 파일 규칙(default export, `standalone.tsx` bootstrap, `./styles` 첫 import, Recipe CSS import 금지, registry import)은 [`docs/examples/lynx/AGENTS.md`](../../../docs/examples/lynx/AGENTS.md)를 따른다. 기준 예: `docs/examples/lynx/switch/value-changes.tsx`.
+entry 파일 규칙(default export, `standalone.tsx` bootstrap, `./styles` 첫 import, Recipe CSS import 금지, registry import)은 [`packages/lynx-examples/src/AGENTS.md`](../../../packages/lynx-examples/src/AGENTS.md)를 따른다. 기준 예: `packages/lynx-examples/src/switch/value-changes.tsx`.
 
 - 테마 → 예제 root `<view>`의 className에 `useSeedClassName({ colorMode: "system" })` 결과를 넣는다.
 
@@ -96,7 +96,7 @@ entry 파일 규칙(default export, `standalone.tsx` bootstrap, `./styles` 첫 i
 ## 이벤트 핸들러 선택
 
 - React 상태 변경, 비즈니스 로직, 분석 이벤트, 네트워크 요청 → 일반 `bind*`·`catch*` 이벤트나 컴포넌트 공개 콜백을 쓴다. 이들은 background thread에서 실행된다.
-- 사용자 정의 컴포넌트의 prop을 거쳐 native 이벤트에 연결되는 핸들러(예: `ActionButton`의 `bindtap`)에서 상태를 바꾸거나 background-only API를 호출함 → 컴파일러가 스레드 경계를 추론하지 못할 수 있으므로 함수 첫 줄에 `"background only"`를 둔다. 예: `docs/examples/lynx/action-button/loading.tsx`.
+- 사용자 정의 컴포넌트의 prop을 거쳐 native 이벤트에 연결되는 핸들러(예: `ActionButton`의 `bindtap`)에서 상태를 바꾸거나 background-only API를 호출함 → 컴파일러가 스레드 경계를 추론하지 못할 수 있으므로 함수 첫 줄에 `"background only"`를 둔다. 예: `packages/lynx-examples/src/action-button/loading.tsx`.
 - 컴포넌트의 값 변경 콜백(`onCheckedChange` 등) → 기존 예제와 공개 API의 실행 문맥을 따른다.
 - 스크롤·드래그와 동시에 요소 스타일이나 애니메이션을 동기적으로 갱신해야 함 → `main-thread:*` 핸들러를 쓰고 첫 줄에 `"main thread"`를 둔다. React 상태나 background-only API가 필요하면 `runOnBackground()`로 경계를 넘는다.
 - 단순 상태 변경 → main-thread 핸들러(`main-thread:bindtap` 등)로 처리하지 않고 일반 `bindtap`과 `"background only"`를 쓴다.
