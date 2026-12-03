@@ -42,9 +42,6 @@ outputs:
 runs:
   using: composite
   steps:
-    # 빌드 산출물(`packages/*/lib`, setup이 복원하는 `.ultra.cache.json`, `node_modules`)이 생기기 전에
-    # 추적 파일만 hash한다. 그래서 exclude 패턴이 필요 없다. 아래 Lynx 입력 목록은 실제 import와 손으로
-    # 맞춰야 하는 유일한 CI 목록이다(README「Lynx 산출물 key」).
     - name: Hash docs cache inputs
       if: ${{ inputs.phase == 'prepare' }}
       shell: bash
@@ -62,7 +59,7 @@ runs:
           exit 1
         fi
         {
-          echo "DOCS_BUILD_SETUP_STARTED_AT=$(date +%s)" # report가 "setup 시작 ~ Build: post 끝"을 잰다.
+          echo "DOCS_BUILD_SETUP_STARTED_AT=$(date +%s)"
           echo "DOCS_CACHE_LOCK_HASH=$LOCK_HASH"
           echo "DOCS_CACHE_LYNX_OUT_HASH=$LYNX_OUT_HASH"
           echo "DOCS_CACHE_ASTRO_CONFIG_HASH=$ASTRO_CONFIG_HASH"
@@ -86,8 +83,6 @@ runs:
           echo "::error::cache-generation, cache-scope and default-branch are required for phase: restore."
           exit 1
         fi
-        # type table 캐시 항목과 같은 호환성 기준이다. setup 뒤에 계산한다(bun이 필요하다).
-        # 이 hash는 `bun.lock`과 패키지 원천 디렉터리 전체를 품는다.
         compat="$(bun -e 'import { typeTableCacheCompatibilityHash } from "./docs/components/type-table/cache-compatibility.ts"; process.stdout.write(typeTableCacheCompatibilityHash)')"
         bench=""
         if [ -n "$BENCHMARK_CACHE_KEY" ]; then bench="benchmark-${BENCHMARK_CACHE_KEY}-"; fi
@@ -113,8 +108,8 @@ runs:
           echo "DOCS_CACHE_ASTRO_KEY=${astro}${CACHE_SCOPE}-${CACHE_GENERATION}"
         } >> "$GITHUB_ENV"
 
-    # 이미지는 node ID 집합과 Figma 원본이 정하고 `build-manifest.json`이 그 결과다. 그래서 save key는 빌드 뒤
-    # manifest로 만든다. restore는 항상 miss인 key로 가장 최근 것을 restore-key로 받는다.
+    # Images depend on the set of node IDs and the Figma source, and `build-manifest.json` records the result, so the save key
+    # comes from the manifest after the build. Restore uses a key that always misses and takes the latest entry through restore-keys.
     - name: Restore Figma image cache
       id: restore-figma
       if: ${{ inputs.phase == 'restore' && inputs.skip-figma-cache != 'true' }}
@@ -125,7 +120,6 @@ runs:
         restore-keys: |
           ${{ runner.os }}-docs-figma-v2-
 
-    # 부분 산출물은 쓸모없으므로 restore-key가 없다. exact hit면 빌드가 Rspeedy를 돌리지 않는다.
     - name: Restore Lynx outputs
       id: restore-lynx-out
       if: ${{ inputs.phase == 'restore' }}
@@ -136,7 +130,6 @@ runs:
           docs/.cache/build-data/lynx-manifest.json
         key: ${{ steps.keys.outputs.lynx-out-key }}
 
-    # 약 600MB다. Lynx 산출물이 맞으면 Rspeedy가 돌지 않으므로 받지 않는다.
     - name: Restore Lynx Rspack cache
       id: restore-lynx-rspack
       if: ${{ inputs.phase == 'restore' && steps.restore-lynx-out.outputs.cache-hit != 'true' }}
@@ -159,8 +152,8 @@ runs:
           ${{ steps.keys.outputs.typetable-restore-current }}
           ${{ steps.keys.outputs.typetable-restore-default }}
 
-    # Astro가 lockfile·설정·route module graph·content entry·페이지 cacheKey로 페이지마다 재사용을 판정한다.
-    # key의 lockfile·설정 hash는 Astro가 어차피 버릴 캐시를 받지 않으려는 것이다.
+    # Astro decides reuse per page from the lockfile, config, route module graph, content entries and page cacheKey.
+    # The lockfile and config hashes in the key avoid downloading a cache Astro would discard anyway.
     - name: Restore Astro page cache
       id: restore-astro
       if: ${{ inputs.phase == 'restore' && inputs.skip-page-cache != 'true' }}
@@ -189,7 +182,6 @@ runs:
         CACHE_SCOPE: ${{ inputs.cache-scope }}
         DEFAULT_BRANCH: ${{ inputs.default-branch }}
       run: |
-        # save 단계와 timings 보고가 읽는다.
         {
           echo "DOCS_CACHE_FIGMA_MATCHED_KEY=$FIGMA_MATCHED"
           echo "DOCS_CACHE_LYNX_OUT_HIT=${LYNX_OUT_HIT:-false}"
@@ -231,7 +223,6 @@ runs:
           echo "Lookup order: current branch ($CACHE_SCOPE), then default branch ($DEFAULT_BRANCH)."
         } >> "$GITHUB_STEP_SUMMARY"
 
-    # 단계 시간(`DOCS_BUILD_*_SECONDS`)과 로그(`$RUNNER_TEMP/docs-build-*.log`)는 workflow의 빌드 step이 남긴다.
     - name: Report docs build timings
       if: ${{ inputs.phase == 'report' }}
       shell: bash
@@ -317,7 +308,6 @@ runs:
           ${{ runner.temp }}/docs-build-timings.json
           ${{ runner.temp }}/docs-build-*.log
 
-    # 큰 디렉터리를 hashFiles로 훑지 않고 있는지만 본다.
     - name: Check docs cache outputs
       id: present
       if: ${{ inputs.phase == 'save' }}

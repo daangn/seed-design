@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest

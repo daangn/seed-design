@@ -10,6 +10,7 @@ on:
       - "packages/lynx-css/**"
       - "packages/docs-mcp/**"
       - ".github/workflows/docs-test.yml"
+      - ".github/actions/docs-build-cache/**"
       - ".github/workflows/deploy-docs-archive-worker.yml"
       - ".github/workflows/deploy-seed-design-docs-alpha-pages.yml"
 
@@ -19,6 +20,10 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,9 +32,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
-
-      - name: Build dependencies
-        run: bun packages:build
+        with:
+          build-packages: true
 
       - name: Run tests
         run: bun docs:test

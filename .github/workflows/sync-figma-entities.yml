@@ -27,12 +27,12 @@ jobs:
       - name: Install Dependencies
         run: bun install --frozen-lockfile
 
-      - name: figma-extractor를 빌드해요
+      - name: Build figma-extractor
         run: |
           bun --filter @seed-design/figma-extractor build
           bun install --frozen-lockfile
 
-      - name: Figma entity 데이터를 동기화해요
+      - name: Sync Figma entity data
         run: bun --filter @seed-design/figma sync-entities
         env:
           FIGMA_PERSONAL_ACCESS_TOKEN: ${{ secrets.FIGMA_PERSONAL_ACCESS_TOKEN }}
@@ -40,7 +40,7 @@ jobs:
           FIGMA_COMPONENTS_FILE_KEY: ${{ secrets.FIGMA_COMPONENTS_FILE_KEY }}
           FIGMA_TEMPLATES_FILE_KEY: ${{ secrets.FIGMA_TEMPLATES_FILE_KEY }}
 
-      - name: 기존 PR과 동일한 동기화 결과인지 확인해요
+      - name: Check whether the sync result matches the existing PR
         id: existing-pr-check
         run: |
           if git ls-remote --exit-code --heads origin chore/sync-figma-entities >/dev/null 2>&1; then
@@ -51,7 +51,7 @@ jobs:
             fi
           fi
 
-      - name: "@seed-design/figma를 타입체크하고 빌드해요"
+      - name: Typecheck and build @seed-design/figma
         id: build
         if: steps.existing-pr-check.outputs.skip != 'true'
         continue-on-error: true
@@ -64,7 +64,7 @@ jobs:
           fi
           bun run build
 
-      - name: Claude로 타입 에러를 자동 수정해요
+      - name: Fix type errors with Claude
         id: claude-fix
         if: steps.existing-pr-check.outputs.skip != 'true' && steps.build.outcome != 'success' && steps.build.outputs.tsc_failed == 'true'
         continue-on-error: true
@@ -115,14 +115,14 @@ jobs:
             --allowedTools "Edit,Read,Glob,Grep,Bash(bunx tsc *),Bash(bun run build),Bash(cat *),Bash(ls *)"
             --json-schema '{"type":"object","properties":{"summary":{"type":"string","description":"1-2 sentence Korean summary of what was changed"},"files_modified":{"type":"array","items":{"type":"string"},"description":"List of files that were modified"},"fix_succeeded":{"type":"boolean","description":"Whether tsc and build pass after fixes"}},"required":["summary","files_modified","fix_succeeded"]}'
 
-      - name: Claude 수정 후 다시 빌드해요
+      - name: Rebuild after Claude's fix
         id: rebuild
         if: steps.existing-pr-check.outputs.skip != 'true' && steps.claude-fix.outcome == 'success'
         continue-on-error: true
         working-directory: packages/figma
         run: bunx tsc --noEmit && bun run build
 
-      - name: 변경사항이 있는지 확인해요
+      - name: Check for changes
         id: check-diff
         if: steps.existing-pr-check.outputs.skip != 'true'
         run: |
@@ -136,7 +136,7 @@ jobs:
             echo "file_count=$FILE_COUNT" >> $GITHUB_OUTPUT
           fi
 
-      - name: changeset을 작성해요
+      - name: Write changeset
         if: steps.check-diff.outputs.has_changes == 'true'
         run: |
           cat > .changeset/figma-entity-sync.md <<'EOF'
@@ -147,7 +147,7 @@ jobs:
           Figma 엔티티를 최신 버전으로 업데이트합니다.
           EOF
 
-      - name: 변경사항이 있으면 브랜치에 커밋해요
+      - name: Commit changes to the branch
         if: steps.check-diff.outputs.has_changes == 'true'
         run: |
           BRANCH_NAME="chore/sync-figma-entities"
@@ -155,25 +155,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH_NAME"
           git add packages/figma/src/entities/data/__generated__ .changeset/figma-entity-sync.md
-          # Claude가 수정한 소스 파일도 스테이징
           if [ "${{ steps.rebuild.outcome }}" == "success" ]; then
             git add packages/figma/src/
           fi
           git commit -m "chore(figma): sync entities from Figma"
           git push --force origin "$BRANCH_NAME"
 
-      - name: PR이 없으면 만들어요
+      - name: Create PR if none exists
         if: steps.check-diff.outputs.has_changes == 'true'
         id: create-pr
         run: |
-          # 빌드 성공 판단: 원래 빌드 성공 OR Claude 수정 후 재빌드 성공
           BUILD_OK=${{ (steps.build.outcome == 'success' || steps.rebuild.outcome == 'success') && 'true' || 'false' }}
           DRAFT_FLAG=""
           if [ "$BUILD_OK" != "true" ]; then
             DRAFT_FLAG="--draft"
           fi
 
-          # 빌드 상태 메시지
           if [ "${{ steps.build.outcome }}" == "success" ]; then
             BUILD_STATUS="✅ 성공"
           elif [ "${{ steps.rebuild.outcome }}" == "success" ]; then
@@ -213,7 +210,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Claude 요약을 추출해요
+      - name: Extract Claude summary
         id: claude-summary
         if: steps.check-diff.outputs.has_changes == 'true' && steps.build.outputs.tsc_failed == 'true'
         env:
@@ -230,7 +227,7 @@ jobs:
             echo "files=$FILES" >> $GITHUB_OUTPUT
           fi
 
-      - name: Slack payload를 빌드해요
+      - name: Build Slack payload
         if: steps.check-diff.outputs.has_changes == 'true'
         env:
           FILE_COUNT: ${{ steps.check-diff.outputs.file_count }}
@@ -267,8 +264,8 @@ jobs:
               ]
             }' > /tmp/slack-payload.json
 
-      # `errors` 기본값이 false라, 켜지 않으면 Slack이 거절해도 스텝이 성공으로 넘어간다.
-      - name: Slack에 알려요
+      # `errors` defaults to false. Without it the step succeeds even when Slack rejects the message.
+      - name: Notify Slack
         if: steps.check-diff.outputs.has_changes == 'true'
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
@@ -277,7 +274,7 @@ jobs:
           payload-file-path: /tmp/slack-payload.json
           errors: true
 
-      - name: 실패하면 Slack payload를 빌드해요
+      - name: Build Slack payload on failure
         if: failure()
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -296,7 +293,7 @@ jobs:
               ]
             }' > /tmp/slack-failure-payload.json
 
-      - name: 실패를 Slack에 알려요
+      - name: Notify Slack of failure
         if: failure()
         uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:

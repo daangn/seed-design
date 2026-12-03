@@ -29,7 +29,6 @@ permissions:
   pull-requests: read
 env:
   KAPTURE_CLI_VERSION: "0.15.3"
-  # 캐시 검증·복원에 실패해도 일반 캡처로 복귀합니다.
   KAPTURE_CAPTURE_CACHE: "true"
   KAPTURE_CACHE_RETENTION_DAYS: "7"
   KAPTURE_CAPTURE_WORKFLOW: .github/workflows/kapture-capture.yml
@@ -291,7 +290,6 @@ jobs:
         with:
           artifact-ids: ${{ needs.build-head.outputs.artifact-id }}
           path: ${{ runner.temp }}/kapture-storybook/head
-      # 캐시 탐색·검증은 Kapture가 담당합니다. SEED는 workflow 경로와 보관 기간만 정합니다.
       - name: Restore merged head capture matching base
         id: capture-cache
         if: env.KAPTURE_CAPTURE_CACHE == 'true'

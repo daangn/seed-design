@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["refs/heads/dev", "refs/heads/minor", "refs/heads/major"]'), github.ref) && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -24,7 +28,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # lockfile: 개발 버전. 0.117.0: Lynx 패키지가 선언한 @lynx-js/react peer 하한.
         lynx-react: [lockfile, 0.117.0]
 
     name: test (@lynx-js/react ${{ matrix.lynx-react }})
@@ -38,10 +41,18 @@ jobs:
         if: ${{ matrix.lynx-react != 'lockfile' }}
         env:
           LYNX_REACT_VERSION: ${{ matrix.lynx-react }}
-        # 모든 workspace의 @lynx-js/react를 바꾸고 그 버전용 vitest 5 패치를 등록한다.
         run: |
           bun -e '
             const version = process.env.LYNX_REACT_VERSION;
+            const floors = new Set();
+            for (const path of new Bun.Glob("packages/**/package.json").scanSync()) {
+              if (path.includes("node_modules")) continue;
+              const range = (await Bun.file(path).json()).peerDependencies?.["@lynx-js/react"];
+              if (range) floors.add(range);
+            }
+            if (floors.size !== 1 || !floors.has(`>=${version}`)) {
+              throw new Error(`Matrix @lynx-js/react ${version} must equal the peer floor in every Lynx package: ${[...floors].join(", ")}`);
+            }
             const patch = `patches/@lynx-js%2Freact@${version}.patch`;
             if (!(await Bun.file(patch).exists())) throw new Error(`${patch} is missing.`);
             const manifest = await Bun.file("package.json").json();
