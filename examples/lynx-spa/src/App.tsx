@@ -3,7 +3,7 @@ import { ActionButton, Text, useSafeArea, VStack } from "@seed-design/lynx-react
 import LynxConsole from "lynx-console";
 import type { LynxPlaygroundExample } from "@seed-design/lynx-examples/contract";
 import { examples } from "lynx-examples-catalog";
-import { AppBar, AppBarBackButton, AppBarLeft, AppBarMain } from "@/components/ui/app-bar";
+import { AppBar, AppBarBackButton, AppBarLeft, AppBarMain } from "./seed-design/ui/app-bar";
 import { AccordionPage } from "./pages/AccordionPage.jsx";
 import { ActionButtonPage } from "./pages/ActionButtonPage.jsx";
 import { AppBarPage } from "./pages/AppBarPage.jsx";
