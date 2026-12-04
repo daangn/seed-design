@@ -11,6 +11,6 @@
   "devDependencies": {
     "@optique/core": "1.4.0",
     "@optique/run": "1.4.0",
-    "skills": "1.9.0"
+    "skills": "1.9.1"
   }
 }
