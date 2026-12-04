@@ -88,7 +88,7 @@ data:
     tone=neutral:
       enabled:
         track:
-          color: $color.palette.gray-200
+          color: $color.bg.neutral-weak-alpha
         range:
           color: $color.palette.gray-500
     tone=brand:
