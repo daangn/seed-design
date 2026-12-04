@@ -8607,7 +8607,7 @@ html {
 }
 
 .seed-progress-circle__root--tone_neutral {
-  --track-color: var(--seed-color-palette-gray-200);
+  --track-color: var(--seed-color-bg-neutral-weak-alpha);
   --range-color: var(--seed-color-palette-gray-500);
 }
 

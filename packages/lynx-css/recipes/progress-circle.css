@@ -100,7 +100,7 @@
 }
 
 .seed-progress-circle__track--tone_neutral {
-  background-color: var(--seed-color-palette-gray-200);
+  background-color: var(--seed-color-bg-neutral-weak-alpha);
 }
 
 .seed-progress-circle__track--tone_brand {

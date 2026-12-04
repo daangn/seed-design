@@ -248,7 +248,7 @@
               "track": {
                 "color": {
                   "type": "color",
-                  "value": "$color.palette.gray-200"
+                  "value": "$color.bg.neutral-weak-alpha"
                 }
               },
               "range": {
