@@ -53,6 +53,7 @@ export interface ScaleFeedbackTriggerProps {
 /** The target's transform is owned by Scale Feedback; use a separate layer for other transforms. */
 export interface ScaleFeedbackTargetProps {
   flatten: false;
+  style: { transformOrigin: string };
   "main-thread:ref": NonNullable<LynxViewProps["main-thread:ref"]>;
   "main-thread:bindlayoutchange": MainThreadLayoutChangeHandler;
 }
@@ -114,6 +115,10 @@ function readScaleFeedbackScale(target: ScaleFeedbackElement | null): number | n
   return calculateScaleFeedback(width, height);
 }
 
+// Declared statically: setting it from layoutchange on Android can leave a multi-line textarea
+// on the same page at its min-height until the user types.
+const targetStyle = { transformOrigin: "center center" };
+
 function readDeprecatedReducedMotion(motion: unknown): boolean {
   if (motion !== undefined) warnDeprecatedMotionGlobalProp();
   return isReducedMotion(motion);
@@ -160,7 +165,6 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
       } else {
         scaleRef.current = null;
       }
-      targetRef.current?.setStyleProperty("transform-origin", "center center");
     },
     [targetRef, scaleRef],
   );
@@ -213,6 +217,7 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
   const scaleFeedbackTargetProps = useMemo<ScaleFeedbackTargetProps>(
     () => ({
       flatten: false,
+      style: targetStyle,
       "main-thread:ref": targetRef,
       "main-thread:bindlayoutchange": handleLayoutChange,
     }),

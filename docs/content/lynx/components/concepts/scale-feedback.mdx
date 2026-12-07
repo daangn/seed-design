@@ -63,7 +63,7 @@ function Pressable() {
 
 <LynxComponentExample name="lynx/scale-feedback/self-and-content" />
 
-`scaleFeedbackTargetProps`에는 `flatten={false}`가 포함됩니다. target에 객체를 그대로 전달하세요.
+`scaleFeedbackTargetProps`에는 `flatten={false}`와 축소 기준점을 가운데로 두는 `style`이 포함됩니다. target에 객체를 그대로 전달하세요. target에 다른 `style`도 지정한다면 `style` prop으로 따로 전달하지 말고 `mergeProps()`로 합치세요. 따로 전달하면 spread 순서에 따라 한쪽 `style` 객체가 다른 쪽을 통째로 대체합니다.
 
 ### 기존 이벤트와 ref 합성하기
 
