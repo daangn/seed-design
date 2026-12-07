@@ -138,6 +138,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
   });
   const [mounted, setMounted] = useState(open);
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
+  const [forceClosedEpoch, setForceClosedEpoch] = useState<number | null>(null);
   const [position, setPositionState] = useState<Position | null>(null);
   const [layerRect, setLayerRect] = useState<Rect | null>(null);
   const [triggerRect, setTriggerRect] = useState<Rect | null>(null);
@@ -183,6 +184,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
   const finishClose = useCallback((immediate = false) => {
     "background only";
     if (!immediate && isOpenRef.current) return;
+    if (immediate) setForceClosedEpoch(openEpochRef.current);
     setMounted(false);
     setPositionedEpoch(null);
   }, []);
@@ -213,7 +215,8 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
   }, []);
 
   // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
-  const isMounted = mounted || open;
+  // 단, `finishClose(true)`로 닫은 열림은 `open`이 남아 있어도 unmount한다.
+  const isMounted = mounted || (open && forceClosedEpoch !== openEpoch);
 
   return useMemo(
     () => ({

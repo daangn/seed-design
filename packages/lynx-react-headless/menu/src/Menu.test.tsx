@@ -350,6 +350,24 @@ describe("Menu", () => {
     expect(calls).toEqual(["open:false:dismiss"]);
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
+
+  it("unmounts a dismissed overlay even when the controlled parent keeps it open", () => {
+    const calls: string[] = [];
+    render(
+      <TestMenu
+        calls={calls}
+        rootProps={{ open: true }}
+        positionerProps={{ container: "window", overlayLevel: 2 }}
+      />,
+    );
+    const overlay = query("overlay");
+
+    fireNativeEvent(overlay, "showoverlay");
+    fireNativeEvent(overlay, "dismissoverlay");
+
+    expect(calls).toEqual(["open:false:dismiss"]);
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
 });
 
 // 테스트의 수동 frame 큐는 측정 정착이 기다리지 않으므로 action 안에서 flush한다.
