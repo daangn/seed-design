@@ -1,0 +1,13 @@
+// Rstest Snapshot v1
+
+exports[`useValueStore > keeps the store and notifies subscribers after the value changes > update value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
