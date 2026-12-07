@@ -2131,7 +2131,7 @@ exports[`attachment-display-field > reorderable > add entry 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -2248,7 +2248,7 @@ exports[`attachment-display-field > reorderable > remove entry 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -2289,7 +2289,7 @@ exports[`attachment-display-field > reorderable > remove entry 1`] = `
 exports[`attachment-display-field > reorderable > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -2325,7 +2325,7 @@ exports[`attachment-display-field > reorderable > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -3134,7 +3134,7 @@ exports[`attachment-display-field > value-changes > add entry 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -3227,7 +3227,7 @@ exports[`attachment-display-field > value-changes > remove entry 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -3266,7 +3266,7 @@ exports[`attachment-display-field > value-changes > remove entry 1`] = `
 exports[`attachment-display-field > value-changes > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -3291,7 +3291,7 @@ exports[`attachment-display-field > value-changes > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {

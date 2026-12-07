@@ -80,7 +80,7 @@ exports[`Sortable render scenarios > drag with 3 items > drop 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -117,7 +117,7 @@ exports[`Sortable render scenarios > drag with 3 items > move past next 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -133,7 +133,7 @@ exports[`Sortable render scenarios > drag with 3 items > move past next 1`] = `
 exports[`Sortable render scenarios > drag with 3 items > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -144,7 +144,7 @@ exports[`Sortable render scenarios > drag with 3 items > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -170,7 +170,7 @@ exports[`Sortable render scenarios > drag with 3 items > start 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -196,7 +196,7 @@ exports[`Sortable render scenarios > drag with 6 items > drop 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -233,7 +233,7 @@ exports[`Sortable render scenarios > drag with 6 items > move past next 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -249,7 +249,7 @@ exports[`Sortable render scenarios > drag with 6 items > move past next 1`] = `
 exports[`Sortable render scenarios > drag with 6 items > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -260,7 +260,7 @@ exports[`Sortable render scenarios > drag with 6 items > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -286,7 +286,7 @@ exports[`Sortable render scenarios > drag with 6 items > start 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {

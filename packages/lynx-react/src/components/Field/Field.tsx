@@ -217,7 +217,8 @@ export const FieldCharacterCount = React.forwardRef<unknown, FieldCharacterCount
         {...mergeProps(ref ? { ref: ref as LynxViewRef } : {}, nativeProps)}
         className={clsx(classes.characterCountArea, className)}
       >
-        <text className={classes.characterCount}>{current}</text>
+        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        <text className={classes.characterCount}>{String(current)}</text>
         <text className={classes.maxCharacterCount}>/{max}</text>
       </view>
     );

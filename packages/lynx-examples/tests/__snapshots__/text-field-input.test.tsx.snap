@@ -958,7 +958,7 @@ exports[`text-field-input > grapheme-count > mount 1`] = `
 exports[`text-field-input > grapheme-count > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -979,7 +979,7 @@ exports[`text-field-input > grapheme-count > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -1023,7 +1023,7 @@ exports[`text-field-input > grapheme-count > type 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 4,
     },
     "renders": {
@@ -1067,7 +1067,7 @@ exports[`text-field-input > grapheme-count > type invalid 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 6,
+      "nonEmpty": 5,
       "total": 8,
     },
     "renders": {
@@ -1111,7 +1111,7 @@ exports[`text-field-input > grapheme-count > type over limit 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 5,
+      "nonEmpty": 4,
       "total": 6,
     },
     "renders": {
@@ -1161,7 +1161,7 @@ exports[`text-field-input > grapheme-count-controlled > mount 1`] = `
 exports[`text-field-input > grapheme-count-controlled > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -1181,7 +1181,7 @@ exports[`text-field-input > grapheme-count-controlled > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -1226,7 +1226,7 @@ exports[`text-field-input > grapheme-count-controlled > type flag 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -2653,7 +2653,7 @@ exports[`text-field-input > slicing > mount 1`] = `
 exports[`text-field-input > slicing > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -2673,7 +2673,7 @@ exports[`text-field-input > slicing > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -2718,7 +2718,7 @@ exports[`text-field-input > slicing > type over limit 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
