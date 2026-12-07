@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useReducer, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 import { useFieldContext } from "@seed-design/lynx-react-field";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  useControllableState,
+  useValueStore,
+  type ValueStore,
+} from "@seed-design/lynx-react-use-controllable-state";
 
 export interface UseSegmentedTextInputProps {
   /**
@@ -47,6 +51,11 @@ export interface UseSegmentedTextInputReturn {
   /** Root native `<view>`의 ref입니다. 각 Segment가 키보드 회피의 입력 영역으로 씁니다. */
   rootRef: RefObject<NodesRef | null>;
   values: string[];
+  /**
+   * `values`를 구독하는 store입니다. Segment처럼 자기 값만 필요한 요소는 `useSyncExternalStore`로
+   * 구독해 값이 바뀐 Segment만 렌더링되게 합니다.
+   */
+  valuesStore: ValueStore<string[]>;
   /** 입력 Segment 중 하나라도 focus되어 있는지 여부입니다. `FieldRoot` 안에서는 Field에도 알립니다. */
   focused: boolean;
   required: boolean;
@@ -86,6 +95,7 @@ export function useSegmentedTextInput(
     defaultValue: props.defaultValue ?? [],
     onChange: props.onValueChange,
   });
+  const valuesStore = useValueStore(values);
   const valuesRef = useRef(values);
   valuesRef.current = values;
 
@@ -200,6 +210,7 @@ export function useSegmentedTextInput(
     () => ({
       rootRef,
       values,
+      valuesStore,
       focused,
       required,
       disabled,
@@ -216,6 +227,7 @@ export function useSegmentedTextInput(
     }),
     [
       values,
+      valuesStore,
       focused,
       required,
       disabled,
