@@ -1,4 +1,4 @@
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 
 function expectOther(_action: () => void) {}
 

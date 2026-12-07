@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import * as React from "@lynx-js/react";
 import { act, render, waitSchedule } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
 import { Icon, IconRequired, IconSlotProvider, InternalIcon, PrefixIcon, SuffixIcon } from "./Icon";

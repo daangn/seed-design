@@ -1,25 +1,22 @@
 import "@testing-library/jest-dom";
 import { useState } from "@lynx-js/react";
 import { act, cleanup, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
 import type { Rect } from "@seed-design/lynx-react-floating";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Select, type SelectOpenChangeDetails, type SelectSelectedItem } from "./index.js";
 
-const geometry = vi.hoisted(() => ({ getRectByRef: vi.fn() }));
+const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return {
-    ...actual,
-    getRectByRef: geometry.getRectByRef,
-    // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
-    invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
-  };
-});
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: geometry.getRectByRef,
+  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
+}));
 
 interface Box {
   left: number;
@@ -364,8 +361,8 @@ describe("Select", () => {
   });
 
   it("scrolls a long list only as far as needed to show the selected item", async () => {
-    const exec = vi.fn();
-    const scrollBy = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const scrollBy = rs.fn(() => ({ exec }));
     listBox = { left: 0, top: 0, width: 350, height: 300 };
     itemBoxes = { cherry: { left: 0, top: 250, width: 350, height: 40 } };
     render(
@@ -400,19 +397,19 @@ describe("Select", () => {
   });
 
   it("hides the layer after closing even without an exit transition signal", async () => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     try {
       render(<TestSelect rootProps={{ defaultOpen: true }} />);
-      for (let round = 0; round < 5; round += 1) await act(() => vi.advanceTimersByTimeAsync(0));
+      for (let round = 0; round < 5; round += 1) await act(() => rs.advanceTimersByTimeAsync(0));
       expect(styleOf(query(".content"))).toContain("visibility:visible");
 
       fireEvent.tap(backdrop());
-      await act(() => vi.advanceTimersByTimeAsync(199));
+      await act(() => rs.advanceTimersByTimeAsync(199));
       expect(styleOf(query(".positioner"))).toContain("display:flex");
-      await act(() => vi.advanceTimersByTimeAsync(1));
+      await act(() => rs.advanceTimersByTimeAsync(1));
       expect(styleOf(query(".positioner"))).toContain("display:none");
     } finally {
-      vi.useRealTimers();
+      rs.useRealTimers();
     }
   });
 

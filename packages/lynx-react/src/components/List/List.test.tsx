@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { RadioGroup as HeadlessRadioGroup } from "@seed-design/lynx-react-radio-group";
 
@@ -66,7 +66,7 @@ describe("List", () => {
   });
 
   it("tracks button pressed state and ignores a disabled tap", async () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     const { rerender } = render(
       <List.ButtonItem className="button-item" bindtap={onTap} accessibility-label="열기">
         <List.Content>
@@ -135,7 +135,7 @@ describe("List", () => {
   });
 
   it("requires an explicit row name when the title contains native JSX", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     try {
       render(
         <List.ButtonItem className="button-item">
@@ -174,7 +174,7 @@ describe("List", () => {
   });
 
   it("warns only for an unnamed accessibility row", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const { rerender } = render(
         <List.ButtonItem className="button-item">
@@ -276,9 +276,9 @@ describe("List", () => {
   });
 
   it("keeps controlled checkbox values with the parent and blocks disabled rows", () => {
-    const onCheckedChange = vi.fn();
-    const onSwitchChange = vi.fn();
-    const onValueChange = vi.fn();
+    const onCheckedChange = rs.fn();
+    const onSwitchChange = rs.fn();
+    const onValueChange = rs.fn();
 
     render(
       <List.Root>

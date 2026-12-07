@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { Fragment, useState } from "@lynx-js/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { RadioGroup as HeadlessRadioGroup } from "@seed-design/lynx-react-radio-group";
 
@@ -117,8 +117,8 @@ describe("SelectBox", () => {
   });
 
   it("warns for unnamed items only while exposed as accessibility elements", () => {
-    const accessibilityWarnings = vi.fn();
-    const warn = vi.spyOn(console, "warn").mockImplementation((message) => {
+    const accessibilityWarnings = rs.fn();
+    const warn = rs.spyOn(console, "warn").mockImplementation((message) => {
       if (
         String(message).startsWith("CheckSelectBoxRoot:") ||
         String(message).startsWith("RadioSelectBoxItem:")
@@ -156,7 +156,7 @@ describe("SelectBox", () => {
   });
 
   it("shares checkbox touch state with content feedback and cancels without selecting", async () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     const { container } = render(
       <CheckSelectBox.Root onCheckedChange={onCheckedChange}>
         <CheckSelectBox.Trigger>
@@ -231,7 +231,7 @@ describe("SelectBox", () => {
   });
 
   it("toggles a check item and reveals the measured footer", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     render(
       <CheckSelectBox.Root accessibility-label="마케팅 정보 수신" onCheckedChange={onCheckedChange}>
         <CheckSelectBox.Trigger>
@@ -265,7 +265,7 @@ describe("SelectBox", () => {
   });
 
   it("keeps an indeterminate check item mixed until the parent resolves it", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     function Parent() {
       const [state, setState] = useState({ checked: false, indeterminate: true });
       return (
@@ -321,7 +321,7 @@ describe("SelectBox", () => {
   });
 
   it("selects one radio item and ignores a disabled item", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     render(
       <HeadlessRadioGroup.Root defaultValue="first" onValueChange={onValueChange}>
         <RadioSelectBox.Group>

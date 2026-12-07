@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import type { ReactElement } from "@lynx-js/react";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { LoopScroll, type LoopScrollRootProps } from "./index.js";
 
 const ITEM_SIZE = 40;
@@ -12,8 +12,8 @@ let frames = new Map<number, () => void>();
 
 beforeEach(() => {
   now = 0;
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(now);
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
   frames = new Map();
   let nextFrame = 1;
   const mainThread = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
@@ -29,12 +29,12 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 function advance(ms: number) {
   now += ms;
-  vi.setSystemTime(now);
+  rs.setSystemTime(now);
 }
 
 async function runFrames(limit = Number.POSITIVE_INFINITY) {
@@ -164,8 +164,8 @@ describe("LoopScroll", () => {
   });
 
   it("끌어 놓으면 가장 가까운 항목에 정착하고 지나간 항목과 정착 결과를 알린다", async () => {
-    const onIndexChange = vi.fn();
-    const onActiveIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
+    const onActiveIndexChange = rs.fn();
     await renderWheel({ onIndexChange, onActiveIndexChange });
 
     touch("touchstart", 100, 300);
@@ -185,8 +185,8 @@ describe("LoopScroll", () => {
   });
 
   it("loop 모드는 첫 항목에서 앞으로 넘기면 마지막 항목으로 이어진다", async () => {
-    const onIndexChange = vi.fn();
-    const onActiveIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
+    const onActiveIndexChange = rs.fn();
     await renderWheel({ onIndexChange, onActiveIndexChange });
 
     touch("touchstart", 100, 300);
@@ -206,8 +206,8 @@ describe("LoopScroll", () => {
   });
 
   it("빠르게 튕기면 손가락보다 멀리 이동하며 지나간 항목을 빠짐없이 알리고 감긴 위치에 정착한다", async () => {
-    const onIndexChange = vi.fn();
-    const onActiveIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
+    const onActiveIndexChange = rs.fn();
     await renderWheel({ onIndexChange, onActiveIndexChange });
 
     flick(100, 40);
@@ -225,7 +225,7 @@ describe("LoopScroll", () => {
   });
 
   it("튕긴 뒤 다시 누르면 그 자리에서 멈추고 놓은 위치에서 가장 가까운 항목에 정착한다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ onIndexChange });
 
     flick(100, 30);
@@ -246,7 +246,7 @@ describe("LoopScroll", () => {
   });
 
   it("loop가 꺼지면 양 끝에서 멈추고 끝을 넘겨 끈 만큼 저항한 뒤 되돌아온다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ loop: false, onIndexChange });
 
     touch("touchstart", 100, 300);
@@ -271,8 +271,8 @@ describe("LoopScroll", () => {
   });
 
   it("index를 바꾸면 콜백 없이 이동하고, 조작 중 바뀐 index는 손을 뗀 뒤 반영한다", async () => {
-    const onIndexChange = vi.fn();
-    const onActiveIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
+    const onActiveIndexChange = rs.fn();
     const callbacks = { onIndexChange, onActiveIndexChange };
     const { rerender } = await renderWheel({ index: 0, ...callbacks });
 
@@ -328,7 +328,7 @@ describe("LoopScroll", () => {
   });
 
   it("가로로 끄는 터치와 disabled에서는 움직이지 않는다", async () => {
-    const onActiveIndexChange = vi.fn();
+    const onActiveIndexChange = rs.fn();
     const { rerender } = await renderWheel({ onActiveIndexChange });
 
     touch("touchstart", 100, 300);
@@ -352,7 +352,7 @@ describe("LoopScroll", () => {
   });
 
   it("끄는 중에 disabled가 켜지면 직전에 정착한 항목으로 돌아가고 선택을 바꾸지 않는다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     const { rerender } = await renderWheel({ defaultIndex: 3, onIndexChange });
 
     touch("touchstart", 100, 300);
@@ -374,7 +374,7 @@ describe("LoopScroll", () => {
   });
 
   it("관성으로 움직이는 중에 disabled가 켜지면 직전에 정착한 항목으로 돌아간다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     const { rerender } = await renderWheel({ defaultIndex: 3, onIndexChange });
 
     flick(200, 60);
@@ -388,8 +388,8 @@ describe("LoopScroll", () => {
   });
 
   it("끌지 않고 항목을 눌렀다 놓으면 그 항목으로 이동해 선택하고, 복제 항목은 보이는 방향으로 이동한다", async () => {
-    const onIndexChange = vi.fn();
-    const onActiveIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
+    const onActiveIndexChange = rs.fn();
     await renderWheel({ onIndexChange, onActiveIndexChange });
     expect(new Set(selectedLabels())).toEqual(new Set(["0"]));
 
@@ -416,7 +416,7 @@ describe("LoopScroll", () => {
   });
 
   it("움직이는 중에 누르거나 누른 채 끌면 누른 항목을 선택하지 않는다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ onIndexChange });
 
     flick(100, 30);
@@ -441,8 +441,8 @@ describe("LoopScroll", () => {
   it.each([false, true])(
     "짧은 이동은 정착 전 렌더 창과 항목을 갱신하지 않는다 (loop=%s)",
     async (loop) => {
-      const onIndexChange = vi.fn();
-      const renderItem = vi.fn(({ index }: { index: number }) => <text>{String(index)}</text>);
+      const onIndexChange = rs.fn();
+      const renderItem = rs.fn(({ index }: { index: number }) => <text>{String(index)}</text>);
       render(
         <LoopScroll.Root
           className="root"
@@ -483,7 +483,7 @@ describe("LoopScroll", () => {
   it.each([false, true])(
     "1000개 항목도 화면 주변만 렌더하고 긴 fling 뒤 목표를 표시한다 (loop=%s)",
     async (loop) => {
-      const onIndexChange = vi.fn();
+      const onIndexChange = rs.fn();
       await renderWheel({ itemCount: 1000, defaultIndex: 500, loop, onIndexChange });
       expect(mover().children.length).toBeLessThanOrEqual(25);
       expect(selectedLabels()).toEqual(["500"]);
@@ -509,7 +509,7 @@ describe("LoopScroll", () => {
   it.each(["instant", "smooth"] as const)(
     "긴 외부 이동은 목표 항목을 준비하고 사용자 변경을 알리지 않는다 (%s)",
     async (indexChangeBehavior) => {
-      const onIndexChange = vi.fn();
+      const onIndexChange = rs.fn();
       const { rerender } = await renderWheel({
         itemCount: 1000,
         loop: false,
@@ -543,7 +543,7 @@ describe("LoopScroll", () => {
   );
 
   it("loop에서 여러 바퀴를 연속 이동해도 index와 각 이동의 stepDelta를 정확히 알린다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ onIndexChange });
     for (const distance of [1480, -1000]) {
       const previous = centeredPosition();
@@ -563,7 +563,7 @@ describe("LoopScroll", () => {
   });
 
   it("항목 수가 줄거나 loop가 꺼지면 유효한 non-loop 경계에 정착한다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     const { rerender } = await renderWheel({ itemCount: 1000, defaultIndex: 999, onIndexChange });
     rerender(<Wheel itemCount={3} loop={false} onIndexChange={onIndexChange} />);
     await waitSchedule();
@@ -631,7 +631,7 @@ describe("LoopScroll", () => {
   });
 
   it("튕기면 놓은 속도로 이어 움직이고, 느리게 기어가는 꼬리 없이 항목에 정착한다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     // 한 바퀴 단위로 돌아 같은 index에 서지 않도록 항목을 넉넉히 둡니다.
     await renderWheel({ itemCount: 1000, defaultIndex: 500, onIndexChange });
 
@@ -649,7 +649,7 @@ describe("LoopScroll", () => {
   });
 
   it("느리게 놓아 먼 항목으로 반올림돼도 오래 걸리지 않는다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ onIndexChange });
 
     // 35px 끌고 마지막 100ms 동안 0.1px/ms로 움직이다 놓습니다.
@@ -672,7 +672,7 @@ describe("LoopScroll", () => {
   });
 
   it("loop가 꺼진 끝으로 빠르게 던지면 끝을 살짝 넘었다가 끝 항목에 정착한다", async () => {
-    const onIndexChange = vi.fn();
+    const onIndexChange = rs.fn();
     await renderWheel({ loop: false, defaultIndex: 8, onIndexChange });
 
     // 끝까지 10px 남기고 1px/ms로 놓습니다.

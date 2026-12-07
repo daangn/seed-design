@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import type { ReactNode } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import * as TagGroup from "./TagGroup.namespace";
 

@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { act, createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runOnBackground, useState, type ReactElement } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Collapsible, useCollapsibleTrigger } from "./index.js";
 
 function node(selector: string) {
@@ -77,7 +77,7 @@ describe("Collapsible", () => {
   });
 
   it("reports controlled changes without opening until the parent applies them", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     function Parent() {
       const [open, setOpen] = useState(false);
       return (
@@ -102,7 +102,7 @@ describe("Collapsible", () => {
   });
 
   it("ignores taps while disabled", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     render(<TestCollapsible disabled onOpenChange={onOpenChange} />);
 
     fireEvent.tap(node(".trigger"));
@@ -126,9 +126,9 @@ describe("Collapsible", () => {
   it("forwards native refs and merges user touch handlers", () => {
     let triggerRef: unknown;
     let contentRef: unknown;
-    const touchStart = vi.fn();
-    const touchEnd = vi.fn();
-    const touchCancel = vi.fn();
+    const touchStart = rs.fn();
+    const touchEnd = rs.fn();
+    const touchCancel = rs.fn();
     render(
       <Collapsible.Root>
         <Collapsible.Trigger
@@ -170,7 +170,7 @@ describe("Collapsible", () => {
   });
 
   it("keeps pressed state when a hook consumer passes Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function MainThreadProbe() {
       function handleTouchStart() {
         "main thread";

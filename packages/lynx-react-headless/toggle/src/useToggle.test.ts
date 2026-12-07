@@ -1,6 +1,6 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useToggle } from "./useToggle";
 
 const fakeEvent = {} as Parameters<ReturnType<typeof useToggle>["rootProps"]["bindtap"]>[0];
@@ -27,8 +27,8 @@ describe("useToggle", () => {
     });
 
     it("does not toggle on bindtap when disabled", () => {
-      const onPressedChange = vi.fn();
-      const bindtap = vi.fn();
+      const onPressedChange = rs.fn();
+      const bindtap = rs.fn();
       function mainThreadTap() {
         "main thread";
       }
@@ -64,7 +64,7 @@ describe("useToggle", () => {
 });
 
 it("preserves consecutive uncontrolled toggles before a render", () => {
-  const onPressedChange = vi.fn();
+  const onPressedChange = rs.fn();
   const { result } = renderHook(() => useToggle({ onPressedChange }));
   act(() => {
     result.current.toggle();
@@ -75,8 +75,8 @@ it("preserves consecutive uncontrolled toggles before a render", () => {
 });
 
 it("uses the latest controlled value and callback", () => {
-  const first = vi.fn();
-  const next = vi.fn();
+  const first = rs.fn();
+  const next = rs.fn();
   const { result, rerender } = renderHook((props) => useToggle(props), {
     initialProps: { pressed: false, onPressedChange: first },
   });

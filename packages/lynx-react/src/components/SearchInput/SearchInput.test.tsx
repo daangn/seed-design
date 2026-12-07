@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { createRef } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { SearchInput } from "./index";
 
@@ -23,18 +23,18 @@ function fireNativeEvent(nativeRef: NodesRef, element: Element, eventName: strin
 
 function mockInvoke(ref: { current: NodesRef | null }) {
   if (!ref.current) throw new Error("Expected native ref to exist.");
-  const invoke = vi.fn(() => ({ exec: vi.fn() }));
+  const invoke = rs.fn(() => ({ exec: rs.fn() }));
   ref.current.invoke = invoke as unknown as NodesRef["invoke"];
   return invoke;
 }
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 describe("SearchInput", () => {
   it("submits the confirmed value and blurs the input", () => {
-    const onSubmit = vi.fn();
+    const onSubmit = rs.fn();
     const inputRef = createRef<NodesRef>();
     render(
       <SearchInput.Root onSubmit={onSubmit}>
@@ -56,7 +56,7 @@ describe("SearchInput", () => {
   });
 
   it("keeps the focus after submit with blurOnSubmit={false}", () => {
-    const onSubmit = vi.fn();
+    const onSubmit = rs.fn();
     const inputRef = createRef<NodesRef>();
     render(
       <SearchInput.Root onSubmit={onSubmit} blurOnSubmit={false}>
@@ -76,7 +76,7 @@ describe("SearchInput", () => {
   });
 
   it("clears an uncontrolled value and renders the clear button only while filled", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const inputRef = createRef<NodesRef>();
     render(
       <SearchInput.Root onValueChange={onValueChange}>
@@ -154,7 +154,7 @@ describe("SearchInput", () => {
   });
 
   it("warns when the input or the clear button has no accessibility-label", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     render(
       <SearchInput.Root defaultValue="당근">
         <SearchInput.Input />

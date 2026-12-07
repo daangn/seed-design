@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { FieldButton, useFieldButtonButton, useFieldButtonContext } from "./index.js";
 
 function query(className: string) {
@@ -46,7 +46,7 @@ function ValueText() {
 
 describe("FieldButton", () => {
   it("runs the Button tap once and restores the pressed state", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <FieldButton.Root>
         <PressedButton bindtap={onTap} />
@@ -67,7 +67,7 @@ describe("FieldButton", () => {
     ["disabled", { disabled: true }],
     ["readOnly", { readOnly: true }],
   ])("blocks Button taps and hides ClearButton when %s", (_, state) => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <FieldButton.Root {...state} values={["판교동"]}>
         <PressedButton bindtap={onTap} />
@@ -113,7 +113,7 @@ describe("FieldButton", () => {
   });
 
   it("keeps controlled values when the consumer ignores the clear request", () => {
-    const onValuesChange = vi.fn();
+    const onValuesChange = rs.fn();
     render(
       <FieldButton.Root values={["판교동"]} onValuesChange={onValuesChange}>
         <ValueText />
@@ -142,7 +142,7 @@ describe("FieldButton", () => {
         </view>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     render(
       <FieldButton.Root>
         <Example report={report} />

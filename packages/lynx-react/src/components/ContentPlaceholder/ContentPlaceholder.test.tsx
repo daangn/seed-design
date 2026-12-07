@@ -3,7 +3,7 @@ import * as React from "@lynx-js/react";
 import type { MainThread, IntrinsicElements } from "@lynx-js/types";
 import type { LynxIconElementProps } from "../../types";
 import { act, createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { defaultPreset } from "../../content-placeholder-presets/default";
 import { buySell } from "../../content-placeholder-presets/buy-sell";
@@ -93,7 +93,7 @@ describe("ContentPlaceholder", () => {
   });
 
   it("preserves a custom image's source, tint, sizing, and load handler", () => {
-    const onLoad = vi.fn();
+    const onLoad = rs.fn();
     render(
       <ContentPlaceholderRoot style={{ width: "240px", height: "120px" }}>
         <ContentPlaceholderAsset>
@@ -189,7 +189,7 @@ describe("ContentPlaceholder", () => {
   });
 
   it("keeps the caller's tint on first render, appearance and updates without adding a preset", async () => {
-    const appear = vi.fn();
+    const appear = rs.fn();
     const Example = ({ tint }: { tint: string }) => (
       <ContentPlaceholderRoot preset={car}>
         <ContentPlaceholderAsset>

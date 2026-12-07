@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect } from "@rstest/core";
 
 import { describeScenarios, getByLabel, mountOnly, type ScenarioView } from "./scenarios";
 

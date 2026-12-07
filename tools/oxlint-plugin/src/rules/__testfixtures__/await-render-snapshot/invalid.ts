@@ -1,4 +1,4 @@
-import { expectRenderSnapshot, expectRenderSnapshot as measure } from "@seed-design/lynx-vitest-config/renders";
+import { expectRenderSnapshot, expectRenderSnapshot as measure } from "@seed-design/lynx-rstest-config/renders";
 
 export function test(action: () => void) {
   expectRenderSnapshot(action);

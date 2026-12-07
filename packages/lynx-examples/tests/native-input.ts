@@ -1,5 +1,5 @@
 import { act } from "@lynx-js/react/testing-library";
-import { beforeEach, vi } from "vitest";
+import { beforeEach, rs } from "@rstest/core";
 
 interface UiMethodCall {
   method: string;
@@ -20,7 +20,7 @@ export function recordUiMethodCalls() {
         lynx.createSelectorQuery() as unknown as { selectUniqueID(id: number): object }
       ).selectUniqueID(0),
     );
-    vi.spyOn(nodesRefPrototype, "invoke").mockImplementation((call) => {
+    rs.spyOn(nodesRefPrototype, "invoke").mockImplementation((call) => {
       calls.push(call as UiMethodCall);
       return { exec: () => {} };
     });

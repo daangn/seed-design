@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, rs } from "@rstest/core";
 
 import { describeScenarios, mountOnly, type ScenarioView } from "./scenarios";
 
@@ -31,17 +31,17 @@ describeScenarios(
     },
     loading: async (view) => {
       // 예제가 2초 뒤 loading을 끄고 pressed를 토글한다.
-      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout"] });
       try {
         const button = getReactionButton(view);
         await expectRenderSnapshot(() => fireEvent.tap(button), "start loading");
         expect(button.className).toContain("loading_true");
 
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(2000), "finish loading");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(2000), "finish loading");
         expect(button.className).not.toContain("loading_true");
         expect(button.className).toContain("selected_true");
       } finally {
-        vi.useRealTimers();
+        rs.useRealTimers();
       }
     },
   },

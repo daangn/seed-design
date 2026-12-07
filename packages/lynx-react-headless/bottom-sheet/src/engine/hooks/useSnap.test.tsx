@@ -1,9 +1,10 @@
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import { createRef, runOnMainThread, useEffect, type MainThreadRef } from "@lynx-js/react";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { useMotionValueRef, type MotionValue } from "@lynx-js/motion/mini";
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { useSnap, type SnapOptions } from "./useSnap";
 import { SheetRoot } from "../SheetRoot";
 import { SheetContent } from "../SheetContent";
@@ -24,8 +25,8 @@ type TestMotion = {
 };
 type TestGlobals = typeof globalThis & { __sheetTestMotion: TestMotion };
 
-vi.mock("@lynx-js/motion/mini", async () => {
-  const React = await vi.importActual<typeof import("@lynx-js/react")>("@lynx-js/react");
+rs.mock("@lynx-js/motion/mini", () => {
+  const React = actualReactLynx;
   function animate(value: MotionValue<number>, target: number) {
     "main thread";
     return (globalThis as TestGlobals).__sheetTestMotion.animate(value, target);
@@ -275,9 +276,9 @@ describe("sheet progress across layout changes", () => {
   });
 
   it("does not complete a canceled enter or close when a drag resurrects the sheet", async () => {
-    const onEntered = vi.fn();
-    const onDismiss = vi.fn();
-    const onResurrected = vi.fn();
+    const onEntered = rs.fn();
+    const onDismiss = rs.fn();
+    const onResurrected = rs.fn();
     const sheet = await setup({ onEntered, onDismiss, onResurrected });
     await sheet.layout(300);
     await sheet.show();
@@ -544,8 +545,8 @@ describe("sheet touch cancellation", () => {
   ])(
     "finishes an interrupted entry after touchcancel: $side, handleOnly=$handleOnly",
     async ({ side, handleOnly }) => {
-      const onOpen = vi.fn();
-      const onClose = vi.fn();
+      const onOpen = rs.fn();
+      const onClose = rs.fn();
       const { container } = render(
         <SheetRoot
           defaultShow
@@ -604,7 +605,7 @@ describe("sheet drag end", () => {
   }
 
   async function renderEnteredSheet(props: { enableDragToClose?: boolean } = {}) {
-    const onClose = vi.fn();
+    const onClose = rs.fn();
     const { container } = render(
       <SheetRoot defaultShow snapPoints={[300]} screenHeight={800} onClose={onClose} {...props}>
         <SheetContent className="sheet-outer" />
@@ -795,7 +796,7 @@ describe("drag release", () => {
       onPositionChange?: (position: number) => void;
     } = {},
   ) {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const active: number[] = [];
     const { container } = render(
       <BottomSheetRoot
@@ -980,9 +981,8 @@ describe("scroll handoff", () => {
     element.dispatchEvent(event);
   }
 
-  // 목록 안에서 시작한 touch가 목록과 시트로 올라가야 한다. @lynx-js/react 0.117의 `fireEvent`는 touch를 버블시키지
-  // 않고 init을 event에 다시 대입해 `bubbles`도 넘길 수 없으므로 `scrollTo`처럼 직접 보낸다. testing library는
-  // main thread 핸들러에 event를 복사해 넘기며 런타임이 붙이는 `stopPropagation`을 빠뜨리므로 함께 넣는다.
+  // 목록 안에서 시작한 touch가 목록과 시트로 올라가야 한다. testing library는
+  // main thread 핸들러에 event를 복사해 넘기며 런타임이 붙이는 `stopPropagation`을 빠뜨리므로 직접 보낸다.
   function touch(element: Element, eventName: string, y: number) {
     const init = { eventType: "bindEvent", eventName, detail: { x: 0, y } };
     const event = createEvent(`bindEvent:${eventName}`, element, { ...init, bubbles: true });

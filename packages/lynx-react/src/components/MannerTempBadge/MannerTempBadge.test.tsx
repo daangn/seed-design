@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { createRef } from "@lynx-js/react";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { MannerTempBadge } from "./MannerTempBadge";
 
@@ -63,7 +63,7 @@ describe("MannerTempBadge", () => {
   });
 
   it("forwards native view props and invokes the supplied tap handler", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
 
     render(
       <MannerTempBadge

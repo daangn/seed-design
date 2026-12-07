@@ -1,7 +1,7 @@
 import { runOnBackground } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import { usePressTap } from "./usePressTap";
 
 function target() {
@@ -11,13 +11,13 @@ function target() {
 }
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 describe("usePressTap main-thread:bindtap", () => {
   it("skips the consumer handler while disabled without leaving an empty worklet", async () => {
-    const mainThreadTap = vi.fn();
-    const mainThreadWarn = vi
+    const mainThreadTap = rs.fn();
+    const mainThreadWarn = rs
       .spyOn(lynxTestingEnv.mainThread.globalThis.console, "warn")
       .mockImplementation(() => {});
 

@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runOnBackground, useState, type ReactElement } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Callout, useCalloutContext } from "./index.js";
 
 function query(selector: string) {
@@ -32,7 +32,7 @@ function expectRefOn(ref: unknown, element: Element | null) {
 
 describe("Callout.Root", () => {
   it("hides after an uncontrolled dismiss and ignores later dismiss calls", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     let dismiss = () => {};
     function Capture() {
       dismiss = useCalloutContext().dismiss;
@@ -57,7 +57,7 @@ describe("Callout.Root", () => {
   });
 
   it("notifies without hiding while controlled and follows the controlled value", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     function Example() {
       const [open, setOpen] = useState(true);
       return (
@@ -81,7 +81,7 @@ describe("Callout.Root", () => {
   });
 
   it("maps an actionable Root to press state, tap and button accessibility", () => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     render(
       <Callout.Root className="root" bindtap={tap}>
         <Pressed />
@@ -112,7 +112,7 @@ describe("Callout.Root", () => {
   });
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";
@@ -192,7 +192,7 @@ describe("Callout.CloseButton", () => {
   });
 
   it("requires a CalloutRoot", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Callout.CloseButton accessibility-label="닫기" />)).toThrow();
   });
 });
@@ -219,7 +219,7 @@ describe("Callout render scenarios", () => {
   }
 
   it("uncontrolled dismiss", async () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     const view = await mount(<Dismissible onDismiss={onDismiss} />);
     await expectRenderSnapshot(
       () => view.rerender(<Dismissible onDismiss={onDismiss} />),
@@ -231,7 +231,7 @@ describe("Callout render scenarios", () => {
   });
 
   it("actionable root", async () => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     await mount(<Dismissible bindtap={tap} />);
     await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press");
     expect(get(".root")).toHaveTextContent("pressed=true");
@@ -257,7 +257,7 @@ describe("Callout render scenarios", () => {
   });
 
   it("controlled open prop change", async () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     const view = await mount(<Dismissible open onDismiss={onDismiss} />);
     await expectRenderSnapshot(() => fireEvent.tap(get(".close"), {}), "dismiss ignored by parent");
     expect(onDismiss).toHaveBeenCalledTimes(1);

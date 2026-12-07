@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import type { ReactElement } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it } from "@rstest/core";
 import { ProgressCircle, type ProgressCircleRootProps, useProgressCircleContext } from "./index.js";
 
 function root() {

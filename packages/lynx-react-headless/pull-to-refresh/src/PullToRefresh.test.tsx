@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runWorkletCtx, type Worklet } from "@lynx-js/react/worklet-runtime/bindings";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, afterEach, describe, expect, it, rs } from "@rstest/core";
 import {
   PullToRefresh,
   usePullToRefreshContext,
@@ -11,15 +11,15 @@ import {
 } from "./index";
 
 let frames = new Map<number, () => void>();
-let invokeUiMethod: ReturnType<typeof vi.fn>;
+let invokeUiMethod: ReturnType<typeof rs.fn>;
 let now = 0;
 let stateRenders = 0;
 beforeEach(() => {
   frames = new Map();
   now = 0;
   stateRenders = 0;
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(now);
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
   let next = 1;
   const mt = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
   mt.requestAnimationFrame = (callback: () => void) => {
@@ -28,7 +28,7 @@ beforeEach(() => {
     return id;
   };
   mt.cancelAnimationFrame = (id: number) => frames.delete(id);
-  invokeUiMethod = vi.fn(
+  invokeUiMethod = rs.fn(
     (
       _element: unknown,
       _method: string,
@@ -38,7 +38,9 @@ beforeEach(() => {
   );
   mt.__InvokeUIMethod = invokeUiMethod;
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  rs.useRealTimers();
+});
 
 function get(selector: string): HTMLElement {
   const element = elementTree.root?.querySelector<HTMLElement>(selector);
@@ -102,7 +104,7 @@ async function flush() {
 }
 async function frame(ms: number) {
   now += ms;
-  vi.setSystemTime(now);
+  rs.setSystemTime(now);
   const pending = [...frames];
   for (const [id, callback] of pending) {
     frames.delete(id);
@@ -112,7 +114,7 @@ async function frame(ms: number) {
   }
   await flush();
 }
-const consume = vi.fn();
+const consume = rs.fn();
 function registerGesture() {
   const element = get(".content") as HTMLElement & {
     gesture: { config: { callbacks: { name: string; callback: Worklet }[] } };
@@ -163,7 +165,7 @@ function pull(y = 250) {
 
 describe("PullToRefresh MT", () => {
   it("손가락 변위를 같은 MT frame에 적용하고 짧은 release를 ease로 복귀한다", async () => {
-    const onPtrRefresh = vi.fn(async () => {});
+    const onPtrRefresh = rs.fn(async () => {});
     await mount({ onPtrRefresh });
     pull(150);
     expect(displacement()).toBe(30);
@@ -269,7 +271,7 @@ describe("PullToRefresh MT", () => {
   });
 
   it("cancel·disabled 중단 콜백에는 리셋 context를 주고 handler를 유지한다", async () => {
-    const onPtrPullEnd = vi.fn();
+    const onPtrPullEnd = rs.fn();
     const result = await mount({ onPtrPullEnd });
     pull();
     gesture("onTouchesCancel", 250);
@@ -298,8 +300,8 @@ describe("PullToRefresh MT", () => {
   });
 
   it("처음 등록된 native worklet에도 disabled 변경과 진행 중 abort를 적용한다", async () => {
-    const previousEnd = vi.fn();
-    const onPtrPullEnd = vi.fn();
+    const previousEnd = rs.fn();
+    const onPtrPullEnd = rs.fn();
     const result = await mount({ onPtrPullEnd: previousEnd });
     const native = registerGesture();
     native("onBegin", 100);
@@ -432,8 +434,8 @@ describe("PullToRefresh MT", () => {
   });
 
   it("같은 터치에서 native gesture가 다시 begin해도 당김을 다시 시작하지 않는다", async () => {
-    const onPtrPullStart = vi.fn();
-    const onPtrPullEnd = vi.fn();
+    const onPtrPullStart = rs.fn();
+    const onPtrPullEnd = rs.fn();
     await mount({ onPtrPullStart, onPtrPullEnd });
     touch(".root", "touchstart", "capture-bind");
     gesture("onBegin", 100, 100, "touchstart");
@@ -457,8 +459,8 @@ describe("PullToRefresh MT", () => {
   });
 
   it("touchstart 이벤트가 gesture begin보다 늦게 와도 같은 터치의 다시 begin으로 당김을 반복하지 않는다", async () => {
-    const onPtrPullStart = vi.fn();
-    const onPtrPullEnd = vi.fn();
+    const onPtrPullStart = rs.fn();
+    const onPtrPullEnd = rs.fn();
     await mount({ onPtrPullStart, onPtrPullEnd });
     // iOS `enableMultiTouch`는 gesture arena에 touchstart를 먼저 보내고 touch 이벤트를 나중에 보냅니다.
     gesture("onBegin", 100, 100, "touchstart");
@@ -475,7 +477,7 @@ describe("PullToRefresh MT", () => {
   });
 
   it("slop 안에서 끝난 native gesture가 다시 begin하면 터치 시작점에서 판정을 이어간다", async () => {
-    const onPtrPullStart = vi.fn();
+    const onPtrPullStart = rs.fn();
     await mount({ onPtrPullStart });
     touch(".root", "touchstart", "capture-bind");
     gesture("onBegin", 100, 100, "touchstart");

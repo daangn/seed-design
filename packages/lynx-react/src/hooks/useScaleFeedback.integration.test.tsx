@@ -1,6 +1,6 @@
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { mergeProps } from "../utils/merge-props";
 import { ActionButton } from "../components/ActionButton";
@@ -24,7 +24,7 @@ describe("useScaleFeedback Main Thread integration", () => {
       }
       return <ActionButton main-thread:bindtouchstart={handleTouch}>Press</ActionButton>;
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -58,7 +58,7 @@ describe("useScaleFeedback Main Thread integration", () => {
         />
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -69,8 +69,8 @@ describe("useScaleFeedback Main Thread integration", () => {
     expect(report.mock.calls).toEqual([["user-attached"], ["feedback"]]);
   });
   it("does not retransmit spread props on an unchanged rerender and updates callbacks", async () => {
-    const first = vi.fn();
-    const next = vi.fn();
+    const first = rs.fn();
+    const next = rs.fn();
     const view = render(<ScaleFeedbackTarget onTouchStart={first} />, {
       enableMainThread: true,
       enableBackgroundThread: true,

@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   MenuContent,
   MenuItem,
@@ -49,7 +49,7 @@ describe("Menu item feedback", () => {
   });
 
   it("scales the inner content while preserving item callbacks and disabled gating", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     const { getByText, rerender } = render(
       <MenuRoot>
         <MenuItem bindtap={onTap}>

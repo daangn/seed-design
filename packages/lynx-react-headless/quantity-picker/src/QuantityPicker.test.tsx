@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   QuantityPicker,
   useQuantityPickerContext,
@@ -90,7 +90,7 @@ describe("QuantityPicker", () => {
   });
 
   it("shows only the value the controlled parent passes back", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     function Parent() {
       const [value, setValue] = useState(1);
       return (
@@ -117,8 +117,8 @@ describe("QuantityPicker", () => {
   });
 
   it("turns decrement into remove at min only when removable", () => {
-    const onRemove = vi.fn();
-    const onValueChange = vi.fn();
+    const onRemove = rs.fn();
+    const onValueChange = rs.fn();
     const view = render(
       <Picker
         min={1}
@@ -150,7 +150,7 @@ describe("QuantityPicker", () => {
     ["readOnly", { readOnly: true }],
     ["decrement loading", { loading: { decrement: true } }],
   ] as const)("blocks remove while %s", (_, blocking) => {
-    const onRemove = vi.fn();
+    const onRemove = rs.fn();
     const calls: string[] = [];
     render(
       <Picker
@@ -171,7 +171,7 @@ describe("QuantityPicker", () => {
   });
 
   it("blocks both actions for disabled and readOnly, and only the loading action otherwise", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const view = render(
       <Picker min={0} max={5} defaultValue={2} disabled onValueChange={onValueChange} />,
     );
@@ -302,7 +302,7 @@ describe("QuantityPicker", () => {
   });
 
   it("gates Main Thread taps by the action state", async () => {
-    const mainThreadTap = vi.fn();
+    const mainThreadTap = rs.fn();
     function Example(props: { loading?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
@@ -334,7 +334,7 @@ describe("QuantityPicker", () => {
   });
 
   it("lets a hook-only button keep pressed state with consumer Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Button() {
       function handleTouchStart() {
         "main thread";
@@ -410,7 +410,7 @@ describe("QuantityPicker", () => {
   });
 
   it("rejects ranges and values that are not safe integers within bounds", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Picker min={3} max={1} />)).toThrow();
     expect(() => render(<Picker min={0} max={5} step={0.5} />)).toThrow();
     expect(() => render(<Picker min={0} max={5} defaultValue={6} />)).toThrow();
@@ -468,7 +468,7 @@ describe("QuantityPicker render scenarios", () => {
   });
 
   it("removable at min", async () => {
-    const onRemove = vi.fn();
+    const onRemove = rs.fn();
     await mount(<Picker min={1} max={3} removable onRemove={onRemove} />);
     await expectRenderSnapshot(() => fireEvent.tap(decrement(), {}), "remove");
     expect(onRemove).toHaveBeenCalledTimes(1);

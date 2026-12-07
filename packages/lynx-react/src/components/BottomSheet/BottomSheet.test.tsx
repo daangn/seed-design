@@ -1,14 +1,19 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
+import * as actualBottomSheet from "@seed-design/lynx-react-bottom-sheet" with {
+  rstest: "importActual",
+};
+import * as actualUseSafeArea from "../../hooks/useSafeArea" with { rstest: "importActual" };
 import { createRef } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 import type { LynxPressableProps } from "../../types";
 
-const sheetMocks = vi.hoisted(() => ({
+const sheetMocks = rs.hoisted(() => ({
   contentProps: [] as Array<Record<string, unknown>>,
   rootProps: [] as Array<Record<string, unknown>>,
-  triggerTap: vi.fn(),
-  closeTap: vi.fn(),
+  triggerTap: rs.fn(),
+  closeTap: rs.fn(),
   layerSize: {} as { width?: number; height?: number },
   /** `true`이면 `useSafeArea`가 실제 context 값을 읽는다. */
   realSafeArea: false,
@@ -20,8 +25,8 @@ const sheetMocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
-  const React = await vi.importActual<typeof import("@lynx-js/react")>("@lynx-js/react");
+rs.mock("@seed-design/lynx-react-bottom-sheet", () => {
+  const React = actualReactLynx;
   const Context = React.createContext({ skipAnimation: false, layerSize: sheetMocks.layerSize });
 
   const BottomSheetRoot = (props: Record<string, unknown> & { children?: React.ReactNode }) => {
@@ -65,11 +70,7 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
     BottomSheetPositioner: (props: { children?: React.ReactNode }) => <>{props.children}</>,
     useBottomSheetContext: () => React.useContext(Context),
     // 실제 훅은 시트 엔진 밖에서 `enable-scroll`만 준다.
-    useBottomSheetScrollHandoff: (
-      await vi.importActual<typeof import("@seed-design/lynx-react-bottom-sheet")>(
-        "@seed-design/lynx-react-bottom-sheet",
-      )
-    ).useBottomSheetScrollHandoff,
+    useBottomSheetScrollHandoff: actualBottomSheet.useBottomSheetScrollHandoff,
     useBottomSheetTrigger: () => ({ triggerProps: { bindtap: sheetMocks.triggerTap } }),
     useBottomSheetCloseButton: (props: Pick<LynxPressableProps, "bindtap"> = {}) => ({
       closeButtonProps: {
@@ -82,12 +83,10 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
   };
 });
 
-vi.mock("../../hooks/useSafeArea", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../hooks/useSafeArea")>();
-  return {
-    useSafeArea: () => (sheetMocks.realSafeArea ? actual.useSafeArea() : sheetMocks.safeArea),
-  };
-});
+rs.mock("../../hooks/useSafeArea", () => ({
+  useSafeArea: () =>
+    sheetMocks.realSafeArea ? actualUseSafeArea.useSafeArea() : sheetMocks.safeArea,
+}));
 
 import * as BottomSheet from "./BottomSheet.namespace";
 import { SeedProvider } from "../../contexts/SeedContext";
@@ -369,7 +368,7 @@ describe("BottomSheet", () => {
   });
 
   it("composes the headless Trigger handler with the user handler", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     const { getByText } = render(
       <BottomSheet.Root skipAnimation>
         <BottomSheet.Trigger bindtap={onTap}>
@@ -391,8 +390,8 @@ describe("BottomSheet", () => {
   });
 
   it("composes the headless CloseButton handler with the user handler", () => {
-    const onOpenChange = vi.fn();
-    const onTap = vi.fn();
+    const onOpenChange = rs.fn();
+    const onTap = rs.fn();
     const { container } = render(
       <BottomSheet.Root open onOpenChange={onOpenChange}>
         <BottomSheet.CloseButton accessibility-label="닫기" bindtap={onTap} />

@@ -1,6 +1,6 @@
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import { ReactionButton } from "./ReactionButton";
 
 describe("ReactionButton feedback integration", () => {
@@ -17,7 +17,7 @@ describe("ReactionButton feedback integration", () => {
         </ReactionButton>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -41,7 +41,7 @@ describe("ReactionButton feedback integration", () => {
         </ReactionButton>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container, rerender } = render(<Example loading={false} report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,

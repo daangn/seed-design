@@ -2,7 +2,7 @@ import { access, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PACKAGE_DIRECTORY, REPOSITORY_DIRECTORY } from "./paths.js";
 
-const REQUIRED_FILES = ["lib/index.js", "lib/index.d.ts"];
+const REQUIRED_FILES = ["lib/index.jsx", "lib/index.d.ts"];
 
 /** `workspaceDirectory`의 `node_modules`가 Lynx workspace 패키지를 가리키고 공개 산출물이 있는지 확인한다. */
 export async function verifyLynxWorkspace(workspaceDirectory = PACKAGE_DIRECTORY) {

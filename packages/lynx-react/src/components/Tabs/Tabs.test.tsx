@@ -1,42 +1,39 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import * as React from "@lynx-js/react";
 import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import type { uiMethodOptions } from "@lynx-js/types";
 
 import * as Tabs from "./Tabs.namespace";
 import * as ChipTabs from "../ChipTabs/ChipTabs.namespace";
-import type * as ScaleFeedback from "../../hooks/useScaleFeedback";
+import * as actualScaleFeedback from "../../hooks/useScaleFeedback" with { rstest: "importActual" };
 import { AccessibilityElementScope } from "../../utils/accessibility";
 
-const measurement = vi.hoisted(() => ({ enabled: false }));
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof React>();
-  return {
-    ...actual,
-    runOnMainThread: (...args: Parameters<typeof actual.runOnMainThread>) =>
-      measurement.enabled ? async () => ({ start: 0, end: 0 }) : actual.runOnMainThread(...args),
-  };
-});
+const measurement = rs.hoisted(() => ({ enabled: false }));
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: (...args: Parameters<typeof actualReactLynx.runOnMainThread>) =>
+    measurement.enabled
+      ? async () => ({ start: 0, end: 0 })
+      : actualReactLynx.runOnMainThread(...args),
+}));
 
 // 테스트 런타임은 같은 layoutchange의 MT 핸들러로 BG 핸들러를 덮어쓴다.
 // Recipe 검증에서는 MT 측정만 빼고, headless geometry 검증은 실제 BG 이벤트를 쓴다.
-vi.mock("../../hooks/useScaleFeedback", async (importOriginal) => {
-  const actual = await importOriginal<typeof ScaleFeedback>();
-  return {
-    ...actual,
-    useScaleFeedback: (options: Parameters<typeof actual.useScaleFeedback>[0]) => {
-      const api = actual.useScaleFeedback(options);
-      const { "main-thread:bindlayoutchange": _layoutChange, ...targetProps } =
-        api.scaleFeedbackTargetProps;
-      return { ...api, scaleFeedbackTargetProps: targetProps };
-    },
-  };
-});
+rs.mock("../../hooks/useScaleFeedback", () => ({
+  ...actualScaleFeedback,
+  useScaleFeedback: (options: Parameters<typeof actualScaleFeedback.useScaleFeedback>[0]) => {
+    const api = actualScaleFeedback.useScaleFeedback(options);
+    const { "main-thread:bindlayoutchange": _layoutChange, ...targetProps } =
+      api.scaleFeedbackTargetProps;
+    return { ...api, scaleFeedbackTargetProps: targetProps };
+  },
+}));
 
 afterEach(() => {
   measurement.enabled = false;
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 function BasicTabs(props: {
@@ -78,7 +75,7 @@ describe("Tabs", () => {
   ] as const)(
     "keeps %s trigger defaults inside a scope without warning",
     (name, Component, prefix) => {
-      const warn = vi.spyOn(console, "warn");
+      const warn = rs.spyOn(console, "warn");
       const { container } = render(
         <AccessibilityElementScope>
           <Component.Root defaultValue="one">
@@ -162,7 +159,7 @@ describe("Tabs", () => {
     ["Tabs", Tabs],
     ["ChipTabs", ChipTabs],
   ] as const)("warns only for unnamed %s accessibility elements", (name, Component) => {
-    const warn = vi.spyOn(console, "warn");
+    const warn = rs.spyOn(console, "warn");
     function Subject({ accessible }: { accessible: boolean }) {
       return (
         <Component.Root defaultValue="one">
@@ -251,7 +248,7 @@ describe("Tabs", () => {
   );
   it("lets user scroll props win while keeping the internal scroll state updated", async () => {
     measurement.enabled = true;
-    const bindscroll = vi.fn();
+    const bindscroll = rs.fn();
     const offsets: number[] = [];
     const globals: unknown = lynxTestingEnv.backgroundThread.globalThis;
     if (!globals || typeof globals !== "object" || !("lynx" in globals)) {
@@ -267,7 +264,7 @@ describe("Tabs", () => {
       },
     };
     const createSelectorQuery = runtime.lynx.createSelectorQuery;
-    vi.spyOn(runtime.lynx, "createSelectorQuery").mockImplementation(() => {
+    rs.spyOn(runtime.lynx, "createSelectorQuery").mockImplementation(() => {
       const query = createSelectorQuery();
       const select = query.select.bind(query);
       query.select = (selector) => {
@@ -329,7 +326,7 @@ describe("Tabs", () => {
       },
     };
     const createSelectorQuery = runtime.lynx.createSelectorQuery;
-    vi.spyOn(runtime.lynx, "createSelectorQuery").mockImplementation(() => {
+    rs.spyOn(runtime.lynx, "createSelectorQuery").mockImplementation(() => {
       const query = createSelectorQuery();
       const select = query.select.bind(query);
       query.select = (selector) => {

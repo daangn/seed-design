@@ -7,7 +7,7 @@ import {
   render,
   waitSchedule,
 } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { FieldButton } from "./index";
 import type { LynxIconElementProps } from "../../types";
@@ -57,7 +57,7 @@ describe("FieldButton", () => {
   });
 
   it("tracks pressed state and blocks taps when disabled", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     const { rerender } = render(
       <FieldButton.Root>
         <FieldButton.Button accessibility-label="지역 선택" bindtap={onTap} />
@@ -134,9 +134,9 @@ describe("FieldButton", () => {
   });
 
   it("keeps the clear action independent and hides it in readonly mode", () => {
-    const onOpen = vi.fn();
-    const onClear = vi.fn();
-    const onValuesChange = vi.fn();
+    const onOpen = rs.fn();
+    const onClear = rs.fn();
+    const onValuesChange = rs.fn();
     const { rerender } = render(
       <FieldButton.Root values={["Value"]} onValuesChange={onValuesChange}>
         <FieldButton.Button accessibility-label="Select" bindtap={onOpen} />
@@ -189,7 +189,7 @@ describe("FieldButton", () => {
         </FieldButton.Root>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,

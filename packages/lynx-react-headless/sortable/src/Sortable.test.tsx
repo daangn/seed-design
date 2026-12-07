@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { type ReactElement, useState } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { Sortable, type SortableItemProps } from "./index.js";
 
 type Item = { id: string };
@@ -88,7 +88,7 @@ describe("Sortable.Item accessibility actions", () => {
   });
 
   it("reorders by one step through the same onReorder contract", () => {
-    const onReorder = vi.fn();
+    const onReorder = rs.fn();
     render(<List onReorder={onReorder} />);
 
     fireNamed(itemNode("b"), "accessibilityaction", { detail: { name: "앞으로 이동" } });
@@ -125,7 +125,7 @@ describe("Sortable.Item accessibility actions", () => {
   it.each([{ disabled: true }, { readOnly: true }])(
     "hides move actions and ignores stale ones when %o",
     (state) => {
-      const onReorder = vi.fn();
+      const onReorder = rs.fn();
       render(<List {...state} onReorder={onReorder} />);
 
       expect(actionsOf("b")).toBeNull();
@@ -135,8 +135,8 @@ describe("Sortable.Item accessibility actions", () => {
   );
 
   it("uses caller actions while composing the caller and move handlers", () => {
-    const onReorder = vi.fn();
-    const onAction = vi.fn();
+    const onReorder = rs.fn();
+    const onAction = rs.fn();
     render(
       <List
         onReorder={onReorder}
@@ -217,8 +217,8 @@ describe("Sortable drag lifecycle", () => {
   }
 
   it("reports a drop at a different index once and ends dragging", async () => {
-    const onReorder = vi.fn();
-    const onDragStateChange = vi.fn();
+    const onReorder = rs.fn();
+    const onDragStateChange = rs.fn();
     renderList({ onReorder, onDragStateChange });
 
     await startDrag("a", 40);
@@ -232,7 +232,7 @@ describe("Sortable drag lifecycle", () => {
   });
 
   it("ignores a move event repeating the previous timestamp", async () => {
-    const onReorder = vi.fn();
+    const onReorder = rs.fn();
     renderList({ onReorder });
 
     await startDrag("a", 40);
@@ -244,8 +244,8 @@ describe("Sortable drag lifecycle", () => {
   });
 
   it("does not reorder on cancel or on a drop at the start index", async () => {
-    const onReorder = vi.fn();
-    const onDragStateChange = vi.fn();
+    const onReorder = rs.fn();
+    const onDragStateChange = rs.fn();
     renderList({ onReorder, onDragStateChange });
 
     await startDrag("a", 40);
@@ -261,7 +261,7 @@ describe("Sortable drag lifecycle", () => {
   });
 
   it("does not reorder when items change during the drag", async () => {
-    const onReorder = vi.fn();
+    const onReorder = rs.fn();
     const { rerender } = renderList({ onReorder });
 
     await startDrag("a", 40);
@@ -274,8 +274,8 @@ describe("Sortable drag lifecycle", () => {
   });
 
   it("ends an active drag without reordering when sorting becomes disabled", async () => {
-    const onReorder = vi.fn();
-    const onDragStateChange = vi.fn();
+    const onReorder = rs.fn();
+    const onDragStateChange = rs.fn();
     const { rerender } = renderList({ onReorder, onDragStateChange });
 
     await startDrag("a", 40);
@@ -346,7 +346,7 @@ describe("Sortable render scenarios", () => {
   }
 
   it.each([3, 6])("drag with %i items", async (count) => {
-    const onReorder = vi.fn();
+    const onReorder = rs.fn();
     const items = itemsOf(count);
     const view = await mount(<List items={items} onReorder={onReorder} />);
     await expectRenderSnapshot(
@@ -382,7 +382,7 @@ describe("Sortable render scenarios", () => {
   });
 
   it("cancel", async () => {
-    const onReorder = vi.fn();
+    const onReorder = rs.fn();
     await mount(<List onReorder={onReorder} />);
     await expectRenderSnapshot(async () => {
       fireNamed(itemNode("a"), "longpress", point(40, 0));
@@ -394,8 +394,11 @@ describe("Sortable render scenarios", () => {
     expect(get(".label-a")).toHaveTextContent("a:false");
   });
 
-  it.each([{ disabled: true }, { readOnly: true }])("inactive when %o", async (state) => {
-    const onReorder = vi.fn();
+  it.each([
+    { label: "{ disabled: true }", state: { disabled: true } },
+    { label: "{ readOnly: true }", state: { readOnly: true } },
+  ])("inactive when $label", async ({ state }) => {
+    const onReorder = rs.fn();
     const view = await mount(<List {...state} onReorder={onReorder} />);
     await expectRenderSnapshot(async () => {
       fireNamed(itemNode("a"), "longpress", point(40, 0));
