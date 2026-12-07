@@ -18,7 +18,8 @@ exports[`loop-scroll > in-bottom-sheet > drag wheel in sheet 1`] = `
     "LoopScrollInBottomSheetExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
+    "LoopScrollTrackItem": 3,
+    "Memo(LoopScrollTrackItem)": 3,
     "MountedSheetView": 1,
     "OverlayView": 1,
     "SheetBackdrop": 1,
@@ -43,7 +44,8 @@ exports[`loop-scroll > in-bottom-sheet > drag wheel in sheet 1`] = `
       "LoopScrollInBottomSheetExample": 4,
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
-      "LoopScrollTrackItem": 46,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
       "MountedSheetView": 2,
       "OverlayView": 2,
       "SheetBackdrop": 2,
@@ -93,6 +95,7 @@ exports[`loop-scroll > in-bottom-sheet > open sheet 1`] = `
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "MountedSheetView": 1,
     "OverlayView": 1,
     "SheetBackdrop": 1,
@@ -118,6 +121,7 @@ exports[`loop-scroll > in-bottom-sheet > open sheet 1`] = `
       "LoopScrollRoot": 1,
       "LoopScrollTrack": 1,
       "LoopScrollTrackItem": 23,
+      "Memo(LoopScrollTrackItem)": 23,
       "MountedSheetView": 1,
       "OverlayView": 1,
       "SheetBackdrop": 1,
@@ -175,7 +179,6 @@ exports[`loop-scroll > in-scroll-view > disable wheel 1`] = `
     "LoopScrollInScrollViewExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
   },
   "total": {
     "commits": {
@@ -187,7 +190,8 @@ exports[`loop-scroll > in-scroll-view > disable wheel 1`] = `
       "LoopScrollInScrollViewExample": 4,
       "LoopScrollRoot": 4,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
     },
   },
 }
@@ -210,7 +214,8 @@ exports[`loop-scroll > in-scroll-view > drag disabled wheel 1`] = `
       "LoopScrollInScrollViewExample": 4,
       "LoopScrollRoot": 4,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
     },
   },
 }
@@ -227,7 +232,8 @@ exports[`loop-scroll > in-scroll-view > drag wheel while enabled 1`] = `
     "LoopScrollInScrollViewExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
+    "LoopScrollTrackItem": 3,
+    "Memo(LoopScrollTrackItem)": 3,
   },
   "total": {
     "commits": {
@@ -239,7 +245,8 @@ exports[`loop-scroll > in-scroll-view > drag wheel while enabled 1`] = `
       "LoopScrollInScrollViewExample": 3,
       "LoopScrollRoot": 3,
       "LoopScrollTrack": 3,
-      "LoopScrollTrackItem": 69,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
     },
   },
 }
@@ -256,7 +263,6 @@ exports[`loop-scroll > in-scroll-view > enable wheel 1`] = `
     "LoopScrollInScrollViewExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
   },
   "total": {
     "commits": {
@@ -268,7 +274,8 @@ exports[`loop-scroll > in-scroll-view > enable wheel 1`] = `
       "LoopScrollInScrollViewExample": 5,
       "LoopScrollRoot": 5,
       "LoopScrollTrack": 5,
-      "LoopScrollTrackItem": 115,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
     },
   },
 }
@@ -286,6 +293,7 @@ exports[`loop-scroll > in-scroll-view > mount 1`] = `
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
   },
 }
 `;
@@ -301,7 +309,6 @@ exports[`loop-scroll > in-scroll-view > rerender 1`] = `
     "LoopScrollInScrollViewExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
   },
   "total": {
     "commits": {
@@ -313,7 +320,8 @@ exports[`loop-scroll > in-scroll-view > rerender 1`] = `
       "LoopScrollInScrollViewExample": 2,
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
-      "LoopScrollTrackItem": 46,
+      "LoopScrollTrackItem": 23,
+      "Memo(LoopScrollTrackItem)": 23,
     },
   },
 }
@@ -330,7 +338,6 @@ exports[`loop-scroll > in-scroll-view > scroll outer view 1`] = `
     "LoopScrollInScrollViewExample": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
   },
   "total": {
     "commits": {
@@ -342,7 +349,8 @@ exports[`loop-scroll > in-scroll-view > scroll outer view 1`] = `
       "LoopScrollInScrollViewExample": 6,
       "LoopScrollRoot": 6,
       "LoopScrollTrack": 6,
-      "LoopScrollTrackItem": 138,
+      "LoopScrollTrackItem": 26,
+      "Memo(LoopScrollTrackItem)": 26,
     },
   },
 }
@@ -359,7 +367,8 @@ exports[`loop-scroll > standalone > advance index + 5 1`] = `
     "LoopScrollHighlight": 2,
     "LoopScrollRoot": 2,
     "LoopScrollTrack": 4,
-    "LoopScrollTrackItem": 102,
+    "LoopScrollTrackItem": 36,
+    "Memo(LoopScrollTrackItem)": 36,
     "StandaloneLoopScrollExample": 1,
   },
   "total": {
@@ -372,7 +381,8 @@ exports[`loop-scroll > standalone > advance index + 5 1`] = `
       "LoopScrollHighlight": 4,
       "LoopScrollRoot": 4,
       "LoopScrollTrack": 8,
-      "LoopScrollTrackItem": 194,
+      "LoopScrollTrackItem": 82,
+      "Memo(LoopScrollTrackItem)": 82,
       "StandaloneLoopScrollExample": 3,
     },
   },
@@ -390,7 +400,8 @@ exports[`loop-scroll > standalone > drag wheel 1 step 1`] = `
     "LoopScrollHighlight": 2,
     "LoopScrollRoot": 2,
     "LoopScrollTrack": 4,
-    "LoopScrollTrackItem": 92,
+    "LoopScrollTrackItem": 10,
+    "Memo(LoopScrollTrackItem)": 10,
     "StandaloneLoopScrollExample": 2,
   },
   "total": {
@@ -403,7 +414,8 @@ exports[`loop-scroll > standalone > drag wheel 1 step 1`] = `
       "LoopScrollHighlight": 7,
       "LoopScrollRoot": 7,
       "LoopScrollTrack": 14,
-      "LoopScrollTrackItem": 332,
+      "LoopScrollTrackItem": 92,
+      "Memo(LoopScrollTrackItem)": 92,
       "StandaloneLoopScrollExample": 5,
     },
   },
@@ -422,6 +434,7 @@ exports[`loop-scroll > standalone > mount 1`] = `
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 2,
     "LoopScrollTrackItem": 46,
+    "Memo(LoopScrollTrackItem)": 46,
     "StandaloneLoopScrollExample": 1,
   },
 }
@@ -438,7 +451,6 @@ exports[`loop-scroll > standalone > rerender 1`] = `
     "LoopScrollHighlight": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
     "StandaloneLoopScrollExample": 1,
   },
   "total": {
@@ -451,7 +463,8 @@ exports[`loop-scroll > standalone > rerender 1`] = `
       "LoopScrollHighlight": 2,
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
       "StandaloneLoopScrollExample": 2,
     },
   },
@@ -469,7 +482,6 @@ exports[`loop-scroll > standalone > settle smooth advance 1`] = `
     "LoopScrollHighlight": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
   },
   "total": {
     "commits": {
@@ -481,7 +493,8 @@ exports[`loop-scroll > standalone > settle smooth advance 1`] = `
       "LoopScrollHighlight": 5,
       "LoopScrollRoot": 5,
       "LoopScrollTrack": 10,
-      "LoopScrollTrackItem": 240,
+      "LoopScrollTrackItem": 82,
+      "Memo(LoopScrollTrackItem)": 82,
       "StandaloneLoopScrollExample": 3,
     },
   },
@@ -501,7 +514,8 @@ exports[`loop-scroll > three-columns > drag day wheel 1`] = `
     "LoopScrollRoot": 3,
     "LoopScrollThreeColumnsExample": 1,
     "LoopScrollTrack": 6,
-    "LoopScrollTrackItem": 124,
+    "LoopScrollTrackItem": 6,
+    "Memo(LoopScrollTrackItem)": 6,
   },
   "total": {
     "commits": {
@@ -515,7 +529,8 @@ exports[`loop-scroll > three-columns > drag day wheel 1`] = `
       "LoopScrollRoot": 17,
       "LoopScrollThreeColumnsExample": 5,
       "LoopScrollTrack": 34,
-      "LoopScrollTrackItem": 712,
+      "LoopScrollTrackItem": 196,
+      "Memo(LoopScrollTrackItem)": 196,
     },
   },
 }
@@ -534,7 +549,8 @@ exports[`loop-scroll > three-columns > drag month to February 1`] = `
     "LoopScrollRoot": 5,
     "LoopScrollThreeColumnsExample": 1,
     "LoopScrollTrack": 10,
-    "LoopScrollTrackItem": 216,
+    "LoopScrollTrackItem": 62,
+    "Memo(LoopScrollTrackItem)": 62,
   },
   "total": {
     "commits": {
@@ -548,7 +564,8 @@ exports[`loop-scroll > three-columns > drag month to February 1`] = `
       "LoopScrollRoot": 11,
       "LoopScrollThreeColumnsExample": 3,
       "LoopScrollTrack": 22,
-      "LoopScrollTrackItem": 464,
+      "LoopScrollTrackItem": 186,
+      "Memo(LoopScrollTrackItem)": 186,
     },
   },
 }
@@ -567,7 +584,8 @@ exports[`loop-scroll > three-columns > drag year wheel 1`] = `
     "LoopScrollRoot": 3,
     "LoopScrollThreeColumnsExample": 1,
     "LoopScrollTrack": 6,
-    "LoopScrollTrackItem": 124,
+    "LoopScrollTrackItem": 4,
+    "Memo(LoopScrollTrackItem)": 4,
   },
   "total": {
     "commits": {
@@ -581,7 +599,8 @@ exports[`loop-scroll > three-columns > drag year wheel 1`] = `
       "LoopScrollRoot": 14,
       "LoopScrollThreeColumnsExample": 4,
       "LoopScrollTrack": 28,
-      "LoopScrollTrackItem": 588,
+      "LoopScrollTrackItem": 190,
+      "Memo(LoopScrollTrackItem)": 190,
     },
   },
 }
@@ -601,6 +620,7 @@ exports[`loop-scroll > three-columns > mount 1`] = `
     "LoopScrollThreeColumnsExample": 1,
     "LoopScrollTrack": 6,
     "LoopScrollTrackItem": 124,
+    "Memo(LoopScrollTrackItem)": 124,
   },
 }
 `;
@@ -618,7 +638,6 @@ exports[`loop-scroll > three-columns > rerender 1`] = `
     "LoopScrollRoot": 3,
     "LoopScrollThreeColumnsExample": 1,
     "LoopScrollTrack": 6,
-    "LoopScrollTrackItem": 124,
   },
   "total": {
     "commits": {
@@ -632,7 +651,8 @@ exports[`loop-scroll > three-columns > rerender 1`] = `
       "LoopScrollRoot": 6,
       "LoopScrollThreeColumnsExample": 2,
       "LoopScrollTrack": 12,
-      "LoopScrollTrackItem": 248,
+      "LoopScrollTrackItem": 124,
+      "Memo(LoopScrollTrackItem)": 124,
     },
   },
 }
@@ -649,8 +669,9 @@ exports[`loop-scroll > two-columns > drag hour wheel 1`] = `
     "Context": 2,
     "LoopScrollRoot": 2,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
+    "LoopScrollTrackItem": 3,
     "LoopScrollTwoColumnsExample": 1,
+    "Memo(LoopScrollTrackItem)": 3,
   },
   "total": {
     "commits": {
@@ -662,8 +683,9 @@ exports[`loop-scroll > two-columns > drag hour wheel 1`] = `
       "Context": 6,
       "LoopScrollRoot": 6,
       "LoopScrollTrack": 6,
-      "LoopScrollTrackItem": 138,
+      "LoopScrollTrackItem": 49,
       "LoopScrollTwoColumnsExample": 3,
+      "Memo(LoopScrollTrackItem)": 49,
     },
   },
 }
@@ -680,8 +702,9 @@ exports[`loop-scroll > two-columns > drag minute wheel 1`] = `
     "Context": 2,
     "LoopScrollRoot": 2,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
+    "LoopScrollTrackItem": 3,
     "LoopScrollTwoColumnsExample": 1,
+    "Memo(LoopScrollTrackItem)": 3,
   },
   "total": {
     "commits": {
@@ -693,8 +716,9 @@ exports[`loop-scroll > two-columns > drag minute wheel 1`] = `
       "Context": 8,
       "LoopScrollRoot": 8,
       "LoopScrollTrack": 8,
-      "LoopScrollTrackItem": 184,
+      "LoopScrollTrackItem": 52,
       "LoopScrollTwoColumnsExample": 4,
+      "Memo(LoopScrollTrackItem)": 52,
     },
   },
 }
@@ -713,6 +737,7 @@ exports[`loop-scroll > two-columns > mount 1`] = `
     "LoopScrollTrack": 2,
     "LoopScrollTrackItem": 46,
     "LoopScrollTwoColumnsExample": 1,
+    "Memo(LoopScrollTrackItem)": 46,
   },
 }
 `;
@@ -728,7 +753,6 @@ exports[`loop-scroll > two-columns > rerender 1`] = `
     "Context": 2,
     "LoopScrollRoot": 2,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
     "LoopScrollTwoColumnsExample": 1,
   },
   "total": {
@@ -741,8 +765,9 @@ exports[`loop-scroll > two-columns > rerender 1`] = `
       "Context": 4,
       "LoopScrollRoot": 4,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 46,
       "LoopScrollTwoColumnsExample": 2,
+      "Memo(LoopScrollTrackItem)": 46,
     },
   },
 }

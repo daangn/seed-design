@@ -1,6 +1,6 @@
 import { useMemo } from "@lynx-js/react";
 import type { FileEntry } from "./types.js";
-import { useFileUploadContext } from "./useFileUploadContext.js";
+import { useFileUploadDependencies } from "./useFileUploadContext.js";
 
 export interface UseFileUploadItemOptions {
   /**
@@ -21,13 +21,14 @@ export type UseFileUploadItemReturn = FileEntry & {
  * @platform Lynx
  *
  * 첨부 항목 하나의 미리보기·삭제 연결을 만듭니다. 결과를 `FileUploadItemProvider`로 내려 item 파트가 읽게 합니다.
- * `FileUploadRoot` 안에서 호출합니다.
+ * `FileUploadRoot` 안에서 호출합니다. 목록에서 호출하는 항목 컴포넌트는 `memo`로 감싸고 `fileEntry`와 Root의
+ * `dependencies`를 props로 받게 하면 상태가 바뀐 항목만 렌더링됩니다.
  */
 export function useFileUploadItem(
   fileEntry: FileEntry,
   options: UseFileUploadItemOptions = {},
 ): UseFileUploadItemReturn {
-  const { acceptType, readOnly, removeFileEntry } = useFileUploadContext();
+  const { acceptType, readOnly, removeFileEntry } = useFileUploadDependencies();
   const imagePreview = options.imagePreview ?? acceptType === "image";
   const imageSource = fileEntry.file.previewUrl ?? fileEntry.file.uri;
 

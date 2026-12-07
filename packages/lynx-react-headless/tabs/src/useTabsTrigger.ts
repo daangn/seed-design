@@ -30,27 +30,40 @@ export function useTabsTrigger({
   "main-thread:bindtouchend": mainThreadBindtouchend,
   "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
 }: UseTabsTriggerProps) {
-  const context = useTabsTriggerState();
-  const selected = context.value === triggerValue;
-  const visuallySelected = context.visualValue === triggerValue;
+  const {
+    valueStore,
+    visualValueStore,
+    registerTrigger,
+    updateTriggerDisabled,
+    updateTriggerWidth,
+    selectValue,
+  } = useTabsTriggerState();
+  const selected = React.useSyncExternalStore(
+    valueStore.subscribe,
+    () => valueStore.getSnapshot() === triggerValue,
+  );
+  const visuallySelected = React.useSyncExternalStore(
+    visualValueStore.subscribe,
+    () => visualValueStore.getSnapshot() === triggerValue,
+  );
 
   React.useEffect(() => {
     "background only";
-    return context.registerTrigger(triggerValue, disabled);
-  }, [context.registerTrigger, triggerValue]);
+    return registerTrigger(triggerValue, disabled);
+  }, [registerTrigger, triggerValue]);
 
   React.useEffect(() => {
     "background only";
-    context.updateTriggerDisabled(triggerValue, disabled);
-  }, [context.updateTriggerDisabled, triggerValue, disabled]);
+    updateTriggerDisabled(triggerValue, disabled);
+  }, [updateTriggerDisabled, triggerValue, disabled]);
 
   const handleTap = React.useCallback<NonNullable<NativeViewProps["bindtap"]>>(
     (...args) => {
       "background only";
       bindtap?.(...args);
-      context.selectValue(triggerValue);
+      selectValue(triggerValue);
     },
-    [bindtap, context.selectValue, triggerValue],
+    [bindtap, selectValue, triggerValue],
   );
   const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
     disabled,
@@ -64,9 +77,9 @@ export function useTabsTrigger({
     (...args) => {
       "background only";
       const width = getTabsLayoutWidth(args[0]);
-      if (width !== null) context.updateTriggerWidth(triggerValue, width);
+      if (width !== null) updateTriggerWidth(triggerValue, width);
     },
-    [context.updateTriggerWidth, triggerValue],
+    [updateTriggerWidth, triggerValue],
   );
   const label =
     typeof children === "string" || typeof children === "number" ? String(children) : undefined;

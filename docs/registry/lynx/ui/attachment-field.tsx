@@ -9,13 +9,14 @@ import {
   Field as SeedField,
   Icon,
   HStack,
-  useAttachmentInputContext,
+  useAttachmentInputItemContext,
 } from "@seed-design/lynx-react";
 import { ProgressCircle } from "./progress-circle";
 import { formatDuration, formatDurationLabel } from "../lib/format-duration";
 import type {
   AttachmentFileEntry,
   AttachmentFileStatusDetails,
+  AttachmentInputContextValue,
   AttachmentInputRootProps,
   NativeFile,
 } from "@seed-design/lynx-react";
@@ -147,14 +148,14 @@ export const AttachmentInput = React.forwardRef<
         <SeedAttachmentInput.Context>
           {typeof children === "function"
             ? children
-            : ({ acceptedFileEntries, updateFileEntryStatus }) =>
+            : ({ acceptedFileEntries, dependencies, updateFileEntryStatus }) =>
                 acceptedFileEntries.map((fileEntry) => (
-                  <AttachmentInputItem
+                  <AttachmentInputListItem
                     key={fileEntry.id}
                     fileEntry={fileEntry}
-                    {...(onRetry
-                      ? { onRetry: () => onRetry(fileEntry, { updateFileEntryStatus }) }
-                      : {})}
+                    dependencies={dependencies}
+                    onRetry={onRetry}
+                    updateFileEntryStatus={updateFileEntryStatus}
                   />
                 ))}
         </SeedAttachmentInput.Context>
@@ -163,6 +164,27 @@ export const AttachmentInput = React.forwardRef<
   );
 });
 AttachmentInput.displayName = "AttachmentInput";
+
+/**
+ * 상태가 바뀐 item만 다시 렌더링되도록 목록의 각 item을 memo로 감쌉니다. `dependencies`는 읽지 않지만
+ * props로 받아, `disabled`·`invalid`처럼 Root 상태가 바뀌면 모든 item이 목록과 같은 commit에서 렌더링되게 합니다.
+ */
+const AttachmentInputListItem = React.memo(function AttachmentInputListItem({
+  fileEntry,
+  onRetry,
+  updateFileEntryStatus,
+}: {
+  fileEntry: FileEntry;
+  dependencies: AttachmentInputContextValue["dependencies"];
+  onRetry?: (fileEntry: FileEntry, helpers: RetryHelpers) => void;
+} & RetryHelpers) {
+  return (
+    <AttachmentInputItem
+      fileEntry={fileEntry}
+      {...(onRetry ? { onRetry: () => onRetry(fileEntry, { updateFileEntryStatus }) } : {})}
+    />
+  );
+});
 
 type AttachmentInputItemNativeProps = Omit<
   React.ComponentProps<typeof SeedAttachmentInput.Item>,
@@ -181,7 +203,6 @@ export const AttachmentInputItem = React.forwardRef<
   React.ComponentRef<typeof SeedAttachmentInput.Item>,
   AttachmentInputItemProps
 >(({ fileEntry, onRetry, ...itemProps }, ref) => {
-  const { acceptType } = useAttachmentInputContext();
   return (
     <SeedAttachmentInput.Item ref={ref} fileEntry={fileEntry} {...itemProps}>
       <SeedAttachmentInput.ItemSurface>
@@ -194,13 +215,7 @@ export const AttachmentInputItem = React.forwardRef<
           <SeedAttachmentInput.ItemSize />
         </SeedAttachmentInput.ItemMetadata>
         <SeedAttachmentInput.ItemBackdrop status="uploading">
-          {(entry) => (
-            <ProgressCircle
-              size="24"
-              tone={acceptType === "image" ? "staticWhite" : "neutral"}
-              {...("progress" in entry ? { value: entry.progress } : {})}
-            />
-          )}
+          {(entry) => <AttachmentInputItemProgress entry={entry} />}
         </SeedAttachmentInput.ItemBackdrop>
         {onRetry ? (
           <SeedAttachmentInput.ItemBackdrop status="error">
@@ -218,6 +233,18 @@ export const AttachmentInputItem = React.forwardRef<
   );
 });
 AttachmentInputItem.displayName = "AttachmentInputItem";
+
+/** 미리보기 이미지 위에서는 흰색으로 진행률을 표시합니다. */
+function AttachmentInputItemProgress({ entry }: { entry: FileEntry }) {
+  const { imageProps } = useAttachmentInputItemContext();
+  return (
+    <ProgressCircle
+      size="24"
+      tone={imageProps ? "staticWhite" : "neutral"}
+      {...("progress" in entry ? { value: entry.progress } : {})}
+    />
+  );
+}
 
 export interface AttachmentInputItemDurationBadgeProps extends Omit<
   React.ComponentProps<typeof SeedAttachmentInput.ItemDurationBadge>,

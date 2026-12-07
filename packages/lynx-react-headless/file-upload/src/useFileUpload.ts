@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from "@lynx-js/react";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  useControllableState,
+  useValueStore,
+  type ValueStore,
+} from "@seed-design/lynx-react-use-controllable-state";
 import type {
   FileAcceptType,
   FileEntry,
@@ -80,8 +84,35 @@ export interface FileUploadStateDataProps {
   "data-required": boolean;
 }
 
+/**
+ * 첨부 항목 상태가 바뀌어도 같은 객체로 유지되는 Root 상태와 동작입니다.
+ * Root 상태(`disabled`·`invalid`·`triggerDisabled` 등)가 바뀔 때만 새 객체가 됩니다.
+ */
+export interface FileUploadDependencies {
+  /**
+   * 첨부 목록을 구독하는 store입니다. 첨부 개수처럼 목록에서 파생한 값만 필요한 요소는 `useSyncExternalStore`와
+   * 원시값 selector로 구독해 그 값이 바뀔 때만 렌더링되게 합니다.
+   */
+  acceptedFileEntriesStore: ValueStore<FileEntry[]>;
+  acceptType: FileAcceptType;
+  maxFiles: number;
+  disabled: boolean;
+  required: boolean;
+  invalid: boolean;
+  readOnly: boolean;
+  triggerDisabled: boolean;
+  stateProps: FileUploadStateDataProps;
+  openFilePicker: () => void;
+  removeFileEntry: (id: string) => void;
+}
+
 export interface UseFileUploadReturn extends UseFileUploadProps {
   acceptedFileEntries: FileEntry[];
+  /**
+   * 첨부 항목 상태가 바뀌어도 같은 객체입니다. 목록의 항목 컴포넌트를 `memo`로 감싸고 `fileEntry`와 함께
+   * props로 넘기면, 항목 상태가 바뀔 때는 그 항목만, Root 상태가 바뀔 때는 모든 항목이 한 번에 렌더링됩니다.
+   */
+  dependencies: FileUploadDependencies;
   currentFileEntryCount: number;
   acceptType: FileAcceptType;
   /** 보정한 `maxFiles`가 1보다 크면 `true`입니다. */
@@ -185,6 +216,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     defaultValue: defaultAcceptedFileEntries ?? [],
     onChange: onAcceptedFileEntriesChange,
   });
+  const acceptedFileEntriesStore = useValueStore(acceptedFileEntries);
   const entries = acceptedFileEntries ?? [];
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
@@ -344,6 +376,39 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     [commit],
   );
 
+  const dependencies = useMemo<FileUploadDependencies>(
+    () => ({
+      acceptedFileEntriesStore,
+      acceptType,
+      maxFiles,
+      disabled,
+      required,
+      invalid,
+      readOnly,
+      triggerDisabled,
+      stateProps: {
+        "data-disabled": triggerDisabled,
+        "data-readonly": readOnly,
+        "data-invalid": invalid,
+        "data-required": required,
+      },
+      openFilePicker,
+      removeFileEntry,
+    }),
+    [
+      acceptedFileEntriesStore,
+      acceptType,
+      maxFiles,
+      disabled,
+      required,
+      invalid,
+      readOnly,
+      triggerDisabled,
+      openFilePicker,
+      removeFileEntry,
+    ],
+  );
+
   return useMemo<UseFileUploadReturn>(
     () => ({
       defaultAcceptedFileEntries,
@@ -357,6 +422,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       onSelectFiles,
       onSelectError,
       acceptedFileEntries: entries,
+      dependencies,
       currentFileEntryCount: entries.length,
       acceptType,
       multiple,
@@ -366,12 +432,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       invalid,
       readOnly,
       triggerDisabled,
-      stateProps: {
-        "data-disabled": triggerDisabled,
-        "data-readonly": readOnly,
-        "data-invalid": invalid,
-        "data-required": required,
-      },
+      stateProps: dependencies.stateProps,
       openFilePicker,
       setFileEntries,
       updateFileEntryStatus,
@@ -391,6 +452,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       onSelectFiles,
       onSelectError,
       entries,
+      dependencies,
       acceptType,
       multiple,
       maxFiles,

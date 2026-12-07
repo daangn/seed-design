@@ -10,7 +10,8 @@ exports[`LoopScroll render scenarios > controlled index prop change > change ind
     "Context": 3,
     "LoopScrollRoot": 3,
     "LoopScrollTrack": 3,
-    "LoopScrollTrackItem": 69,
+    "LoopScrollTrackItem": 32,
+    "Memo(LoopScrollTrackItem)": 32,
     "Wheel": 1,
   },
   "total": {
@@ -22,7 +23,8 @@ exports[`LoopScroll render scenarios > controlled index prop change > change ind
       "Context": 4,
       "LoopScrollRoot": 4,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 55,
+      "Memo(LoopScrollTrackItem)": 55,
       "Wheel": 2,
     },
   },
@@ -40,6 +42,7 @@ exports[`LoopScroll render scenarios > controlled index prop change > mount 1`] 
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
 }
@@ -62,6 +65,7 @@ exports[`LoopScroll render scenarios > disabled drag > drag disabled 1`] = `
       "LoopScrollRoot": 1,
       "LoopScrollTrack": 1,
       "LoopScrollTrackItem": 23,
+      "Memo(LoopScrollTrackItem)": 23,
       "Wheel": 1,
     },
   },
@@ -79,6 +83,7 @@ exports[`LoopScroll render scenarios > disabled drag > mount 1`] = `
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
 }
@@ -102,6 +107,7 @@ exports[`LoopScroll render scenarios > highlight track drag and settle > drag 1`
       "LoopScrollRoot": 1,
       "LoopScrollTrack": 2,
       "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
     },
   },
 }
@@ -119,6 +125,7 @@ exports[`LoopScroll render scenarios > highlight track drag and settle > mount 1
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 2,
     "LoopScrollTrackItem": 46,
+    "Memo(LoopScrollTrackItem)": 46,
   },
 }
 `;
@@ -134,7 +141,8 @@ exports[`LoopScroll render scenarios > highlight track drag and settle > settle 
     "LoopScrollHighlight": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 2,
-    "LoopScrollTrackItem": 46,
+    "LoopScrollTrackItem": 18,
+    "Memo(LoopScrollTrackItem)": 18,
   },
   "total": {
     "commits": {
@@ -146,7 +154,8 @@ exports[`LoopScroll render scenarios > highlight track drag and settle > settle 
       "LoopScrollHighlight": 2,
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrackItem": 64,
+      "Memo(LoopScrollTrackItem)": 64,
     },
   },
 }
@@ -169,6 +178,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
       "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
       "Wheel": 2,
     },
   },
@@ -186,6 +196,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
 }
@@ -202,6 +213,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
   "total": {
@@ -214,6 +226,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
       "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
       "Wheel": 2,
     },
   },
@@ -230,7 +243,8 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
     "Context": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
+    "LoopScrollTrackItem": 10,
+    "Memo(LoopScrollTrackItem)": 10,
   },
   "total": {
     "commits": {
@@ -241,7 +255,8 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 item
       "Context": 3,
       "LoopScrollRoot": 3,
       "LoopScrollTrack": 3,
-      "LoopScrollTrackItem": 69,
+      "LoopScrollTrackItem": 56,
+      "Memo(LoopScrollTrackItem)": 56,
       "Wheel": 2,
     },
   },
@@ -265,6 +280,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
       "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
       "Wheel": 2,
     },
   },
@@ -282,6 +298,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
 }
@@ -298,6 +315,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
     "LoopScrollTrackItem": 23,
+    "Memo(LoopScrollTrackItem)": 23,
     "Wheel": 1,
   },
   "total": {
@@ -310,6 +328,7 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
       "LoopScrollRoot": 2,
       "LoopScrollTrack": 2,
       "LoopScrollTrackItem": 46,
+      "Memo(LoopScrollTrackItem)": 46,
       "Wheel": 2,
     },
   },
@@ -326,7 +345,8 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
     "Context": 1,
     "LoopScrollRoot": 1,
     "LoopScrollTrack": 1,
-    "LoopScrollTrackItem": 23,
+    "LoopScrollTrackItem": 4,
+    "Memo(LoopScrollTrackItem)": 4,
   },
   "total": {
     "commits": {
@@ -337,7 +357,8 @@ exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 ite
       "Context": 3,
       "LoopScrollRoot": 3,
       "LoopScrollTrack": 3,
-      "LoopScrollTrackItem": 69,
+      "LoopScrollTrackItem": 50,
+      "Memo(LoopScrollTrackItem)": 50,
       "Wheel": 2,
     },
   },

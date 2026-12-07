@@ -1,7 +1,29 @@
 import { useState } from "@lynx-js/react";
-import { LoopScroll, type LoopScrollIndexChangeDetails } from "@seed-design/lynx-react-loop-scroll";
+import {
+  LoopScroll,
+  type LoopScrollIndexChangeDetails,
+  type LoopScrollItem,
+} from "@seed-design/lynx-react-loop-scroll";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => `${index + 1}월`);
+
+// Track은 render 함수가 바뀌면 모든 항목을 다시 렌더링하므로 모듈에서 한 번 만듭니다.
+function renderMonth(color: string) {
+  return (item: LoopScrollItem) => (
+    <view
+      style={{
+        display: "flex",
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <text style={{ color, fontSize: "18px" }}>{MONTHS[item.index]}</text>
+    </view>
+  );
+}
+const renderPlaceholderMonth = renderMonth("var(--seed-color-fg-placeholder)");
+const renderHighlightedMonth = renderMonth("var(--seed-color-fg-neutral)");
 
 export default function StandaloneLoopScrollExample() {
   const [index, setIndex] = useState(0);
@@ -82,39 +104,9 @@ export default function StandaloneLoopScrollExample() {
             backgroundColor: "var(--seed-color-bg-neutral-muted)",
           }}
         />
-        <LoopScroll.Track>
-          {(item) => (
-            <view
-              style={{
-                display: "flex",
-                height: "100%",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <text style={{ color: "var(--seed-color-fg-placeholder)", fontSize: "18px" }}>
-                {MONTHS[item.index]}
-              </text>
-            </view>
-          )}
-        </LoopScroll.Track>
+        <LoopScroll.Track>{renderPlaceholderMonth}</LoopScroll.Track>
         <LoopScroll.Highlight>
-          <LoopScroll.Track>
-            {(item) => (
-              <view
-                style={{
-                  display: "flex",
-                  height: "100%",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
-                  {MONTHS[item.index]}
-                </text>
-              </view>
-            )}
-          </LoopScroll.Track>
+          <LoopScroll.Track>{renderHighlightedMonth}</LoopScroll.Track>
         </LoopScroll.Highlight>
       </LoopScroll.Root>
       <view

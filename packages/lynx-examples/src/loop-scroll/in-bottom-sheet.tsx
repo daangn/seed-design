@@ -1,8 +1,26 @@
 import { useState } from "@lynx-js/react";
 import { BottomSheet } from "@seed-design/lynx-react-bottom-sheet";
-import { LoopScroll } from "@seed-design/lynx-react-loop-scroll";
+import { LoopScroll, type LoopScrollItem } from "@seed-design/lynx-react-loop-scroll";
 
 const HOURS = Array.from({ length: 24 }, (_, index) => `${index}시`);
+
+// Track은 render 함수가 바뀌면 모든 항목을 다시 렌더링하므로 모듈에서 한 번 만듭니다.
+function renderHour(item: LoopScrollItem) {
+  return (
+    <view
+      style={{
+        display: "flex",
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
+        {HOURS[item.index]}
+      </text>
+    </view>
+  );
+}
 
 export default function LoopScrollInBottomSheetExample() {
   const [open, setOpen] = useState(false);
@@ -121,22 +139,7 @@ export default function LoopScrollInBottomSheetExample() {
                   backgroundColor: "var(--seed-color-bg-neutral-muted)",
                 }}
               />
-              <LoopScroll.Track>
-                {(item) => (
-                  <view
-                    style={{
-                      display: "flex",
-                      height: "100%",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
-                      {HOURS[item.index]}
-                    </text>
-                  </view>
-                )}
-              </LoopScroll.Track>
+              <LoopScroll.Track>{renderHour}</LoopScroll.Track>
             </LoopScroll.Root>
           </BottomSheet.Content>
         </BottomSheet.Positioner>
