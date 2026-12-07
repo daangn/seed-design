@@ -1,6 +1,6 @@
 import { createRef } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { PreferredMotionContext, type PreferredMotion } from "./PreferredMotionContext";
 import { ScaleFeedback } from "./ScaleFeedback";
@@ -8,14 +8,9 @@ import { ScaleFeedback } from "./ScaleFeedback";
 beforeEach(() => {
   const mainThread = lynxTestingEnv.mainThread.globalThis;
   const systemInfo = mainThread["SystemInfo"];
-  const getComputedStyle = mainThread["__GetComputedStyleByKey"];
   mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
-  // 0.117.0의 테스트 런타임에는 Main Thread의 computed-style 브리지가 없습니다.
-  mainThread["__GetComputedStyleByKey"] = (element: HTMLElement, property: string) =>
-    element.style.getPropertyValue(property);
   return () => {
     mainThread["SystemInfo"] = systemInfo;
-    mainThread["__GetComputedStyleByKey"] = getComputedStyle;
   };
 });
 
@@ -91,7 +86,7 @@ describe("ScaleFeedback", () => {
     { name: "disabled", props: { disabled: true } },
     { name: "reduced motion", props: { preferredMotion: "reduced" as const } },
   ])("does not scale while $name but still reports the touch", async ({ props }) => {
-    const onTouchStart = vi.fn();
+    const onTouchStart = rs.fn();
     const { target } = await renderTarget({ ...props, onTouchStart });
 
     fireEvent.touchstart(target, {});

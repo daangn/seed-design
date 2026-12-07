@@ -1,18 +1,18 @@
+import * as actualDialog from "@lynx-js/lynx-ui-dialog" with { rstest: "importActual" };
 import type { ViewProps } from "@lynx-js/types";
-import { act, fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render } from "@lynx-js/react/testing-library";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
-const dialogViewStyles = vi.hoisted(() => [] as Array<Record<string, unknown> | undefined>);
+const dialogViewStyles = rs.hoisted(() => [] as Array<Record<string, unknown> | undefined>);
 
-vi.mock("@lynx-js/lynx-ui-dialog", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lynx-js/lynx-ui-dialog")>();
-  const DialogView = (props: Parameters<typeof actual.DialogView>[0]) => {
+rs.mock("@lynx-js/lynx-ui-dialog", () => {
+  const DialogView = (props: Parameters<typeof actualDialog.DialogView>[0]) => {
     dialogViewStyles.push(props.style as Record<string, unknown> | undefined);
 
-    return <actual.DialogView {...props} />;
+    return <actualDialog.DialogView {...props} />;
   };
 
-  return { ...actual, DialogView };
+  return { ...actualDialog, DialogView };
 });
 
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
@@ -39,7 +39,7 @@ function flushPresence() {
   for (let round = 0; round < 8; round += 1) {
     installAnimationFrames();
     act(() => {
-      vi.advanceTimersByTime(500);
+      rs.advanceTimersByTime(500);
     });
   }
 }
@@ -95,12 +95,12 @@ function renderPositioner(props?: Omit<AlertDialog.PositionerProps, "children">)
 
 describe("AlertDialog", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     installAnimationFrames();
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    rs.useRealTimers();
     setGlobalProps({});
   });
 
@@ -133,7 +133,7 @@ describe("AlertDialog", () => {
   });
 
   it("opens from Trigger, ignores Backdrop taps by default, and closes from Action", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const { container } = render(
       <AlertDialog.Root onOpenChange={onOpenChange}>
         <AlertDialog.Trigger className="trigger">
@@ -175,7 +175,7 @@ describe("AlertDialog", () => {
   });
 
   it("closes from the Backdrop only when clickToClose is set", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const { container } = render(
       <AlertDialog.Root defaultOpen onOpenChange={onOpenChange}>
         <AlertDialog.Positioner>
@@ -238,7 +238,7 @@ describe("AlertDialog", () => {
   });
 
   it("forwards native content callbacks", () => {
-    const contentTap = vi.fn();
+    const contentTap = rs.fn();
     const { container } = render(
       <AlertDialog.Root defaultOpen>
         <AlertDialog.Positioner>
@@ -299,6 +299,7 @@ describe("AlertDialog", () => {
       paddingLeft: "0px",
     });
 
+    cleanup();
     setGlobalProps({
       safeAreaInsetTop: 47,
       safeAreaInsetRight: 0,

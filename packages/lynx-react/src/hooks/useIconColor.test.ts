@@ -1,12 +1,12 @@
-import type * as ReactLynx from "@lynx-js/react";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import { createElement, type ReactNode } from "@lynx-js/react";
 import { renderHook } from "@lynx-js/react/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { SeedProvider } from "../contexts/SeedContext";
 import { useIconColor } from "./useIconColor";
 
-const testState = vi.hoisted(() => ({
+const testState = rs.hoisted(() => ({
   theme: "light" as "light" | "dark",
   workletCalls: [] as number[],
 }));
@@ -14,18 +14,14 @@ const testState = vi.hoisted(() => ({
 const wrapper = ({ children }: { children: ReactNode }) =>
   createElement(SeedProvider, { preferredColorScheme: testState.theme }, children);
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof ReactLynx>();
-
-  return {
-    ...actual,
-    runOnMainThread:
-      () =>
-      (...args: unknown[]) => {
-        testState.workletCalls.push(args.length);
-      },
-  };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread:
+    () =>
+    (...args: unknown[]) => {
+      testState.workletCalls.push(args.length);
+    },
+}));
 
 describe("useIconColor", () => {
   beforeEach(() => {

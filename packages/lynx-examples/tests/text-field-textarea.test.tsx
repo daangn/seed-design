@@ -1,5 +1,5 @@
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect } from "@rstest/core";
 
 import { fireInput, fireNativeEvent, recordUiMethodCalls } from "./native-input";
 import { describeScenarios, getByLabel, type ScenarioView } from "./scenarios";

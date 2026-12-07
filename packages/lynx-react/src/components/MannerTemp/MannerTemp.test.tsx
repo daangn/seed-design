@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { createRef, Fragment } from "@lynx-js/react";
 import { getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import { MannerTemp, MannerTempEmote } from "./MannerTemp";
 

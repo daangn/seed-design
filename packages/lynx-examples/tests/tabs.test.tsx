@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import {
   describeScenarios,
@@ -17,11 +17,11 @@ beforeEach(() => {
       lynx.createSelectorQuery() as unknown as { selectUniqueID(id: number): object }
     ).selectUniqueID(0),
   );
-  vi.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
+  rs.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 function selectedTriggerText(view: ScenarioView) {

@@ -1,6 +1,6 @@
 import { createEvent, fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByLabel, type ScenarioView } from "./scenarios";
 
@@ -9,7 +9,7 @@ let frames = new Map<number, () => void>();
 
 function advance(ms: number) {
   now += ms;
-  vi.setSystemTime(now);
+  rs.setSystemTime(now);
 }
 
 function runMainThreadFrames(limit = 200) {
@@ -61,8 +61,8 @@ beforeEach(() => {
   now = 0;
   frames = new Map();
   let nextFrame = 1;
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(now);
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
   const mainThread = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
   mainThread.requestAnimationFrame = (callback: () => void) => {
     const id = nextFrame++;
@@ -75,7 +75,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 describeScenarios("loop-scroll", import.meta.glob("../src/loop-scroll/*.tsx", { eager: true }), {

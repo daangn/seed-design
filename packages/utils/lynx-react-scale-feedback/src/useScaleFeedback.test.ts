@@ -1,6 +1,6 @@
 import { createElement, runOnMainThread, type ReactNode } from "@lynx-js/react";
 import { renderHook, waitSchedule } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { calculateScaleFeedback, isReducedMotion } from "./calculate-scale-feedback";
 import { resetDeprecatedMotionWarning } from "./deprecated-global-props";
@@ -30,7 +30,7 @@ function setGlobalProps(globalProps: Record<string, unknown>) {
 
 describe("useScaleFeedback", () => {
   it("reuses main-thread props until their captured inputs change", () => {
-    const onTouchStart = vi.fn();
+    const onTouchStart = rs.fn();
     const { result, rerender } = renderHook(
       (options: UseScaleFeedbackOptions) => useScaleFeedback(options),
       { initialProps: { disabled: false, onTouchStart } },
@@ -48,7 +48,7 @@ describe("useScaleFeedback", () => {
       first.scaleFeedbackTriggerProps["main-thread:bindtouchend"],
     );
 
-    const nextCallback = vi.fn();
+    const nextCallback = rs.fn();
     const previous = result.current;
     rerender({ disabled: true, onTouchStart: nextCallback });
     expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchstart"]).not.toBe(
@@ -61,11 +61,11 @@ describe("useScaleFeedback deprecated motion global prop", () => {
   afterEach(() => {
     setGlobalProps({});
     resetDeprecatedMotionWarning();
-    vi.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it("warns once when it falls back to GlobalProps.motion", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     setGlobalProps({ motion: "reduced" });
 
     renderHook(() => useScaleFeedback());
@@ -76,7 +76,7 @@ describe("useScaleFeedback deprecated motion global prop", () => {
   });
 
   it("uses the provider value without reading GlobalProps.motion", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     setGlobalProps({ motion: "reduced" });
 
     renderHook(() => useScaleFeedback(), {

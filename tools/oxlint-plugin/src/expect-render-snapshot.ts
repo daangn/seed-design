@@ -1,9 +1,9 @@
 import type { Context, ESTree } from "vite-plus/lint/plugins";
 
-const SOURCE = "@seed-design/lynx-vitest-config/renders";
+const SOURCE = "@seed-design/lynx-rstest-config/renders";
 const NAME = "expectRenderSnapshot";
 
-/** `callee`가 `@seed-design/lynx-vitest-config/renders`에서 import한 `expectRenderSnapshot`(alias 포함)인지 본다. */
+/** `callee`가 `@seed-design/lynx-rstest-config/renders`에서 import한 `expectRenderSnapshot`(alias 포함)인지 본다. */
 export function isExpectRenderSnapshot(context: Context, callee: ESTree.Node) {
   if (callee.type !== "Identifier") return false;
 

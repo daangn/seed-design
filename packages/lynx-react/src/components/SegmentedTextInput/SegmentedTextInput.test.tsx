@@ -3,7 +3,7 @@ import { createRef } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { KeyboardAvoidingScrollViewProvider } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { FieldRoot } from "../Field";
 import { SegmentedTextInput } from "./index";
@@ -87,10 +87,10 @@ function getMaskedDots() {
 }
 
 afterEach(() => {
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
-function renderCardNumber(onValueChange = vi.fn()) {
+function renderCardNumber(onValueChange = rs.fn()) {
   const refs = [0, 1, 2, 3].map(() => createRef<NodesRef>());
   render(
     <SegmentedTextInput.Root onValueChange={onValueChange}>
@@ -178,7 +178,7 @@ describe("SegmentedTextInput", () => {
   });
 
   it("keeps a paste inside the segment when unselected characters follow the caret", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const refs = [createRef<NodesRef>(), createRef<NodesRef>()];
     render(
       <SegmentedTextInput.Root defaultValue={["1234", "5678"]} onValueChange={onValueChange}>
@@ -206,7 +206,7 @@ describe("SegmentedTextInput", () => {
   });
 
   it("judges a composition against the value before it started", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const refs = [createRef<NodesRef>(), createRef<NodesRef>(), createRef<NodesRef>()];
     render(
       <SegmentedTextInput.Root defaultValue={["abcd", "123", ""]} onValueChange={onValueChange}>
@@ -242,7 +242,7 @@ describe("SegmentedTextInput", () => {
   });
 
   it("normalizes a pasted birth date for a bday segment", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const ref = createRef<NodesRef>();
     render(
       <SegmentedTextInput.Root onValueChange={onValueChange}>
@@ -326,7 +326,7 @@ describe("SegmentedTextInput", () => {
   });
 
   it("keeps the focus state while focus moves between segments", () => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     const { refs } = renderCardNumber();
     const root = getRenderedRoot().querySelector(".seed-segmented-text-input__root");
 
@@ -336,23 +336,23 @@ describe("SegmentedTextInput", () => {
     fireEvent.blur(refs[0]!.current as unknown as Element);
     fireEvent.focus(refs[1]!.current as unknown as Element);
     act(() => {
-      vi.runAllTimers();
+      rs.runAllTimers();
     });
     expect(root).toHaveClass("seed-segmented-text-input__root--focused_true");
 
     fireEvent.blur(refs[1]!.current as unknown as Element);
     act(() => {
-      vi.runAllTimers();
+      rs.runAllTimers();
     });
     expect(root).not.toHaveClass("seed-segmented-text-input__root--focused_true");
   });
 
   it("registers each segment with KeyboardAvoidingScrollView using the Root and Field areas", () => {
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
     const fieldRef = createRef<NodesRef>();
     const rootRef = createRef<NodesRef>();
@@ -403,10 +403,10 @@ describe("SegmentedTextInput", () => {
 
   it("does not avoid the keyboard for a disabled segment", () => {
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
     const ref = createRef<NodesRef>();
     render(

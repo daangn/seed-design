@@ -1,6 +1,6 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { NATIVE_TEXT_MAX_LENGTH_UNLIMITED } from "./useTextFieldInput.js";
 import { useTextFieldWithGraphemes } from "./useTextFieldWithGraphemes";
@@ -14,7 +14,7 @@ describe("useTextFieldWithGraphemes", () => {
   });
 
   it("reports the original and grapheme-sliced values", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { result } = renderHook(() =>
       useTextFieldWithGraphemes({ maxGraphemeCount: 2, onValueChange }),
     );
@@ -35,7 +35,7 @@ describe("useTextFieldWithGraphemes", () => {
   });
 
   it("keeps a controlled value fixed", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { result } = renderHook(() =>
       useTextFieldWithGraphemes({ value: "고정", onValueChange }),
     );

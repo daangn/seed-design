@@ -1,9 +1,9 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
 import { type ReactElement, useState } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as Slider from "./Slider.namespace.js";
 import { useSliderContext } from "./useSliderContext.js";
@@ -14,11 +14,11 @@ interface Rect {
   width: number;
 }
 
-const geometry = vi.hoisted(() => ({ getRectByRef: vi.fn() }));
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return { ...actual, getRectByRef: geometry.getRectByRef };
-});
+const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: geometry.getRectByRef,
+}));
 
 let rootRect: Rect;
 let thumbRect: Rect;
@@ -101,8 +101,8 @@ describe("Slider", () => {
   });
 
   it("reports controlled touch updates and commits once at touch end", async () => {
-    const onValuesChange = vi.fn();
-    const onValuesCommit = vi.fn();
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
     render(
       <SingleThumb values={[20]} onValuesChange={onValuesChange} onValuesCommit={onValuesCommit} />,
     );
@@ -122,7 +122,7 @@ describe("Slider", () => {
   });
 
   it("coalesces touch moves to the latest value once per frame", async () => {
-    const onValuesChange = vi.fn();
+    const onValuesChange = rs.fn();
     render(<SingleThumb defaultValues={[20]} onValuesChange={onValuesChange} />);
     await waitSchedule();
     fireEvent.touchstart(query(".thumb"), { touches: [{ pageX: 30 }] });
@@ -137,7 +137,7 @@ describe("Slider", () => {
   });
 
   it("moves the nearest thumb and keeps the minimum distance between thumbs", async () => {
-    const onValuesCommit = vi.fn();
+    const onValuesCommit = rs.fn();
     render(
       <Slider.Root
         className="root"
@@ -168,8 +168,8 @@ describe("Slider", () => {
   });
 
   it("commits a quick first tap after delayed measurement", async () => {
-    const onValuesChange = vi.fn();
-    const onValuesCommit = vi.fn();
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
     render(
       <SingleThumb
         defaultValues={[20]}
@@ -186,8 +186,8 @@ describe("Slider", () => {
   });
 
   it("clears a finished interaction when measurement fails", async () => {
-    const onValuesChange = vi.fn();
-    const onValuesCommit = vi.fn();
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
     geometry.getRectByRef.mockRejectedValue(new Error("measurement failed"));
     const view = render(
       <SingleThumb values={[20]} onValuesChange={onValuesChange} onValuesCommit={onValuesCommit} />,
@@ -211,8 +211,8 @@ describe("Slider", () => {
   });
 
   it("cancels an unmeasured interaction without committing delayed updates", async () => {
-    const onValuesChange = vi.fn();
-    const onValuesCommit = vi.fn();
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
     render(
       <SingleThumb
         defaultValues={[20]}
@@ -228,8 +228,8 @@ describe("Slider", () => {
   });
 
   it("does not update or commit a disabled or read-only slider", async () => {
-    const onValuesChange = vi.fn();
-    const onValuesCommit = vi.fn();
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
     const view = render(
       <SingleThumb
         defaultValues={[20]}
@@ -260,7 +260,7 @@ describe("Slider", () => {
   });
 
   it("re-measures the root after a resize before converting touches", async () => {
-    const onValuesCommit = vi.fn();
+    const onValuesCommit = rs.fn();
     render(<SingleThumb defaultValues={[20]} onValuesCommit={onValuesCommit} />);
     await waitSchedule();
 
@@ -307,7 +307,7 @@ describe("Slider", () => {
   });
 
   it("settles indicator width after a controlled minimum update despite one-pixel layout feedback", async () => {
-    const onValuesChange = vi.fn();
+    const onValuesChange = rs.fn();
     const styles: unknown[] = [];
     let indicatorWidth = 111 / 3;
     geometry.getRectByRef.mockImplementation(async (ref: { current: unknown }) => {
@@ -370,9 +370,9 @@ describe("Slider", () => {
   });
 
   it("keeps user handlers, styles and forwarded refs", async () => {
-    const onThumbTouchStart = vi.fn();
-    const onRootLayout = vi.fn();
-    const thumbRef = vi.fn();
+    const onThumbTouchStart = rs.fn();
+    const onRootLayout = rs.fn();
+    const thumbRef = rs.fn();
     render(
       <Slider.Root className="root" defaultValues={[40]} bindlayoutchange={onRootLayout}>
         <Slider.Thumb

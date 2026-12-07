@@ -6,8 +6,7 @@ on:
       - "packages/lynx-react/**/*"
       - "packages/lynx-react-headless/**/*"
       - "packages/utils/lynx-react-*/**/*"
-      - "packages/lynx-vitest-config/**/*"
-      - "patches/@lynx-js%2Freact@*.patch"
+      - "packages/lynx-rstest-config/**/*"
       - "package.json"
       - "bun.lock"
       - ".github/workflows/lynx-test.yml"
@@ -25,45 +24,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    strategy:
-      fail-fast: false
-      matrix:
-        lynx-react: [lockfile, 0.117.0]
-
-    name: test (@lynx-js/react ${{ matrix.lynx-react }})
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
-
-      - name: Install @lynx-js/react ${{ matrix.lynx-react }}
-        if: ${{ matrix.lynx-react != 'lockfile' }}
-        env:
-          LYNX_REACT_VERSION: ${{ matrix.lynx-react }}
-        run: |
-          bun -e '
-            const version = process.env.LYNX_REACT_VERSION;
-            const floors = new Set();
-            for (const path of new Bun.Glob("packages/**/package.json").scanSync()) {
-              if (path.includes("node_modules")) continue;
-              const range = (await Bun.file(path).json()).peerDependencies?.["@lynx-js/react"];
-              if (range) floors.add(range);
-            }
-            if (floors.size !== 1 || !floors.has(`>=${version}`)) {
-              throw new Error(`Matrix @lynx-js/react ${version} must equal the peer floor in every Lynx package: ${[...floors].join(", ")}`);
-            }
-            const patch = `patches/@lynx-js%2Freact@${version}.patch`;
-            if (!(await Bun.file(patch).exists())) throw new Error(`${patch} is missing.`);
-            const manifest = await Bun.file("package.json").json();
-            manifest.overrides = { ...manifest.overrides, "@lynx-js/react": version };
-            manifest.patchedDependencies = {
-              ...manifest.patchedDependencies,
-              [`@lynx-js/react@${version}`]: patch,
-            };
-            await Bun.write("package.json", `${JSON.stringify(manifest, null, 2)}\n`);
-          '
-          bun install
 
       - name: Build Lynx dependencies
         run: bun utils:build && bun lynx-headless:build

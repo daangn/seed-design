@@ -1,13 +1,14 @@
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import * as React from "@lynx-js/react";
 import { act, createEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef, uiMethodOptions } from "@lynx-js/types";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, it, rs } from "@rstest/core";
 import * as Tabs from "./Tabs.namespace.js";
 import { useTabsList } from "./useTabsList.js";
 
-const measure = vi.hoisted(() =>
-  vi.fn(async () => ({
+const measure = rs.hoisted(() =>
+  rs.fn(async () => ({
     start: 16,
     end: 16,
     viewportStart: 84,
@@ -15,8 +16,8 @@ const measure = vi.hoisted(() =>
   })),
 );
 
-vi.mock("@lynx-js/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof React>()),
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
   runOnMainThread: () => measure,
 }));
 
@@ -91,7 +92,7 @@ it("aligns without animation once every trigger before the selected one is measu
   if (!list || !content || !listRef.current) throw new Error("Expected the tabs list.");
 
   // The testing NodesRef throws from `invoke`, so record the UI method calls on this instance instead.
-  const invoke = vi.fn((_options: uiMethodOptions) => ({ exec: () => {} }));
+  const invoke = rs.fn((_options: uiMethodOptions) => ({ exec: () => {} }));
   Reflect.set(listRef.current, "invoke", invoke);
   const scrollCalls = () => invoke.mock.calls.map(([options]) => options.params);
   function setTriggerWidth(value: string, width: number) {
@@ -150,7 +151,7 @@ it("retries the alignment when contentsizechanged arrives without the scroll the
   const content = list?.firstElementChild;
   if (!list || !content || !listRef.current) throw new Error("Expected the tabs list.");
 
-  const invoke = vi.fn((_options: uiMethodOptions) => ({ exec: () => {} }));
+  const invoke = rs.fn((_options: uiMethodOptions) => ({ exec: () => {} }));
   Reflect.set(listRef.current, "invoke", invoke);
   const scrollCalls = () => invoke.mock.calls.map(([options]) => options.params);
 

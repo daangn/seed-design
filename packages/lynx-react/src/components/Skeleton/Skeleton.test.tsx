@@ -3,7 +3,7 @@ import { createRef } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { vars } from "@seed-design/lynx-css/vars";
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import { Skeleton, type SkeletonProps } from "./Skeleton";
 
@@ -78,9 +78,11 @@ describe("Skeleton", () => {
   });
 
   it("exposes native view props while keeping children unsupported", () => {
-    expectTypeOf<SkeletonProps>().toHaveProperty("id");
-    expectTypeOf<SkeletonProps>().toHaveProperty("bindtap");
-    expectTypeOf<SkeletonProps>().not.toHaveProperty("children");
+    type HasId = "id" extends keyof SkeletonProps ? true : false;
+    type HasBindtap = "bindtap" extends keyof SkeletonProps ? true : false;
+    type HasChildren = "children" extends keyof SkeletonProps ? true : false;
+    const assertions: [HasId, HasBindtap, HasChildren] = [true, true, false];
+    expect(assertions).toEqual([true, true, false]);
   });
 
   it("lets native props override decorative accessibility defaults", () => {

@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   getIndependentActionProps,
   PageBanner,
@@ -33,7 +33,7 @@ function Pressed() {
 
 describe("PageBanner.Root", () => {
   it("maps an actionable Root to press state, tap and button accessibility", () => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     render(
       <PageBanner.Root className="root" bindtap={tap}>
         <Pressed />
@@ -121,7 +121,7 @@ describe("PageBanner.CloseButton", () => {
   });
 
   it("keeps its own pressed state when consumer Main Thread touch handlers move to catch", async () => {
-    const report = vi.fn();
+    const report = rs.fn();
     function Close() {
       function handleTouchStart() {
         "main thread";
@@ -170,7 +170,7 @@ describe("PageBanner.CloseButton", () => {
     expect(nativeRef).toBeTruthy();
     expect(get(".close")).toHaveAttribute("accessibility-element", "true");
     expect(get(".close")).toHaveAttribute("accessibility-traits", "button");
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<PageBanner.CloseButton accessibility-label="닫기" />)).toThrow();
   });
 });
@@ -198,7 +198,7 @@ describe("PageBanner render scenarios", () => {
   }
 
   it("actionable root", async () => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     const view = await mount(<Example bindtap={tap} />);
     await expectRenderSnapshot(() => view.rerender(<Example bindtap={tap} />), "rerender");
     await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press");
@@ -225,7 +225,7 @@ describe("PageBanner render scenarios", () => {
   });
 
   it("uncontrolled dismiss", async () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     await mount(<Example onDismiss={onDismiss} />);
     await expectRenderSnapshot(
       () => fireEvent.touchstart(get(".close"), catchEvent),

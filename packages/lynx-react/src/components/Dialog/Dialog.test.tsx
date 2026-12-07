@@ -2,13 +2,13 @@ import type { ViewProps } from "@lynx-js/types";
 import type { ReactNode } from "@lynx-js/react";
 
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
-const dialogViewStyles = vi.hoisted(() => [] as unknown[]);
+const dialogViewStyles = rs.hoisted(() => [] as unknown[]);
 
 // Open/close behavior is covered against the real engine in `@seed-design/lynx-react-dialog`.
 // This mock renders every part immediately so the SEED slots can be inspected.
-vi.mock("@lynx-js/lynx-ui-dialog", () => {
+rs.mock("@lynx-js/lynx-ui-dialog", () => {
   const renderChildren = (children: unknown, status: Record<string, boolean>): ReactNode => {
     if (typeof children === "function") {
       return (children as (status: Record<string, boolean>) => ReactNode)(status);
@@ -285,7 +285,7 @@ describe("Dialog", () => {
   });
 
   it("caps the content at the measured layer height and keeps the consumer's layoutchange", () => {
-    const onLayoutChange = vi.fn();
+    const onLayoutChange = rs.fn();
     const { container } = render(
       <Dialog.Root open>
         <Dialog.Positioner dialogViewProps={{ bindlayoutchange: onLayoutChange }}>

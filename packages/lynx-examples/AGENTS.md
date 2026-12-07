@@ -5,7 +5,7 @@ Lynx 문서 예제(`src/<component>/<scenario>.tsx`)와 discovery·ID 계약·�
 ## 검증
 
 - tooling 테스트 → `bun test packages/lynx-examples`
-- 시나리오 테스트(`tests/`, Vitest) → 이 디렉터리에서 `bun run test <컴포넌트>`. 스냅숏 갱신은 `bun run test <컴포넌트> -u`, CI와 같은 비교는 `CI=1 bun run test`. 루트 `bun test:lynx-react`에 포함된다. headless를 고쳤으면 `bun lynx-headless:build`를 먼저 실행한다
+- 시나리오 테스트(`tests/`, Rstest) → 이 디렉터리에서 `bun run test <컴포넌트>`. 스냅숏 갱신은 `bun run test <컴포넌트> -u`, CI와 같은 비교는 `CI=1 bun run test`. 루트 `bun test:lynx-react`에 포함된다. headless를 고쳤으면 `bun lynx-headless:build`를 먼저 실행한다
 - 타입 → `bun --filter @seed-design/lynx-examples typecheck`(예제는 `tsconfig.json`, 시나리오 테스트는 `tsconfig.test.json`, `tooling/`은 `tsconfig.tooling.json`)
 - 소비자 → `bun --filter lynx-spa build`, `bun --filter @seed-design/docs build:lynx-examples`
 

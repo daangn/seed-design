@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import type { ReactElement } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Image } from "./index";
 
 function image() {
@@ -35,8 +35,8 @@ function Example({
 }
 describe("Image", () => {
   it("keeps the image mounted, merges events and removes fallback after loading", () => {
-    const onStatus = vi.fn();
-    const onLoad = vi.fn();
+    const onStatus = rs.fn();
+    const onLoad = rs.fn();
     render(<Example onStatus={onStatus} onLoad={onLoad} />);
     expect(elementTree.root?.querySelector(".fallback")).not.toBeNull();
     expect(image()).toHaveAttribute("accessibility-label", "Photo");
@@ -58,7 +58,7 @@ describe("Image", () => {
     expect(elementTree.root?.querySelector(".fallback")).not.toBeNull();
   });
   it("recreates native requests on src changes and ignores old events", () => {
-    const onStatus = vi.fn();
+    const onStatus = rs.fn();
     const { rerender } = render(<Example onStatus={onStatus} />);
     const first = image();
     load(first);

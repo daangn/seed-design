@@ -1,33 +1,30 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, waitFor } from "@lynx-js/react/testing-library";
 import * as React from "@lynx-js/react";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
-import type * as Floating from "@seed-design/lynx-react-floating";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
+import * as actualFloating from "@seed-design/lynx-react-floating" with { rstest: "importActual" };
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Select } from "./index";
 import { SeedProvider } from "../../contexts/SeedContext";
 
-const geometry = vi.hoisted(() => ({
-  computePosition: vi.fn(),
-  getRectByRef: vi.fn(),
+const geometry = rs.hoisted(() => ({
+  computePosition: rs.fn(),
+  getRectByRef: rs.fn(),
 }));
 
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return {
-    ...actual,
-    getRectByRef: geometry.getRectByRef,
-    // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
-    invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
-  };
-});
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: geometry.getRectByRef,
+  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
+}));
 
-vi.mock("@seed-design/lynx-react-floating", async (importOriginal) => {
-  const actual = await importOriginal<typeof Floating>();
-  return { ...actual, computePosition: geometry.computePosition };
-});
+rs.mock("@seed-design/lynx-react-floating", () => ({
+  ...actualFloating,
+  computePosition: geometry.computePosition,
+}));
 
 interface GeometryRect {
   left: number;
@@ -54,7 +51,7 @@ function installRootSelectorQuery() {
   const createSelectorQuery = () => ({
     selectRoot: () => ({ invoke: () => ({ exec: () => {} }) }),
   });
-  vi.stubGlobal("lynx", {
+  rs.stubGlobal("lynx", {
     ...globalThis.lynx,
     createSelectorQuery,
   });
@@ -142,7 +139,7 @@ describe("Select", () => {
   afterEach(() => {
     geometry.computePosition.mockReset();
     geometry.getRectByRef.mockReset();
-    vi.unstubAllGlobals();
+    rs.unstubAllGlobals();
   });
 
   it("shows the initially selected label and updates it after a single selection", () => {
@@ -165,7 +162,7 @@ describe("Select", () => {
   });
 
   it("preserves controlled open state after splitting recipe variants", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const { rerender } = render(
       <Select.Root open onOpenChange={onOpenChange}>
         <Select.Trigger className="controlled-trigger" accessibility-label="과일" />
@@ -267,8 +264,8 @@ describe("Select", () => {
       transformOrigin: "50% 0%",
     }));
 
-    const initialRef = vi.fn();
-    const patchedRef = vi.fn();
+    const initialRef = rs.fn();
+    const patchedRef = rs.fn();
     const { rerender } = render(<FloatingSelect contentRef={initialRef} />);
 
     await waitFor(() => {
@@ -381,6 +378,7 @@ describe("Select window safe area", () => {
     windowSafeAreaInsets?: typeof windowInsets;
   }) {
     installRootSelectorQuery();
+    geometry.computePosition.mockClear();
     const screen = createRect(0, 0, 390, 844);
     geometry.getRectByRef.mockImplementation(
       async (_ref: unknown, _relative: boolean, scrollAreaId?: string) =>

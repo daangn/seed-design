@@ -1,11 +1,11 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
 import type { Position, Rect } from "@seed-design/lynx-react-floating";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, it, rs } from "@rstest/core";
 import { useSelect } from "./useSelect";
 
 it("does not render again for unchanged geometry but publishes changed rects", async () => {
-  const rendered = vi.fn();
+  const rendered = rs.fn();
   const { result } = renderHook(() => {
     rendered();
     return useSelect({ defaultOpen: true });

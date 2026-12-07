@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { ColorModeProvider } from "../../contexts/ColorModeContext";
 import { SeedProvider } from "../../contexts/SeedContext";
@@ -107,8 +107,8 @@ describe("Chip", () => {
   });
 
   it("does not toggle or call the consumer tap handler when disabled", () => {
-    const onCheckedChange = vi.fn();
-    const onTap = vi.fn();
+    const onCheckedChange = rs.fn();
+    const onTap = rs.fn();
     render(
       <Chip.Toggle disabled bindtap={onTap} onCheckedChange={onCheckedChange}>
         <Chip.Label>비활성 칩</Chip.Label>
@@ -243,7 +243,7 @@ describe("Chip", () => {
   });
 
   it("disables nested accessibility elements and skips label derivation and warnings", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
 
     try {
       render(
@@ -339,7 +339,7 @@ describe("Chip", () => {
   });
 
   it("warns for unnamed accessible controls but not explicitly disabled elements", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
 
     try {
       render(
@@ -370,7 +370,7 @@ describe("Chip", () => {
   });
 
   it("omits explicit empty native labels without replacing them with children text", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
 
     try {
       render(

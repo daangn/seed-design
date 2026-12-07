@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { RadioGroup, useRadioGroupContext, useRadioGroupItemContext } from "./index.js";
 
 function item(value: string) {
@@ -81,7 +81,7 @@ describe("RadioGroup", () => {
   });
 
   it("keeps the controlled value until the parent applies its own value", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     function Example() {
       const [value, setValue] = useState("apple");
       return (
@@ -110,8 +110,8 @@ describe("RadioGroup", () => {
   });
 
   it("blocks selection and consumer handlers for disabled items and roots", () => {
-    const onValueChange = vi.fn();
-    const userTap = vi.fn();
+    const onValueChange = rs.fn();
+    const userTap = rs.fn();
     const view = render(
       <RadioGroup.Root defaultValue="apple" onValueChange={onValueChange}>
         <GroupValue />
@@ -184,7 +184,7 @@ describe("RadioGroup", () => {
   });
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";

@@ -1,11 +1,12 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import * as React from "@lynx-js/react";
 import { act, fireEvent, render, waitFor } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import type { SheetRootRef } from "./engine";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
-const sheetMocks = vi.hoisted(() => {
+const sheetMocks = rs.hoisted(() => {
   // lynx-ui-sheet의 SheetRoot처럼 열림 값이 바뀔 때만 `onShowChange`를 호출하고, 비제어면 상태를 바꾼다.
   const engine = {
     change: (_open: boolean) => {},
@@ -20,24 +21,24 @@ const sheetMocks = vi.hoisted(() => {
     calls,
     engine,
     rootRef: {
-      open: vi.fn((_options?: unknown) => {
+      open: rs.fn((_options?: unknown) => {
         calls.push("open");
         engine.change(true);
       }),
-      close: vi.fn((_options?: unknown) => {
+      close: rs.fn((_options?: unknown) => {
         calls.push("close");
         engine.change(false);
       }),
-      snapTo: vi.fn(),
-      expand: vi.fn(),
-      collapse: vi.fn(),
+      snapTo: rs.fn(),
+      expand: rs.fn(),
+      collapse: rs.fn(),
     },
   };
 });
 
-vi.mock("./engine", async () => {
+rs.mock("./engine", () => {
   const { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState } =
-    await vi.importActual<typeof React>("@lynx-js/react");
+    actualReactLynx;
   const MockSheetContext = createContext({ layerSize: {}, mounted: false });
 
   const SheetRoot = forwardRef<
@@ -111,7 +112,7 @@ function tap(label: HTMLElement) {
 }
 
 function recordOpenChange() {
-  return vi.fn((open: boolean, details: { reason: string }) => {
+  return rs.fn((open: boolean, details: { reason: string }) => {
     sheetMocks.calls.push(`onOpenChange:${open}:${details.reason}`);
   });
 }
@@ -164,8 +165,8 @@ describe("BottomSheet", () => {
         </view>
       );
     }
-    const firstTap = vi.fn();
-    const latestTap = vi.fn();
+    const firstTap = rs.fn();
+    const latestTap = rs.fn();
     const { getByText, rerender } = render(
       <BottomSheet.Root>
         <Probe bindtap={firstTap} />
@@ -220,7 +221,7 @@ describe("BottomSheet", () => {
 
   it("keeps the sheet open on a Backdrop tap without clickToClose", () => {
     const onOpenChange = recordOpenChange();
-    const onClick = vi.fn();
+    const onClick = rs.fn();
     const { getByText } = render(
       <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
         <BottomSheet.Backdrop clickToClose={false} onClick={onClick}>
@@ -297,8 +298,8 @@ describe("BottomSheet", () => {
   });
 
   it("reports the end of the open animation with the engine's onOpen", () => {
-    const onAnimationEnd = vi.fn();
-    const onOpen = vi.fn();
+    const onAnimationEnd = rs.fn();
+    const onOpen = rs.fn();
     render(<BottomSheet.Root defaultOpen onAnimationEnd={onAnimationEnd} onOpen={onOpen} />);
 
     act(() => sheetMocks.engine.entered());
@@ -308,7 +309,7 @@ describe("BottomSheet", () => {
   });
 
   it("reports the end of the close animation only after the layer unmount reaches the main thread", async () => {
-    const onAnimationEnd = vi.fn();
+    const onAnimationEnd = rs.fn();
     render(<BottomSheet.Root defaultOpen onAnimationEnd={onAnimationEnd} />);
 
     act(() => sheetMocks.engine.setMounted(false));
@@ -318,7 +319,7 @@ describe("BottomSheet", () => {
   });
 
   it("does not report a close that the sheet reopened from before the layer removal settled", async () => {
-    const onAnimationEnd = vi.fn();
+    const onAnimationEnd = rs.fn();
     render(<BottomSheet.Root defaultOpen onAnimationEnd={onAnimationEnd} />);
 
     act(() => sheetMocks.engine.setMounted(false));
@@ -329,7 +330,7 @@ describe("BottomSheet", () => {
   });
 
   it("reports only the latest close when the sheet reopens and closes again before the first settles", async () => {
-    const onAnimationEnd = vi.fn();
+    const onAnimationEnd = rs.fn();
     render(<BottomSheet.Root defaultOpen onAnimationEnd={onAnimationEnd} />);
 
     act(() => sheetMocks.engine.setMounted(false));
@@ -426,7 +427,7 @@ describe("BottomSheet render scenarios", () => {
 
   it("uncontrolled", async () => {
     const onOpenChange = recordOpenChange();
-    const onAnimationEnd = vi.fn();
+    const onAnimationEnd = rs.fn();
     const ui = () => <Example onOpenChange={onOpenChange} onAnimationEnd={onAnimationEnd} />;
     const view = await mount(ui());
     await expectRenderSnapshot(() => view.rerender(ui()), "rerender");

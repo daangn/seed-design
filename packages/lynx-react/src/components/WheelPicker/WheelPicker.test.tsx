@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { WheelPicker } from "./index";
 import type {
   WheelPickerColumnProps,
@@ -21,8 +21,8 @@ let frames = new Map<number, () => void>();
 beforeEach(() => {
   now = 0;
   frames = new Map();
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(now);
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
   let nextFrame = 1;
   const mainThread = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
   mainThread["requestAnimationFrame"] = (callback: () => void) => {
@@ -34,13 +34,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
-  vi.restoreAllMocks();
+  rs.useRealTimers();
+  rs.restoreAllMocks();
 });
 
 function advance(ms: number) {
   now += ms;
-  vi.setSystemTime(now);
+  rs.setSystemTime(now);
 }
 
 async function runFrames() {
@@ -123,8 +123,8 @@ async function renderPicker(props: Parameters<typeof Picker>[0] = {}) {
 
 describe("WheelPicker", () => {
   it("초기 value를 가운데와 selected 항목 및 접근성 값에 반영한다", async () => {
-    const onValueChange = vi.fn();
-    const onIndexChange = vi.fn();
+    const onValueChange = rs.fn();
+    const onIndexChange = rs.fn();
     await renderPicker({ value: "high", onValueChange, onIndexChange });
 
     expect(centeredIndex()).toBe(2);
@@ -156,7 +156,7 @@ describe("WheelPicker", () => {
   });
 
   it("이름 없는 Column이 접근성 요소일 때만 개발 경고를 낸다", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     const { rerender } = await renderPicker({
       "accessibility-label": undefined,
       "accessibility-element": false,
@@ -181,8 +181,8 @@ describe("WheelPicker", () => {
   });
 
   it("지나간 항목을 즉시 알리고 정착했을 때 값과 stepDelta를 한 번 확정한다", async () => {
-    const onValueChange = vi.fn();
-    const onIndexChange = vi.fn();
+    const onValueChange = rs.fn();
+    const onIndexChange = rs.fn();
     await renderPicker({ defaultValue: "low", onValueChange, onIndexChange });
 
     touch("touchstart", 300);
@@ -209,7 +209,7 @@ describe("WheelPicker", () => {
   });
 
   it("보이는 항목을 탭하면 가운데로 이동해 선택한다", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     await renderPicker({ defaultValue: "medium", onValueChange });
 
     pressItem(2);
@@ -226,9 +226,9 @@ describe("WheelPicker", () => {
   it.each(["value", "defaultValue"] as const)(
     "존재하지 않는 %s는 첫 항목을 표시하고 알리지 않는다",
     async (key) => {
-      vi.spyOn(console, "warn").mockImplementation(() => {});
-      const onValueChange = vi.fn();
-      const onIndexChange = vi.fn();
+      rs.spyOn(console, "warn").mockImplementation(() => {});
+      const onValueChange = rs.fn();
+      const onIndexChange = rs.fn();
       await renderPicker({ [key]: "missing", onValueChange, onIndexChange });
 
       expect(centeredIndex()).toBe(0);
@@ -242,8 +242,8 @@ describe("WheelPicker", () => {
   it.each(["disabled", "readOnly"] as const)(
     "%s에서는 드래그와 탭이 값을 바꾸지 않으며 색 상태를 구분한다",
     async (state) => {
-      const onValueChange = vi.fn();
-      const onIndexChange = vi.fn();
+      const onValueChange = rs.fn();
+      const onIndexChange = rs.fn();
       await renderPicker({
         defaultValue: "medium",
         rootProps: { [state]: true },
@@ -292,8 +292,8 @@ describe("WheelPicker", () => {
   });
 
   it("외부 value 변경은 선택 위치를 갱신하지만 사용자 callback을 호출하지 않는다", async () => {
-    const onValueChange = vi.fn();
-    const onIndexChange = vi.fn();
+    const onValueChange = rs.fn();
+    const onIndexChange = rs.fn();
     const { rerender } = await renderPicker({ value: "medium", onValueChange, onIndexChange });
     rerender(
       <Picker value="highest" onValueChange={onValueChange} onIndexChange={onIndexChange} />,

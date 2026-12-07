@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import * as Callout from "./Callout.namespace";
 
@@ -57,7 +57,7 @@ describe("Callout", () => {
   });
 
   it("tracks pressed state and maps actionable accessibility", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
 
     render(
       <Callout.Root tone="positive" bindtap={onTap}>
@@ -89,7 +89,7 @@ describe("Callout", () => {
   });
 
   it("dismisses an uncontrolled callout", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
 
     render(
       <Callout.Root onDismiss={onDismiss}>
@@ -110,7 +110,7 @@ describe("Callout", () => {
   });
 
   it("notifies without hiding a controlled callout", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
 
     render(
       <Callout.Root open onDismiss={onDismiss}>
@@ -135,8 +135,8 @@ describe("Callout", () => {
   });
 
   it("composes the close button tap handler with dismiss", () => {
-    const onTap = vi.fn();
-    const onDismiss = vi.fn();
+    const onTap = rs.fn();
+    const onDismiss = rs.fn();
 
     render(
       <Callout.Root onDismiss={onDismiss}>
