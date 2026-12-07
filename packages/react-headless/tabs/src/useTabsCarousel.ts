@@ -39,14 +39,17 @@ const useTabsCarouselState = (props: UseTabsCarouselStateProps) => {
       loop: props.loop,
       dragThreshold: props.dragThreshold,
       duration: 20,
-      watchDrag: (_, event: MouseEvent | TouchEvent) => {
-        if (event.target instanceof HTMLElement) {
-          if (isDragPrevented(event.target)) {
-            return false;
+      // Embla rebuilds the drag handler on every reInit, so only an option keeps swipe disabled.
+      watchDrag: props.swipeable
+        ? (_, event: MouseEvent | TouchEvent) => {
+            if (event.target instanceof HTMLElement) {
+              if (isDragPrevented(event.target)) {
+                return false;
+              }
+            }
+            return true;
           }
-        }
-        return true;
-      },
+        : false,
       // Workaround for Embla v8 AutoHeight plugin not detecting lazy-loaded content height changes.
       // ref: https://github.com/davidjerleke/embla-carousel/discussions/1142
       // Embla's default resize handler only reInits on axis-size (width, for a horizontal carousel)
@@ -117,18 +120,6 @@ const useTabsCarouselState = (props: UseTabsCarouselStateProps) => {
       reInit?.clear();
     };
   }, [getContentIndex, emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    const { dragHandler } = emblaApi.internalEngine();
-
-    if (props.swipeable) {
-      dragHandler.init(emblaApi);
-    } else {
-      dragHandler.destroy();
-    }
-  }, [emblaApi, props.swipeable]);
 
   const isInitialScroll = useRef(true);
 
