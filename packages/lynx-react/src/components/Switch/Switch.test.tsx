@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Switch } from "./index";
 
@@ -15,7 +15,9 @@ function getSwitchRoot(container: HTMLElement) {
 }
 
 describe("Switch", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    rs.restoreAllMocks();
+  });
 
   it("derives a root name and hides its label text", () => {
     const { container } = render(
@@ -72,7 +74,7 @@ describe("Switch", () => {
   });
 
   it("warns only for an unnamed standalone accessibility element", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     const { container, rerender } = render(<Switch.Root />);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();
@@ -97,7 +99,7 @@ describe("Switch", () => {
   });
 
   it("exposes switch accessibility state and preserves toggling", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     const { container } = render(
       <Switch.Root accessibility-label="알림" onCheckedChange={onCheckedChange}>
         <Switch.Control>
@@ -120,7 +122,7 @@ describe("Switch", () => {
   });
 
   it("exposes the disabled state and ignores taps", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     const { container } = render(
       <Switch.Root
         accessibility-label="알림"

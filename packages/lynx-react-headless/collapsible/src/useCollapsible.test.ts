@@ -1,10 +1,10 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, it, rs } from "@rstest/core";
 import { useCollapsible } from "./useCollapsible";
 
 it("caches closed measurements without rendering and uses the latest height on open", async () => {
-  const rendered = vi.fn();
+  const rendered = rs.fn();
   const { result, rerender } = renderHook(
     ({ open }) => {
       rendered();

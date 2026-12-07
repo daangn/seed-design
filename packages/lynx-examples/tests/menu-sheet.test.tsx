@@ -1,18 +1,18 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByLabel, getByText, type ScenarioView } from "./scenarios";
 
 const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
+  rs.useFakeTimers({ toFake: ["Date"] });
   const mainThreadRaf = ((callback?: FrameRequestCallback) => {
     if (!callback) return 0;
     if (!__MAIN_THREAD__) return originalRequestAnimationFrame(callback);
     return lynxTestingEnv.mainThread.globalThis.lynx.requestAnimationFrame((time: number) => {
-      vi.advanceTimersByTime(16);
+      rs.advanceTimersByTime(16);
       const wasMainThread = __MAIN_THREAD__;
       if (!wasMainThread) lynxTestingEnv.switchToMainThread();
       try {
@@ -28,7 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.requestAnimationFrame = originalRequestAnimationFrame;
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 function openContents(view: ScenarioView) {

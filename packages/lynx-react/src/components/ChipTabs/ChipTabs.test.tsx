@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { render } from "@lynx-js/react/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import * as ChipTabs from "./ChipTabs.namespace";
 

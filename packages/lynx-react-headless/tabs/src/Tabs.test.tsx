@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { act, createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import * as Tabs from "./Tabs.namespace.js";
 import { useTabs } from "./useTabs.js";
@@ -397,7 +397,7 @@ describe("Tabs headless", () => {
   });
 
   it("changes an uncontrolled value when a trigger is tapped", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container } = render(<BasicTabs defaultValue="one" onValueChange={onValueChange} />);
 
     const first = getTrigger(container, "첫 번째");
@@ -414,8 +414,8 @@ describe("Tabs headless", () => {
   });
 
   it("calls bindtap when the selected trigger is tapped again", () => {
-    const bindtap = vi.fn();
-    const onValueChange = vi.fn();
+    const bindtap = rs.fn();
+    const onValueChange = rs.fn();
     const { container } = render(
       <Tabs.Root defaultValue="one" onValueChange={onValueChange}>
         <Tabs.List>
@@ -613,8 +613,8 @@ describe("Tabs headless", () => {
   });
 
   it("blocks disabled activation and pressed feedback", () => {
-    const onValueChange = vi.fn();
-    const bindtap = vi.fn();
+    const onValueChange = rs.fn();
+    const bindtap = rs.fn();
     const { container } = render(
       <Tabs.Root defaultValue="one" onValueChange={onValueChange}>
         <Tabs.List>
@@ -643,7 +643,7 @@ describe("Tabs headless", () => {
   });
 
   it("keeps controlled selection until the value prop changes", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container, rerender } = render(<BasicTabs value="one" onValueChange={onValueChange} />);
 
     const second = getTrigger(container, "두 번째");
@@ -874,7 +874,7 @@ describe("Tabs headless", () => {
   });
 
   it("keeps the selection when the native pager moves without a drag and returns it to the selected page", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const selectedIndexes: unknown[] = [];
     function recordSelectTab(node: unknown) {
       if (!node || typeof node !== "object") return;
@@ -1012,7 +1012,7 @@ describe("Tabs headless", () => {
 });
 
 it("does not rerender headless triggers as their geometry is measured", () => {
-  const triggerRenders = vi.fn();
+  const triggerRenders = rs.fn();
   let updateWidth: ((value: string, width: number) => void) | undefined;
   function GeometryObserver() {
     updateWidth = useTabsContext().updateTriggerWidth;
@@ -1042,7 +1042,7 @@ it("does not rerender headless triggers as their geometry is measured", () => {
 });
 
 it("keeps children mounted when the public TabsProvider receives a value", () => {
-  const mount = vi.fn();
+  const mount = rs.fn();
   function Child() {
     React.useEffect(() => {
       mount();

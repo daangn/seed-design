@@ -1,6 +1,6 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { usePressTap, type UsePressTapOptions } from "./usePressTap";
 
 const fakeEvent = {} as Parameters<ReturnType<typeof usePressTap>["bindtap"]>[0];
@@ -51,7 +51,7 @@ describe("usePressTap", () => {
 
   describe("onTap", () => {
     it("is called when bindtap fires", () => {
-      const onTap = vi.fn();
+      const onTap = rs.fn();
       const { result } = renderHook(() => usePressTap({ onTap }));
 
       act(() => {
@@ -62,7 +62,7 @@ describe("usePressTap", () => {
     });
 
     it("clears pressed when bindtap fires before touchend", () => {
-      const { result } = renderHook(() => usePressTap({ onTap: vi.fn() }));
+      const { result } = renderHook(() => usePressTap({ onTap: rs.fn() }));
 
       act(() => {
         result.current.bindtouchstart(fakeEvent);
@@ -100,7 +100,7 @@ describe("usePressTap", () => {
     });
 
     it("does not call onTap on bindtap", () => {
-      const onTap = vi.fn();
+      const onTap = rs.fn();
       const { result } = renderHook(() => usePressTap({ disabled: true, onTap }));
 
       act(() => {
@@ -168,7 +168,7 @@ it("reuses composed main-thread handlers across press state changes", () => {
 
 describe("usePressTap render scenarios", () => {
   it("enabled press, release, and tap", async () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     let hook!: ReturnType<typeof renderHook<ReturnType<typeof usePressTap>, UsePressTapOptions>>;
     await expectRenderSnapshot(() => {
       hook = renderHook((options: UsePressTapOptions) => usePressTap(options), {
@@ -191,7 +191,7 @@ describe("usePressTap render scenarios", () => {
   });
 
   it("disabled", async () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     let hook!: ReturnType<typeof renderHook<ReturnType<typeof usePressTap>, UsePressTapOptions>>;
     await expectRenderSnapshot(() => {
       hook = renderHook((options: UsePressTapOptions) => usePressTap(options), {

@@ -4,7 +4,7 @@ import "@testing-library/jest-dom";
 import { createRef } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import {
   IdentityPlaceholderImage,
@@ -109,7 +109,9 @@ describe("IdentityPlaceholder", () => {
   });
 
   it("keeps children unsupported on Image", () => {
-    expectTypeOf<IdentityPlaceholderImageProps>().not.toHaveProperty("children");
+    type HasChildren = "children" extends keyof IdentityPlaceholderImageProps ? true : false;
+    const hasChildren: HasChildren = false;
+    expect(hasChildren).toBe(false);
   });
 
   it("lets native image props override identity defaults", () => {

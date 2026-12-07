@@ -1,11 +1,11 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useDismissible } from "./useDismissible";
 
 describe("useDismissible", () => {
   it("closes once when uncontrolled and ignores later dismiss calls", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     const { result } = renderHook(() => useDismissible({ onDismiss }));
 
     expect(result.current.open).toBe(true);
@@ -17,7 +17,7 @@ describe("useDismissible", () => {
   });
 
   it("does not notify when it starts closed", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     const { result } = renderHook(() => useDismissible({ defaultOpen: false, onDismiss }));
 
     act(() => result.current.dismiss());
@@ -27,7 +27,7 @@ describe("useDismissible", () => {
   });
 
   it("notifies on every dismiss without changing a controlled open value", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     const { result, rerender } = renderHook(
       (props: { open: boolean }) => useDismissible({ open: props.open, onDismiss }),
       { initialProps: { open: true } },
@@ -47,7 +47,7 @@ describe("useDismissible", () => {
 
 describe("useDismissible render scenarios", () => {
   it("uncontrolled", async () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     let hook!: ReturnType<typeof renderHook<ReturnType<typeof useDismissible>, void>>;
     await expectRenderSnapshot(() => {
       hook = renderHook(() => useDismissible({ onDismiss }));
@@ -61,7 +61,7 @@ describe("useDismissible render scenarios", () => {
   });
 
   it("controlled", async () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
     let hook!: ReturnType<typeof renderHook<ReturnType<typeof useDismissible>, { open: boolean }>>;
     await expectRenderSnapshot(() => {
       hook = renderHook(

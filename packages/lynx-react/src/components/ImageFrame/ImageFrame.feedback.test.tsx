@@ -1,17 +1,17 @@
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import { ImageFrameReactionButton } from "./ImageFrame";
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 describe("ImageFrameReactionButton feedback", () => {
   it("restores main-thread taps after disabled without registering an empty worklet", async () => {
     // Testing-library stores one handler per event key; background taps are tested separately.
-    const mainThreadTap = vi.fn();
-    const mainThreadWarn = vi
+    const mainThreadTap = rs.fn();
+    const mainThreadWarn = rs
       .spyOn(lynxTestingEnv.mainThread.globalThis["console"], "warn")
       .mockImplementation(() => {});
 
@@ -66,7 +66,7 @@ describe("ImageFrameReactionButton feedback", () => {
         />
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,

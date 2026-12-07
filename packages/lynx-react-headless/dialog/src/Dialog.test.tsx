@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Dialog } from "./index.js";
 
@@ -23,7 +23,7 @@ function flushPresence() {
   for (let round = 0; round < 8; round += 1) {
     installAnimationFrames();
     act(() => {
-      vi.advanceTimersByTime(500);
+      rs.advanceTimersByTime(500);
     });
   }
 }
@@ -57,16 +57,16 @@ function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps
 
 describe("Dialog", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     installAnimationFrames();
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    rs.useRealTimers();
   });
 
   it("opens from Trigger and closes from CloseButton in uncontrolled mode", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const dialog = renderDialog({ onOpenChange });
 
     expect(dialog.query(".content")).toBeNull();
@@ -85,7 +85,7 @@ describe("Dialog", () => {
   });
 
   it("only requests changes in controlled mode", () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const closed = renderDialog({ open: false, onOpenChange });
 
     closed.trigger();
@@ -154,24 +154,24 @@ describe("Dialog", () => {
     const animated = renderDialog({ defaultOpen: true }, { transition: true });
     expect(animated.query(".content")?.classList.contains("ui-entering")).toBe(false);
     act(() => {
-      vi.advanceTimersByTime(16 * 8);
+      rs.advanceTimersByTime(16 * 8);
     });
     expect(animated.query(".content")?.classList.contains("ui-entering")).toBe(true);
     animated.unmount();
 
     const skipped = renderDialog({ defaultOpen: true, skipAnimation: true }, { transition: true });
     act(() => {
-      vi.advanceTimersByTime(16 * 8);
+      rs.advanceTimersByTime(16 * 8);
     });
     expect(skipped.query(".content")?.classList.contains("ui-entering")).toBe(false);
     expect(skipped.query(".content")?.classList.contains("ui-open")).toBe(true);
   });
 
   it("keeps user native callbacks without replacing dialog handlers", () => {
-    const onOpenChange = vi.fn();
-    const contentTap = vi.fn();
-    const backdropTap = vi.fn();
-    const onBackdropClick = vi.fn();
+    const onOpenChange = rs.fn();
+    const contentTap = rs.fn();
+    const backdropTap = rs.fn();
+    const onBackdropClick = rs.fn();
     const view = render(
       <Dialog.Root defaultOpen onOpenChange={onOpenChange}>
         <Dialog.Positioner>

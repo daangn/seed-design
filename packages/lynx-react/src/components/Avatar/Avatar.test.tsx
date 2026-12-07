@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Avatar } from "./index";
 
 function root() {
@@ -42,9 +42,9 @@ function Profile({
 
 describe("Avatar", () => {
   it("keeps the native request mounted while loading, and composes load/error handlers", () => {
-    const onStatus = vi.fn();
-    const onLoad = vi.fn();
-    const onError = vi.fn();
+    const onStatus = rs.fn();
+    const onLoad = rs.fn();
+    const onError = rs.fn();
     render(<Profile src="a.png" onStatus={onStatus} onLoad={onLoad} onError={onError} />);
     expect(root().querySelector(".seed-avatar__fallback")).not.toBeNull();
     expect(image()).toHaveAttribute("src", "a.png");
@@ -184,7 +184,7 @@ describe("Avatar", () => {
   });
 
   it("keeps the loaded image and fallback state through repeated mask cycles", () => {
-    const onStatus = vi.fn();
+    const onStatus = rs.fn();
     function MaskedProfile({ mask }: { mask: "circle" | "flower" | "shield" | "none" }) {
       return (
         <Avatar.Root size="64" badgeMask={mask} onLoadingStatusChange={onStatus}>

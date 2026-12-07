@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
 
@@ -45,7 +45,7 @@ function renderIndicator(
     indeterminate: true,
   },
 ) {
-  vi.spyOn(console, "warn").mockImplementation(() => {});
+  rs.spyOn(console, "warn").mockImplementation(() => {});
   render(
     <Checkbox.Root accessibility-label="알림" {...state}>
       <Checkbox.Control>
@@ -73,7 +73,9 @@ function getCheckboxControl() {
 }
 
 describe("Checkbox", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    rs.restoreAllMocks();
+  });
 
   it("derives a root name and hides its label text", () => {
     render(
@@ -143,7 +145,7 @@ describe("Checkbox", () => {
   });
 
   it("warns only for an unnamed standalone accessibility element", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     const { rerender } = render(<Checkbox.Root />);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();

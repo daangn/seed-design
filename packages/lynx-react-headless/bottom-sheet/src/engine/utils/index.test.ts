@@ -5,7 +5,7 @@
 
 import { createElement, Fragment, runOnMainThread } from "@lynx-js/react";
 import { render, waitSchedule } from "@lynx-js/react/testing-library";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "@rstest/core";
 
 beforeEach(async () => {
   render(createElement(Fragment, null), { enableMainThread: true, enableBackgroundThread: true });

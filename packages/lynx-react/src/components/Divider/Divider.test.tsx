@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { Divider } from "./Divider";
 
@@ -73,7 +73,7 @@ describe("Divider", () => {
   });
 
   it("drops the previous geometry when orientation and inset change", () => {
-    const ref = vi.fn();
+    const ref = rs.fn();
     const { rerender } = render(<Divider ref={ref} inset />);
 
     rerender(<Divider ref={ref} inset orientation="vertical" />);

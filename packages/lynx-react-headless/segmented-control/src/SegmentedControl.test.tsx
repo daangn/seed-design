@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { type ReactElement, useEffect, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   SegmentedControl,
   SegmentedControlProvider,
@@ -67,7 +67,7 @@ describe("SegmentedControl", () => {
   });
 
   it("keeps the controlled value until the parent updates it", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     function Parent() {
       const [value, setValue] = useState("hot");
       return (
@@ -97,8 +97,8 @@ describe("SegmentedControl", () => {
   });
 
   it("blocks selection and tap handlers for disabled items and roots", () => {
-    const onValueChange = vi.fn();
-    const bindtap = vi.fn();
+    const onValueChange = rs.fn();
+    const bindtap = rs.fn();
     const { rerender } = render(
       <SegmentedControl.Root defaultValue="hot" onValueChange={onValueChange}>
         <SegmentedControl.Item className="item-hot" value="hot" />
@@ -185,7 +185,7 @@ describe("SegmentedControl", () => {
   });
 });
 it("does not rerender existing items for registry-only changes", () => {
-  const rendered = vi.fn();
+  const rendered = rs.fn();
   let registerItem: ReturnType<typeof useSegmentedControlContext>["registerItem"] | undefined;
   function Registry() {
     registerItem = useSegmentedControlContext().registerItem;
@@ -213,7 +213,7 @@ it("does not rerender existing items for registry-only changes", () => {
 });
 
 it("keeps children mounted when the public SegmentedControlProvider receives a value", () => {
-  const mount = vi.fn();
+  const mount = rs.fn();
   function Child() {
     useEffect(() => {
       mount();

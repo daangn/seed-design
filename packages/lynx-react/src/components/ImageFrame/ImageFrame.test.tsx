@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import * as React from "@lynx-js/react";
 import type { MainThread } from "@lynx-js/types";
 import type { LynxIconElementProps } from "../../types";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   ImageFrame,
   ImageFrameFloater,
@@ -14,10 +15,10 @@ import {
 import { heartFillSource, heartLineSource } from "./heart-assets";
 import { Float } from "../Float";
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lynx-js/react")>();
-  return { ...actual, runOnMainThread: () => () => undefined };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: () => () => undefined,
+}));
 
 const TestIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => (
   <image {...props} {...(ref ? { "main-thread:ref": ref } : {})} />
@@ -166,8 +167,8 @@ describe("ImageFrame", () => {
   });
 
   it("keeps an image mounted under its fallback, then removes only fallback on load", () => {
-    const onLoad = vi.fn();
-    const onStatus = vi.fn();
+    const onLoad = rs.fn();
+    const onStatus = rs.fn();
     render(
       <ImageFrame
         src="a.jpg"
@@ -198,7 +199,7 @@ describe("ImageFrame", () => {
   });
 
   it("restores fallback for a new src and ignores events from the previous native image", () => {
-    const onError = vi.fn();
+    const onError = rs.fn();
     const { rerender } = render(
       <ImageFrame src="a.jpg" alt="Photo" fallback={<text>Fallback</text>} />,
     );
@@ -314,8 +315,8 @@ describe("ImageFrame", () => {
 
 describe("ImageFrameReactionButton", () => {
   it("toggles uncontrolled selection and composes the caller tap handler", () => {
-    const onChange = vi.fn();
-    const onTap = vi.fn();
+    const onChange = rs.fn();
+    const onTap = rs.fn();
     render(
       <ImageFrameReactionButton
         accessibility-label="좋아요"
@@ -337,7 +338,7 @@ describe("ImageFrameReactionButton", () => {
   });
 
   it("leaves controlled pressed state with the owner until rerender", () => {
-    const onChange = vi.fn();
+    const onChange = rs.fn();
     const { rerender } = render(
       <ImageFrameReactionButton pressed={false} onPressedChange={onChange} />,
     );
@@ -349,8 +350,8 @@ describe("ImageFrameReactionButton", () => {
   });
 
   it("preserves selection while disabled and restores background taps when enabled", () => {
-    const onChange = vi.fn();
-    const onTap = vi.fn();
+    const onChange = rs.fn();
+    const onTap = rs.fn();
     const props = { onPressedChange: onChange, bindtap: onTap };
     const { rerender } = render(<ImageFrameReactionButton {...props} />);
     const button = query(".seed-image-frame-reaction-button__root");

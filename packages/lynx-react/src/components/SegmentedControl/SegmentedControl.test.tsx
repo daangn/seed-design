@@ -1,12 +1,12 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as SegmentedControl from "./SegmentedControl.namespace";
 import { AccessibilityElementScope } from "../../utils/accessibility";
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 function BasicSegmentedControl(props: {
@@ -33,7 +33,7 @@ function getItem(container: HTMLElement, label: string) {
 
 describe("SegmentedControl", () => {
   it("keeps item defaults inside a scope without warning", () => {
-    const warn = vi.spyOn(console, "warn");
+    const warn = rs.spyOn(console, "warn");
     const { container } = render(
       <AccessibilityElementScope>
         <SegmentedControl.Root defaultValue="hot">
@@ -88,7 +88,7 @@ describe("SegmentedControl", () => {
   });
 
   it("warns only for unnamed item accessibility elements", () => {
-    const warn = vi.spyOn(console, "warn");
+    const warn = rs.spyOn(console, "warn");
     function Subject({ accessible }: { accessible: boolean }) {
       return (
         <SegmentedControl.Root defaultValue="hot">
@@ -113,7 +113,7 @@ describe("SegmentedControl", () => {
   });
 
   it("changes an uncontrolled value when an item is tapped", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container } = render(
       <BasicSegmentedControl defaultValue="hot" onValueChange={onValueChange} />,
     );
@@ -130,7 +130,7 @@ describe("SegmentedControl", () => {
   });
 
   it("does not select a disabled item", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container } = render(
       <SegmentedControl.Root defaultValue="hot" onValueChange={onValueChange}>
         <SegmentedControl.Item value="hot">인기순</SegmentedControl.Item>

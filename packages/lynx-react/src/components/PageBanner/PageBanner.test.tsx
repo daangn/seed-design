@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { runOnBackground } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import * as PageBanner from "./PageBanner.namespace";
 
@@ -86,7 +86,7 @@ describe("PageBanner", () => {
   });
 
   it("tracks pressed state and maps actionable accessibility", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
 
     render(
       <PageBanner.Root tone="positive" variant="solid" bindtap={onTap}>
@@ -135,8 +135,8 @@ describe("PageBanner", () => {
   });
 
   it("measures the action text itself and prevents action taps from reaching the banner", () => {
-    const onBanner = vi.fn();
-    const onAction = vi.fn();
+    const onBanner = rs.fn();
+    const onAction = rs.fn();
     render(
       <PageBanner.Root bindtap={onBanner}>
         <PageBanner.Content>
@@ -154,8 +154,8 @@ describe("PageBanner", () => {
   });
 
   it("does not activate the banner when its independent close action is tapped", () => {
-    const onBanner = vi.fn();
-    const onDismiss = vi.fn();
+    const onBanner = rs.fn();
+    const onDismiss = rs.fn();
     render(
       <PageBanner.Root open bindtap={onBanner} onDismiss={onDismiss}>
         <PageBanner.Content>
@@ -190,7 +190,7 @@ describe("PageBanner", () => {
         </PageBanner.Root>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -216,8 +216,8 @@ describe("PageBanner", () => {
   });
 
   it("dismisses an uncontrolled banner and composes the close tap handler", () => {
-    const onTap = vi.fn();
-    const onDismiss = vi.fn();
+    const onTap = rs.fn();
+    const onDismiss = rs.fn();
 
     render(
       <PageBanner.Root onDismiss={onDismiss}>
@@ -236,7 +236,7 @@ describe("PageBanner", () => {
   });
 
   it("notifies without hiding a controlled banner", () => {
-    const onDismiss = vi.fn();
+    const onDismiss = rs.fn();
 
     render(
       <PageBanner.Root open onDismiss={onDismiss}>

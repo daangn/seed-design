@@ -19,7 +19,7 @@
   "scripts": {
     "clean": "rm -rf lib",
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "rstest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint:publish": "bun publint"
   },
@@ -33,9 +33,11 @@
     "@lynx-js/types": ">=3.7.0"
   },
   "devDependencies": {
-    "@lynx-js/react": "^0.125.0",
+    "@lynx-js/react": "0.125.0",
     "@lynx-js/types": "^3.7.0",
-    "vitest": "^5.0.0"
+    "@rstest/core": "catalog:",
+    "@seed-design/lynx-rstest-config": "0.0.0",
+    "jsdom": "^31.0.0"
   },
   "publishConfig": { "access": "public" },
   "license": "Apache-2.0"

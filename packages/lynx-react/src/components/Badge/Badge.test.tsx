@@ -7,7 +7,7 @@ import {
   render,
   waitSchedule,
 } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { Badge } from "./index";
 
@@ -140,7 +140,7 @@ describe("Badge", () => {
   });
 
   it("delivers a supplied main-thread touchstart handler alongside scale feedback", async () => {
-    const report = vi.fn();
+    const report = rs.fn();
     function Example() {
       function handleTouchStart() {
         "main thread";

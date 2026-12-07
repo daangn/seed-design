@@ -1,5 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { useViewport } from "./useViewport";
 
@@ -7,14 +7,14 @@ type RectCallback = (rect: { width: number; height: number }) => void;
 
 function installLynx() {
   const pendingMeasurements: RectCallback[] = [];
-  const selectRoot = vi.fn(() => ({
+  const selectRoot = rs.fn(() => ({
     invoke: ({ success }: { success: RectCallback }) => {
       pendingMeasurements.push(success);
       return { exec: () => {} };
     },
   }));
   const overrides = { createSelectorQuery: () => ({ selectRoot }) };
-  vi.stubGlobal("lynx", { ...globalThis.lynx, ...overrides });
+  rs.stubGlobal("lynx", { ...globalThis.lynx, ...overrides });
   for (const testGlobal of [
     lynxTestingEnv.backgroundThread.globalThis,
     lynxTestingEnv.mainThread.globalThis,
@@ -32,7 +32,7 @@ function installLynx() {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  rs.unstubAllGlobals();
 });
 
 describe("useViewport", () => {

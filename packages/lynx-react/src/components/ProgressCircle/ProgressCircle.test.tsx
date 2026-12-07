@@ -1,17 +1,14 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import { render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { ProgressCircle } from "./index";
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lynx-js/react")>();
-
-  return {
-    ...actual,
-    runOnMainThread: () => () => undefined,
-  };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: () => () => undefined,
+}));
 
 function getRenderedRoot() {
   const root = elementTree.root;

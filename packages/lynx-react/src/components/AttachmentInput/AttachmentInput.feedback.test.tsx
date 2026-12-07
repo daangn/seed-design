@@ -1,6 +1,6 @@
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runOnBackground } from "@lynx-js/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import { AttachmentInput } from "./AttachmentInput";
 import { AttachmentDisplay } from "../AttachmentDisplay/AttachmentDisplay";
 
@@ -74,9 +74,9 @@ function Example({
 
 describe.each([false, true])("attachment feedback (display: %s)", (display) => {
   it("keeps remove feedback independent of the parent item and preserves Main Thread handlers", async () => {
-    const onTouch = vi.fn();
-    const onAction = vi.fn();
-    const onRemove = vi.fn();
+    const onTouch = rs.fn();
+    const onAction = rs.fn();
+    const onRemove = rs.fn();
     const { container } = render(<Example {...{ display, onTouch, onAction, onRemove }} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -106,10 +106,10 @@ describe.each([false, true])("attachment feedback (display: %s)", (display) => {
   it.each(["disabled", "readOnly"] as const)(
     "blocks action taps while %s and keeps removal available when disabled",
     async (state) => {
-      const onAction = vi.fn();
-      const onRemove = vi.fn();
+      const onAction = rs.fn();
+      const onRemove = rs.fn();
       const { container } = render(
-        <Example {...{ display, onAction, onRemove, onTouch: vi.fn(), [state]: true }} />,
+        <Example {...{ display, onAction, onRemove, onTouch: rs.fn(), [state]: true }} />,
         { enableMainThread: true, enableBackgroundThread: true },
       );
       await waitSchedule();

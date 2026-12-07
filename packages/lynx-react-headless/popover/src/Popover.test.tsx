@@ -1,25 +1,22 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import * as React from "@lynx-js/react";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
 import type { Rect } from "@seed-design/lynx-react-floating";
 import { SafeAreaProvider, type SafeAreaInsets } from "@seed-design/lynx-react-use-safe-area";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Popover, usePopoverContext } from "./index.js";
 
-const geometry = vi.hoisted(() => ({ getRectByRef: vi.fn() }));
+const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return {
-    ...actual,
-    getRectByRef: geometry.getRectByRef,
-    // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
-    invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
-  };
-});
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: geometry.getRectByRef,
+  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
+}));
 
 interface Box {
   left: number;
@@ -161,7 +158,7 @@ describe("Popover", () => {
   });
 
   it("keeps a controlled popover open until the parent changes it", async () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     render(
       <Popover.Root open onOpenChange={onOpenChange}>
         <Popover.Trigger className="trigger">
@@ -410,7 +407,7 @@ describe("Popover", () => {
   });
 
   it("closes on a page tap outside the reference and content only when closeOnInteractOutside is enabled", async () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     const { rerender } = render(
       <Popover.Root defaultOpen onOpenChange={onOpenChange} closeOnInteractOutside={false}>
         <Popover.Trigger>
@@ -488,7 +485,7 @@ describe("Popover", () => {
   });
 
   it("renders into a native overlay with layer coordinates when a container is given", async () => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = rs.fn();
     render(
       <Popover.Root defaultOpen placement="bottom" onOpenChange={onOpenChange}>
         <Popover.Trigger>

@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Switch, useSwitchContext } from "./index.js";
 
 function root() {
@@ -54,7 +54,7 @@ describe("Switch.Root", () => {
   });
 
   it("keeps the controlled value until the parent applies its own transform", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     function Parent() {
       const [checked, setChecked] = useState(false);
       return (
@@ -100,9 +100,9 @@ describe("Switch.Root", () => {
   });
 
   it("blocks press, tap and checked changes while disabled", async () => {
-    const onCheckedChange = vi.fn();
-    const tap = vi.fn();
-    const mainThreadTap = vi.fn();
+    const onCheckedChange = rs.fn();
+    const tap = rs.fn();
+    const mainThreadTap = rs.fn();
     function Example(props: { disabled?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
@@ -150,7 +150,7 @@ describe("Switch.Root", () => {
   });
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";
@@ -207,7 +207,7 @@ describe("Switch.Root", () => {
     );
     expect(root().querySelector(".thumb")).not.toBeNull();
 
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Switch.Thumb />)).toThrow();
   });
 });

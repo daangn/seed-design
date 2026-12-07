@@ -2,8 +2,8 @@ import "@testing-library/jest-dom";
 import { type ReactElement, createRef, useState } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it } from "@rstest/core";
 import { Field, useFieldContext, type UseFieldContext } from "./index.js";
 
 function root() {

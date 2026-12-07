@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import {
   describeScenarios,
@@ -13,7 +13,7 @@ import {
 const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
+  rs.useFakeTimers({ toFake: ["Date"] });
   // `@lynx-js/motion/mini`의 `animate()`는 main thread에서 전역 `requestAnimationFrame`과 `Date.now()`로
   // 닫기 애니메이션을 진행한다. 테스트 환경의 전역 rAF는 background thread에서 실행돼 `runOnBackground`가
   // 실패하고 `commits.mjs`의 `lynx.requestAnimationFrame` 정착 대기에도 잡히지 않으며, 프레임 간격이 ~3ms라
@@ -23,7 +23,7 @@ beforeEach(() => {
     if (!callback) return 0;
     if (!__MAIN_THREAD__) return originalRequestAnimationFrame(callback);
     return lynxTestingEnv.mainThread.globalThis.lynx.requestAnimationFrame((time: number) => {
-      vi.advanceTimersByTime(16);
+      rs.advanceTimersByTime(16);
       const wasMainThread = __MAIN_THREAD__;
       if (!wasMainThread) lynxTestingEnv.switchToMainThread();
       try {
@@ -39,7 +39,7 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.requestAnimationFrame = originalRequestAnimationFrame;
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 function openContents(view: ScenarioView) {
@@ -53,7 +53,7 @@ function tap(target: Element, hint: string) {
 describeScenarios("badge", import.meta.glob("../src/badge/*.tsx", { eager: true }), {
   preview: mountOnly,
   action: async (view) => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = rs.spyOn(console, "log").mockImplementation(() => {});
     await tap(getByLabel(view, "도움말"), "tap action");
     expect(log).toHaveBeenCalledWith("도움말 열기");
     log.mockRestore();

@@ -2,21 +2,18 @@ import "@testing-library/jest-dom";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
 import * as React from "@lynx-js/react";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
+import { describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
 import { Icon, PrefixIcon, SuffixIcon } from "../Icon";
 import { ActionButton, type ActionButtonProps } from "./ActionButton";
 import { AccessibilityElementScope } from "../../utils/accessibility";
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lynx-js/react")>();
-
-  return {
-    ...actual,
-    runOnMainThread: () => () => undefined,
-  };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: () => () => undefined,
+}));
 
 function getRenderedQueries() {
   return getQueriesForElement(getRenderedRoot());
@@ -81,7 +78,9 @@ describe("ActionButton", () => {
 
   it("rejects dimension tokens as bleed values", () => {
     // Lynx drops an inline calc() that contains a token's var().
-    expectTypeOf<"x4">().not.toMatchTypeOf<NonNullable<ActionButtonProps["bleedX"]>>();
+    type AllowsToken = "x4" extends NonNullable<ActionButtonProps["bleedX"]> ? true : false;
+    const allowsToken: AllowsToken = false;
+    expect(allowsToken).toBe(false);
   });
 
   it("keeps the original label in the text slot while loading", () => {
@@ -160,7 +159,7 @@ describe("ActionButton", () => {
   });
 
   it("leaves accessibility ownership to an enclosing element", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     const { getByText } = render(
       <AccessibilityElementScope>
         <ActionButton>Open</ActionButton>
@@ -188,7 +187,7 @@ describe("ActionButton", () => {
   });
 
   it("warns when an accessible text button has no name", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     render(<ActionButton />);
     expect(
       warn.mock.calls.filter(([message]) => String(message).startsWith("ActionButton:")),
@@ -197,7 +196,7 @@ describe("ActionButton", () => {
   });
 
   it("keeps the icon-only accessibility warning", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     render(
       <ActionButton layout="iconOnly">
         <Icon icon={<MockIcon />} />
@@ -210,7 +209,7 @@ describe("ActionButton", () => {
   });
 
   it("honors native overrides while keeping disabled tap callbacks blocked", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <ActionButton disabled flatten={true} accessibility-traits="link" bindtap={onTap}>
         Submit

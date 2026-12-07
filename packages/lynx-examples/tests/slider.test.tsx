@@ -1,13 +1,13 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByText, type ScenarioView } from "./scenarios";
 
 beforeEach(() => {
   const query = lynx.createSelectorQuery() as unknown as { selectUniqueID(id: number): object };
   const nodesRefPrototype = Object.getPrototypeOf(query.selectUniqueID(0));
-  vi.spyOn(nodesRefPrototype, "invoke").mockImplementation((call: unknown) => {
+  rs.spyOn(nodesRefPrototype, "invoke").mockImplementation((call: unknown) => {
     const { method, success } = call as { method?: string; success?: (res: unknown) => void };
     if (method === "boundingClientRect") {
       return {

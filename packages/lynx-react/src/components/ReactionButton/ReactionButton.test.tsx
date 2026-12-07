@@ -1,23 +1,19 @@
 import "@testing-library/jest-dom";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
-import type * as LynxReact from "@lynx-js/react";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import * as React from "@lynx-js/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
 import { Count } from "../Count";
 import { PrefixIcon } from "../Icon";
 import { ReactionButton } from "./ReactionButton";
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxReact>();
-
-  return {
-    ...actual,
-    runOnMainThread: () => () => undefined,
-  };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: () => () => undefined,
+}));
 
 function getRenderedRoot() {
   const root = elementTree.root;
@@ -118,7 +114,7 @@ describe("ReactionButton", () => {
   });
 
   it("does not toggle when disabled", () => {
-    const onPressedChange = vi.fn();
+    const onPressedChange = rs.fn();
     render(
       <ReactionButton disabled onPressedChange={onPressedChange}>
         좋아요
@@ -134,8 +130,8 @@ describe("ReactionButton", () => {
   });
 
   it("keeps content mounted but ignores taps while loading", () => {
-    const onPressedChange = vi.fn();
-    const onTap = vi.fn();
+    const onPressedChange = rs.fn();
+    const onTap = rs.fn();
     render(
       <ReactionButton loading onPressedChange={onPressedChange} bindtap={onTap}>
         좋아요
