@@ -4,25 +4,25 @@ exports[`LoopScroll render scenarios > controlled index prop change > change ind
 {
   "commits": {
     "nonEmpty": 2,
-    "total": 5,
+    "total": 4,
   },
   "renders": {
     "Context": 3,
     "LoopScrollRoot": 3,
-    "LoopScrollTrack": 3,
-    "LoopScrollTrackItem": 69,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
     "Wheel": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 3,
-      "total": 6,
+      "total": 5,
     },
     "renders": {
       "Context": 4,
       "LoopScrollRoot": 4,
-      "LoopScrollTrack": 4,
-      "LoopScrollTrackItem": 92,
+      "LoopScrollTrack": 3,
+      "LoopScrollTrackItem": 69,
       "Wheel": 2,
     },
   },
