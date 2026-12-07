@@ -9,7 +9,7 @@ import {
   avatarStackSeedTagSpec,
   type AvatarStackVariantProps,
 } from "@seed-design/lynx-css/recipes/avatar-stack";
-import { Image, useImageContext, type ImageLoadingStatus } from "@seed-design/lynx-react-image";
+import { Image, useImageLoaded, type ImageLoadingStatus } from "@seed-design/lynx-react-image";
 import clsx from "clsx";
 import { toArray } from "../../utils/children";
 import type { LynxViewProps, LynxViewRef } from "../../types";
@@ -56,7 +56,7 @@ export interface AvatarImageProps extends Image.ContentProps {}
 export const AvatarImage = React.forwardRef<unknown, AvatarImageProps>((props, ref) => {
   const { className, ...nativeProps } = props;
   const classes = useClassNames();
-  const { isLoaded } = useImageContext();
+  const isLoaded = useImageLoaded();
   return (
     <view
       flatten={false}

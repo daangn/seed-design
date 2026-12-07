@@ -10,7 +10,7 @@ import {
   imageFrameReactionButton,
   imageFrameReactionButtonSeedTagSpec,
 } from "@seed-design/lynx-css/recipes/image-frame-reaction-button";
-import { Image, useImageContext, type UseImageProps } from "@seed-design/lynx-react-image";
+import { Image, useImageLoaded, type UseImageProps } from "@seed-design/lynx-react-image";
 import { Toggle, useToggleContext, type UseToggleProps } from "@seed-design/lynx-react-toggle";
 import clsx from "clsx";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
@@ -124,7 +124,7 @@ export const ImageFrame: React.ForwardRefExoticComponent<
 ImageFrame.displayName = "ImageFrame";
 
 function FrameImage(props: Pick<ImageFrameProps, "src" | "alt" | "bindload" | "binderror">) {
-  const { isLoaded } = useImageContext();
+  const isLoaded = useImageLoaded();
   return (
     <Image.Content
       {...props}
