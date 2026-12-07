@@ -298,15 +298,15 @@ exports[`bottom-sheet > handle-only > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 10,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -316,7 +316,7 @@ exports[`bottom-sheet > handle-only > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 17,
-      "total": 26,
+      "total": 27,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -328,7 +328,7 @@ exports[`bottom-sheet > handle-only > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHandle": 1,
@@ -338,7 +338,7 @@ exports[`bottom-sheet > handle-only > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -536,15 +536,15 @@ exports[`bottom-sheet > header-align > close Center 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -553,7 +553,7 @@ exports[`bottom-sheet > header-align > close Center 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 29,
-      "total": 46,
+      "total": 48,
     },
     "renders": {
       "AccessibilityElementScope": 6,
@@ -565,7 +565,7 @@ exports[`bottom-sheet > header-align > close Center 1`] = `
       "BottomSheetBody": 6,
       "BottomSheetCloseButton": 4,
       "BottomSheetContent": 12,
-      "BottomSheetContextProvider": 12,
+      "BottomSheetContextProvider": 14,
       "BottomSheetDescription": 4,
       "BottomSheetFooter": 4,
       "BottomSheetHeader": 4,
@@ -574,7 +574,7 @@ exports[`bottom-sheet > header-align > close Center 1`] = `
       "BottomSheetTitle": 4,
       "BottomSheetTrigger": 4,
       "ClassNamesProvider": 14,
-      "Context": 130,
+      "Context": 132,
       "Example": 2,
       "ForwardRef()": 14,
       "ForwardRef(IconXmarkLine)": 4,
@@ -599,15 +599,15 @@ exports[`bottom-sheet > header-align > close Left (기본값) 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -616,7 +616,7 @@ exports[`bottom-sheet > header-align > close Left (기본값) 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 5,
@@ -628,7 +628,7 @@ exports[`bottom-sheet > header-align > close Left (기본값) 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 8,
-      "BottomSheetContextProvider": 8,
+      "BottomSheetContextProvider": 9,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
@@ -637,7 +637,7 @@ exports[`bottom-sheet > header-align > close Left (기본값) 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 4,
       "ClassNamesProvider": 11,
-      "Context": 93,
+      "Context": 94,
       "Example": 2,
       "ForwardRef()": 9,
       "ForwardRef(IconXmarkLine)": 2,
@@ -730,7 +730,7 @@ exports[`bottom-sheet > header-align > open Center 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 26,
-      "total": 38,
+      "total": 39,
     },
     "renders": {
       "AccessibilityElementScope": 6,
@@ -742,7 +742,7 @@ exports[`bottom-sheet > header-align > open Center 1`] = `
       "BottomSheetBody": 5,
       "BottomSheetCloseButton": 4,
       "BottomSheetContent": 12,
-      "BottomSheetContextProvider": 10,
+      "BottomSheetContextProvider": 11,
       "BottomSheetDescription": 4,
       "BottomSheetFooter": 4,
       "BottomSheetHeader": 4,
@@ -751,7 +751,7 @@ exports[`bottom-sheet > header-align > open Center 1`] = `
       "BottomSheetTitle": 4,
       "BottomSheetTrigger": 4,
       "ClassNamesProvider": 13,
-      "Context": 114,
+      "Context": 115,
       "Example": 2,
       "ForwardRef()": 11,
       "ForwardRef(IconXmarkLine)": 4,
@@ -918,15 +918,15 @@ exports[`bottom-sheet > long-content > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -935,7 +935,7 @@ exports[`bottom-sheet > long-content > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -947,7 +947,7 @@ exports[`bottom-sheet > long-content > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
@@ -956,7 +956,7 @@ exports[`bottom-sheet > long-content > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -1149,15 +1149,15 @@ exports[`bottom-sheet > max-height > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -1166,7 +1166,7 @@ exports[`bottom-sheet > max-height > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -1178,7 +1178,7 @@ exports[`bottom-sheet > max-height > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
@@ -1187,7 +1187,7 @@ exports[`bottom-sheet > max-height > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -1383,15 +1383,15 @@ exports[`bottom-sheet > portalled > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -1400,7 +1400,7 @@ exports[`bottom-sheet > portalled > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -1412,7 +1412,7 @@ exports[`bottom-sheet > portalled > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
       "BottomSheetPositioner": 10,
@@ -1420,7 +1420,7 @@ exports[`bottom-sheet > portalled > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -1611,15 +1611,15 @@ exports[`bottom-sheet > preview > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -1628,7 +1628,7 @@ exports[`bottom-sheet > preview > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -1640,7 +1640,7 @@ exports[`bottom-sheet > preview > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
@@ -1649,7 +1649,7 @@ exports[`bottom-sheet > preview > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -2577,15 +2577,15 @@ exports[`bottom-sheet > snap-points > close 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 10,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -2595,7 +2595,7 @@ exports[`bottom-sheet > snap-points > close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 17,
-      "total": 26,
+      "total": 27,
     },
     "renders": {
       "AccessibilityElementScope": 5,
@@ -2607,7 +2607,7 @@ exports[`bottom-sheet > snap-points > close 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHandle": 1,
@@ -2617,7 +2617,7 @@ exports[`bottom-sheet > snap-points > close 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 9,
-      "Context": 75,
+      "Context": 76,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -2933,15 +2933,15 @@ exports[`bottom-sheet > trigger > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -2950,7 +2950,7 @@ exports[`bottom-sheet > trigger > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 14,
-      "total": 23,
+      "total": 24,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -2962,7 +2962,7 @@ exports[`bottom-sheet > trigger > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
       "BottomSheetPositioner": 10,
@@ -2970,7 +2970,7 @@ exports[`bottom-sheet > trigger > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,
@@ -3161,15 +3161,15 @@ exports[`bottom-sheet > with-scroll-fog > close Open 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -3178,7 +3178,7 @@ exports[`bottom-sheet > with-scroll-fog > close Open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 15,
-      "total": 24,
+      "total": 25,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -3190,7 +3190,7 @@ exports[`bottom-sheet > with-scroll-fog > close Open 1`] = `
       "BottomSheetBody": 3,
       "BottomSheetCloseButton": 2,
       "BottomSheetContent": 6,
-      "BottomSheetContextProvider": 6,
+      "BottomSheetContextProvider": 7,
       "BottomSheetDescription": 2,
       "BottomSheetFooter": 2,
       "BottomSheetHeader": 2,
@@ -3199,7 +3199,7 @@ exports[`bottom-sheet > with-scroll-fog > close Open 1`] = `
       "BottomSheetTitle": 2,
       "BottomSheetTrigger": 2,
       "ClassNamesProvider": 7,
-      "Context": 65,
+      "Context": 66,
       "Example": 2,
       "ForwardRef()": 7,
       "ForwardRef(IconXmarkLine)": 2,

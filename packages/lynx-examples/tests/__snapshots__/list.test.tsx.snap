@@ -894,15 +894,15 @@ exports[`list > bottom-sheet > submit and close 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 8,
+    "total": 9,
   },
   "renders": {
     "BottomSheetBody": 1,
-    "BottomSheetContextProvider": 2,
+    "BottomSheetContextProvider": 3,
     "BottomSheetPositioner": 2,
     "BottomSheetRoot": 2,
     "ClassNamesProvider": 1,
-    "Context": 16,
+    "Context": 17,
     "ForwardRef()": 3,
     "PropsProvider": 1,
     "SheetContent": 1,
@@ -911,7 +911,7 @@ exports[`list > bottom-sheet > submit and close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 19,
-      "total": 28,
+      "total": 29,
     },
     "renders": {
       "AccessibilityElementScope": 41,
@@ -923,7 +923,7 @@ exports[`list > bottom-sheet > submit and close 1`] = `
       "BottomSheetBody": 7,
       "BottomSheetCloseButton": 6,
       "BottomSheetContent": 18,
-      "BottomSheetContextProvider": 10,
+      "BottomSheetContextProvider": 11,
       "BottomSheetDescription": 6,
       "BottomSheetFooter": 6,
       "BottomSheetHeader": 6,
@@ -934,7 +934,7 @@ exports[`list > bottom-sheet > submit and close 1`] = `
       "CheckboxControl": 50,
       "CheckboxIndicator": 25,
       "ClassNamesProvider": 49,
-      "Context": 324,
+      "Context": 325,
       "Example": 6,
       "ForwardRef()": 11,
       "ForwardRef(IconArrowClockwiseCircularFill)": 5,

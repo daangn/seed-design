@@ -632,11 +632,11 @@ exports[`menu-sheet > long-content > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -646,7 +646,7 @@ exports[`menu-sheet > long-content > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -656,12 +656,12 @@ exports[`menu-sheet > long-content > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 112,
+      "Context": 113,
       "Example": 2,
       "ForwardRef()": 5,
       "IconRequired": 2,
@@ -1515,11 +1515,11 @@ exports[`menu-sheet > overriding-label-align > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -1529,7 +1529,7 @@ exports[`menu-sheet > overriding-label-align > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -1539,12 +1539,12 @@ exports[`menu-sheet > overriding-label-align > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 53,
+      "Context": 54,
       "Example": 2,
       "ForwardRef()": 5,
       "IconRequired": 2,
@@ -1800,11 +1800,11 @@ exports[`menu-sheet > portalled > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -1814,7 +1814,7 @@ exports[`menu-sheet > portalled > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 6,
-      "total": 13,
+      "total": 14,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -1824,12 +1824,12 @@ exports[`menu-sheet > portalled > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 47,
+      "Context": 48,
       "Example": 2,
       "ForwardRef()": 5,
       "ForwardRef(IconEyeSlashLine)": 3,
@@ -2764,11 +2764,11 @@ exports[`menu-sheet > with-close-button > close 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -2778,7 +2778,7 @@ exports[`menu-sheet > with-close-button > close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -2788,12 +2788,12 @@ exports[`menu-sheet > with-close-button > close 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 40,
+      "Context": 41,
       "Example": 2,
       "ForwardRef()": 5,
       "ForwardRef(IconEyeSlashLine)": 1,
@@ -3016,11 +3016,11 @@ exports[`menu-sheet > with-prefix-icon > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -3030,7 +3030,7 @@ exports[`menu-sheet > with-prefix-icon > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -3040,12 +3040,12 @@ exports[`menu-sheet > with-prefix-icon > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 53,
+      "Context": 54,
       "Example": 2,
       "ForwardRef()": 5,
       "ForwardRef(IconEyeSlashLine)": 5,
@@ -3313,11 +3313,11 @@ exports[`menu-sheet > with-title > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -3327,7 +3327,7 @@ exports[`menu-sheet > with-title > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -3337,12 +3337,12 @@ exports[`menu-sheet > with-title > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 53,
+      "Context": 54,
       "Example": 2,
       "ForwardRef()": 5,
       "ForwardRef(IconEyeSlashLine)": 5,
@@ -3622,11 +3622,11 @@ exports[`menu-sheet > with-title-and-description > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -3636,7 +3636,7 @@ exports[`menu-sheet > with-title-and-description > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -3646,12 +3646,12 @@ exports[`menu-sheet > with-title-and-description > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 53,
+      "Context": 54,
       "Example": 2,
       "ForwardRef()": 5,
       "ForwardRef(IconEyeSlashLine)": 5,
@@ -3935,11 +3935,11 @@ exports[`menu-sheet > without-prefix-icon > close 메뉴 열기 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 7,
+    "total": 8,
   },
   "renders": {
-    "BottomSheetContextProvider": 1,
-    "Context": 8,
+    "BottomSheetContextProvider": 2,
+    "Context": 9,
     "ForwardRef()": 2,
     "MenuSheetList": 1,
     "SheetContent": 1,
@@ -3949,7 +3949,7 @@ exports[`menu-sheet > without-prefix-icon > close 메뉴 열기 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 13,
     },
     "renders": {
       "AccessibilityElementScope": 2,
@@ -3959,12 +3959,12 @@ exports[`menu-sheet > without-prefix-icon > close 메뉴 열기 1`] = `
       "ActionButtonTextSlot": 2,
       "BottomSheetBackdrop": 1,
       "BottomSheetContent": 1,
-      "BottomSheetContextProvider": 4,
+      "BottomSheetContextProvider": 5,
       "BottomSheetHandle": 1,
       "BottomSheetPositioner": 2,
       "BottomSheetRoot": 2,
       "ClassNamesProvider": 4,
-      "Context": 53,
+      "Context": 54,
       "Example": 2,
       "ForwardRef()": 5,
       "IconRequired": 2,
