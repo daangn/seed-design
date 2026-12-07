@@ -3,6 +3,7 @@ import {
   createElement,
   useContext,
   useMemo,
+  useSyncExternalStore,
   type ReactElement,
   type ReactNode,
 } from "@lynx-js/react";
@@ -16,8 +17,12 @@ export type SelectItemsContextValue = Pick<
   "value" | "disabled" | "readOnly" | "selectValue" | "registerItem" | "unregisterItem"
 >;
 
+/** 선택 값 대신 `valueStore`를 담아 선택이 바뀌어도 같은 객체를 유지합니다. */
+type ItemDependencies = Omit<SelectItemsContextValue, "value"> &
+  Pick<UseSelectReturn, "valueStore">;
+
 const SelectContext = createContext<UseSelectContext | null>(null);
-const SelectItemsContext = createContext<SelectItemsContextValue | null>(null);
+const SelectItemsContext = createContext<ItemDependencies | null>(null);
 
 export interface SelectProviderProps {
   value: UseSelectContext;
@@ -25,21 +30,14 @@ export interface SelectProviderProps {
 }
 
 /**
- * `useSelect` 결과를 하위 요소에 전달합니다. 항목에는 열림·위치 상태를 뺀 값을 따로 전달합니다. 열 때마다 모든
- * 항목이 다시 렌더링되면 ReactLynx commit(`rLynxChange`)이 항목 수에 비례해 늘어납니다.
+ * `useSelect` 결과를 하위 요소에 전달합니다. 항목에는 열림·위치·선택 상태를 뺀 값을 따로 전달합니다. 열거나
+ * 선택할 때마다 모든 항목이 다시 렌더링되면 ReactLynx commit(`rLynxChange`)이 항목 수에 비례해 늘어납니다.
  */
 export function SelectProvider({ value, children }: SelectProviderProps): ReactElement {
-  const {
-    value: selectedValue,
-    disabled,
-    readOnly,
-    selectValue,
-    registerItem,
-    unregisterItem,
-  } = value;
-  const items = useMemo<SelectItemsContextValue>(
-    () => ({ value: selectedValue, disabled, readOnly, selectValue, registerItem, unregisterItem }),
-    [selectedValue, disabled, readOnly, selectValue, registerItem, unregisterItem],
+  const { valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem } = value;
+  const items = useMemo<ItemDependencies>(
+    () => ({ valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem }),
+    [valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem],
   );
   return createElement(
     SelectContext.Provider,
@@ -64,9 +62,22 @@ export function useSelectContext<T extends boolean | undefined = true>({
   return context as UseSelectContext;
 }
 
-/** 항목이 읽는 값입니다. SelectRoot 밖에서 쓰면 throw합니다. */
-export function useSelectItemsContext(): SelectItemsContextValue {
+export function useSelectItemDependencies(): ItemDependencies {
   const context = useContext(SelectItemsContext);
   if (!context) throw new Error("useSelectItemsContext must be used within a SelectRoot");
   return context;
+}
+
+/**
+ * 항목이 읽는 값입니다. SelectRoot 밖에서 쓰면 throw합니다. 선택 값이 바뀔 때마다 렌더링되므로 선택 여부만
+ * 필요하면 `useSelectContext().valueStore`를 구독합니다.
+ */
+export function useSelectItemsContext(): SelectItemsContextValue {
+  const dependencies = useSelectItemDependencies();
+  const { valueStore } = dependencies;
+  const value = useSyncExternalStore(valueStore.subscribe, valueStore.getSnapshot);
+  return useMemo(() => {
+    const { disabled, readOnly, selectValue, registerItem, unregisterItem } = dependencies;
+    return { value, disabled, readOnly, selectValue, registerItem, unregisterItem };
+  }, [dependencies, value]);
 }

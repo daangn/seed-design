@@ -13,7 +13,7 @@ exports[`Tabs headless main-thread indicator > keeps measured, selected and sett
       "total": 10,
     },
     "renders": {
-      "Context": 5,
+      "Context": 6,
       "ContextProbe": 1,
       "IndicatorProbe": 1,
       "Memo(TabsProvider)": 1,
@@ -24,7 +24,6 @@ exports[`Tabs headless main-thread indicator > keeps measured, selected and sett
       "TabsProvider": 1,
       "TabsRoot": 1,
       "TabsTrigger": 2,
-      "TabsTriggerStateProvider": 1,
     },
   },
 }
@@ -37,7 +36,7 @@ exports[`Tabs headless main-thread indicator > keeps measured, selected and sett
     "total": 10,
   },
   "renders": {
-    "Context": 5,
+    "Context": 6,
     "ContextProbe": 1,
     "IndicatorProbe": 1,
     "Memo(TabsProvider)": 1,
@@ -48,7 +47,6 @@ exports[`Tabs headless main-thread indicator > keeps measured, selected and sett
     "TabsProvider": 1,
     "TabsRoot": 1,
     "TabsTrigger": 2,
-    "TabsTriggerStateProvider": 1,
   },
 }
 `;

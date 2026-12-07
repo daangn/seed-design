@@ -22,26 +22,30 @@ export default function WheelPickerPreview() {
     unit: "1202",
   });
 
+  // 안정된 콜백을 넘기면 값이 바뀌지 않은 컬럼은 다시 렌더링하지 않습니다.
+  const handleBuildingChange = React.useCallback((nextBuilding: string) => {
+    "background only";
+    setAddress((current) => ({ ...current, building: nextBuilding }));
+  }, []);
+  const handleUnitChange = React.useCallback((nextUnit: string) => {
+    "background only";
+    setAddress((current) => ({ ...current, unit: nextUnit }));
+  }, []);
+
   const columns = [
     {
       id: "building",
       "accessibility-label": "동",
       options: buildingOptions,
       value: building,
-      onValueChange: (nextBuilding: string) => {
-        "background only";
-        setAddress((current) => ({ ...current, building: nextBuilding }));
-      },
+      onValueChange: handleBuildingChange,
     },
     {
       id: "unit",
       "accessibility-label": "호수",
       options: unitOptions,
       value: unit,
-      onValueChange: (nextUnit: string) => {
-        "background only";
-        setAddress((current) => ({ ...current, unit: nextUnit }));
-      },
+      onValueChange: handleUnitChange,
     },
   ];
 

@@ -1,4 +1,4 @@
-import { useMemo } from "@lynx-js/react";
+import { useCallback, useMemo, useRef } from "@lynx-js/react";
 import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 
 const DEFAULT_VALUE: TimePickerValue = { hour: 0, minute: 0 };
@@ -215,27 +215,22 @@ export function useTimePicker({
       }),
     [minuteStep],
   );
-  const isInteractive = !disabled;
+  // Column handlers read the latest state from a ref so their identity stays the same across value
+  // changes, which lets memoized columns skip renders when another column changes.
+  const latestRef = useRef({ value, isInteractive: !disabled, setValue });
+  latestRef.current = { value, isInteractive: !disabled, setValue };
 
-  const periodColumn: TimePickerColumn = {
-    type: "period",
-    options: periodOptions,
-    value: getPeriod(value.hour),
-    loop: false,
-    onValueChange: (period) => {
-      if (!isInteractive || period === getPeriod(value.hour)) return;
-      setValue({
-        hour: period === "am" ? value.hour - 12 : value.hour + 12,
-        minute: value.minute,
-      });
-    },
-  };
-  const hourColumn: TimePickerColumn = {
-    type: "hour",
-    options: hourOptions,
-    value: String(getDisplayHour(value.hour)),
-    loop: true,
-    onValueChange: (hour, details) => {
+  const handlePeriodChange = useCallback((period: string) => {
+    const { value, isInteractive, setValue } = latestRef.current;
+    if (!isInteractive || period === getPeriod(value.hour)) return;
+    setValue({
+      hour: period === "am" ? value.hour - 12 : value.hour + 12,
+      minute: value.minute,
+    });
+  }, []);
+  const handleHourChange = useCallback(
+    (hour: string, details?: TimePickerColumnValueChangeDetails) => {
+      const { value, isInteractive, setValue } = latestRef.current;
       if (!isInteractive) return;
       const nextHour = details
         ? addHours(value.hour, details.stepDelta)
@@ -243,18 +238,36 @@ export function useTimePicker({
       if (nextHour === value.hour) return;
       setValue({ hour: nextHour, minute: value.minute });
     },
+    [],
+  );
+  const handleMinuteChange = useCallback((minute: string) => {
+    const { value, isInteractive, setValue } = latestRef.current;
+    if (!isInteractive) return;
+    const nextMinute = Number(minute);
+    if (nextMinute === value.minute) return;
+    setValue({ hour: value.hour, minute: nextMinute });
+  }, []);
+
+  const periodColumn: TimePickerColumn = {
+    type: "period",
+    options: periodOptions,
+    value: getPeriod(value.hour),
+    loop: false,
+    onValueChange: handlePeriodChange,
+  };
+  const hourColumn: TimePickerColumn = {
+    type: "hour",
+    options: hourOptions,
+    value: String(getDisplayHour(value.hour)),
+    loop: true,
+    onValueChange: handleHourChange,
   };
   const minuteColumn: TimePickerColumn = {
     type: "minute",
     options: minuteOptions,
     value: String(value.minute),
     loop: true,
-    onValueChange: (minute) => {
-      if (!isInteractive) return;
-      const nextMinute = Number(minute);
-      if (nextMinute === value.minute) return;
-      setValue({ hour: value.hour, minute: nextMinute });
-    },
+    onValueChange: handleMinuteChange,
   };
 
   return {

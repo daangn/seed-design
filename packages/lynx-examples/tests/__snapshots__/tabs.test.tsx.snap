@@ -8,7 +8,7 @@ exports[`tabs > disabled > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -18,7 +18,6 @@ exports[`tabs > disabled > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -31,7 +30,7 @@ exports[`tabs > disabled > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -41,7 +40,6 @@ exports[`tabs > disabled > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -50,7 +48,7 @@ exports[`tabs > disabled > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -60,7 +58,6 @@ exports[`tabs > disabled > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -70,39 +67,37 @@ exports[`tabs > disabled > select tab 3 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 11,
+      "total": 9,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
-      "Context": 21,
+      "AccessibilityElementScope": 8,
+      "Context": 24,
       "Example": 2,
       "Memo(TabsProvider)": 4,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -122,7 +117,7 @@ exports[`tabs > disabled > tap disabled tab 2 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -132,7 +127,6 @@ exports[`tabs > disabled > tap disabled tab 2 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -146,7 +140,7 @@ exports[`tabs > dynamic-height > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -156,7 +150,6 @@ exports[`tabs > dynamic-height > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -169,7 +162,7 @@ exports[`tabs > dynamic-height > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -179,7 +172,6 @@ exports[`tabs > dynamic-height > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -188,7 +180,7 @@ exports[`tabs > dynamic-height > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -198,7 +190,6 @@ exports[`tabs > dynamic-height > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -208,39 +199,37 @@ exports[`tabs > dynamic-height > select tab 2 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 11,
+      "total": 9,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
-      "Context": 21,
+      "AccessibilityElementScope": 8,
+      "Context": 24,
       "Example": 2,
       "Memo(TabsProvider)": 4,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -250,39 +239,37 @@ exports[`tabs > dynamic-height > select tab 3 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 9,
-      "total": 20,
+      "total": 16,
     },
     "renders": {
-      "AccessibilityElementScope": 12,
-      "Context": 27,
+      "AccessibilityElementScope": 10,
+      "Context": 30,
       "Example": 2,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 13,
       "TabsIndicator": 5,
       "TabsList": 9,
       "TabsProvider": 5,
       "TabsRoot": 7,
-      "TabsTrigger": 18,
-      "TabsTriggerLabel": 12,
-      "TabsTriggerStateProvider": 5,
+      "TabsTrigger": 16,
+      "TabsTriggerLabel": 10,
     },
   },
 }
@@ -297,7 +284,7 @@ exports[`tabs > extend-safe-area > enable center scrollAlign 1`] = `
   "renders": {
     "AccessibilityElementScope": 9,
     "Box": 7,
-    "Context": 20,
+    "Context": 21,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "Switch": 3,
@@ -314,7 +301,6 @@ exports[`tabs > extend-safe-area > enable center scrollAlign 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 12,
     "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 1,
     "Text": 8,
     "VStack": 1,
   },
@@ -326,7 +312,7 @@ exports[`tabs > extend-safe-area > enable center scrollAlign 1`] = `
     "renders": {
       "AccessibilityElementScope": 45,
       "Box": 35,
-      "Context": 104,
+      "Context": 110,
       "Example": 5,
       "Memo(TabsProvider)": 6,
       "Switch": 15,
@@ -343,7 +329,6 @@ exports[`tabs > extend-safe-area > enable center scrollAlign 1`] = `
       "TabsRoot": 11,
       "TabsTrigger": 60,
       "TabsTriggerLabel": 30,
-      "TabsTriggerStateProvider": 6,
       "Text": 40,
       "VStack": 5,
     },
@@ -360,7 +345,7 @@ exports[`tabs > extend-safe-area > enable extendSafeAreaX 1`] = `
   "renders": {
     "AccessibilityElementScope": 9,
     "Box": 7,
-    "Context": 20,
+    "Context": 21,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "Switch": 3,
@@ -377,7 +362,6 @@ exports[`tabs > extend-safe-area > enable extendSafeAreaX 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 12,
     "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 1,
     "Text": 8,
     "VStack": 1,
   },
@@ -389,7 +373,7 @@ exports[`tabs > extend-safe-area > enable extendSafeAreaX 1`] = `
     "renders": {
       "AccessibilityElementScope": 27,
       "Box": 21,
-      "Context": 64,
+      "Context": 68,
       "Example": 3,
       "Memo(TabsProvider)": 4,
       "Switch": 9,
@@ -406,7 +390,6 @@ exports[`tabs > extend-safe-area > enable extendSafeAreaX 1`] = `
       "TabsRoot": 7,
       "TabsTrigger": 36,
       "TabsTriggerLabel": 18,
-      "TabsTriggerStateProvider": 4,
       "Text": 24,
       "VStack": 3,
     },
@@ -423,7 +406,7 @@ exports[`tabs > extend-safe-area > enable fill triggerLayout 1`] = `
   "renders": {
     "AccessibilityElementScope": 9,
     "Box": 7,
-    "Context": 20,
+    "Context": 21,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "Switch": 3,
@@ -440,7 +423,6 @@ exports[`tabs > extend-safe-area > enable fill triggerLayout 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 12,
     "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 1,
     "Text": 8,
     "VStack": 1,
   },
@@ -452,7 +434,7 @@ exports[`tabs > extend-safe-area > enable fill triggerLayout 1`] = `
     "renders": {
       "AccessibilityElementScope": 36,
       "Box": 28,
-      "Context": 84,
+      "Context": 89,
       "Example": 4,
       "Memo(TabsProvider)": 5,
       "Switch": 12,
@@ -469,7 +451,6 @@ exports[`tabs > extend-safe-area > enable fill triggerLayout 1`] = `
       "TabsRoot": 9,
       "TabsTrigger": 48,
       "TabsTriggerLabel": 24,
-      "TabsTriggerStateProvider": 5,
       "Text": 32,
       "VStack": 4,
     },
@@ -486,7 +467,7 @@ exports[`tabs > extend-safe-area > mount 1`] = `
   "renders": {
     "AccessibilityElementScope": 9,
     "Box": 7,
-    "Context": 24,
+    "Context": 26,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "Switch": 3,
@@ -503,7 +484,6 @@ exports[`tabs > extend-safe-area > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 12,
     "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 2,
     "Text": 8,
     "VStack": 1,
   },
@@ -519,7 +499,7 @@ exports[`tabs > extend-safe-area > rerender 1`] = `
   "renders": {
     "AccessibilityElementScope": 9,
     "Box": 7,
-    "Context": 20,
+    "Context": 21,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "Switch": 3,
@@ -536,7 +516,6 @@ exports[`tabs > extend-safe-area > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 12,
     "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 1,
     "Text": 8,
     "VStack": 1,
   },
@@ -548,7 +527,7 @@ exports[`tabs > extend-safe-area > rerender 1`] = `
     "renders": {
       "AccessibilityElementScope": 18,
       "Box": 14,
-      "Context": 44,
+      "Context": 47,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "Switch": 6,
@@ -565,7 +544,6 @@ exports[`tabs > extend-safe-area > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 24,
       "TabsTriggerLabel": 12,
-      "TabsTriggerStateProvider": 3,
       "Text": 16,
       "VStack": 2,
     },
@@ -577,31 +555,30 @@ exports[`tabs > extend-safe-area > select tab 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 16,
+    "total": 8,
   },
   "renders": {
-    "AccessibilityElementScope": 6,
-    "Context": 10,
+    "AccessibilityElementScope": 2,
+    "Context": 7,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
-    "TabsContent": 6,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 6,
-    "TabsTriggerLabel": 6,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 9,
-      "total": 21,
+      "total": 13,
     },
     "renders": {
-      "AccessibilityElementScope": 51,
+      "AccessibilityElementScope": 47,
       "Box": 35,
-      "Context": 114,
+      "Context": 117,
       "Example": 5,
       "Memo(TabsProvider)": 7,
       "Switch": 15,
@@ -611,14 +588,13 @@ exports[`tabs > extend-safe-area > select tab 1`] = `
       "SwitchThumb": 30,
       "TabsCarousel": 15,
       "TabsCarouselCamera": 12,
-      "TabsContent": 42,
+      "TabsContent": 38,
       "TabsIndicator": 7,
       "TabsList": 17,
       "TabsProvider": 7,
       "TabsRoot": 12,
-      "TabsTrigger": 66,
-      "TabsTriggerLabel": 36,
-      "TabsTriggerStateProvider": 7,
+      "TabsTrigger": 62,
+      "TabsTriggerLabel": 32,
       "Text": 40,
       "VStack": 5,
     },
@@ -634,7 +610,7 @@ exports[`tabs > layout-fill > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -644,7 +620,6 @@ exports[`tabs > layout-fill > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -657,7 +632,7 @@ exports[`tabs > layout-fill > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -667,7 +642,6 @@ exports[`tabs > layout-fill > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -676,7 +650,7 @@ exports[`tabs > layout-fill > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -686,7 +660,6 @@ exports[`tabs > layout-fill > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -700,7 +673,7 @@ exports[`tabs > layout-hug > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -710,7 +683,6 @@ exports[`tabs > layout-hug > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -723,7 +695,7 @@ exports[`tabs > layout-hug > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -733,7 +705,6 @@ exports[`tabs > layout-hug > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -742,7 +713,7 @@ exports[`tabs > layout-hug > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -752,7 +723,6 @@ exports[`tabs > layout-hug > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -767,7 +737,7 @@ exports[`tabs > notification > mount 1`] = `
   "renders": {
     "AccessibilityElementScope": 3,
     "Box": 1,
-    "Context": 10,
+    "Context": 12,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "NotificationBadge": 1,
@@ -779,7 +749,6 @@ exports[`tabs > notification > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -793,7 +762,7 @@ exports[`tabs > notification > rerender 1`] = `
   "renders": {
     "AccessibilityElementScope": 3,
     "Box": 1,
-    "Context": 7,
+    "Context": 8,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "NotificationBadge": 1,
@@ -805,7 +774,6 @@ exports[`tabs > notification > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -815,7 +783,7 @@ exports[`tabs > notification > rerender 1`] = `
     "renders": {
       "AccessibilityElementScope": 6,
       "Box": 2,
-      "Context": 17,
+      "Context": 20,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "NotificationBadge": 2,
@@ -827,7 +795,6 @@ exports[`tabs > notification > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -837,43 +804,41 @@ exports[`tabs > notification > select notified tab 2 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Box": 1,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 11,
+      "total": 9,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
+      "AccessibilityElementScope": 8,
       "Box": 3,
-      "Context": 23,
+      "Context": 26,
       "Example": 2,
       "Memo(TabsProvider)": 4,
       "NotificationBadge": 2,
       "NotificationBadgePositioner": 2,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -887,7 +852,7 @@ exports[`tabs > preview > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -897,7 +862,6 @@ exports[`tabs > preview > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -910,7 +874,7 @@ exports[`tabs > preview > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -920,7 +884,6 @@ exports[`tabs > preview > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -929,7 +892,7 @@ exports[`tabs > preview > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -939,7 +902,6 @@ exports[`tabs > preview > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -949,39 +911,37 @@ exports[`tabs > preview > select tab 2 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 11,
+      "total": 9,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
-      "Context": 21,
+      "AccessibilityElementScope": 8,
+      "Context": 24,
       "Example": 2,
       "Memo(TabsProvider)": 4,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -991,39 +951,37 @@ exports[`tabs > preview > select tab 3 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 9,
-      "total": 20,
+      "total": 16,
     },
     "renders": {
-      "AccessibilityElementScope": 12,
-      "Context": 27,
+      "AccessibilityElementScope": 10,
+      "Context": 30,
       "Example": 2,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 13,
       "TabsIndicator": 5,
       "TabsList": 9,
       "TabsProvider": 5,
       "TabsRoot": 7,
-      "TabsTrigger": 18,
-      "TabsTriggerLabel": 12,
-      "TabsTriggerStateProvider": 5,
+      "TabsTrigger": 16,
+      "TabsTriggerLabel": 10,
     },
   },
 }
@@ -1037,7 +995,7 @@ exports[`tabs > scroll-top > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 2,
-    "Context": 11,
+    "Context": 13,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsCarousel": 3,
@@ -1049,7 +1007,6 @@ exports[`tabs > scroll-top > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1062,7 +1019,7 @@ exports[`tabs > scroll-top > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 2,
-    "Context": 7,
+    "Context": 8,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsCarousel": 3,
@@ -1074,7 +1031,6 @@ exports[`tabs > scroll-top > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1083,7 +1039,7 @@ exports[`tabs > scroll-top > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 4,
-      "Context": 18,
+      "Context": 21,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsCarousel": 6,
@@ -1095,7 +1051,6 @@ exports[`tabs > scroll-top > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 8,
       "TabsTriggerLabel": 4,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1109,7 +1064,7 @@ exports[`tabs > scroll-top > select tab 2 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 2,
-    "Context": 7,
+    "Context": 8,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsCarousel": 3,
@@ -1121,7 +1076,6 @@ exports[`tabs > scroll-top > select tab 2 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1130,7 +1084,7 @@ exports[`tabs > scroll-top > select tab 2 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 25,
+      "Context": 29,
       "Example": 3,
       "Memo(TabsProvider)": 4,
       "TabsCarousel": 9,
@@ -1142,7 +1096,6 @@ exports[`tabs > scroll-top > select tab 2 1`] = `
       "TabsRoot": 7,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 4,
     },
   },
 }
@@ -1162,7 +1115,7 @@ exports[`tabs > scroll-top > tap active tab 1 to scroll top 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 4,
-      "Context": 18,
+      "Context": 21,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsCarousel": 6,
@@ -1174,7 +1127,6 @@ exports[`tabs > scroll-top > tap active tab 1 to scroll top 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 8,
       "TabsTriggerLabel": 4,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1194,7 +1146,7 @@ exports[`tabs > scroll-top > tap active tab 2 to scroll top 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 25,
+      "Context": 29,
       "Example": 3,
       "Memo(TabsProvider)": 4,
       "TabsCarousel": 9,
@@ -1206,7 +1158,6 @@ exports[`tabs > scroll-top > tap active tab 2 to scroll top 1`] = `
       "TabsRoot": 7,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 4,
     },
   },
 }
@@ -1220,7 +1171,7 @@ exports[`tabs > size-medium > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -1230,7 +1181,6 @@ exports[`tabs > size-medium > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1243,7 +1193,7 @@ exports[`tabs > size-medium > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -1253,7 +1203,6 @@ exports[`tabs > size-medium > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1262,7 +1211,7 @@ exports[`tabs > size-medium > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -1272,7 +1221,6 @@ exports[`tabs > size-medium > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1286,7 +1234,7 @@ exports[`tabs > size-small > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -1296,7 +1244,6 @@ exports[`tabs > size-small > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1309,7 +1256,7 @@ exports[`tabs > size-small > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -1319,7 +1266,6 @@ exports[`tabs > size-small > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1328,7 +1274,7 @@ exports[`tabs > size-small > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -1338,7 +1284,6 @@ exports[`tabs > size-small > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1352,7 +1297,7 @@ exports[`tabs > standalone > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsIndicator": 2,
@@ -1361,7 +1306,6 @@ exports[`tabs > standalone > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1374,7 +1318,7 @@ exports[`tabs > standalone > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsIndicator": 1,
@@ -1383,7 +1327,6 @@ exports[`tabs > standalone > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1392,7 +1335,7 @@ exports[`tabs > standalone > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsIndicator": 3,
@@ -1401,7 +1344,6 @@ exports[`tabs > standalone > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1415,7 +1357,7 @@ exports[`tabs > standalone > select tab 2 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsIndicator": 1,
@@ -1424,7 +1366,6 @@ exports[`tabs > standalone > select tab 2 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1433,7 +1374,7 @@ exports[`tabs > standalone > select tab 2 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 9,
-      "Context": 21,
+      "Context": 25,
       "Example": 3,
       "Memo(TabsProvider)": 4,
       "TabsIndicator": 4,
@@ -1442,7 +1383,6 @@ exports[`tabs > standalone > select tab 2 1`] = `
       "TabsRoot": 7,
       "TabsTrigger": 18,
       "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
     },
   },
 }
@@ -1456,7 +1396,7 @@ exports[`tabs > sticky-list > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -1466,7 +1406,6 @@ exports[`tabs > sticky-list > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1479,7 +1418,7 @@ exports[`tabs > sticky-list > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -1489,7 +1428,6 @@ exports[`tabs > sticky-list > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1498,7 +1436,7 @@ exports[`tabs > sticky-list > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -1508,7 +1446,6 @@ exports[`tabs > sticky-list > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1518,39 +1455,37 @@ exports[`tabs > sticky-list > select tab 2 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 6,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 11,
+      "total": 9,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
-      "Context": 21,
+      "AccessibilityElementScope": 8,
+      "Context": 24,
       "Example": 2,
       "Memo(TabsProvider)": 4,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -1564,7 +1499,7 @@ exports[`tabs > swipeable > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 12,
+    "Context": 14,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsCarousel": 3,
@@ -1576,7 +1511,6 @@ exports[`tabs > swipeable > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1589,7 +1523,7 @@ exports[`tabs > swipeable > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 8,
+    "Context": 9,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsCarousel": 3,
@@ -1601,7 +1535,6 @@ exports[`tabs > swipeable > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1610,7 +1543,7 @@ exports[`tabs > swipeable > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 20,
+      "Context": 23,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsCarousel": 6,
@@ -1622,7 +1555,6 @@ exports[`tabs > swipeable > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1632,42 +1564,40 @@ exports[`tabs > swipeable > select tab 1 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 10,
+    "total": 8,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 7,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 11,
-      "total": 22,
+      "total": 18,
     },
     "renders": {
-      "AccessibilityElementScope": 12,
-      "Context": 34,
+      "AccessibilityElementScope": 10,
+      "Context": 37,
       "Example": 2,
       "Memo(TabsProvider)": 5,
       "TabsCarousel": 6,
       "TabsCarouselCamera": 7,
-      "TabsContent": 15,
+      "TabsContent": 13,
       "TabsIndicator": 5,
       "TabsList": 9,
       "TabsProvider": 5,
       "TabsRoot": 7,
-      "TabsTrigger": 18,
-      "TabsTriggerLabel": 12,
-      "TabsTriggerStateProvider": 5,
+      "TabsTrigger": 16,
+      "TabsTriggerLabel": 10,
     },
   },
 }
@@ -1677,42 +1607,40 @@ exports[`tabs > swipeable > select tab 3 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 10,
+    "total": 8,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
+    "AccessibilityElementScope": 2,
     "Context": 7,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
+    "TabsTriggerLabel": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 6,
-      "total": 12,
+      "total": 10,
     },
     "renders": {
-      "AccessibilityElementScope": 9,
-      "Context": 27,
+      "AccessibilityElementScope": 8,
+      "Context": 30,
       "Example": 2,
       "Memo(TabsProvider)": 4,
       "TabsCarousel": 6,
       "TabsCarouselCamera": 6,
-      "TabsContent": 12,
+      "TabsContent": 11,
       "TabsIndicator": 4,
       "TabsList": 8,
       "TabsProvider": 4,
       "TabsRoot": 6,
-      "TabsTrigger": 15,
-      "TabsTriggerLabel": 9,
-      "TabsTriggerStateProvider": 4,
+      "TabsTrigger": 14,
+      "TabsTriggerLabel": 8,
     },
   },
 }
@@ -1726,7 +1654,7 @@ exports[`tabs > tone-transparent > mount 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 9,
+    "Context": 11,
     "Example": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -1736,7 +1664,6 @@ exports[`tabs > tone-transparent > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -1749,7 +1676,7 @@ exports[`tabs > tone-transparent > rerender 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 3,
-    "Context": 6,
+    "Context": 7,
     "Example": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -1759,7 +1686,6 @@ exports[`tabs > tone-transparent > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 6,
     "TabsTriggerLabel": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1768,7 +1694,7 @@ exports[`tabs > tone-transparent > rerender 1`] = `
     },
     "renders": {
       "AccessibilityElementScope": 6,
-      "Context": 15,
+      "Context": 18,
       "Example": 2,
       "Memo(TabsProvider)": 3,
       "TabsContent": 9,
@@ -1778,7 +1704,6 @@ exports[`tabs > tone-transparent > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }

@@ -87,7 +87,10 @@ export interface LoopScrollRootProps extends Omit<ViewProps, "children"> {
 }
 
 export interface LoopScrollTrackProps extends Omit<ViewProps, "children"> {
-  /** 항목 내용을 렌더링합니다. Track이 항목마다 `itemSize` 높이의 `<view>`로 감쌉니다. */
+  /**
+   * 항목 내용을 렌더링합니다. Track이 항목마다 `itemSize` 높이의 `<view>`로 감쌉니다.
+   * 함수가 바뀌면 모든 항목을 다시 렌더링하므로 `useCallback` 등으로 안정된 함수를 전달하는 것을 권장합니다.
+   */
   children: (item: LoopScrollItem) => React.ReactNode;
 }
 
@@ -834,9 +837,16 @@ export const LoopScrollTrack = React.forwardRef<unknown, LoopScrollTrackProps>((
         style={moverStyle}
       >
         {context.items.map((item) => (
-          <LoopScrollTrackItem key={item.virtualIndex} item={item} context={context}>
-            {children(item)}
-          </LoopScrollTrackItem>
+          <LoopScrollTrackItem
+            key={item.virtualIndex}
+            index={item.index}
+            virtualIndex={item.virtualIndex}
+            isClone={item.isClone}
+            selected={item.index === context.selectedIndex}
+            itemSize={context.itemSize}
+            stateRef={context.stateRef}
+            render={children}
+          />
         ))}
       </view>
     </view>
@@ -844,17 +854,24 @@ export const LoopScrollTrack = React.forwardRef<unknown, LoopScrollTrackProps>((
 });
 LoopScrollTrack.displayName = "LoopScrollTrack";
 
-function LoopScrollTrackItem({
-  item,
-  context,
-  children,
-}: {
-  item: LoopScrollItem;
-  context: LoopScrollContextValue;
-  children: React.ReactNode;
-}) {
-  const { virtualIndex } = item;
-  const { stateRef, itemSize } = context;
+interface LoopScrollTrackItemProps extends LoopScrollItem {
+  selected: boolean;
+  itemSize: number;
+  stateRef: React.RefObject<EngineState>;
+  render: LoopScrollTrackProps["children"];
+}
+
+// Props are primitives and stable references, so a selection change rerenders only the items whose
+// `selected` flipped. A new `render` identity still rerenders every item to pick up new output.
+const LoopScrollTrackItem = React.memo(function LoopScrollTrackItem({
+  index,
+  virtualIndex,
+  isClone,
+  selected,
+  itemSize,
+  stateRef,
+  render,
+}: LoopScrollTrackItemProps) {
   const handleTouchStart = React.useCallback(() => {
     "main thread";
     stateRef.current.pressedVirtualIndex = virtualIndex;
@@ -871,15 +888,15 @@ function LoopScrollTrackItem({
   );
   return (
     <view
-      className={item.index === context.selectedIndex ? SELECTED_ITEM_CLASS_NAME : ITEM_CLASS_NAME}
+      className={selected ? SELECTED_ITEM_CLASS_NAME : ITEM_CLASS_NAME}
       style={style}
-      accessibility-elements-hidden={item.isClone ? true : undefined}
+      accessibility-elements-hidden={isClone ? true : undefined}
       main-thread:bindtouchstart={handleTouchStart}
     >
-      {children}
+      {render({ index, virtualIndex, isClone })}
     </view>
   );
-}
+});
 
 /**
  * 가운데 항목 한 칸(`itemSize`) 높이로 안쪽 `LoopScroll.Track`을 잘라 보여주는 `<view>`입니다.
