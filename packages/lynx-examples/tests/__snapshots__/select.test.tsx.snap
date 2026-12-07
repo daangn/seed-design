@@ -1394,10 +1394,10 @@ exports[`select > custom-label > select enabled item 1`] = `
 {
   "commits": {
     "nonEmpty": 19,
-    "total": 29,
+    "total": 28,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "ForwardRef(IconFigureBikeLine)": 3,
@@ -1409,7 +1409,7 @@ exports[`select > custom-label > select enabled item 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -1427,7 +1427,7 @@ exports[`select > custom-label > select enabled item 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 29,
-      "total": 57,
+      "total": 56,
     },
     "renders": {
       "Badge": 4,
@@ -1435,7 +1435,7 @@ exports[`select > custom-label > select enabled item 1`] = `
       "BadgeRoot": 4,
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 81,
+      "Context": 79,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCarLine)": 2,
@@ -1451,7 +1451,7 @@ exports[`select > custom-label > select enabled item 1`] = `
       "SafeAreaProbeFallback": 8,
       "SelectContent": 20,
       "SelectGroup": 10,
-      "SelectItem": 15,
+      "SelectItem": 14,
       "SelectItemBody": 8,
       "SelectItemIndicator": 8,
       "SelectItemLabel": 8,
@@ -1710,10 +1710,10 @@ exports[`select > disabled > select enabled item 1`] = `
 {
   "commits": {
     "nonEmpty": 16,
-    "total": 29,
+    "total": 28,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -1723,7 +1723,7 @@ exports[`select > disabled > select enabled item 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -1741,12 +1741,12 @@ exports[`select > disabled > select enabled item 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 49,
+      "total": 48,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 106,
+      "Context": 104,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 5,
@@ -1758,7 +1758,7 @@ exports[`select > disabled > select enabled item 1`] = `
       "SafeAreaProbeFallback": 10,
       "SelectContent": 28,
       "SelectGroup": 16,
-      "SelectItem": 23,
+      "SelectItem": 22,
       "SelectItemBody": 12,
       "SelectItemIndicator": 12,
       "SelectItemLabel": 12,
@@ -1835,12 +1835,12 @@ exports[`select > disabled > tap disabled trigger 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 49,
+      "total": 48,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 106,
+      "Context": 104,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 5,
@@ -1852,7 +1852,7 @@ exports[`select > disabled > tap disabled trigger 1`] = `
       "SafeAreaProbeFallback": 10,
       "SelectContent": 28,
       "SelectGroup": 16,
-      "SelectItem": 23,
+      "SelectItem": 22,
       "SelectItemBody": 12,
       "SelectItemIndicator": 12,
       "SelectItemLabel": 12,
@@ -1947,10 +1947,10 @@ exports[`select > field > default select 바나나 1`] = `
 {
   "commits": {
     "nonEmpty": 16,
-    "total": 29,
+    "total": 28,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -1960,7 +1960,7 @@ exports[`select > field > default select 바나나 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -1978,12 +1978,12 @@ exports[`select > field > default select 바나나 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 49,
+      "total": 48,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 8,
-      "Context": 114,
+      "Context": 112,
       "Example": 2,
       "FieldDescription": 4,
       "FieldErrorMessage": 4,
@@ -2000,7 +2000,7 @@ exports[`select > field > default select 바나나 1`] = `
       "SafeAreaProbeFallback": 10,
       "SelectContent": 28,
       "SelectGroup": 16,
-      "SelectItem": 27,
+      "SelectItem": 26,
       "SelectItemBody": 14,
       "SelectItemIndicator": 14,
       "SelectItemLabel": 14,
@@ -2049,12 +2049,12 @@ exports[`select > field > invalid open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 33,
-      "total": 67,
+      "total": 66,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 8,
-      "Context": 127,
+      "Context": 125,
       "Example": 2,
       "FieldDescription": 4,
       "FieldErrorMessage": 4,
@@ -2071,7 +2071,7 @@ exports[`select > field > invalid open 1`] = `
       "SafeAreaProbeFallback": 12,
       "SelectContent": 32,
       "SelectGroup": 18,
-      "SelectItem": 27,
+      "SelectItem": 26,
       "SelectItemBody": 14,
       "SelectItemIndicator": 14,
       "SelectItemLabel": 14,
@@ -2095,10 +2095,10 @@ exports[`select > field > invalid select 체리 1`] = `
 {
   "commits": {
     "nonEmpty": 13,
-    "total": 25,
+    "total": 23,
   },
   "renders": {
-    "Context": 19,
+    "Context": 15,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -2108,7 +2108,7 @@ exports[`select > field > invalid select 체리 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -2126,12 +2126,12 @@ exports[`select > field > invalid select 체리 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 46,
-      "total": 92,
+      "total": 89,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 8,
-      "Context": 146,
+      "Context": 140,
       "Example": 2,
       "FieldDescription": 4,
       "FieldErrorMessage": 4,
@@ -2148,7 +2148,7 @@ exports[`select > field > invalid select 체리 1`] = `
       "SafeAreaProbeFallback": 14,
       "SelectContent": 36,
       "SelectGroup": 20,
-      "SelectItem": 30,
+      "SelectItem": 27,
       "SelectItemBody": 15,
       "SelectItemIndicator": 15,
       "SelectItemLabel": 15,
@@ -2329,12 +2329,12 @@ exports[`select > format-value > comma close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 22,
-      "total": 53,
+      "total": 51,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 116,
+      "Context": 112,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 11,
@@ -2347,7 +2347,7 @@ exports[`select > format-value > comma close 1`] = `
       "SafeAreaProbeFallback": 11,
       "SelectContent": 30,
       "SelectGroup": 16,
-      "SelectItem": 27,
+      "SelectItem": 25,
       "SelectItemBody": 13,
       "SelectItemIndicator": 13,
       "SelectItemLabel": 13,
@@ -2436,10 +2436,10 @@ exports[`select > format-value > comma toggle 체리 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 15,
+    "total": 13,
   },
   "renders": {
-    "Context": 12,
+    "Context": 8,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 1,
     "InternalIcon": 2,
@@ -2448,7 +2448,7 @@ exports[`select > format-value > comma toggle 체리 1`] = `
     "SafeAreaProbe": 1,
     "SafeAreaProbeFallback": 1,
     "SelectContent": 2,
-    "SelectItem": 3,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -2465,12 +2465,12 @@ exports[`select > format-value > comma toggle 체리 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 14,
-      "total": 35,
+      "total": 33,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 103,
+      "Context": 99,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 11,
@@ -2483,7 +2483,7 @@ exports[`select > format-value > comma toggle 체리 1`] = `
       "SafeAreaProbeFallback": 9,
       "SelectContent": 26,
       "SelectGroup": 14,
-      "SelectItem": 27,
+      "SelectItem": 25,
       "SelectItemBody": 13,
       "SelectItemIndicator": 13,
       "SelectItemLabel": 13,
@@ -2648,12 +2648,12 @@ exports[`select > format-value > summary close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 43,
-      "total": 104,
+      "total": 100,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 154,
+      "Context": 146,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 11,
@@ -2666,7 +2666,7 @@ exports[`select > format-value > summary close 1`] = `
       "SafeAreaProbeFallback": 16,
       "SelectContent": 40,
       "SelectGroup": 20,
-      "SelectItem": 30,
+      "SelectItem": 26,
       "SelectItemBody": 14,
       "SelectItemIndicator": 14,
       "SelectItemLabel": 14,
@@ -2714,12 +2714,12 @@ exports[`select > format-value > summary open 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 30,
-      "total": 71,
+      "total": 69,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 129,
+      "Context": 125,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 11,
@@ -2732,7 +2732,7 @@ exports[`select > format-value > summary open 1`] = `
       "SafeAreaProbeFallback": 13,
       "SelectContent": 34,
       "SelectGroup": 18,
-      "SelectItem": 27,
+      "SelectItem": 25,
       "SelectItemBody": 13,
       "SelectItemIndicator": 13,
       "SelectItemLabel": 13,
@@ -2755,10 +2755,10 @@ exports[`select > format-value > summary toggle 체리 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 15,
+    "total": 13,
   },
   "renders": {
-    "Context": 12,
+    "Context": 8,
     "ForwardRef(IconChevronDownSmallLine)": 1,
     "InternalIcon": 1,
     "OverlaySafeAreaProvider": 1,
@@ -2766,7 +2766,7 @@ exports[`select > format-value > summary toggle 체리 1`] = `
     "SafeAreaProbe": 1,
     "SafeAreaProbeFallback": 1,
     "SelectContent": 2,
-    "SelectItem": 3,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -2783,12 +2783,12 @@ exports[`select > format-value > summary toggle 체리 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 35,
-      "total": 86,
+      "total": 82,
     },
     "renders": {
       "Box": 4,
       "ClassNamesProvider": 4,
-      "Context": 141,
+      "Context": 133,
       "Example": 2,
       "FieldRoot": 8,
       "ForwardRef(IconCheckmarkFatFill)": 11,
@@ -2801,7 +2801,7 @@ exports[`select > format-value > summary toggle 체리 1`] = `
       "SafeAreaProbeFallback": 14,
       "SelectContent": 36,
       "SelectGroup": 18,
-      "SelectItem": 30,
+      "SelectItem": 26,
       "SelectItemBody": 14,
       "SelectItemIndicator": 14,
       "SelectItemLabel": 14,
@@ -3008,10 +3008,10 @@ exports[`select > groups > select 파리 1`] = `
 {
   "commits": {
     "nonEmpty": 21,
-    "total": 40,
+    "total": 33,
   },
   "renders": {
-    "Context": 33,
+    "Context": 19,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -3022,7 +3022,7 @@ exports[`select > groups > select 파리 1`] = `
     "SelectContent": 4,
     "SelectGroup": 6,
     "SelectGroupLabel": 6,
-    "SelectItem": 9,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -3040,12 +3040,12 @@ exports[`select > groups > select 파리 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 35,
-      "total": 65,
+      "total": 58,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 115,
+      "Context": 101,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 3,
@@ -3058,7 +3058,7 @@ exports[`select > groups > select 파리 1`] = `
       "SelectContent": 18,
       "SelectGroup": 30,
       "SelectGroupLabel": 24,
-      "SelectItem": 45,
+      "SelectItem": 38,
       "SelectItemBody": 20,
       "SelectItemIndicator": 20,
       "SelectItemLabel": 20,
@@ -3260,10 +3260,10 @@ exports[`select > long-list > select 14:30 1`] = `
 {
   "commits": {
     "nonEmpty": 16,
-    "total": 74,
+    "total": 28,
   },
   "renders": {
-    "Context": 109,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -3273,7 +3273,7 @@ exports[`select > long-list > select 14:30 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 48,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -3291,12 +3291,12 @@ exports[`select > long-list > select 14:30 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 94,
+      "total": 48,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 341,
+      "Context": 249,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 3,
@@ -3308,7 +3308,7 @@ exports[`select > long-list > select 14:30 1`] = `
       "SafeAreaProbeFallback": 7,
       "SelectContent": 18,
       "SelectGroup": 10,
-      "SelectItem": 240,
+      "SelectItem": 194,
       "SelectItemBody": 98,
       "SelectItemIndicator": 98,
       "SelectItemLabel": 98,
@@ -3356,12 +3356,12 @@ exports[`select > multiple > close 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 27,
-      "total": 70,
+      "total": 64,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 97,
+      "Context": 85,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 5,
@@ -3373,7 +3373,7 @@ exports[`select > multiple > close 1`] = `
       "SafeAreaProbeFallback": 9,
       "SelectContent": 22,
       "SelectGroup": 10,
-      "SelectItem": 24,
+      "SelectItem": 18,
       "SelectItemBody": 10,
       "SelectItemIndicator": 10,
       "SelectItemLabel": 10,
@@ -3396,10 +3396,10 @@ exports[`select > multiple > deselect 사과 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 16,
+    "total": 13,
   },
   "renders": {
-    "Context": 14,
+    "Context": 8,
     "ForwardRef(IconChevronDownSmallLine)": 1,
     "InternalIcon": 1,
     "OverlaySafeAreaProvider": 1,
@@ -3407,7 +3407,7 @@ exports[`select > multiple > deselect 사과 1`] = `
     "SafeAreaProbe": 1,
     "SafeAreaProbeFallback": 1,
     "SelectContent": 2,
-    "SelectItem": 4,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -3424,12 +3424,12 @@ exports[`select > multiple > deselect 사과 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 19,
-      "total": 52,
+      "total": 46,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 84,
+      "Context": 72,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 5,
@@ -3441,7 +3441,7 @@ exports[`select > multiple > deselect 사과 1`] = `
       "SafeAreaProbeFallback": 7,
       "SelectContent": 18,
       "SelectGroup": 8,
-      "SelectItem": 24,
+      "SelectItem": 18,
       "SelectItemBody": 10,
       "SelectItemIndicator": 10,
       "SelectItemLabel": 10,
@@ -3643,10 +3643,10 @@ exports[`select > multiple > select 바나나 1`] = `
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 16,
+    "total": 13,
   },
   "renders": {
-    "Context": 14,
+    "Context": 8,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 1,
     "InternalIcon": 2,
@@ -3655,7 +3655,7 @@ exports[`select > multiple > select 바나나 1`] = `
     "SafeAreaProbe": 1,
     "SafeAreaProbeFallback": 1,
     "SelectContent": 2,
-    "SelectItem": 4,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -3672,12 +3672,12 @@ exports[`select > multiple > select 바나나 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 14,
-      "total": 36,
+      "total": 33,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 70,
+      "Context": 64,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 5,
@@ -3689,7 +3689,7 @@ exports[`select > multiple > select 바나나 1`] = `
       "SafeAreaProbeFallback": 6,
       "SelectContent": 16,
       "SelectGroup": 8,
-      "SelectItem": 20,
+      "SelectItem": 17,
       "SelectItemBody": 9,
       "SelectItemIndicator": 9,
       "SelectItemLabel": 9,
@@ -4327,10 +4327,10 @@ exports[`select > placement > select 바나나 1`] = `
 {
   "commits": {
     "nonEmpty": 16,
-    "total": 29,
+    "total": 28,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -4340,7 +4340,7 @@ exports[`select > placement > select 바나나 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -4358,12 +4358,12 @@ exports[`select > placement > select 바나나 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 49,
+      "total": 48,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 71,
+      "Context": 69,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 3,
@@ -4375,7 +4375,7 @@ exports[`select > placement > select 바나나 1`] = `
       "SafeAreaProbeFallback": 7,
       "SelectContent": 18,
       "SelectGroup": 10,
-      "SelectItem": 15,
+      "SelectItem": 14,
       "SelectItemBody": 8,
       "SelectItemIndicator": 8,
       "SelectItemLabel": 8,
@@ -4577,10 +4577,10 @@ exports[`select > preview > select 바나나 1`] = `
 {
   "commits": {
     "nonEmpty": 16,
-    "total": 29,
+    "total": 28,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -4590,7 +4590,7 @@ exports[`select > preview > select 바나나 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemIndicator": 2,
     "SelectItemLabel": 2,
@@ -4608,12 +4608,12 @@ exports[`select > preview > select 바나나 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 25,
-      "total": 49,
+      "total": 48,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 71,
+      "Context": 69,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 3,
@@ -4625,7 +4625,7 @@ exports[`select > preview > select 바나나 1`] = `
       "SafeAreaProbeFallback": 7,
       "SelectContent": 18,
       "SelectGroup": 10,
-      "SelectItem": 15,
+      "SelectItem": 14,
       "SelectItemBody": 8,
       "SelectItemIndicator": 8,
       "SelectItemLabel": 8,
@@ -5224,10 +5224,10 @@ exports[`select > with-description > select 빠른 배송 1`] = `
 {
   "commits": {
     "nonEmpty": 18,
-    "total": 31,
+    "total": 30,
   },
   "renders": {
-    "Context": 19,
+    "Context": 17,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "InternalIcon": 3,
@@ -5237,7 +5237,7 @@ exports[`select > with-description > select 빠른 배송 1`] = `
     "SafeAreaProbeFallback": 2,
     "SelectContent": 4,
     "SelectGroup": 2,
-    "SelectItem": 3,
+    "SelectItem": 2,
     "SelectItemBody": 2,
     "SelectItemDescription": 2,
     "SelectItemIndicator": 2,
@@ -5256,12 +5256,12 @@ exports[`select > with-description > select 빠른 배송 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 27,
-      "total": 51,
+      "total": 50,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 71,
+      "Context": 69,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 3,
@@ -5273,7 +5273,7 @@ exports[`select > with-description > select 빠른 배송 1`] = `
       "SafeAreaProbeFallback": 7,
       "SelectContent": 18,
       "SelectGroup": 10,
-      "SelectItem": 15,
+      "SelectItem": 14,
       "SelectItemBody": 8,
       "SelectItemDescription": 8,
       "SelectItemIndicator": 8,
@@ -5494,10 +5494,10 @@ exports[`select > with-prefix-icon > select 전체 공개 1`] = `
 {
   "commits": {
     "nonEmpty": 18,
-    "total": 30,
+    "total": 26,
   },
   "renders": {
-    "Context": 24,
+    "Context": 16,
     "ForwardRef(IconCheckmarkFatFill)": 1,
     "ForwardRef(IconChevronDownSmallLine)": 2,
     "ForwardRef(IconGlobeLine)": 3,
@@ -5509,7 +5509,7 @@ exports[`select > with-prefix-icon > select 전체 공개 1`] = `
     "SelectContent": 4,
     "SelectGroup": 4,
     "SelectGroupLabel": 4,
-    "SelectItem": 5,
+    "SelectItem": 1,
     "SelectItemBody": 1,
     "SelectItemIndicator": 1,
     "SelectItemLabel": 1,
@@ -5527,12 +5527,12 @@ exports[`select > with-prefix-icon > select 전체 공개 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 31,
-      "total": 61,
+      "total": 57,
     },
     "renders": {
       "Box": 2,
       "ClassNamesProvider": 2,
-      "Context": 93,
+      "Context": 85,
       "Example": 2,
       "FieldRoot": 4,
       "ForwardRef(IconCheckmarkFatFill)": 1,
@@ -5549,7 +5549,7 @@ exports[`select > with-prefix-icon > select 전체 공개 1`] = `
       "SelectContent": 20,
       "SelectGroup": 20,
       "SelectGroupLabel": 16,
-      "SelectItem": 25,
+      "SelectItem": 21,
       "SelectItemBody": 11,
       "SelectItemIndicator": 11,
       "SelectItemLabel": 11,

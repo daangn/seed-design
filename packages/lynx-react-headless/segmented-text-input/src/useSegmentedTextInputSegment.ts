@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ForwardedRef,
 } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
@@ -15,14 +16,20 @@ import {
   type UseTextFieldInputReturn,
   type UseTextFieldReturn,
 } from "@seed-design/lynx-react-text-field";
+import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import { digitsOnly, normalizeBirthDate } from "./normalize.js";
-import { useSegmentedTextInputContext } from "./useSegmentedTextInputContext.js";
+import { useSegmentedTextInputSegmentDependencies } from "./useSegmentedTextInputContext.js";
 
 const noop = () => {};
 const identity = (value: string) => value;
 
 // `useTextFieldInput`이 무제한 `maxlength`로 쓰는 32비트 센티널과 같은 값.
 const NATIVE_TEXT_MAX_LENGTH_UNLIMITED = 2_147_483_647;
+
+/** Root 값 중 `index` Segment의 값만 구독해, 다른 Segment의 값이 바뀌어도 렌더링되지 않게 한다. */
+function useSegmentValue(valuesStore: ValueStore<string[]>, index: number): string {
+  return useSyncExternalStore(valuesStore.subscribe, () => valuesStore.getSnapshot()[index] ?? "");
+}
 
 export interface UseSegmentedTextInputSegmentProps {
   /** 자리 수. */
@@ -45,10 +52,10 @@ export interface UseSegmentedTextInputSegmentReturn {
 export function useSegmentedTextInputSegment({
   length,
 }: UseSegmentedTextInputSegmentProps): UseSegmentedTextInputSegmentReturn {
-  const ctx = useSegmentedTextInputContext();
+  const ctx = useSegmentedTextInputSegmentDependencies();
   const [segmentKey] = useState(() => ({}));
   const index = ctx.claimSegment(segmentKey);
-  const value = ctx.values[index] ?? "";
+  const value = useSegmentValue(ctx.valuesStore, index);
 
   const { releaseSegment, setSegmentFocused } = ctx;
   useEffect(() => () => releaseSegment(segmentKey), [releaseSegment, segmentKey]);
@@ -183,9 +190,9 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
     bindblur,
     ...otherProps
   } = props;
-  const ctx = useSegmentedTextInputContext();
+  const ctx = useSegmentedTextInputSegmentDependencies();
   const index = ctx.getSegmentIndex(segmentKey);
-  const value = ctx.values[index] ?? "";
+  const value = useSegmentValue(ctx.valuesStore, index);
   const normalize = normalizeProp ?? (type === "text" || type === "email" ? identity : digitsOnly);
   const isBirthDate = autoComplete?.split(/\s+/).includes("bday") ?? false;
 

@@ -1,15 +1,44 @@
-import { createContext, useContext, type Provider } from "@lynx-js/react";
-import type { UseFileUploadReturn } from "./useFileUpload.js";
+import {
+  createContext,
+  createElement,
+  memo,
+  useContext,
+  type Provider,
+  type ProviderProps,
+} from "@lynx-js/react";
+import type { FileUploadDependencies, UseFileUploadReturn } from "./useFileUpload.js";
 import type { UseFileUploadItemReturn } from "./useFileUploadItem.js";
 
 export interface UseFileUploadContext extends UseFileUploadReturn {}
 
 const FileUploadContext = createContext<UseFileUploadContext | null>(null);
+const DependenciesContext = createContext<FileUploadDependencies | null>(null);
 
-export const FileUploadProvider: Provider<UseFileUploadContext | null> = FileUploadContext.Provider;
+/** `useFileUpload` 결과와 그 `dependencies`를 하위 요소에 제공합니다. */
+export const FileUploadProvider: Provider<UseFileUploadContext | null> = memo(
+  function FileUploadProvider({ value, children }: ProviderProps<UseFileUploadContext | null>) {
+    return createElement(
+      FileUploadContext.Provider,
+      { value },
+      createElement(DependenciesContext.Provider, { value: value?.dependencies ?? null }, children),
+    );
+  },
+);
+
+/**
+ * `useFileUpload`의 `dependencies`를 읽습니다. 첨부 항목 상태가 바뀌어도 렌더링되지 않으므로
+ * 첨부 목록 전체가 필요하지 않은 요소는 `useFileUploadContext` 대신 이 훅을 씁니다.
+ * `FileUploadRoot` 안에서 호출합니다.
+ */
+export function useFileUploadDependencies(): FileUploadDependencies {
+  const context = useContext(DependenciesContext);
+  if (!context) throw new Error("useFileUploadDependencies must be used within a FileUploadRoot");
+  return context;
+}
 
 /**
  * `FileUploadRoot`가 내려준 `useFileUpload` 결과를 하위 요소에서 읽습니다.
+ * 첨부 항목 상태가 바뀔 때마다 렌더링되므로 목록 전체가 필요하지 않으면 `useFileUploadDependencies`를 씁니다.
  * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useFileUploadContext<T extends boolean | undefined = true>({

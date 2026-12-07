@@ -15,7 +15,11 @@ import type {
   Rect,
   SafeAreaProbeNodes,
 } from "@seed-design/lynx-react-floating";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  useControllableState,
+  useValueStore,
+  type ValueStore,
+} from "@seed-design/lynx-react-use-controllable-state";
 
 function isSameRect(previous: Rect | null, next: Rect | null): boolean {
   return (
@@ -120,6 +124,11 @@ export interface UseSelectProps {
 
 export interface UseSelectReturn {
   value: string[];
+  /**
+   * 선택 값을 구독하는 store입니다. 항목처럼 선택 여부만 필요한 요소는 `useSyncExternalStore`로
+   * 구독해 선택이 바뀐 요소만 렌더링되게 합니다.
+   */
+  valueStore: ValueStore<string[]>;
   selectedItems: SelectSelectedItem[];
   /** 값이 하나이고 등록된 항목이면 그 항목입니다. */
   selectedItem: SelectSelectedItem | undefined;
@@ -211,6 +220,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     defaultValue,
     onChange: onValueChange,
   });
+  const valueStore = useValueStore(value);
   const [open, setOpenState] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -313,13 +323,15 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     setTriggerRect(null);
     setPositionedEpoch(null);
   }, []);
-  // 열림 상태가 바뀌어도 항목 context가 그대로이도록 selectValue는 최신 setOpen을 ref로 읽습니다.
+  // 열림·선택 상태가 바뀌어도 항목 context가 그대로이도록 selectValue는 최신 setOpen을 ref로, 현재 값을
+  // store로 읽습니다.
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
   const selectValue = useCallback(
     (itemValue: string, event: BaseEvent) => {
       "background only";
       if (disabled || readOnly) return;
+      const value = valueStore.getSnapshot();
       const next = multiple
         ? value.includes(itemValue)
           ? value.filter((entry) => entry !== itemValue)
@@ -328,7 +340,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
       if (!isSameValue(value, next)) setValueState(next);
       if (!multiple) setOpenRef.current(false, { reason: "itemSelect", event });
     },
-    [disabled, multiple, readOnly, setValueState, value],
+    [disabled, multiple, readOnly, setValueState, valueStore],
   );
   const registerItem = useCallback((itemValue: string, entry: SelectItemEntry) => {
     setRegistry((current) => {
@@ -357,6 +369,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
   return useMemo(
     () => ({
       value,
+      valueStore,
       selectedItems,
       selectedItem,
       selectedItemNodeRef,
@@ -394,6 +407,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     }),
     [
       value,
+      valueStore,
       selectedItems,
       selectedItem,
       selectedItemNodeRef,

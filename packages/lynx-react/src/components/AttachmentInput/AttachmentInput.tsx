@@ -26,7 +26,7 @@ import {
   FileUploadItemSize,
   FileUploadRoot,
   useFileUpload,
-  useFileUploadContext,
+  useFileUploadDependencies,
   useFileUploadItem,
   useFileUploadTrigger,
   type FileEntry,
@@ -267,9 +267,9 @@ export const AttachmentInputTriggerIcon = React.forwardRef<
   NodesRef,
   AttachmentInputTriggerIconProps
 >(({ image, general, children, className, ...nativeProps }, forwardedRef) => {
-  const context = useFileUploadContext();
-  const classes = attachmentInputTrigger({ pressed: false, disabled: context.triggerDisabled });
-  const icon = context.acceptType === "image" ? (image ?? children) : (general ?? children);
+  const { acceptType, triggerDisabled } = useFileUploadDependencies();
+  const classes = attachmentInputTrigger({ pressed: false, disabled: triggerDisabled });
+  const icon = acceptType === "image" ? (image ?? children) : (general ?? children);
   if (!React.isValidElement<LynxIconElementProps>(icon)) return null;
 
   return (
@@ -294,8 +294,12 @@ export const AttachmentInputTriggerItemCount = React.forwardRef<
   NodesRef,
   AttachmentInputTriggerItemCountProps
 >(({ children, className, ...nativeProps }, forwardedRef) => {
-  const context = useFileUploadContext();
-  const classes = attachmentInputTrigger({ pressed: false, disabled: context.triggerDisabled });
+  const { acceptedFileEntriesStore, maxFiles, triggerDisabled } = useFileUploadDependencies();
+  const count = React.useSyncExternalStore(
+    acceptedFileEntriesStore.subscribe,
+    () => acceptedFileEntriesStore.getSnapshot().length,
+  );
+  const classes = attachmentInputTrigger({ pressed: false, disabled: triggerDisabled });
   return (
     <triggerRecipe.ClassNamesProvider value={classes}>
       <view
@@ -303,8 +307,8 @@ export const AttachmentInputTriggerItemCount = React.forwardRef<
         className={clsx(classes.itemCountArea, className)}
       >
         {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
-        <text className={classes.itemCount}>{String(context.currentFileEntryCount)}</text>
-        <text className={classes.maxItemCount}>/{context.maxFiles}</text>
+        <text className={classes.itemCount}>{String(count)}</text>
+        <text className={classes.maxItemCount}>/{maxFiles}</text>
         {children}
       </view>
     </triggerRecipe.ClassNamesProvider>
@@ -323,7 +327,7 @@ export interface AttachmentInputItemProps
  */
 export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputItemProps>(
   ({ fileEntry, children, className, ...props }, forwardedRef) => {
-    const root = useFileUploadContext();
+    const root = useFileUploadDependencies();
     const [variantProps, nativeProps] = attachmentInputItem.splitVariantProps(props);
     const type = variantProps.type ?? root.acceptType ?? "general";
     const classes = attachmentInputItem({
@@ -514,7 +518,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
     { children, className, bindtap, "main-thread:bindtap": mainThreadBindtap, ...nativeProps },
     forwardedRef,
   ) => {
-    const context = useFileUploadContext();
+    const context = useFileUploadDependencies();
     const classes = itemRecipe.useClassNames();
     const {
       pressed: _pressed,
@@ -592,7 +596,7 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
   AttachmentInputItemRemoveButtonProps
 >(({ children, className, ...props }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
-  const { readOnly } = useFileUploadContext();
+  const { readOnly } = useFileUploadDependencies();
   const { pressed, bindtouchstart, bindtouchend, bindtouchcancel } = usePressTap({
     disabled: readOnly,
   });

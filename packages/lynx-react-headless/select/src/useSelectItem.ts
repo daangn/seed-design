@@ -3,13 +3,14 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useSyncExternalStore,
   type ForwardedRef,
   type ReactNode,
 } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
-import { useSelectItemsContext } from "./useSelectContext.js";
+import { useSelectItemDependencies } from "./useSelectContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
@@ -97,11 +98,13 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
-  const context = useSelectItemsContext();
-  const { registerItem, unregisterItem, selectValue } = context;
+  const context = useSelectItemDependencies();
+  const { valueStore, registerItem, unregisterItem, selectValue } = context;
   const nodeRef = useRef<NodesRef | null>(null);
   const disabled = context.disabled || context.readOnly || disabledProp || readOnly;
-  const selected = context.value.includes(value);
+  const selected = useSyncExternalStore(valueStore.subscribe, () =>
+    valueStore.getSnapshot().includes(value),
+  );
   const textValue = textValueProp ?? (typeof label === "string" ? label : value);
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {

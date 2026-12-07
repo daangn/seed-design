@@ -1,6 +1,10 @@
 import * as React from "@lynx-js/react";
 import type { MainThread, NodesRef } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  useControllableState,
+  useValueStore,
+  type ValueStore,
+} from "@seed-design/lynx-react-use-controllable-state";
 import {
   areTabsTransitionsEnabled,
   getTabsOrderedItems,
@@ -26,7 +30,14 @@ export interface UseTabsProps {
 }
 export interface UseTabsReturn {
   value: string | undefined;
+  /**
+   * 선택 값을 구독하는 store입니다. Trigger·Content처럼 선택 여부만 필요한 요소는
+   * `useSyncExternalStore`로 구독해 선택이 바뀐 요소만 렌더링되게 합니다.
+   */
+  valueStore: ValueStore<string | undefined>;
   visualValue: string | undefined;
+  /** `visualValue`를 구독하는 store입니다. */
+  visualValueStore: ValueStore<string | undefined>;
   items: { value: string; disabled: boolean }[];
   pagerValues: string[];
   indicatorIndex: number;
@@ -69,6 +80,7 @@ export function useTabs({
       if (nextValue !== undefined) onValueChange?.(nextValue);
     },
   });
+  const valueStore = useValueStore(value);
   const [items, setItems] = React.useState<{ value: string; disabled: boolean }[]>([]);
   const [contentValues, setContentValues] = React.useState<string[]>([]);
   const [indicatorValue, setIndicatorValue] = React.useState<string | undefined>();
@@ -116,6 +128,7 @@ export function useTabs({
   }, [measured]);
   const transitionsEnabled = measured && measuredBefore;
   const visualValue = indicatorValue ?? value;
+  const visualValueStore = useValueStore(visualValue);
   const indicatorIndex = items.findIndex((item) => item.value === value);
   const selectedPagerIndex = value === undefined ? -1 : pagerValues.indexOf(value);
   const publishStateRef = React.useRef({
@@ -307,7 +320,9 @@ export function useTabs({
   const contextValue = React.useMemo<UseTabsReturn>(
     () => ({
       value,
+      valueStore,
       visualValue,
+      visualValueStore,
       items,
       pagerValues,
       indicatorIndex,
@@ -328,7 +343,9 @@ export function useTabs({
     }),
     [
       value,
+      valueStore,
       visualValue,
+      visualValueStore,
       items,
       pagerValues,
       indicatorIndex,

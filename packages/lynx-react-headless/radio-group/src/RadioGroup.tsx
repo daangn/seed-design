@@ -1,7 +1,7 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { useRadioGroup, type UseRadioGroupProps } from "./useRadioGroup.js";
-import { RadioGroupProvider, useRadioGroupContext } from "./useRadioGroupContext.js";
+import { RadioGroupProvider, useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 import { useRadioGroupItem, type UseRadioGroupItemProps } from "./useRadioGroupItem.js";
 import { RadioGroupItemProvider, useRadioGroupItemContext } from "./useRadioGroupItemContext.js";
 
@@ -57,7 +57,7 @@ export interface RadioGroupLabelProps extends TextProps {}
  */
 export const RadioGroupLabel = React.forwardRef<unknown, RadioGroupLabelProps>((props, ref) => {
   const { children, ...nativeProps } = props;
-  useRadioGroupContext();
+  useRadioGroupItemDependencies();
 
   return (
     <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>
@@ -75,7 +75,7 @@ export interface RadioGroupDescriptionProps extends TextProps {}
 export const RadioGroupDescription = React.forwardRef<unknown, RadioGroupDescriptionProps>(
   (props, ref) => {
     const { children, ...nativeProps } = props;
-    useRadioGroupContext();
+    useRadioGroupItemDependencies();
 
     return (
       <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>
@@ -95,7 +95,7 @@ export interface RadioGroupErrorMessageProps extends TextProps {}
 export const RadioGroupErrorMessage = React.forwardRef<unknown, RadioGroupErrorMessageProps>(
   (props, ref) => {
     const { children, ...nativeProps } = props;
-    useRadioGroupContext();
+    useRadioGroupItemDependencies();
 
     return (
       <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>

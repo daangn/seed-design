@@ -6,6 +6,7 @@ import { useFileUpload, type UseFileUploadProps } from "./useFileUpload.js";
 import {
   FileUploadProvider,
   useFileUploadContext,
+  useFileUploadDependencies,
   useFileUploadItemContext,
   type UseFileUploadContext,
 } from "./useFileUploadContext.js";
@@ -250,7 +251,7 @@ export const FileUploadItemRemoveButton = React.forwardRef<
     ...nativeProps
   } = props;
   const { id } = useFileUploadItemContext();
-  const { readOnly, removeFileEntry } = useFileUploadContext();
+  const { readOnly, removeFileEntry } = useFileUploadDependencies();
   const {
     pressed: _pressed,
     bindtouchstart: pressStart,
