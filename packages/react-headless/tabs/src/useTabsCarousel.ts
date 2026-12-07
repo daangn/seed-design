@@ -39,7 +39,7 @@ const useTabsCarouselState = (props: UseTabsCarouselStateProps) => {
       loop: props.loop,
       dragThreshold: props.dragThreshold,
       duration: 20,
-      // Embla rebuilds the drag handler on every reInit, so only an option keeps swipe disabled.
+      // Embla는 reInit마다 드래그 핸들러를 새로 만들므로, 스와이프를 끈 상태는 옵션으로만 유지된다.
       watchDrag: props.swipeable
         ? (_, event: MouseEvent | TouchEvent) => {
             if (event.target instanceof HTMLElement) {
