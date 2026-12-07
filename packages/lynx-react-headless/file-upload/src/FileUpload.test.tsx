@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import type { ReactElement } from "@lynx-js/react";
+import { memo, type ReactElement } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
@@ -9,6 +9,7 @@ import {
   useFileUploadContext,
   useFileUploadItem,
   type FileEntry,
+  type FileUploadDependencies,
   type NativeFile,
   type UseFileUploadContext,
   type UseFileUploadProps,
@@ -36,7 +37,13 @@ async function flush() {
   });
 }
 
-function Item({ fileEntry }: { fileEntry: FileEntry }) {
+// `dependencies`는 읽지 않지만 props로 받아 Root 상태가 바뀌면 목록과 같은 commit에서 다시 렌더링되게 한다.
+const Item = memo(function Item({
+  fileEntry,
+}: {
+  fileEntry: FileEntry;
+  dependencies: FileUploadDependencies;
+}) {
   const item = useFileUploadItem(fileEntry);
   return (
     <FileUploadItemProvider value={item}>
@@ -51,7 +58,7 @@ function Item({ fileEntry }: { fileEntry: FileEntry }) {
       </view>
     </FileUploadItemProvider>
   );
-}
+});
 
 function Upload(props: UseFileUploadProps & { onApi?: (api: UseFileUploadContext) => void }) {
   const { onApi, ...rootProps } = props;
@@ -62,7 +69,7 @@ function Upload(props: UseFileUploadProps & { onApi?: (api: UseFileUploadContext
         {(api) => {
           onApi?.(api);
           return api.acceptedFileEntries.map((current) => (
-            <Item key={current.id} fileEntry={current} />
+            <Item key={current.id} fileEntry={current} dependencies={api.dependencies} />
           ));
         }}
       </FileUpload.Context>
@@ -388,6 +395,9 @@ describe("FileUpload render scenarios", () => {
 
     await expectRenderSnapshot(() => fireEvent.tap(element(".remove-item-0")), "remove file");
     expect(names()).toHaveLength(count);
+
+    await expectRenderSnapshot(() => view.rerender(<Upload {...props} readOnly />), "readOnly");
+    expect(element(".remove-item-1")).toHaveAttribute("accessibility-traits", "disabled");
   });
 
   it("disabled and readOnly", async () => {

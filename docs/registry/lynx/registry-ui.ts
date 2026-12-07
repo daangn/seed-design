@@ -22,6 +22,12 @@ const appBarPackageRanges = {
   "@seed-design/lynx-css": "^1.1.0",
 };
 
+// attachment-field snippet은 @seed-design/lynx-react 1.6.1의 `AttachmentInput.Context`가 주는 `dependencies`를 읽는다.
+const attachmentFieldPackageRanges = {
+  ...lynxSeedIconPackageRanges,
+  "@seed-design/lynx-react": "^1.6.1",
+};
+
 // reorderable snippet은 @seed-design/lynx-react 1.2.0의 `useSeedContext().preferredMotion`을 읽는다.
 const attachmentReorderablePackageRanges = {
   ...lynxSeedIconPackageRanges,
@@ -162,7 +168,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-field.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: attachmentFieldPackageRanges,
         },
       ],
     },
