@@ -1,8 +1,38 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByLabel, getByText, mountOnly } from "./scenarios";
+
+const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+
+beforeEach(() => {
+  rs.useFakeTimers({ toFake: ["Date"] });
+  // `@lynx-js/motion/mini`의 `animate()`는 main thread에서 전역 `requestAnimationFrame`과 `Date.now()`로
+  // 닫기 애니메이션을 진행한다. main thread rAF를 `lynx.requestAnimationFrame`에 연결하고
+  // 프레임마다 16ms씩 시계를 진행해 60fps로 정착시킨다.
+  const mainThreadRaf = ((callback?: FrameRequestCallback) => {
+    if (!callback) return 0;
+    if (!__MAIN_THREAD__) return originalRequestAnimationFrame(callback);
+    return lynxTestingEnv.mainThread.globalThis.lynx.requestAnimationFrame((time: number) => {
+      rs.advanceTimersByTime(16);
+      const wasMainThread = __MAIN_THREAD__;
+      if (!wasMainThread) lynxTestingEnv.switchToMainThread();
+      try {
+        callback(time);
+      } finally {
+        if (!wasMainThread) lynxTestingEnv.switchToBackgroundThread();
+      }
+    });
+  }) as typeof requestAnimationFrame;
+  globalThis.requestAnimationFrame = mainThreadRaf;
+  lynxTestingEnv.mainThread.globalThis.requestAnimationFrame = mainThreadRaf;
+});
+
+afterEach(() => {
+  globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+  rs.useRealTimers();
+});
 
 describeScenarios("field-button", import.meta.glob("../src/field-button/*.tsx", { eager: true }), {
   "both-affixes": mountOnly,

@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { Fragment } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { RadioGroupField } from "../RadioGroupField";
 import { RadioGroup } from "./index";
@@ -12,7 +12,7 @@ function getItems(container: HTMLElement) {
 
 describe("RadioGroup", () => {
   it("exposes group and item accessibility defaults while preserving selection", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container } = render(
       <RadioGroupField.Root
         accessibility-label="과일"
@@ -86,8 +86,8 @@ describe("RadioGroup", () => {
   });
 
   it("warns only when an exposed item has no accessible name", () => {
-    const accessibilityWarnings = vi.fn();
-    const warn = vi.spyOn(console, "warn").mockImplementation((message) => {
+    const accessibilityWarnings = rs.fn();
+    const warn = rs.spyOn(console, "warn").mockImplementation((message) => {
       if (String(message).startsWith("RadioGroupItem:")) accessibilityWarnings();
     });
     try {
@@ -114,7 +114,7 @@ describe("RadioGroup", () => {
   });
 
   it("exposes disabled state and allows accessibility overrides", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { container, rerender } = render(
       <RadioGroupField.Root disabled onValueChange={onValueChange}>
         <RadioGroup.Root>

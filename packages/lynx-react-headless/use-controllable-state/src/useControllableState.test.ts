@@ -1,6 +1,6 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useControllableState } from "./useControllableState";
 
 describe("useControllableState", () => {
@@ -22,7 +22,7 @@ describe("useControllableState", () => {
     });
 
     it("calls onChange only once per unique value", () => {
-      const onChange = vi.fn();
+      const onChange = rs.fn();
       const { result } = renderHook(() => useControllableState({ defaultValue: 0, onChange }));
 
       act(() => {
@@ -43,7 +43,7 @@ describe("useControllableState", () => {
 
   describe("controlled mode", () => {
     it.each([false, true])("notifies after an external change from %s", (initialValue) => {
-      const onChange = vi.fn();
+      const onChange = rs.fn();
       const { result, rerender } = renderHook(
         (props: { value: boolean }) =>
           useControllableState({ value: props.value, defaultValue: false, onChange }),
@@ -64,7 +64,7 @@ describe("useControllableState", () => {
     });
 
     it("notifies again when the parent does not accept a change", () => {
-      const onChange = vi.fn();
+      const onChange = rs.fn();
       const { result } = renderHook(() =>
         useControllableState({ value: false, defaultValue: false, onChange }),
       );
@@ -79,7 +79,7 @@ describe("useControllableState", () => {
     });
 
     it("does not notify for the current prop after an unaccepted change", () => {
-      const onChange = vi.fn();
+      const onChange = rs.fn();
       const { result } = renderHook(() =>
         useControllableState({ value: false, defaultValue: false, onChange }),
       );
@@ -106,7 +106,7 @@ describe("useControllableState", () => {
 
 describe("useControllableState render scenarios", () => {
   it("uncontrolled", async () => {
-    const onChange = vi.fn();
+    const onChange = rs.fn();
     let hook!: ReturnType<typeof renderHook<ReturnType<typeof useControllableState<number>>, void>>;
     await expectRenderSnapshot(() => {
       hook = renderHook(() => useControllableState({ defaultValue: 0, onChange }));
@@ -120,7 +120,7 @@ describe("useControllableState render scenarios", () => {
   });
 
   it("controlled", async () => {
-    const onChange = vi.fn();
+    const onChange = rs.fn();
     let hook!: ReturnType<
       typeof renderHook<ReturnType<typeof useControllableState<number>>, { value: number }>
     >;

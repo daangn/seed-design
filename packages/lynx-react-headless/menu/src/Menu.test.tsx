@@ -1,24 +1,21 @@
 import "@testing-library/jest-dom";
 import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
 import { type ReactElement, useState } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import type { Rect } from "@seed-design/lynx-react-floating";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Menu, type MenuOpenChangeDetails } from "./index.js";
 
-const geometry = vi.hoisted(() => ({ getRectByRef: vi.fn() }));
+const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return {
-    ...actual,
-    getRectByRef: geometry.getRectByRef,
-    // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
-    invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
-  };
-});
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: geometry.getRectByRef,
+  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
+}));
 
 interface Box {
   left: number;
@@ -276,21 +273,21 @@ describe("Menu", () => {
   });
 
   it("unmounts after closing even without an exit transition signal", async () => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     try {
       render(<TestMenu rootProps={{ defaultOpen: true }} />);
-      await vi.advanceTimersByTimeAsync(0);
+      await rs.advanceTimersByTimeAsync(0);
       fireNativeEvent(query(".content"), "layoutchange", { width: 200, height: 300 });
-      await vi.advanceTimersByTimeAsync(0);
+      await rs.advanceTimersByTimeAsync(0);
       expect(contentStyle()).toContain("visibility:visible");
 
       fireEvent.tap(backdrop());
-      await act(() => vi.advanceTimersByTimeAsync(199));
+      await act(() => rs.advanceTimersByTimeAsync(199));
       expect(query(".positioner")).toBeInTheDocument();
-      await act(() => vi.advanceTimersByTimeAsync(1));
+      await act(() => rs.advanceTimersByTimeAsync(1));
       expect(elementTree.root?.querySelector(".positioner")).toBeNull();
     } finally {
-      vi.useRealTimers();
+      rs.useRealTimers();
     }
   });
 

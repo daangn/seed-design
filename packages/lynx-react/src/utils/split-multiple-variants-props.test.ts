@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 import { splitMultipleVariantsProps } from "./split-multiple-variants-props";
 
 function makeRecipe<V extends Record<string, unknown>>(variantKeys: (keyof V)[]) {

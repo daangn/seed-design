@@ -95,7 +95,7 @@ runs:
       run: |
         echo "✓ Cache hit - relinking workspace packages..."
         PACKAGE_ARTIFACT_DIR="packages/react/lib"
-        LYNX_REACT_JS="packages/lynx-react/lib/index.js"
+        LYNX_REACT_JS="packages/lynx-react/lib/index.jsx"
         LYNX_REACT_TYPES="packages/lynx-react/lib/index.d.ts"
         ROOTAGE_ARTIFACT_FILE="ecosystem/rootage/core/lib/index.js"
 
@@ -148,7 +148,7 @@ runs:
           bun packages:build
         fi
 
-        if [ ! -f packages/lynx-react/lib/index.js ] || [ ! -f packages/lynx-react/lib/index.d.ts ]; then
+        if [ ! -f packages/lynx-react/lib/index.jsx ] || [ ! -f packages/lynx-react/lib/index.d.ts ]; then
           echo "Lynx React artifacts are missing after package build."
           exit 1
         fi

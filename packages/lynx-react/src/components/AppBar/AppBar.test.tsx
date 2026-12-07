@@ -10,7 +10,7 @@ import {
   render,
   waitFor,
 } from "@lynx-js/react/testing-library";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as AppBar from "./AppBar.namespace";
 import { Icon } from "../Icon/Icon";
@@ -113,7 +113,7 @@ describe("AppBar", () => {
   afterEach(() => {
     setSystemInfo({ platform: "iOS" });
     setGlobalProps({});
-    vi.unstubAllGlobals();
+    rs.unstubAllGlobals();
   });
 
   it("uses android theme by default on Android", () => {
@@ -283,8 +283,8 @@ describe("AppBar", () => {
   });
 
   it("blocks taps and announces a disabled text button", () => {
-    const handleTap = vi.fn();
-    const handleCatchTap = vi.fn();
+    const handleTap = rs.fn();
+    const handleCatchTap = rs.fn();
     render(
       <AppBar.Root>
         <AppBar.Right>
@@ -389,7 +389,7 @@ describe("AppBar", () => {
   );
 
   it("updates both edges when a conditional sibling changes without remounting the button", () => {
-    const mount = vi.fn();
+    const mount = rs.fn();
     function WrappedButton() {
       useEffect(() => {
         mount();
@@ -543,8 +543,8 @@ describe("AppBar", () => {
   });
 
   it("passes edge through wrapper components without changing their props or remounting", () => {
-    const mount = vi.fn();
-    const received = vi.fn();
+    const mount = rs.fn();
+    const received = rs.fn();
     function WrappedButton(props: { edge?: "leading" | "trailing" }) {
       received(props);
       useEffect(() => {

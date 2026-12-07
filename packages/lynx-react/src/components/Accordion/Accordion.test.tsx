@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type * as React from "@lynx-js/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Accordion } from "./index";
 
@@ -47,7 +47,9 @@ function TestAccordion(props: React.ComponentProps<typeof Accordion.Root> = {}) 
 }
 
 describe("Accordion", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    rs.restoreAllMocks();
+  });
 
   it("derives the trigger name and hides only trigger text slots", () => {
     render(
@@ -124,7 +126,7 @@ describe("Accordion", () => {
   });
 
   it("warns only for an unnamed standalone trigger accessibility element", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     const { rerender } = render(
       <Accordion.Root>
         <Accordion.Item value="first">

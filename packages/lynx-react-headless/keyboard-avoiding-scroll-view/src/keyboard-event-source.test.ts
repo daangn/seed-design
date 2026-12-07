@@ -1,15 +1,15 @@
 import type { GlobalEventEmitter } from "@lynx-js/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { createKeyboardEventSource } from "./keyboard-event-source.js";
 
 function createEmitter() {
   let listener: ((...args: unknown[]) => void) | null = null;
   const emitter = {
-    addListener: vi.fn((_eventName: string, nextListener: (...args: unknown[]) => void) => {
+    addListener: rs.fn((_eventName: string, nextListener: (...args: unknown[]) => void) => {
       listener = nextListener;
     }),
-    removeListener: vi.fn(),
+    removeListener: rs.fn(),
   } as unknown as GlobalEventEmitter;
 
   return {
@@ -24,8 +24,8 @@ describe("createKeyboardEventSource", () => {
   it("shares one native subscription across subscribers", () => {
     const { emitter, emit } = createEmitter();
     const source = createKeyboardEventSource(() => emitter);
-    const first = vi.fn();
-    const second = vi.fn();
+    const first = rs.fn();
+    const second = rs.fn();
 
     const unsubscribeFirst = source.subscribe(first);
     const unsubscribeSecond = source.subscribe(second);
@@ -49,8 +49,8 @@ describe("createKeyboardEventSource", () => {
   it("replays the latest state to a late subscriber", () => {
     const { emitter, emit } = createEmitter();
     const source = createKeyboardEventSource(() => emitter);
-    const first = vi.fn();
-    const second = vi.fn();
+    const first = rs.fn();
+    const second = rs.fn();
 
     source.subscribe(first);
     emit("on", 280);
@@ -62,7 +62,7 @@ describe("createKeyboardEventSource", () => {
   it("tracks duplicate listener subscriptions independently", () => {
     const { emitter, emit } = createEmitter();
     const source = createKeyboardEventSource(() => emitter);
-    const listener = vi.fn();
+    const listener = rs.fn();
 
     const unsubscribeFirst = source.subscribe(listener);
     const unsubscribeSecond = source.subscribe(listener);
@@ -81,8 +81,8 @@ describe("createKeyboardEventSource", () => {
   it("keeps tracking keyboard state while there are no component subscribers", () => {
     const { emitter, emit } = createEmitter();
     const source = createKeyboardEventSource(() => emitter);
-    const first = vi.fn();
-    const second = vi.fn();
+    const first = rs.fn();
+    const second = rs.fn();
 
     const unsubscribe = source.subscribe(first);
     unsubscribe();
@@ -97,7 +97,7 @@ describe("createKeyboardEventSource", () => {
     const source = createKeyboardEventSource(() => {
       throw new Error("unsupported");
     });
-    const listener = vi.fn();
+    const listener = rs.fn();
 
     const unsubscribe = source.subscribe(listener);
 
@@ -108,7 +108,7 @@ describe("createKeyboardEventSource", () => {
   it("normalizes invalid or off payloads", () => {
     const { emitter, emit } = createEmitter();
     const source = createKeyboardEventSource(() => emitter);
-    const listener = vi.fn();
+    const listener = rs.fn();
 
     source.subscribe(listener);
     emit("on", -10);
@@ -121,7 +121,7 @@ describe("createKeyboardEventSource", () => {
   });
 
   it("counts the initial-state wait from the first native subscription only", () => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     try {
       const { emitter } = createEmitter();
       const source = createKeyboardEventSource(
@@ -131,17 +131,17 @@ describe("createKeyboardEventSource", () => {
 
       expect(source.getInitialStateDelay()).toBe(0);
 
-      source.subscribe(vi.fn());
+      source.subscribe(rs.fn());
       expect(source.getInitialStateDelay()).toBe(100);
 
-      vi.advanceTimersByTime(60);
-      source.subscribe(vi.fn());
+      rs.advanceTimersByTime(60);
+      source.subscribe(rs.fn());
       expect(source.getInitialStateDelay()).toBe(40);
 
-      vi.advanceTimersByTime(40);
+      rs.advanceTimersByTime(40);
       expect(source.getInitialStateDelay()).toBe(0);
     } finally {
-      vi.useRealTimers();
+      rs.useRealTimers();
     }
   });
 });

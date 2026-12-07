@@ -3,8 +3,8 @@ import { createRef, type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { FieldRoot, useFieldContext } from "@seed-design/lynx-react-field";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { SegmentedTextInput } from "./index.js";
 
@@ -51,7 +51,7 @@ function renderSegments(
   lengths: number[],
   { masked = [] as number[], autoComplete }: { masked?: number[]; autoComplete?: string } = {},
 ) {
-  const onValueChange = vi.fn();
+  const onValueChange = rs.fn();
   const refs = lengths.map(() => createRef<NodesRef>());
   render(
     <SegmentedTextInput.Root onValueChange={onValueChange}>
@@ -115,7 +115,7 @@ describe("SegmentedTextInput", () => {
   });
 
   it("keeps the Field focused while focus moves between segments", () => {
-    vi.useFakeTimers();
+    rs.useFakeTimers();
     const focusedStates: boolean[] = [];
     function FieldFocusProbe() {
       focusedStates.push(useFieldContext().focused);
@@ -135,13 +135,13 @@ describe("SegmentedTextInput", () => {
     fireNativeEvent(refs[0]!, "focus", { value: "" });
     fireNativeEvent(refs[0]!, "blur", { value: "" });
     fireNativeEvent(refs[1]!, "focus", { value: "" });
-    act(() => vi.runAllTimers());
+    act(() => rs.runAllTimers());
     expect(focusedStates.slice(focusedStates.indexOf(true))).not.toContain(false);
 
     fireNativeEvent(refs[1]!, "blur", { value: "" });
-    act(() => vi.runAllTimers());
+    act(() => rs.runAllTimers());
     expect(focusedStates.at(-1)).toBe(false);
-    vi.useRealTimers();
+    rs.useRealTimers();
   });
 
   it("releases the Field focus when the focused segment unmounts without a blur", () => {
@@ -261,7 +261,7 @@ describe("SegmentedTextInput render scenarios", () => {
   }
 
   it.each([3, 6])("uncontrolled with %i segments", async (count) => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const view = await mount(<Example count={count} onValueChange={onValueChange} />);
     await expectRenderSnapshot(
       () => view.rerender(<Example count={count} onValueChange={onValueChange} />),
@@ -300,7 +300,7 @@ describe("SegmentedTextInput render scenarios", () => {
   });
 
   it("disabled", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     await mount(<Example count={3} disabled onValueChange={onValueChange} />);
     await expectRenderSnapshot(() => type(0, "1"), "type disabled");
     expect(onValueChange).not.toHaveBeenCalled();

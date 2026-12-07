@@ -1,20 +1,15 @@
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { HelpBubbleCloseButton, HelpBubbleRoot } from "./HelpBubble";
 
 describe("HelpBubble close feedback", () => {
   beforeEach(() => {
     const mainThread = lynxTestingEnv.mainThread.globalThis;
     const systemInfo = mainThread["SystemInfo"];
-    const getComputedStyle = mainThread["__GetComputedStyleByKey"];
     mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
-    // 0.117.0의 테스트 런타임에는 Main Thread의 computed-style 브리지가 없습니다.
-    mainThread["__GetComputedStyleByKey"] = (element: HTMLElement, property: string) =>
-      element.style.getPropertyValue(property);
     return () => {
       mainThread["SystemInfo"] = systemInfo;
-      mainThread["__GetComputedStyleByKey"] = getComputedStyle;
     };
   });
 
@@ -51,9 +46,9 @@ describe("HelpBubble close feedback", () => {
           </HelpBubbleRoot>
         );
       }
-      const report = vi.fn();
-      const onOpenChange = vi.fn();
-      const onTap = vi.fn();
+      const report = rs.fn();
+      const onOpenChange = rs.fn();
+      const onTap = rs.fn();
       const { container } = render(
         <Example report={report} onOpenChange={onOpenChange} onTap={onTap} />,
         { enableMainThread: true, enableBackgroundThread: true },

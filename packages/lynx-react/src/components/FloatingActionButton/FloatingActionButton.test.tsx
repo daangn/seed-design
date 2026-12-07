@@ -1,18 +1,15 @@
 import "@testing-library/jest-dom";
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { SeedProvider } from "../../contexts/SeedContext";
 import { FloatingActionButtonLabel, FloatingActionButtonRoot } from "./FloatingActionButton";
 
-vi.mock("@lynx-js/react", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lynx-js/react")>();
-
-  return {
-    ...actual,
-    runOnMainThread: () => () => undefined,
-  };
-});
+rs.mock("@lynx-js/react", () => ({
+  ...actualReactLynx,
+  runOnMainThread: () => () => undefined,
+}));
 
 function getFloatingActionButtonRoot(container: HTMLElement) {
   const root = container.querySelector<HTMLElement>(".seed-floating-action-button__root");
@@ -49,8 +46,8 @@ describe("FloatingActionButton", () => {
   });
 
   it("blocks tap and pressed state while disabled and announces the disabled trait", () => {
-    const handleTap = vi.fn();
-    const mainThreadWarn = vi
+    const handleTap = rs.fn();
+    const mainThreadWarn = rs
       .spyOn(lynxTestingEnv.mainThread.globalThis["console"], "warn")
       .mockImplementation(() => {});
     const { container, rerender } = render(

@@ -1,18 +1,22 @@
+import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
+import * as actualBottomSheet from "@seed-design/lynx-react-bottom-sheet" with {
+  rstest: "importActual",
+};
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxPressableProps } from "../../types";
 
-const sheetMocks = vi.hoisted(() => ({
+const sheetMocks = rs.hoisted(() => ({
   contentProps: [] as Array<Record<string, unknown>>,
   rootProps: [] as Array<Record<string, unknown>>,
-  triggerTap: vi.fn(),
-  closeTap: vi.fn(),
+  triggerTap: rs.fn(),
+  closeTap: rs.fn(),
   layerSize: {} as { width?: number; height?: number },
 }));
 
-vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
-  const React = await vi.importActual<typeof import("@lynx-js/react")>("@lynx-js/react");
+rs.mock("@seed-design/lynx-react-bottom-sheet", () => {
+  const React = actualReactLynx;
   const Context = React.createContext({ skipAnimation: false, layerSize: sheetMocks.layerSize });
 
   const BottomSheetRoot = (props: Record<string, unknown> & { children?: React.ReactNode }) => {
@@ -50,11 +54,7 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
     BottomSheetPositioner: (props: { children?: React.ReactNode }) => <>{props.children}</>,
     useBottomSheetContext: () => React.useContext(Context),
     // 실제 훅은 시트 엔진 밖에서 `enable-scroll`만 준다.
-    useBottomSheetScrollHandoff: (
-      await vi.importActual<typeof import("@seed-design/lynx-react-bottom-sheet")>(
-        "@seed-design/lynx-react-bottom-sheet",
-      )
-    ).useBottomSheetScrollHandoff,
+    useBottomSheetScrollHandoff: actualBottomSheet.useBottomSheetScrollHandoff,
     useBottomSheetTrigger: () => ({ triggerProps: { bindtap: sheetMocks.triggerTap } }),
     useBottomSheetCloseButton: (props: Pick<LynxPressableProps, "bindtap"> = {}) => ({
       closeButtonProps: {
@@ -67,7 +67,7 @@ vi.mock("@seed-design/lynx-react-bottom-sheet", async () => {
   };
 });
 
-vi.mock("../../hooks/useSafeArea", () => ({
+rs.mock("../../hooks/useSafeArea", () => ({
   useSafeArea: () => ({
     safeAreaInsetTop: "62px",
     safeAreaInsetRight: "84px",
@@ -260,10 +260,10 @@ describe("MenuSheet", () => {
   });
 
   it("connects headless controls without dropping user handlers", () => {
-    const onOpenChange = vi.fn();
-    const onTriggerTap = vi.fn();
-    const onCloseTap = vi.fn();
-    const onBackdropClick = vi.fn();
+    const onOpenChange = rs.fn();
+    const onTriggerTap = rs.fn();
+    const onCloseTap = rs.fn();
+    const onBackdropClick = rs.fn();
     const { getByText } = render(
       <MenuSheet.Root onOpenChange={onOpenChange}>
         <MenuSheet.Trigger bindtap={onTriggerTap}>
@@ -305,7 +305,7 @@ describe("MenuSheet", () => {
   });
 
   it("inherits label alignment, supports wrapped items, draws the divider inside every item but the last, and leaves item taps open", () => {
-    const onItemTap = vi.fn();
+    const onItemTap = rs.fn();
     function WrappedItem() {
       return (
         <MenuSheet.Item bindtap={onItemTap}>

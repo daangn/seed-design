@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, rs } from "@rstest/core";
 
 import {
   describeScenarios,
@@ -89,18 +89,18 @@ describeScenarios(
       expect(removeButtons(view).length).toBe(3);
     },
     status: async (view) => {
-      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout"] });
       try {
         expect(removeButtons(view).length).toBe(3);
         await expectRenderSnapshot(() => fireEvent.tap(getByText(view, "재시도")), "retry error");
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(750), "complete retry");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(750), "complete retry");
         expect(view.queryByText("재시도")).toBeNull();
 
         await expectRenderSnapshot(() => fireEvent.tap(triggerButton(view)), "add uploading entry");
         expect(removeButtons(view).length).toBe(4);
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(750), "complete upload");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(750), "complete upload");
       } finally {
-        vi.useRealTimers();
+        rs.useRealTimers();
       }
     },
     trigger: async (view) => {

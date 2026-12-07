@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@rstest/core";
 
 import type { Rect } from "./computePosition.js";
 import { getSafeAreaBoundary } from "./getSafeAreaBoundary.js";

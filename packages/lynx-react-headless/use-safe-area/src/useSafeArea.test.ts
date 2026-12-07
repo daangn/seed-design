@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "@lynx-js/react";
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { SafeAreaProvider, type SafeAreaInsets } from "./SafeAreaProvider.jsx";
 import { resetDeprecatedSafeAreaWarnings } from "./deprecated-global-props.js";
@@ -72,12 +72,12 @@ function withInsets(...layers: SafeAreaInsets[]) {
 }
 
 describe("useSafeArea", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warn: ReturnType<typeof rs.spyOn>;
 
   beforeEach(() => {
     setGlobalProps({});
     resetDeprecatedSafeAreaWarnings();
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warn = rs.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -201,12 +201,12 @@ describe("useSafeArea", () => {
 });
 
 describe("useSafeArea render scenarios", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
+  let warn: ReturnType<typeof rs.spyOn>;
 
   beforeEach(() => {
     setGlobalProps({});
     resetDeprecatedSafeAreaWarnings();
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warn = rs.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {

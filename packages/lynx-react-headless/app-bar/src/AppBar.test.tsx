@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import type { ReactElement } from "@lynx-js/react";
 import { act, createEvent, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import { AppBar, useAppBar, useAppBarContext } from "./index.js";
 
 interface TestLynxGlobal {
@@ -35,7 +35,7 @@ function Probe() {
 
 describe("AppBar headless", () => {
   it("does not render when the narrower slot changes, but remembers its width", () => {
-    const renders = vi.fn();
+    const renders = rs.fn();
     const { result } = renderHook(() => {
       renders();
       return useAppBar();
@@ -67,7 +67,7 @@ describe("AppBar headless", () => {
   });
 
   it("uses the wider valid side width and calls the caller layout handler", () => {
-    const onLeftLayout = vi.fn();
+    const onLeftLayout = rs.fn();
     render(
       <AppBar.Root>
         <AppBar.Left className="left" bindlayoutchange={onLeftLayout} />
@@ -115,7 +115,7 @@ describe("AppBar headless", () => {
   });
 
   it("rejects side slots outside Root", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<AppBar.Left />)).toThrow();
   });

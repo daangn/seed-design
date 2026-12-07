@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 interface MockEngineOptions {
   driver: unknown;
@@ -18,42 +18,42 @@ interface MockEngineOptions {
   getSmooth(): boolean;
 }
 
-const mocks = vi.hoisted(() => {
+const mocks = rs.hoisted(() => {
   const engine = {
-    focus: vi.fn(),
-    blur: vi.fn(),
-    layoutChanged: vi.fn(),
-    unregister: vi.fn(),
-    keyboardChanged: vi.fn(),
-    viewportChanged: vi.fn(),
-    userScrollStarted: vi.fn(),
-    userScrollEnded: vi.fn(),
-    dispose: vi.fn(),
+    focus: rs.fn(),
+    blur: rs.fn(),
+    layoutChanged: rs.fn(),
+    unregister: rs.fn(),
+    keyboardChanged: rs.fn(),
+    viewportChanged: rs.fn(),
+    userScrollStarted: rs.fn(),
+    userScrollEnded: rs.fn(),
+    dispose: rs.fn(),
   };
-  const unsubscribe = vi.fn();
+  const unsubscribe = rs.fn();
 
   return {
     engine,
-    createEngine: vi.fn((_options: MockEngineOptions) => engine),
+    createEngine: rs.fn((_options: MockEngineOptions) => engine),
     nativeDriver: {},
     keyboardSource: {
       listener: null as ((state: { visible: boolean; height: number }) => void) | null,
       initialStateDelay: 0,
-      subscribe: vi.fn(),
+      subscribe: rs.fn(),
       unsubscribe,
     },
   };
 });
 
-vi.mock("./engine.js", () => ({
+rs.mock("./engine.js", () => ({
   createKeyboardAvoidingEngine: mocks.createEngine,
 }));
 
-vi.mock("./native-driver.js", () => ({
+rs.mock("./native-driver.js", () => ({
   lynxKeyboardAvoidingNativeDriver: mocks.nativeDriver,
 }));
 
-vi.mock("./keyboard-event-source.js", () => ({
+rs.mock("./keyboard-event-source.js", () => ({
   lynxKeyboardEventSource: {
     subscribe: mocks.keyboardSource.subscribe,
     getInitialStateDelay: () => mocks.keyboardSource.initialStateDelay,
@@ -107,7 +107,7 @@ function getEngineOptions(): MockEngineOptions {
 
 describe("KeyboardAvoidingScrollView", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    rs.clearAllMocks();
     mocks.keyboardSource.listener = null;
     mocks.keyboardSource.initialStateDelay = 0;
     mocks.keyboardSource.subscribe.mockImplementation((listener) => {
@@ -117,12 +117,12 @@ describe("KeyboardAvoidingScrollView", () => {
   });
 
   it("composes viewport and user-scroll event handlers", () => {
-    const bindlayoutchange = vi.fn();
-    const bindtouchstart = vi.fn();
-    const bindtouchend = vi.fn();
-    const bindtouchcancel = vi.fn();
-    const bindscroll = vi.fn();
-    const bindscrollend = vi.fn();
+    const bindlayoutchange = rs.fn();
+    const bindtouchstart = rs.fn();
+    const bindtouchend = rs.fn();
+    const bindtouchcancel = rs.fn();
+    const bindscroll = rs.fn();
+    const bindscrollend = rs.fn();
     const scrollRef = { current: null as NodesRef | null };
     render(
       <KeyboardAvoidingScrollView.Root>
@@ -388,7 +388,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    rs.clearAllMocks();
     mocks.keyboardSource.listener = null;
     mocks.keyboardSource.initialStateDelay = 0;
     mocks.keyboardSource.subscribe.mockImplementation((listener) => {

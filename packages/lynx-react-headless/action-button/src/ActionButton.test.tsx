@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runOnBackground, type ReactElement } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { ActionButton, useActionButtonContext } from "./index.js";
 
 function button() {
@@ -28,8 +28,8 @@ function expectRefOn(ref: unknown, element: Element | null) {
 
 describe("ActionButton.Root", () => {
   it("clears pressed on tap, touchend and touchcancel and calls the consumer tap once", () => {
-    const tap = vi.fn();
-    const touchStart = vi.fn();
+    const tap = rs.fn();
+    const touchStart = rs.fn();
     render(
       <ActionButton.Root className="button" bindtap={tap} bindtouchstart={touchStart}>
         <State />
@@ -54,8 +54,8 @@ describe("ActionButton.Root", () => {
     ["disabled", { disabled: true }],
     ["loading", { loading: true }],
   ])("blocks tap, Main Thread tap and pressed and reports disabled while %s", async (_, state) => {
-    const tap = vi.fn();
-    const mainThreadTap = vi.fn();
+    const tap = rs.fn();
+    const mainThreadTap = rs.fn();
     function Example(props: { disabled?: boolean; loading?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
@@ -92,7 +92,7 @@ describe("ActionButton.Root", () => {
   });
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn(), cancel: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn(), cancel: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";
@@ -177,7 +177,7 @@ describe("ActionButton render scenarios", () => {
   }
 
   it("press and tap", async () => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     const view = await mount(<Example bindtap={tap} />);
     await expectRenderSnapshot(() => view.rerender(<Example bindtap={tap} />), "rerender");
     await expectRenderSnapshot(() => fireEvent.touchstart(button(), {}), "press");
@@ -202,7 +202,7 @@ describe("ActionButton render scenarios", () => {
     ["disabled", { disabled: true }],
     ["loading", { loading: true }],
   ])("%s", async (_, state) => {
-    const tap = vi.fn();
+    const tap = rs.fn();
     await mount(<Example bindtap={tap} {...state} />);
     await expectRenderSnapshot(() => fireEvent.touchstart(button(), {}), "press blocked");
     await expectRenderSnapshot(() => fireEvent.tap(button(), {}), "tap blocked");

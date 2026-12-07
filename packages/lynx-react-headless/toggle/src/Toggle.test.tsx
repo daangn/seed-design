@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Toggle, useToggleContext } from "./index";
 function Label() {
   const { pressed, active } = useToggleContext();
@@ -20,8 +20,8 @@ function event(name: string) {
 }
 describe("Toggle.Root", () => {
   it("shares state with children, composes handlers and updates accessibility", () => {
-    const onChange = vi.fn();
-    const tap = vi.fn();
+    const onChange = rs.fn();
+    const tap = rs.fn();
     render(
       <Toggle.Root className="toggle" onPressedChange={onChange} bindtap={tap}>
         <Label />
@@ -38,8 +38,8 @@ describe("Toggle.Root", () => {
     expect(tap).toHaveBeenCalledTimes(1);
   });
   it("keeps controlled state and blocks disabled handlers", () => {
-    const onChange = vi.fn();
-    const tap = vi.fn();
+    const onChange = rs.fn();
+    const tap = rs.fn();
     const { rerender } = render(
       <Toggle.Root className="toggle" pressed={false} onPressedChange={onChange} bindtap={tap}>
         <Label />
@@ -60,7 +60,7 @@ describe("Toggle.Root", () => {
     expect(root()).toHaveAttribute("accessibility-traits", "disabled");
   });
   it("keeps the active state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";

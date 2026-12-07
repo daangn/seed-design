@@ -1,6 +1,6 @@
 import { forwardRef, memo } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { createSlotRecipeContext } from "./create-slot-recipe-context";
 
@@ -143,8 +143,8 @@ describe("createSlotRecipeContext", () => {
 it("only invalidates recipe consumers when classes or variants change", () => {
   const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
     createSlotRecipeContext(mockSlotRecipe);
-  const readClasses = vi.fn();
-  const readProps = vi.fn();
+  const readClasses = rs.fn();
+  const readProps = rs.fn();
   const ClassConsumer = memo(() => {
     readClasses(useClassNames());
     return null;

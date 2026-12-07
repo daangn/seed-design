@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import {
   createKeyboardAvoidingEngine,
@@ -30,8 +30,8 @@ function createManualScheduler() {
   };
 
   const scheduler = {
-    scheduleFrame: vi.fn((callback: ScheduledCallback) => schedule(frames, callback)),
-    scheduleTimer: vi.fn((callback: ScheduledCallback) => schedule(timers, callback)),
+    scheduleFrame: rs.fn((callback: ScheduledCallback) => schedule(frames, callback)),
+    scheduleTimer: rs.fn((callback: ScheduledCallback) => schedule(timers, callback)),
   } satisfies KeyboardAvoidingScheduler;
 
   const takeNext = (queue: ScheduledTask[]): ScheduledTask | null => {
@@ -97,18 +97,18 @@ function createHarness() {
   let metrics: ScrollMetrics = { offsetY: 100, maxOffsetY: 1_000 };
   let keyboardOcclusionTop = 500;
   let hasFooter = false;
-  const setFooterOffset = vi.fn();
-  const onEvaluated = vi.fn();
+  const setFooterOffset = rs.fn();
+  const onEvaluated = rs.fn();
   const manualScheduler = createManualScheduler();
   const driver = {
-    measure: vi.fn(async (node: TestNode) => rects[node]),
-    resolveKeyboardOcclusion: vi.fn(async (state) =>
+    measure: rs.fn(async (node: TestNode) => rects[node]),
+    resolveKeyboardOcclusion: rs.fn(async (state) =>
       state.visible ? { visible: true, topInScreenPx: keyboardOcclusionTop } : null,
     ),
-    setSpacerHeight: vi.fn(),
-    waitForLayout: vi.fn(async () => {}),
-    getScrollMetrics: vi.fn(async (): Promise<ScrollMetrics | null> => metrics),
-    scrollTo: vi.fn(),
+    setSpacerHeight: rs.fn(),
+    waitForLayout: rs.fn(async () => {}),
+    getScrollMetrics: rs.fn(async (): Promise<ScrollMetrics | null> => metrics),
+    scrollTo: rs.fn(),
   } satisfies KeyboardAvoidingNativeDriver<TestNode>;
   const engine = createKeyboardAvoidingEngine<TestNode>({
     driver,

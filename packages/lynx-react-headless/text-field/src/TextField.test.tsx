@@ -3,8 +3,8 @@ import { createRef, type ReactElement, useState } from "@lynx-js/react";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { KeyboardAvoidingScrollViewProvider } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Field, FieldRoot, useFieldContext } from "@seed-design/lynx-react-field";
 import { TextField, useTextFieldContext } from "./index.js";
@@ -98,7 +98,7 @@ beforeEach(() => {
   // ReactLynx는 첫 렌더 중 UI method를 render 끝으로 미루고 Testing Library의 NodesRef로 실행한다.
   // 그 NodesRef.invoke는 구현되지 않아 throw하므로 기기처럼 호출만 기록한다.
   const nodesRefPrototype = Object.getPrototypeOf(lynx.createSelectorQuery().selectUniqueID(0));
-  vi.spyOn(nodesRefPrototype, "invoke").mockImplementation((call: InvokeCall) => {
+  rs.spyOn(nodesRefPrototype, "invoke").mockImplementation((call: InvokeCall) => {
     nativeInvokeCalls.push(call);
     return { exec: () => {} };
   });
@@ -106,8 +106,8 @@ beforeEach(() => {
 
 afterEach(() => {
   setSystemInfo(undefined);
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
+  rs.unstubAllGlobals();
+  rs.restoreAllMocks();
 });
 
 function TextFieldFocusState() {
@@ -122,7 +122,7 @@ function FieldFocusState() {
 
 describe("TextField", () => {
   it("renders a native input with root-owned native props and initial value", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const inputRef = createRef<NodesRef>();
     const renderTextField = () => (
       <TextField.Root
@@ -232,7 +232,7 @@ describe("TextField", () => {
 
     it("focuses the input from anywhere in the Root and keeps the consumer bindtap", () => {
       const inputRef = createRef<NodesRef>();
-      const bindtap = vi.fn();
+      const bindtap = rs.fn();
       render(
         <TextField.Root className="test-text-field" bindtap={bindtap}>
           <text className="suffix">원</text>
@@ -303,7 +303,7 @@ describe("TextField", () => {
       ["disabled", { disabled: true }],
       ["readOnly", { readOnly: true }],
     ])("does not focus the input when %s", (_, state) => {
-      const bindtap = vi.fn();
+      const bindtap = rs.fn();
       render(
         <TextField.Root className="test-text-field" bindtap={bindtap} {...state}>
           <TextField.Input />
@@ -404,7 +404,7 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     fireNativeEvent(inputRef.current, input, "input", {
       value: "수정값",
@@ -435,8 +435,8 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const exec = vi.fn();
-    const invoke = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const invoke = rs.fn(() => ({ exec }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
     fireNativeEvent(inputRef.current, input, "input", {
@@ -489,7 +489,7 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     fireNativeEvent(inputRef.current, input, "input", {
       value: "수정값",
@@ -514,8 +514,8 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const exec = vi.fn();
-    const invoke = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const invoke = rs.fn(() => ({ exec }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     rerender(renderTextField("외부 변경값"));
 
@@ -539,8 +539,8 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const exec = vi.fn();
-    const invoke = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const invoke = rs.fn(() => ({ exec }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     fireNativeEvent(inputRef.current, input, "input", {
       value: "거부할 값",
@@ -583,7 +583,7 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     fireNativeEvent(inputRef.current, input, "input", {
       value: "changed",
@@ -613,7 +613,7 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
     fireNativeEvent(inputRef.current, input, "input", {
       value: "거부할 값",
@@ -638,8 +638,8 @@ describe("TextField", () => {
     const input = getRenderedRoot().querySelector("input");
     if (!input || !inputRef.current) throw new Error("Expected native input to exist.");
 
-    const exec = vi.fn();
-    const invoke = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const invoke = rs.fn(() => ({ exec }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
     fireNativeEvent(inputRef.current, input, "input", {
@@ -755,10 +755,10 @@ describe("TextField", () => {
     const controlRef = createRef<NodesRef>();
     const fieldRef = createRef<NodesRef>();
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
 
     render(
@@ -798,10 +798,10 @@ describe("TextField", () => {
 
   it("keeps an explicit soft input mode inside KeyboardAvoidingScrollView context", () => {
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
 
     render(
@@ -845,8 +845,8 @@ describe("TextField", () => {
   it("renders readonly input and textarea values as non-editable text", () => {
     const inputRef = createRef<NodesRef>();
     const textareaRef = createRef<NodesRef>();
-    const bindtap = vi.fn();
-    const bindfocus = vi.fn();
+    const bindtap = rs.fn();
+    const bindfocus = rs.fn();
     render(
       <Field.Root disabled readOnly>
         <TextField.Root className="test-text-field" defaultValue="고정값">
@@ -918,8 +918,8 @@ describe("TextField", () => {
       setSystemInfo({ platform });
 
       const textareaRef = createRef<NodesRef>();
-      const onValueChange = vi.fn();
-      const bindinput = vi.fn();
+      const onValueChange = rs.fn();
+      const bindinput = rs.fn();
 
       function ControlledTextarea() {
         const [value, setValue] = useState("첫 줄");
@@ -946,7 +946,7 @@ describe("TextField", () => {
         throw new Error("Expected native textarea to exist.");
       }
 
-      const invoke = vi.fn(() => ({ exec: vi.fn() }));
+      const invoke = rs.fn(() => ({ exec: rs.fn() }));
       textareaRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
       fireNativeEvent(textareaRef.current, textarea, "input", {
@@ -1057,12 +1057,12 @@ describe("TextField", () => {
   it("notifies keyboard avoidance of native textarea layout changes before the user handler", () => {
     const textareaRef = createRef<NodesRef>();
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
-    const bindlayoutchange = vi.fn(() => {
+    const bindlayoutchange = rs.fn(() => {
       expect(actions.layoutChanged).toHaveBeenCalledOnce();
     });
 

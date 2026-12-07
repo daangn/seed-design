@@ -3,7 +3,7 @@ import { createRef } from "@lynx-js/react";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { KeyboardAvoidingScrollViewProvider } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Field } from "../Field";
 import { TextField } from "./index";
@@ -84,13 +84,13 @@ beforeEach(() => {
     selectUniqueID(uniqueId: number): NodesRef;
   };
   const nodesRefPrototype = Object.getPrototypeOf(selectorQuery.selectUniqueID(0));
-  vi.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
+  rs.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
 });
 
 afterEach(() => {
   setSystemInfo(undefined);
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
+  rs.unstubAllGlobals();
+  rs.restoreAllMocks();
 });
 
 describe("TextField", () => {
@@ -121,7 +121,7 @@ describe("TextField", () => {
   });
 
   it("forwards native input props and lets the user override a computed value", () => {
-    const bindfocus = vi.fn();
+    const bindfocus = rs.fn();
     const inputRef = createRef<NodesRef>();
     render(
       <TextField.Root>
@@ -248,12 +248,12 @@ describe("TextField", () => {
     setSystemInfo({ platform: "Android" });
 
     const textareaRef = createRef<NodesRef>();
-    const bindlayoutchange = vi.fn();
+    const bindlayoutchange = rs.fn();
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
     render(
       <KeyboardAvoidingScrollViewProvider value={actions}>
@@ -358,12 +358,12 @@ describe("TextField", () => {
     setSystemInfo({ platform: "iOS" });
 
     const textareaRef = createRef<NodesRef>();
-    const bindlayoutchange = vi.fn();
+    const bindlayoutchange = rs.fn();
     const actions = {
-      focus: vi.fn(),
-      blur: vi.fn(),
-      layoutChanged: vi.fn(),
-      unregister: vi.fn(),
+      focus: rs.fn(),
+      blur: rs.fn(),
+      layoutChanged: rs.fn(),
+      unregister: rs.fn(),
     };
     render(
       <KeyboardAvoidingScrollViewProvider value={actions}>
@@ -386,8 +386,8 @@ describe("TextField", () => {
     expect(textareaRoot).toHaveClass("seed-text-input__textareaAutoresizeRoot--size_large");
     expect(textareaRoot).toHaveAttribute("ignore-focus", "true");
 
-    const exec = vi.fn();
-    const invoke = vi.fn(() => ({ exec }));
+    const exec = rs.fn();
+    const invoke = rs.fn(() => ({ exec }));
     textareaRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
     // wrapper 탭은 Root로 전파되어 Root가 한 번만 focus한다.
@@ -432,7 +432,7 @@ describe("TextField", () => {
       throw new Error("Expected disabled native textarea and its iOS sizing wrapper to exist.");
     }
 
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     textareaRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
     fireEvent(textareaRoot, new Event("bindEvent:tap", { bubbles: true }));
@@ -441,7 +441,7 @@ describe("TextField", () => {
 
   it("focuses the input from Root padding and keeps the consumer bindtap and ignore-focus", () => {
     const inputRef = createRef<NodesRef>();
-    const bindtap = vi.fn();
+    const bindtap = rs.fn();
     const renderTextField = (props: { disabled?: boolean; readOnly?: boolean } = {}) => (
       <TextField.Root bindtap={bindtap} {...props}>
         <TextField.SuffixText>원</TextField.SuffixText>
@@ -454,7 +454,7 @@ describe("TextField", () => {
     expect(root).toHaveAttribute("ignore-focus", "true");
     expect(root.querySelector("input")).toHaveAttribute("ignore-focus", "false");
     if (!inputRef.current) throw new Error("Expected native input ref to exist.");
-    const invoke = vi.fn(() => ({ exec: vi.fn() }));
+    const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
 
     fireEvent.tap(root);

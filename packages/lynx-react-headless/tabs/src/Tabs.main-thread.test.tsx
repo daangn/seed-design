@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as Tabs from "./Tabs.namespace.js";
 import { useTabsContext } from "./useTabsContext.js";
@@ -48,16 +48,16 @@ beforeEach(() => {
   // ReactLynx는 첫 렌더 중 UI method를 render 끝으로 미루고 Testing Library의 NodesRef로 실행한다.
   // 그 NodesRef.invoke는 구현되지 않아 throw하므로 기기처럼 아무 일도 하지 않게 둔다.
   const nodesRefPrototype = Object.getPrototypeOf(lynx.createSelectorQuery().selectUniqueID(0));
-  vi.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
+  rs.spyOn(nodesRefPrototype, "invoke").mockImplementation(() => ({ exec: () => {} }));
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 describe("Tabs headless main-thread indicator", () => {
   it("keeps measured, selected and settled indicator geometry consistent with main-thread offsets", async () => {
-    const onSettle = vi.fn();
+    const onSettle = rs.fn();
     const { container, getByTestId } = render(
       <Tabs.Root defaultValue="two">
         <Tabs.List>
@@ -106,7 +106,7 @@ describe("Tabs headless main-thread indicator", () => {
     const indicator = getByTestId("indicator");
     const pager = container.querySelector("viewpager")!;
     // 실제 MT setter 입력을 관찰하고 원래 setter도 실행한다.
-    const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
+    const addInlineStyle = rs.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
     try {
       // drag 중 indicator는 Main Thread에서만 움직인다. background 렌더·commit이 없어야 한다.
       await expectRenderSnapshot(
@@ -184,8 +184,8 @@ describe("Tabs headless main-thread indicator", () => {
     const indicator = getByTestId("indicator");
     const pager = container.querySelector("viewpager");
     if (!pager) throw new Error("Expected viewpager to exist.");
-    const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
-    const setInlineStyles = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
+    const addInlineStyle = rs.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
+    const setInlineStyles = rs.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
     try {
       // 빠른 스와이프로 willchange가 발생했지만 페이지가 넘어가지 않고 되돌아온 상황이다.
       fireBindEvent(pager, "offsetchange", { offset: 1.15 });
@@ -253,8 +253,8 @@ describe("Tabs headless main-thread indicator", () => {
     const indicator = getByTestId("indicator");
     const pager = container.querySelector("viewpager");
     if (!pager) throw new Error("Expected viewpager to exist.");
-    const addInlineStyle = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
-    const setInlineStyles = vi.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
+    const addInlineStyle = rs.spyOn(lynxTestingEnv.mainThread.globalThis, "__AddInlineStyle");
+    const setInlineStyles = rs.spyOn(lynxTestingEnv.mainThread.globalThis, "__SetInlineStyles");
     try {
       fireBindEvent(pager, "offsetchange", { offset: 1.6 });
       await waitSchedule();
