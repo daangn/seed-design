@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  useControllableState,
+  useValueStore,
+  type ValueStore,
+} from "@seed-design/lynx-react-use-controllable-state";
 
 type ViewProps = IntrinsicElements["view"];
 type RootAccessibilityProps = Pick<
@@ -29,6 +33,11 @@ export interface UseSegmentedControlProps
 
 export interface UseSegmentedControlReturn {
   value: string | undefined;
+  /**
+   * 선택 값을 구독하는 store입니다. Item처럼 선택 여부만 필요한 요소는 `useSyncExternalStore`로
+   * 구독해 선택이 바뀐 요소만 렌더링되게 합니다.
+   */
+  valueStore: ValueStore<string | undefined>;
   /** 선택 값을 바꿉니다. controlled이면 `onValueChange`만 호출합니다. disabled를 검사하지 않습니다. */
   setValue: (value: string) => void;
   disabled: boolean;
@@ -73,6 +82,7 @@ export function useSegmentedControl(
       if (nextValue !== undefined) onValueChange?.(nextValue);
     },
   });
+  const valueStore = useValueStore(value);
   const [items, setItems] = useState<readonly string[]>([]);
 
   const registerItem = useCallback((itemValue: string) => {
@@ -90,6 +100,7 @@ export function useSegmentedControl(
   return useMemo<UseSegmentedControlReturn>(
     () => ({
       value,
+      valueStore,
       setValue,
       disabled,
       items,
@@ -107,6 +118,7 @@ export function useSegmentedControl(
     }),
     [
       value,
+      valueStore,
       setValue,
       disabled,
       items,

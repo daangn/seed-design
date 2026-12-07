@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "@lynx-js/react";
+import { useEffect, useMemo, useSyncExternalStore } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 import { useSegmentedControlItemDependencies } from "./useSegmentedControlContext.js";
@@ -75,10 +75,17 @@ export function useSegmentedControlItem(
     "accessibility-role-description": accessibilityRoleDescription = "radio",
     "accessibility-traits": accessibilityTraits,
   } = props;
-  const root = useSegmentedControlItemDependencies();
-  const disabled = root.disabled || itemDisabled;
-  const checked = root.value === value;
-  const { registerItem, setValue } = root;
+  const {
+    valueStore,
+    disabled: rootDisabled,
+    registerItem,
+    setValue,
+  } = useSegmentedControlItemDependencies();
+  const disabled = rootDisabled || itemDisabled;
+  const checked = useSyncExternalStore(
+    valueStore.subscribe,
+    () => valueStore.getSnapshot() === value,
+  );
 
   useEffect(() => {
     "background only";
