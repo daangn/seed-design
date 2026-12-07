@@ -95,17 +95,34 @@ interface StyledSliderContextValue extends UseSliderContext {
   classes: SliderClassNames;
 }
 
+// Provider 값이 바뀌면 consumer마다 따로 commit된다. 부품이 그리는 값만 가진 context로 나눠,
+// 측정 결과나 drag 여부가 바뀔 때 그 값을 쓰지 않는 부품이 다시 렌더링되지 않게 한다.
 type SliderDecorationContextValue = Pick<
   UseSliderContext,
-  "disabled" | "dir" | "isDragging" | "getTickProps" | "getMarkerProps"
-> & { controlClassName: string };
+  "disabled" | "dir" | "getTickProps" | "getMarkerProps"
+>;
+type SliderDragContextValue = Pick<UseSliderContext, "disabled" | "isDragging"> & {
+  controlClassName: string;
+};
+type SliderValueContextValue = Pick<
+  UseSliderContext,
+  | "disabled"
+  | "isDragging"
+  | "activeThumbIndex"
+  | "values"
+  | "rangeProps"
+  | "getThumbProps"
+  | "getThumbRef"
+>;
 
 const SliderDecorationContext = React.createContext<SliderDecorationContextValue | null>(null);
+const SliderDragContext = React.createContext<SliderDragContextValue | null>(null);
+const SliderValueContext = React.createContext<SliderValueContextValue | null>(null);
 
-function useSliderDecorationContext(consumer: string): SliderDecorationContextValue {
-  const context = React.useContext(SliderDecorationContext);
-  if (!context) throw new Error(`<${consumer}/> must be rendered inside <Slider.Root/>.`);
-  return context;
+function useRequiredContext<T>(context: React.Context<T | null>, consumer: string): T {
+  const value = React.useContext(context);
+  if (!value) throw new Error(`<${consumer}/> must be rendered inside <Slider.Root/>.`);
+  return value;
 }
 
 function isStyledSliderContext(context: UseSliderContext): context is StyledSliderContextValue {
@@ -161,36 +178,60 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
     () => ({ ...api, classes }),
     [api, classes],
   );
-  const { disabled, dir, isDragging, getTickProps, getMarkerProps } = api;
+  const {
+    disabled,
+    dir,
+    isDragging,
+    activeThumbIndex,
+    values,
+    rangeProps,
+    getTickProps,
+    getMarkerProps,
+    getThumbProps,
+    getThumbRef,
+  } = api;
   const controlClassName = classes.control;
   const decorationContext = React.useMemo(
+    () => ({ disabled, dir, getTickProps, getMarkerProps }),
+    [disabled, dir, getTickProps, getMarkerProps],
+  );
+  const dragContext = React.useMemo(
+    () => ({ disabled, isDragging, controlClassName }),
+    [disabled, isDragging, controlClassName],
+  );
+  const valueContext = React.useMemo(
     () => ({
       disabled,
-      dir,
       isDragging,
-      getTickProps,
-      getMarkerProps,
-      controlClassName,
+      activeThumbIndex,
+      values,
+      rangeProps,
+      getThumbProps,
+      getThumbRef,
     }),
-    [disabled, dir, isDragging, getTickProps, getMarkerProps, controlClassName],
+    [disabled, isDragging, activeThumbIndex, values, rangeProps, getThumbProps, getThumbRef],
   );
 
   return (
     <SliderProvider value={contextValue}>
       <SliderDecorationContext.Provider value={decorationContext}>
-        <view
-          {...mergeProps(
-            seedTagProps(seedTag(sliderSeedTagSpec)),
-            api.rootProps,
-            nativeProps,
-            forwardedRef ? { ref: forwardedRef } : {},
-            { ref: api.refs.root },
-          )}
-          className={clsx(classes.root, className)}
-          style={style}
-        >
-          {children}
-        </view>
+        <SliderDragContext.Provider value={dragContext}>
+          <SliderValueContext.Provider value={valueContext}>
+            <view
+              {...mergeProps(
+                seedTagProps(seedTag(sliderSeedTagSpec)),
+                api.rootProps,
+                nativeProps,
+                forwardedRef ? { ref: forwardedRef } : {},
+                { ref: api.refs.root },
+              )}
+              className={clsx(classes.root, className)}
+              style={style}
+            >
+              {children}
+            </view>
+          </SliderValueContext.Provider>
+        </SliderDragContext.Provider>
       </SliderDecorationContext.Provider>
     </SliderProvider>
   );
@@ -199,7 +240,7 @@ SliderRoot.displayName = "SliderRoot";
 
 export const SliderControl = React.forwardRef<NodesRef, SliderControlProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
-  const context = useSliderDecorationContext("Slider.Control");
+  const context = useRequiredContext(SliderDragContext, "Slider.Control");
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -213,7 +254,7 @@ SliderControl.displayName = "SliderControl";
 
 export const SliderTrack = React.forwardRef<NodesRef, SliderTrackProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
-  const context = useSliderDecorationContext("Slider.Track");
+  const context = useRequiredContext(SliderDragContext, "Slider.Track");
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -230,7 +271,7 @@ SliderTrack.displayName = "SliderTrack";
 
 export const SliderRange = React.forwardRef<NodesRef, SliderRangeProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
-  const context = useStyledSliderContext("Slider.Range");
+  const context = useRequiredContext(SliderValueContext, "Slider.Range");
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, context.rangeProps, nativeProps)}
@@ -247,7 +288,7 @@ SliderRange.displayName = "SliderRange";
 
 export const SliderThumb = React.forwardRef<NodesRef, SliderThumbProps>((props, forwardedRef) => {
   const { children, thumbIndex, className, ...nativeProps } = props;
-  const context = useStyledSliderContext("Slider.Thumb");
+  const context = useRequiredContext(SliderValueContext, "Slider.Thumb");
   if (context.values[thumbIndex] === undefined) return null;
   return (
     <view
@@ -280,7 +321,7 @@ SliderThumb.displayName = "SliderThumb";
 export const SliderTick = React.forwardRef<NodesRef, SliderTickProps>((props, ref) => {
   const [variantProps, restProps] = sliderTick.splitVariantProps(props);
   const { children, className, value, ...nativeProps } = restProps;
-  const context = useSliderDecorationContext("Slider.Tick");
+  const context = useRequiredContext(SliderDecorationContext, "Slider.Tick");
   return (
     <view
       {...mergeProps(
@@ -299,7 +340,7 @@ SliderTick.displayName = "SliderTick";
 
 export const SliderMarkers = React.forwardRef<NodesRef, SliderMarkersProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
-  const context = useSliderDecorationContext("Slider.Markers");
+  const context = useRequiredContext(SliderDecorationContext, "Slider.Markers");
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -314,7 +355,7 @@ SliderMarkers.displayName = "SliderMarkers";
 export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props, ref) => {
   const [variantProps, restProps] = sliderMarker.splitVariantProps(props);
   const { children, className, value, ...nativeProps } = restProps;
-  const context = useSliderDecorationContext("Slider.Marker");
+  const context = useRequiredContext(SliderDecorationContext, "Slider.Marker");
   const markerProps = mergeProps(ref ? { ref } : {}, context.getMarkerProps(value), nativeProps);
   const markerClassName = clsx(
     sliderMarker({
@@ -385,7 +426,7 @@ SliderValueIndicatorRoot.displayName = "SliderValueIndicatorRoot";
 export const SliderValueIndicatorArrow = React.forwardRef<NodesRef, SliderValueIndicatorArrowProps>(
   (props, ref) => {
     const { children, className, ...nativeProps } = props;
-    const context = useStyledSliderContext("Slider.ValueIndicatorArrow");
+    const context = useRequiredContext(SliderDragContext, "Slider.ValueIndicatorArrow");
     return (
       <view
         {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -406,7 +447,7 @@ export const SliderValueIndicatorArrowTip = React.forwardRef<
   SliderValueIndicatorArrowTipProps
 >((props, ref) => {
   const { children, className, ...nativeProps } = props;
-  const context = useStyledSliderContext("Slider.ValueIndicatorArrowTip");
+  const context = useRequiredContext(SliderDragContext, "Slider.ValueIndicatorArrowTip");
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
