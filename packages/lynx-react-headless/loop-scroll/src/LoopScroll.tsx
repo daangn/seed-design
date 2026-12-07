@@ -732,21 +732,23 @@ export const LoopScrollRoot = React.forwardRef<unknown, LoopScrollRootProps>((pr
     [stopMotion],
   );
 
+  // Depend on the range only: a settle report replaces the window object with the same range.
+  const { start: windowStart, end: windowEnd, center: windowCenter } = renderWindow;
   const items = React.useMemo<LoopScrollItem[]>(() => {
     if (count === 0) return [];
-    const start = loopEnabled ? renderWindow.start : Math.max(0, renderWindow.start);
-    const end = loopEnabled ? renderWindow.end : Math.min(maxIndex, renderWindow.end);
+    const start = loopEnabled ? windowStart : Math.max(0, windowStart);
+    const end = loopEnabled ? windowEnd : Math.min(maxIndex, windowEnd);
     return Array.from({ length: Math.max(0, end - start + 1) }, (_, offset) => {
       const virtualIndex = start + offset;
       const index = loopEnabled ? ((virtualIndex % count) + count) % count : virtualIndex;
-      const accessibleVirtual = index + Math.round((renderWindow.center - index) / count) * count;
+      const accessibleVirtual = index + Math.round((windowCenter - index) / count) * count;
       return {
         index,
         virtualIndex,
         isClone: loopEnabled && virtualIndex !== accessibleVirtual,
       };
     });
-  }, [count, loopEnabled, maxIndex, renderWindow]);
+  }, [count, loopEnabled, maxIndex, windowStart, windowEnd, windowCenter]);
 
   const getSettledTransform = React.useCallback(() => settledTransformRef.current, []);
   const contextValue = React.useMemo<LoopScrollContextValue>(

@@ -506,16 +506,16 @@ exports[`loop-scroll > three-columns > drag day wheel 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 6,
-      "total": 13,
+      "total": 10,
     },
     "renders": {
       "Column": 15,
-      "Context": 34,
-      "LoopScrollHighlight": 17,
+      "Context": 33,
+      "LoopScrollHighlight": 16,
       "LoopScrollRoot": 17,
       "LoopScrollThreeColumnsExample": 5,
-      "LoopScrollTrack": 34,
-      "LoopScrollTrackItem": 712,
+      "LoopScrollTrack": 32,
+      "LoopScrollTrackItem": 666,
     },
   },
 }
@@ -525,30 +525,30 @@ exports[`loop-scroll > three-columns > drag month to February 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 9,
+    "total": 6,
   },
   "renders": {
     "Column": 3,
-    "Context": 10,
-    "LoopScrollHighlight": 5,
+    "Context": 9,
+    "LoopScrollHighlight": 4,
     "LoopScrollRoot": 5,
     "LoopScrollThreeColumnsExample": 1,
-    "LoopScrollTrack": 10,
-    "LoopScrollTrackItem": 216,
+    "LoopScrollTrack": 8,
+    "LoopScrollTrackItem": 170,
   },
   "total": {
     "commits": {
       "nonEmpty": 4,
-      "total": 11,
+      "total": 8,
     },
     "renders": {
       "Column": 9,
-      "Context": 22,
-      "LoopScrollHighlight": 11,
+      "Context": 21,
+      "LoopScrollHighlight": 10,
       "LoopScrollRoot": 11,
       "LoopScrollThreeColumnsExample": 3,
-      "LoopScrollTrack": 22,
-      "LoopScrollTrackItem": 464,
+      "LoopScrollTrack": 20,
+      "LoopScrollTrackItem": 418,
     },
   },
 }
@@ -572,16 +572,16 @@ exports[`loop-scroll > three-columns > drag year wheel 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 12,
+      "total": 9,
     },
     "renders": {
       "Column": 12,
-      "Context": 28,
-      "LoopScrollHighlight": 14,
+      "Context": 27,
+      "LoopScrollHighlight": 13,
       "LoopScrollRoot": 14,
       "LoopScrollThreeColumnsExample": 4,
-      "LoopScrollTrack": 28,
-      "LoopScrollTrackItem": 588,
+      "LoopScrollTrack": 26,
+      "LoopScrollTrackItem": 542,
     },
   },
 }
