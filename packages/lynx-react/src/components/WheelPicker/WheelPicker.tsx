@@ -93,6 +93,11 @@ export const WheelPickerRoot = React.forwardRef<NodesRef, WheelPickerRootProps>(
     scrollFogSize ??
     Math.min(Number(vars.base.enabled.scrollFog.maxHeightFraction) * viewportSize, itemSize * 3);
   const classNames = React.useMemo(() => wheelPicker(variantProps), [size, disabled]);
+  // Columns read this through context, so a new object on every Root render would rerender them all.
+  const stableVariantProps = React.useMemo(
+    () => variantProps,
+    [variantProps.size, variantProps.disabled],
+  );
   const context = React.useMemo(
     () => ({ itemSize, visibleItemCount, disabled, readOnly }),
     [itemSize, visibleItemCount, disabled, readOnly],
@@ -120,7 +125,7 @@ export const WheelPickerRoot = React.forwardRef<NodesRef, WheelPickerRootProps>(
 
   return (
     <ClassNamesProvider value={classNames}>
-      <PropsProvider value={variantProps}>
+      <PropsProvider value={stableVariantProps}>
         <WheelPickerContext.Provider value={context}>
           <view
             {...mergeProps(seedTagProps(seedTag(wheelPickerSeedTagSpec, { size })), nativeProps)}
@@ -204,7 +209,25 @@ export interface WheelPickerColumnProps extends Omit<LynxHostProps<"view">, "chi
   renderLabel?: (option: WheelPickerOption) => React.ReactNode;
 }
 
-export const WheelPickerColumn = React.forwardRef<NodesRef, WheelPickerColumnProps>(
+type WheelPickerClassNames = ReturnType<typeof wheelPicker>;
+
+function renderItem(
+  option: WheelPickerOption,
+  itemClasses: WheelPickerClassNames,
+  renderLabel: WheelPickerColumnProps["renderLabel"],
+) {
+  return (
+    <view className={itemClasses.item}>
+      {renderLabel ? (
+        renderLabel(option)
+      ) : (
+        <WheelPickerItemLabel>{option.label}</WheelPickerItemLabel>
+      )}
+    </view>
+  );
+}
+
+const WheelPickerColumnForwardRef = React.forwardRef<NodesRef, WheelPickerColumnProps>(
   (props, ref) => {
     const {
       options,
@@ -277,27 +300,25 @@ export const WheelPickerColumn = React.forwardRef<NodesRef, WheelPickerColumnPro
       [inert, onIndexChange, options],
     );
 
-    function renderItem(option: WheelPickerOption, itemClasses: typeof classes) {
-      return (
-        <view className={itemClasses.item}>
-          {renderLabel ? (
-            renderLabel(option)
-          ) : (
-            <WheelPickerItemLabel>{option.label}</WheelPickerItemLabel>
-          )}
-        </view>
-      );
-    }
-
     const sizingContent = React.useMemo(
       () => (
         <view className={classes.sizingContent} accessibility-elements-hidden>
           {options.map((option) => (
-            <React.Fragment key={option.value}>{renderItem(option, classes)}</React.Fragment>
+            <React.Fragment key={option.value}>
+              {renderItem(option, classes, renderLabel)}
+            </React.Fragment>
           ))}
         </view>
       ),
       [options, renderLabel, classes],
+    );
+    const renderTrackItem = React.useCallback(
+      ({ index }: LoopScrollItem) => renderItem(options[index], classes, renderLabel),
+      [options, renderLabel, classes],
+    );
+    const renderHighlightedTrackItem = React.useCallback(
+      ({ index }: LoopScrollItem) => renderItem(options[index], highlightedClasses, renderLabel),
+      [options, renderLabel, highlightedClasses],
     );
 
     const accessibilityValue =
@@ -342,12 +363,12 @@ export const WheelPickerColumn = React.forwardRef<NodesRef, WheelPickerColumnPro
       >
         {sizingContent}
         <LoopScroll.Track className={classes.track} accessibility-elements-hidden>
-          {({ index }: LoopScrollItem) => renderItem(options[index], classes)}
+          {renderTrackItem}
         </LoopScroll.Track>
         <ClassNamesProvider value={highlightedClasses}>
           <LoopScroll.Highlight>
             <LoopScroll.Track className={highlightedClasses.track}>
-              {({ index }: LoopScrollItem) => renderItem(options[index], highlightedClasses)}
+              {renderHighlightedTrackItem}
             </LoopScroll.Track>
           </LoopScroll.Highlight>
         </ClassNamesProvider>
@@ -355,4 +376,7 @@ export const WheelPickerColumn = React.forwardRef<NodesRef, WheelPickerColumnPro
     );
   },
 );
-WheelPickerColumn.displayName = "WheelPickerColumn";
+WheelPickerColumnForwardRef.displayName = "WheelPickerColumn";
+
+/** 다른 컬럼의 값만 바뀐 렌더에서는 props가 같으므로 다시 렌더링하지 않습니다. */
+export const WheelPickerColumn = React.memo(WheelPickerColumnForwardRef);

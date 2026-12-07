@@ -308,6 +308,21 @@ describe("WheelPicker", () => {
     expect(onIndexChange).not.toHaveBeenCalled();
   });
 
+  it("renderLabel이 바뀌면 이미 렌더된 항목 내용도 갱신한다", async () => {
+    const { rerender } = await renderPicker({
+      value: "medium",
+      renderLabel: (option) => <text>{`${option.label}`}</text>,
+    });
+    expect(selectedLabel()).toBe("보통");
+
+    rerender(
+      <Picker value="medium" renderLabel={(option) => <text>{`[${option.label}]`}</text>} />,
+    );
+    await waitSchedule();
+
+    expect(selectedLabel()).toBe("[보통]");
+  });
+
   it("tags the root with the drawn Rootage variant axes", async () => {
     await renderPicker();
     expect(get(".seed-wheel-picker__root")).toHaveAttribute(
