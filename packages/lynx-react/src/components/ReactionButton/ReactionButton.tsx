@@ -116,9 +116,9 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
           scaleFeedbackTriggerProps,
           rootProps,
           nativeProps,
+          { style },
         )}
         className={clsx(classNames.root, className)}
-        style={style}
       >
         <view className={classNames.content}>
           {prefixIconChildren}
