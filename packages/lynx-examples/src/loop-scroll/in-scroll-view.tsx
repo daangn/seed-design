@@ -1,7 +1,25 @@
 import { useState } from "@lynx-js/react";
-import { LoopScroll } from "@seed-design/lynx-react-loop-scroll";
+import { LoopScroll, type LoopScrollItem } from "@seed-design/lynx-react-loop-scroll";
 
 const MINUTES = Array.from({ length: 60 }, (_, index) => `${index}분`);
+
+// Track은 render 함수가 바뀌면 모든 항목을 다시 렌더링하므로 모듈에서 한 번 만듭니다.
+function renderMinute(item: LoopScrollItem) {
+  return (
+    <view
+      style={{
+        display: "flex",
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
+        {MINUTES[item.index]}
+      </text>
+    </view>
+  );
+}
 
 export default function LoopScrollInScrollViewExample() {
   const [index, setIndex] = useState(0);
@@ -106,22 +124,7 @@ export default function LoopScrollInScrollViewExample() {
               backgroundColor: "var(--seed-color-bg-neutral-muted)",
             }}
           />
-          <LoopScroll.Track>
-            {(item) => (
-              <view
-                style={{
-                  display: "flex",
-                  height: "100%",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
-                  {MINUTES[item.index]}
-                </text>
-              </view>
-            )}
-          </LoopScroll.Track>
+          <LoopScroll.Track>{renderMinute}</LoopScroll.Track>
         </LoopScroll.Root>
         <view
           style={{

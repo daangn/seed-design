@@ -1,5 +1,5 @@
-import { useState } from "@lynx-js/react";
-import { LoopScroll } from "@seed-design/lynx-react-loop-scroll";
+import { useCallback, useState } from "@lynx-js/react";
+import { LoopScroll, type LoopScrollItem } from "@seed-design/lynx-react-loop-scroll";
 
 const ITEM_SIZE = 44;
 const VISIBLE_ITEM_COUNT = 5;
@@ -14,6 +14,25 @@ interface ColumnProps {
 }
 
 function Column({ id, labels, index, onIndexChange }: ColumnProps) {
+  // Track은 render 함수가 바뀌면 모든 항목을 다시 렌더링하므로 labels가 같으면 같은 함수를 넘깁니다.
+  const renderLabel = useCallback(
+    (item: LoopScrollItem) => (
+      <view
+        style={{
+          display: "flex",
+          height: "100%",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
+          {labels[item.index]}
+        </text>
+      </view>
+    ),
+    [labels],
+  );
+
   return (
     <LoopScroll.Root
       id={id}
@@ -24,22 +43,7 @@ function Column({ id, labels, index, onIndexChange }: ColumnProps) {
       onIndexChange={onIndexChange}
       style={{ display: "flex", flexGrow: 1, flexBasis: "0px" }}
     >
-      <LoopScroll.Track>
-        {(item) => (
-          <view
-            style={{
-              display: "flex",
-              height: "100%",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <text style={{ color: "var(--seed-color-fg-neutral)", fontSize: "18px" }}>
-              {labels[item.index]}
-            </text>
-          </view>
-        )}
-      </LoopScroll.Track>
+      <LoopScroll.Track>{renderLabel}</LoopScroll.Track>
     </LoopScroll.Root>
   );
 }
