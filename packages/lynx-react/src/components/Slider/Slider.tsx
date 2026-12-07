@@ -326,10 +326,11 @@ export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props
   );
   // Lynx는 `<view>` 바로 아래 문자열을 그리지 않고, 앱의 `text` 전역 색상이 상속을 덮을 수 있다.
   // 문자열·숫자 label은 Recipe의 위치·타이포그래피를 가진 `<text>`로 직접 렌더링한다.
+  // 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다.
   if (typeof children === "string" || typeof children === "number") {
     return (
       <text {...markerProps} className={markerClassName}>
-        {children}
+        {String(children)}
       </text>
     );
   }

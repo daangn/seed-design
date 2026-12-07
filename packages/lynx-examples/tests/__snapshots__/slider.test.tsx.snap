@@ -2700,7 +2700,7 @@ exports[`slider > markers > mount 1`] = `
 exports[`slider > markers > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -2723,7 +2723,7 @@ exports[`slider > markers > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 23,
     },
     "renders": {
@@ -2770,7 +2770,7 @@ exports[`slider > markers > temp touchend 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 25,
+      "nonEmpty": 24,
       "total": 60,
     },
     "renders": {
@@ -2813,7 +2813,7 @@ exports[`slider > markers > temp touchmove 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 16,
+      "nonEmpty": 15,
       "total": 45,
     },
     "renders": {
@@ -2860,7 +2860,7 @@ exports[`slider > markers > temp touchstart 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 12,
+      "nonEmpty": 11,
       "total": 38,
     },
     "renders": {
@@ -2888,7 +2888,7 @@ exports[`slider > markers > temp touchstart 1`] = `
 exports[`slider > markers > value touchend 1`] = `
 {
   "commits": {
-    "nonEmpty": 10,
+    "nonEmpty": 9,
     "total": 16,
   },
   "renders": {
@@ -2907,7 +2907,7 @@ exports[`slider > markers > value touchend 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 49,
+      "nonEmpty": 46,
       "total": 99,
     },
     "renders": {
@@ -2950,7 +2950,7 @@ exports[`slider > markers > value touchmove 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 39,
+      "nonEmpty": 37,
       "total": 83,
     },
     "renders": {
@@ -2978,7 +2978,7 @@ exports[`slider > markers > value touchmove 1`] = `
 exports[`slider > markers > value touchstart 1`] = `
 {
   "commits": {
-    "nonEmpty": 10,
+    "nonEmpty": 9,
     "total": 16,
   },
   "renders": {
@@ -2997,7 +2997,7 @@ exports[`slider > markers > value touchstart 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 35,
+      "nonEmpty": 33,
       "total": 76,
     },
     "renders": {
@@ -3795,7 +3795,7 @@ exports[`slider > rtl > mount 1`] = `
 exports[`slider > rtl > range touchend 1`] = `
 {
   "commits": {
-    "nonEmpty": 15,
+    "nonEmpty": 14,
     "total": 25,
   },
   "renders": {
@@ -3815,7 +3815,7 @@ exports[`slider > rtl > range touchend 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 60,
+      "nonEmpty": 57,
       "total": 130,
     },
     "renders": {
@@ -3859,7 +3859,7 @@ exports[`slider > rtl > range touchmove 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 45,
+      "nonEmpty": 43,
       "total": 105,
     },
     "renders": {
@@ -3888,7 +3888,7 @@ exports[`slider > rtl > range touchmove 1`] = `
 exports[`slider > rtl > range touchstart 1`] = `
 {
   "commits": {
-    "nonEmpty": 15,
+    "nonEmpty": 14,
     "total": 25,
   },
   "renders": {
@@ -3908,7 +3908,7 @@ exports[`slider > rtl > range touchstart 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 41,
+      "nonEmpty": 39,
       "total": 93,
     },
     "renders": {
@@ -3937,7 +3937,7 @@ exports[`slider > rtl > range touchstart 1`] = `
 exports[`slider > rtl > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -3961,7 +3961,7 @@ exports[`slider > rtl > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 33,
     },
     "renders": {
@@ -4010,7 +4010,7 @@ exports[`slider > rtl > temp touchend 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 26,
+      "nonEmpty": 25,
       "total": 68,
     },
     "renders": {
@@ -4054,7 +4054,7 @@ exports[`slider > rtl > temp touchmove 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 17,
+      "nonEmpty": 16,
       "total": 54,
     },
     "renders": {
@@ -4103,7 +4103,7 @@ exports[`slider > rtl > temp touchstart 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 13,
+      "nonEmpty": 12,
       "total": 47,
     },
     "renders": {

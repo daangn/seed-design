@@ -419,10 +419,18 @@ export function SortableRoot<T>({
     return nextSortableRootId;
   });
   const rootId = id ?? `sortable-${instanceId}`;
-  const itemIds = React.useMemo(
-    () => items.map((item, index) => getItemKey(item, index)),
-    [getItemKey, items],
-  );
+  // Main Thread handler가 `itemIds`를 capture하므로, 인라인 `getItemKey`나 새 `items` 배열로 key가 같은 rerender에서도
+  // 참조를 유지해야 handler 전체를 다시 보내지 않는다.
+  const previousItemIds = React.useRef<readonly string[]>([]);
+  const itemIds = React.useMemo(() => {
+    const nextItemIds = items.map((item, index) => getItemKey(item, index));
+    const previous = previousItemIds.current;
+    return nextItemIds.length === previous.length &&
+      nextItemIds.every((itemId, index) => itemId === previous[index])
+      ? previous
+      : nextItemIds;
+  }, [getItemKey, items]);
+  previousItemIds.current = itemIds;
   const boundaryId = scrollableBoundaryId;
   const state = useMainThreadRef<DragState>({
     activeId: "",

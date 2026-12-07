@@ -302,7 +302,8 @@ export const AttachmentInputTriggerItemCount = React.forwardRef<
         {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
         className={clsx(classes.itemCountArea, className)}
       >
-        <text className={classes.itemCount}>{context.currentFileEntryCount}</text>
+        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        <text className={classes.itemCount}>{String(context.currentFileEntryCount)}</text>
         <text className={classes.maxItemCount}>/{context.maxFiles}</text>
         {children}
       </view>

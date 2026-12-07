@@ -33,7 +33,7 @@ exports[`attachment-field > accept-image > accept image 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 7,
     },
     "renders": {
@@ -156,7 +156,7 @@ exports[`attachment-field > accept-image > reject non-image 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 5,
+      "nonEmpty": 4,
       "total": 8,
     },
     "renders": {
@@ -206,7 +206,7 @@ exports[`attachment-field > accept-image > reject non-image 1`] = `
 exports[`attachment-field > accept-image > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -234,7 +234,7 @@ exports[`attachment-field > accept-image > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -305,7 +305,7 @@ exports[`attachment-field > controlled > clear all 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -407,7 +407,7 @@ exports[`attachment-field > controlled > mount 1`] = `
 exports[`attachment-field > controlled > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -445,7 +445,7 @@ exports[`attachment-field > controlled > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -543,7 +543,7 @@ exports[`attachment-field > controlled > select file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -971,7 +971,7 @@ exports[`attachment-field > custom-validation > accept valid filename 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -1089,7 +1089,7 @@ exports[`attachment-field > custom-validation > reject long filename 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -1127,7 +1127,7 @@ exports[`attachment-field > custom-validation > reject long filename 1`] = `
 exports[`attachment-field > custom-validation > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -1155,7 +1155,7 @@ exports[`attachment-field > custom-validation > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -1218,7 +1218,7 @@ exports[`attachment-field > customizing-items > finish upload 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 5,
+      "nonEmpty": 4,
       "total": 12,
     },
     "renders": {
@@ -1318,7 +1318,7 @@ exports[`attachment-field > customizing-items > remove image 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 7,
+      "nonEmpty": 6,
       "total": 17,
     },
     "renders": {
@@ -1370,7 +1370,7 @@ exports[`attachment-field > customizing-items > remove image 1`] = `
 exports[`attachment-field > customizing-items > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -1398,7 +1398,7 @@ exports[`attachment-field > customizing-items > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -1466,7 +1466,7 @@ exports[`attachment-field > customizing-items > select image 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 7,
     },
     "renders": {
@@ -2269,7 +2269,7 @@ exports[`attachment-field > field > remove file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 6,
+      "nonEmpty": 5,
       "total": 12,
     },
     "renders": {
@@ -2327,7 +2327,7 @@ exports[`attachment-field > field > remove file 1`] = `
 exports[`attachment-field > field > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -2364,7 +2364,7 @@ exports[`attachment-field > field > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -2440,7 +2440,7 @@ exports[`attachment-field > field > select file in optional field 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 7,
     },
     "renders": {
@@ -2540,7 +2540,7 @@ exports[`attachment-field > invalid-file-type > accept jpeg 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -2654,7 +2654,7 @@ exports[`attachment-field > invalid-file-type > reject pdf 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -2692,7 +2692,7 @@ exports[`attachment-field > invalid-file-type > reject pdf 1`] = `
 exports[`attachment-field > invalid-file-type > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -2720,7 +2720,7 @@ exports[`attachment-field > invalid-file-type > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -3118,7 +3118,7 @@ exports[`attachment-field > preview > remove file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 6,
+      "nonEmpty": 5,
       "total": 12,
     },
     "renders": {
@@ -3169,7 +3169,7 @@ exports[`attachment-field > preview > remove file 1`] = `
 exports[`attachment-field > preview > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -3197,7 +3197,7 @@ exports[`attachment-field > preview > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -3264,7 +3264,7 @@ exports[`attachment-field > preview > select file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 7,
     },
     "renders": {
@@ -3546,7 +3546,7 @@ exports[`attachment-field > reorderable > remove file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 4,
     },
     "renders": {
@@ -3596,7 +3596,7 @@ exports[`attachment-field > reorderable > remove file 1`] = `
 exports[`attachment-field > reorderable > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -3641,7 +3641,7 @@ exports[`attachment-field > reorderable > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -3723,7 +3723,7 @@ exports[`attachment-field > status > mount 1`] = `
 exports[`attachment-field > status > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -3751,7 +3751,7 @@ exports[`attachment-field > status > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -3819,7 +3819,7 @@ exports[`attachment-field > status > retry success 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 9,
+      "nonEmpty": 8,
       "total": 32,
     },
     "renders": {
@@ -3908,7 +3908,7 @@ exports[`attachment-field > status > retry upload 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 7,
+      "nonEmpty": 6,
       "total": 22,
     },
     "renders": {
@@ -3997,7 +3997,7 @@ exports[`attachment-field > status > start upload 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 7,
     },
     "renders": {
@@ -4084,7 +4084,7 @@ exports[`attachment-field > status > upload 50% 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 5,
+      "nonEmpty": 4,
       "total": 12,
     },
     "renders": {
@@ -4168,7 +4168,7 @@ exports[`attachment-field > status > upload error 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 6,
+      "nonEmpty": 5,
       "total": 17,
     },
     "renders": {
@@ -4658,7 +4658,7 @@ exports[`attachment-field > validation > accept valid file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 4,
     },
     "renders": {
@@ -4776,7 +4776,7 @@ exports[`attachment-field > validation > reject small file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -4814,7 +4814,7 @@ exports[`attachment-field > validation > reject small file 1`] = `
 exports[`attachment-field > validation > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -4842,7 +4842,7 @@ exports[`attachment-field > validation > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -4927,7 +4927,7 @@ exports[`attachment-field > value-changes > finish upload 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 5,
+      "nonEmpty": 4,
       "total": 5,
     },
     "renders": {
@@ -5046,7 +5046,7 @@ exports[`attachment-field > value-changes > remove file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 6,
+      "nonEmpty": 5,
       "total": 6,
     },
     "renders": {
@@ -5103,7 +5103,7 @@ exports[`attachment-field > value-changes > remove file 1`] = `
 exports[`attachment-field > value-changes > rerender 1`] = `
 {
   "commits": {
-    "nonEmpty": 1,
+    "nonEmpty": 0,
     "total": 1,
   },
   "renders": {
@@ -5132,7 +5132,7 @@ exports[`attachment-field > value-changes > rerender 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -5218,7 +5218,7 @@ exports[`attachment-field > value-changes > select file 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 3,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {

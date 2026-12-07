@@ -397,7 +397,8 @@ export const AttachmentDisplayTriggerItemCount = React.forwardRef<
         {...context.stateProps}
         className={classes.itemCount}
       >
-        {context.currentEntryCount}
+        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        {String(context.currentEntryCount)}
       </text>
       <text {...context.stateProps} className={classes.maxItemCount}>
         /{context.maxEntries}
