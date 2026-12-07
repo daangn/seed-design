@@ -66,6 +66,9 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivityNestedBottomSheet: lazy(() => import("../activities/ActivityNestedBottomSheet")),
     ActivityCheckbox: lazy(() => import("../activities/ActivityCheckbox")),
     ActivityChipButton: lazy(() => import("../activities/ActivityChipButton")),
+    ActivityChipTabsSwipeDisabled: lazy(
+      () => import("../activities/ActivityChipTabsSwipeDisabled"),
+    ),
     ActivityChipToggle: lazy(() => import("../activities/ActivityChipToggle")),
     ActivityCodegenTest: lazy(() => import("../activities/ActivityCodegenTest")),
     ActivityDetail: lazy(() => import("../activities/ActivityDetail")),
@@ -127,9 +130,6 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivityTimePicker: lazy(() => import("../activities/ActivityTimePicker")),
     ActivityWheelPicker: lazy(() => import("../activities/ActivityWheelPicker")),
     ActivityChipTabsScrollFog: lazy(() => import("../activities/ActivityChipTabsScrollFog")),
-    ActivityChipTabsSwipeDisabled: lazy(
-      () => import("../activities/ActivityChipTabsSwipeDisabled"),
-    ),
     ActivityAttachmentField: lazy(() => import("../activities/ActivityAttachmentField")),
     ActivityAttachmentDisplayField: lazy(
       () => import("../activities/ActivityAttachmentDisplayField"),
