@@ -1,0 +1,147 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useControllableState render scenarios > controlled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > controlled > request change 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > controlled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > controlled > update value prop 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "TestComponent": 3,
+    },
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > uncontrolled > setValue 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "TestComponent": 3,
+    },
+  },
+}
+`;
+
+exports[`useControllableState render scenarios > uncontrolled > setValue same 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "TestComponent": 3,
+    },
+  },
+}
+`;

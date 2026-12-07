@@ -1,0 +1,217 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`content-placeholder > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "ContentPlaceholder": 1,
+    "ContentPlaceholderAsset": 1,
+    "ContentPlaceholderPreview": 1,
+    "ContentPlaceholderRoot": 1,
+    "Context": 2,
+  },
+}
+`;
+
+exports[`content-placeholder > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "ContentPlaceholder": 1,
+    "ContentPlaceholderAsset": 1,
+    "ContentPlaceholderPreview": 1,
+    "ContentPlaceholderRoot": 1,
+    "Context": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "ContentPlaceholder": 2,
+      "ContentPlaceholderAsset": 2,
+      "ContentPlaceholderPreview": 2,
+      "ContentPlaceholderRoot": 2,
+      "Context": 4,
+    },
+  },
+}
+`;
+
+exports[`content-placeholder > sizes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 8,
+    "ContentPlaceholder": 8,
+    "ContentPlaceholderAsset": 8,
+    "ContentPlaceholderRoot": 8,
+    "ContentPlaceholderSizes": 1,
+    "Context": 16,
+    "HStack": 1,
+    "Text": 8,
+    "VStack": 8,
+  },
+}
+`;
+
+exports[`content-placeholder > sizes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 8,
+    "ContentPlaceholder": 8,
+    "ContentPlaceholderAsset": 8,
+    "ContentPlaceholderRoot": 8,
+    "ContentPlaceholderSizes": 1,
+    "Context": 16,
+    "HStack": 1,
+    "Text": 8,
+    "VStack": 8,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 16,
+      "ContentPlaceholder": 16,
+      "ContentPlaceholderAsset": 16,
+      "ContentPlaceholderRoot": 16,
+      "ContentPlaceholderSizes": 2,
+      "Context": 32,
+      "HStack": 2,
+      "Text": 16,
+      "VStack": 16,
+    },
+  },
+}
+`;
+
+exports[`content-placeholder > svg > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "ContentPlaceholder": 3,
+    "ContentPlaceholderAsset": 3,
+    "ContentPlaceholderRoot": 3,
+    "ContentPlaceholderSvgExample": 1,
+    "Context": 6,
+    "ForwardRef(IconAppleFill)": 1,
+    "ForwardRef(IconDiamondFill)": 1,
+    "ForwardRef(IconSparkle2Fill)": 1,
+    "HStack": 1,
+  },
+}
+`;
+
+exports[`content-placeholder > svg > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "ContentPlaceholder": 3,
+    "ContentPlaceholderAsset": 3,
+    "ContentPlaceholderRoot": 3,
+    "ContentPlaceholderSvgExample": 1,
+    "Context": 6,
+    "ForwardRef(IconAppleFill)": 1,
+    "ForwardRef(IconDiamondFill)": 1,
+    "ForwardRef(IconSparkle2Fill)": 1,
+    "HStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "ContentPlaceholder": 6,
+      "ContentPlaceholderAsset": 6,
+      "ContentPlaceholderRoot": 6,
+      "ContentPlaceholderSvgExample": 2,
+      "Context": 12,
+      "ForwardRef(IconAppleFill)": 2,
+      "ForwardRef(IconDiamondFill)": 2,
+      "ForwardRef(IconSparkle2Fill)": 2,
+      "HStack": 2,
+    },
+  },
+}
+`;
+
+exports[`content-placeholder > type > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 12,
+    "ContentPlaceholder": 12,
+    "ContentPlaceholderAsset": 12,
+    "ContentPlaceholderRoot": 12,
+    "ContentPlaceholderTypeExample": 1,
+    "Context": 24,
+    "HStack": 1,
+  },
+}
+`;
+
+exports[`content-placeholder > type > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 12,
+    "ContentPlaceholder": 12,
+    "ContentPlaceholderAsset": 12,
+    "ContentPlaceholderRoot": 12,
+    "ContentPlaceholderTypeExample": 1,
+    "Context": 24,
+    "HStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 24,
+      "ContentPlaceholder": 24,
+      "ContentPlaceholderAsset": 24,
+      "ContentPlaceholderRoot": 24,
+      "ContentPlaceholderTypeExample": 2,
+      "Context": 48,
+      "HStack": 2,
+    },
+  },
+}
+`;

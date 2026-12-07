@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { runOnBackground, useState, type ReactElement } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { Callout, useCalloutContext } from "./index.js";
 
@@ -193,5 +194,78 @@ describe("Callout.CloseButton", () => {
   it("requires a CalloutRoot", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Callout.CloseButton accessibility-label="닫기" />)).toThrow();
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Callout render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Dismissible(props: Callout.RootProps) {
+    return (
+      <Callout.Root className="root" {...props}>
+        <Pressed />
+        <Callout.CloseButton className="close" accessibility-label="닫기" />
+      </Callout.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled dismiss", async () => {
+    const onDismiss = vi.fn();
+    const view = await mount(<Dismissible onDismiss={onDismiss} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Dismissible onDismiss={onDismiss} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(get(".close"), {}), "dismiss");
+    expect(query(".root")).not.toBeInTheDocument();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("actionable root", async () => {
+    const tap = vi.fn();
+    await mount(<Dismissible bindtap={tap} />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press");
+    expect(get(".root")).toHaveTextContent("pressed=true");
+    await expectRenderSnapshot(() => fireEvent.touchend(get(".root"), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(get(".root"), {}), "tap");
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
+
+  it("non-actionable root", async () => {
+    await mount(<Dismissible />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press ignored");
+    expect(get(".root")).toHaveTextContent("pressed=false");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = useState(true);
+      return <Dismissible open={open} onDismiss={() => setOpen(false)} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(get(".close"), {}), "dismiss");
+    expect(query(".root")).not.toBeInTheDocument();
+  });
+
+  it("controlled open prop change", async () => {
+    const onDismiss = vi.fn();
+    const view = await mount(<Dismissible open onDismiss={onDismiss} />);
+    await expectRenderSnapshot(() => fireEvent.tap(get(".close"), {}), "dismiss ignored by parent");
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(query(".root")).toBeInTheDocument();
+    await expectRenderSnapshot(
+      () => view.rerender(<Dismissible open={false} onDismiss={onDismiss} />),
+      "close",
+    );
+    expect(query(".root")).not.toBeInTheDocument();
   });
 });

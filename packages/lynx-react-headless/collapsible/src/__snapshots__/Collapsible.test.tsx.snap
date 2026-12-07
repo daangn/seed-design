@@ -1,0 +1,454 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Collapsible render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "Parent": 1,
+    "TestCollapsible": 1,
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "Parent": 1,
+    "TestCollapsible": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "Parent": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > disabled > enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > disabled > press disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "CollapsibleContent": 1,
+      "CollapsibleRoot": 1,
+      "CollapsibleTrigger": 1,
+      "Context": 1,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > disabled > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "CollapsibleContent": 1,
+      "CollapsibleRoot": 1,
+      "CollapsibleTrigger": 1,
+      "Context": 1,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > initially open content layout > content grows 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CollapsibleContent": 3,
+      "CollapsibleRoot": 3,
+      "CollapsibleTrigger": 3,
+      "Context": 3,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > initially open content layout > first layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > initially open content layout > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > initially open content layout > same layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 3,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "CollapsibleContent": 4,
+      "CollapsibleRoot": 4,
+      "CollapsibleTrigger": 6,
+      "Context": 4,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > closed layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "CollapsibleContent": 1,
+      "CollapsibleRoot": 1,
+      "CollapsibleTrigger": 1,
+      "Context": 1,
+      "TestCollapsible": 1,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 3,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CollapsibleContent": 3,
+      "CollapsibleRoot": 3,
+      "CollapsibleTrigger": 5,
+      "Context": 3,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 3,
+      "Context": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 4,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 4,
+      "Context": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;
+
+exports[`Collapsible render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleContent": 1,
+    "CollapsibleRoot": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 1,
+    "TestCollapsible": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "CollapsibleContent": 2,
+      "CollapsibleRoot": 2,
+      "CollapsibleTrigger": 2,
+      "Context": 2,
+      "TestCollapsible": 2,
+    },
+  },
+}
+`;

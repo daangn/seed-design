@@ -1,5 +1,6 @@
 import { runOnBackground } from "@lynx-js/react";
-import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { fireEvent, render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePressTap } from "./usePressTap";
 
@@ -32,25 +33,22 @@ describe("usePressTap main-thread:bindtap", () => {
       return <view className="target" {...pressProps} />;
     }
 
-    const view = render(<Example disabled={false} />, {
-      enableMainThread: true,
-      enableBackgroundThread: true,
-    });
-    await waitSchedule();
-    fireEvent.tap(target(), {});
-    await waitSchedule();
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(<Example disabled={false} />, {
+        enableMainThread: true,
+        enableBackgroundThread: true,
+      });
+    }, "mount");
+    await expectRenderSnapshot(() => fireEvent.tap(target(), {}), "tap enabled");
     expect(mainThreadTap).toHaveBeenCalledTimes(1);
 
-    view.rerender(<Example disabled />);
-    await waitSchedule();
-    fireEvent.tap(target(), {});
-    await waitSchedule();
+    await expectRenderSnapshot(() => view.rerender(<Example disabled />), "disable");
+    await expectRenderSnapshot(() => fireEvent.tap(target(), {}), "tap disabled");
     expect(mainThreadTap).toHaveBeenCalledTimes(1);
 
-    view.rerender(<Example disabled={false} />);
-    await waitSchedule();
-    fireEvent.tap(target(), {});
-    await waitSchedule();
+    await expectRenderSnapshot(() => view.rerender(<Example disabled={false} />), "re-enable");
+    await expectRenderSnapshot(() => fireEvent.tap(target(), {}), "tap re-enabled");
     expect(mainThreadTap).toHaveBeenCalledTimes(2);
 
     expect(mainThreadWarn).not.toHaveBeenCalled();

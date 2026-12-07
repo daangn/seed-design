@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { useDismissible } from "./useDismissible";
 
@@ -41,5 +42,38 @@ describe("useDismissible", () => {
     act(() => result.current.dismiss());
     expect(result.current.open).toBe(false);
     expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("useDismissible render scenarios", () => {
+  it("uncontrolled", async () => {
+    const onDismiss = vi.fn();
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof useDismissible>, void>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(() => useDismissible({ onDismiss }));
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender(), "rerender");
+    await expectRenderSnapshot(() => act(() => hook.result.current.dismiss()), "dismiss");
+    expect(hook.result.current.open).toBe(false);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await expectRenderSnapshot(() => act(() => hook.result.current.dismiss()), "dismiss again");
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("controlled", async () => {
+    const onDismiss = vi.fn();
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof useDismissible>, { open: boolean }>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(
+        (props: { open: boolean }) => useDismissible({ open: props.open, onDismiss }),
+        { initialProps: { open: true } },
+      );
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender({ open: true }), "rerender");
+    await expectRenderSnapshot(() => act(() => hook.result.current.dismiss()), "request dismiss");
+    expect(hook.result.current.open).toBe(true);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await expectRenderSnapshot(() => hook.rerender({ open: false }), "close prop");
+    expect(hook.result.current.open).toBe(false);
   });
 });

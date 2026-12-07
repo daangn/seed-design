@@ -1,0 +1,745 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Menu render scenarios > closes from the backdrop > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 6,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 16,
+      "CountedMenu": 1,
+      "MenuContent": 3,
+      "MenuItem": 9,
+      "MenuPositioner": 4,
+      "MenuRoot": 4,
+      "MenuTrigger": 4,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > closes from the backdrop > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 10,
+    "CountedMenu": 1,
+    "MenuContent": 2,
+    "MenuItem": 6,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "Parent": 1,
+  },
+}
+`;
+
+exports[`Menu render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 6,
+    "CountedMenu": 1,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "Parent": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 8,
+      "CountedMenu": 2,
+      "MenuContent": 1,
+      "MenuItem": 3,
+      "MenuPositioner": 4,
+      "MenuRoot": 4,
+      "MenuTrigger": 4,
+      "OverlaySafeAreaProvider": 1,
+      "OverlayView": 1,
+      "Parent": 2,
+      "SafeAreaProbe": 1,
+      "SafeAreaProbeFallback": 1,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 6,
+    "CountedMenu": 1,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 9,
+    },
+    "renders": {
+      "Context": 14,
+      "CountedMenu": 3,
+      "MenuContent": 2,
+      "MenuItem": 6,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 6,
+    "CountedMenu": 1,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 8,
+      "CountedMenu": 2,
+      "MenuContent": 1,
+      "MenuItem": 3,
+      "MenuPositioner": 4,
+      "MenuRoot": 4,
+      "MenuTrigger": 4,
+      "OverlaySafeAreaProvider": 1,
+      "OverlayView": 1,
+      "SafeAreaProbe": 1,
+      "SafeAreaProbeFallback": 1,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > disabled root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > disabled root > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 2,
+      "CountedMenu": 1,
+      "MenuPositioner": 2,
+      "MenuRoot": 2,
+      "MenuTrigger": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > disabled trigger > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > disabled trigger > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 2,
+      "CountedMenu": 1,
+      "MenuPositioner": 2,
+      "MenuRoot": 2,
+      "MenuTrigger": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > content layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 8,
+  },
+  "renders": {
+    "Context": 5,
+    "MenuContent": 2,
+    "MenuItem": 3,
+    "MenuPositioner": 1,
+    "MenuRoot": 1,
+    "MenuTrigger": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 14,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 6,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "Context": 6,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 9,
+      "CountedMenu": 2,
+      "MenuContent": 1,
+      "MenuItem": 3,
+      "MenuPositioner": 5,
+      "MenuRoot": 5,
+      "MenuTrigger": 5,
+      "OverlaySafeAreaProvider": 1,
+      "OverlayView": 1,
+      "SafeAreaProbe": 1,
+      "SafeAreaProbeFallback": 1,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "CountedMenu": 1,
+    "MenuPositioner": 1,
+    "MenuRoot": 1,
+    "MenuTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 3,
+      "CountedMenu": 2,
+      "MenuPositioner": 3,
+      "MenuRoot": 3,
+      "MenuTrigger": 3,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > same content layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 14,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 6,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > select item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 6,
+    "MenuContent": 1,
+    "MenuItem": 3,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 26,
+    },
+    "renders": {
+      "Context": 20,
+      "CountedMenu": 2,
+      "MenuContent": 4,
+      "MenuItem": 9,
+      "MenuPositioner": 8,
+      "MenuRoot": 8,
+      "MenuTrigger": 8,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 3 items > tap disabled item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 14,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 6,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > content layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 11,
+  },
+  "renders": {
+    "Context": 8,
+    "MenuContent": 2,
+    "MenuItem": 6,
+    "MenuPositioner": 1,
+    "MenuRoot": 1,
+    "MenuTrigger": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 19,
+    },
+    "renders": {
+      "Context": 20,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 12,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "CountedMenu": 1,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "Context": 9,
+    "MenuContent": 1,
+    "MenuItem": 6,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedMenu": 2,
+      "MenuContent": 1,
+      "MenuItem": 6,
+      "MenuPositioner": 5,
+      "MenuRoot": 5,
+      "MenuTrigger": 5,
+      "OverlaySafeAreaProvider": 1,
+      "OverlayView": 1,
+      "SafeAreaProbe": 1,
+      "SafeAreaProbeFallback": 1,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "CountedMenu": 1,
+    "MenuPositioner": 1,
+    "MenuRoot": 1,
+    "MenuTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 3,
+      "CountedMenu": 2,
+      "MenuPositioner": 3,
+      "MenuRoot": 3,
+      "MenuTrigger": 3,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > same content layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 19,
+    },
+    "renders": {
+      "Context": 20,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 12,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > select item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 13,
+  },
+  "renders": {
+    "Context": 9,
+    "MenuContent": 1,
+    "MenuItem": 6,
+    "MenuPositioner": 2,
+    "MenuRoot": 2,
+    "MenuTrigger": 2,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 32,
+    },
+    "renders": {
+      "Context": 29,
+      "CountedMenu": 2,
+      "MenuContent": 4,
+      "MenuItem": 18,
+      "MenuPositioner": 8,
+      "MenuRoot": 8,
+      "MenuTrigger": 8,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Menu render scenarios > uncontrolled with 6 items > tap disabled item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 19,
+    },
+    "renders": {
+      "Context": 20,
+      "CountedMenu": 2,
+      "MenuContent": 3,
+      "MenuItem": 12,
+      "MenuPositioner": 6,
+      "MenuRoot": 6,
+      "MenuTrigger": 6,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;

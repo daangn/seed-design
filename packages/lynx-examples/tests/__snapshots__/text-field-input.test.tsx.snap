@@ -1,0 +1,3099 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`text-field-input > both-affixes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconPlusCircleLine)": 2,
+    "ForwardRef(IconWonLine)": 2,
+    "InternalIcon": 4,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldPrefixIcon": 2,
+    "TextFieldPrefixText": 2,
+    "TextFieldRoot": 4,
+    "TextFieldSuffixIcon": 2,
+    "TextFieldSuffixText": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > both-affixes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconPlusCircleLine)": 2,
+    "ForwardRef(IconWonLine)": 2,
+    "InternalIcon": 4,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldPrefixIcon": 2,
+    "TextFieldPrefixText": 2,
+    "TextFieldRoot": 4,
+    "TextFieldSuffixIcon": 2,
+    "TextFieldSuffixText": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 16,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "ForwardRef(IconPlusCircleLine)": 4,
+      "ForwardRef(IconWonLine)": 4,
+      "InternalIcon": 8,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldPrefixIcon": 4,
+      "TextFieldPrefixText": 4,
+      "TextFieldRoot": 8,
+      "TextFieldSuffixIcon": 4,
+      "TextFieldSuffixText": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > both-affixes > type outline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ForwardRef(IconPlusCircleLine)": 1,
+    "ForwardRef(IconWonLine)": 1,
+    "InternalIcon": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixIcon": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 46,
+      "Example": 2,
+      "FieldDescription": 20,
+      "FieldFooter": 10,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 20,
+      "ForwardRef(IconPlusCircleLine)": 5,
+      "ForwardRef(IconWonLine)": 5,
+      "InternalIcon": 10,
+      "TextField": 10,
+      "TextFieldInput": 10,
+      "TextFieldPrefixIcon": 5,
+      "TextFieldPrefixText": 5,
+      "TextFieldRoot": 10,
+      "TextFieldSuffixIcon": 5,
+      "TextFieldSuffixText": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > both-affixes > type outline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixText": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixText": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 23,
+      "Context": 41,
+      "Example": 2,
+      "FieldDescription": 18,
+      "FieldFooter": 9,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 18,
+      "ForwardRef(IconPlusCircleLine)": 4,
+      "ForwardRef(IconWonLine)": 4,
+      "InternalIcon": 8,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldPrefixIcon": 4,
+      "TextFieldPrefixText": 5,
+      "TextFieldRoot": 9,
+      "TextFieldSuffixIcon": 4,
+      "TextFieldSuffixText": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > both-affixes > type underline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconPlusCircleLine)": 1,
+    "ForwardRef(IconWonLine)": 1,
+    "InternalIcon": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixIcon": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 30,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 24,
+      "FieldFooter": 12,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 24,
+      "ForwardRef(IconPlusCircleLine)": 6,
+      "ForwardRef(IconWonLine)": 6,
+      "InternalIcon": 12,
+      "TextField": 12,
+      "TextFieldInput": 12,
+      "TextFieldPrefixIcon": 6,
+      "TextFieldPrefixText": 6,
+      "TextFieldRoot": 12,
+      "TextFieldSuffixIcon": 6,
+      "TextFieldSuffixText": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > both-affixes > type underline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixText": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixText": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 28,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 22,
+      "FieldFooter": 11,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 22,
+      "ForwardRef(IconPlusCircleLine)": 5,
+      "ForwardRef(IconWonLine)": 5,
+      "InternalIcon": 10,
+      "TextField": 11,
+      "TextFieldInput": 11,
+      "TextFieldPrefixIcon": 5,
+      "TextFieldPrefixText": 6,
+      "TextFieldRoot": 11,
+      "TextFieldSuffixIcon": 5,
+      "TextFieldSuffixText": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldDescription": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 13,
+    },
+    "renders": {
+      "ClassNamesProvider": 11,
+      "Context": 21,
+      "Example": 3,
+      "FieldDescription": 8,
+      "FieldFooter": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldDescription": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 13,
+      "Example": 2,
+      "FieldDescription": 5,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "TextField": 2,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > controlled-state > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 10,
+      "Context": 18,
+      "Example": 3,
+      "FieldDescription": 7,
+      "FieldFooter": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "TextField": 3,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > disabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > disabled > tap outline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > disabled > tap outline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > disabled > tap underline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > disabled > tap underline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > enabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > enabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > enabled > type outline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 23,
+      "Context": 41,
+      "Example": 2,
+      "FieldDescription": 10,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 9,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 18,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldRoot": 9,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > enabled > type outline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 46,
+      "Example": 2,
+      "FieldDescription": 10,
+      "FieldErrorMessage": 10,
+      "FieldFooter": 10,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 20,
+      "TextField": 10,
+      "TextFieldInput": 10,
+      "TextFieldRoot": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > enabled > type underline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 28,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldErrorMessage": 10,
+      "FieldFooter": 11,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 22,
+      "TextField": 11,
+      "TextFieldInput": 11,
+      "TextFieldRoot": 11,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > enabled > type underline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 30,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldErrorMessage": 12,
+      "FieldFooter": 12,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 24,
+      "TextField": 12,
+      "TextFieldInput": 12,
+      "TextFieldRoot": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 6,
+    "Context": 10,
+    "Example": 1,
+    "FieldCharacterCount": 2,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "TextField": 2,
+    "TextFieldInput": 2,
+    "TextFieldRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 6,
+    "Context": 10,
+    "Example": 1,
+    "FieldCharacterCount": 2,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "TextField": 2,
+    "TextFieldInput": 2,
+    "TextFieldRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 12,
+      "Context": 20,
+      "Example": 2,
+      "FieldCharacterCount": 4,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "TextField": 4,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 15,
+      "Context": 25,
+      "Example": 2,
+      "FieldCharacterCount": 5,
+      "FieldDescription": 6,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 5,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 10,
+      "TextField": 5,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count > type invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldCharacterCount": 1,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 21,
+      "Context": 35,
+      "Example": 2,
+      "FieldCharacterCount": 7,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 6,
+      "FieldFooter": 7,
+      "FieldHeader": 7,
+      "FieldLabel": 14,
+      "FieldRoot": 14,
+      "TextField": 7,
+      "TextFieldInput": 7,
+      "TextFieldRoot": 7,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count > type over limit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 18,
+      "Context": 30,
+      "Example": 2,
+      "FieldCharacterCount": 6,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "TextField": 6,
+      "TextFieldInput": 6,
+      "TextFieldRoot": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count-controlled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count-controlled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldCharacterCount": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > grapheme-count-controlled > type flag 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 15,
+      "Example": 3,
+      "FieldCharacterCount": 3,
+      "FieldDescription": 6,
+      "FieldFooter": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "TextField": 3,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > indicator > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 9,
+    "Context": 15,
+    "Example": 1,
+    "FieldDescription": 6,
+    "FieldFooter": 3,
+    "FieldHeader": 3,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 6,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 6,
+    "TextField": 3,
+    "TextFieldInput": 3,
+    "TextFieldRoot": 3,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > indicator > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 9,
+    "Context": 15,
+    "Example": 1,
+    "FieldDescription": 6,
+    "FieldFooter": 3,
+    "FieldHeader": 3,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 6,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 6,
+    "TextField": 3,
+    "TextFieldInput": 3,
+    "TextFieldRoot": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 18,
+      "Context": 30,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldIndicatorText": 2,
+      "FieldLabel": 12,
+      "FieldRequiredIndicator": 2,
+      "FieldRoot": 12,
+      "TextField": 6,
+      "TextFieldInput": 6,
+      "TextFieldRoot": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > indicator > type indicator 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 21,
+      "Context": 35,
+      "Example": 2,
+      "FieldDescription": 14,
+      "FieldFooter": 7,
+      "FieldHeader": 7,
+      "FieldIndicatorText": 3,
+      "FieldLabel": 14,
+      "FieldRequiredIndicator": 2,
+      "FieldRoot": 14,
+      "TextField": 7,
+      "TextFieldInput": 7,
+      "TextFieldRoot": 7,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > indicator > type required 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 24,
+      "Context": 40,
+      "Example": 2,
+      "FieldDescription": 16,
+      "FieldFooter": 8,
+      "FieldHeader": 8,
+      "FieldIndicatorText": 3,
+      "FieldLabel": 16,
+      "FieldRequiredIndicator": 2,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > indicator > type required indicator 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 27,
+      "Context": 45,
+      "Example": 2,
+      "FieldDescription": 18,
+      "FieldFooter": 9,
+      "FieldHeader": 9,
+      "FieldIndicatorText": 3,
+      "FieldLabel": 18,
+      "FieldRequiredIndicator": 3,
+      "FieldRoot": 18,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldRoot": 9,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > number-formatting > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > number-formatting > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > number-formatting > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 15,
+      "Example": 3,
+      "FieldDescription": 6,
+      "FieldFooter": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "TextField": 3,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > prefix > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconMagnifyingglassLine)": 2,
+    "InternalIcon": 2,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldPrefixIcon": 2,
+    "TextFieldPrefixText": 2,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > prefix > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconMagnifyingglassLine)": 2,
+    "InternalIcon": 2,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldPrefixIcon": 2,
+    "TextFieldPrefixText": 2,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 16,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "ForwardRef(IconMagnifyingglassLine)": 4,
+      "InternalIcon": 4,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldPrefixIcon": 4,
+      "TextFieldPrefixText": 4,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > prefix > type outline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ForwardRef(IconMagnifyingglassLine)": 1,
+    "InternalIcon": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixIcon": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 46,
+      "Example": 2,
+      "FieldDescription": 20,
+      "FieldFooter": 10,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 20,
+      "ForwardRef(IconMagnifyingglassLine)": 5,
+      "InternalIcon": 5,
+      "TextField": 10,
+      "TextFieldInput": 10,
+      "TextFieldPrefixIcon": 5,
+      "TextFieldPrefixText": 5,
+      "TextFieldRoot": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > prefix > type outline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixText": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 23,
+      "Context": 41,
+      "Example": 2,
+      "FieldDescription": 18,
+      "FieldFooter": 9,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 18,
+      "ForwardRef(IconMagnifyingglassLine)": 4,
+      "InternalIcon": 4,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldPrefixIcon": 4,
+      "TextFieldPrefixText": 5,
+      "TextFieldRoot": 9,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > prefix > type underline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconMagnifyingglassLine)": 1,
+    "InternalIcon": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixIcon": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 30,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 24,
+      "FieldFooter": 12,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 24,
+      "ForwardRef(IconMagnifyingglassLine)": 6,
+      "InternalIcon": 6,
+      "TextField": 12,
+      "TextFieldInput": 12,
+      "TextFieldPrefixIcon": 6,
+      "TextFieldPrefixText": 6,
+      "TextFieldRoot": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > prefix > type underline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldPrefixText": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 28,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 22,
+      "FieldFooter": 11,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 22,
+      "ForwardRef(IconMagnifyingglassLine)": 5,
+      "InternalIcon": 5,
+      "TextField": 11,
+      "TextFieldInput": 11,
+      "TextFieldPrefixIcon": 5,
+      "TextFieldPrefixText": 6,
+      "TextFieldRoot": 11,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > preview > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "ClassNamesProvider": 11,
+      "Context": 21,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > preview > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 13,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "TextField": 2,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`text-field-input > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > preview > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > preview > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 10,
+      "Context": 18,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "TextField": 3,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > read-only > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > read-only > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldErrorMessage": 4,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > read-only > tap outline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > read-only > tap outline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > read-only > tap underline 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > read-only > tap underline invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 11,
+    },
+    "renders": {
+      "ClassNamesProvider": 11,
+      "Context": 21,
+      "Example": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 13,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "TextField": 2,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > seed-truncation-repro > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 7,
+    },
+    "renders": {
+      "ClassNamesProvider": 10,
+      "Context": 18,
+      "Example": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "TextField": 3,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > size > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > size > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 16,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > size > type outline large 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 23,
+      "Context": 41,
+      "Example": 2,
+      "FieldDescription": 18,
+      "FieldFooter": 9,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 18,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldRoot": 9,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > size > type outline medium 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 46,
+      "Example": 2,
+      "FieldDescription": 20,
+      "FieldFooter": 10,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 20,
+      "TextField": 10,
+      "TextFieldInput": 10,
+      "TextFieldRoot": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > size > type underline large 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 28,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 22,
+      "FieldFooter": 11,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 22,
+      "TextField": 11,
+      "TextFieldInput": 11,
+      "TextFieldRoot": 11,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > size > type underline medium 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 30,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 24,
+      "FieldFooter": 12,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 24,
+      "TextField": 12,
+      "TextFieldInput": 12,
+      "TextFieldRoot": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > slicing > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > slicing > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 10,
+      "Example": 2,
+      "FieldCharacterCount": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > slicing > type over limit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "Example": 1,
+    "FieldCharacterCount": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 15,
+      "Example": 3,
+      "FieldCharacterCount": 3,
+      "FieldDescription": 6,
+      "FieldFooter": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "TextField": 3,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > suffix > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconWonLine)": 2,
+    "InternalIcon": 2,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "TextFieldSuffixIcon": 2,
+    "TextFieldSuffixText": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`text-field-input > suffix > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 10,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 8,
+    "FieldFooter": 4,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 8,
+    "ForwardRef(IconWonLine)": 2,
+    "InternalIcon": 2,
+    "TextField": 4,
+    "TextFieldInput": 4,
+    "TextFieldRoot": 4,
+    "TextFieldSuffixIcon": 2,
+    "TextFieldSuffixText": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 16,
+      "FieldFooter": 8,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 16,
+      "ForwardRef(IconWonLine)": 4,
+      "InternalIcon": 4,
+      "TextField": 8,
+      "TextFieldInput": 8,
+      "TextFieldRoot": 8,
+      "TextFieldSuffixIcon": 4,
+      "TextFieldSuffixText": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > suffix > type outline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ForwardRef(IconWonLine)": 1,
+    "InternalIcon": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 46,
+      "Example": 2,
+      "FieldDescription": 20,
+      "FieldFooter": 10,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 20,
+      "ForwardRef(IconWonLine)": 5,
+      "InternalIcon": 5,
+      "TextField": 10,
+      "TextFieldInput": 10,
+      "TextFieldRoot": 10,
+      "TextFieldSuffixIcon": 5,
+      "TextFieldSuffixText": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > suffix > type outline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixText": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 23,
+      "Context": 41,
+      "Example": 2,
+      "FieldDescription": 18,
+      "FieldFooter": 9,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 18,
+      "ForwardRef(IconWonLine)": 4,
+      "InternalIcon": 4,
+      "TextField": 9,
+      "TextFieldInput": 9,
+      "TextFieldRoot": 9,
+      "TextFieldSuffixIcon": 4,
+      "TextFieldSuffixText": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > suffix > type underline icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconWonLine)": 1,
+    "InternalIcon": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 30,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 24,
+      "FieldFooter": 12,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 24,
+      "ForwardRef(IconWonLine)": 6,
+      "InternalIcon": 6,
+      "TextField": 12,
+      "TextFieldInput": 12,
+      "TextFieldRoot": 12,
+      "TextFieldSuffixIcon": 6,
+      "TextFieldSuffixText": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > suffix > type underline text 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+    "TextFieldSuffixText": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 28,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 22,
+      "FieldFooter": 11,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 22,
+      "ForwardRef(IconWonLine)": 5,
+      "InternalIcon": 5,
+      "TextField": 11,
+      "TextFieldInput": 11,
+      "TextFieldRoot": 11,
+      "TextFieldSuffixIcon": 5,
+      "TextFieldSuffixText": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > xelement-truncation-repro > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Example": 5,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > xelement-truncation-repro > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "Example": 3,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > xelement-truncation-repro > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+}
+`;
+
+exports[`text-field-input > xelement-truncation-repro > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+    },
+  },
+}
+`;
+
+exports[`text-field-input > xelement-truncation-repro > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "Example": 4,
+    },
+  },
+}
+`;

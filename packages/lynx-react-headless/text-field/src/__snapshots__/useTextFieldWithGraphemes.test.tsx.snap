@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useTextFieldWithGraphemes > reports the original and grapheme-sliced values > onValueChange 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;

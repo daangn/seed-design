@@ -1,0 +1,190 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`float > offset-x > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "ContextualFloatingButton": 3,
+    "ContextualFloatingButtonContent": 3,
+    "ContextualFloatingButtonRoot": 3,
+    "ContextualFloatingButtonText": 3,
+    "Float": 3,
+    "FloatOffsetX": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+  },
+}
+`;
+
+exports[`float > offset-x > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "ContextualFloatingButton": 3,
+    "ContextualFloatingButtonContent": 3,
+    "ContextualFloatingButtonRoot": 3,
+    "ContextualFloatingButtonText": 3,
+    "Float": 3,
+    "FloatOffsetX": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 6,
+      "Context": 18,
+      "ContextualFloatingButton": 6,
+      "ContextualFloatingButtonContent": 6,
+      "ContextualFloatingButtonRoot": 6,
+      "ContextualFloatingButtonText": 6,
+      "Float": 6,
+      "FloatOffsetX": 2,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+    },
+  },
+}
+`;
+
+exports[`float > offset-y > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "ContextualFloatingButton": 3,
+    "ContextualFloatingButtonContent": 3,
+    "ContextualFloatingButtonRoot": 3,
+    "ContextualFloatingButtonText": 3,
+    "Float": 3,
+    "FloatOffsetY": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+  },
+}
+`;
+
+exports[`float > offset-y > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "ContextualFloatingButton": 3,
+    "ContextualFloatingButtonContent": 3,
+    "ContextualFloatingButtonRoot": 3,
+    "ContextualFloatingButtonText": 3,
+    "Float": 3,
+    "FloatOffsetY": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 6,
+      "Context": 18,
+      "ContextualFloatingButton": 6,
+      "ContextualFloatingButtonContent": 6,
+      "ContextualFloatingButtonRoot": 6,
+      "ContextualFloatingButtonText": 6,
+      "Float": 6,
+      "FloatOffsetY": 2,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+    },
+  },
+}
+`;
+
+exports[`float > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 9,
+    "Context": 27,
+    "ContextualFloatingButton": 9,
+    "ContextualFloatingButtonContent": 9,
+    "ContextualFloatingButtonRoot": 9,
+    "ContextualFloatingButtonText": 9,
+    "Float": 9,
+    "FloatPreview": 1,
+    "IconRequired": 9,
+    "IconSlotProvider": 9,
+  },
+}
+`;
+
+exports[`float > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 9,
+    "Context": 27,
+    "ContextualFloatingButton": 9,
+    "ContextualFloatingButtonContent": 9,
+    "ContextualFloatingButtonRoot": 9,
+    "ContextualFloatingButtonText": 9,
+    "Float": 9,
+    "FloatPreview": 1,
+    "IconRequired": 9,
+    "IconSlotProvider": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 18,
+      "Context": 54,
+      "ContextualFloatingButton": 18,
+      "ContextualFloatingButtonContent": 18,
+      "ContextualFloatingButtonRoot": 18,
+      "ContextualFloatingButtonText": 18,
+      "Float": 18,
+      "FloatPreview": 2,
+      "IconRequired": 18,
+      "IconSlotProvider": 18,
+    },
+  },
+}
+`;

@@ -1,0 +1,527 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FileUpload render scenarios > disabled and readOnly > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 4,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 3,
+    "FileUploadItemImage": 3,
+    "FileUploadItemName": 3,
+    "FileUploadItemRemoveButton": 3,
+    "FileUploadItemSize": 3,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 3,
+    "Upload": 1,
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > disabled and readOnly > tap remove readOnly 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 4,
+      "FileUploadContext": 1,
+      "FileUploadItemBackdrop": 3,
+      "FileUploadItemImage": 3,
+      "FileUploadItemName": 3,
+      "FileUploadItemRemoveButton": 3,
+      "FileUploadItemSize": 3,
+      "FileUploadRoot": 1,
+      "FileUploadTrigger": 1,
+      "Item": 3,
+      "Upload": 1,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > disabled and readOnly > tap trigger disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 4,
+      "FileUploadContext": 1,
+      "FileUploadItemBackdrop": 3,
+      "FileUploadItemImage": 3,
+      "FileUploadItemName": 3,
+      "FileUploadItemRemoveButton": 3,
+      "FileUploadItemSize": 3,
+      "FileUploadRoot": 1,
+      "FileUploadTrigger": 1,
+      "Item": 3,
+      "Upload": 1,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > add file 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 5,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 4,
+    "FileUploadItemImage": 4,
+    "FileUploadItemName": 4,
+    "FileUploadItemRemoveButton": 4,
+    "FileUploadItemSize": 4,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 13,
+      "FileUploadContext": 3,
+      "FileUploadItemBackdrop": 10,
+      "FileUploadItemImage": 10,
+      "FileUploadItemName": 10,
+      "FileUploadItemRemoveButton": 10,
+      "FileUploadItemSize": 10,
+      "FileUploadRoot": 3,
+      "FileUploadTrigger": 3,
+      "Item": 10,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 4,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 3,
+    "FileUploadItemImage": 3,
+    "FileUploadItemName": 3,
+    "FileUploadItemRemoveButton": 3,
+    "FileUploadItemSize": 3,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 3,
+    "Upload": 1,
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > remove file 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 4,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 3,
+    "FileUploadItemImage": 3,
+    "FileUploadItemName": 3,
+    "FileUploadItemRemoveButton": 3,
+    "FileUploadItemSize": 3,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 14,
+    },
+    "renders": {
+      "Context": 27,
+      "FileUploadContext": 6,
+      "FileUploadItemBackdrop": 21,
+      "FileUploadItemImage": 21,
+      "FileUploadItemName": 21,
+      "FileUploadItemRemoveButton": 21,
+      "FileUploadItemSize": 21,
+      "FileUploadRoot": 6,
+      "FileUploadTrigger": 6,
+      "Item": 21,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > reorder 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 5,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 4,
+    "FileUploadItemImage": 4,
+    "FileUploadItemName": 4,
+    "FileUploadItemRemoveButton": 4,
+    "FileUploadItemSize": 4,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 23,
+      "FileUploadContext": 5,
+      "FileUploadItemBackdrop": 18,
+      "FileUploadItemImage": 18,
+      "FileUploadItemName": 18,
+      "FileUploadItemRemoveButton": 18,
+      "FileUploadItemSize": 18,
+      "FileUploadRoot": 5,
+      "FileUploadTrigger": 5,
+      "Item": 18,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 4,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 3,
+    "FileUploadItemImage": 3,
+    "FileUploadItemName": 3,
+    "FileUploadItemRemoveButton": 3,
+    "FileUploadItemSize": 3,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 3,
+    "Upload": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 8,
+      "FileUploadContext": 2,
+      "FileUploadItemBackdrop": 6,
+      "FileUploadItemImage": 6,
+      "FileUploadItemName": 6,
+      "FileUploadItemRemoveButton": 6,
+      "FileUploadItemSize": 6,
+      "FileUploadRoot": 2,
+      "FileUploadTrigger": 2,
+      "Item": 6,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 3 files > update status 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 5,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 4,
+    "FileUploadItemImage": 4,
+    "FileUploadItemName": 4,
+    "FileUploadItemRemoveButton": 4,
+    "FileUploadItemSize": 4,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 18,
+      "FileUploadContext": 4,
+      "FileUploadItemBackdrop": 14,
+      "FileUploadItemImage": 14,
+      "FileUploadItemName": 14,
+      "FileUploadItemRemoveButton": 14,
+      "FileUploadItemSize": 14,
+      "FileUploadRoot": 4,
+      "FileUploadTrigger": 4,
+      "Item": 14,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > add file 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 8,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 7,
+    "FileUploadItemImage": 7,
+    "FileUploadItemName": 7,
+    "FileUploadItemRemoveButton": 7,
+    "FileUploadItemSize": 7,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 22,
+      "FileUploadContext": 3,
+      "FileUploadItemBackdrop": 19,
+      "FileUploadItemImage": 19,
+      "FileUploadItemName": 19,
+      "FileUploadItemRemoveButton": 19,
+      "FileUploadItemSize": 19,
+      "FileUploadRoot": 3,
+      "FileUploadTrigger": 3,
+      "Item": 19,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 6,
+    "FileUploadItemImage": 6,
+    "FileUploadItemName": 6,
+    "FileUploadItemRemoveButton": 6,
+    "FileUploadItemSize": 6,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 6,
+    "Upload": 1,
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > remove file 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 7,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 6,
+    "FileUploadItemImage": 6,
+    "FileUploadItemName": 6,
+    "FileUploadItemRemoveButton": 6,
+    "FileUploadItemSize": 6,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 6,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 14,
+    },
+    "renders": {
+      "Context": 45,
+      "FileUploadContext": 6,
+      "FileUploadItemBackdrop": 39,
+      "FileUploadItemImage": 39,
+      "FileUploadItemName": 39,
+      "FileUploadItemRemoveButton": 39,
+      "FileUploadItemSize": 39,
+      "FileUploadRoot": 6,
+      "FileUploadTrigger": 6,
+      "Item": 39,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > reorder 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 8,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 7,
+    "FileUploadItemImage": 7,
+    "FileUploadItemName": 7,
+    "FileUploadItemRemoveButton": 7,
+    "FileUploadItemSize": 7,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 38,
+      "FileUploadContext": 5,
+      "FileUploadItemBackdrop": 33,
+      "FileUploadItemImage": 33,
+      "FileUploadItemName": 33,
+      "FileUploadItemRemoveButton": 33,
+      "FileUploadItemSize": 33,
+      "FileUploadRoot": 5,
+      "FileUploadTrigger": 5,
+      "Item": 33,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 6,
+    "FileUploadItemImage": 6,
+    "FileUploadItemName": 6,
+    "FileUploadItemRemoveButton": 6,
+    "FileUploadItemSize": 6,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 6,
+    "Upload": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 14,
+      "FileUploadContext": 2,
+      "FileUploadItemBackdrop": 12,
+      "FileUploadItemImage": 12,
+      "FileUploadItemName": 12,
+      "FileUploadItemRemoveButton": 12,
+      "FileUploadItemSize": 12,
+      "FileUploadRoot": 2,
+      "FileUploadTrigger": 2,
+      "Item": 12,
+      "Upload": 2,
+    },
+  },
+}
+`;
+
+exports[`FileUpload render scenarios > list interactions with 6 files > update status 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 8,
+    "FileUploadContext": 1,
+    "FileUploadItemBackdrop": 7,
+    "FileUploadItemImage": 7,
+    "FileUploadItemName": 7,
+    "FileUploadItemRemoveButton": 7,
+    "FileUploadItemSize": 7,
+    "FileUploadRoot": 1,
+    "FileUploadTrigger": 1,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 30,
+      "FileUploadContext": 4,
+      "FileUploadItemBackdrop": 26,
+      "FileUploadItemImage": 26,
+      "FileUploadItemName": 26,
+      "FileUploadItemRemoveButton": 26,
+      "FileUploadItemSize": 26,
+      "FileUploadRoot": 4,
+      "FileUploadTrigger": 4,
+      "Item": 26,
+      "Upload": 2,
+    },
+  },
+}
+`;

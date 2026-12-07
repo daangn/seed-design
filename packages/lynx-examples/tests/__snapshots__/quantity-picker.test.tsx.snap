@@ -1,0 +1,1171 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`quantity-picker > controlled > decrement 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 4,
+      "ForwardRef(IconMinusLine)": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "QuantityPicker": 4,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > controlled > increment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 3,
+      "ForwardRef(IconMinusLine)": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+      "QuantityPicker": 3,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > controlled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+}
+`;
+
+exports[`quantity-picker > controlled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > layout > increment fill 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 6,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 6,
+      "ForwardRef(IconPlusLine)": 6,
+      "InternalIcon": 12,
+      "QuantityPicker": 4,
+      "QuantityPickerDecrementButton": 6,
+      "QuantityPickerIncrementButton": 6,
+      "QuantityPickerRoot": 6,
+      "QuantityPickerValueDisplay": 12,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > layout > increment hug 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 5,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 5,
+      "ForwardRef(IconPlusLine)": 5,
+      "InternalIcon": 10,
+      "QuantityPicker": 4,
+      "QuantityPickerDecrementButton": 5,
+      "QuantityPickerIncrementButton": 5,
+      "QuantityPickerRoot": 5,
+      "QuantityPickerValueDisplay": 10,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > layout > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 2,
+    "ForwardRef(IconPlusLine)": 2,
+    "InternalIcon": 4,
+    "QuantityPicker": 2,
+    "QuantityPickerDecrementButton": 2,
+    "QuantityPickerIncrementButton": 2,
+    "QuantityPickerRoot": 2,
+    "QuantityPickerValueDisplay": 4,
+  },
+}
+`;
+
+exports[`quantity-picker > layout > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 2,
+    "ForwardRef(IconPlusLine)": 2,
+    "InternalIcon": 4,
+    "QuantityPicker": 2,
+    "QuantityPickerDecrementButton": 2,
+    "QuantityPickerIncrementButton": 2,
+    "QuantityPickerRoot": 2,
+    "QuantityPickerValueDisplay": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "QuantityPicker": 4,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > disable all loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ActionButton": 3,
+    "ActionButtonContent": 3,
+    "ActionButtonRoot": 3,
+    "ActionButtonTextSlot": 3,
+    "ClassNamesProvider": 3,
+    "Context": 16,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "InternalIcon": 2,
+    "PropsProvider": 3,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 9,
+    },
+    "renders": {
+      "AccessibilityElementScope": 15,
+      "ActionButton": 15,
+      "ActionButtonContent": 15,
+      "ActionButtonRoot": 15,
+      "ActionButtonTextSlot": 15,
+      "ClassNamesProvider": 15,
+      "Context": 84,
+      "Example": 5,
+      "ForwardRef(IconMinusLine)": 3,
+      "ForwardRef(IconPlusLine)": 5,
+      "IconRequired": 15,
+      "IconSlotProvider": 15,
+      "IndeterminateRange": 3,
+      "InternalIcon": 8,
+      "ProgressCircleRange": 3,
+      "ProgressCircleRoot": 3,
+      "ProgressCircleTrack": 6,
+      "PropsProvider": 15,
+      "QuantityPicker": 5,
+      "QuantityPickerDecrementButton": 6,
+      "QuantityPickerIncrementButton": 6,
+      "QuantityPickerRoot": 6,
+      "QuantityPickerValueDisplay": 12,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > enable decrement loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ActionButton": 3,
+    "ActionButtonContent": 3,
+    "ActionButtonRoot": 3,
+    "ActionButtonTextSlot": 3,
+    "ClassNamesProvider": 3,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "IndeterminateRange": 1,
+    "InternalIcon": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+    "PropsProvider": 3,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ActionButton": 9,
+      "ActionButtonContent": 9,
+      "ActionButtonRoot": 9,
+      "ActionButtonTextSlot": 9,
+      "ClassNamesProvider": 9,
+      "Context": 49,
+      "Example": 3,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 3,
+      "IconRequired": 9,
+      "IconSlotProvider": 9,
+      "IndeterminateRange": 1,
+      "InternalIcon": 5,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+      "PropsProvider": 9,
+      "QuantityPicker": 3,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > enable increment loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ActionButton": 3,
+    "ActionButtonContent": 3,
+    "ActionButtonRoot": 3,
+    "ActionButtonTextSlot": 3,
+    "ClassNamesProvider": 3,
+    "Context": 18,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "IndeterminateRange": 2,
+    "ProgressCircleRange": 2,
+    "ProgressCircleRoot": 2,
+    "ProgressCircleTrack": 4,
+    "PropsProvider": 3,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ActionButton": 12,
+      "ActionButtonContent": 12,
+      "ActionButtonRoot": 12,
+      "ActionButtonTextSlot": 12,
+      "ClassNamesProvider": 12,
+      "Context": 68,
+      "Example": 4,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 4,
+      "IconRequired": 12,
+      "IconSlotProvider": 12,
+      "IndeterminateRange": 3,
+      "InternalIcon": 6,
+      "ProgressCircleRange": 3,
+      "ProgressCircleRoot": 3,
+      "ProgressCircleTrack": 6,
+      "PropsProvider": 12,
+      "QuantityPicker": 4,
+      "QuantityPickerDecrementButton": 5,
+      "QuantityPickerIncrementButton": 5,
+      "QuantityPickerRoot": 5,
+      "QuantityPickerValueDisplay": 10,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > increment while decrement loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ActionButton": 9,
+      "ActionButtonContent": 9,
+      "ActionButtonRoot": 9,
+      "ActionButtonTextSlot": 9,
+      "ClassNamesProvider": 9,
+      "Context": 50,
+      "Example": 3,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 4,
+      "IconRequired": 9,
+      "IconSlotProvider": 9,
+      "IndeterminateRange": 1,
+      "InternalIcon": 6,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+      "PropsProvider": 9,
+      "QuantityPicker": 3,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ActionButton": 3,
+    "ActionButtonContent": 3,
+    "ActionButtonRoot": 3,
+    "ActionButtonTextSlot": 3,
+    "ClassNamesProvider": 3,
+    "Context": 16,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "InternalIcon": 2,
+    "PropsProvider": 3,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+}
+`;
+
+exports[`quantity-picker > loading > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ActionButton": 3,
+    "ActionButtonContent": 3,
+    "ActionButtonRoot": 3,
+    "ActionButtonTextSlot": 3,
+    "ClassNamesProvider": 3,
+    "Context": 16,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "InternalIcon": 2,
+    "PropsProvider": 3,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ActionButton": 6,
+      "ActionButtonContent": 6,
+      "ActionButtonRoot": 6,
+      "ActionButtonTextSlot": 6,
+      "ClassNamesProvider": 6,
+      "Context": 32,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+      "InternalIcon": 4,
+      "PropsProvider": 6,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > loading > tap loading decrement 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ActionButton": 9,
+      "ActionButtonContent": 9,
+      "ActionButtonRoot": 9,
+      "ActionButtonTextSlot": 9,
+      "ClassNamesProvider": 9,
+      "Context": 49,
+      "Example": 3,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 3,
+      "IconRequired": 9,
+      "IconSlotProvider": 9,
+      "IndeterminateRange": 1,
+      "InternalIcon": 5,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+      "PropsProvider": 9,
+      "QuantityPicker": 3,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > preview > decrement 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > preview > increment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+}
+`;
+
+exports[`quantity-picker > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > preview > tap disabled decrement 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > removable > decrement to min 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "ForwardRef(IconTrashcanLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 1,
+      "ForwardRef(IconPlusLine)": 4,
+      "ForwardRef(IconTrashcanLine)": 3,
+      "InternalIcon": 8,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > removable > increment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 1,
+      "ForwardRef(IconPlusLine)": 3,
+      "ForwardRef(IconTrashcanLine)": 2,
+      "InternalIcon": 6,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > removable > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "ForwardRef(IconTrashcanLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+}
+`;
+
+exports[`quantity-picker > removable > remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 11,
+    },
+    "renders": {
+      "AccessibilityElementScope": 1,
+      "ActionButton": 1,
+      "ActionButtonContent": 1,
+      "ActionButtonRoot": 1,
+      "ActionButtonTextSlot": 1,
+      "ClassNamesProvider": 1,
+      "Context": 9,
+      "Example": 3,
+      "ForwardRef(IconMinusLine)": 1,
+      "ForwardRef(IconPlusLine)": 4,
+      "ForwardRef(IconTrashcanLine)": 3,
+      "IconRequired": 1,
+      "IconSlotProvider": 1,
+      "InternalIcon": 8,
+      "PropsProvider": 1,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+      "VStack": 1,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > removable > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "ForwardRef(IconTrashcanLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "ForwardRef(IconTrashcanLine)": 2,
+      "InternalIcon": 4,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > removable > restore 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "ForwardRef(IconTrashcanLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 12,
+    },
+    "renders": {
+      "AccessibilityElementScope": 1,
+      "ActionButton": 1,
+      "ActionButtonContent": 1,
+      "ActionButtonRoot": 1,
+      "ActionButtonTextSlot": 1,
+      "ClassNamesProvider": 1,
+      "Context": 10,
+      "Example": 4,
+      "ForwardRef(IconMinusLine)": 1,
+      "ForwardRef(IconPlusLine)": 5,
+      "ForwardRef(IconTrashcanLine)": 4,
+      "IconRequired": 1,
+      "IconSlotProvider": 1,
+      "InternalIcon": 10,
+      "PropsProvider": 1,
+      "QuantityPicker": 3,
+      "QuantityPickerDecrementButton": 5,
+      "QuantityPickerIncrementButton": 5,
+      "QuantityPickerRoot": 5,
+      "QuantityPickerValueDisplay": 10,
+      "VStack": 1,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > value-text > decrement 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 4,
+      "QuantityPickerIncrementButton": 4,
+      "QuantityPickerRoot": 4,
+      "QuantityPickerValueDisplay": 8,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > value-text > increment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 3,
+      "QuantityPickerIncrementButton": 3,
+      "QuantityPickerRoot": 3,
+      "QuantityPickerValueDisplay": 6,
+    },
+  },
+}
+`;
+
+exports[`quantity-picker > value-text > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+}
+`;
+
+exports[`quantity-picker > value-text > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ForwardRef(IconMinusLine)": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "QuantityPicker": 1,
+    "QuantityPickerDecrementButton": 1,
+    "QuantityPickerIncrementButton": 1,
+    "QuantityPickerRoot": 1,
+    "QuantityPickerValueDisplay": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ForwardRef(IconMinusLine)": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "QuantityPicker": 2,
+      "QuantityPickerDecrementButton": 2,
+      "QuantityPickerIncrementButton": 2,
+      "QuantityPickerRoot": 2,
+      "QuantityPickerValueDisplay": 4,
+    },
+  },
+}
+`;

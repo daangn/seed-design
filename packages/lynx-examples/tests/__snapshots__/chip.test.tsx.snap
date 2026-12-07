@@ -1,0 +1,1418 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chip > glass-effect > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "ChipButton": 1,
+    "ChipLabel": 3,
+    "ChipRootView": 3,
+    "ChipToggle": 2,
+    "ClassNamesProvider": 3,
+    "ColorModeProvider": 1,
+    "Context": 23,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`chip > glass-effect > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "ChipButton": 1,
+    "ChipLabel": 3,
+    "ChipRootView": 3,
+    "ChipToggle": 2,
+    "ClassNamesProvider": 3,
+    "ColorModeProvider": 1,
+    "Context": 23,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 10,
+      "ChipButton": 2,
+      "ChipLabel": 6,
+      "ChipRootView": 6,
+      "ChipToggle": 4,
+      "ClassNamesProvider": 6,
+      "ColorModeProvider": 2,
+      "Context": 46,
+      "Example": 2,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+      "SeedProvider": 2,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`chip > glass-effect > switch to clear glass 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "ChipButton": 1,
+    "ChipLabel": 3,
+    "ChipRootView": 3,
+    "ChipToggle": 2,
+    "ClassNamesProvider": 3,
+    "ColorModeProvider": 1,
+    "Context": 23,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 16,
+      "ChipButton": 3,
+      "ChipLabel": 10,
+      "ChipRootView": 10,
+      "ChipToggle": 7,
+      "ClassNamesProvider": 10,
+      "ColorModeProvider": 3,
+      "Context": 73,
+      "Example": 3,
+      "IconRequired": 10,
+      "IconSlotProvider": 10,
+      "SeedProvider": 3,
+      "Switch": 6,
+      "SwitchControl": 12,
+      "SwitchLabel": 6,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`chip > glass-effect > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ChipLabel": 1,
+    "ChipRootView": 1,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 11,
+      "ChipButton": 2,
+      "ChipLabel": 7,
+      "ChipRootView": 7,
+      "ChipToggle": 5,
+      "ClassNamesProvider": 7,
+      "ColorModeProvider": 2,
+      "Context": 50,
+      "Example": 2,
+      "IconRequired": 7,
+      "IconSlotProvider": 7,
+      "SeedProvider": 2,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`chip > glass-effect > turn off interactive glass 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "ChipButton": 1,
+    "ChipLabel": 3,
+    "ChipRootView": 3,
+    "ChipToggle": 2,
+    "ClassNamesProvider": 3,
+    "ColorModeProvider": 1,
+    "Context": 23,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 21,
+      "ChipButton": 4,
+      "ChipLabel": 13,
+      "ChipRootView": 13,
+      "ChipToggle": 9,
+      "ClassNamesProvider": 13,
+      "ColorModeProvider": 4,
+      "Context": 96,
+      "Example": 4,
+      "IconRequired": 13,
+      "IconSlotProvider": 13,
+      "SeedProvider": 4,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`chip > icon-only > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconArrowClockwiseCircularLine)": 1,
+    "ForwardRef(IconBellSlashLine)": 1,
+    "ForwardRef(IconTimer_10Line)": 1,
+    "ForwardRef(IconTimer_3Line)": 1,
+    "Icon": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > icon-only > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconArrowClockwiseCircularLine)": 1,
+    "ForwardRef(IconBellSlashLine)": 1,
+    "ForwardRef(IconTimer_10Line)": 1,
+    "ForwardRef(IconTimer_3Line)": 1,
+    "Icon": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "ForwardRef(IconArrowClockwiseCircularLine)": 2,
+      "ForwardRef(IconBellSlashLine)": 2,
+      "ForwardRef(IconTimer_10Line)": 2,
+      "ForwardRef(IconTimer_3Line)": 2,
+      "Icon": 8,
+      "IconRequired": 8,
+      "IconSlotBase": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > icon-only > select second radio 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 5,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ChipRadioItem": 2,
+    "ChipRootView": 2,
+    "ClassNamesProvider": 2,
+    "Context": 9,
+    "ForwardRef(IconTimer_10Line)": 1,
+    "ForwardRef(IconTimer_3Line)": 1,
+    "IconRequired": 2,
+    "IconSlotBase": 2,
+    "IconSlotProvider": 2,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 14,
+      "ChipButton": 3,
+      "ChipRadioItem": 8,
+      "ChipRadioRoot": 3,
+      "ChipRootView": 14,
+      "ChipToggle": 3,
+      "ClassNamesProvider": 14,
+      "Context": 60,
+      "Example": 3,
+      "ForwardRef(IconArrowClockwiseCircularLine)": 3,
+      "ForwardRef(IconBellLine)": 1,
+      "ForwardRef(IconBellSlashLine)": 2,
+      "ForwardRef(IconTimer_10Line)": 4,
+      "ForwardRef(IconTimer_3Line)": 4,
+      "Icon": 12,
+      "IconRequired": 14,
+      "IconSlotBase": 14,
+      "IconSlotProvider": 14,
+      "RadioGroupRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`chip > icon-only > toggle on and swap icon 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconArrowClockwiseCircularLine)": 1,
+    "ForwardRef(IconBellLine)": 1,
+    "ForwardRef(IconTimer_10Line)": 1,
+    "ForwardRef(IconTimer_3Line)": 1,
+    "Icon": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ChipButton": 3,
+      "ChipRadioItem": 6,
+      "ChipRadioRoot": 3,
+      "ChipRootView": 12,
+      "ChipToggle": 3,
+      "ClassNamesProvider": 12,
+      "Context": 51,
+      "Example": 3,
+      "ForwardRef(IconArrowClockwiseCircularLine)": 3,
+      "ForwardRef(IconBellLine)": 1,
+      "ForwardRef(IconBellSlashLine)": 2,
+      "ForwardRef(IconTimer_10Line)": 3,
+      "ForwardRef(IconTimer_3Line)": 3,
+      "Icon": 12,
+      "IconRequired": 12,
+      "IconSlotBase": 12,
+      "IconSlotProvider": 12,
+      "RadioGroupRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`chip > large > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > large > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > medium > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > medium > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > outline-strong > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > outline-strong > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > outline-weak > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > outline-weak > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > prefix-avatar > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Avatar": 4,
+    "AvatarFallback": 4,
+    "AvatarImage": 8,
+    "AvatarRoot": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipPrefixAvatar": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 12,
+    "Context": 49,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "IdentityPlaceholder": 4,
+    "IdentityPlaceholderImage": 4,
+    "IdentityPlaceholderRoot": 4,
+    "ImageContent": 8,
+    "ImageFallback": 8,
+    "ImageRequest": 8,
+    "ImageRoot": 8,
+    "PrefixAvatar": 4,
+    "PropsProvider": 8,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > prefix-avatar > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Avatar": 4,
+    "AvatarFallback": 4,
+    "AvatarImage": 4,
+    "AvatarRoot": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipPrefixAvatar": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 12,
+    "Context": 41,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "IdentityPlaceholder": 4,
+    "IdentityPlaceholderImage": 4,
+    "IdentityPlaceholderRoot": 4,
+    "ImageContent": 4,
+    "ImageFallback": 4,
+    "ImageRequest": 4,
+    "ImageRoot": 4,
+    "PrefixAvatar": 4,
+    "PropsProvider": 8,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Avatar": 8,
+      "AvatarFallback": 8,
+      "AvatarImage": 12,
+      "AvatarRoot": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipPrefixAvatar": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 24,
+      "Context": 90,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "IdentityPlaceholder": 8,
+      "IdentityPlaceholderImage": 8,
+      "IdentityPlaceholderRoot": 8,
+      "ImageContent": 12,
+      "ImageFallback": 12,
+      "ImageRequest": 12,
+      "ImageRoot": 12,
+      "PrefixAvatar": 8,
+      "PropsProvider": 16,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > prefix-icon > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipPrefixIcon": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconHeartFill)": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "PrefixIcon": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > prefix-icon > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipPrefixIcon": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconHeartFill)": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "PrefixIcon": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipPrefixIcon": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "ForwardRef(IconHeartFill)": 8,
+      "IconRequired": 8,
+      "IconSlotBase": 8,
+      "IconSlotProvider": 8,
+      "PrefixIcon": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > preview > select second radio 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 5,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ChipLabel": 2,
+    "ChipRadioItem": 2,
+    "ChipRootView": 2,
+    "ClassNamesProvider": 2,
+    "Context": 9,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 9,
+    },
+    "renders": {
+      "AccessibilityElementScope": 11,
+      "ChipButton": 2,
+      "ChipLabel": 11,
+      "ChipRadioItem": 6,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 11,
+      "ChipToggle": 3,
+      "ClassNamesProvider": 11,
+      "Context": 47,
+      "Example": 2,
+      "IconRequired": 11,
+      "IconSlotProvider": 11,
+      "RadioGroupRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`chip > preview > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ChipLabel": 1,
+    "ChipRootView": 1,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ChipButton": 2,
+      "ChipLabel": 9,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 9,
+      "ChipToggle": 3,
+      "ClassNamesProvider": 9,
+      "Context": 38,
+      "Example": 2,
+      "IconRequired": 9,
+      "IconSlotProvider": 9,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > small > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > small > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "IconRequired": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > suffix-icon > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipSuffixIcon": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconChevronDownLine)": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+    "SuffixIcon": 4,
+  },
+}
+`;
+
+exports[`chip > suffix-icon > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "ChipButton": 1,
+    "ChipLabel": 4,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 4,
+    "ChipSuffixIcon": 4,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 4,
+    "Context": 17,
+    "Example": 1,
+    "ForwardRef(IconChevronDownLine)": 4,
+    "IconRequired": 4,
+    "IconSlotBase": 4,
+    "IconSlotProvider": 4,
+    "RadioGroupRoot": 1,
+    "SuffixIcon": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ChipButton": 2,
+      "ChipLabel": 8,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 8,
+      "ChipSuffixIcon": 8,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 8,
+      "Context": 34,
+      "Example": 2,
+      "ForwardRef(IconChevronDownLine)": 8,
+      "IconRequired": 8,
+      "IconSlotBase": 8,
+      "IconSlotProvider": 8,
+      "RadioGroupRoot": 2,
+      "SuffixIcon": 8,
+    },
+  },
+}
+`;
+
+exports[`chip > value-changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipLabel": 3,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 3,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 3,
+    "Context": 13,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "RadioGroupRoot": 1,
+  },
+}
+`;
+
+exports[`chip > value-changes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipLabel": 3,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 3,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 3,
+    "Context": 13,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipLabel": 6,
+      "ChipRadioItem": 4,
+      "ChipRadioRoot": 2,
+      "ChipRootView": 6,
+      "ChipToggle": 2,
+      "ClassNamesProvider": 6,
+      "Context": 26,
+      "Example": 2,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+      "RadioGroupRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`chip > value-changes > select second radio 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipLabel": 3,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 3,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 3,
+    "Context": 13,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ChipLabel": 12,
+      "ChipRadioItem": 8,
+      "ChipRadioRoot": 4,
+      "ChipRootView": 12,
+      "ChipToggle": 4,
+      "ClassNamesProvider": 12,
+      "Context": 52,
+      "Example": 4,
+      "IconRequired": 12,
+      "IconSlotProvider": 12,
+      "RadioGroupRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`chip > value-changes > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipLabel": 3,
+    "ChipRadioItem": 2,
+    "ChipRadioRoot": 1,
+    "ChipRootView": 3,
+    "ChipToggle": 1,
+    "ClassNamesProvider": 3,
+    "Context": 13,
+    "Example": 1,
+    "IconRequired": 3,
+    "IconSlotProvider": 3,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ChipLabel": 9,
+      "ChipRadioItem": 6,
+      "ChipRadioRoot": 3,
+      "ChipRootView": 9,
+      "ChipToggle": 3,
+      "ClassNamesProvider": 9,
+      "Context": 39,
+      "Example": 3,
+      "IconRequired": 9,
+      "IconSlotProvider": 9,
+      "RadioGroupRoot": 3,
+    },
+  },
+}
+`;

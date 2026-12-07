@@ -1,0 +1,847 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`floating-action-button > extended > collapse 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 3,
+      "FloatingActionButton": 3,
+      "FloatingActionButtonIcon": 3,
+      "FloatingActionButtonLabel": 3,
+      "FloatingActionButtonRoot": 3,
+      "FloatingActionButtonRootView": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+      "Switch": 3,
+      "SwitchControl": 6,
+      "SwitchLabel": 3,
+      "SwitchRoot": 3,
+      "SwitchThumb": 6,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > extended > expand 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 4,
+      "FloatingActionButtonLabel": 4,
+      "FloatingActionButtonRoot": 4,
+      "FloatingActionButtonRootView": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > extended > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`floating-action-button > extended > press Extended 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 5,
+      "Context": 22,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 5,
+      "FloatingActionButtonLabel": 5,
+      "FloatingActionButtonRoot": 5,
+      "FloatingActionButtonRootView": 5,
+      "ForwardRef(IconPlusLine)": 5,
+      "InternalIcon": 10,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > extended > release Extended 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 10,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 6,
+      "Context": 24,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 6,
+      "FloatingActionButtonLabel": 6,
+      "FloatingActionButtonRoot": 6,
+      "FloatingActionButtonRootView": 6,
+      "ForwardRef(IconPlusLine)": 6,
+      "InternalIcon": 12,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > extended > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 2,
+      "FloatingActionButtonLabel": 2,
+      "FloatingActionButtonRoot": 2,
+      "FloatingActionButtonRootView": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchLabel": 2,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > float-composition > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "Float": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "InternalIcon": 2,
+  },
+}
+`;
+
+exports[`floating-action-button > float-composition > press 알림 설정 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 3,
+      "Context": 6,
+      "Example": 2,
+      "Float": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 3,
+      "FloatingActionButtonLabel": 3,
+      "FloatingActionButtonRoot": 3,
+      "FloatingActionButtonRootView": 3,
+      "ForwardRef(IconBellFill)": 3,
+      "InternalIcon": 6,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > float-composition > release 알림 설정 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 4,
+      "Context": 8,
+      "Example": 2,
+      "Float": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 4,
+      "FloatingActionButtonLabel": 4,
+      "FloatingActionButtonRoot": 4,
+      "FloatingActionButtonRootView": 4,
+      "ForwardRef(IconBellFill)": 4,
+      "InternalIcon": 8,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > float-composition > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "Float": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 2,
+      "Context": 4,
+      "Example": 2,
+      "Float": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 2,
+      "FloatingActionButtonLabel": 2,
+      "FloatingActionButtonRoot": 2,
+      "FloatingActionButtonRootView": 2,
+      "ForwardRef(IconBellFill)": 2,
+      "InternalIcon": 4,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > disable interactive 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "ColorModeProvider": 1,
+    "Context": 13,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ClassNamesProvider": 4,
+      "ColorModeProvider": 4,
+      "Context": 52,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 4,
+      "FloatingActionButtonLabel": 4,
+      "FloatingActionButtonRoot": 4,
+      "FloatingActionButtonRootView": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+      "SeedProvider": 4,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > enable clear style 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "ColorModeProvider": 1,
+    "Context": 13,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 3,
+      "ColorModeProvider": 3,
+      "Context": 39,
+      "Example": 3,
+      "FloatingActionButton": 3,
+      "FloatingActionButtonIcon": 3,
+      "FloatingActionButtonLabel": 3,
+      "FloatingActionButtonRoot": 3,
+      "FloatingActionButtonRootView": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+      "SeedProvider": 3,
+      "Switch": 6,
+      "SwitchControl": 12,
+      "SwitchLabel": 6,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "ColorModeProvider": 1,
+    "Context": 13,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > press Glass 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ClassNamesProvider": 5,
+      "ColorModeProvider": 4,
+      "Context": 54,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 5,
+      "FloatingActionButtonLabel": 5,
+      "FloatingActionButtonRoot": 5,
+      "FloatingActionButtonRootView": 5,
+      "ForwardRef(IconPlusLine)": 5,
+      "InternalIcon": 10,
+      "SeedProvider": 4,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > release Glass 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 10,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "ClassNamesProvider": 6,
+      "ColorModeProvider": 4,
+      "Context": 56,
+      "Example": 4,
+      "FloatingActionButton": 4,
+      "FloatingActionButtonIcon": 6,
+      "FloatingActionButtonLabel": 6,
+      "FloatingActionButtonRoot": 6,
+      "FloatingActionButtonRootView": 6,
+      "ForwardRef(IconPlusLine)": 6,
+      "InternalIcon": 12,
+      "SeedProvider": 4,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > glass-effect > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "ColorModeProvider": 1,
+    "Context": 13,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+    "SeedProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 2,
+      "ColorModeProvider": 2,
+      "Context": 26,
+      "Example": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 2,
+      "FloatingActionButtonLabel": 2,
+      "FloatingActionButtonRoot": 2,
+      "FloatingActionButtonRootView": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+      "SeedProvider": 2,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+}
+`;
+
+exports[`floating-action-button > preview > press Example FAB 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "ClassNamesProvider": 3,
+      "Context": 6,
+      "Example": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 3,
+      "FloatingActionButtonLabel": 3,
+      "FloatingActionButtonRoot": 3,
+      "FloatingActionButtonRootView": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "InternalIcon": 6,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > preview > release Example FAB 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 8,
+      "Example": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 4,
+      "FloatingActionButtonLabel": 4,
+      "FloatingActionButtonRoot": 4,
+      "FloatingActionButtonRootView": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "InternalIcon": 8,
+    },
+  },
+}
+`;
+
+exports[`floating-action-button > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "FloatingActionButton": 1,
+    "FloatingActionButtonIcon": 1,
+    "FloatingActionButtonLabel": 1,
+    "FloatingActionButtonRoot": 1,
+    "FloatingActionButtonRootView": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "InternalIcon": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 4,
+      "Example": 2,
+      "FloatingActionButton": 2,
+      "FloatingActionButtonIcon": 2,
+      "FloatingActionButtonLabel": 2,
+      "FloatingActionButtonRoot": 2,
+      "FloatingActionButtonRootView": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "InternalIcon": 4,
+    },
+  },
+}
+`;

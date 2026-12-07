@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup, useRadioGroupContext, useRadioGroupItemContext } from "./index.js";
 
@@ -228,5 +229,93 @@ describe("RadioGroup", () => {
     render(<Probe />);
 
     expect(elementTree.root?.querySelector(".probe")).toHaveTextContent("true true");
+  });
+});
+
+describe("RadioGroup render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function values(count: number) {
+    return Array.from({ length: count }, (_, index) => `option${index}`);
+  }
+
+  function CountedGroup({
+    count,
+    disabledValue,
+    ...rootProps
+  }: RadioGroup.RootProps & { count: number; disabledValue?: string }) {
+    return (
+      <RadioGroup.Root {...rootProps}>
+        <GroupValue />
+        {values(count).map((value) => (
+          <RadioGroup.Item
+            key={value}
+            className={`item-${value}`}
+            value={value}
+            disabled={value === disabledValue}
+          >
+            <ItemState />
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i items", async (count) => {
+    const view = await mount(<CountedGroup count={count} defaultValue="option0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedGroup count={count} defaultValue="option0" />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("option1"), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(item("option1"), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "select second");
+    expect(groupValue()).toBe("value=option1");
+    expect(item("option1")).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [value, setValue] = useState("option0");
+      return <CountedGroup count={3} value={value} onValueChange={setValue} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "select second");
+    expect(groupValue()).toBe("value=option1");
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<CountedGroup count={3} value="option0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedGroup count={3} value="option1" />),
+      "select second",
+    );
+    expect(item("option1")).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("disabled item", async () => {
+    await mount(<CountedGroup count={3} defaultValue="option0" disabledValue="option1" />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("option1"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "tap disabled");
+    expect(groupValue()).toBe("value=option0");
+  });
+
+  it("disabled root", async () => {
+    const view = await mount(<CountedGroup count={3} defaultValue="option0" disabled />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("option1"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "tap disabled");
+    expect(groupValue()).toBe("value=option0");
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedGroup count={3} defaultValue="option0" />),
+      "enable",
+    );
   });
 });

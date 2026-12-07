@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { useToggle } from "./useToggle";
 
@@ -11,9 +12,9 @@ describe("useToggle", () => {
       expect(result.current.pressed).toBe(true);
     });
 
-    it("toggles pressed", () => {
+    it("toggles pressed", async () => {
       const { result } = renderHook(() => useToggle({ defaultPressed: false }));
-      act(() => result.current.toggle());
+      await expectRenderSnapshot(() => act(() => result.current.toggle()), "toggle");
       expect(result.current.pressed).toBe(true);
     });
   });

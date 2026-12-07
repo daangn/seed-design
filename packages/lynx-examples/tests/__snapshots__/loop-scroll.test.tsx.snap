@@ -1,0 +1,749 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loop-scroll > in-bottom-sheet > drag wheel in sheet 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetContent": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 4,
+    "ForwardRef()": 1,
+    "LoopScrollInBottomSheetExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "MountedSheetView": 1,
+    "OverlayView": 1,
+    "SheetBackdrop": 1,
+    "SheetContent": 1,
+    "SheetHandle": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 7,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 2,
+      "BottomSheetContent": 2,
+      "BottomSheetContextProvider": 5,
+      "BottomSheetPositioner": 4,
+      "BottomSheetRoot": 4,
+      "BottomSheetTrigger": 4,
+      "Context": 14,
+      "ForwardRef()": 5,
+      "LoopScrollInBottomSheetExample": 4,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+      "MountedSheetView": 2,
+      "OverlayView": 2,
+      "SheetBackdrop": 2,
+      "SheetContent": 2,
+      "SheetHandle": 2,
+      "SheetView": 5,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-bottom-sheet > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "LoopScrollInBottomSheetExample": 1,
+    "SheetView": 1,
+  },
+}
+`;
+
+exports[`loop-scroll > in-bottom-sheet > open sheet 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetContent": 1,
+    "BottomSheetContextProvider": 2,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 6,
+    "ForwardRef()": 2,
+    "LoopScrollInBottomSheetExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "MountedSheetView": 1,
+    "OverlayView": 1,
+    "SheetBackdrop": 1,
+    "SheetContent": 1,
+    "SheetHandle": 1,
+    "SheetView": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 1,
+      "BottomSheetContent": 1,
+      "BottomSheetContextProvider": 4,
+      "BottomSheetPositioner": 3,
+      "BottomSheetRoot": 3,
+      "BottomSheetTrigger": 3,
+      "Context": 10,
+      "ForwardRef()": 4,
+      "LoopScrollInBottomSheetExample": 3,
+      "LoopScrollRoot": 1,
+      "LoopScrollTrack": 1,
+      "LoopScrollTrackItem": 23,
+      "MountedSheetView": 1,
+      "OverlayView": 1,
+      "SheetBackdrop": 1,
+      "SheetContent": 1,
+      "SheetHandle": 1,
+      "SheetView": 4,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-bottom-sheet > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "LoopScrollInBottomSheetExample": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "BottomSheetContextProvider": 2,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 2,
+      "Context": 4,
+      "ForwardRef()": 2,
+      "LoopScrollInBottomSheetExample": 2,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > disable wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 4,
+      "LoopScrollInScrollViewExample": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > drag disabled wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 4,
+      "LoopScrollInScrollViewExample": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > drag wheel while enabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 3,
+      "LoopScrollInScrollViewExample": 3,
+      "LoopScrollRoot": 3,
+      "LoopScrollTrack": 3,
+      "LoopScrollTrackItem": 69,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > enable wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 5,
+      "LoopScrollInScrollViewExample": 5,
+      "LoopScrollRoot": 5,
+      "LoopScrollTrack": 5,
+      "LoopScrollTrackItem": 115,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollInScrollViewExample": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > in-scroll-view > scroll outer view 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollInScrollViewExample": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 6,
+      "LoopScrollInScrollViewExample": 6,
+      "LoopScrollRoot": 6,
+      "LoopScrollTrack": 6,
+      "LoopScrollTrackItem": 138,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > standalone > advance index + 5 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 5,
+  },
+  "renders": {
+    "Context": 4,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 102,
+    "StandaloneLoopScrollExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 7,
+    },
+    "renders": {
+      "Context": 8,
+      "LoopScrollHighlight": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 8,
+      "LoopScrollTrackItem": 194,
+      "StandaloneLoopScrollExample": 3,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > standalone > drag wheel 1 step 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 4,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 92,
+    "StandaloneLoopScrollExample": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 8,
+      "total": 13,
+    },
+    "renders": {
+      "Context": 14,
+      "LoopScrollHighlight": 7,
+      "LoopScrollRoot": 7,
+      "LoopScrollTrack": 14,
+      "LoopScrollTrackItem": 332,
+      "StandaloneLoopScrollExample": 5,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > standalone > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "StandaloneLoopScrollExample": 1,
+  },
+}
+`;
+
+exports[`loop-scroll > standalone > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "StandaloneLoopScrollExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 4,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+      "StandaloneLoopScrollExample": 2,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > standalone > settle smooth advance 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 2,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 10,
+      "LoopScrollHighlight": 5,
+      "LoopScrollRoot": 5,
+      "LoopScrollTrack": 10,
+      "LoopScrollTrackItem": 240,
+      "StandaloneLoopScrollExample": 3,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > three-columns > drag day wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 3,
+    "Context": 6,
+    "LoopScrollHighlight": 3,
+    "LoopScrollRoot": 3,
+    "LoopScrollThreeColumnsExample": 1,
+    "LoopScrollTrack": 6,
+    "LoopScrollTrackItem": 124,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 13,
+    },
+    "renders": {
+      "Column": 15,
+      "Context": 34,
+      "LoopScrollHighlight": 17,
+      "LoopScrollRoot": 17,
+      "LoopScrollThreeColumnsExample": 5,
+      "LoopScrollTrack": 34,
+      "LoopScrollTrackItem": 712,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > three-columns > drag month to February 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 9,
+  },
+  "renders": {
+    "Column": 3,
+    "Context": 10,
+    "LoopScrollHighlight": 5,
+    "LoopScrollRoot": 5,
+    "LoopScrollThreeColumnsExample": 1,
+    "LoopScrollTrack": 10,
+    "LoopScrollTrackItem": 216,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 11,
+    },
+    "renders": {
+      "Column": 9,
+      "Context": 22,
+      "LoopScrollHighlight": 11,
+      "LoopScrollRoot": 11,
+      "LoopScrollThreeColumnsExample": 3,
+      "LoopScrollTrack": 22,
+      "LoopScrollTrackItem": 464,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > three-columns > drag year wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 3,
+    "Context": 6,
+    "LoopScrollHighlight": 3,
+    "LoopScrollRoot": 3,
+    "LoopScrollThreeColumnsExample": 1,
+    "LoopScrollTrack": 6,
+    "LoopScrollTrackItem": 124,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "Column": 12,
+      "Context": 28,
+      "LoopScrollHighlight": 14,
+      "LoopScrollRoot": 14,
+      "LoopScrollThreeColumnsExample": 4,
+      "LoopScrollTrack": 28,
+      "LoopScrollTrackItem": 588,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > three-columns > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 3,
+    "Context": 6,
+    "LoopScrollHighlight": 3,
+    "LoopScrollRoot": 3,
+    "LoopScrollThreeColumnsExample": 1,
+    "LoopScrollTrack": 6,
+    "LoopScrollTrackItem": 124,
+  },
+}
+`;
+
+exports[`loop-scroll > three-columns > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 3,
+    "Context": 6,
+    "LoopScrollHighlight": 3,
+    "LoopScrollRoot": 3,
+    "LoopScrollThreeColumnsExample": 1,
+    "LoopScrollTrack": 6,
+    "LoopScrollTrackItem": 124,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Column": 6,
+      "Context": 12,
+      "LoopScrollHighlight": 6,
+      "LoopScrollRoot": 6,
+      "LoopScrollThreeColumnsExample": 2,
+      "LoopScrollTrack": 12,
+      "LoopScrollTrackItem": 248,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > two-columns > drag hour wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 2,
+    "Context": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "LoopScrollTwoColumnsExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "Column": 6,
+      "Context": 6,
+      "LoopScrollRoot": 6,
+      "LoopScrollTrack": 6,
+      "LoopScrollTrackItem": 138,
+      "LoopScrollTwoColumnsExample": 3,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > two-columns > drag minute wheel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 2,
+    "Context": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "LoopScrollTwoColumnsExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "Column": 8,
+      "Context": 8,
+      "LoopScrollRoot": 8,
+      "LoopScrollTrack": 8,
+      "LoopScrollTrackItem": 184,
+      "LoopScrollTwoColumnsExample": 4,
+    },
+  },
+}
+`;
+
+exports[`loop-scroll > two-columns > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 2,
+    "Context": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "LoopScrollTwoColumnsExample": 1,
+  },
+}
+`;
+
+exports[`loop-scroll > two-columns > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Column": 2,
+    "Context": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+    "LoopScrollTwoColumnsExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Column": 4,
+      "Context": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+      "LoopScrollTwoColumnsExample": 2,
+    },
+  },
+}
+`;

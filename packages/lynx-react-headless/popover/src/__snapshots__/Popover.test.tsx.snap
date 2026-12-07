@@ -1,0 +1,438 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Popover render scenarios > closes on an outside tap > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 2,
+    "Example": 1,
+    "OverlayView": 2,
+    "PopoverArrow": 2,
+    "PopoverCloseButton": 2,
+    "PopoverContent": 5,
+    "PopoverPositioner": 2,
+    "PopoverRoot": 2,
+    "PopoverTrigger": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+  },
+}
+`;
+
+exports[`Popover render scenarios > closes on an outside tap > tap outside 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 9,
+  },
+  "renders": {
+    "Context": 2,
+    "OverlayView": 1,
+    "PopoverArrow": 1,
+    "PopoverCloseButton": 1,
+    "PopoverContent": 1,
+    "PopoverPositioner": 2,
+    "PopoverRoot": 2,
+    "PopoverTrigger": 2,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 19,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 1,
+      "OverlayView": 3,
+      "PopoverArrow": 3,
+      "PopoverCloseButton": 3,
+      "PopoverContent": 6,
+      "PopoverPositioner": 4,
+      "PopoverRoot": 4,
+      "PopoverTrigger": 4,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > closes on an outside tap > tap reference 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 1,
+      "OverlayView": 2,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 5,
+      "PopoverPositioner": 2,
+      "PopoverRoot": 2,
+      "PopoverTrigger": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "Parent": 1,
+    "PopoverPositioner": 1,
+    "PopoverRoot": 1,
+    "PopoverTrigger": 1,
+  },
+}
+`;
+
+exports[`Popover render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 11,
+  },
+  "renders": {
+    "Context": 3,
+    "Example": 1,
+    "OverlayView": 2,
+    "Parent": 1,
+    "PopoverArrow": 2,
+    "PopoverCloseButton": 2,
+    "PopoverContent": 3,
+    "PopoverPositioner": 3,
+    "PopoverRoot": 3,
+    "PopoverTrigger": 3,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "OverlayView": 2,
+      "Parent": 2,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 3,
+      "PopoverPositioner": 4,
+      "PopoverRoot": 4,
+      "PopoverTrigger": 4,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 2,
+    "Example": 1,
+    "OverlayView": 1,
+    "PopoverArrow": 1,
+    "PopoverCloseButton": 1,
+    "PopoverContent": 1,
+    "PopoverPositioner": 2,
+    "PopoverRoot": 2,
+    "PopoverTrigger": 2,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 6,
+      "Example": 3,
+      "OverlayView": 3,
+      "PopoverArrow": 3,
+      "PopoverCloseButton": 3,
+      "PopoverContent": 4,
+      "PopoverPositioner": 6,
+      "PopoverRoot": 6,
+      "PopoverTrigger": 6,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PopoverPositioner": 1,
+    "PopoverRoot": 1,
+    "PopoverTrigger": 1,
+  },
+}
+`;
+
+exports[`Popover render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 11,
+  },
+  "renders": {
+    "Context": 3,
+    "Example": 1,
+    "OverlayView": 2,
+    "PopoverArrow": 2,
+    "PopoverCloseButton": 2,
+    "PopoverContent": 3,
+    "PopoverPositioner": 3,
+    "PopoverRoot": 3,
+    "PopoverTrigger": 3,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "OverlayView": 2,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 3,
+      "PopoverPositioner": 4,
+      "PopoverRoot": 4,
+      "PopoverTrigger": 4,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > close button 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 9,
+  },
+  "renders": {
+    "Context": 2,
+    "OverlayView": 1,
+    "PopoverArrow": 1,
+    "PopoverCloseButton": 1,
+    "PopoverContent": 1,
+    "PopoverPositioner": 2,
+    "PopoverRoot": 2,
+    "PopoverTrigger": 2,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 25,
+    },
+    "renders": {
+      "Context": 7,
+      "Example": 2,
+      "OverlayView": 4,
+      "PopoverArrow": 3,
+      "PopoverCloseButton": 3,
+      "PopoverContent": 4,
+      "PopoverPositioner": 8,
+      "PopoverRoot": 7,
+      "PopoverTrigger": 7,
+      "SafeAreaProbe": 4,
+      "SafeAreaProbeFallback": 4,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PopoverPositioner": 1,
+    "PopoverRoot": 1,
+    "PopoverTrigger": 1,
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 13,
+  },
+  "renders": {
+    "Context": 3,
+    "OverlayView": 2,
+    "PopoverArrow": 2,
+    "PopoverCloseButton": 2,
+    "PopoverContent": 3,
+    "PopoverPositioner": 3,
+    "PopoverRoot": 3,
+    "PopoverTrigger": 3,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 15,
+    },
+    "renders": {
+      "Context": 5,
+      "Example": 2,
+      "OverlayView": 2,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 3,
+      "PopoverPositioner": 5,
+      "PopoverRoot": 5,
+      "PopoverTrigger": 5,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > reference move 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "OverlayView": 1,
+    "PopoverPositioner": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 5,
+      "Example": 2,
+      "OverlayView": 3,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 3,
+      "PopoverPositioner": 6,
+      "PopoverRoot": 5,
+      "PopoverTrigger": 5,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PopoverPositioner": 1,
+    "PopoverRoot": 1,
+    "PopoverTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "PopoverPositioner": 2,
+      "PopoverRoot": 2,
+      "PopoverTrigger": 2,
+    },
+  },
+}
+`;
+
+exports[`Popover render scenarios > uncontrolled > same reference 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 5,
+      "Example": 2,
+      "OverlayView": 3,
+      "PopoverArrow": 2,
+      "PopoverCloseButton": 2,
+      "PopoverContent": 3,
+      "PopoverPositioner": 6,
+      "PopoverRoot": 5,
+      "PopoverTrigger": 5,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+    },
+  },
+}
+`;

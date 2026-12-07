@@ -1,0 +1,1420 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chip-tabs > extend-safe-area > enable center scrollAlign 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "Box": 7,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 6,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 12,
+    "ChipTabsTriggerLabel": 6,
+    "Context": 18,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 8,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 32,
+      "Box": 28,
+      "ChipTabsCarousel": 8,
+      "ChipTabsCarouselCamera": 4,
+      "ChipTabsContent": 30,
+      "ChipTabsList": 4,
+      "ChipTabsRoot": 5,
+      "ChipTabsTrigger": 48,
+      "ChipTabsTriggerLabel": 24,
+      "Context": 77,
+      "Example": 4,
+      "Memo(TabsProvider)": 5,
+      "PropsProvider": 5,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "TabsCarousel": 4,
+      "TabsCarouselCamera": 5,
+      "TabsList": 5,
+      "TabsProvider": 5,
+      "TabsTriggerStateProvider": 5,
+      "Text": 32,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > extend-safe-area > enable extendSafeAreaX 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "Box": 7,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 6,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 12,
+    "ChipTabsTriggerLabel": 6,
+    "Context": 18,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 8,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 24,
+      "Box": 21,
+      "ChipTabsCarousel": 6,
+      "ChipTabsCarouselCamera": 3,
+      "ChipTabsContent": 24,
+      "ChipTabsList": 3,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 36,
+      "ChipTabsTriggerLabel": 18,
+      "Context": 59,
+      "Example": 3,
+      "Memo(TabsProvider)": 4,
+      "PropsProvider": 4,
+      "Switch": 6,
+      "SwitchControl": 12,
+      "SwitchLabel": 6,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "TabsCarousel": 3,
+      "TabsCarouselCamera": 4,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+      "Text": 24,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > extend-safe-area > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "Box": 7,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 12,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 12,
+    "ChipTabsTriggerLabel": 6,
+    "Context": 23,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+    "Text": 8,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`chip-tabs > extend-safe-area > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "Box": 7,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 6,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 12,
+    "ChipTabsTriggerLabel": 6,
+    "Context": 18,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "Switch": 2,
+    "SwitchControl": 4,
+    "SwitchLabel": 2,
+    "SwitchRoot": 2,
+    "SwitchThumb": 4,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 8,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 16,
+      "Box": 14,
+      "ChipTabsCarousel": 4,
+      "ChipTabsCarouselCamera": 2,
+      "ChipTabsContent": 18,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 24,
+      "ChipTabsTriggerLabel": 12,
+      "Context": 41,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "TabsCarousel": 2,
+      "TabsCarouselCamera": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+      "Text": 16,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > extend-safe-area > select tab 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 15,
+  },
+  "renders": {
+    "AccessibilityElementScope": 6,
+    "ChipTabsContent": 6,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 6,
+    "Context": 11,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 8,
+      "total": 19,
+    },
+    "renders": {
+      "AccessibilityElementScope": 38,
+      "Box": 28,
+      "ChipTabsCarousel": 8,
+      "ChipTabsCarouselCamera": 4,
+      "ChipTabsContent": 36,
+      "ChipTabsList": 4,
+      "ChipTabsRoot": 6,
+      "ChipTabsTrigger": 54,
+      "ChipTabsTriggerLabel": 30,
+      "Context": 88,
+      "Example": 4,
+      "Memo(TabsProvider)": 6,
+      "PropsProvider": 6,
+      "Switch": 8,
+      "SwitchControl": 16,
+      "SwitchLabel": 8,
+      "SwitchRoot": 8,
+      "SwitchThumb": 16,
+      "TabsCarousel": 4,
+      "TabsCarouselCamera": 6,
+      "TabsList": 6,
+      "TabsProvider": 6,
+      "TabsTriggerStateProvider": 6,
+      "Text": 32,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > notification > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "HStack": 1,
+    "Memo(TabsProvider)": 2,
+    "NotificationBadge": 1,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > notification > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "HStack": 1,
+    "Memo(TabsProvider)": 1,
+    "NotificationBadge": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "HStack": 2,
+      "Memo(TabsProvider)": 3,
+      "NotificationBadge": 2,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > notification > select tab 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "HStack": 1,
+    "Memo(TabsProvider)": 1,
+    "NotificationBadge": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ChipTabsList": 3,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 18,
+      "ChipTabsTriggerLabel": 9,
+      "Context": 25,
+      "Example": 3,
+      "HStack": 3,
+      "Memo(TabsProvider)": 4,
+      "NotificationBadge": 3,
+      "PropsProvider": 4,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 6,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsContent": 9,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > preview > select tab 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 8,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 3,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 3,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 10,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ChipTabsContent": 12,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 15,
+      "ChipTabsTriggerLabel": 9,
+      "Context": 25,
+      "Example": 2,
+      "Memo(TabsProvider)": 4,
+      "PropsProvider": 4,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > preview > select tab 3 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 8,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 3,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 3,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 18,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ChipTabsContent": 15,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 5,
+      "ChipTabsTrigger": 18,
+      "ChipTabsTriggerLabel": 12,
+      "Context": 32,
+      "Example": 2,
+      "Memo(TabsProvider)": 5,
+      "PropsProvider": 5,
+      "TabsList": 5,
+      "TabsProvider": 5,
+      "TabsTriggerStateProvider": 5,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scroll-alignment > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 20,
+    "ActionButton": 5,
+    "ActionButtonContent": 5,
+    "ActionButtonRoot": 5,
+    "ActionButtonTextSlot": 5,
+    "Box": 2,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "ClassNamesProvider": 5,
+    "Context": 48,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 5,
+    "IconSlotProvider": 5,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 7,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+    "Text": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`chip-tabs > scroll-alignment > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 20,
+    "ActionButton": 5,
+    "ActionButtonContent": 5,
+    "ActionButtonRoot": 5,
+    "ActionButtonTextSlot": 5,
+    "Box": 2,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "ClassNamesProvider": 5,
+    "Context": 44,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 5,
+    "IconSlotProvider": 5,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 6,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 40,
+      "ActionButton": 10,
+      "ActionButtonContent": 10,
+      "ActionButtonRoot": 10,
+      "ActionButtonTextSlot": 10,
+      "Box": 4,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 60,
+      "ChipTabsTriggerLabel": 30,
+      "ClassNamesProvider": 10,
+      "Context": 92,
+      "Example": 2,
+      "HStack": 2,
+      "IconRequired": 10,
+      "IconSlotProvider": 10,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 13,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+      "Text": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scroll-alignment > select 6th chip 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 20,
+    "ActionButton": 5,
+    "ActionButtonContent": 5,
+    "ActionButtonRoot": 5,
+    "ActionButtonTextSlot": 5,
+    "Box": 2,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "ClassNamesProvider": 5,
+    "Context": 44,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 5,
+    "IconSlotProvider": 5,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 6,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 80,
+      "ActionButton": 20,
+      "ActionButtonContent": 20,
+      "ActionButtonRoot": 20,
+      "ActionButtonTextSlot": 20,
+      "Box": 8,
+      "ChipTabsList": 4,
+      "ChipTabsRoot": 5,
+      "ChipTabsTrigger": 120,
+      "ChipTabsTriggerLabel": 60,
+      "ClassNamesProvider": 20,
+      "Context": 180,
+      "Example": 4,
+      "HStack": 4,
+      "IconRequired": 20,
+      "IconSlotProvider": 20,
+      "Memo(TabsProvider)": 5,
+      "PropsProvider": 25,
+      "TabsList": 5,
+      "TabsProvider": 5,
+      "TabsTriggerStateProvider": 5,
+      "Text": 4,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scroll-alignment > select tab 10 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 20,
+    "ActionButton": 5,
+    "ActionButtonContent": 5,
+    "ActionButtonRoot": 5,
+    "ActionButtonTextSlot": 5,
+    "Box": 2,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "ClassNamesProvider": 5,
+    "Context": 44,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 5,
+    "IconSlotProvider": 5,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 6,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 100,
+      "ActionButton": 25,
+      "ActionButtonContent": 25,
+      "ActionButtonRoot": 25,
+      "ActionButtonTextSlot": 25,
+      "Box": 10,
+      "ChipTabsList": 5,
+      "ChipTabsRoot": 6,
+      "ChipTabsTrigger": 150,
+      "ChipTabsTriggerLabel": 75,
+      "ClassNamesProvider": 25,
+      "Context": 224,
+      "Example": 5,
+      "HStack": 5,
+      "IconRequired": 25,
+      "IconSlotProvider": 25,
+      "Memo(TabsProvider)": 6,
+      "PropsProvider": 31,
+      "TabsList": 6,
+      "TabsProvider": 6,
+      "TabsTriggerStateProvider": 6,
+      "Text": 5,
+      "VStack": 5,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scroll-alignment > set align center 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 20,
+    "ActionButton": 5,
+    "ActionButtonContent": 5,
+    "ActionButtonRoot": 5,
+    "ActionButtonTextSlot": 5,
+    "Box": 2,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "ClassNamesProvider": 5,
+    "Context": 44,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 5,
+    "IconSlotProvider": 5,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 6,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+    "Text": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 60,
+      "ActionButton": 15,
+      "ActionButtonContent": 15,
+      "ActionButtonRoot": 15,
+      "ActionButtonTextSlot": 15,
+      "Box": 6,
+      "ChipTabsList": 3,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 90,
+      "ChipTabsTriggerLabel": 45,
+      "ClassNamesProvider": 15,
+      "Context": 136,
+      "Example": 3,
+      "HStack": 3,
+      "IconRequired": 15,
+      "IconSlotProvider": 15,
+      "Memo(TabsProvider)": 4,
+      "PropsProvider": 19,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+      "Text": 3,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scrollable > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 15,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "Context": 23,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "ScrollFog": 1,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > scrollable > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 15,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 30,
+    "ChipTabsTriggerLabel": 15,
+    "Context": 19,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 30,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 60,
+      "ChipTabsTriggerLabel": 30,
+      "Context": 42,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "ScrollFog": 2,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > scrollable > select tab 10 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 17,
+  },
+  "renders": {
+    "AccessibilityElementScope": 15,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 15,
+    "ChipTabsTriggerLabel": 15,
+    "Context": 19,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 19,
+    },
+    "renders": {
+      "AccessibilityElementScope": 45,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 75,
+      "ChipTabsTriggerLabel": 45,
+      "Context": 61,
+      "Example": 2,
+      "Memo(TabsProvider)": 4,
+      "PropsProvider": 4,
+      "ScrollFog": 2,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > size-large > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > size-large > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > size-medium > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > size-medium > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > swipeable > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 6,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 14,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > swipeable > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsCarousel": 2,
+    "ChipTabsCarouselCamera": 1,
+    "ChipTabsContent": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 9,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsCarousel": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsCarousel": 4,
+      "ChipTabsCarouselCamera": 2,
+      "ChipTabsContent": 9,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 23,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsCarousel": 2,
+      "TabsCarouselCamera": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > swipeable > select tab 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 9,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 3,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 3,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 8,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 11,
+      "total": 20,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ChipTabsCarousel": 4,
+      "ChipTabsCarouselCamera": 2,
+      "ChipTabsContent": 15,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 5,
+      "ChipTabsTrigger": 18,
+      "ChipTabsTriggerLabel": 12,
+      "Context": 39,
+      "Example": 2,
+      "Memo(TabsProvider)": 5,
+      "PropsProvider": 5,
+      "TabsCarousel": 2,
+      "TabsCarouselCamera": 5,
+      "TabsList": 5,
+      "TabsProvider": 5,
+      "TabsTriggerStateProvider": 5,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > swipeable > select tab 3 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 9,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsContent": 3,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 3,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 8,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsCarouselCamera": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 11,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ChipTabsCarousel": 4,
+      "ChipTabsCarouselCamera": 2,
+      "ChipTabsContent": 12,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 4,
+      "ChipTabsTrigger": 15,
+      "ChipTabsTriggerLabel": 9,
+      "Context": 31,
+      "Example": 2,
+      "Memo(TabsProvider)": 4,
+      "PropsProvider": 4,
+      "TabsCarousel": 2,
+      "TabsCarouselCamera": 4,
+      "TabsList": 4,
+      "TabsProvider": 4,
+      "TabsTriggerStateProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > variant-neutral-outline > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > variant-neutral-outline > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`chip-tabs > variant-neutral-solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 2,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 11,
+    "Example": 1,
+    "Memo(TabsProvider)": 2,
+    "PropsProvider": 2,
+    "TabsList": 2,
+    "TabsProvider": 2,
+    "TabsTriggerStateProvider": 2,
+  },
+}
+`;
+
+exports[`chip-tabs > variant-neutral-solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ChipTabsList": 1,
+    "ChipTabsRoot": 1,
+    "ChipTabsTrigger": 6,
+    "ChipTabsTriggerLabel": 3,
+    "Context": 7,
+    "Example": 1,
+    "Memo(TabsProvider)": 1,
+    "PropsProvider": 1,
+    "TabsList": 1,
+    "TabsProvider": 1,
+    "TabsTriggerStateProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ChipTabsList": 2,
+      "ChipTabsRoot": 3,
+      "ChipTabsTrigger": 12,
+      "ChipTabsTriggerLabel": 6,
+      "Context": 18,
+      "Example": 2,
+      "Memo(TabsProvider)": 3,
+      "PropsProvider": 3,
+      "TabsList": 3,
+      "TabsProvider": 3,
+      "TabsTriggerStateProvider": 3,
+    },
+  },
+}
+`;

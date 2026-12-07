@@ -1,0 +1,258 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`skeleton > line-height > finish loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "Text": 2,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "Context": 9,
+      "Example": 3,
+      "Skeleton": 4,
+      "Switch": 3,
+      "SwitchControl": 6,
+      "SwitchLabel": 3,
+      "SwitchRoot": 3,
+      "SwitchThumb": 6,
+      "Text": 2,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`skeleton > line-height > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Skeleton": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`skeleton > line-height > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Skeleton": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Context": 6,
+      "Example": 2,
+      "Skeleton": 4,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchLabel": 2,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`skeleton > line-height > start loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Skeleton": 2,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Context": 12,
+      "Example": 4,
+      "Skeleton": 6,
+      "Switch": 4,
+      "SwitchControl": 8,
+      "SwitchLabel": 4,
+      "SwitchRoot": 4,
+      "SwitchThumb": 8,
+      "Text": 2,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`skeleton > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "Skeleton": 3,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`skeleton > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "Skeleton": 3,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "Skeleton": 6,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`skeleton > radius > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "HStack": 1,
+    "Skeleton": 4,
+  },
+}
+`;
+
+exports[`skeleton > radius > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "HStack": 1,
+    "Skeleton": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "HStack": 2,
+      "Skeleton": 8,
+    },
+  },
+}
+`;
+
+exports[`skeleton > tone > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "Skeleton": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`skeleton > tone > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "Skeleton": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "Skeleton": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;

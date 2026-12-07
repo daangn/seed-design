@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { useEffect, useState } from "@lynx-js/react";
+import { type ReactElement, useEffect, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import {
   SegmentedControl,
@@ -8,6 +9,7 @@ import {
   useSegmentedControl,
   useSegmentedControlContext,
   useSegmentedControlItem,
+  useSegmentedControlItemContext,
 } from "./index.js";
 
 function item(value: string) {
@@ -231,4 +233,105 @@ it("keeps children mounted when the public SegmentedControlProvider receives a v
   const { rerender } = render(<Example enabled={false} />);
   rerender(<Example enabled />);
   expect(mount).toHaveBeenCalledTimes(1);
+});
+
+describe("SegmentedControl render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function values(count: number) {
+    return Array.from({ length: count }, (_, index) => `segment${index}`);
+  }
+
+  function ItemState() {
+    const { checked, pressed } = useSegmentedControlItemContext();
+    return <text>{`checked=${checked} pressed=${pressed}`}</text>;
+  }
+
+  function CountedControl({
+    count,
+    disabledValue,
+    ...rootProps
+  }: SegmentedControl.RootProps & { count: number; disabledValue?: string }) {
+    return (
+      <SegmentedControl.Root {...rootProps}>
+        {values(count).map((value) => (
+          <SegmentedControl.Item
+            key={value}
+            className={`item-${value}`}
+            value={value}
+            disabled={value === disabledValue}
+          >
+            <ItemState />
+          </SegmentedControl.Item>
+        ))}
+        <Geometry />
+      </SegmentedControl.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i items", async (count) => {
+    const view = await mount(<CountedControl count={count} defaultValue="segment0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedControl count={count} defaultValue="segment0" />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("segment1"), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(item("segment1"), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "select second");
+    expect(item("segment1")).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [value, setValue] = useState("segment0");
+      return <CountedControl count={3} value={value} onValueChange={setValue} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "select second");
+    expect(item("segment1")).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<CountedControl count={3} value="segment0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedControl count={3} value="segment1" />),
+      "select second",
+    );
+    expect(item("segment1")).toHaveAttribute("accessibility-value", "selected");
+  });
+
+  it("adds an item", async () => {
+    const view = await mount(<CountedControl count={3} defaultValue="segment0" />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedControl count={4} defaultValue="segment0" />),
+      "add item",
+    );
+    expect(geometry()).toContain("count=4");
+  });
+
+  it("disabled item", async () => {
+    await mount(<CountedControl count={3} defaultValue="segment0" disabledValue="segment1" />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("segment1"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "tap disabled");
+    expect(item("segment1")).toHaveAttribute("accessibility-value", "not selected");
+  });
+
+  it("disabled root", async () => {
+    const view = await mount(<CountedControl count={3} defaultValue="segment0" disabled />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(item("segment1"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "tap disabled");
+    expect(item("segment1")).toHaveAttribute("accessibility-value", "not selected");
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedControl count={3} defaultValue="segment0" />),
+      "enable",
+    );
+  });
 });

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import {
   QuantityPicker,
@@ -414,5 +415,90 @@ describe("QuantityPicker", () => {
     expect(() => render(<Picker min={0} max={5} step={0.5} />)).toThrow();
     expect(() => render(<Picker min={0} max={5} defaultValue={6} />)).toThrow();
     expect(() => render(<Picker min={0} max={5} value={-1} />)).toThrow();
+  });
+});
+
+describe("QuantityPicker render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Picker min={0} max={3} defaultValue={1} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Picker min={0} max={3} defaultValue={1} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireEvent.touchstart(increment(), {}), "press increment");
+    await expectRenderSnapshot(() => fireEvent.touchend(increment(), {}), "release increment");
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "increment");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
+    await expectRenderSnapshot(() => fireEvent.tap(decrement(), {}), "decrement");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "1");
+  });
+
+  it("reaches max", async () => {
+    await mount(<Picker min={0} max={3} defaultValue={2} />);
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "increment to max");
+    expect(increment()).toHaveAttribute("accessibility-traits", "disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "tap increment at max");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "3");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [value, setValue] = useState(1);
+      return <Picker min={0} max={3} value={value} onValueChange={setValue} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "increment");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<Picker min={0} max={3} value={1} />);
+    await expectRenderSnapshot(() => view.rerender(<Picker min={0} max={3} value={2} />), "change");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
+  });
+
+  it("removable at min", async () => {
+    const onRemove = vi.fn();
+    await mount(<Picker min={1} max={3} removable onRemove={onRemove} />);
+    await expectRenderSnapshot(() => fireEvent.tap(decrement(), {}), "remove");
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["disabled", { disabled: true }],
+    ["readOnly", { readOnly: true }],
+  ] as const)("%s", async (_, blocking) => {
+    const view = await mount(<Picker min={0} max={3} defaultValue={1} {...blocking} />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(increment(), {}), "press increment");
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "tap increment");
+    await expectRenderSnapshot(() => fireEvent.tap(decrement(), {}), "tap decrement");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "1");
+    await expectRenderSnapshot(
+      () => view.rerender(<Picker min={0} max={3} defaultValue={1} />),
+      "enable",
+    );
+  });
+
+  it("increment loading", async () => {
+    const view = await mount(
+      <Picker min={0} max={3} defaultValue={1} loading={{ increment: true }} />,
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(increment(), {}), "tap loading increment");
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "1");
+    await expectRenderSnapshot(
+      () => view.rerender(<Picker min={0} max={3} defaultValue={1} />),
+      "finish loading",
+    );
+    expect(increment()).toHaveAttribute("accessibility-traits", "button");
   });
 });

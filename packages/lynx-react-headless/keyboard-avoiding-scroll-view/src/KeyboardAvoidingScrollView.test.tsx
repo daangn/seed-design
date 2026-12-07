@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 interface MockEngineOptions {
@@ -59,7 +60,7 @@ vi.mock("./keyboard-event-source.js", () => ({
   },
 }));
 
-import { useEffect } from "@lynx-js/react";
+import { type ReactElement, useEffect } from "@lynx-js/react";
 
 import * as KeyboardAvoidingScrollView from "./KeyboardAvoidingScrollView.namespace.js";
 import type { KeyboardAvoidanceRegistration } from "./useKeyboardAvoidingScrollView.js";
@@ -379,5 +380,140 @@ describe("KeyboardAvoidingScrollView", () => {
     unmount();
     expect(mocks.keyboardSource.unsubscribe).toHaveBeenCalledTimes(1);
     expect(mocks.engine.dispose).toHaveBeenCalledTimes(1);
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("KeyboardAvoidingScrollView render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.keyboardSource.listener = null;
+    mocks.keyboardSource.initialStateDelay = 0;
+    mocks.keyboardSource.subscribe.mockImplementation((listener) => {
+      mocks.keyboardSource.listener = listener;
+      return mocks.keyboardSource.unsubscribe;
+    });
+  });
+
+  function getBackgroundEngineOptions(): MockEngineOptions {
+    const options = mocks.createEngine.mock.calls.at(-1)?.[0];
+    if (!options) {
+      throw new Error("엔진이 생성되어야 합니다.");
+    }
+    return options;
+  }
+
+  function fireScrollViewEvent(
+    element: Element,
+    eventName: string,
+    detail: Record<string, unknown> = {},
+  ) {
+    const event = new Event(`bindEvent:${eventName}`);
+    Object.assign(event, { eventType: "bindEvent", eventName, detail });
+    element.dispatchEvent(event);
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("layout and scroll events", async () => {
+    const ui = (
+      <KeyboardAvoidingScrollView.Root>
+        <KeyboardAvoidingScrollView.Content />
+        <KeyboardAvoidingScrollView.Footer id="footer" />
+      </KeyboardAvoidingScrollView.Root>
+    );
+    const view = await mount(ui);
+    await expectRenderSnapshot(() => view.rerender(ui), "rerender");
+
+    const scrollView = getElement(view.container, "scroll-view");
+    mocks.engine.viewportChanged.mockClear();
+    await expectRenderSnapshot(
+      () => fireScrollViewEvent(scrollView, "layoutchange"),
+      "layoutchange",
+    );
+    await expectRenderSnapshot(
+      () => fireScrollViewEvent(scrollView, "layoutchange"),
+      "same layoutchange",
+    );
+    expect(mocks.engine.viewportChanged).toHaveBeenCalledTimes(2);
+
+    await expectRenderSnapshot(() => {
+      fireScrollViewEvent(scrollView, "touchstart");
+      fireScrollViewEvent(scrollView, "scroll");
+      fireScrollViewEvent(scrollView, "touchend");
+      fireScrollViewEvent(scrollView, "scrollend");
+    }, "user scroll");
+    expect(mocks.engine.userScrollStarted).toHaveBeenCalledTimes(1);
+    expect(mocks.engine.userScrollEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it("footer offset and keyboard state transitions", async () => {
+    const registration: KeyboardAvoidanceRegistration = {
+      owner: {},
+      nativeRef: { current: null },
+    };
+    const view = await mount(
+      <KeyboardAvoidingScrollView.Root>
+        <KeyboardAvoidingScrollView.Content>
+          <ContextConsumer registration={registration} />
+        </KeyboardAvoidingScrollView.Content>
+        <KeyboardAvoidingScrollView.Footer id="footer" />
+      </KeyboardAvoidingScrollView.Root>,
+    );
+    const options = getBackgroundEngineOptions();
+
+    await expectRenderSnapshot(() => {
+      options.onEvaluated?.();
+    }, "initial evaluate");
+
+    await expectRenderSnapshot(() => {
+      options.setFooterOffset(300);
+    }, "footer offset up");
+    expect(getElement(view.container, "#footer")).toHaveStyle({
+      transform: "translateY(-300px)",
+    });
+
+    await expectRenderSnapshot(() => {
+      options.setFooterOffset(300);
+    }, "same footer offset");
+
+    await expectRenderSnapshot(() => {
+      options.setFooterOffset(0);
+    }, "footer offset down");
+    expect(getElement(view.container, "#footer")).toHaveStyle({
+      transform: "translateY(0px)",
+    });
+
+    await expectRenderSnapshot(() => {
+      mocks.keyboardSource.listener?.({ visible: true, height: 320 });
+    }, "keyboard show event");
+    expect(mocks.engine.keyboardChanged).toHaveBeenCalledWith({ visible: true, height: 320 });
+  });
+
+  it("option prop changes", async () => {
+    const view = await mount(
+      <KeyboardAvoidingScrollView.Root keyboardGap={32} scrollBehavior="smooth">
+        <KeyboardAvoidingScrollView.Content />
+      </KeyboardAvoidingScrollView.Root>,
+    );
+    await expectRenderSnapshot(
+      () =>
+        view.rerender(
+          <KeyboardAvoidingScrollView.Root keyboardGap={48} scrollBehavior="instant">
+            <KeyboardAvoidingScrollView.Content />
+          </KeyboardAvoidingScrollView.Root>,
+        ),
+      "update options",
+    );
+    expect(getBackgroundEngineOptions().getKeyboardGap()).toBe(48);
+    expect(getBackgroundEngineOptions().getSmooth()).toBe(false);
   });
 });

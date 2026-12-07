@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom";
-import { createRef } from "@lynx-js/react";
+import { createRef, type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { FieldRoot, useFieldContext } from "@seed-design/lynx-react-field";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 
 import { SegmentedTextInput } from "./index.js";
@@ -211,5 +212,106 @@ describe("SegmentedTextInput", () => {
         params: { selectionStart: 1, selectionEnd: 1 },
       }),
     );
+  });
+});
+
+describe("SegmentedTextInput render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example({ count, ...props }: SegmentedTextInput.RootProps & { count: number }) {
+    return (
+      <SegmentedTextInput.Root {...props}>
+        {Array.from({ length: count }, (_, i) => (
+          <SegmentedTextInput.Segment key={i} accessibility-label={`segment ${i + 1}`} length={2} />
+        ))}
+      </SegmentedTextInput.Root>
+    );
+  }
+
+  // dual-thread render의 ref는 testing-library `fireEvent`가 찾지 못하는 `<input>`을 가리킨다. element에 직접 보낸다.
+  function fire(index: number, eventName: string, detail: object) {
+    const input = getRenderedRoot().querySelectorAll("input")[index];
+    const EventConstructor = getRenderedRoot().ownerDocument.defaultView?.CustomEvent;
+    if (!input || !EventConstructor) throw new Error(`Expected segment ${index} to exist.`);
+    const event = new EventConstructor(`bindEvent:${eventName}`, { bubbles: true, detail });
+    Object.assign(event, { eventType: "bindEvent", eventName });
+    lynxTestingEnv.switchToBackgroundThread();
+    input.dispatchEvent(event);
+  }
+
+  function type(index: number, value: string) {
+    fire(index, "input", {
+      value,
+      selectionStart: value.length,
+      selectionEnd: value.length,
+      isComposing: false,
+    });
+  }
+
+  function texts() {
+    return Array.from(getRenderedRoot().querySelectorAll("text"), (text) => text.textContent);
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i segments", async (count) => {
+    const onValueChange = vi.fn();
+    const view = await mount(<Example count={count} onValueChange={onValueChange} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Example count={count} onValueChange={onValueChange} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fire(0, "focus", { value: "" }), "focus");
+    await expectRenderSnapshot(() => type(0, "1"), "type one digit");
+    await expectRenderSnapshot(() => type(0, "12"), "fill first segment");
+    await expectRenderSnapshot(() => type(0, "123"), "type past length");
+    await expectRenderSnapshot(() => type(1, "3456"), "paste across segments");
+    await expectRenderSnapshot(() => fire(0, "blur", { value: "12" }), "blur");
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      Array.from({ length: count }, (_, i) => ["12", "34", "56"][i] ?? ""),
+    );
+  });
+
+  it("controlled by a parent state", async () => {
+    let latest: string[] = [];
+    function Parent() {
+      const [value, setValue] = useState<string[]>([]);
+      latest = value;
+      return <Example count={3} value={value} onValueChange={setValue} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => type(0, "1"), "type one digit");
+    expect(latest).toEqual(["1", "", ""]);
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Example count={3} readOnly value={["12", "34", ""]} />),
+      "change value",
+    );
+    expect(texts()).toEqual(["12", "34", ""]);
+  });
+
+  it("disabled", async () => {
+    const onValueChange = vi.fn();
+    await mount(<Example count={3} disabled onValueChange={onValueChange} />);
+    await expectRenderSnapshot(() => type(0, "1"), "type disabled");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("read-only", async () => {
+    const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Example count={3} value={["12", "", ""]} />),
+      "make editable",
+    );
+    expect(elementTree.root?.querySelectorAll("input")).toHaveLength(3);
   });
 });

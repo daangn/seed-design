@@ -1,0 +1,292 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > footer offset down 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 3,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "Context": 17,
+      "ContextConsumer": 1,
+      "KeyboardAvoidingScrollViewContent": 5,
+      "KeyboardAvoidingScrollViewFooter": 5,
+      "KeyboardAvoidingScrollViewRoot": 6,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > footer offset up 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 3,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 14,
+      "ContextConsumer": 1,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > initial evaluate 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "Context": 6,
+    "KeyboardAvoidingScrollViewContent": 2,
+    "KeyboardAvoidingScrollViewFooter": 2,
+    "KeyboardAvoidingScrollViewRoot": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "Context": 11,
+      "ContextConsumer": 1,
+      "KeyboardAvoidingScrollViewContent": 3,
+      "KeyboardAvoidingScrollViewFooter": 3,
+      "KeyboardAvoidingScrollViewRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > keyboard show event 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "Context": 17,
+      "ContextConsumer": 1,
+      "KeyboardAvoidingScrollViewContent": 5,
+      "KeyboardAvoidingScrollViewFooter": 5,
+      "KeyboardAvoidingScrollViewRoot": 6,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 5,
+    "ContextConsumer": 1,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 2,
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboard state transitions > same footer offset 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 14,
+      "ContextConsumer": 1,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events > layoutchange 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 5,
+      "KeyboardAvoidingScrollViewContent": 1,
+      "KeyboardAvoidingScrollViewFooter": 1,
+      "KeyboardAvoidingScrollViewRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 3,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 5,
+      "KeyboardAvoidingScrollViewContent": 1,
+      "KeyboardAvoidingScrollViewFooter": 1,
+      "KeyboardAvoidingScrollViewRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events > same layoutchange 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 5,
+      "KeyboardAvoidingScrollViewContent": 1,
+      "KeyboardAvoidingScrollViewFooter": 1,
+      "KeyboardAvoidingScrollViewRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events > user scroll 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 5,
+      "KeyboardAvoidingScrollViewContent": 1,
+      "KeyboardAvoidingScrollViewFooter": 1,
+      "KeyboardAvoidingScrollViewRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > option prop changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+}
+`;
+
+exports[`KeyboardAvoidingScrollView render scenarios > option prop changes > update options 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 4,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 2,
+    },
+  },
+}
+`;

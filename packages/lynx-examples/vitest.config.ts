@@ -18,8 +18,13 @@ export default mergeConfig(await createLynxVitestConfig({ include: ["tests/**/*.
       },
     ],
   },
-  // icon 패키지는 JSX를 그대로 배포하므로 Lynx transform을 거치게 한다.
+  // icon 패키지는 JSX를 그대로 배포하므로 Lynx transform을 거치게 하고,
+  // `@lynx-js/motion`은 별도 `@lynx-js/react` peer 인스턴스를 잡지 않게 inline한다.
   test: {
-    server: { deps: { inline: [/@karrotmarket\/lynx-(monochrome|multicolor)-icon/] } },
+    server: {
+      deps: {
+        inline: [/@karrotmarket\/lynx-(monochrome|multicolor)-icon/, /@lynx-js\/motion/],
+      },
+    },
   },
 });

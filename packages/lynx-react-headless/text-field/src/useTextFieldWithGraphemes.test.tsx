@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 
 import { NATIVE_TEXT_MAX_LENGTH_UNLIMITED } from "./useTextFieldInput.js";
@@ -12,15 +13,17 @@ describe("useTextFieldWithGraphemes", () => {
     expect(result.current.counterProps).toEqual({ current: 3, max: 0 });
   });
 
-  it("reports the original and grapheme-sliced values", () => {
+  it("reports the original and grapheme-sliced values", async () => {
     const onValueChange = vi.fn();
     const { result } = renderHook(() =>
       useTextFieldWithGraphemes({ maxGraphemeCount: 2, onValueChange }),
     );
 
-    act(() => {
-      result.current.textFieldRootProps.onValueChange("A👨‍👩‍👧‍👦B");
-    });
+    await expectRenderSnapshot(() => {
+      act(() => {
+        result.current.textFieldRootProps.onValueChange("A👨‍👩‍👧‍👦B");
+      });
+    }, "onValueChange");
 
     expect(onValueChange).toHaveBeenCalledWith({
       value: "A👨‍👩‍👧‍👦B",

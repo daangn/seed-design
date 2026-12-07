@@ -1,0 +1,428 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PageBanner render scenarios > actionable root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > actionable root > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "PageBannerButton": 2,
+      "PageBannerCloseButton": 3,
+      "PageBannerRoot": 3,
+      "Pressed": 3,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > actionable root > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "PageBannerButton": 2,
+      "PageBannerCloseButton": 4,
+      "PageBannerRoot": 4,
+      "Pressed": 4,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > actionable root > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "PageBannerButton": 2,
+      "PageBannerCloseButton": 2,
+      "PageBannerRoot": 2,
+      "Pressed": 2,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > actionable root > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "PageBannerButton": 2,
+      "PageBannerCloseButton": 4,
+      "PageBannerRoot": 4,
+      "Pressed": 4,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > controlled by a parent state > dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "PageBannerRoot": 1,
+    "Parent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 2,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 1,
+      "PageBannerRoot": 2,
+      "Parent": 2,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Parent": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "PageBannerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 2,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 1,
+      "PageBannerRoot": 2,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 3,
+      "PageBannerButton": 2,
+      "PageBannerCloseButton": 2,
+      "PageBannerRoot": 3,
+      "Pressed": 2,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > independent button > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > independent button > press button 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 1,
+      "PageBannerRoot": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > independent button > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 1,
+      "PageBannerRoot": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > non-actionable root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > non-actionable root > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 1,
+      "PageBannerRoot": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > uncontrolled dismiss > dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "PageBannerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 2,
+      "PageBannerRoot": 2,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > uncontrolled dismiss > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "PageBannerButton": 1,
+    "PageBannerCloseButton": 1,
+    "PageBannerRoot": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`PageBanner render scenarios > uncontrolled dismiss > press close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "PageBannerCloseButton": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "PageBannerButton": 1,
+      "PageBannerCloseButton": 2,
+      "PageBannerRoot": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;

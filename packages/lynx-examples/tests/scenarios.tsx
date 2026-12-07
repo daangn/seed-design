@@ -1,7 +1,7 @@
 import type { ComponentType } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 export type ScenarioView = ReturnType<typeof render>;
 
@@ -47,6 +47,17 @@ export function describeScenarios(
   const scenarios = loadScenarios(component, modules);
 
   describe(component, () => {
+    beforeEach(() => {
+      // `useIconColor`(3.5+)·`useScaleFeedback`(3.6+)가 main thread와 rAF callback에서 `getComputedStyleProperty`를 부른다.
+      for (const thread of [
+        lynxTestingEnv.mainThread.globalThis,
+        lynxTestingEnv.backgroundThread.globalThis,
+      ] as Record<string, unknown>[]) {
+        thread.SystemInfo = { ...(thread.SystemInfo as object), lynxSdkVersion: "3.6" };
+        thread.__GetComputedStyleByKey = () => "rgb(0, 0, 0)";
+      }
+    });
+
     it("has a case for every scenario", () => {
       const names = scenarios.map(([name]) => name);
       expect({

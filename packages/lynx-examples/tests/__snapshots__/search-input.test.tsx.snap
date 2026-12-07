@@ -1,0 +1,296 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`search-input > preview > clear 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 13,
+      "Example": 2,
+      "ForwardRef(IconXmarkCircleFill)": 1,
+      "Icon": 1,
+      "IconSlotBase": 1,
+      "IconSlotProvider": 1,
+      "SearchInput": 2,
+      "SearchInputClearButton": 4,
+      "SearchInputInput": 4,
+      "SearchInputRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`search-input > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "Example": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+}
+`;
+
+exports[`search-input > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "Example": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "Example": 2,
+      "SearchInput": 2,
+      "SearchInputClearButton": 2,
+      "SearchInputInput": 2,
+      "SearchInputRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`search-input > preview > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "ForwardRef(IconXmarkCircleFill)": 1,
+    "Icon": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 5,
+    },
+    "renders": {
+      "ClassNamesProvider": 3,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef(IconXmarkCircleFill)": 1,
+      "Icon": 1,
+      "IconSlotBase": 1,
+      "IconSlotProvider": 1,
+      "SearchInput": 2,
+      "SearchInputClearButton": 3,
+      "SearchInputInput": 3,
+      "SearchInputRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`search-input > submit > clear 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "Example": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "ClassNamesProvider": 5,
+      "Context": 17,
+      "Example": 5,
+      "ForwardRef(IconXmarkCircleFill)": 2,
+      "Icon": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "SearchInput": 5,
+      "SearchInputClearButton": 5,
+      "SearchInputInput": 5,
+      "SearchInputRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`search-input > submit > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "Example": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+}
+`;
+
+exports[`search-input > submit > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "Example": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "Example": 2,
+      "SearchInput": 2,
+      "SearchInputClearButton": 2,
+      "SearchInputInput": 2,
+      "SearchInputRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`search-input > submit > submit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "Example": 1,
+    "ForwardRef(IconXmarkCircleFill)": 1,
+    "Icon": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 14,
+      "Example": 4,
+      "ForwardRef(IconXmarkCircleFill)": 2,
+      "Icon": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "SearchInput": 4,
+      "SearchInputClearButton": 4,
+      "SearchInputInput": 4,
+      "SearchInputRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`search-input > submit > type 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "Example": 1,
+    "ForwardRef(IconXmarkCircleFill)": 1,
+    "Icon": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "SearchInput": 1,
+    "SearchInputClearButton": 1,
+    "SearchInputInput": 1,
+    "SearchInputRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 3,
+      "Context": 10,
+      "Example": 3,
+      "ForwardRef(IconXmarkCircleFill)": 1,
+      "Icon": 1,
+      "IconSlotBase": 1,
+      "IconSlotProvider": 1,
+      "SearchInput": 3,
+      "SearchInputClearButton": 3,
+      "SearchInputInput": 3,
+      "SearchInputRoot": 3,
+    },
+  },
+}
+`;

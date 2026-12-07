@@ -1,8 +1,9 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { expect, it, vi } from "vitest";
 import { useCollapsible } from "./useCollapsible";
 
-it("caches closed measurements without rendering and uses the latest height on open", () => {
+it("caches closed measurements without rendering and uses the latest height on open", async () => {
   const rendered = vi.fn();
   const { result, rerender } = renderHook(
     ({ open }) => {
@@ -22,7 +23,7 @@ it("caches closed measurements without rendering and uses the latest height on o
   measure(60);
   expect(rendered).toHaveBeenCalledTimes(initialRenders);
   expect(result.current.contentProps.style.height).toBe("0px");
-  rerender({ open: true });
+  await expectRenderSnapshot(() => rerender({ open: true }), "open");
   expect(result.current.contentProps.style.height).toBe("60px");
   const openRenders = rendered.mock.calls.length;
   measure(60);

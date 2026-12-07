@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { useTimePicker, type UseTimePickerProps } from "./index.js";
 
@@ -207,5 +208,68 @@ describe("useTimePicker", () => {
         minuteStep: 3 as UseTimePickerProps["minuteStep"],
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("useTimePicker render scenarios", () => {
+  it("uncontrolled", async () => {
+    const initialProps: UseTimePickerProps = { defaultValue: { hour: 10, minute: 15 } };
+    let hook!: ReturnType<typeof renderTimePicker>;
+    await expectRenderSnapshot(() => {
+      hook = renderTimePicker(initialProps);
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender(initialProps), "rerender");
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.columns.hour.onValueChange("11")),
+      "change hour",
+    );
+    expect(hook.result.current.value).toEqual({ hour: 11, minute: 15 });
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.columns.minute.onValueChange("30")),
+      "change minute",
+    );
+    expect(hook.result.current.value).toEqual({ hour: 11, minute: 30 });
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.columns.period.onValueChange("pm")),
+      "change period",
+    );
+    expect(hook.result.current.value).toEqual({ hour: 23, minute: 30 });
+  });
+
+  it("controlled value prop change", async () => {
+    const onValueChange = vi.fn();
+    let hook!: ReturnType<typeof renderTimePicker>;
+    await expectRenderSnapshot(() => {
+      hook = renderTimePicker({ value: { hour: 9, minute: 0 }, onValueChange });
+    }, "mount");
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.columns.hour.onValueChange("10")),
+      "request change",
+    );
+    expect(onValueChange).toHaveBeenCalledWith({ hour: 10, minute: 0 });
+    expect(hook.result.current.value).toEqual({ hour: 9, minute: 0 });
+    await expectRenderSnapshot(
+      () => hook.rerender({ value: { hour: 10, minute: 0 }, onValueChange }),
+      "update value prop",
+    );
+    expect(hook.result.current.value).toEqual({ hour: 10, minute: 0 });
+  });
+
+  it("disabled", async () => {
+    const onValueChange = vi.fn();
+    let hook!: ReturnType<typeof renderTimePicker>;
+    await expectRenderSnapshot(() => {
+      hook = renderTimePicker({
+        defaultValue: { hour: 10, minute: 0 },
+        disabled: true,
+        onValueChange,
+      });
+    }, "mount");
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.columns.hour.onValueChange("11")),
+      "change disabled",
+    );
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(hook.result.current.value).toEqual({ hour: 10, minute: 0 });
   });
 });

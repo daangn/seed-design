@@ -1,0 +1,356 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ActionButton render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > disabled > press blocked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "ActionButtonRoot": 1,
+      "Context": 1,
+      "Example": 1,
+      "State": 1,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > disabled > tap blocked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "ActionButtonRoot": 1,
+      "Context": 1,
+      "Example": 1,
+      "State": 1,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading > press blocked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "ActionButtonRoot": 1,
+      "Context": 1,
+      "Example": 1,
+      "State": 1,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading > tap blocked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "ActionButtonRoot": 1,
+      "Context": 1,
+      "Example": 1,
+      "State": 1,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading prop change > start loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ActionButtonRoot": 2,
+      "Context": 2,
+      "Example": 2,
+      "State": 2,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > loading prop change > stop loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ActionButtonRoot": 3,
+      "Context": 3,
+      "Example": 3,
+      "State": 3,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > cancel 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "ActionButtonRoot": 6,
+      "Context": 6,
+      "Example": 2,
+      "State": 6,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "ActionButtonRoot": 3,
+      "Context": 3,
+      "Example": 2,
+      "State": 3,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > press again 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "ActionButtonRoot": 5,
+      "Context": 5,
+      "Example": 2,
+      "State": 5,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 6,
+    },
+    "renders": {
+      "ActionButtonRoot": 4,
+      "Context": 4,
+      "Example": 2,
+      "State": 4,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ActionButtonRoot": 1,
+    "Context": 1,
+    "Example": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "ActionButtonRoot": 2,
+      "Context": 2,
+      "Example": 2,
+      "State": 2,
+    },
+  },
+}
+`;
+
+exports[`ActionButton render scenarios > press and tap > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 6,
+    },
+    "renders": {
+      "ActionButtonRoot": 4,
+      "Context": 4,
+      "Example": 2,
+      "State": 4,
+    },
+  },
+}
+`;

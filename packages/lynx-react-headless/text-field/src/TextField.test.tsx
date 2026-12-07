@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom";
-import { createRef, useState } from "@lynx-js/react";
+import { createRef, type ReactElement, useState } from "@lynx-js/react";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
 import { KeyboardAvoidingScrollViewProvider } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Field, FieldRoot, useFieldContext } from "@seed-design/lynx-react-field";
@@ -1087,6 +1088,131 @@ describe("TextField", () => {
     expect(bindlayoutchange).toHaveBeenCalledOnce();
     expect(bindlayoutchange).toHaveBeenCalledWith(
       expect.objectContaining({ detail: { width: 200, height: 120 } }),
+    );
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("TextField render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function dispatchNativeEvent(element: Element, eventName: string, detail: object = {}) {
+    const EventConstructor = element.ownerDocument.defaultView?.CustomEvent;
+    if (!EventConstructor) throw new Error("Expected CustomEvent constructor to exist.");
+    const event = new EventConstructor(`bindEvent:${eventName}`, { bubbles: true, detail });
+    Object.assign(event, { eventType: "bindEvent", eventName });
+    element.dispatchEvent(event);
+  }
+
+  function Example(props: TextField.RootProps) {
+    return (
+      <TextField.Root className="test-text-field" {...props}>
+        <TextFieldFocusState />
+        <TextField.Input />
+      </TextField.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Example defaultValue="초기값" />);
+    await expectRenderSnapshot(() => view.rerender(<Example defaultValue="초기값" />), "rerender");
+
+    const input = getRenderedRoot().querySelector("input");
+    if (!input) throw new Error("Expected native input to exist.");
+
+    await expectRenderSnapshot(() => dispatchNativeEvent(input, "focus"), "focus");
+    expect(getTextFieldRoot().querySelector(".text-field-focus")).toHaveTextContent("true");
+
+    await expectRenderSnapshot(
+      () =>
+        dispatchNativeEvent(input, "input", {
+          value: "수정값",
+          selectionStart: 3,
+          selectionEnd: 3,
+          isComposing: false,
+        }),
+      "input",
+    );
+
+    await expectRenderSnapshot(() => dispatchNativeEvent(input, "blur"), "blur");
+    expect(getTextFieldRoot().querySelector(".text-field-focus")).toHaveTextContent("false");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [value, setValue] = useState("초기값");
+      return (
+        <TextField.Root className="test-text-field" value={value} onValueChange={setValue}>
+          <text className="controlled-value">{value}</text>
+          <TextField.Input />
+        </TextField.Root>
+      );
+    }
+    await mount(<Parent />);
+    const input = getRenderedRoot().querySelector("input");
+    if (!input) throw new Error("Expected native input to exist.");
+
+    await expectRenderSnapshot(
+      () =>
+        dispatchNativeEvent(input, "input", {
+          value: "변경값",
+          selectionStart: 3,
+          selectionEnd: 3,
+          isComposing: false,
+        }),
+      "input",
+    );
+    expect(getTextFieldRoot().querySelector(".controlled-value")).toHaveTextContent("변경값");
+  });
+
+  it("controlled value prop change", async () => {
+    const view = await mount(<Example value="초기값" />);
+    await expectRenderSnapshot(() => view.rerender(<Example value="외부값" />), "change value");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<Example defaultValue="고정값" disabled />);
+    await expectRenderSnapshot(() => fireEvent.tap(getTextFieldRoot()), "tap disabled");
+    expect(getTextFieldRoot().querySelector(".text-field-focus")).toHaveTextContent("false");
+    await expectRenderSnapshot(() => view.rerender(<Example defaultValue="고정값" />), "enable");
+  });
+
+  it("readOnly", async () => {
+    const view = await mount(<Example defaultValue="읽기전용" readOnly />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Example defaultValue="읽기전용" readOnly />),
+      "rerender",
+    );
+    expect(getRenderedRoot().querySelector("input")).toBeNull();
+  });
+
+  it("textarea layoutchange", async () => {
+    function TextareaExample() {
+      return (
+        <TextField.Root className="test-text-field">
+          <TextField.Textarea />
+        </TextField.Root>
+      );
+    }
+    await mount(<TextareaExample />);
+    const textarea = getRenderedRoot().querySelector("textarea");
+    if (!textarea) throw new Error("Expected native textarea to exist.");
+
+    await expectRenderSnapshot(
+      () => dispatchNativeEvent(textarea, "layoutchange", { width: 200, height: 120 }),
+      "layoutchange",
+    );
+    await expectRenderSnapshot(
+      () => dispatchNativeEvent(textarea, "layoutchange", { width: 200, height: 120 }),
+      "same layoutchange",
     );
   });
 });

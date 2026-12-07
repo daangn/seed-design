@@ -1,0 +1,409 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`progress-circle > 24 > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > 24 > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > 40 > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > 40 > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > brand > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > brand > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > determinate > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "DeterminateRange": 1,
+    "Example": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > determinate > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "DeterminateRange": 1,
+    "Example": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "DeterminateRange": 2,
+      "Example": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > indeterminate > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > indeterminate > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > neutral > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > neutral > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;
+
+exports[`progress-circle > static-white > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+}
+`;
+
+exports[`progress-circle > static-white > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircle": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "IndeterminateRange": 2,
+      "ProgressCircle": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 4,
+    },
+  },
+}
+`;

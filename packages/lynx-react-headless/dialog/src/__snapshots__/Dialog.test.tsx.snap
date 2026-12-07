@@ -1,0 +1,568 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Dialog render scenarios > controlled by a parent state > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 9,
+    "total": 18,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 19,
+    "DialogBackdrop": 4,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 5,
+    "DialogPositioner": 1,
+    "DialogRoot": 4,
+    "DialogTitle": 1,
+    "DialogTrigger": 4,
+    "DialogView": 6,
+    "Example": 1,
+    "OverlayView": 5,
+    "Parent": 1,
+    "Presence": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 19,
+      "total": 43,
+    },
+    "renders": {
+      "Button": 13,
+      "Context": 44,
+      "DialogBackdrop": 10,
+      "DialogButton": 13,
+      "DialogClose": 6,
+      "DialogCloseButton": 2,
+      "DialogContent": 11,
+      "DialogPositioner": 3,
+      "DialogRoot": 10,
+      "DialogTitle": 2,
+      "DialogTrigger": 10,
+      "DialogView": 15,
+      "Example": 3,
+      "OverlayView": 12,
+      "Parent": 3,
+      "Presence": 21,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Button": 1,
+    "Context": 3,
+    "DialogButton": 1,
+    "DialogPositioner": 1,
+    "DialogRoot": 2,
+    "DialogTrigger": 2,
+    "DialogView": 1,
+    "Example": 1,
+    "Parent": 1,
+  },
+}
+`;
+
+exports[`Dialog render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 10,
+    "total": 24,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 22,
+    "DialogBackdrop": 6,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 6,
+    "DialogPositioner": 1,
+    "DialogRoot": 4,
+    "DialogTitle": 1,
+    "DialogTrigger": 4,
+    "DialogView": 8,
+    "Example": 1,
+    "OverlayView": 7,
+    "Parent": 1,
+    "Presence": 12,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 10,
+      "total": 25,
+    },
+    "renders": {
+      "Button": 7,
+      "Context": 25,
+      "DialogBackdrop": 6,
+      "DialogButton": 7,
+      "DialogClose": 3,
+      "DialogCloseButton": 1,
+      "DialogContent": 6,
+      "DialogPositioner": 2,
+      "DialogRoot": 6,
+      "DialogTitle": 1,
+      "DialogTrigger": 6,
+      "DialogView": 9,
+      "Example": 2,
+      "OverlayView": 7,
+      "Parent": 2,
+      "Presence": 12,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 9,
+    "total": 18,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 19,
+    "DialogBackdrop": 4,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 5,
+    "DialogPositioner": 1,
+    "DialogRoot": 4,
+    "DialogTitle": 1,
+    "DialogTrigger": 4,
+    "DialogView": 6,
+    "Example": 1,
+    "OverlayView": 5,
+    "Presence": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 19,
+      "total": 43,
+    },
+    "renders": {
+      "Button": 13,
+      "Context": 44,
+      "DialogBackdrop": 10,
+      "DialogButton": 13,
+      "DialogClose": 6,
+      "DialogCloseButton": 2,
+      "DialogContent": 11,
+      "DialogPositioner": 3,
+      "DialogRoot": 10,
+      "DialogTitle": 2,
+      "DialogTrigger": 10,
+      "DialogView": 15,
+      "Example": 3,
+      "OverlayView": 12,
+      "Presence": 21,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Button": 1,
+    "Context": 3,
+    "DialogButton": 1,
+    "DialogPositioner": 1,
+    "DialogRoot": 2,
+    "DialogTrigger": 2,
+    "DialogView": 1,
+    "Example": 1,
+  },
+}
+`;
+
+exports[`Dialog render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 10,
+    "total": 24,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 22,
+    "DialogBackdrop": 6,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 6,
+    "DialogPositioner": 1,
+    "DialogRoot": 4,
+    "DialogTitle": 1,
+    "DialogTrigger": 4,
+    "DialogView": 8,
+    "Example": 1,
+    "OverlayView": 7,
+    "Presence": 12,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 10,
+      "total": 25,
+    },
+    "renders": {
+      "Button": 7,
+      "Context": 25,
+      "DialogBackdrop": 6,
+      "DialogButton": 7,
+      "DialogClose": 3,
+      "DialogCloseButton": 1,
+      "DialogContent": 6,
+      "DialogPositioner": 2,
+      "DialogRoot": 6,
+      "DialogTitle": 1,
+      "DialogTrigger": 6,
+      "DialogView": 9,
+      "Example": 2,
+      "OverlayView": 7,
+      "Presence": 12,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > skipAnimation open and close > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 9,
+    "total": 23,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 18,
+    "DialogBackdrop": 3,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogContent": 4,
+    "DialogRoot": 3,
+    "DialogTrigger": 3,
+    "DialogView": 6,
+    "OverlayView": 5,
+    "Presence": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 19,
+      "total": 50,
+    },
+    "renders": {
+      "Button": 13,
+      "Context": 42,
+      "DialogBackdrop": 9,
+      "DialogButton": 13,
+      "DialogClose": 6,
+      "DialogCloseButton": 1,
+      "DialogContent": 10,
+      "DialogPositioner": 1,
+      "DialogRoot": 8,
+      "DialogTitle": 1,
+      "DialogTrigger": 8,
+      "DialogView": 15,
+      "Example": 1,
+      "OverlayView": 12,
+      "Presence": 21,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > skipAnimation open and close > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Button": 1,
+    "Context": 3,
+    "DialogButton": 1,
+    "DialogPositioner": 1,
+    "DialogRoot": 2,
+    "DialogTrigger": 2,
+    "DialogView": 1,
+    "Example": 1,
+  },
+}
+`;
+
+exports[`Dialog render scenarios > skipAnimation open and close > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 10,
+    "total": 26,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 21,
+    "DialogBackdrop": 6,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 6,
+    "DialogRoot": 3,
+    "DialogTitle": 1,
+    "DialogTrigger": 3,
+    "DialogView": 8,
+    "OverlayView": 7,
+    "Presence": 12,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 10,
+      "total": 27,
+    },
+    "renders": {
+      "Button": 7,
+      "Context": 24,
+      "DialogBackdrop": 6,
+      "DialogButton": 7,
+      "DialogClose": 3,
+      "DialogCloseButton": 1,
+      "DialogContent": 6,
+      "DialogPositioner": 1,
+      "DialogRoot": 5,
+      "DialogTitle": 1,
+      "DialogTrigger": 5,
+      "DialogView": 9,
+      "Example": 1,
+      "OverlayView": 7,
+      "Presence": 12,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled backdrop dismiss > backdrop dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 9,
+    "total": 23,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 18,
+    "DialogBackdrop": 3,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogContent": 4,
+    "DialogRoot": 3,
+    "DialogTrigger": 3,
+    "DialogView": 6,
+    "OverlayView": 5,
+    "Presence": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 14,
+      "total": 41,
+    },
+    "renders": {
+      "Button": 10,
+      "Context": 37,
+      "DialogBackdrop": 9,
+      "DialogButton": 10,
+      "DialogClose": 5,
+      "DialogCloseButton": 1,
+      "DialogContent": 10,
+      "DialogPositioner": 1,
+      "DialogRoot": 6,
+      "DialogTitle": 1,
+      "DialogTrigger": 6,
+      "DialogView": 13,
+      "Example": 1,
+      "OverlayView": 12,
+      "Presence": 21,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled backdrop dismiss > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 18,
+  },
+  "renders": {
+    "Button": 4,
+    "Context": 19,
+    "DialogBackdrop": 6,
+    "DialogButton": 4,
+    "DialogClose": 2,
+    "DialogCloseButton": 1,
+    "DialogContent": 6,
+    "DialogPositioner": 1,
+    "DialogRoot": 3,
+    "DialogTitle": 1,
+    "DialogTrigger": 3,
+    "DialogView": 7,
+    "Example": 1,
+    "OverlayView": 7,
+    "Presence": 12,
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled open and close > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 9,
+    "total": 23,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 18,
+    "DialogBackdrop": 3,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogContent": 4,
+    "DialogRoot": 3,
+    "DialogTrigger": 3,
+    "DialogView": 6,
+    "OverlayView": 5,
+    "Presence": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 19,
+      "total": 51,
+    },
+    "renders": {
+      "Button": 14,
+      "Context": 45,
+      "DialogBackdrop": 9,
+      "DialogButton": 14,
+      "DialogClose": 6,
+      "DialogCloseButton": 1,
+      "DialogContent": 10,
+      "DialogPositioner": 2,
+      "DialogRoot": 10,
+      "DialogTitle": 1,
+      "DialogTrigger": 10,
+      "DialogView": 16,
+      "Example": 2,
+      "OverlayView": 12,
+      "Presence": 21,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled open and close > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Button": 1,
+    "Context": 3,
+    "DialogButton": 1,
+    "DialogPositioner": 1,
+    "DialogRoot": 2,
+    "DialogTrigger": 2,
+    "DialogView": 1,
+    "Example": 1,
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled open and close > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 10,
+    "total": 26,
+  },
+  "renders": {
+    "Button": 6,
+    "Context": 21,
+    "DialogBackdrop": 6,
+    "DialogButton": 6,
+    "DialogClose": 3,
+    "DialogCloseButton": 1,
+    "DialogContent": 6,
+    "DialogRoot": 3,
+    "DialogTitle": 1,
+    "DialogTrigger": 3,
+    "DialogView": 8,
+    "OverlayView": 7,
+    "Presence": 12,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 10,
+      "total": 28,
+    },
+    "renders": {
+      "Button": 8,
+      "Context": 27,
+      "DialogBackdrop": 6,
+      "DialogButton": 8,
+      "DialogClose": 3,
+      "DialogCloseButton": 1,
+      "DialogContent": 6,
+      "DialogPositioner": 2,
+      "DialogRoot": 7,
+      "DialogTitle": 1,
+      "DialogTrigger": 7,
+      "DialogView": 10,
+      "Example": 2,
+      "OverlayView": 7,
+      "Presence": 12,
+    },
+  },
+}
+`;
+
+exports[`Dialog render scenarios > uncontrolled open and close > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Button": 1,
+    "Context": 3,
+    "DialogButton": 1,
+    "DialogPositioner": 1,
+    "DialogRoot": 2,
+    "DialogTrigger": 2,
+    "DialogView": 1,
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Button": 2,
+      "Context": 6,
+      "DialogButton": 2,
+      "DialogPositioner": 2,
+      "DialogRoot": 4,
+      "DialogTrigger": 4,
+      "DialogView": 2,
+      "Example": 2,
+    },
+  },
+}
+`;

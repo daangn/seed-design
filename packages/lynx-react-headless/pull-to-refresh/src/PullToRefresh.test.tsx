@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runWorkletCtx, type Worklet } from "@lynx-js/react/worklet-runtime/bindings";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import {
   PullToRefresh,
@@ -620,6 +621,91 @@ describe("PullToRefresh ListContent", () => {
     scroll(307);
     scroll(0, "scrolltoupper");
     pull(150);
+    expect(displacement()).toBe(30);
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("PullToRefresh render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  async function mountScene(props: SceneProps = {}) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(<Scene {...props} />, threads);
+    }, "mount");
+    return view;
+  }
+
+  function fireIndicatorLayout(height: number) {
+    const indicator = get(".indicator");
+    const payload = { eventType: "bindEvent", eventName: "layoutchange", detail: { height } };
+    const event = createEvent("bindEvent:layoutchange", indicator, payload);
+    Object.assign(event, payload);
+    indicator.dispatchEvent(event);
+  }
+
+  it("uncontrolled pull, move, release, and indicator layout", async () => {
+    const view = await mountScene();
+    await expectRenderSnapshot(() => view.rerender(<Scene />), "rerender");
+    await expectRenderSnapshot(() => fireIndicatorLayout(88), "indicator layout");
+    await expectRenderSnapshot(() => fireIndicatorLayout(88), "same indicator layout");
+    await expectRenderSnapshot(() => pull(150), "pull start");
+    expect(get(".state")).toHaveTextContent("pulling");
+    expect(displacement()).toBe(30);
+    await expectRenderSnapshot(() => gesture("onUpdate", 170), "pull move");
+    expect(displacement()).toBe(45);
+    await expectRenderSnapshot(async () => {
+      gesture("onEnd", 170);
+      await flush();
+      await frame(300);
+    }, "release without refresh");
+    expect(get(".state")).toHaveTextContent("idle");
+    expect(displacement()).toBe(0);
+  });
+
+  it("pull to ready, refresh, and settle", async () => {
+    let resolve: () => void = () => {};
+    const pending = new Promise<void>((r) => {
+      resolve = r;
+    });
+    const onPtrRefresh = () => pending;
+    await mountScene({ onPtrRefresh });
+    await expectRenderSnapshot(() => pull(250), "pull to ready");
+    expect(get(".state")).toHaveTextContent("ready");
+    await expectRenderSnapshot(async () => {
+      gesture("onEnd", 250);
+      await flush();
+      await frame(300);
+    }, "release to loading");
+    expect(get(".state")).toHaveTextContent("loading");
+    expect(displacement()).toBe(88);
+    await expectRenderSnapshot(async () => {
+      resolve();
+      await flush();
+      await frame(300);
+    }, "settle refresh");
+    expect(get(".state")).toHaveTextContent("idle");
+    expect(displacement()).toBe(0);
+  });
+
+  it("disabled", async () => {
+    const view = await mountScene({ disabled: true });
+    await expectRenderSnapshot(() => pull(250), "pull disabled");
+    expect(get(".state")).toHaveTextContent("idle");
+    expect(displacement()).toBe(0);
+    await expectRenderSnapshot(() => view.rerender(<Scene />), "enable");
+  });
+
+  it("ListContent", async () => {
+    const listContentProps = {};
+    const view = await mountScene({ listContentProps });
+    await expectRenderSnapshot(
+      () => view.rerender(<Scene listContentProps={listContentProps} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => pull(150), "pull start");
+    expect(get(".state")).toHaveTextContent("pulling");
     expect(displacement()).toBe(30);
   });
 });

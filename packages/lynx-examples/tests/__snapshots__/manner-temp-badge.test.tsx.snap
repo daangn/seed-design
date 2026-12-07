@@ -1,0 +1,40 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`manner-temp-badge > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "MannerTempBadge": 20,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`manner-temp-badge > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "MannerTempBadge": 20,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "MannerTempBadge": 40,
+      "VStack": 2,
+    },
+  },
+}
+`;

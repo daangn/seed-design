@@ -1,0 +1,1490 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`action-button > bleed > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 2,
+    "Context": 10,
+    "Example": 1,
+    "HStack": 2,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "Text": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`action-button > bleed > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 2,
+    "Context": 10,
+    "Example": 1,
+    "HStack": 2,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "Text": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "HStack": 4,
+      "IconRequired": 4,
+      "IconSlotProvider": 4,
+      "PropsProvider": 4,
+      "Text": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > brand-outline > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > brand-outline > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > brand-solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > brand-solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > critical-solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > critical-solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > disabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > disabled > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > ghost > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconTagFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > ghost > press Default (fg.neutral) 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconTagFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonRoot": 3,
+      "ActionButtonTextSlot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 2,
+      "ForwardRef(IconTagFill)": 3,
+      "IconRequired": 3,
+      "IconSlotBase": 3,
+      "IconSlotProvider": 3,
+      "PrefixIcon": 2,
+      "PropsProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`action-button > ghost > release Default (fg.neutral) 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconTagFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "ForwardRef(IconTagFill)": 4,
+      "IconRequired": 4,
+      "IconSlotBase": 4,
+      "IconSlotProvider": 4,
+      "PrefixIcon": 2,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`action-button > ghost > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconTagFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef(IconTagFill)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > icon-only > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "Icon": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > icon-only > press 추가 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonRoot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 3,
+      "Icon": 2,
+      "IconRequired": 3,
+      "IconSlotBase": 3,
+      "IconSlotProvider": 3,
+      "PropsProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`action-button > icon-only > release 추가 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 4,
+      "Icon": 2,
+      "IconRequired": 4,
+      "IconSlotBase": 4,
+      "IconSlotProvider": 4,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`action-button > icon-only > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "Icon": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 2,
+      "Icon": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > loading > finish loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonLoadingContent": 1,
+      "ActionButtonLoadingIndicator": 1,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 21,
+      "Example": 4,
+      "IconRequired": 4,
+      "IconSlotProvider": 4,
+      "IndeterminateRange": 1,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`action-button > loading > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > loading > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > loading > start loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonLoadingContent": 1,
+    "ActionButtonLoadingIndicator": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "IndeterminateRange": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonLoadingContent": 1,
+      "ActionButtonLoadingIndicator": 1,
+      "ActionButtonRoot": 3,
+      "ActionButtonTextSlot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 16,
+      "Example": 3,
+      "IconRequired": 3,
+      "IconSlotProvider": 3,
+      "IndeterminateRange": 1,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+      "PropsProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`action-button > neutral-outline > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > neutral-outline > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > neutral-solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > neutral-solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > neutral-weak > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > neutral-weak > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > prefix-icon > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > prefix-icon > press 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonRoot": 3,
+      "ActionButtonTextSlot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 3,
+      "IconRequired": 3,
+      "IconSlotBase": 3,
+      "IconSlotProvider": 3,
+      "PrefixIcon": 2,
+      "PropsProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`action-button > prefix-icon > release 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 4,
+      "IconRequired": 4,
+      "IconSlotBase": 4,
+      "IconSlotProvider": 4,
+      "PrefixIcon": 2,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`action-button > prefix-icon > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`action-button > preview > press 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonRoot": 3,
+      "ActionButtonTextSlot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 2,
+      "IconRequired": 3,
+      "IconSlotProvider": 3,
+      "PropsProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`action-button > preview > release 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "IconRequired": 4,
+      "IconSlotProvider": 4,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`action-button > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > suffix-icon > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconChevronRightFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+    "SuffixIcon": 1,
+  },
+}
+`;
+
+exports[`action-button > suffix-icon > press 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconChevronRightFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ActionButton": 3,
+      "ActionButtonContent": 3,
+      "ActionButtonRoot": 3,
+      "ActionButtonTextSlot": 3,
+      "ClassNamesProvider": 3,
+      "Context": 15,
+      "Example": 2,
+      "ForwardRef(IconChevronRightFill)": 3,
+      "IconRequired": 3,
+      "IconSlotBase": 3,
+      "IconSlotProvider": 3,
+      "PropsProvider": 3,
+      "SuffixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > suffix-icon > release 라벨 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "ForwardRef(IconChevronRightFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 4,
+      "Context": 20,
+      "Example": 2,
+      "ForwardRef(IconChevronRightFill)": 4,
+      "IconRequired": 4,
+      "IconSlotBase": 4,
+      "IconSlotProvider": 4,
+      "PropsProvider": 4,
+      "SuffixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`action-button > suffix-icon > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "Example": 1,
+    "ForwardRef(IconChevronRightFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PropsProvider": 1,
+    "SuffixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 2,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef(IconChevronRightFill)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PropsProvider": 2,
+      "SuffixIcon": 2,
+    },
+  },
+}
+`;

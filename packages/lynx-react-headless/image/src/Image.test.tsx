@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
+import type { ReactElement } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { Image } from "./index";
 
@@ -79,5 +81,47 @@ describe("Image", () => {
     rerender(<Example src="" />);
     load(image());
     expect(elementTree.root?.querySelector(".fallback")).not.toBeNull();
+  });
+});
+
+describe("Image render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+  const fallback = () => elementTree.root?.querySelector(".fallback") ?? null;
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("loads", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => load(image()), "load");
+    expect(fallback()).toBeNull();
+    await expectRenderSnapshot(() => load(image()), "same load");
+    await expectRenderSnapshot(() => view.rerender(<Example visible={false} />), "remove content");
+    expect(fallback()).not.toBeNull();
+  });
+
+  it("fails", async () => {
+    await mount(<Example />);
+    await expectRenderSnapshot(() => load(image(), "error"), "error");
+    await expectRenderSnapshot(() => load(image(), "error"), "same error");
+    expect(fallback()).not.toBeNull();
+  });
+
+  it("changes src", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => load(image()), "load");
+    const first = image();
+    await expectRenderSnapshot(() => view.rerender(<Example src="b" />), "change src");
+    expect(fallback()).not.toBeNull();
+    await expectRenderSnapshot(() => load(first), "stale load");
+    expect(fallback()).not.toBeNull();
+    await expectRenderSnapshot(() => load(image()), "load new src");
+    expect(fallback()).toBeNull();
   });
 });

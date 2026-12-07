@@ -1,0 +1,833 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keyboard-avoiding-scroll-view > autoresizing-textarea > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "ClassNamesProvider": 11,
+      "Context": 27,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 3,
+      "TextFieldRoot": 5,
+      "TextFieldTextarea": 5,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > autoresizing-textarea > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 19,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 2,
+      "TextFieldRoot": 3,
+      "TextFieldTextarea": 3,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > autoresizing-textarea > input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 9,
+    },
+    "renders": {
+      "ClassNamesProvider": 10,
+      "Context": 24,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 3,
+      "TextFieldRoot": 4,
+      "TextFieldTextarea": 4,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > autoresizing-textarea > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 7,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextField": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > autoresizing-textarea > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 7,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextField": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 14,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 2,
+      "TextField": 2,
+      "TextFieldRoot": 2,
+      "TextFieldTextarea": 2,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 19,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 13,
+      "Context": 45,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+      "PropsProvider": 2,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 8,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 2,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 9,
+      "Context": 37,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+      "PropsProvider": 2,
+      "TextField": 2,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 15,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 12,
+      "Context": 42,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+      "PropsProvider": 2,
+      "TextField": 3,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 4,
+    "Context": 16,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "KeyboardAvoidingScrollViewContent": 2,
+    "KeyboardAvoidingScrollViewFooter": 2,
+    "KeyboardAvoidingScrollViewRoot": 2,
+    "PropsProvider": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ActionButton": 1,
+    "ActionButtonContent": 1,
+    "ActionButtonRoot": 1,
+    "ActionButtonTextSlot": 1,
+    "ClassNamesProvider": 4,
+    "Context": 13,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "IconRequired": 1,
+    "IconSlotProvider": 1,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewFooter": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "PropsProvider": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 8,
+      "Context": 29,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "KeyboardAvoidingScrollViewContent": 3,
+      "KeyboardAvoidingScrollViewFooter": 3,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "PropsProvider": 2,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > footer > tap submit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 19,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ActionButton": 2,
+      "ActionButtonContent": 2,
+      "ActionButtonRoot": 2,
+      "ActionButtonTextSlot": 2,
+      "ClassNamesProvider": 13,
+      "Context": 45,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "IconRequired": 2,
+      "IconSlotProvider": 2,
+      "KeyboardAvoidingScrollViewContent": 4,
+      "KeyboardAvoidingScrollViewFooter": 4,
+      "KeyboardAvoidingScrollViewRoot": 5,
+      "PropsProvider": 2,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > input > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "ClassNamesProvider": 11,
+      "Context": 27,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 3,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > input > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 19,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 2,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > input > input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 5,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 9,
+    },
+    "renders": {
+      "ClassNamesProvider": 10,
+      "Context": 24,
+      "Example": 2,
+      "FieldHeader": 3,
+      "FieldLabel": 7,
+      "FieldRoot": 7,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "TextField": 3,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > input > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 7,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > input > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 7,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "TextField": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 14,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 2,
+      "TextField": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 9,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 3,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 13,
+      "total": 23,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 39,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 8,
+      "SegmentedTextInputInputSegment": 10,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 11,
+      "SegmentedTextInputSeparator": 4,
+      "StaticContent": 5,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 9,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 11,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 28,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 6,
+      "SegmentedTextInputRoot": 3,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 6,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 3,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 14,
+    },
+    "renders": {
+      "ClassNamesProvider": 8,
+      "Context": 33,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 3,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 8,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 8,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 4,
+    },
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > segmented-text-input > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 10,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+}
+`;
+
+exports[`keyboard-avoiding-scroll-view > segmented-text-input > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 10,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "KeyboardAvoidingScrollViewContent": 1,
+    "KeyboardAvoidingScrollViewRoot": 1,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 20,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "KeyboardAvoidingScrollViewContent": 2,
+      "KeyboardAvoidingScrollViewRoot": 2,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 4,
+      "SegmentedTextInputInputSegment": 4,
+      "SegmentedTextInputRoot": 2,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 4,
+      "SegmentedTextInputSeparator": 2,
+      "StaticContent": 2,
+    },
+  },
+}
+`;

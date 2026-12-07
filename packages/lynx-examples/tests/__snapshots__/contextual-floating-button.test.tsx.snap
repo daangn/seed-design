@@ -1,0 +1,501 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`contextual-floating-button > float-composition > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "Float": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > float-composition > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "Float": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "ContextualFloatingButtonText": 2,
+      "Example": 2,
+      "Float": 2,
+      "ForwardRef(IconBellFill)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > icon-only > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "Icon": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > icon-only > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusFill)": 1,
+    "Icon": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "Example": 2,
+      "ForwardRef(IconPlusFill)": 2,
+      "Icon": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > layer > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > layer > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "ContextualFloatingButtonText": 2,
+      "Example": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > loading > finish loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 13,
+      "ContextualFloatingButton": 4,
+      "ContextualFloatingButtonContent": 4,
+      "ContextualFloatingButtonLoadingIndicator": 1,
+      "ContextualFloatingButtonRoot": 4,
+      "ContextualFloatingButtonText": 4,
+      "Example": 4,
+      "ForwardRef(IconPlusLine)": 4,
+      "IconRequired": 4,
+      "IconSlotBase": 4,
+      "IconSlotProvider": 4,
+      "IndeterminateRange": 1,
+      "PrefixIcon": 4,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > loading > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > loading > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "ContextualFloatingButtonText": 2,
+      "Example": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > loading > start loading 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonLoadingIndicator": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "IndeterminateRange": 1,
+    "PrefixIcon": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 3,
+      "Context": 10,
+      "ContextualFloatingButton": 3,
+      "ContextualFloatingButtonContent": 3,
+      "ContextualFloatingButtonLoadingIndicator": 1,
+      "ContextualFloatingButtonRoot": 3,
+      "ContextualFloatingButtonText": 3,
+      "Example": 3,
+      "ForwardRef(IconPlusLine)": 3,
+      "IconRequired": 3,
+      "IconSlotBase": 3,
+      "IconSlotProvider": 3,
+      "IndeterminateRange": 1,
+      "PrefixIcon": 3,
+      "ProgressCircleRange": 1,
+      "ProgressCircleRoot": 1,
+      "ProgressCircleTrack": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconBellFill)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "ContextualFloatingButtonText": 2,
+      "Example": 2,
+      "ForwardRef(IconBellFill)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`contextual-floating-button > solid > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+}
+`;
+
+exports[`contextual-floating-button > solid > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "ContextualFloatingButton": 1,
+    "ContextualFloatingButtonContent": 1,
+    "ContextualFloatingButtonRoot": 1,
+    "ContextualFloatingButtonText": 1,
+    "Example": 1,
+    "ForwardRef(IconPlusLine)": 1,
+    "IconRequired": 1,
+    "IconSlotBase": 1,
+    "IconSlotProvider": 1,
+    "PrefixIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 2,
+      "Context": 6,
+      "ContextualFloatingButton": 2,
+      "ContextualFloatingButtonContent": 2,
+      "ContextualFloatingButtonRoot": 2,
+      "ContextualFloatingButtonText": 2,
+      "Example": 2,
+      "ForwardRef(IconPlusLine)": 2,
+      "IconRequired": 2,
+      "IconSlotBase": 2,
+      "IconSlotProvider": 2,
+      "PrefixIcon": 2,
+    },
+  },
+}
+`;

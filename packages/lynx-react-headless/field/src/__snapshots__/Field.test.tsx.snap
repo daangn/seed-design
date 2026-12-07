@@ -1,0 +1,233 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Field render scenarios > focus and blur > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "Context": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 12,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "FocusInput": 4,
+    },
+  },
+}
+`;
+
+exports[`Field render scenarios > focus and blur > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "Context": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "FieldDescription": 3,
+      "FieldErrorMessage": 3,
+      "FieldLabel": 3,
+      "FieldRoot": 3,
+      "FocusInput": 3,
+    },
+  },
+}
+`;
+
+exports[`Field render scenarios > focus and blur > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+}
+`;
+
+exports[`Field render scenarios > focus and blur > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "FieldDescription": 2,
+      "FieldErrorMessage": 2,
+      "FieldLabel": 2,
+      "FieldRoot": 2,
+      "FocusInput": 2,
+    },
+  },
+}
+`;
+
+exports[`Field render scenarios > state prop changes > disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 3,
+      "FieldDescription": 3,
+      "FieldErrorMessage": 3,
+      "FieldLabel": 3,
+      "FieldRoot": 3,
+      "FocusInput": 3,
+    },
+  },
+}
+`;
+
+exports[`Field render scenarios > state prop changes > invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "FieldDescription": 2,
+      "FieldErrorMessage": 2,
+      "FieldLabel": 2,
+      "FieldRoot": 2,
+      "FocusInput": 2,
+    },
+  },
+}
+`;
+
+exports[`Field render scenarios > state prop changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+}
+`;
+
+exports[`Field render scenarios > state prop changes > readOnly and required 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "FieldDescription": 1,
+    "FieldErrorMessage": 1,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "FocusInput": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 4,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "FocusInput": 4,
+    },
+  },
+}
+`;

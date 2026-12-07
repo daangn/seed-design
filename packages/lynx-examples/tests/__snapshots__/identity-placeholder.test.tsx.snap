@@ -1,0 +1,172 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`identity-placeholder > aspect-ratio > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 6,
+    "ClassNamesProvider": 6,
+    "Context": 12,
+    "Example": 1,
+    "HStack": 2,
+    "IdentityPlaceholder": 6,
+    "IdentityPlaceholderImage": 6,
+    "IdentityPlaceholderRoot": 6,
+    "PropsProvider": 6,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`identity-placeholder > aspect-ratio > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 6,
+    "ClassNamesProvider": 6,
+    "Context": 12,
+    "Example": 1,
+    "HStack": 2,
+    "IdentityPlaceholder": 6,
+    "IdentityPlaceholderImage": 6,
+    "IdentityPlaceholderRoot": 6,
+    "PropsProvider": 6,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 12,
+      "ClassNamesProvider": 12,
+      "Context": 24,
+      "Example": 2,
+      "HStack": 4,
+      "IdentityPlaceholder": 12,
+      "IdentityPlaceholderImage": 12,
+      "IdentityPlaceholderRoot": 12,
+      "PropsProvider": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`identity-placeholder > identity > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 2,
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "Example": 1,
+    "HStack": 1,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "PropsProvider": 2,
+  },
+}
+`;
+
+exports[`identity-placeholder > identity > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 2,
+    "ClassNamesProvider": 2,
+    "Context": 4,
+    "Example": 1,
+    "HStack": 1,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "PropsProvider": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 4,
+      "ClassNamesProvider": 4,
+      "Context": 8,
+      "Example": 2,
+      "HStack": 2,
+      "IdentityPlaceholder": 4,
+      "IdentityPlaceholderImage": 4,
+      "IdentityPlaceholderRoot": 4,
+      "PropsProvider": 4,
+    },
+  },
+}
+`;
+
+exports[`identity-placeholder > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "IdentityPlaceholder": 1,
+    "IdentityPlaceholderImage": 1,
+    "IdentityPlaceholderRoot": 1,
+    "PropsProvider": 1,
+  },
+}
+`;
+
+exports[`identity-placeholder > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ClassNamesProvider": 1,
+    "Context": 2,
+    "Example": 1,
+    "IdentityPlaceholder": 1,
+    "IdentityPlaceholderImage": 1,
+    "IdentityPlaceholderRoot": 1,
+    "PropsProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 2,
+      "ClassNamesProvider": 2,
+      "Context": 4,
+      "Example": 2,
+      "IdentityPlaceholder": 2,
+      "IdentityPlaceholderImage": 2,
+      "IdentityPlaceholderRoot": 2,
+      "PropsProvider": 2,
+    },
+  },
+}
+`;

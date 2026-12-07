@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom";
+import { useState } from "@lynx-js/react";
 import { act, cleanup, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
 import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
 import type { Rect } from "@seed-design/lynx-react-floating";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -451,5 +453,150 @@ describe("Select", () => {
     fireNativeEvent(overlay, "dismissoverlay");
     expect(calls).toEqual(["open:false:dismiss"]);
     expect(overlay).toHaveAttribute("visible", "false");
+  });
+});
+
+describe("Select render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function values(count: number) {
+    return Array.from({ length: count }, (_, index) => `item-${index}`);
+  }
+
+  function CountedSelect({
+    count,
+    disabledItem,
+    ...rootProps
+  }: Select.RootProps & { count: number; disabledItem?: string }) {
+    return (
+      <Select.Root {...rootProps}>
+        <Select.Trigger className="trigger">
+          <Select.Value className="value" />
+          <Select.Placeholder>선택</Select.Placeholder>
+        </Select.Trigger>
+        <Select.Positioner className="positioner">
+          <Select.Content className="content">
+            <Select.ScrollArea contentClassName="list">
+              {values(count).map((value) => (
+                <Select.Item
+                  key={value}
+                  className={value}
+                  value={value}
+                  label={value}
+                  disabled={value === disabledItem}
+                />
+              ))}
+            </Select.ScrollArea>
+          </Select.Content>
+        </Select.Positioner>
+      </Select.Root>
+    );
+  }
+
+  // 측정은 테스트가 수동으로 넘기는 frame을 기다리지 않는다. 열기·측정·닫기를 한 action 안에서 끝낸다.
+  async function settle(action: () => void) {
+    action();
+    await flush();
+  }
+
+  // 닫힘 전환 신호가 없으면 Positioner를 200ms 뒤에 숨긴다.
+  async function settleClose(action: () => void) {
+    action();
+    await flush();
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 250)));
+    await flush();
+  }
+
+  async function mount(ui: React.ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(async () => {
+      view = render(ui, threads);
+      await flush();
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled single with %i items", async (count) => {
+    const view = await mount(<CountedSelect count={count} defaultValue={["item-0"]} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedSelect count={count} defaultValue={["item-0"]} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "open");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+    await expectRenderSnapshot(
+      () => settleClose(() => fireEvent.tap(query(".item-1"))),
+      "select second",
+    );
+    expect(query(".value")).toHaveTextContent("item-1");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
+  });
+
+  it.each([3, 6])("uncontrolled multiple with %i items", async (count) => {
+    await mount(<CountedSelect count={count} multiple defaultOpen />);
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".item-1"))), "toggle on");
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".item-1"))), "toggle off");
+    expect(query(".item-1")).toHaveAttribute("accessibility-value", "not selected");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+  });
+
+  it("dismiss from the backdrop", async () => {
+    await mount(<CountedSelect count={3} defaultOpen />);
+    await expectRenderSnapshot(() => settleClose(() => fireEvent.tap(backdrop())), "dismiss");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [value, setValue] = useState<string[]>([]);
+      const [open, setOpen] = useState(false);
+      return (
+        <CountedSelect
+          count={3}
+          value={value}
+          onValueChange={setValue}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      );
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "open");
+    await expectRenderSnapshot(
+      () => settleClose(() => fireEvent.tap(query(".item-1"))),
+      "select second",
+    );
+    expect(query(".value")).toHaveTextContent("item-1");
+  });
+
+  it("controlled prop change", async () => {
+    const view = await mount(<CountedSelect count={3} value={["item-0"]} open={false} />);
+    await expectRenderSnapshot(
+      () =>
+        settle(() => view.rerender(<CountedSelect count={3} value={["item-1"]} open={false} />)),
+      "change value",
+    );
+    expect(query(".value")).toHaveTextContent("item-1");
+    await expectRenderSnapshot(
+      () => settle(() => view.rerender(<CountedSelect count={3} value={["item-1"]} open />)),
+      "open",
+    );
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<CountedSelect count={3} disabled defaultValue={["item-0"]} />);
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "tap trigger");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
+    await expectRenderSnapshot(
+      () => settle(() => view.rerender(<CountedSelect count={3} defaultValue={["item-0"]} />)),
+      "enable",
+    );
+  });
+
+  it("disabled item", async () => {
+    await mount(<CountedSelect count={3} defaultOpen disabledItem="item-1" />);
+    await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".item-1"))), "tap item");
+    expect(query(".item-1")).toHaveAttribute("accessibility-value", "not selected");
   });
 });

@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
+import type { ReactElement } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import {
   FileUpload,
@@ -335,5 +337,76 @@ describe("useFileUploadContext", () => {
     expect(() => render(<Strict />)).toThrow();
     render(<Optional />);
     expect(element(".optional")).toHaveTextContent("n");
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// 항목 수를 바꿔 같은 상호작용을 재면 항목 수에 비례하는 렌더·commit이 스냅숏 차이로 드러난다.
+describe("FileUpload render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function initialEntries(count: number) {
+    return Array.from({ length: count }, (_, index) =>
+      entry(`item-${index}`, file(`file-${index}.txt`)),
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("list interactions with %i files", async (count) => {
+    let api: UseFileUploadContext | undefined;
+    const defaults = initialEntries(count);
+    const props: UseFileUploadProps & { onApi: (value: UseFileUploadContext) => void } = {
+      maxFiles: count + 2,
+      defaultAcceptedFileEntries: defaults,
+      onSelectFiles: () => [file("added.txt")],
+      onApi: (value) => {
+        api = value;
+      },
+    };
+    const view = await mount(<Upload {...props} />);
+    await expectRenderSnapshot(() => view.rerender(<Upload {...props} />), "rerender");
+
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger")), "add file");
+    expect(names()).toHaveLength(count + 1);
+    expect(names().at(-1)).toBe("added.txt");
+
+    await expectRenderSnapshot(
+      () => api?.updateFileEntryStatus("item-0", { status: "error" }),
+      "update status",
+    );
+    expect(element(".item-item-0 .backdrop")).toHaveTextContent("error");
+
+    await expectRenderSnapshot(() => api?.reorderFileEntry(0, 1), "reorder");
+    expect(names()[0]).toBe("file-1.txt");
+
+    await expectRenderSnapshot(() => fireEvent.tap(element(".remove-item-0")), "remove file");
+    expect(names()).toHaveLength(count);
+  });
+
+  it("disabled and readOnly", async () => {
+    const onSelectFiles = vi.fn(() => [file("added.txt")]);
+    await mount(
+      <Upload
+        disabled
+        readOnly
+        maxFiles={5}
+        defaultAcceptedFileEntries={initialEntries(3)}
+        onSelectFiles={onSelectFiles}
+      />,
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger")), "tap trigger disabled");
+    await expectRenderSnapshot(
+      () => fireEvent.tap(element(".remove-item-0")),
+      "tap remove readOnly",
+    );
+    expect(onSelectFiles).not.toHaveBeenCalled();
+    expect(names()).toHaveLength(3);
   });
 });

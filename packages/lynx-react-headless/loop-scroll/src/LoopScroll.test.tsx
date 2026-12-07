@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
+import type { ReactElement } from "@lynx-js/react";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoopScroll, type LoopScrollRootProps } from "./index.js";
 
@@ -715,5 +717,83 @@ describe("LoopScroll", () => {
     await runFrames();
     expect(centeredPosition()).toBe(1);
     expect(highlightMover().style.transform).toBe(mover().style.transform);
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("LoopScroll render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([10, 100])("uncontrolled drag and settle with %i items", async (itemCount) => {
+    const view = await mount(<Wheel itemCount={itemCount} />);
+    await expectRenderSnapshot(() => view.rerender(<Wheel itemCount={itemCount} />), "rerender");
+
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 100, 300);
+      for (const y of [290, 250, 210]) {
+        advance(16);
+        touch("touchmove", 100, y);
+      }
+    }, "drag");
+    expect(centeredPosition()).toBeCloseTo(90 / ITEM_SIZE);
+
+    await expectRenderSnapshot(async () => {
+      advance(200);
+      touch("touchend", 100, 210);
+      await runFrames();
+    }, "settle");
+    expect(centeredPosition()).toBe(2);
+  });
+
+  it("controlled index prop change", async () => {
+    const view = await mount(<Wheel index={0} />);
+    await expectRenderSnapshot(() => view.rerender(<Wheel index={3} />), "change index");
+    expect(centeredPosition()).toBe(3);
+  });
+
+  it("disabled drag", async () => {
+    await mount(<Wheel disabled />);
+    await expectRenderSnapshot(async () => {
+      touch("touchstart", 100, 300);
+      advance(16);
+      touch("touchmove", 100, 200);
+      touch("touchend", 100, 200);
+      await runFrames();
+    }, "drag disabled");
+    expect(centeredPosition()).toBe(0);
+  });
+
+  it("highlight track drag and settle", async () => {
+    await mount(
+      <LoopScroll.Root className="root" itemCount={10} itemSize={ITEM_SIZE} visibleItemCount={5}>
+        <LoopScroll.Track className="track">
+          {(item) => <text>{String(item.index)}</text>}
+        </LoopScroll.Track>
+        <LoopScroll.Highlight className="highlight">
+          <LoopScroll.Track className="highlight-track">
+            {(item) => <text>{String(item.index)}</text>}
+          </LoopScroll.Track>
+        </LoopScroll.Highlight>
+      </LoopScroll.Root>,
+    );
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 100, 300);
+      advance(16);
+      touch("touchmove", 100, 250);
+    }, "drag");
+    await expectRenderSnapshot(async () => {
+      advance(200);
+      touch("touchend", 100, 250);
+      await runFrames();
+    }, "settle");
+    expect(centeredPosition()).toBe(1);
   });
 });

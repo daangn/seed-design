@@ -1,0 +1,573 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`BottomSheet render scenarios > controlled by a parent state > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "Parent": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 3,
+      "BottomSheetCloseButton": 3,
+      "BottomSheetContextProvider": 3,
+      "BottomSheetPositioner": 3,
+      "BottomSheetRoot": 3,
+      "BottomSheetTrigger": 3,
+      "Context": 6,
+      "Example": 3,
+      "ForwardRef()": 3,
+      "Parent": 3,
+      "SheetBackdrop": 3,
+      "SheetView": 3,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "Parent": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "Parent": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 2,
+      "BottomSheetCloseButton": 2,
+      "BottomSheetContextProvider": 2,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 2,
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef()": 2,
+      "Parent": 2,
+      "SheetBackdrop": 2,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 3,
+      "BottomSheetCloseButton": 3,
+      "BottomSheetContextProvider": 3,
+      "BottomSheetPositioner": 3,
+      "BottomSheetRoot": 3,
+      "BottomSheetTrigger": 3,
+      "Context": 6,
+      "Example": 3,
+      "ForwardRef()": 3,
+      "SheetBackdrop": 3,
+      "SheetView": 3,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > controlled open prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 2,
+      "BottomSheetCloseButton": 2,
+      "BottomSheetContextProvider": 2,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 2,
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef()": 2,
+      "SheetBackdrop": 2,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 17,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 5,
+      "BottomSheetCloseButton": 5,
+      "BottomSheetContextProvider": 5,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 5,
+      "Context": 10,
+      "Example": 2,
+      "ForwardRef()": 5,
+      "SheetBackdrop": 5,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > close by backdrop 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 32,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 8,
+      "BottomSheetCloseButton": 8,
+      "BottomSheetContextProvider": 8,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 8,
+      "Context": 16,
+      "Example": 2,
+      "ForwardRef()": 8,
+      "SheetBackdrop": 8,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > close end 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 22,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 6,
+      "BottomSheetCloseButton": 6,
+      "BottomSheetContextProvider": 6,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 6,
+      "Context": 12,
+      "Example": 2,
+      "ForwardRef()": 6,
+      "SheetBackdrop": 6,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > drag close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 42,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 10,
+      "BottomSheetCloseButton": 10,
+      "BottomSheetContextProvider": 10,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 10,
+      "Context": 20,
+      "Example": 2,
+      "ForwardRef()": 10,
+      "SheetBackdrop": 10,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 7,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 3,
+      "BottomSheetCloseButton": 3,
+      "BottomSheetContextProvider": 3,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 3,
+      "Context": 6,
+      "Example": 2,
+      "ForwardRef()": 3,
+      "SheetBackdrop": 3,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > open again 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 37,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 9,
+      "BottomSheetCloseButton": 9,
+      "BottomSheetContextProvider": 9,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 9,
+      "Context": 18,
+      "Example": 2,
+      "ForwardRef()": 9,
+      "SheetBackdrop": 9,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > open end 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 12,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 4,
+      "BottomSheetCloseButton": 4,
+      "BottomSheetContextProvider": 4,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 4,
+      "Context": 8,
+      "Example": 2,
+      "ForwardRef()": 4,
+      "SheetBackdrop": 4,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > reopen 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 5,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 27,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 7,
+      "BottomSheetCloseButton": 7,
+      "BottomSheetContextProvider": 7,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 7,
+      "Context": 14,
+      "Example": 2,
+      "ForwardRef()": 7,
+      "SheetBackdrop": 7,
+      "SheetView": 2,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 2,
+      "BottomSheetCloseButton": 2,
+      "BottomSheetContextProvider": 2,
+      "BottomSheetPositioner": 2,
+      "BottomSheetRoot": 2,
+      "BottomSheetTrigger": 2,
+      "Context": 4,
+      "Example": 2,
+      "ForwardRef()": 2,
+      "SheetBackdrop": 2,
+      "SheetView": 2,
+    },
+  },
+}
+`;
