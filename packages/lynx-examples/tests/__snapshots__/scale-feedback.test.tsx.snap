@@ -1,0 +1,117 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scale-feedback > self-and-content > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "ScaleFeedback": 1,
+  },
+}
+`;
+
+exports[`scale-feedback > self-and-content > press content 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "ScaleFeedback": 2,
+    },
+  },
+}
+`;
+
+exports[`scale-feedback > self-and-content > press self 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "ScaleFeedback": 2,
+    },
+  },
+}
+`;
+
+exports[`scale-feedback > self-and-content > release content 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "ScaleFeedback": 2,
+    },
+  },
+}
+`;
+
+exports[`scale-feedback > self-and-content > release self 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "ScaleFeedback": 2,
+    },
+  },
+}
+`;
+
+exports[`scale-feedback > self-and-content > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+    "ScaleFeedback": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+      "ScaleFeedback": 2,
+    },
+  },
+}
+`;

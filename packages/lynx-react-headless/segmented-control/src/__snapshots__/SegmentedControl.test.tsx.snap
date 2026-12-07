@@ -1,0 +1,670 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SegmentedControl render scenarios > adds an item > add item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 8,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 4,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 4,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 15,
+      "CountedControl": 2,
+      "Geometry": 4,
+      "ItemDependenciesProvider": 4,
+      "ItemState": 7,
+      "Memo(SegmentedControlProvider)": 4,
+      "SegmentedControlItem": 7,
+      "SegmentedControlProvider": 4,
+      "SegmentedControlRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > adds an item > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "Parent": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > controlled by a parent state > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 5,
+    "CountedControl": 1,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 1,
+    "Parent": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 6,
+      "Memo(SegmentedControlProvider)": 3,
+      "Parent": 2,
+      "SegmentedControlItem": 6,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > controlled value prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > controlled value prop change > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 5,
+    "CountedControl": 1,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 6,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 6,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled item > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled item > press disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 7,
+      "CountedControl": 1,
+      "Geometry": 2,
+      "ItemDependenciesProvider": 2,
+      "ItemState": 3,
+      "Memo(SegmentedControlProvider)": 2,
+      "SegmentedControlItem": 3,
+      "SegmentedControlProvider": 2,
+      "SegmentedControlRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled item > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 7,
+      "CountedControl": 1,
+      "Geometry": 2,
+      "ItemDependenciesProvider": 2,
+      "ItemState": 3,
+      "Memo(SegmentedControlProvider)": 2,
+      "SegmentedControlItem": 3,
+      "SegmentedControlProvider": 2,
+      "SegmentedControlRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled root > enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 5,
+    "CountedControl": 1,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 6,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 6,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled root > press disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 7,
+      "CountedControl": 1,
+      "Geometry": 2,
+      "ItemDependenciesProvider": 2,
+      "ItemState": 3,
+      "Memo(SegmentedControlProvider)": 2,
+      "SegmentedControlItem": 3,
+      "SegmentedControlProvider": 2,
+      "SegmentedControlRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > disabled root > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 7,
+      "CountedControl": 1,
+      "Geometry": 2,
+      "ItemDependenciesProvider": 2,
+      "ItemState": 3,
+      "Memo(SegmentedControlProvider)": 2,
+      "SegmentedControlItem": 3,
+      "SegmentedControlProvider": 2,
+      "SegmentedControlRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 3 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 3 items > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "ItemState": 1,
+    "SegmentedControlItem": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 13,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 7,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 7,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 3 items > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "ItemState": 1,
+    "SegmentedControlItem": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 14,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 8,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 8,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 3 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 5,
+    "CountedControl": 1,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 3,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 6,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 6,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 3 items > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 7,
+  },
+  "renders": {
+    "Context": 5,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 2,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 3,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 13,
+    },
+    "renders": {
+      "Context": 19,
+      "CountedControl": 2,
+      "Geometry": 4,
+      "ItemDependenciesProvider": 4,
+      "ItemState": 10,
+      "Memo(SegmentedControlProvider)": 4,
+      "SegmentedControlItem": 11,
+      "SegmentedControlProvider": 4,
+      "SegmentedControlRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 6 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 10,
+    "CountedControl": 1,
+    "Geometry": 2,
+    "ItemDependenciesProvider": 2,
+    "ItemState": 6,
+    "Memo(SegmentedControlProvider)": 2,
+    "SegmentedControlItem": 6,
+    "SegmentedControlProvider": 2,
+    "SegmentedControlRoot": 2,
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 6 items > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "ItemState": 1,
+    "SegmentedControlItem": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 19,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 13,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 13,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 6 items > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "ItemState": 1,
+    "SegmentedControlItem": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 20,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 14,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 14,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 6 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 8,
+    "CountedControl": 1,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 6,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 6,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 18,
+      "CountedControl": 2,
+      "Geometry": 3,
+      "ItemDependenciesProvider": 3,
+      "ItemState": 12,
+      "Memo(SegmentedControlProvider)": 3,
+      "SegmentedControlItem": 12,
+      "SegmentedControlProvider": 3,
+      "SegmentedControlRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`SegmentedControl render scenarios > uncontrolled with 6 items > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 8,
+    "Geometry": 1,
+    "ItemDependenciesProvider": 1,
+    "ItemState": 2,
+    "Memo(SegmentedControlProvider)": 1,
+    "SegmentedControlItem": 6,
+    "SegmentedControlProvider": 1,
+    "SegmentedControlRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 16,
+    },
+    "renders": {
+      "Context": 28,
+      "CountedControl": 2,
+      "Geometry": 4,
+      "ItemDependenciesProvider": 4,
+      "ItemState": 16,
+      "Memo(SegmentedControlProvider)": 4,
+      "SegmentedControlItem": 20,
+      "SegmentedControlProvider": 4,
+      "SegmentedControlRoot": 4,
+    },
+  },
+}
+`;

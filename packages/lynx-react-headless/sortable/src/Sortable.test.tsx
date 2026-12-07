@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { useState } from "@lynx-js/react";
+import { type ReactElement, useState } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Sortable, type SortableItemProps } from "./index.js";
 
@@ -286,5 +287,128 @@ describe("Sortable drag lifecycle", () => {
     expect(onReorder).not.toHaveBeenCalled();
     expect(onDragStateChange.mock.calls).toEqual([[true], [false]]);
     expect(get(".label-a")).toHaveTextContent("a:false");
+  });
+});
+
+describe("Sortable render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function itemsOf(count: number): Item[] {
+    return Array.from({ length: count }, (_, index) => ({ id: String.fromCharCode(97 + index) }));
+  }
+
+  // installNativeStubs는 a·b·c만 잰다. 항목 수를 바꿔 재도록 id의 문자 코드로 위치를 정한다.
+  beforeEach(() => {
+    installNativeStubs();
+    const createSelectorQuery = () => ({
+      select: (selector: string) => ({
+        invoke: ({ success }: { success: (result: unknown) => void }) => ({
+          exec: () => {
+            if (selector === "#boundary")
+              return success({ left: 0, top: 0, width: 800, height: 80 });
+            const index = Number.parseInt(selector.slice(-4), 16) - 97;
+            success({ left: index * 88, top: 0, width: 80, height: 80 });
+          },
+        }),
+      }),
+    });
+    const background = lynxTestingEnv.backgroundThread.globalThis as { lynx: object };
+    background.lynx = { ...background.lynx, createSelectorQuery };
+  });
+
+  function Reorderable({ count, ...props }: Parameters<typeof List>[0] & { count: number }) {
+    const [items, setItems] = useState(() => itemsOf(count));
+    return (
+      <List
+        {...props}
+        items={items}
+        onReorder={(from, to) => {
+          const next = [...items];
+          next.splice(to, 0, ...next.splice(from, 1));
+          setItems(next);
+        }}
+      />
+    );
+  }
+
+  function order() {
+    return Array.from(elementTree.root?.querySelectorAll("text") ?? [], (text) =>
+      text.textContent?.charAt(0),
+    ).join("");
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("drag with %i items", async (count) => {
+    const onReorder = vi.fn();
+    const items = itemsOf(count);
+    const view = await mount(<List items={items} onReorder={onReorder} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<List items={items} onReorder={onReorder} />),
+      "rerender",
+    );
+    await expectRenderSnapshot(() => fireNamed(itemNode("a"), "longpress", point(40, 0)), "start");
+    expect(get(".label-a")).toHaveTextContent("a:true");
+    await expectRenderSnapshot(
+      () => fireNamed(itemNode("a"), "touchmove", point(PAST_B, 1)),
+      "move past next",
+    );
+    await expectRenderSnapshot(() => fireNamed(itemNode("a"), "touchend", {}), "drop");
+    expect(onReorder.mock.calls).toEqual([[0, 1]]);
+    expect(get(".label-a")).toHaveTextContent("a:false");
+  });
+
+  it.each([3, 6])("reorder by a parent state with %i items", async (count) => {
+    await mount(<Reorderable count={count} />);
+    await expectRenderSnapshot(async () => {
+      fireNamed(itemNode("a"), "longpress", point(40, 0));
+      await waitSchedule();
+      fireNamed(itemNode("a"), "touchmove", point(PAST_B, 1));
+      await waitSchedule();
+      fireNamed(itemNode("a"), "touchend", {});
+    }, "drag to second");
+    expect(order().slice(0, 3)).toBe("bac");
+    await expectRenderSnapshot(
+      () => fireNamed(itemNode("a"), "accessibilityaction", { detail: { name: MOVE.next } }),
+      "move action",
+    );
+    expect(order().slice(0, 3)).toBe("bca");
+  });
+
+  it("cancel", async () => {
+    const onReorder = vi.fn();
+    await mount(<List onReorder={onReorder} />);
+    await expectRenderSnapshot(async () => {
+      fireNamed(itemNode("a"), "longpress", point(40, 0));
+      await waitSchedule();
+      fireNamed(itemNode("a"), "touchmove", point(PAST_C, 1));
+    }, "drag");
+    await expectRenderSnapshot(() => fireNamed(itemNode("a"), "touchcancel", {}), "cancel");
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(get(".label-a")).toHaveTextContent("a:false");
+  });
+
+  it.each([{ disabled: true }, { readOnly: true }])("inactive when %o", async (state) => {
+    const onReorder = vi.fn();
+    const view = await mount(<List {...state} onReorder={onReorder} />);
+    await expectRenderSnapshot(async () => {
+      fireNamed(itemNode("a"), "longpress", point(40, 0));
+      await waitSchedule();
+      fireNamed(itemNode("a"), "touchmove", point(PAST_C, 1));
+      await waitSchedule();
+      fireNamed(itemNode("a"), "touchend", {});
+    }, "drag");
+    await expectRenderSnapshot(
+      () => fireNamed(itemNode("b"), "accessibilityaction", { detail: { name: MOVE.previous } }),
+      "move action",
+    );
+    expect(onReorder).not.toHaveBeenCalled();
+    await expectRenderSnapshot(() => view.rerender(<List onReorder={onReorder} />), "enable");
   });
 });

@@ -1,14 +1,15 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { useImage } from "./useImage";
 
 describe("useImage", () => {
-  it("tracks load and error transitions without duplicate notifications", () => {
+  it("tracks load and error transitions without duplicate notifications", async () => {
     const onLoadingStatusChange = vi.fn();
     const { result } = renderHook(() => useImage({ src: "a.png", onLoadingStatusChange }));
     expect(result.current.loadingStatus).toBe("loading");
-    act(() => result.current.handleLoad());
-    act(() => result.current.handleLoad());
+    await expectRenderSnapshot(() => act(() => result.current.handleLoad()), "load");
+    await expectRenderSnapshot(() => act(() => result.current.handleLoad()), "same load");
     expect(result.current.isLoaded).toBe(true);
     expect(onLoadingStatusChange.mock.calls).toEqual([["loading"], ["loaded"]]);
     act(() => result.current.handleError());

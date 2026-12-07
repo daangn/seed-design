@@ -1,0 +1,1071 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Select render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 12,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "Parent": 1,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+}
+`;
+
+exports[`Select render scenarios > controlled by a parent state > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 15,
+  },
+  "renders": {
+    "Context": 16,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "Parent": 1,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 8,
+      "total": 25,
+    },
+    "renders": {
+      "Context": 28,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 5,
+      "OverlayView": 5,
+      "Parent": 2,
+      "SafeAreaProbe": 5,
+      "SafeAreaProbeFallback": 5,
+      "SelectContent": 8,
+      "SelectItem": 6,
+      "SelectPlaceholder": 5,
+      "SelectPositioner": 5,
+      "SelectProvider": 5,
+      "SelectRoot": 5,
+      "SelectScrollArea": 4,
+      "SelectTrigger": 5,
+      "SelectValue": 5,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > controlled by a parent state > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 7,
+  },
+  "renders": {
+    "Context": 11,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "Parent": 1,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 2,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 11,
+      "total": 32,
+    },
+    "renders": {
+      "Context": 39,
+      "CountedSelect": 3,
+      "OverlaySafeAreaProvider": 7,
+      "OverlayView": 7,
+      "Parent": 3,
+      "SafeAreaProbe": 7,
+      "SafeAreaProbeFallback": 7,
+      "SelectContent": 10,
+      "SelectItem": 9,
+      "SelectPlaceholder": 7,
+      "SelectPositioner": 7,
+      "SelectProvider": 7,
+      "SelectRoot": 7,
+      "SelectScrollArea": 5,
+      "SelectTrigger": 7,
+      "SelectValue": 7,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > controlled prop change > change value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 3,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 19,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+      "SelectContent": 5,
+      "SelectItem": 6,
+      "SelectPlaceholder": 3,
+      "SelectPositioner": 3,
+      "SelectProvider": 3,
+      "SelectRoot": 3,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 3,
+      "SelectValue": 3,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > controlled prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 12,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+}
+`;
+
+exports[`Select render scenarios > controlled prop change > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 15,
+  },
+  "renders": {
+    "Context": 16,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 10,
+      "total": 26,
+    },
+    "renders": {
+      "Context": 35,
+      "CountedSelect": 3,
+      "OverlaySafeAreaProvider": 6,
+      "OverlayView": 6,
+      "SafeAreaProbe": 6,
+      "SafeAreaProbeFallback": 6,
+      "SelectContent": 9,
+      "SelectItem": 9,
+      "SelectPlaceholder": 6,
+      "SelectPositioner": 6,
+      "SelectProvider": 6,
+      "SelectRoot": 6,
+      "SelectScrollArea": 5,
+      "SelectTrigger": 6,
+      "SelectValue": 6,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > disabled > enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 3,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 19,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+      "SelectContent": 5,
+      "SelectItem": 6,
+      "SelectPlaceholder": 3,
+      "SelectPositioner": 3,
+      "SelectProvider": 3,
+      "SelectRoot": 3,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 3,
+      "SelectValue": 3,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 12,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+}
+`;
+
+exports[`Select render scenarios > disabled > tap trigger 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "Context": 12,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 2,
+      "OverlayView": 2,
+      "SafeAreaProbe": 2,
+      "SafeAreaProbeFallback": 2,
+      "SelectContent": 4,
+      "SelectItem": 3,
+      "SelectPlaceholder": 2,
+      "SelectPositioner": 2,
+      "SelectProvider": 2,
+      "SelectRoot": 2,
+      "SelectScrollArea": 2,
+      "SelectTrigger": 2,
+      "SelectValue": 2,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > disabled item > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 18,
+  },
+  "renders": {
+    "Context": 17,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 6,
+    "SelectItem": 3,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 3,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+}
+`;
+
+exports[`Select render scenarios > disabled item > tap item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 18,
+    },
+    "renders": {
+      "Context": 17,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+      "SelectContent": 6,
+      "SelectItem": 3,
+      "SelectPlaceholder": 3,
+      "SelectPositioner": 3,
+      "SelectProvider": 3,
+      "SelectRoot": 3,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 3,
+      "SelectValue": 3,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > dismiss from the backdrop > dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 12,
+  },
+  "renders": {
+    "Context": 8,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 2,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 30,
+    },
+    "renders": {
+      "Context": 25,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 5,
+      "OverlayView": 5,
+      "SafeAreaProbe": 5,
+      "SafeAreaProbeFallback": 5,
+      "SelectContent": 8,
+      "SelectItem": 3,
+      "SelectPlaceholder": 5,
+      "SelectPositioner": 5,
+      "SelectProvider": 5,
+      "SelectRoot": 5,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 5,
+      "SelectValue": 5,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > dismiss from the backdrop > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 18,
+  },
+  "renders": {
+    "Context": 17,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 6,
+    "SelectItem": 3,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 3,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 3 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 18,
+  },
+  "renders": {
+    "Context": 17,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 6,
+    "SelectItem": 3,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 3,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 3 items > toggle off 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 9,
+  },
+  "renders": {
+    "Context": 7,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 3,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 12,
+      "total": 36,
+    },
+    "renders": {
+      "Context": 31,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 5,
+      "OverlayView": 5,
+      "SafeAreaProbe": 5,
+      "SafeAreaProbeFallback": 5,
+      "SelectContent": 8,
+      "SelectItem": 9,
+      "SelectPlaceholder": 5,
+      "SelectPositioner": 5,
+      "SelectProvider": 5,
+      "SelectRoot": 5,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 5,
+      "SelectValue": 5,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 3 items > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 9,
+  },
+  "renders": {
+    "Context": 7,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 3,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 27,
+    },
+    "renders": {
+      "Context": 24,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 4,
+      "OverlayView": 4,
+      "SafeAreaProbe": 4,
+      "SafeAreaProbeFallback": 4,
+      "SelectContent": 7,
+      "SelectItem": 6,
+      "SelectPlaceholder": 4,
+      "SelectPositioner": 4,
+      "SelectProvider": 4,
+      "SelectRoot": 4,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 4,
+      "SelectValue": 4,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 6 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 18,
+  },
+  "renders": {
+    "Context": 20,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 6,
+    "SelectItem": 6,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 3,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 6 items > toggle off 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 12,
+  },
+  "renders": {
+    "Context": 10,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 6,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 12,
+      "total": 42,
+    },
+    "renders": {
+      "Context": 40,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 5,
+      "OverlayView": 5,
+      "SafeAreaProbe": 5,
+      "SafeAreaProbeFallback": 5,
+      "SelectContent": 8,
+      "SelectItem": 18,
+      "SelectPlaceholder": 5,
+      "SelectPositioner": 5,
+      "SelectProvider": 5,
+      "SelectRoot": 5,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 5,
+      "SelectValue": 5,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled multiple with 6 items > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 12,
+  },
+  "renders": {
+    "Context": 10,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 6,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 30,
+    },
+    "renders": {
+      "Context": 30,
+      "CountedSelect": 1,
+      "OverlaySafeAreaProvider": 4,
+      "OverlayView": 4,
+      "SafeAreaProbe": 4,
+      "SafeAreaProbeFallback": 4,
+      "SelectContent": 7,
+      "SelectItem": 12,
+      "SelectPlaceholder": 4,
+      "SelectPositioner": 4,
+      "SelectProvider": 4,
+      "SelectRoot": 4,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 4,
+      "SelectValue": 4,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 3 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 12,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 4,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 3 items > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 20,
+  },
+  "renders": {
+    "Context": 13,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 4,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 31,
+    },
+    "renders": {
+      "Context": 32,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 6,
+      "OverlayView": 6,
+      "SafeAreaProbe": 6,
+      "SafeAreaProbeFallback": 6,
+      "SelectContent": 9,
+      "SelectItem": 6,
+      "SelectPlaceholder": 6,
+      "SelectPositioner": 6,
+      "SelectProvider": 6,
+      "SelectRoot": 6,
+      "SelectScrollArea": 4,
+      "SelectTrigger": 6,
+      "SelectValue": 6,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 3 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 7,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 3,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 19,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+      "SelectContent": 5,
+      "SelectItem": 6,
+      "SelectPlaceholder": 3,
+      "SelectPositioner": 3,
+      "SelectProvider": 3,
+      "SelectRoot": 3,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 3,
+      "SelectValue": 3,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 3 items > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 15,
+  },
+  "renders": {
+    "Context": 11,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 2,
+    "SelectItem": 3,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 15,
+      "total": 46,
+    },
+    "renders": {
+      "Context": 43,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 8,
+      "OverlayView": 8,
+      "SafeAreaProbe": 8,
+      "SafeAreaProbeFallback": 8,
+      "SelectContent": 11,
+      "SelectItem": 9,
+      "SelectPlaceholder": 8,
+      "SelectPositioner": 8,
+      "SelectProvider": 8,
+      "SelectRoot": 8,
+      "SelectScrollArea": 4,
+      "SelectTrigger": 8,
+      "SelectValue": 8,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 6 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 10,
+  },
+  "renders": {
+    "Context": 15,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 4,
+    "SelectItem": 6,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectScrollArea": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 6 items > open 1`] = `
+{
+  "commits": {
+    "nonEmpty": 5,
+    "total": 20,
+  },
+  "renders": {
+    "Context": 13,
+    "OverlaySafeAreaProvider": 3,
+    "OverlayView": 3,
+    "SafeAreaProbe": 3,
+    "SafeAreaProbeFallback": 3,
+    "SelectContent": 4,
+    "SelectPlaceholder": 3,
+    "SelectPositioner": 3,
+    "SelectProvider": 3,
+    "SelectRoot": 3,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 3,
+    "SelectValue": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 31,
+    },
+    "renders": {
+      "Context": 38,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 6,
+      "OverlayView": 6,
+      "SafeAreaProbe": 6,
+      "SafeAreaProbeFallback": 6,
+      "SelectContent": 9,
+      "SelectItem": 12,
+      "SelectPlaceholder": 6,
+      "SelectPositioner": 6,
+      "SelectProvider": 6,
+      "SelectRoot": 6,
+      "SelectScrollArea": 4,
+      "SelectTrigger": 6,
+      "SelectValue": 6,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 6 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 10,
+    "CountedSelect": 1,
+    "OverlaySafeAreaProvider": 1,
+    "OverlayView": 1,
+    "SafeAreaProbe": 1,
+    "SafeAreaProbeFallback": 1,
+    "SelectContent": 1,
+    "SelectItem": 6,
+    "SelectPlaceholder": 1,
+    "SelectPositioner": 1,
+    "SelectProvider": 1,
+    "SelectRoot": 1,
+    "SelectScrollArea": 1,
+    "SelectTrigger": 1,
+    "SelectValue": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 25,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 3,
+      "OverlayView": 3,
+      "SafeAreaProbe": 3,
+      "SafeAreaProbeFallback": 3,
+      "SelectContent": 5,
+      "SelectItem": 12,
+      "SelectPlaceholder": 3,
+      "SelectPositioner": 3,
+      "SelectProvider": 3,
+      "SelectRoot": 3,
+      "SelectScrollArea": 3,
+      "SelectTrigger": 3,
+      "SelectValue": 3,
+    },
+  },
+}
+`;
+
+exports[`Select render scenarios > uncontrolled single with 6 items > select second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 18,
+  },
+  "renders": {
+    "Context": 14,
+    "OverlaySafeAreaProvider": 2,
+    "OverlayView": 2,
+    "SafeAreaProbe": 2,
+    "SafeAreaProbeFallback": 2,
+    "SelectContent": 2,
+    "SelectItem": 6,
+    "SelectPlaceholder": 2,
+    "SelectPositioner": 2,
+    "SelectProvider": 2,
+    "SelectRoot": 2,
+    "SelectTrigger": 2,
+    "SelectValue": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 15,
+      "total": 49,
+    },
+    "renders": {
+      "Context": 52,
+      "CountedSelect": 2,
+      "OverlaySafeAreaProvider": 8,
+      "OverlayView": 8,
+      "SafeAreaProbe": 8,
+      "SafeAreaProbeFallback": 8,
+      "SelectContent": 11,
+      "SelectItem": 18,
+      "SelectPlaceholder": 8,
+      "SelectPositioner": 8,
+      "SelectProvider": 8,
+      "SelectRoot": 8,
+      "SelectScrollArea": 4,
+      "SelectTrigger": 8,
+      "SelectValue": 8,
+    },
+  },
+}
+`;

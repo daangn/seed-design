@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { REPOSITORY_DIRECTORY } from "./constants.js";
 
-/** 저장소 기준 경로. Lynx 예제 bundle을 만드는 원천이다. */
+/** 저장소 기준 경로. Lynx 예제 bundle을 만드는 원천이다. 테스트 파일은 제외한다. */
 const LYNX_SOURCES = [
-  "packages/lynx-examples",
+  "packages/lynx-examples/src",
+  "packages/lynx-examples/tooling",
   "docs/lynx-host",
   "docs/registry/lynx",
   "docs/scripts/lynx-examples",
@@ -49,7 +50,7 @@ function importedWorkspacePackages(packages: ReturnType<typeof workspacePackages
     const files = source.endsWith(".ts")
       ? [root]
       : [...new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: root, absolute: true })].filter(
-          (file) => !file.includes("/node_modules/"),
+          (file) => !file.includes("/node_modules/") && !/\.test\.tsx?$/.test(file),
         );
     for (const file of files) {
       for (const match of readFileSync(file, "utf8").matchAll(/["'](@seed-design\/[a-z0-9-]+)/g)) {

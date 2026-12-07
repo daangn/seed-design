@@ -1,6 +1,7 @@
 import * as React from "@lynx-js/react";
 import { act, createEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef, uiMethodOptions } from "@lynx-js/types";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { expect, it, vi } from "vitest";
 import * as Tabs from "./Tabs.namespace.js";
 import { useTabsList } from "./useTabsList.js";
@@ -38,10 +39,14 @@ it("remeasures changed inset expressions without looping on inline hook options"
   });
   expect(measure).toHaveBeenCalledTimes(1);
 
-  await act(async () => {
-    rerender(<Subject reversed />);
-    await Promise.resolve();
-  });
+  await expectRenderSnapshot(
+    () =>
+      act(async () => {
+        rerender(<Subject reversed />);
+        await Promise.resolve();
+      }),
+    "swap insets",
+  );
   expect(measure).toHaveBeenCalledTimes(2);
 
   await act(async () => {

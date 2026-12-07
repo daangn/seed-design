@@ -1,0 +1,491 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`wheel-picker > package-api > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 9,
+    "WheelPickerPackageApi": 1,
+    "WheelPickerRoot": 1,
+  },
+}
+`;
+
+exports[`wheel-picker > package-api > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 9,
+    "WheelPickerPackageApi": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 12,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 12,
+      "PropsProvider": 2,
+      "ScrollFog": 2,
+      "WheelPicker": 2,
+      "WheelPickerColumn": 2,
+      "WheelPickerItemLabel": 18,
+      "WheelPickerPackageApi": 2,
+      "WheelPickerRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > package-api > select large 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 9,
+    "WheelPickerPackageApi": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 18,
+      "LoopScrollHighlight": 3,
+      "LoopScrollRoot": 3,
+      "LoopScrollTrack": 6,
+      "LoopScrollTrackItem": 18,
+      "PropsProvider": 3,
+      "ScrollFog": 3,
+      "WheelPicker": 3,
+      "WheelPickerColumn": 3,
+      "WheelPickerItemLabel": 27,
+      "WheelPickerPackageApi": 3,
+      "WheelPickerRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > preview > drag unit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 66,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 2,
+    "WheelPickerItemLabel": 66,
+    "WheelPickerPreview": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 12,
+      "Context": 36,
+      "LoopScrollHighlight": 8,
+      "LoopScrollRoot": 8,
+      "LoopScrollTrack": 16,
+      "LoopScrollTrackItem": 264,
+      "PropsProvider": 4,
+      "ScrollFog": 4,
+      "WheelPicker": 4,
+      "WheelPickerColumn": 8,
+      "WheelPickerItemLabel": 334,
+      "WheelPickerPreview": 4,
+      "WheelPickerRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 66,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 2,
+    "WheelPickerItemLabel": 136,
+    "WheelPickerPreview": 1,
+    "WheelPickerRoot": 1,
+  },
+}
+`;
+
+exports[`wheel-picker > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 66,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 2,
+    "WheelPickerItemLabel": 66,
+    "WheelPickerPreview": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 18,
+      "LoopScrollHighlight": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 8,
+      "LoopScrollTrackItem": 132,
+      "PropsProvider": 2,
+      "ScrollFog": 2,
+      "WheelPicker": 2,
+      "WheelPickerColumn": 4,
+      "WheelPickerItemLabel": 202,
+      "WheelPickerPreview": 2,
+      "WheelPickerRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > preview > select building 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "LoopScrollHighlight": 2,
+    "LoopScrollRoot": 2,
+    "LoopScrollTrack": 4,
+    "LoopScrollTrackItem": 66,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 2,
+    "WheelPickerItemLabel": 66,
+    "WheelPickerPreview": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 27,
+      "LoopScrollHighlight": 6,
+      "LoopScrollRoot": 6,
+      "LoopScrollTrack": 12,
+      "LoopScrollTrackItem": 198,
+      "PropsProvider": 3,
+      "ScrollFog": 3,
+      "WheelPicker": 3,
+      "WheelPickerColumn": 6,
+      "WheelPickerItemLabel": 268,
+      "WheelPickerPreview": 3,
+      "WheelPickerRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > react-element-label > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "ColorDot": 9,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 9,
+    "WheelPickerReactElementLabel": 1,
+    "WheelPickerRoot": 1,
+  },
+}
+`;
+
+exports[`wheel-picker > react-element-label > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 6,
+    "WheelPickerReactElementLabel": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "ColorDot": 9,
+      "Context": 12,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 12,
+      "PropsProvider": 2,
+      "ScrollFog": 2,
+      "WheelPicker": 2,
+      "WheelPickerColumn": 2,
+      "WheelPickerItemLabel": 15,
+      "WheelPickerReactElementLabel": 2,
+      "WheelPickerRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > react-element-label > select blue 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 6,
+    "WheelPickerReactElementLabel": 1,
+    "WheelPickerRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "ColorDot": 9,
+      "Context": 18,
+      "LoopScrollHighlight": 3,
+      "LoopScrollRoot": 3,
+      "LoopScrollTrack": 6,
+      "LoopScrollTrackItem": 18,
+      "PropsProvider": 3,
+      "ScrollFog": 3,
+      "WheelPicker": 3,
+      "WheelPickerColumn": 3,
+      "WheelPickerItemLabel": 21,
+      "WheelPickerReactElementLabel": 3,
+      "WheelPickerRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > states > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 9,
+    "WheelPickerRoot": 1,
+    "WheelPickerStates": 1,
+  },
+}
+`;
+
+exports[`wheel-picker > states > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 2,
+    "Context": 6,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 6,
+    "PropsProvider": 1,
+    "ScrollFog": 1,
+    "WheelPicker": 1,
+    "WheelPickerColumn": 1,
+    "WheelPickerItemLabel": 6,
+    "WheelPickerRoot": 1,
+    "WheelPickerStates": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 12,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 12,
+      "PropsProvider": 2,
+      "ScrollFog": 2,
+      "WheelPicker": 2,
+      "WheelPickerColumn": 2,
+      "WheelPickerItemLabel": 15,
+      "WheelPickerRoot": 2,
+      "WheelPickerStates": 2,
+    },
+  },
+}
+`;
+
+exports[`wheel-picker > states > tap disabled item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 4,
+      "Context": 12,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 12,
+      "PropsProvider": 2,
+      "ScrollFog": 2,
+      "WheelPicker": 2,
+      "WheelPickerColumn": 2,
+      "WheelPickerItemLabel": 15,
+      "WheelPickerRoot": 2,
+      "WheelPickerStates": 2,
+    },
+  },
+}
+`;

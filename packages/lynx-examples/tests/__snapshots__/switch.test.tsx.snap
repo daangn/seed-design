@@ -1,0 +1,630 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`switch > brand > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+}
+`;
+
+exports[`switch > brand > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Context": 6,
+      "Example": 2,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchLabel": 2,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+    },
+  },
+}
+`;
+
+exports[`switch > disabled > enable all 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "Context": 15,
+    "Example": 1,
+    "Switch": 5,
+    "SwitchControl": 10,
+    "SwitchItem": 4,
+    "SwitchLabel": 5,
+    "SwitchRoot": 5,
+    "SwitchThumb": 10,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 15,
+      "Context": 45,
+      "Example": 3,
+      "Switch": 15,
+      "SwitchControl": 30,
+      "SwitchItem": 12,
+      "SwitchLabel": 15,
+      "SwitchRoot": 15,
+      "SwitchThumb": 30,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`switch > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "Context": 15,
+    "Example": 1,
+    "Switch": 5,
+    "SwitchControl": 10,
+    "SwitchItem": 4,
+    "SwitchLabel": 5,
+    "SwitchRoot": 5,
+    "SwitchThumb": 10,
+    "VStack": 2,
+  },
+}
+`;
+
+exports[`switch > disabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 5,
+    "Context": 15,
+    "Example": 1,
+    "Switch": 5,
+    "SwitchControl": 10,
+    "SwitchItem": 4,
+    "SwitchLabel": 5,
+    "SwitchRoot": 5,
+    "SwitchThumb": 10,
+    "VStack": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 10,
+      "Context": 30,
+      "Example": 2,
+      "Switch": 10,
+      "SwitchControl": 20,
+      "SwitchItem": 8,
+      "SwitchLabel": 10,
+      "SwitchRoot": 10,
+      "SwitchThumb": 20,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`switch > disabled > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 10,
+      "Context": 30,
+      "Example": 2,
+      "Switch": 10,
+      "SwitchControl": 20,
+      "SwitchItem": 8,
+      "SwitchLabel": 10,
+      "SwitchRoot": 10,
+      "SwitchThumb": 20,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`switch > long-label > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "Example": 1,
+    "Switch": 3,
+    "SwitchControl": 6,
+    "SwitchItem": 3,
+    "SwitchLabel": 3,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`switch > long-label > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "Example": 1,
+    "Switch": 3,
+    "SwitchControl": 6,
+    "SwitchItem": 3,
+    "SwitchLabel": 3,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "Context": 18,
+      "Example": 2,
+      "Switch": 6,
+      "SwitchControl": 12,
+      "SwitchItem": 6,
+      "SwitchLabel": 6,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`switch > neutral > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+}
+`;
+
+exports[`switch > neutral > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Context": 6,
+      "Example": 2,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchLabel": 2,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+    },
+  },
+}
+`;
+
+exports[`switch > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+}
+`;
+
+exports[`switch > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Context": 6,
+      "Example": 2,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+    },
+  },
+}
+`;
+
+exports[`switch > preview > toggle off 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "SwitchControl": 2,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "Context": 9,
+      "Example": 2,
+      "Switch": 2,
+      "SwitchControl": 6,
+      "SwitchRoot": 3,
+      "SwitchThumb": 6,
+    },
+  },
+}
+`;
+
+exports[`switch > sizes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "Example": 1,
+    "Switch": 3,
+    "SwitchControl": 6,
+    "SwitchItem": 3,
+    "SwitchLabel": 3,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`switch > sizes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "Example": 1,
+    "Switch": 3,
+    "SwitchControl": 6,
+    "SwitchItem": 3,
+    "SwitchLabel": 3,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "Context": 18,
+      "Example": 2,
+      "Switch": 6,
+      "SwitchControl": 12,
+      "SwitchItem": 6,
+      "SwitchLabel": 6,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`switch > switchmark > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "CustomSwitch": 3,
+    "Example": 1,
+    "HStack": 1,
+    "SwitchControl": 6,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "Switchmark": 3,
+    "Text": 3,
+    "VStack": 3,
+  },
+}
+`;
+
+exports[`switch > switchmark > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "CustomSwitch": 3,
+    "Example": 1,
+    "HStack": 1,
+    "SwitchControl": 6,
+    "SwitchRoot": 3,
+    "SwitchThumb": 6,
+    "Switchmark": 3,
+    "Text": 3,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "Context": 18,
+      "CustomSwitch": 6,
+      "Example": 2,
+      "HStack": 2,
+      "SwitchControl": 12,
+      "SwitchRoot": 6,
+      "SwitchThumb": 12,
+      "Switchmark": 6,
+      "Text": 6,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`switch > switchmark > toggle custom composition on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "SwitchControl": 2,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 7,
+      "Context": 21,
+      "CustomSwitch": 6,
+      "Example": 2,
+      "HStack": 2,
+      "SwitchControl": 14,
+      "SwitchRoot": 7,
+      "SwitchThumb": 14,
+      "Switchmark": 6,
+      "Text": 6,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`switch > value-changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`switch > value-changes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Context": 6,
+      "Example": 2,
+      "Switch": 2,
+      "SwitchControl": 4,
+      "SwitchLabel": 2,
+      "SwitchRoot": 2,
+      "SwitchThumb": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`switch > value-changes > toggle on 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Context": 3,
+    "Example": 1,
+    "Switch": 1,
+    "SwitchControl": 2,
+    "SwitchLabel": 1,
+    "SwitchRoot": 1,
+    "SwitchThumb": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "Context": 9,
+      "Example": 3,
+      "Switch": 3,
+      "SwitchControl": 6,
+      "SwitchLabel": 3,
+      "SwitchRoot": 3,
+      "SwitchThumb": 6,
+      "VStack": 3,
+    },
+  },
+}
+`;

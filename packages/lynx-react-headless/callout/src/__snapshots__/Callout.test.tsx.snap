@@ -1,0 +1,315 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Callout render scenarios > actionable root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`Callout render scenarios > actionable root > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "CalloutCloseButton": 2,
+      "CalloutRoot": 2,
+      "Context": 2,
+      "Dismissible": 1,
+      "Pressed": 2,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > actionable root > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CalloutCloseButton": 3,
+      "CalloutRoot": 3,
+      "Context": 3,
+      "Dismissible": 1,
+      "Pressed": 3,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > actionable root > tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CalloutCloseButton": 3,
+      "CalloutRoot": 3,
+      "Context": 3,
+      "Dismissible": 1,
+      "Pressed": 3,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > controlled by a parent state > dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutRoot": 1,
+    "Dismissible": 1,
+    "Parent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CalloutCloseButton": 1,
+      "CalloutRoot": 2,
+      "Context": 1,
+      "Dismissible": 2,
+      "Parent": 2,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Parent": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`Callout render scenarios > controlled open prop change > close 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutRoot": 1,
+    "Dismissible": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CalloutCloseButton": 1,
+      "CalloutRoot": 2,
+      "Context": 1,
+      "Dismissible": 2,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > controlled open prop change > dismiss ignored by parent 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "CalloutCloseButton": 1,
+      "CalloutRoot": 1,
+      "Context": 1,
+      "Dismissible": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > controlled open prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`Callout render scenarios > non-actionable root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`Callout render scenarios > non-actionable root > press ignored 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "CalloutCloseButton": 1,
+      "CalloutRoot": 1,
+      "Context": 1,
+      "Dismissible": 1,
+      "Pressed": 1,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > uncontrolled dismiss > dismiss 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "CalloutCloseButton": 2,
+      "CalloutRoot": 3,
+      "Context": 2,
+      "Dismissible": 2,
+      "Pressed": 2,
+    },
+  },
+}
+`;
+
+exports[`Callout render scenarios > uncontrolled dismiss > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Pressed": 1,
+  },
+}
+`;
+
+exports[`Callout render scenarios > uncontrolled dismiss > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CalloutCloseButton": 1,
+    "CalloutRoot": 1,
+    "Context": 1,
+    "Dismissible": 1,
+    "Pressed": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "CalloutCloseButton": 2,
+      "CalloutRoot": 2,
+      "Context": 2,
+      "Dismissible": 2,
+      "Pressed": 2,
+    },
+  },
+}
+`;

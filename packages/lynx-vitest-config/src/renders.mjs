@@ -62,10 +62,10 @@ function accumulate(metrics) {
   return previous === undefined ? metrics : { ...metrics, total };
 }
 
-export async function expectRenderSnapshot(action) {
+export async function expectRenderSnapshot(action, hint) {
   if (!inject("seedLynxMeasuredVersion")) {
     await collectCommits(action);
     return;
   }
-  expect(accumulate(await measureRenders(action))).toMatchSnapshot();
+  expect(accumulate(await measureRenders(action))).toMatchSnapshot(hint);
 }

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { useState } from "@lynx-js/react";
+import { useState, type ReactElement } from "@lynx-js/react";
 import { act, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import {
   AttachmentDisplay,
@@ -349,5 +350,101 @@ describe("AttachmentDisplay context", () => {
     const loose = renderHook(() => useAttachmentDisplayContext({ strict: false }));
     expect(loose.result.current).toBeNull();
     expect(() => renderHook(() => useAttachmentDisplayContext())).toThrow();
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("AttachmentDisplay render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function entries(count: number) {
+    return Array.from({ length: count }, (_, index) => entry(`e${index}`));
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i entries", async (count) => {
+    let api!: UseAttachmentDisplayContext;
+    const onApi = (current: UseAttachmentDisplayContext) => (api = current);
+    const onTrigger = (current: UseAttachmentDisplayContext) => current.addEntries([entry("new")]);
+    const ui = () => (
+      <Display
+        defaultEntries={entries(count)}
+        maxEntries={10}
+        onApi={onApi}
+        onTrigger={onTrigger}
+      />
+    );
+    const view = await mount(ui());
+    await expectRenderSnapshot(() => view.rerender(ui()), "rerender");
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger"), {}), "add");
+    expect(renderedIds()).toHaveLength(count + 1);
+    await expectRenderSnapshot(
+      () => act(() => api.updateEntryStatus("e0", { status: "uploading", progress: 40 })),
+      "update status",
+    );
+    expect(element(".progress-e0")).toHaveTextContent("40");
+    await expectRenderSnapshot(() => act(() => api.reorderEntry(0, 1)), "reorder");
+    expect(renderedIds().slice(0, 2)).toEqual(["e1", "e0"]);
+    await expectRenderSnapshot(() => fireEvent.tap(element(".remove-e1"), {}), "remove");
+    expect(renderedIds()).toHaveLength(count);
+    await expectRenderSnapshot(() => act(() => api.clearEntries()), "clear");
+    expect(renderedIds()).toEqual([]);
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [current, setCurrent] = useState(entries(3));
+      return (
+        <Display
+          entries={current}
+          maxEntries={10}
+          onEntriesChange={setCurrent}
+          onTrigger={(api) => api.addEntries([entry("new")])}
+        />
+      );
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger"), {}), "add");
+    expect(renderedIds()).toEqual(["e0", "e1", "e2", "new"]);
+    await expectRenderSnapshot(() => fireEvent.tap(element(".remove-e1"), {}), "remove");
+    expect(renderedIds()).toEqual(["e0", "e2", "new"]);
+  });
+
+  it("controlled entries prop change", async () => {
+    const view = await mount(<Display entries={entries(3)} maxEntries={10} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Display entries={[...entries(3), entry("new")]} maxEntries={10} />),
+      "add",
+    );
+    expect(renderedIds()).toEqual(["e0", "e1", "e2", "new"]);
+  });
+
+  it("full", async () => {
+    const onTrigger = vi.fn();
+    await mount(<Display defaultEntries={entries(3)} maxEntries={3} onTrigger={onTrigger} />);
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger"), {}), "tap full trigger");
+    expect(onTrigger).not.toHaveBeenCalled();
+  });
+
+  // disabled는 제거를 허용하고 readOnly는 막는다.
+  it.each([
+    ["disabled", { disabled: true }, 2],
+    ["readOnly", { readOnly: true }, 3],
+  ])("%s", async (_, state, remaining) => {
+    const onTrigger = vi.fn();
+    await mount(
+      <Display defaultEntries={entries(3)} maxEntries={10} onTrigger={onTrigger} {...state} />,
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(element(".trigger"), {}), "tap trigger");
+    expect(onTrigger).not.toHaveBeenCalled();
+    await expectRenderSnapshot(() => fireEvent.tap(element(".remove-e1"), {}), "tap remove");
+    expect(renderedIds()).toHaveLength(remaining);
   });
 });

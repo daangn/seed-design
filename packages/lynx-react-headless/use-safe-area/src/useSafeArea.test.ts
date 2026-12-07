@@ -1,5 +1,6 @@
 import { createElement, type ReactNode } from "@lynx-js/react";
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SafeAreaProvider, type SafeAreaInsets } from "./SafeAreaProvider.jsx";
@@ -196,5 +197,75 @@ describe("useSafeArea", () => {
 
     expect(result.current.safeAreaInsetTop).toBe("0px");
     expect(result.current.safeAreaInsetBottom).toBe("0px");
+  });
+});
+
+describe("useSafeArea render scenarios", () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    setGlobalProps({});
+    resetDeprecatedSafeAreaWarnings();
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it("host globalProps update and duplicate event", async () => {
+    setGlobalProps({
+      safeAreaInsetTop: 48,
+      safeAreaInsetRight: 0,
+      safeAreaInsetBottom: 35,
+      safeAreaInsetLeft: 0,
+    });
+
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof useSafeArea>, void>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(() => useSafeArea());
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender(), "rerender");
+
+    await expectRenderSnapshot(() => {
+      act(() => {
+        setGlobalProps({
+          safeAreaInsetTop: 24,
+          safeAreaInsetRight: 62,
+          safeAreaInsetBottom: 21,
+          safeAreaInsetLeft: 59,
+        });
+        emitGlobalPropsChanged();
+      });
+    }, "globalProps changed");
+    expect(hook.result.current.safeAreaInsetTop).toBe("24px");
+
+    await expectRenderSnapshot(() => {
+      act(() => {
+        emitGlobalPropsChanged();
+      });
+    }, "same globalProps event");
+    expect(hook.result.current.safeAreaInsetTop).toBe("24px");
+  });
+
+  it("provider insets update", async () => {
+    const initialInsets: SafeAreaInsets = { top: 47, right: 0, bottom: 34, left: 0 };
+    const updatedInsets: SafeAreaInsets = { top: 24, right: 0, bottom: 20, left: 0 };
+
+    let currentInsets = initialInsets;
+    function Wrapper({ children }: { children: ReactNode }) {
+      return createElement(SafeAreaProvider, { insets: currentInsets }, children);
+    }
+
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof useSafeArea>, void>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(() => useSafeArea(), { wrapper: Wrapper });
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender(), "rerender same insets");
+    expect(hook.result.current.safeAreaInsetTop).toBe("47px");
+
+    currentInsets = updatedInsets;
+    await expectRenderSnapshot(() => hook.rerender(), "update provider insets");
+    expect(hook.result.current.safeAreaInsetTop).toBe("24px");
   });
 });

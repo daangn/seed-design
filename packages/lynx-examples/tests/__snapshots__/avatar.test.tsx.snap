@@ -1,0 +1,570 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`avatar > badge > load images 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 9,
+  },
+  "renders": {
+    "AvatarImage": 3,
+    "Context": 6,
+    "ImageContent": 3,
+    "ImageFallback": 3,
+    "ImageRequest": 3,
+    "ImageRoot": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 11,
+    },
+    "renders": {
+      "Avatar": 6,
+      "AvatarBadge": 6,
+      "AvatarBadgeExample": 2,
+      "AvatarFallback": 6,
+      "AvatarImage": 12,
+      "AvatarRoot": 6,
+      "ClassNamesProvider": 12,
+      "Context": 48,
+      "IdentityPlaceholder": 6,
+      "IdentityPlaceholderImage": 6,
+      "IdentityPlaceholderRoot": 6,
+      "ImageContent": 12,
+      "ImageFallback": 12,
+      "ImageRequest": 12,
+      "ImageRoot": 12,
+      "PropsProvider": 12,
+    },
+  },
+}
+`;
+
+exports[`avatar > badge > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 3,
+    "AvatarBadge": 3,
+    "AvatarBadgeExample": 1,
+    "AvatarFallback": 3,
+    "AvatarImage": 6,
+    "AvatarRoot": 3,
+    "ClassNamesProvider": 6,
+    "Context": 24,
+    "IdentityPlaceholder": 3,
+    "IdentityPlaceholderImage": 3,
+    "IdentityPlaceholderRoot": 3,
+    "ImageContent": 6,
+    "ImageFallback": 6,
+    "ImageRequest": 6,
+    "ImageRoot": 6,
+    "PropsProvider": 6,
+  },
+}
+`;
+
+exports[`avatar > badge > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 3,
+    "AvatarBadge": 3,
+    "AvatarBadgeExample": 1,
+    "AvatarFallback": 3,
+    "AvatarImage": 3,
+    "AvatarRoot": 3,
+    "ClassNamesProvider": 6,
+    "Context": 18,
+    "IdentityPlaceholder": 3,
+    "IdentityPlaceholderImage": 3,
+    "IdentityPlaceholderRoot": 3,
+    "ImageContent": 3,
+    "ImageFallback": 3,
+    "ImageRequest": 3,
+    "ImageRoot": 3,
+    "PropsProvider": 6,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Avatar": 6,
+      "AvatarBadge": 6,
+      "AvatarBadgeExample": 2,
+      "AvatarFallback": 6,
+      "AvatarImage": 9,
+      "AvatarRoot": 6,
+      "ClassNamesProvider": 12,
+      "Context": 42,
+      "IdentityPlaceholder": 6,
+      "IdentityPlaceholderImage": 6,
+      "IdentityPlaceholderRoot": 6,
+      "ImageContent": 9,
+      "ImageFallback": 9,
+      "ImageRequest": 9,
+      "ImageRoot": 9,
+      "PropsProvider": 12,
+    },
+  },
+}
+`;
+
+exports[`avatar > fallback > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 2,
+    "AvatarFallback": 2,
+    "AvatarFallbackExample": 1,
+    "AvatarImage": 2,
+    "AvatarRoot": 2,
+    "ClassNamesProvider": 4,
+    "Context": 12,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "ImageContent": 2,
+    "ImageFallback": 2,
+    "ImageRequest": 2,
+    "ImageRoot": 2,
+    "PropsProvider": 4,
+  },
+}
+`;
+
+exports[`avatar > fallback > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 2,
+    "AvatarFallback": 2,
+    "AvatarFallbackExample": 1,
+    "AvatarImage": 2,
+    "AvatarRoot": 2,
+    "ClassNamesProvider": 4,
+    "Context": 12,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "ImageContent": 2,
+    "ImageFallback": 2,
+    "ImageRequest": 2,
+    "ImageRoot": 2,
+    "PropsProvider": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Avatar": 4,
+      "AvatarFallback": 4,
+      "AvatarFallbackExample": 2,
+      "AvatarImage": 4,
+      "AvatarRoot": 4,
+      "ClassNamesProvider": 8,
+      "Context": 24,
+      "IdentityPlaceholder": 4,
+      "IdentityPlaceholderImage": 4,
+      "IdentityPlaceholderRoot": 4,
+      "ImageContent": 4,
+      "ImageFallback": 4,
+      "ImageRequest": 4,
+      "ImageRoot": 4,
+      "PropsProvider": 8,
+    },
+  },
+}
+`;
+
+exports[`avatar > preview > load images 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 3,
+  },
+  "renders": {
+    "AvatarImage": 1,
+    "Context": 2,
+    "ImageContent": 1,
+    "ImageFallback": 1,
+    "ImageRequest": 1,
+    "ImageRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Avatar": 4,
+      "AvatarBadge": 2,
+      "AvatarFallback": 4,
+      "AvatarImage": 6,
+      "AvatarPreview": 2,
+      "AvatarRoot": 4,
+      "ClassNamesProvider": 8,
+      "Context": 28,
+      "IdentityPlaceholder": 4,
+      "IdentityPlaceholderImage": 4,
+      "IdentityPlaceholderRoot": 4,
+      "ImageContent": 6,
+      "ImageFallback": 6,
+      "ImageRequest": 6,
+      "ImageRoot": 6,
+      "PropsProvider": 8,
+    },
+  },
+}
+`;
+
+exports[`avatar > preview > load images again 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Avatar": 4,
+      "AvatarBadge": 2,
+      "AvatarFallback": 4,
+      "AvatarImage": 6,
+      "AvatarPreview": 2,
+      "AvatarRoot": 4,
+      "ClassNamesProvider": 8,
+      "Context": 28,
+      "IdentityPlaceholder": 4,
+      "IdentityPlaceholderImage": 4,
+      "IdentityPlaceholderRoot": 4,
+      "ImageContent": 6,
+      "ImageFallback": 6,
+      "ImageRequest": 6,
+      "ImageRoot": 6,
+      "PropsProvider": 8,
+    },
+  },
+}
+`;
+
+exports[`avatar > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 2,
+    "AvatarBadge": 1,
+    "AvatarFallback": 2,
+    "AvatarImage": 3,
+    "AvatarPreview": 1,
+    "AvatarRoot": 2,
+    "ClassNamesProvider": 4,
+    "Context": 14,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "ImageContent": 3,
+    "ImageFallback": 3,
+    "ImageRequest": 3,
+    "ImageRoot": 3,
+    "PropsProvider": 4,
+  },
+}
+`;
+
+exports[`avatar > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 2,
+    "AvatarBadge": 1,
+    "AvatarFallback": 2,
+    "AvatarImage": 2,
+    "AvatarPreview": 1,
+    "AvatarRoot": 2,
+    "ClassNamesProvider": 4,
+    "Context": 12,
+    "IdentityPlaceholder": 2,
+    "IdentityPlaceholderImage": 2,
+    "IdentityPlaceholderRoot": 2,
+    "ImageContent": 2,
+    "ImageFallback": 2,
+    "ImageRequest": 2,
+    "ImageRoot": 2,
+    "PropsProvider": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Avatar": 4,
+      "AvatarBadge": 2,
+      "AvatarFallback": 4,
+      "AvatarImage": 5,
+      "AvatarPreview": 2,
+      "AvatarRoot": 4,
+      "ClassNamesProvider": 8,
+      "Context": 26,
+      "IdentityPlaceholder": 4,
+      "IdentityPlaceholderImage": 4,
+      "IdentityPlaceholderRoot": 4,
+      "ImageContent": 5,
+      "ImageFallback": 5,
+      "ImageRequest": 5,
+      "ImageRoot": 5,
+      "PropsProvider": 8,
+    },
+  },
+}
+`;
+
+exports[`avatar > size > load images 1`] = `
+{
+  "commits": {
+    "nonEmpty": 20,
+    "total": 30,
+  },
+  "renders": {
+    "AvatarImage": 10,
+    "Context": 20,
+    "ImageContent": 10,
+    "ImageFallback": 10,
+    "ImageRequest": 10,
+    "ImageRoot": 10,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 21,
+      "total": 32,
+    },
+    "renders": {
+      "Avatar": 20,
+      "AvatarFallback": 20,
+      "AvatarImage": 40,
+      "AvatarRoot": 20,
+      "AvatarSize": 2,
+      "ClassNamesProvider": 20,
+      "Context": 120,
+      "ImageContent": 40,
+      "ImageFallback": 40,
+      "ImageRequest": 40,
+      "ImageRoot": 40,
+      "PropsProvider": 20,
+    },
+  },
+}
+`;
+
+exports[`avatar > size > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 10,
+    "AvatarFallback": 10,
+    "AvatarImage": 20,
+    "AvatarRoot": 10,
+    "AvatarSize": 1,
+    "ClassNamesProvider": 10,
+    "Context": 60,
+    "ImageContent": 20,
+    "ImageFallback": 20,
+    "ImageRequest": 20,
+    "ImageRoot": 20,
+    "PropsProvider": 10,
+  },
+}
+`;
+
+exports[`avatar > size > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 10,
+    "AvatarFallback": 10,
+    "AvatarImage": 10,
+    "AvatarRoot": 10,
+    "AvatarSize": 1,
+    "ClassNamesProvider": 10,
+    "Context": 40,
+    "ImageContent": 10,
+    "ImageFallback": 10,
+    "ImageRequest": 10,
+    "ImageRoot": 10,
+    "PropsProvider": 10,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Avatar": 20,
+      "AvatarFallback": 20,
+      "AvatarImage": 30,
+      "AvatarRoot": 20,
+      "AvatarSize": 2,
+      "ClassNamesProvider": 20,
+      "Context": 100,
+      "ImageContent": 30,
+      "ImageFallback": 30,
+      "ImageRequest": 30,
+      "ImageRoot": 30,
+      "PropsProvider": 20,
+    },
+  },
+}
+`;
+
+exports[`avatar > stack > load images 1`] = `
+{
+  "commits": {
+    "nonEmpty": 8,
+    "total": 12,
+  },
+  "renders": {
+    "AvatarImage": 4,
+    "Context": 8,
+    "ImageContent": 4,
+    "ImageFallback": 4,
+    "ImageRequest": 4,
+    "ImageRoot": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 14,
+    },
+    "renders": {
+      "Avatar": 8,
+      "AvatarFallback": 8,
+      "AvatarImage": 16,
+      "AvatarRoot": 8,
+      "AvatarStack": 2,
+      "AvatarStackExample": 2,
+      "ClassNamesProvider": 16,
+      "Context": 66,
+      "IdentityPlaceholder": 8,
+      "IdentityPlaceholderImage": 8,
+      "IdentityPlaceholderRoot": 8,
+      "ImageContent": 16,
+      "ImageFallback": 16,
+      "ImageRequest": 16,
+      "ImageRoot": 16,
+      "PropsProvider": 18,
+    },
+  },
+}
+`;
+
+exports[`avatar > stack > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 4,
+    "AvatarFallback": 4,
+    "AvatarImage": 8,
+    "AvatarRoot": 4,
+    "AvatarStack": 1,
+    "AvatarStackExample": 1,
+    "ClassNamesProvider": 8,
+    "Context": 33,
+    "IdentityPlaceholder": 4,
+    "IdentityPlaceholderImage": 4,
+    "IdentityPlaceholderRoot": 4,
+    "ImageContent": 8,
+    "ImageFallback": 8,
+    "ImageRequest": 8,
+    "ImageRoot": 8,
+    "PropsProvider": 9,
+  },
+}
+`;
+
+exports[`avatar > stack > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Avatar": 4,
+    "AvatarFallback": 4,
+    "AvatarImage": 4,
+    "AvatarRoot": 4,
+    "AvatarStack": 1,
+    "AvatarStackExample": 1,
+    "ClassNamesProvider": 8,
+    "Context": 25,
+    "IdentityPlaceholder": 4,
+    "IdentityPlaceholderImage": 4,
+    "IdentityPlaceholderRoot": 4,
+    "ImageContent": 4,
+    "ImageFallback": 4,
+    "ImageRequest": 4,
+    "ImageRoot": 4,
+    "PropsProvider": 9,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Avatar": 8,
+      "AvatarFallback": 8,
+      "AvatarImage": 12,
+      "AvatarRoot": 8,
+      "AvatarStack": 2,
+      "AvatarStackExample": 2,
+      "ClassNamesProvider": 16,
+      "Context": 58,
+      "IdentityPlaceholder": 8,
+      "IdentityPlaceholderImage": 8,
+      "IdentityPlaceholderRoot": 8,
+      "ImageContent": 12,
+      "ImageFallback": 12,
+      "ImageRequest": 12,
+      "ImageRoot": 12,
+      "PropsProvider": 18,
+    },
+  },
+}
+`;

@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import { type ReactElement, useState } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as Slider from "./Slider.namespace.js";
@@ -393,5 +395,117 @@ describe("Slider", () => {
     expect(thumbRef).toHaveBeenCalledWith(expect.anything());
     expect(thumb).toHaveAttribute("accessibility-label", "custom");
     expect(thumb.getAttribute("style")).toContain("opacity: 0.5");
+  });
+});
+
+describe("Slider render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: Slider.RootProps) {
+    return (
+      <Slider.Root className="root" {...props}>
+        <Slider.Range className="range" />
+        <Slider.Thumb className="thumb" thumbIndex={0} />
+        <Slider.ValueIndicatorRoot className="indicator" thumbIndex={0}>
+          <Slider.ValueIndicatorLabel thumbIndex={0} />
+        </Slider.ValueIndicatorRoot>
+      </Slider.Root>
+    );
+  }
+
+  function current() {
+    return query(".thumb").getAttribute("accessibility-value");
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Example defaultValues={[20]} />);
+    await expectRenderSnapshot(() => view.rerender(<Example defaultValues={[20]} />), "rerender");
+    await expectRenderSnapshot(() => touch("touchstart", 40), "touch start");
+    await expectRenderSnapshot(() => touch("touchmove", 60), "drag");
+    await expectRenderSnapshot(() => touch("touchend", 60), "release");
+    expect(current()).toBe("minimum 0, maximum 100, current 50");
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 90);
+      touch("touchend", 90);
+    }, "tap track");
+    expect(current()).toBe("minimum 0, maximum 100, current 80");
+  });
+
+  it("two thumbs", async () => {
+    await mount(
+      <Slider.Root className="root" defaultValues={[20, 60]}>
+        <Slider.Range className="range" />
+        <Slider.Thumb className="thumb" thumbIndex={0} />
+        <Slider.Thumb thumbIndex={1} />
+      </Slider.Root>,
+    );
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 85);
+      touch("touchend", 85);
+    }, "move nearest thumb");
+    expect(query('[accessibility-value$="current 75"]')).toBeTruthy();
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [values, setValues] = useState([20]);
+      return <Example values={values} onValuesChange={setValues} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => touch("touchstart", 40), "touch start");
+    await expectRenderSnapshot(() => touch("touchmove", 60), "drag");
+    await expectRenderSnapshot(() => touch("touchend", 60), "release");
+    expect(current()).toBe("minimum 0, maximum 100, current 50");
+  });
+
+  it("controlled values prop change", async () => {
+    const view = await mount(<Example values={[20]} />);
+    await expectRenderSnapshot(() => view.rerender(<Example values={[60]} />), "change value");
+    expect(current()).toBe("minimum 0, maximum 100, current 60");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<Example defaultValues={[20]} disabled />);
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 80);
+      touch("touchmove", 90);
+      touch("touchend", 90);
+    }, "drag disabled");
+    expect(current()).toBe("minimum 0, maximum 100, current 20");
+    await expectRenderSnapshot(() => view.rerender(<Example defaultValues={[20]} />), "enable");
+  });
+
+  it("layout", async () => {
+    await mount(<Example defaultValues={[20]} />);
+    rootRect = { left: 10, width: 200 };
+    await expectRenderSnapshot(
+      () => fireEvent.layoutchange(query(".root"), { detail: { width: 200 } }),
+      "root resize",
+    );
+    await expectRenderSnapshot(
+      () => fireEvent.layoutchange(query(".root"), { detail: { width: 200 } }),
+      "same root layout",
+    );
+    await expectRenderSnapshot(
+      () => fireEvent.layoutchange(query(".indicator"), { detail: { width: 60 } }),
+      "indicator layout",
+    );
+    await expectRenderSnapshot(
+      () => fireEvent.layoutchange(query(".indicator"), { detail: { width: 60 } }),
+      "same indicator layout",
+    );
+    await expectRenderSnapshot(() => {
+      touch("touchstart", 110);
+      touch("touchend", 110);
+    }, "tap after resize");
+    expect(current()).toBe("minimum 0, maximum 100, current 50");
   });
 });

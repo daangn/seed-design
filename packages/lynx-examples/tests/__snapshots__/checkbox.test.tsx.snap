@@ -1,0 +1,1535 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`checkbox > brand > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "InternalIcon": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > brand > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "InternalIcon": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Checkbox": 4,
+      "CheckboxControl": 8,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 4,
+      "CheckboxLabel": 4,
+      "CheckboxRoot": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 4,
+      "InternalIcon": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > checkmark > check custom composition 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 3,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "InternalIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 7,
+      "CheckboxControl": 14,
+      "CheckboxIndicator": 7,
+      "CheckboxRoot": 7,
+      "Checkmark": 6,
+      "Context": 21,
+      "CustomCheckbox": 6,
+      "Example": 2,
+      "ForwardRef(IconCheckmarkFatFill)": 3,
+      "HStack": 2,
+      "InternalIcon": 3,
+      "Text": 6,
+    },
+  },
+}
+`;
+
+exports[`checkbox > checkmark > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "CheckboxControl": 6,
+    "CheckboxIndicator": 3,
+    "CheckboxRoot": 3,
+    "Checkmark": 3,
+    "Context": 9,
+    "CustomCheckbox": 3,
+    "Example": 1,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "HStack": 1,
+    "InternalIcon": 1,
+    "Text": 3,
+  },
+}
+`;
+
+exports[`checkbox > checkmark > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "CheckboxControl": 6,
+    "CheckboxIndicator": 3,
+    "CheckboxRoot": 3,
+    "Checkmark": 3,
+    "Context": 9,
+    "CustomCheckbox": 3,
+    "Example": 1,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "HStack": 1,
+    "InternalIcon": 1,
+    "Text": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "CheckboxControl": 12,
+      "CheckboxIndicator": 6,
+      "CheckboxRoot": 6,
+      "Checkmark": 6,
+      "Context": 18,
+      "CustomCheckbox": 6,
+      "Example": 2,
+      "ForwardRef(IconCheckmarkFatFill)": 2,
+      "HStack": 2,
+      "InternalIcon": 2,
+      "Text": 6,
+    },
+  },
+}
+`;
+
+exports[`checkbox > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Checkbox": 4,
+    "CheckboxControl": 8,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 4,
+    "CheckboxLabel": 4,
+    "CheckboxRoot": 4,
+    "ClassNamesProvider": 1,
+    "Context": 14,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 3,
+    "InternalIcon": 3,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > disabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Checkbox": 4,
+    "CheckboxControl": 8,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 4,
+    "CheckboxLabel": 4,
+    "CheckboxRoot": 4,
+    "ClassNamesProvider": 1,
+    "Context": 14,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 3,
+    "InternalIcon": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Checkbox": 8,
+      "CheckboxControl": 16,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 8,
+      "CheckboxLabel": 8,
+      "CheckboxRoot": 8,
+      "ClassNamesProvider": 2,
+      "Context": 28,
+      "Example": 2,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 6,
+      "InternalIcon": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > disabled > tap disabled checked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Checkbox": 8,
+      "CheckboxControl": 16,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 8,
+      "CheckboxLabel": 8,
+      "CheckboxRoot": 8,
+      "ClassNamesProvider": 2,
+      "Context": 28,
+      "Example": 2,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 6,
+      "InternalIcon": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > disabled > tap disabled unchecked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Checkbox": 8,
+      "CheckboxControl": 16,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 8,
+      "CheckboxLabel": 8,
+      "CheckboxRoot": 8,
+      "ClassNamesProvider": 2,
+      "Context": 28,
+      "Example": 2,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 6,
+      "InternalIcon": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > agree terms 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 2,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 56,
+      "ActionButton": 14,
+      "ActionButtonContent": 14,
+      "ActionButtonRoot": 14,
+      "ActionButtonTextSlot": 14,
+      "Checkbox": 42,
+      "CheckboxControl": 84,
+      "CheckboxGroup": 28,
+      "CheckboxIndicator": 42,
+      "CheckboxLabel": 42,
+      "CheckboxRoot": 42,
+      "ClassNamesProvider": 42,
+      "Context": 238,
+      "Example": 7,
+      "FieldDescription": 20,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 14,
+      "FieldHeader": 14,
+      "FieldIndicatorText": 7,
+      "FieldLabel": 28,
+      "FieldRequiredIndicator": 7,
+      "FieldRoot": 28,
+      "ForwardRef(IconCheckmarkFatFill)": 11,
+      "HStack": 7,
+      "IconRequired": 14,
+      "IconSlotProvider": 14,
+      "InternalIcon": 11,
+      "PropsProvider": 14,
+      "VStack": 21,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 2,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+}
+`;
+
+exports[`checkbox > fieldset > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 2,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 16,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "Checkbox": 12,
+      "CheckboxControl": 24,
+      "CheckboxGroup": 8,
+      "CheckboxIndicator": 12,
+      "CheckboxLabel": 12,
+      "CheckboxRoot": 12,
+      "ClassNamesProvider": 12,
+      "Context": 68,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldIndicatorText": 2,
+      "FieldLabel": 8,
+      "FieldRequiredIndicator": 2,
+      "FieldRoot": 8,
+      "ForwardRef(IconCheckmarkFatFill)": 4,
+      "HStack": 2,
+      "IconRequired": 4,
+      "IconSlotProvider": 4,
+      "InternalIcon": 4,
+      "PropsProvider": 4,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > resubmit fruits 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 1,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 40,
+      "ActionButton": 10,
+      "ActionButtonContent": 10,
+      "ActionButtonRoot": 10,
+      "ActionButtonTextSlot": 10,
+      "Checkbox": 30,
+      "CheckboxControl": 60,
+      "CheckboxGroup": 20,
+      "CheckboxIndicator": 30,
+      "CheckboxLabel": 30,
+      "CheckboxRoot": 30,
+      "ClassNamesProvider": 30,
+      "Context": 170,
+      "Example": 5,
+      "FieldDescription": 16,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 10,
+      "FieldHeader": 10,
+      "FieldIndicatorText": 5,
+      "FieldLabel": 20,
+      "FieldRequiredIndicator": 5,
+      "FieldRoot": 20,
+      "ForwardRef(IconCheckmarkFatFill)": 8,
+      "HStack": 5,
+      "IconRequired": 10,
+      "IconSlotProvider": 10,
+      "InternalIcon": 8,
+      "PropsProvider": 10,
+      "VStack": 15,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > resubmit terms 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 2,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 64,
+      "ActionButton": 16,
+      "ActionButtonContent": 16,
+      "ActionButtonRoot": 16,
+      "ActionButtonTextSlot": 16,
+      "Checkbox": 48,
+      "CheckboxControl": 96,
+      "CheckboxGroup": 32,
+      "CheckboxIndicator": 48,
+      "CheckboxLabel": 48,
+      "CheckboxRoot": 48,
+      "ClassNamesProvider": 48,
+      "Context": 272,
+      "Example": 8,
+      "FieldDescription": 24,
+      "FieldErrorMessage": 8,
+      "FieldFooter": 16,
+      "FieldHeader": 16,
+      "FieldIndicatorText": 8,
+      "FieldLabel": 32,
+      "FieldRequiredIndicator": 8,
+      "FieldRoot": 32,
+      "ForwardRef(IconCheckmarkFatFill)": 13,
+      "HStack": 8,
+      "IconRequired": 16,
+      "IconSlotProvider": 16,
+      "InternalIcon": 13,
+      "PropsProvider": 16,
+      "VStack": 24,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > submit fruits with Apple 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 2,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 24,
+      "ActionButton": 6,
+      "ActionButtonContent": 6,
+      "ActionButtonRoot": 6,
+      "ActionButtonTextSlot": 6,
+      "Checkbox": 18,
+      "CheckboxControl": 36,
+      "CheckboxGroup": 12,
+      "CheckboxIndicator": 18,
+      "CheckboxLabel": 18,
+      "CheckboxRoot": 18,
+      "ClassNamesProvider": 18,
+      "Context": 102,
+      "Example": 3,
+      "FieldDescription": 10,
+      "FieldErrorMessage": 2,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldIndicatorText": 3,
+      "FieldLabel": 12,
+      "FieldRequiredIndicator": 3,
+      "FieldRoot": 12,
+      "ForwardRef(IconCheckmarkFatFill)": 6,
+      "HStack": 3,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+      "InternalIcon": 6,
+      "PropsProvider": 6,
+      "VStack": 9,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > submit terms without required 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 1,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 48,
+      "ActionButton": 12,
+      "ActionButtonContent": 12,
+      "ActionButtonRoot": 12,
+      "ActionButtonTextSlot": 12,
+      "Checkbox": 36,
+      "CheckboxControl": 72,
+      "CheckboxGroup": 24,
+      "CheckboxIndicator": 36,
+      "CheckboxLabel": 36,
+      "CheckboxRoot": 36,
+      "ClassNamesProvider": 36,
+      "Context": 204,
+      "Example": 6,
+      "FieldDescription": 18,
+      "FieldErrorMessage": 6,
+      "FieldFooter": 12,
+      "FieldHeader": 12,
+      "FieldIndicatorText": 6,
+      "FieldLabel": 24,
+      "FieldRequiredIndicator": 6,
+      "FieldRoot": 24,
+      "ForwardRef(IconCheckmarkFatFill)": 9,
+      "HStack": 6,
+      "IconRequired": 12,
+      "IconSlotProvider": 12,
+      "InternalIcon": 9,
+      "PropsProvider": 12,
+      "VStack": 18,
+    },
+  },
+}
+`;
+
+exports[`checkbox > fieldset > uncheck Apple 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "Checkbox": 6,
+    "CheckboxControl": 12,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 6,
+    "CheckboxLabel": 6,
+    "CheckboxRoot": 6,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 4,
+    "FieldRequiredIndicator": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "InternalIcon": 1,
+    "PropsProvider": 2,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 32,
+      "ActionButton": 8,
+      "ActionButtonContent": 8,
+      "ActionButtonRoot": 8,
+      "ActionButtonTextSlot": 8,
+      "Checkbox": 24,
+      "CheckboxControl": 48,
+      "CheckboxGroup": 16,
+      "CheckboxIndicator": 24,
+      "CheckboxLabel": 24,
+      "CheckboxRoot": 24,
+      "ClassNamesProvider": 24,
+      "Context": 136,
+      "Example": 4,
+      "FieldDescription": 12,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 8,
+      "FieldHeader": 8,
+      "FieldIndicatorText": 4,
+      "FieldLabel": 16,
+      "FieldRequiredIndicator": 4,
+      "FieldRoot": 16,
+      "ForwardRef(IconCheckmarkFatFill)": 7,
+      "HStack": 4,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "InternalIcon": 7,
+      "PropsProvider": 8,
+      "VStack": 12,
+    },
+  },
+}
+`;
+
+exports[`checkbox > indeterminate > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Checkbox": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "Example": 1,
+    "ForwardRef(IconMinusFatFill)": 1,
+    "InternalIcon": 1,
+  },
+}
+`;
+
+exports[`checkbox > indeterminate > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Checkbox": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "Example": 1,
+    "ForwardRef(IconMinusFatFill)": 1,
+    "InternalIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Checkbox": 2,
+      "CheckboxControl": 4,
+      "CheckboxIndicator": 2,
+      "CheckboxLabel": 2,
+      "CheckboxRoot": 2,
+      "Context": 6,
+      "Example": 2,
+      "ForwardRef(IconMinusFatFill)": 2,
+      "InternalIcon": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > indeterminate > toggle indeterminate 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "ForwardRef(IconMinusFatFill)": 1,
+    "InternalIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "Checkbox": 2,
+      "CheckboxControl": 6,
+      "CheckboxIndicator": 3,
+      "CheckboxLabel": 3,
+      "CheckboxRoot": 3,
+      "Context": 9,
+      "Example": 2,
+      "ForwardRef(IconMinusFatFill)": 3,
+      "InternalIcon": 3,
+    },
+  },
+}
+`;
+
+exports[`checkbox > long-label > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > long-label > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Checkbox": 4,
+      "CheckboxControl": 8,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 4,
+      "CheckboxLabel": 4,
+      "CheckboxRoot": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "FieldRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > neutral > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "InternalIcon": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > neutral > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 2,
+    "InternalIcon": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Checkbox": 4,
+      "CheckboxControl": 8,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 4,
+      "CheckboxLabel": 4,
+      "CheckboxRoot": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 4,
+      "InternalIcon": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > preview > check 디자인 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 4,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "InternalIcon": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 7,
+      "Checkbox": 6,
+      "CheckboxControl": 14,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 7,
+      "CheckboxLabel": 7,
+      "CheckboxRoot": 7,
+      "ClassNamesProvider": 4,
+      "Context": 27,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldIndicatorText": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 3,
+      "InternalIcon": 3,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Checkbox": 3,
+    "CheckboxControl": 6,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 3,
+    "CheckboxLabel": 3,
+    "CheckboxRoot": 3,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "InternalIcon": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Checkbox": 3,
+    "CheckboxControl": 6,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 3,
+    "CheckboxLabel": 3,
+    "CheckboxRoot": 3,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldFooter": 1,
+    "FieldHeader": 1,
+    "FieldIndicatorText": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "InternalIcon": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "Checkbox": 6,
+      "CheckboxControl": 12,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 6,
+      "CheckboxLabel": 6,
+      "CheckboxRoot": 6,
+      "ClassNamesProvider": 4,
+      "Context": 24,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldIndicatorText": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 2,
+      "InternalIcon": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > preview > uncheck 개발 1`] = `
+{
+  "commits": {
+    "nonEmpty": 3,
+    "total": 4,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 10,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Checkbox": 6,
+      "CheckboxControl": 16,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 8,
+      "CheckboxLabel": 8,
+      "CheckboxRoot": 8,
+      "ClassNamesProvider": 4,
+      "Context": 30,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldFooter": 2,
+      "FieldHeader": 2,
+      "FieldIndicatorText": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "ForwardRef(IconCheckmarkFatFill)": 3,
+      "InternalIcon": 3,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > size > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Checkbox": 4,
+    "CheckboxControl": 8,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 4,
+    "CheckboxLabel": 4,
+    "CheckboxRoot": 4,
+    "ClassNamesProvider": 2,
+    "Context": 16,
+    "Example": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 4,
+    "HStack": 1,
+    "InternalIcon": 4,
+  },
+}
+`;
+
+exports[`checkbox > size > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 4,
+    "Checkbox": 4,
+    "CheckboxControl": 8,
+    "CheckboxGroup": 4,
+    "CheckboxIndicator": 4,
+    "CheckboxLabel": 4,
+    "CheckboxRoot": 4,
+    "ClassNamesProvider": 2,
+    "Context": 16,
+    "Example": 1,
+    "FieldRoot": 4,
+    "ForwardRef(IconCheckmarkFatFill)": 4,
+    "HStack": 1,
+    "InternalIcon": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Checkbox": 8,
+      "CheckboxControl": 16,
+      "CheckboxGroup": 8,
+      "CheckboxIndicator": 8,
+      "CheckboxLabel": 8,
+      "CheckboxRoot": 8,
+      "ClassNamesProvider": 4,
+      "Context": 32,
+      "Example": 2,
+      "FieldRoot": 8,
+      "ForwardRef(IconCheckmarkFatFill)": 8,
+      "HStack": 2,
+      "InternalIcon": 8,
+    },
+  },
+}
+`;
+
+exports[`checkbox > value-changes > check 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Checkbox": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "Example": 1,
+    "ForwardRef(IconCheckmarkFatFill)": 1,
+    "InternalIcon": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "Checkbox": 3,
+      "CheckboxControl": 6,
+      "CheckboxIndicator": 3,
+      "CheckboxLabel": 3,
+      "CheckboxRoot": 3,
+      "Context": 9,
+      "Example": 3,
+      "ForwardRef(IconCheckmarkFatFill)": 1,
+      "InternalIcon": 1,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`checkbox > value-changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Checkbox": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "Example": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > value-changes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "Checkbox": 1,
+    "CheckboxControl": 2,
+    "CheckboxIndicator": 1,
+    "CheckboxLabel": 1,
+    "CheckboxRoot": 1,
+    "Context": 3,
+    "Example": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "Checkbox": 2,
+      "CheckboxControl": 4,
+      "CheckboxIndicator": 2,
+      "CheckboxLabel": 2,
+      "CheckboxRoot": 2,
+      "Context": 6,
+      "Example": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`checkbox > weights > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`checkbox > weights > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Checkbox": 2,
+    "CheckboxControl": 4,
+    "CheckboxGroup": 2,
+    "CheckboxIndicator": 2,
+    "CheckboxLabel": 2,
+    "CheckboxRoot": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "FieldRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Checkbox": 4,
+      "CheckboxControl": 8,
+      "CheckboxGroup": 4,
+      "CheckboxIndicator": 4,
+      "CheckboxLabel": 4,
+      "CheckboxRoot": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "FieldRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;

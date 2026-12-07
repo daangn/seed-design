@@ -4,6 +4,7 @@ import * as React from "@lynx-js/react";
 import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
 import type { Rect } from "@seed-design/lynx-react-floating";
 import { SafeAreaProvider, type SafeAreaInsets } from "@seed-design/lynx-react-use-safe-area";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Popover, usePopoverContext } from "./index.js";
@@ -515,5 +516,110 @@ describe("Popover", () => {
     tapPageAt(layer, 10, 10);
     await flush(2);
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+// 테스트의 수동 frame 큐는 측정 정착이 기다리지 않으므로 action 안에서 flush한다.
+describe("Popover render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  async function waitExitFallback() {
+    await act(async () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      setTimeout(resolve, 250);
+      await promise;
+    });
+  }
+
+  function Example(props: Popover.RootProps) {
+    return (
+      <Popover.Root placement="bottom" {...props}>
+        <Popover.Trigger className="trigger">
+          <text>열기</text>
+        </Popover.Trigger>
+        <Popover.Positioner className="positioner">
+          <Popover.Content className="content">
+            <Popover.Arrow className="arrow" size={12} tipHeight={8} />
+            <text>내용</text>
+            <Popover.CloseButton className="close" accessibility-label="닫기" />
+          </Popover.Content>
+        </Popover.Positioner>
+      </Popover.Root>
+    );
+  }
+
+  async function mount(ui: React.ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(async () => {
+      view = render(ui, threads);
+      await flush();
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".trigger"));
+      await flush();
+    }, "open");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+    await expectRenderSnapshot(async () => {
+      referenceBox = { ...referenceBox, left: 60 };
+      await flush();
+    }, "reference move");
+    expect(positionerStyle()).toContain("left: 20px");
+    await expectRenderSnapshot(() => flush(), "same reference");
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".close"));
+      await flush(2);
+      await waitExitFallback();
+    }, "close button");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+
+  it("closes on an outside tap", async () => {
+    await mount(<Example defaultOpen />);
+    const listener = globalTapListener(".positioner");
+    if (!listener) throw new Error("Expected a global tap listener.");
+    await expectRenderSnapshot(async () => {
+      tapPageAt(listener, 120, 320);
+      await flush(2);
+    }, "tap reference");
+    await expectRenderSnapshot(async () => {
+      tapPageAt(listener, 10, 10);
+      await flush(2);
+      await waitExitFallback();
+    }, "tap outside");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = React.useState(false);
+      return <Example open={open} onOpenChange={setOpen} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".trigger"));
+      await flush();
+    }, "open");
+    expect(query(".positioner")).toBeInTheDocument();
+  });
+
+  it("controlled open prop change", async () => {
+    const view = await mount(<Example open={false} />);
+    await expectRenderSnapshot(async () => {
+      view.rerender(<Example open />);
+      await flush();
+    }, "open");
+    expect(query(".positioner")).toBeInTheDocument();
+    await expectRenderSnapshot(async () => {
+      view.rerender(<Example open={false} />);
+      await flush(2);
+      await waitExitFallback();
+    }, "close");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 });

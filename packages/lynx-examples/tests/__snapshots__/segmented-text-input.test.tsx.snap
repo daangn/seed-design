@@ -1,0 +1,1863 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`segmented-text-input > card-number > fill first card masked segment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 12,
+    },
+    "renders": {
+      "CardLogo": 2,
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 14,
+      "Context": 48,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 24,
+      "SegmentedTextInputRoot": 6,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 24,
+      "SegmentedTextInputSeparator": 12,
+      "SegmentedTextInputSuffix": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > card-number > fill first card segment 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CardLogo": 2,
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 13,
+      "Context": 42,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 12,
+      "SegmentedTextInputSuffix": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > card-number > fill second card segment 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 17,
+    },
+    "renders": {
+      "CardLogo": 2,
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 15,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 28,
+      "SegmentedTextInputRoot": 7,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 28,
+      "SegmentedTextInputSeparator": 12,
+      "SegmentedTextInputSuffix": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > card-number > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CardLogo": 1,
+    "CardNumberField": 2,
+    "CardNumberInput": 2,
+    "ClassNamesProvider": 6,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 2,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 6,
+    "SegmentedTextInputSuffix": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > card-number > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CardLogo": 1,
+    "CardNumberField": 2,
+    "CardNumberInput": 2,
+    "ClassNamesProvider": 6,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 2,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 6,
+    "SegmentedTextInputSuffix": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CardLogo": 2,
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 12,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 16,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 16,
+      "SegmentedTextInputSeparator": 12,
+      "SegmentedTextInputSuffix": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > composition > fill segment 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 3,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 6,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 21,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "SegmentedTextInputInputSegment": 9,
+      "SegmentedTextInputRoot": 3,
+      "SegmentedTextInputSegment": 6,
+      "SegmentedTextInputSegmentControl": 9,
+      "SegmentedTextInputSeparator": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > composition > fill segment 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 3,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 8,
+      "Context": 26,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "SegmentedTextInputInputSegment": 12,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 6,
+      "SegmentedTextInputSegmentControl": 12,
+      "SegmentedTextInputSeparator": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > composition > fill segment 3 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 4,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 3,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 14,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 31,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "SegmentedTextInputInputSegment": 15,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 6,
+      "SegmentedTextInputSegmentControl": 15,
+      "SegmentedTextInputSeparator": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > composition > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 3,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 3,
+    "SegmentedTextInputSegmentControl": 3,
+    "SegmentedTextInputSeparator": 2,
+  },
+}
+`;
+
+exports[`segmented-text-input > composition > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 3,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 3,
+    "SegmentedTextInputSegmentControl": 3,
+    "SegmentedTextInputSeparator": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 16,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "SegmentedTextInputInputSegment": 6,
+      "SegmentedTextInputRoot": 2,
+      "SegmentedTextInputSegment": 6,
+      "SegmentedTextInputSegmentControl": 6,
+      "SegmentedTextInputSeparator": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > controlled > fill birth date 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 24,
+      "Example": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "ResidentNumberField": 3,
+      "ResidentNumberInput": 3,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 6,
+      "SegmentedTextInputRoot": 3,
+      "SegmentedTextInputSegment": 6,
+      "SegmentedTextInputSegmentControl": 6,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 3,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > controlled > fill gender digit 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 7,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 1,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 12,
+      "Context": 31,
+      "Example": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "ResidentNumberField": 4,
+      "ResidentNumberInput": 4,
+      "SegmentedTextInputDots": 7,
+      "SegmentedTextInputInputSegment": 8,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 8,
+      "SegmentedTextInputSegmentControl": 8,
+      "SegmentedTextInputSeparator": 4,
+      "StaticContent": 4,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > controlled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > controlled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 16,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 4,
+      "SegmentedTextInputInputSegment": 4,
+      "SegmentedTextInputRoot": 2,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 4,
+      "SegmentedTextInputSeparator": 2,
+      "StaticContent": 2,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > close keypad 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 44,
+      "ActionButton": 44,
+      "ActionButtonContent": 44,
+      "ActionButtonRoot": 44,
+      "ActionButtonTextSlot": 44,
+      "ClassNamesProvider": 68,
+      "Context": 292,
+      "Example": 8,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "HStack": 4,
+      "IconRequired": 44,
+      "IconSlotProvider": 44,
+      "PropsProvider": 44,
+      "SegmentedTextInputInputSegment": 32,
+      "SegmentedTextInputRoot": 8,
+      "SegmentedTextInputSegment": 32,
+      "SegmentedTextInputSegmentControl": 32,
+      "SegmentedTextInputSeparator": 24,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > erase 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 11,
+    "ActionButton": 11,
+    "ActionButtonContent": 11,
+    "ActionButtonRoot": 11,
+    "ActionButtonTextSlot": 11,
+    "ClassNamesProvider": 14,
+    "Context": 64,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "HStack": 1,
+    "IconRequired": 11,
+    "IconSlotProvider": 11,
+    "PropsProvider": 11,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 44,
+      "ActionButton": 44,
+      "ActionButtonContent": 44,
+      "ActionButtonRoot": 44,
+      "ActionButtonTextSlot": 44,
+      "ClassNamesProvider": 65,
+      "Context": 283,
+      "Example": 7,
+      "FieldHeader": 7,
+      "FieldLabel": 14,
+      "FieldRoot": 14,
+      "HStack": 4,
+      "IconRequired": 44,
+      "IconSlotProvider": 44,
+      "PropsProvider": 44,
+      "SegmentedTextInputInputSegment": 28,
+      "SegmentedTextInputRoot": 7,
+      "SegmentedTextInputSegment": 28,
+      "SegmentedTextInputSegmentControl": 28,
+      "SegmentedTextInputSeparator": 21,
+      "VStack": 7,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > open keypad 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 11,
+    "ActionButton": 11,
+    "ActionButtonContent": 11,
+    "ActionButtonRoot": 11,
+    "ActionButtonTextSlot": 11,
+    "ClassNamesProvider": 14,
+    "Context": 64,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "HStack": 1,
+    "IconRequired": 11,
+    "IconSlotProvider": 11,
+    "PropsProvider": 11,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 11,
+      "ActionButton": 11,
+      "ActionButtonContent": 11,
+      "ActionButtonRoot": 11,
+      "ActionButtonTextSlot": 11,
+      "ClassNamesProvider": 23,
+      "Context": 91,
+      "Example": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "HStack": 1,
+      "IconRequired": 11,
+      "IconSlotProvider": 11,
+      "PropsProvider": 11,
+      "SegmentedTextInputInputSegment": 16,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 16,
+      "SegmentedTextInputSeparator": 12,
+      "VStack": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > press 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 11,
+    "ActionButton": 11,
+    "ActionButtonContent": 11,
+    "ActionButtonRoot": 11,
+    "ActionButtonTextSlot": 11,
+    "ClassNamesProvider": 14,
+    "Context": 64,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "HStack": 1,
+    "IconRequired": 11,
+    "IconSlotProvider": 11,
+    "PropsProvider": 11,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 22,
+      "ActionButton": 22,
+      "ActionButtonContent": 22,
+      "ActionButtonRoot": 22,
+      "ActionButtonTextSlot": 22,
+      "ClassNamesProvider": 37,
+      "Context": 155,
+      "Example": 5,
+      "FieldHeader": 5,
+      "FieldLabel": 10,
+      "FieldRoot": 10,
+      "HStack": 2,
+      "IconRequired": 22,
+      "IconSlotProvider": 22,
+      "PropsProvider": 22,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 20,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 15,
+      "VStack": 5,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > press 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 11,
+    "ActionButton": 11,
+    "ActionButtonContent": 11,
+    "ActionButtonRoot": 11,
+    "ActionButtonTextSlot": 11,
+    "ClassNamesProvider": 14,
+    "Context": 64,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "HStack": 1,
+    "IconRequired": 11,
+    "IconSlotProvider": 11,
+    "PropsProvider": 11,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 33,
+      "ActionButton": 33,
+      "ActionButtonContent": 33,
+      "ActionButtonRoot": 33,
+      "ActionButtonTextSlot": 33,
+      "ClassNamesProvider": 51,
+      "Context": 219,
+      "Example": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "HStack": 3,
+      "IconRequired": 33,
+      "IconSlotProvider": 33,
+      "PropsProvider": 33,
+      "SegmentedTextInputInputSegment": 24,
+      "SegmentedTextInputRoot": 6,
+      "SegmentedTextInputSegment": 24,
+      "SegmentedTextInputSegmentControl": 24,
+      "SegmentedTextInputSeparator": 18,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 18,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "SegmentedTextInputInputSegment": 8,
+      "SegmentedTextInputRoot": 2,
+      "SegmentedTextInputSegment": 8,
+      "SegmentedTextInputSegmentControl": 8,
+      "SegmentedTextInputSeparator": 6,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > external-keypad > type first segment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 9,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 4,
+    "SegmentedTextInputSegmentControl": 4,
+    "SegmentedTextInputSeparator": 3,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 27,
+      "Example": 3,
+      "FieldHeader": 3,
+      "FieldLabel": 6,
+      "FieldRoot": 6,
+      "SegmentedTextInputInputSegment": 12,
+      "SegmentedTextInputRoot": 3,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 12,
+      "SegmentedTextInputSeparator": 9,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 16,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 31,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 10,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 10,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 5,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > fill first segment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 8,
+      "total": 13,
+    },
+    "renders": {
+      "ClassNamesProvider": 8,
+      "Context": 27,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 8,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 8,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 4,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > fill second segment 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 16,
+    },
+    "renders": {
+      "ClassNamesProvider": 9,
+      "Context": 31,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 10,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 10,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 5,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > focus first 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 8,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "FieldLabel": 1,
+    "FieldRoot": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 7,
+      "Context": 22,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 5,
+      "FieldRoot": 5,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 6,
+      "SegmentedTextInputRoot": 3,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 6,
+      "SegmentedTextInputSeparator": 3,
+      "StaticContent": 3,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 3,
+    "Context": 8,
+    "Example": 1,
+    "FieldHeader": 1,
+    "FieldLabel": 2,
+    "FieldRoot": 2,
+    "ResidentNumberField": 1,
+    "ResidentNumberInput": 1,
+    "SegmentedTextInputDots": 2,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegment": 2,
+    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSeparator": 1,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 6,
+      "Context": 16,
+      "Example": 2,
+      "FieldHeader": 2,
+      "FieldLabel": 4,
+      "FieldRoot": 4,
+      "ResidentNumberField": 2,
+      "ResidentNumberInput": 2,
+      "SegmentedTextInputDots": 4,
+      "SegmentedTextInputInputSegment": 4,
+      "SegmentedTextInputRoot": 2,
+      "SegmentedTextInputSegment": 4,
+      "SegmentedTextInputSegmentControl": 4,
+      "SegmentedTextInputSeparator": 2,
+      "StaticContent": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 9,
+    "Context": 21,
+    "Example": 1,
+    "FieldDescription": 6,
+    "FieldFooter": 3,
+    "FieldHeader": 3,
+    "FieldLabel": 6,
+    "FieldRoot": 6,
+    "ResidentNumberField": 3,
+    "ResidentNumberInput": 3,
+    "SegmentedTextInputDots": 3,
+    "SegmentedTextInputInputSegment": 5,
+    "SegmentedTextInputRoot": 3,
+    "SegmentedTextInputSegment": 6,
+    "SegmentedTextInputSegmentControl": 5,
+    "SegmentedTextInputSeparator": 3,
+    "SegmentedTextInputStaticSegment": 1,
+    "StaticContent": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 9,
+    "Context": 21,
+    "Example": 1,
+    "FieldDescription": 6,
+    "FieldFooter": 3,
+    "FieldHeader": 3,
+    "FieldLabel": 6,
+    "FieldRoot": 6,
+    "ResidentNumberField": 3,
+    "ResidentNumberInput": 3,
+    "SegmentedTextInputDots": 3,
+    "SegmentedTextInputInputSegment": 5,
+    "SegmentedTextInputRoot": 3,
+    "SegmentedTextInputSegment": 6,
+    "SegmentedTextInputSegmentControl": 5,
+    "SegmentedTextInputSeparator": 3,
+    "SegmentedTextInputStaticSegment": 1,
+    "StaticContent": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 18,
+      "Context": 42,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "ResidentNumberField": 6,
+      "ResidentNumberInput": 6,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 10,
+      "SegmentedTextInputRoot": 6,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 10,
+      "SegmentedTextInputSeparator": 6,
+      "SegmentedTextInputStaticSegment": 2,
+      "StaticContent": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > type digits 6 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 3,
+    "SegmentedTextInputInputSegment": 1,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "ClassNamesProvider": 19,
+      "Context": 45,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "ResidentNumberField": 6,
+      "ResidentNumberInput": 6,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 11,
+      "SegmentedTextInputRoot": 7,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 11,
+      "SegmentedTextInputSeparator": 6,
+      "SegmentedTextInputStaticSegment": 2,
+      "StaticContent": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > type digits 7 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 7,
+    },
+    "renders": {
+      "ClassNamesProvider": 20,
+      "Context": 50,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "ResidentNumberField": 6,
+      "ResidentNumberInput": 6,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 13,
+      "SegmentedTextInputRoot": 8,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 13,
+      "SegmentedTextInputSeparator": 6,
+      "SegmentedTextInputStaticSegment": 2,
+      "StaticContent": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > type digits 13 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "ClassNamesProvider": 21,
+      "Context": 54,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "ResidentNumberField": 6,
+      "ResidentNumberInput": 6,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 15,
+      "SegmentedTextInputRoot": 9,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 15,
+      "SegmentedTextInputSeparator": 6,
+      "SegmentedTextInputStaticSegment": 2,
+      "StaticContent": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > resident-number-digits > type digits 13 masked 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 13,
+    },
+    "renders": {
+      "ClassNamesProvider": 22,
+      "Context": 58,
+      "Example": 2,
+      "FieldDescription": 12,
+      "FieldFooter": 6,
+      "FieldHeader": 6,
+      "FieldLabel": 12,
+      "FieldRoot": 12,
+      "ResidentNumberField": 6,
+      "ResidentNumberInput": 6,
+      "SegmentedTextInputDots": 6,
+      "SegmentedTextInputInputSegment": 17,
+      "SegmentedTextInputRoot": 10,
+      "SegmentedTextInputSegment": 12,
+      "SegmentedTextInputSegmentControl": 17,
+      "SegmentedTextInputSeparator": 6,
+      "SegmentedTextInputStaticSegment": 2,
+      "StaticContent": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > size > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "CardNumberField": 2,
+    "CardNumberInput": 2,
+    "ClassNamesProvider": 6,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 2,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 6,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > size > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CardNumberField": 2,
+    "CardNumberInput": 2,
+    "ClassNamesProvider": 6,
+    "Context": 18,
+    "Example": 1,
+    "FieldDescription": 4,
+    "FieldFooter": 2,
+    "FieldHeader": 2,
+    "FieldLabel": 4,
+    "FieldRoot": 4,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 2,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 6,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 12,
+      "Context": 36,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 16,
+      "SegmentedTextInputRoot": 4,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 16,
+      "SegmentedTextInputSeparator": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > size > type large 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 13,
+      "Context": 42,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 5,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > size > type medium 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 5,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 6,
+    "SegmentedTextInputInputSegment": 4,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 12,
+    },
+    "renders": {
+      "CardNumberField": 4,
+      "CardNumberInput": 4,
+      "ClassNamesProvider": 14,
+      "Context": 48,
+      "Example": 2,
+      "FieldDescription": 8,
+      "FieldFooter": 4,
+      "FieldHeader": 4,
+      "FieldLabel": 8,
+      "FieldRoot": 8,
+      "SegmentedTextInputInputSegment": 24,
+      "SegmentedTextInputRoot": 6,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 24,
+      "SegmentedTextInputSeparator": 12,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 12,
+    "Context": 29,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 4,
+    "FieldLabel": 8,
+    "FieldRoot": 8,
+    "ResidentNumberField": 4,
+    "ResidentNumberInput": 4,
+    "SegmentedTextInputDots": 5,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 4,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 4,
+    "StaticContent": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`segmented-text-input > state > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ClassNamesProvider": 12,
+    "Context": 29,
+    "Example": 1,
+    "FieldDescription": 2,
+    "FieldErrorMessage": 2,
+    "FieldFooter": 2,
+    "FieldHeader": 4,
+    "FieldLabel": 8,
+    "FieldRoot": 8,
+    "ResidentNumberField": 4,
+    "ResidentNumberInput": 4,
+    "SegmentedTextInputDots": 5,
+    "SegmentedTextInputInputSegment": 8,
+    "SegmentedTextInputRoot": 4,
+    "SegmentedTextInputSegment": 8,
+    "SegmentedTextInputSegmentControl": 8,
+    "SegmentedTextInputSeparator": 4,
+    "StaticContent": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "ClassNamesProvider": 24,
+      "Context": 58,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "ResidentNumberField": 8,
+      "ResidentNumberInput": 8,
+      "SegmentedTextInputDots": 10,
+      "SegmentedTextInputInputSegment": 16,
+      "SegmentedTextInputRoot": 8,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 16,
+      "SegmentedTextInputSeparator": 8,
+      "StaticContent": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > state > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 67,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "ResidentNumberField": 8,
+      "ResidentNumberInput": 8,
+      "SegmentedTextInputDots": 10,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 10,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 8,
+      "StaticContent": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > state > tap read-only 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 67,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "ResidentNumberField": 8,
+      "ResidentNumberInput": 8,
+      "SegmentedTextInputDots": 10,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 10,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 8,
+      "StaticContent": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > state > type enabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 5,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 5,
+    },
+    "renders": {
+      "ClassNamesProvider": 25,
+      "Context": 63,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "ResidentNumberField": 8,
+      "ResidentNumberInput": 8,
+      "SegmentedTextInputDots": 10,
+      "SegmentedTextInputInputSegment": 18,
+      "SegmentedTextInputRoot": 9,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 18,
+      "SegmentedTextInputSeparator": 8,
+      "StaticContent": 9,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`segmented-text-input > state > type invalid 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 3,
+  },
+  "renders": {
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "SegmentedTextInputInputSegment": 2,
+    "SegmentedTextInputRoot": 1,
+    "SegmentedTextInputSegmentControl": 2,
+    "StaticContent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "ClassNamesProvider": 26,
+      "Context": 67,
+      "Example": 2,
+      "FieldDescription": 4,
+      "FieldErrorMessage": 4,
+      "FieldFooter": 4,
+      "FieldHeader": 8,
+      "FieldLabel": 16,
+      "FieldRoot": 16,
+      "ResidentNumberField": 8,
+      "ResidentNumberInput": 8,
+      "SegmentedTextInputDots": 10,
+      "SegmentedTextInputInputSegment": 20,
+      "SegmentedTextInputRoot": 10,
+      "SegmentedTextInputSegment": 16,
+      "SegmentedTextInputSegmentControl": 20,
+      "SegmentedTextInputSeparator": 8,
+      "StaticContent": 10,
+      "VStack": 2,
+    },
+  },
+}
+`;

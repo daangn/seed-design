@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
+import type { ReactElement } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it } from "vitest";
 import { ProgressCircle, type ProgressCircleRootProps, useProgressCircleContext } from "./index.js";
 
@@ -85,5 +87,43 @@ describe("ProgressCircle parts", () => {
     ["Range", () => <ProgressCircle.Range />],
   ])("%s requires a Root", (_name, ui) => {
     expect(() => render(ui())).toThrow();
+  });
+});
+
+describe("ProgressCircle render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: ProgressCircleRootProps) {
+    return (
+      <ProgressCircle.Root className="progress" {...props}>
+        <ProgressCircle.Track />
+        <ProgressCircle.Range>
+          <State />
+        </ProgressCircle.Range>
+      </ProgressCircle.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("determinate value change", async () => {
+    const view = await mount(<Example value={40} />);
+    await expectRenderSnapshot(() => view.rerender(<Example value={40} />), "rerender");
+    await expectRenderSnapshot(() => view.rerender(<Example value={60} />), "change value");
+    expect(root()).toHaveTextContent("indeterminate=false percent=60");
+  });
+
+  it("indeterminate to determinate", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example value={20} />), "set value");
+    expect(root()).toHaveTextContent("indeterminate=false percent=20");
+    await expectRenderSnapshot(() => view.rerender(<Example />), "clear value");
+    expect(root()).toHaveTextContent("indeterminate=true percent=-1");
   });
 });

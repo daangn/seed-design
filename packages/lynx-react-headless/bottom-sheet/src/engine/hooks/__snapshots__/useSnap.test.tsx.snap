@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sheet drag end > closes when released past the dismiss threshold > drag past dismiss threshold 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 2,
+    "ForwardRef()": 1,
+    "SheetContent": 1,
+  },
+}
+`;
+
+exports[`sheet layer measurement > waits for the layer size before entering at a percentage snap point > layer layout 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "Context": 4,
+    "ForwardRef()": 2,
+    "MountedSheetView": 2,
+    "OverlayView": 2,
+    "SheetContent": 2,
+    "SheetView": 2,
+  },
+}
+`;

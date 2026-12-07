@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
 import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
 import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import { type ReactElement, useState } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import type { Rect } from "@seed-design/lynx-react-floating";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -350,5 +352,128 @@ describe("Menu", () => {
     fireNativeEvent(overlay, "dismissoverlay");
     expect(calls).toEqual(["open:false:dismiss"]);
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+});
+
+// 테스트의 수동 frame 큐는 측정 정착이 기다리지 않으므로 action 안에서 flush한다.
+describe("Menu render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  async function waitExitFallback() {
+    await act(async () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      setTimeout(resolve, 250);
+      await promise;
+    });
+  }
+
+  function CountedMenu({
+    count,
+    rootProps,
+    triggerDisabled,
+  }: {
+    count: number;
+    rootProps?: Menu.RootProps;
+    triggerDisabled?: boolean;
+  }) {
+    return (
+      <Menu.Root {...rootProps}>
+        <Menu.Trigger className="trigger" disabled={triggerDisabled}>
+          <text>열기</text>
+        </Menu.Trigger>
+        <Menu.Positioner className="positioner">
+          <Menu.Content className="content">
+            {Array.from({ length: count }, (_, index) => (
+              <Menu.Item key={index} className={`item-${index}`} disabled={index === 1}>
+                <text>{`항목 ${index}`}</text>
+              </Menu.Item>
+            ))}
+          </Menu.Content>
+        </Menu.Positioner>
+      </Menu.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(async () => {
+      view = render(ui, threads);
+      await flush();
+    }, "mount");
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled with %i items", async (count) => {
+    const view = await mount(<CountedMenu count={count} />);
+    await expectRenderSnapshot(() => view.rerender(<CountedMenu count={count} />), "rerender");
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".trigger"));
+      await flush();
+    }, "open");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+    await expectRenderSnapshot(() => measureContent({ width: 200, height: 300 }), "content layout");
+    expect(contentStyle()).toContain("visibility:visible");
+    await expectRenderSnapshot(
+      () => measureContent({ width: 200, height: 300 }),
+      "same content layout",
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(query(".item-1")), "tap disabled item");
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".item-0"));
+      await flush(2);
+      await waitExitFallback();
+    }, "select item");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+
+  it("closes from the backdrop", async () => {
+    await mount(<CountedMenu count={3} rootProps={{ defaultOpen: true }} />);
+    await measureContent({ width: 200, height: 300 });
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(backdrop());
+      await flush(2);
+      await waitExitFallback();
+    }, "close");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = useState(false);
+      return <CountedMenu count={3} rootProps={{ open, onOpenChange: setOpen }} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".trigger"));
+      await flush();
+    }, "open");
+    expect(query(".positioner")).toBeInTheDocument();
+  });
+
+  it("controlled open prop change", async () => {
+    const view = await mount(<CountedMenu count={3} rootProps={{ open: false }} />);
+    await expectRenderSnapshot(async () => {
+      view.rerender(<CountedMenu count={3} rootProps={{ open: true }} />);
+      await flush();
+    }, "open");
+    expect(query(".positioner")).toBeInTheDocument();
+    await expectRenderSnapshot(async () => {
+      view.rerender(<CountedMenu count={3} rootProps={{ open: false }} />);
+      await flush(2);
+      await waitExitFallback();
+    }, "close");
+    expect(elementTree.root?.querySelector(".positioner")).toBeNull();
+  });
+
+  it.each([
+    ["disabled root", { rootProps: { disabled: true } }],
+    ["disabled trigger", { triggerDisabled: true }],
+  ] as const)("%s", async (_, props) => {
+    await mount(<CountedMenu count={3} {...props} />);
+    await expectRenderSnapshot(async () => {
+      fireEvent.tap(query(".trigger"));
+      await flush();
+    }, "tap disabled");
+    expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
   });
 });

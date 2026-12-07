@@ -533,8 +533,12 @@
         "@lynx-js/react": "catalog:",
         "@lynx-js/rspeedy": "catalog:",
         "@lynx-js/types": "4.1.0",
+        "@seed-design/lynx-vitest-config": "0.0.0",
         "@types/node": "^25.0.0",
+        "jsdom": "^31.0.0",
         "typescript": "^6.0.3",
+        "vite": "^8.0.0",
+        "vitest": "^5.0.0",
       },
       "peerDependencies": {
         "@lynx-js/react": ">=0.117.0",

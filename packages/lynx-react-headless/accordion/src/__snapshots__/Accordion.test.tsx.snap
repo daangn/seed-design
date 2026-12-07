@@ -1,0 +1,688 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Accordion render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+    "Parent": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > controlled by a parent state > open second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+    "Parent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 6,
+      "Context": 14,
+      "CountedAccordion": 2,
+      "Parent": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > controlled values prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > controlled values prop change > open second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 6,
+      "Context": 14,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled item > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled item > press disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AccordionHeader": 3,
+      "AccordionItem": 3,
+      "AccordionRoot": 1,
+      "AccordionTrigger": 3,
+      "CollapsibleContent": 3,
+      "CollapsibleTrigger": 3,
+      "Context": 7,
+      "CountedAccordion": 1,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled item > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AccordionHeader": 3,
+      "AccordionItem": 3,
+      "AccordionRoot": 1,
+      "AccordionTrigger": 3,
+      "CollapsibleContent": 3,
+      "CollapsibleTrigger": 3,
+      "Context": 7,
+      "CountedAccordion": 1,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled root > enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 6,
+      "Context": 14,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled root > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled root > press disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AccordionHeader": 3,
+      "AccordionItem": 3,
+      "AccordionRoot": 1,
+      "AccordionTrigger": 3,
+      "CollapsibleContent": 3,
+      "CollapsibleTrigger": 3,
+      "Context": 7,
+      "CountedAccordion": 1,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > disabled root > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AccordionHeader": 3,
+      "AccordionItem": 3,
+      "AccordionRoot": 1,
+      "AccordionTrigger": 3,
+      "CollapsibleContent": 3,
+      "CollapsibleTrigger": 3,
+      "Context": 7,
+      "CountedAccordion": 1,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled multiple > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled multiple > open second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "CollapsibleContent": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 7,
+    },
+    "renders": {
+      "AccordionHeader": 3,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 3,
+      "CollapsibleContent": 4,
+      "CollapsibleTrigger": 4,
+      "Context": 14,
+      "CountedAccordion": 1,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > close second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 6,
+  },
+  "renders": {
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "CollapsibleContent": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 18,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 12,
+      "AccordionRoot": 4,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 9,
+      "CollapsibleTrigger": 11,
+      "Context": 28,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > open second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 8,
+  },
+  "renders": {
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "CollapsibleContent": 2,
+    "CollapsibleTrigger": 2,
+    "Context": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 12,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 9,
+      "AccordionRoot": 3,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 8,
+      "CollapsibleTrigger": 10,
+      "Context": 21,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 7,
+      "Context": 14,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 4,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 8,
+      "Context": 14,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 3 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 3,
+    "AccordionItem": 3,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 3,
+    "CollapsibleContent": 3,
+    "CollapsibleTrigger": 3,
+    "Context": 7,
+    "CountedAccordion": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "AccordionHeader": 6,
+      "AccordionItem": 6,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 6,
+      "CollapsibleContent": 6,
+      "CollapsibleTrigger": 6,
+      "Context": 14,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > close second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 9,
+  },
+  "renders": {
+    "AccordionItem": 6,
+    "AccordionRoot": 1,
+    "CollapsibleContent": 1,
+    "CollapsibleTrigger": 1,
+    "Context": 13,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 24,
+    },
+    "renders": {
+      "AccordionHeader": 12,
+      "AccordionItem": 24,
+      "AccordionRoot": 4,
+      "AccordionTrigger": 12,
+      "CollapsibleContent": 15,
+      "CollapsibleTrigger": 17,
+      "Context": 52,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 6,
+    "AccordionItem": 6,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 6,
+    "CollapsibleContent": 6,
+    "CollapsibleTrigger": 6,
+    "Context": 13,
+    "CountedAccordion": 1,
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > open second 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 11,
+  },
+  "renders": {
+    "AccordionItem": 6,
+    "AccordionRoot": 1,
+    "CollapsibleContent": 2,
+    "CollapsibleTrigger": 2,
+    "Context": 13,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 15,
+    },
+    "renders": {
+      "AccordionHeader": 12,
+      "AccordionItem": 18,
+      "AccordionRoot": 3,
+      "AccordionTrigger": 12,
+      "CollapsibleContent": 14,
+      "CollapsibleTrigger": 16,
+      "Context": 39,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "AccordionHeader": 12,
+      "AccordionItem": 12,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 12,
+      "CollapsibleContent": 12,
+      "CollapsibleTrigger": 13,
+      "Context": 26,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > release 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "CollapsibleTrigger": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 4,
+    },
+    "renders": {
+      "AccordionHeader": 12,
+      "AccordionItem": 12,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 12,
+      "CollapsibleContent": 12,
+      "CollapsibleTrigger": 14,
+      "Context": 26,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;
+
+exports[`Accordion render scenarios > uncontrolled single with 6 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccordionHeader": 6,
+    "AccordionItem": 6,
+    "AccordionRoot": 1,
+    "AccordionTrigger": 6,
+    "CollapsibleContent": 6,
+    "CollapsibleTrigger": 6,
+    "Context": 13,
+    "CountedAccordion": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "AccordionHeader": 12,
+      "AccordionItem": 12,
+      "AccordionRoot": 2,
+      "AccordionTrigger": 12,
+      "CollapsibleContent": 12,
+      "CollapsibleTrigger": 12,
+      "Context": 26,
+      "CountedAccordion": 2,
+    },
+  },
+}
+`;

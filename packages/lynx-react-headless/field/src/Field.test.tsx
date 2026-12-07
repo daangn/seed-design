@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom";
-import { createRef, useState } from "@lynx-js/react";
+import { type ReactElement, createRef, useState } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it } from "vitest";
 import { Field, useFieldContext, type UseFieldContext } from "./index.js";
 
@@ -111,5 +112,57 @@ describe("useFieldContext", () => {
     render(<Optional />);
 
     expect(elementTree.root?.querySelector(".optional")).toHaveTextContent("none");
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Field render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: Field.RootProps) {
+    return (
+      <Field.Root className="field" {...props}>
+        <Field.Label>이름</Field.Label>
+        <FocusInput />
+        <Field.Description>설명</Field.Description>
+        <Field.ErrorMessage>오류</Field.ErrorMessage>
+      </Field.Root>
+    );
+  }
+
+  function input() {
+    const node = root().querySelector<HTMLElement>(".input");
+    if (!node) throw new Error("Missing input");
+    return node;
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("focus and blur", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.tap(input()), "focus");
+    expect(input()).toHaveTextContent("focused=true");
+    await expectRenderSnapshot(() => fireEvent.tap(input()), "blur");
+    expect(input()).toHaveTextContent("focused=false");
+  });
+
+  it("state prop changes", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example invalid />), "invalid");
+    expect(input()).toHaveTextContent("invalid=true");
+    await expectRenderSnapshot(() => view.rerender(<Example invalid disabled />), "disabled");
+    expect(input()).toHaveAttribute("accessibility-traits", "disabled");
+    await expectRenderSnapshot(
+      () => view.rerender(<Example invalid disabled readOnly required />),
+      "readOnly and required",
+    );
+    expect(input()).toHaveTextContent("readOnly=true invalid=true required=true");
   });
 });

@@ -1,0 +1,345 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LoopScroll render scenarios > controlled index prop change > change index 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 5,
+  },
+  "renders": {
+    "Context": 3,
+    "LoopScrollRoot": 3,
+    "LoopScrollTrack": 3,
+    "LoopScrollTrackItem": 69,
+    "Wheel": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 6,
+    },
+    "renders": {
+      "Context": 4,
+      "LoopScrollRoot": 4,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > controlled index prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > disabled drag > drag disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "LoopScrollRoot": 1,
+      "LoopScrollTrack": 1,
+      "LoopScrollTrackItem": 23,
+      "Wheel": 1,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > disabled drag > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > highlight track drag and settle > drag 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollHighlight": 1,
+      "LoopScrollRoot": 1,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > highlight track drag and settle > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > highlight track drag and settle > settle 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 4,
+  },
+  "renders": {
+    "Context": 2,
+    "LoopScrollHighlight": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 2,
+    "LoopScrollTrackItem": 46,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 4,
+      "LoopScrollHighlight": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 4,
+      "LoopScrollTrackItem": 92,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 items > drag 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 10 items > settle 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 3,
+      "LoopScrollRoot": 3,
+      "LoopScrollTrack": 3,
+      "LoopScrollTrackItem": 69,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 items > drag 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 items > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 items > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+    "Wheel": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "LoopScrollRoot": 2,
+      "LoopScrollTrack": 2,
+      "LoopScrollTrackItem": 46,
+      "Wheel": 2,
+    },
+  },
+}
+`;
+
+exports[`LoopScroll render scenarios > uncontrolled drag and settle with 100 items > settle 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Context": 1,
+    "LoopScrollRoot": 1,
+    "LoopScrollTrack": 1,
+    "LoopScrollTrackItem": 23,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 3,
+      "LoopScrollRoot": 3,
+      "LoopScrollTrack": 3,
+      "LoopScrollTrackItem": 69,
+      "Wheel": 2,
+    },
+  },
+}
+`;

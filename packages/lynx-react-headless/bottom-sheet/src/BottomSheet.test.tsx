@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { act, fireEvent, render, waitFor } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import type { SheetRootRef } from "./engine";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -384,5 +385,123 @@ describe("BottomSheet", () => {
       style: { width: "80%", height: "100%" },
     });
     expect(viewLayer?.style).toEqual({ top: "0px" });
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// 엔진은 위 mock이라 엔진 내부 렌더는 재지 않는다.
+describe("BottomSheet render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  beforeEach(() => {
+    sheetMocks.calls.length = 0;
+    for (const method of Object.values(sheetMocks.rootRef)) method.mockClear();
+  });
+
+  function Example(props: BottomSheet.RootProps) {
+    return (
+      <BottomSheet.Root {...props}>
+        <BottomSheet.Trigger>
+          <text>Open sheet</text>
+        </BottomSheet.Trigger>
+        <BottomSheet.Positioner>
+          <BottomSheet.Backdrop>
+            <text>Backdrop</text>
+          </BottomSheet.Backdrop>
+          <BottomSheet.CloseButton>
+            <text>Close</text>
+          </BottomSheet.CloseButton>
+        </BottomSheet.Positioner>
+      </BottomSheet.Root>
+    );
+  }
+
+  async function mount(ui: React.ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const onOpenChange = recordOpenChange();
+    const onAnimationEnd = vi.fn();
+    const ui = () => <Example onOpenChange={onOpenChange} onAnimationEnd={onAnimationEnd} />;
+    const view = await mount(ui());
+    await expectRenderSnapshot(() => view.rerender(ui()), "rerender");
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "open");
+    // 엔진처럼 열 때 레이어를 mount하고 열림 animation이 끝나면 onOpen을 부른다.
+    await expectRenderSnapshot(
+      () =>
+        act(() => {
+          sheetMocks.engine.setMounted(true);
+          sheetMocks.engine.entered();
+        }),
+      "open end",
+    );
+    await expectRenderSnapshot(() => tap(view.getByText("Close") as HTMLElement), "close");
+    await expectRenderSnapshot(() => act(() => sheetMocks.engine.setMounted(false)), "close end");
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+    await expectRenderSnapshot(
+      () => tap(view.getByText("Backdrop") as HTMLElement),
+      "close by backdrop",
+    );
+    await expectRenderSnapshot(
+      () => tap(view.getByText("Open sheet") as HTMLElement),
+      "open again",
+    );
+    await expectRenderSnapshot(() => act(() => sheetMocks.engine.change(false)), "drag close");
+    expect(sheetMocks.calls).toEqual([
+      "open",
+      "onOpenChange:true:trigger",
+      "close",
+      "onOpenChange:false:closeButton",
+      "open",
+      "onOpenChange:true:trigger",
+      "close",
+      "onOpenChange:false:interactOutside",
+      "open",
+      "onOpenChange:true:trigger",
+      "onOpenChange:false:drag",
+    ]);
+    expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("controlled by a parent state", async () => {
+    const onOpenChange = recordOpenChange();
+    function Parent() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <Example
+          open={open}
+          onOpenChange={(next, details) => {
+            onOpenChange(next, details);
+            setOpen(next);
+          }}
+        />
+      );
+    }
+    const view = await mount(<Parent />);
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "open");
+    await expectRenderSnapshot(() => tap(view.getByText("Close") as HTMLElement), "close");
+    expect(sheetMocks.calls).toEqual([
+      "onOpenChange:true:trigger",
+      "onOpenChange:false:closeButton",
+    ]);
+  });
+
+  it("controlled open prop change", async () => {
+    const onOpenChange = recordOpenChange();
+    const view = await mount(<Example open={false} onOpenChange={onOpenChange} />);
+    await expectRenderSnapshot(
+      () => view.rerender(<Example open onOpenChange={onOpenChange} />),
+      "open",
+    );
+    await expectRenderSnapshot(
+      () => view.rerender(<Example open={false} onOpenChange={onOpenChange} />),
+      "close",
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

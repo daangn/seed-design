@@ -1,0 +1,112 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > disable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+    },
+  },
+}
+`;
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+}
+`;
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > re-enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Example": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "Example": 3,
+    },
+  },
+}
+`;
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Example": 2,
+    },
+  },
+}
+`;
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > tap enabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Example": 1,
+    },
+  },
+}
+`;
+
+exports[`usePressTap main-thread:bindtap > skips the consumer handler while disabled without leaving an empty worklet > tap re-enabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "Example": 3,
+    },
+  },
+}
+`;

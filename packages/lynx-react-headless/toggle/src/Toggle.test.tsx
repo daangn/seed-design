@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { runOnBackground } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { Toggle, useToggleContext } from "./index";
 function Label() {
@@ -90,5 +91,59 @@ describe("Toggle.Root", () => {
     expect(root()).toHaveTextContent("false/false");
     expect(reports.start).toHaveBeenCalledTimes(1);
     expect(reports.end).toHaveBeenCalledTimes(1);
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Toggle render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: Toggle.RootProps) {
+    return (
+      <Toggle.Root className="toggle" {...props}>
+        <Label />
+      </Toggle.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(root(), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(root(), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
+    expect(root()).toHaveTextContent("true/false");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [pressed, setPressed] = useState(false);
+      return <Example pressed={pressed} onPressedChange={setPressed} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
+    expect(root()).toHaveTextContent("true/false");
+  });
+
+  it("controlled pressed prop change", async () => {
+    const view = await mount(<Example pressed={false} />);
+    await expectRenderSnapshot(() => view.rerender(<Example pressed />), "press on");
+    expect(root()).toHaveTextContent("true/false");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<Example disabled />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(root(), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap disabled");
+    expect(root()).toHaveTextContent("false/false");
+    await expectRenderSnapshot(() => view.rerender(<Example />), "enable");
   });
 });

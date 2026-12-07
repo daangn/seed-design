@@ -1,0 +1,1452 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`radio-group > brand > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > brand > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > disabled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > disabled > select active item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 10,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "RadioGroupItem": 3,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 12,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ClassNamesProvider": 2,
+      "Context": 31,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 15,
+      "RadioGroupItemControl": 16,
+      "RadioGroupItemIndicator": 8,
+      "RadioGroupItemLabel": 8,
+      "RadioGroupRoot": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > disabled > tap disabled item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > long-label > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 4,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > long-label > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 4,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 8,
+      "RadioGroupItemControl": 8,
+      "RadioGroupItemIndicator": 4,
+      "RadioGroupItemLabel": 4,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > neutral > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > neutral > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupDescription": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldFooter": 1,
+    "RadioGroupFieldHeader": 1,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupLabel": 1,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupDescription": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldFooter": 1,
+    "RadioGroupFieldHeader": 1,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupLabel": 1,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 4,
+      "Context": 24,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupDescription": 2,
+      "RadioGroupFieldDescription": 2,
+      "RadioGroupFieldFooter": 2,
+      "RadioGroupFieldHeader": 2,
+      "RadioGroupFieldIndicatorText": 2,
+      "RadioGroupFieldLabel": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupLabel": 2,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > preview > select Banana 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 12,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "RadioGroupDescription": 1,
+    "RadioGroupItem": 3,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupLabel": 1,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 14,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ClassNamesProvider": 4,
+      "Context": 33,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupDescription": 3,
+      "RadioGroupFieldDescription": 2,
+      "RadioGroupFieldFooter": 2,
+      "RadioGroupFieldHeader": 2,
+      "RadioGroupFieldIndicatorText": 2,
+      "RadioGroupFieldLabel": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 15,
+      "RadioGroupItemControl": 16,
+      "RadioGroupItemIndicator": 8,
+      "RadioGroupItemLabel": 8,
+      "RadioGroupLabel": 3,
+      "RadioGroupRoot": 5,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 2,
+    "RadioGroupFieldDescription": 2,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 2,
+    "RadioGroupFieldDescription": 2,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 16,
+      "ActionButton": 4,
+      "ActionButtonContent": 4,
+      "ActionButtonRoot": 4,
+      "ActionButtonTextSlot": 4,
+      "ClassNamesProvider": 12,
+      "Context": 68,
+      "Example": 2,
+      "HStack": 2,
+      "IconRequired": 4,
+      "IconSlotProvider": 4,
+      "PropsProvider": 4,
+      "RadioGroup": 4,
+      "RadioGroupDescription": 4,
+      "RadioGroupFieldDescription": 4,
+      "RadioGroupFieldFooter": 4,
+      "RadioGroupFieldHeader": 4,
+      "RadioGroupFieldIndicatorText": 2,
+      "RadioGroupFieldLabel": 4,
+      "RadioGroupFieldRequiredIndicator": 2,
+      "RadioGroupFieldRoot": 4,
+      "RadioGroupItem": 24,
+      "RadioGroupItemControl": 24,
+      "RadioGroupItemIndicator": 12,
+      "RadioGroupItemLabel": 12,
+      "RadioGroupLabel": 4,
+      "RadioGroupRoot": 8,
+      "VStack": 6,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > resubmit contact 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 2,
+    "RadioGroupFieldDescription": 2,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 40,
+      "ActionButton": 10,
+      "ActionButtonContent": 10,
+      "ActionButtonRoot": 10,
+      "ActionButtonTextSlot": 10,
+      "ClassNamesProvider": 30,
+      "Context": 170,
+      "Example": 5,
+      "HStack": 5,
+      "IconRequired": 10,
+      "IconSlotProvider": 10,
+      "PropsProvider": 10,
+      "RadioGroup": 10,
+      "RadioGroupDescription": 8,
+      "RadioGroupErrorMessage": 2,
+      "RadioGroupFieldDescription": 8,
+      "RadioGroupFieldErrorMessage": 2,
+      "RadioGroupFieldFooter": 10,
+      "RadioGroupFieldHeader": 10,
+      "RadioGroupFieldIndicatorText": 5,
+      "RadioGroupFieldLabel": 10,
+      "RadioGroupFieldRequiredIndicator": 5,
+      "RadioGroupFieldRoot": 10,
+      "RadioGroupItem": 60,
+      "RadioGroupItemControl": 60,
+      "RadioGroupItemIndicator": 30,
+      "RadioGroupItemLabel": 30,
+      "RadioGroupLabel": 10,
+      "RadioGroupRoot": 20,
+      "VStack": 15,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > resubmit option 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 2,
+    "RadioGroupFieldDescription": 2,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 64,
+      "ActionButton": 16,
+      "ActionButtonContent": 16,
+      "ActionButtonRoot": 16,
+      "ActionButtonTextSlot": 16,
+      "ClassNamesProvider": 48,
+      "Context": 272,
+      "Example": 8,
+      "HStack": 8,
+      "IconRequired": 16,
+      "IconSlotProvider": 16,
+      "PropsProvider": 16,
+      "RadioGroup": 16,
+      "RadioGroupDescription": 12,
+      "RadioGroupErrorMessage": 4,
+      "RadioGroupFieldDescription": 12,
+      "RadioGroupFieldErrorMessage": 4,
+      "RadioGroupFieldFooter": 16,
+      "RadioGroupFieldHeader": 16,
+      "RadioGroupFieldIndicatorText": 8,
+      "RadioGroupFieldLabel": 16,
+      "RadioGroupFieldRequiredIndicator": 8,
+      "RadioGroupFieldRoot": 16,
+      "RadioGroupItem": 96,
+      "RadioGroupItemControl": 96,
+      "RadioGroupItemIndicator": 48,
+      "RadioGroupItemLabel": 48,
+      "RadioGroupLabel": 16,
+      "RadioGroupRoot": 32,
+      "VStack": 24,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > select 옵션 3 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 1,
+    "RadioGroupErrorMessage": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldErrorMessage": 1,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 6,
+      "total": 7,
+    },
+    "renders": {
+      "AccessibilityElementScope": 56,
+      "ActionButton": 14,
+      "ActionButtonContent": 14,
+      "ActionButtonRoot": 14,
+      "ActionButtonTextSlot": 14,
+      "ClassNamesProvider": 42,
+      "Context": 238,
+      "Example": 7,
+      "HStack": 7,
+      "IconRequired": 14,
+      "IconSlotProvider": 14,
+      "PropsProvider": 14,
+      "RadioGroup": 14,
+      "RadioGroupDescription": 10,
+      "RadioGroupErrorMessage": 4,
+      "RadioGroupFieldDescription": 10,
+      "RadioGroupFieldErrorMessage": 4,
+      "RadioGroupFieldFooter": 14,
+      "RadioGroupFieldHeader": 14,
+      "RadioGroupFieldIndicatorText": 7,
+      "RadioGroupFieldLabel": 14,
+      "RadioGroupFieldRequiredIndicator": 7,
+      "RadioGroupFieldRoot": 14,
+      "RadioGroupItem": 84,
+      "RadioGroupItemControl": 84,
+      "RadioGroupItemIndicator": 42,
+      "RadioGroupItemLabel": 42,
+      "RadioGroupLabel": 14,
+      "RadioGroupRoot": 28,
+      "VStack": 21,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > select 전화 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 1,
+    "RadioGroupErrorMessage": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldErrorMessage": 1,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 4,
+    },
+    "renders": {
+      "AccessibilityElementScope": 32,
+      "ActionButton": 8,
+      "ActionButtonContent": 8,
+      "ActionButtonRoot": 8,
+      "ActionButtonTextSlot": 8,
+      "ClassNamesProvider": 24,
+      "Context": 136,
+      "Example": 4,
+      "HStack": 4,
+      "IconRequired": 8,
+      "IconSlotProvider": 8,
+      "PropsProvider": 8,
+      "RadioGroup": 8,
+      "RadioGroupDescription": 6,
+      "RadioGroupErrorMessage": 2,
+      "RadioGroupFieldDescription": 6,
+      "RadioGroupFieldErrorMessage": 2,
+      "RadioGroupFieldFooter": 8,
+      "RadioGroupFieldHeader": 8,
+      "RadioGroupFieldIndicatorText": 4,
+      "RadioGroupFieldLabel": 8,
+      "RadioGroupFieldRequiredIndicator": 4,
+      "RadioGroupFieldRoot": 8,
+      "RadioGroupItem": 48,
+      "RadioGroupItemControl": 48,
+      "RadioGroupItemIndicator": 24,
+      "RadioGroupItemLabel": 24,
+      "RadioGroupLabel": 8,
+      "RadioGroupRoot": 16,
+      "VStack": 12,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > submit contact with email 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 1,
+    "RadioGroupErrorMessage": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldErrorMessage": 1,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 24,
+      "ActionButton": 6,
+      "ActionButtonContent": 6,
+      "ActionButtonRoot": 6,
+      "ActionButtonTextSlot": 6,
+      "ClassNamesProvider": 18,
+      "Context": 102,
+      "Example": 3,
+      "HStack": 3,
+      "IconRequired": 6,
+      "IconSlotProvider": 6,
+      "PropsProvider": 6,
+      "RadioGroup": 6,
+      "RadioGroupDescription": 5,
+      "RadioGroupErrorMessage": 1,
+      "RadioGroupFieldDescription": 5,
+      "RadioGroupFieldErrorMessage": 1,
+      "RadioGroupFieldFooter": 6,
+      "RadioGroupFieldHeader": 6,
+      "RadioGroupFieldIndicatorText": 3,
+      "RadioGroupFieldLabel": 6,
+      "RadioGroupFieldRequiredIndicator": 3,
+      "RadioGroupFieldRoot": 6,
+      "RadioGroupItem": 36,
+      "RadioGroupItemControl": 36,
+      "RadioGroupItemIndicator": 18,
+      "RadioGroupItemLabel": 18,
+      "RadioGroupLabel": 6,
+      "RadioGroupRoot": 12,
+      "VStack": 9,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > submit option with 옵션 1 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 8,
+    "ActionButton": 2,
+    "ActionButtonContent": 2,
+    "ActionButtonRoot": 2,
+    "ActionButtonTextSlot": 2,
+    "ClassNamesProvider": 6,
+    "Context": 34,
+    "Example": 1,
+    "HStack": 1,
+    "IconRequired": 2,
+    "IconSlotProvider": 2,
+    "PropsProvider": 2,
+    "RadioGroup": 2,
+    "RadioGroupDescription": 1,
+    "RadioGroupErrorMessage": 1,
+    "RadioGroupFieldDescription": 1,
+    "RadioGroupFieldErrorMessage": 1,
+    "RadioGroupFieldFooter": 2,
+    "RadioGroupFieldHeader": 2,
+    "RadioGroupFieldIndicatorText": 1,
+    "RadioGroupFieldLabel": 2,
+    "RadioGroupFieldRequiredIndicator": 1,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupLabel": 2,
+    "RadioGroupRoot": 4,
+    "VStack": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 6,
+    },
+    "renders": {
+      "AccessibilityElementScope": 48,
+      "ActionButton": 12,
+      "ActionButtonContent": 12,
+      "ActionButtonRoot": 12,
+      "ActionButtonTextSlot": 12,
+      "ClassNamesProvider": 36,
+      "Context": 204,
+      "Example": 6,
+      "HStack": 6,
+      "IconRequired": 12,
+      "IconSlotProvider": 12,
+      "PropsProvider": 12,
+      "RadioGroup": 12,
+      "RadioGroupDescription": 9,
+      "RadioGroupErrorMessage": 3,
+      "RadioGroupFieldDescription": 9,
+      "RadioGroupFieldErrorMessage": 3,
+      "RadioGroupFieldFooter": 12,
+      "RadioGroupFieldHeader": 12,
+      "RadioGroupFieldIndicatorText": 6,
+      "RadioGroupFieldLabel": 12,
+      "RadioGroupFieldRequiredIndicator": 6,
+      "RadioGroupFieldRoot": 12,
+      "RadioGroupItem": 72,
+      "RadioGroupItemControl": 72,
+      "RadioGroupItemIndicator": 36,
+      "RadioGroupItemLabel": 36,
+      "RadioGroupLabel": 12,
+      "RadioGroupRoot": 24,
+      "VStack": 18,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radio-group-field > tap disabled 옵션 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 40,
+      "ActionButton": 10,
+      "ActionButtonContent": 10,
+      "ActionButtonRoot": 10,
+      "ActionButtonTextSlot": 10,
+      "ClassNamesProvider": 30,
+      "Context": 170,
+      "Example": 5,
+      "HStack": 5,
+      "IconRequired": 10,
+      "IconSlotProvider": 10,
+      "PropsProvider": 10,
+      "RadioGroup": 10,
+      "RadioGroupDescription": 8,
+      "RadioGroupErrorMessage": 2,
+      "RadioGroupFieldDescription": 8,
+      "RadioGroupFieldErrorMessage": 2,
+      "RadioGroupFieldFooter": 10,
+      "RadioGroupFieldHeader": 10,
+      "RadioGroupFieldIndicatorText": 5,
+      "RadioGroupFieldLabel": 10,
+      "RadioGroupFieldRequiredIndicator": 5,
+      "RadioGroupFieldRoot": 10,
+      "RadioGroupItem": 60,
+      "RadioGroupItemControl": 60,
+      "RadioGroupItemIndicator": 30,
+      "RadioGroupItemLabel": 30,
+      "RadioGroupLabel": 10,
+      "RadioGroupRoot": 20,
+      "VStack": 15,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radiomark > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "HStack": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 3,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "Radiomark": 3,
+    "VStack": 4,
+  },
+}
+`;
+
+exports[`radio-group > radiomark > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "HStack": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 3,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "Radiomark": 3,
+    "VStack": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "HStack": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 6,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "Radiomark": 6,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`radio-group > radiomark > select custom composition 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 10,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "Context": 9,
+    "RadioGroupItem": 3,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 12,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ClassNamesProvider": 2,
+      "Context": 31,
+      "Example": 2,
+      "HStack": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 9,
+      "RadioGroupItemControl": 16,
+      "RadioGroupItemIndicator": 8,
+      "RadioGroupItemLabel": 8,
+      "RadioGroupRoot": 5,
+      "Radiomark": 6,
+      "VStack": 8,
+    },
+  },
+}
+`;
+
+exports[`radio-group > size > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 6,
+    "ClassNamesProvider": 2,
+    "Context": 22,
+    "Example": 1,
+    "RadioGroup": 2,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupRoot": 4,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > size > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 6,
+    "ClassNamesProvider": 2,
+    "Context": 22,
+    "Example": 1,
+    "RadioGroup": 2,
+    "RadioGroupFieldRoot": 2,
+    "RadioGroupItem": 12,
+    "RadioGroupItemControl": 12,
+    "RadioGroupItemIndicator": 6,
+    "RadioGroupItemLabel": 6,
+    "RadioGroupRoot": 4,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 12,
+      "ClassNamesProvider": 4,
+      "Context": 44,
+      "Example": 2,
+      "RadioGroup": 4,
+      "RadioGroupFieldRoot": 4,
+      "RadioGroupItem": 24,
+      "RadioGroupItemControl": 24,
+      "RadioGroupItemIndicator": 12,
+      "RadioGroupItemLabel": 12,
+      "RadioGroupRoot": 8,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > value-changes > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > value-changes > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "ClassNamesProvider": 2,
+      "Context": 22,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 12,
+      "RadioGroupItemControl": 12,
+      "RadioGroupItemIndicator": 6,
+      "RadioGroupItemLabel": 6,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;
+
+exports[`radio-group > value-changes > select Banana 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 3,
+    "ClassNamesProvider": 1,
+    "Context": 11,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 6,
+    "RadioGroupItemControl": 6,
+    "RadioGroupItemIndicator": 3,
+    "RadioGroupItemLabel": 3,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 9,
+      "ClassNamesProvider": 3,
+      "Context": 33,
+      "Example": 3,
+      "RadioGroup": 3,
+      "RadioGroupFieldRoot": 3,
+      "RadioGroupItem": 18,
+      "RadioGroupItemControl": 18,
+      "RadioGroupItemIndicator": 9,
+      "RadioGroupItemLabel": 9,
+      "RadioGroupRoot": 6,
+      "VStack": 3,
+    },
+  },
+}
+`;
+
+exports[`radio-group > weights > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 4,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`radio-group > weights > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 1,
+    "Context": 8,
+    "Example": 1,
+    "RadioGroup": 1,
+    "RadioGroupFieldRoot": 1,
+    "RadioGroupItem": 4,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+    "RadioGroupItemLabel": 2,
+    "RadioGroupRoot": 2,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "ClassNamesProvider": 2,
+      "Context": 16,
+      "Example": 2,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItem": 8,
+      "RadioGroupItemControl": 8,
+      "RadioGroupItemIndicator": 4,
+      "RadioGroupItemLabel": 4,
+      "RadioGroupRoot": 4,
+      "VStack": 2,
+    },
+  },
+}
+`;

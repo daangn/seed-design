@@ -1,4 +1,6 @@
+import { type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "./index.js";
@@ -198,6 +200,89 @@ describe("Dialog", () => {
     expect(backdropTap).not.toHaveBeenCalled();
     expect(onBackdropClick).toHaveBeenCalledTimes(1);
     expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(view.container.querySelector(".content")).toBeNull();
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Dialog render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: Dialog.RootProps) {
+    return (
+      <Dialog.Root {...props}>
+        <Dialog.Trigger className="trigger">
+          <text>Open</text>
+        </Dialog.Trigger>
+        <Dialog.Positioner>
+          <Dialog.Backdrop className="backdrop" />
+          <Dialog.Content className="content">
+            <Dialog.Title>Title</Dialog.Title>
+            <Dialog.CloseButton className="close">
+              <text>Close</text>
+            </Dialog.CloseButton>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+    );
+  }
+
+  function tap(container: HTMLElement, selector: string) {
+    const element = container.querySelector(selector);
+    if (!element) throw new Error(`Expected ${selector} to be rendered.`);
+    fireEvent.tap(element);
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled open and close", async () => {
+    const view = await mount(<Example />);
+    expect(view.container.querySelector(".content")).toBeNull();
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => tap(view.container, ".trigger"), "open");
+    expect(view.container.querySelector(".content")).not.toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".close"), "close");
+    expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("uncontrolled backdrop dismiss", async () => {
+    const view = await mount(<Example defaultOpen />);
+    expect(view.container.querySelector(".content")).not.toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".backdrop"), "backdrop dismiss");
+    expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = useState(false);
+      return <Example open={open} onOpenChange={setOpen} />;
+    }
+    const view = await mount(<Parent />);
+    await expectRenderSnapshot(() => tap(view.container, ".trigger"), "open");
+    expect(view.container.querySelector(".content")).not.toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".close"), "close");
+    expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("controlled open prop change", async () => {
+    const view = await mount(<Example open={false} />);
+    await expectRenderSnapshot(() => view.rerender(<Example open />), "open");
+    expect(view.container.querySelector(".content")).not.toBeNull();
+    await expectRenderSnapshot(() => view.rerender(<Example open={false} />), "close");
+    expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("skipAnimation open and close", async () => {
+    const view = await mount(<Example skipAnimation />);
+    await expectRenderSnapshot(() => tap(view.container, ".trigger"), "open");
+    expect(view.container.querySelector(".content")).not.toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".close"), "close");
     expect(view.container.querySelector(".content")).toBeNull();
   });
 });

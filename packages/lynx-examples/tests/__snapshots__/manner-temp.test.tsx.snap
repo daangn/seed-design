@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`manner-temp > preview > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 10,
+    "Example": 1,
+    "MannerTemp": 20,
+    "MannerTempEmote": 10,
+    "VStack": 1,
+  },
+}
+`;
+
+exports[`manner-temp > preview > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 10,
+    "Example": 1,
+    "MannerTemp": 20,
+    "MannerTempEmote": 10,
+    "VStack": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 20,
+      "Example": 2,
+      "MannerTemp": 40,
+      "MannerTempEmote": 20,
+      "VStack": 2,
+    },
+  },
+}
+`;

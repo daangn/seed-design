@@ -1,0 +1,180 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useTimePicker render scenarios > controlled value prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > controlled value prop change > request change 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "TestComponent": 1,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > controlled value prop change > update value prop 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > disabled > change disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "TestComponent": 1,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > uncontrolled > change hour 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "TestComponent": 3,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > uncontrolled > change minute 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 4,
+    },
+    "renders": {
+      "TestComponent": 4,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > uncontrolled > change period 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 5,
+    },
+    "renders": {
+      "TestComponent": 5,
+    },
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useTimePicker render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;

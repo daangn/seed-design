@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { useControllableState } from "./useControllableState";
 
@@ -100,5 +101,41 @@ describe("useControllableState", () => {
     const setValueSecond = result.current[1];
 
     expect(setValueFirst).toBe(setValueSecond);
+  });
+});
+
+describe("useControllableState render scenarios", () => {
+  it("uncontrolled", async () => {
+    const onChange = vi.fn();
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof useControllableState<number>>, void>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(() => useControllableState({ defaultValue: 0, onChange }));
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender(), "rerender");
+    await expectRenderSnapshot(() => act(() => hook.result.current[1](1)), "setValue");
+    expect(hook.result.current[0]).toBe(1);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(1);
+    await expectRenderSnapshot(() => act(() => hook.result.current[1](1)), "setValue same");
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("controlled", async () => {
+    const onChange = vi.fn();
+    let hook!: ReturnType<
+      typeof renderHook<ReturnType<typeof useControllableState<number>>, { value: number }>
+    >;
+    await expectRenderSnapshot(() => {
+      hook = renderHook(
+        (props: { value: number }) =>
+          useControllableState({ value: props.value, defaultValue: 0, onChange }),
+        { initialProps: { value: 0 } },
+      );
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender({ value: 0 }), "rerender");
+    await expectRenderSnapshot(() => act(() => hook.result.current[1](1)), "request change");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(hook.result.current[0]).toBe(0);
+    await expectRenderSnapshot(() => hook.rerender({ value: 1 }), "update value prop");
+    expect(hook.result.current[0]).toBe(1);
   });
 });

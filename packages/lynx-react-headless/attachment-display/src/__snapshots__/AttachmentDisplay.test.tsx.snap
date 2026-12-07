@@ -1,0 +1,827 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AttachmentDisplay render scenarios > controlled by a parent state > add 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 4,
+    "AttachmentDisplayItemImage": 4,
+    "AttachmentDisplayItemRemoveButton": 4,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 5,
+    "Display": 1,
+    "Item": 4,
+    "Parent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 2,
+      "AttachmentDisplayItemBackdrop": 7,
+      "AttachmentDisplayItemImage": 7,
+      "AttachmentDisplayItemRemoveButton": 7,
+      "AttachmentDisplayRoot": 2,
+      "AttachmentDisplayTrigger": 2,
+      "Context": 9,
+      "Display": 2,
+      "Item": 7,
+      "Parent": 2,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+    "Parent": 1,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > controlled by a parent state > remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+    "Parent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 3,
+      "AttachmentDisplayItemBackdrop": 10,
+      "AttachmentDisplayItemImage": 10,
+      "AttachmentDisplayItemRemoveButton": 10,
+      "AttachmentDisplayRoot": 3,
+      "AttachmentDisplayTrigger": 3,
+      "Context": 13,
+      "Display": 3,
+      "Item": 10,
+      "Parent": 3,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > controlled entries prop change > add 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 4,
+    "AttachmentDisplayItemImage": 4,
+    "AttachmentDisplayItemRemoveButton": 4,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 5,
+    "Display": 1,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 2,
+      "AttachmentDisplayItemBackdrop": 7,
+      "AttachmentDisplayItemImage": 7,
+      "AttachmentDisplayItemRemoveButton": 7,
+      "AttachmentDisplayRoot": 2,
+      "AttachmentDisplayTrigger": 2,
+      "Context": 9,
+      "Display": 2,
+      "Item": 7,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > controlled entries prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > disabled > tap remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 2,
+    "AttachmentDisplayItemImage": 2,
+    "AttachmentDisplayItemRemoveButton": 2,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 3,
+    "Item": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 2,
+      "AttachmentDisplayItemBackdrop": 5,
+      "AttachmentDisplayItemImage": 5,
+      "AttachmentDisplayItemRemoveButton": 5,
+      "AttachmentDisplayRoot": 2,
+      "AttachmentDisplayTrigger": 2,
+      "Context": 7,
+      "Display": 1,
+      "Item": 5,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > disabled > tap trigger 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 1,
+      "AttachmentDisplayItemBackdrop": 3,
+      "AttachmentDisplayItemImage": 3,
+      "AttachmentDisplayItemRemoveButton": 3,
+      "AttachmentDisplayRoot": 1,
+      "AttachmentDisplayTrigger": 1,
+      "Context": 4,
+      "Display": 1,
+      "Item": 3,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > full > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > full > tap full trigger 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 1,
+      "AttachmentDisplayItemBackdrop": 3,
+      "AttachmentDisplayItemImage": 3,
+      "AttachmentDisplayItemRemoveButton": 3,
+      "AttachmentDisplayRoot": 1,
+      "AttachmentDisplayTrigger": 1,
+      "Context": 4,
+      "Display": 1,
+      "Item": 3,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > readOnly > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > readOnly > tap remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 1,
+      "AttachmentDisplayItemBackdrop": 3,
+      "AttachmentDisplayItemImage": 3,
+      "AttachmentDisplayItemRemoveButton": 3,
+      "AttachmentDisplayRoot": 1,
+      "AttachmentDisplayTrigger": 1,
+      "Context": 4,
+      "Display": 1,
+      "Item": 3,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > readOnly > tap trigger 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 1,
+      "AttachmentDisplayItemBackdrop": 3,
+      "AttachmentDisplayItemImage": 3,
+      "AttachmentDisplayItemRemoveButton": 3,
+      "AttachmentDisplayRoot": 1,
+      "AttachmentDisplayTrigger": 1,
+      "Context": 4,
+      "Display": 1,
+      "Item": 3,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > add 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 4,
+    "AttachmentDisplayItemImage": 4,
+    "AttachmentDisplayItemRemoveButton": 4,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 5,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 3,
+      "AttachmentDisplayItemBackdrop": 10,
+      "AttachmentDisplayItemImage": 10,
+      "AttachmentDisplayItemRemoveButton": 10,
+      "AttachmentDisplayRoot": 3,
+      "AttachmentDisplayTrigger": 3,
+      "Context": 13,
+      "Display": 2,
+      "Item": 10,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > clear 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 7,
+      "AttachmentDisplayItemBackdrop": 21,
+      "AttachmentDisplayItemImage": 21,
+      "AttachmentDisplayItemRemoveButton": 21,
+      "AttachmentDisplayRoot": 7,
+      "AttachmentDisplayTrigger": 7,
+      "Context": 28,
+      "Display": 2,
+      "Item": 21,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Item": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 6,
+      "AttachmentDisplayItemBackdrop": 21,
+      "AttachmentDisplayItemImage": 21,
+      "AttachmentDisplayItemRemoveButton": 21,
+      "AttachmentDisplayRoot": 6,
+      "AttachmentDisplayTrigger": 6,
+      "Context": 27,
+      "Display": 2,
+      "Item": 21,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > reorder 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 4,
+    "AttachmentDisplayItemImage": 4,
+    "AttachmentDisplayItemRemoveButton": 4,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 5,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 5,
+      "AttachmentDisplayItemBackdrop": 18,
+      "AttachmentDisplayItemImage": 18,
+      "AttachmentDisplayItemRemoveButton": 18,
+      "AttachmentDisplayRoot": 5,
+      "AttachmentDisplayTrigger": 5,
+      "Context": 23,
+      "Display": 2,
+      "Item": 18,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 3,
+    "AttachmentDisplayItemImage": 3,
+    "AttachmentDisplayItemRemoveButton": 3,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 4,
+    "Display": 1,
+    "Item": 3,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 2,
+      "AttachmentDisplayItemBackdrop": 6,
+      "AttachmentDisplayItemImage": 6,
+      "AttachmentDisplayItemRemoveButton": 6,
+      "AttachmentDisplayRoot": 2,
+      "AttachmentDisplayTrigger": 2,
+      "Context": 8,
+      "Display": 2,
+      "Item": 6,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 3 entries > update status 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 4,
+    "AttachmentDisplayItemImage": 4,
+    "AttachmentDisplayItemRemoveButton": 4,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 5,
+    "Item": 4,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 6,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 4,
+      "AttachmentDisplayItemBackdrop": 14,
+      "AttachmentDisplayItemImage": 14,
+      "AttachmentDisplayItemRemoveButton": 14,
+      "AttachmentDisplayRoot": 4,
+      "AttachmentDisplayTrigger": 4,
+      "Context": 18,
+      "Display": 2,
+      "Item": 14,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > add 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 7,
+    "AttachmentDisplayItemImage": 7,
+    "AttachmentDisplayItemRemoveButton": 7,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 8,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 4,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 3,
+      "AttachmentDisplayItemBackdrop": 19,
+      "AttachmentDisplayItemImage": 19,
+      "AttachmentDisplayItemRemoveButton": 19,
+      "AttachmentDisplayRoot": 3,
+      "AttachmentDisplayTrigger": 3,
+      "Context": 22,
+      "Display": 2,
+      "Item": 19,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > clear 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 12,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 7,
+      "AttachmentDisplayItemBackdrop": 39,
+      "AttachmentDisplayItemImage": 39,
+      "AttachmentDisplayItemRemoveButton": 39,
+      "AttachmentDisplayRoot": 7,
+      "AttachmentDisplayTrigger": 7,
+      "Context": 46,
+      "Display": 2,
+      "Item": 39,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 6,
+    "AttachmentDisplayItemImage": 6,
+    "AttachmentDisplayItemRemoveButton": 6,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 7,
+    "Display": 1,
+    "Item": 6,
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > remove 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 6,
+    "AttachmentDisplayItemImage": 6,
+    "AttachmentDisplayItemRemoveButton": 6,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 7,
+    "Item": 6,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 10,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 6,
+      "AttachmentDisplayItemBackdrop": 39,
+      "AttachmentDisplayItemImage": 39,
+      "AttachmentDisplayItemRemoveButton": 39,
+      "AttachmentDisplayRoot": 6,
+      "AttachmentDisplayTrigger": 6,
+      "Context": 45,
+      "Display": 2,
+      "Item": 39,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > reorder 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 7,
+    "AttachmentDisplayItemImage": 7,
+    "AttachmentDisplayItemRemoveButton": 7,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 8,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 8,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 5,
+      "AttachmentDisplayItemBackdrop": 33,
+      "AttachmentDisplayItemImage": 33,
+      "AttachmentDisplayItemRemoveButton": 33,
+      "AttachmentDisplayRoot": 5,
+      "AttachmentDisplayTrigger": 5,
+      "Context": 38,
+      "Display": 2,
+      "Item": 33,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 6,
+    "AttachmentDisplayItemImage": 6,
+    "AttachmentDisplayItemRemoveButton": 6,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 7,
+    "Display": 1,
+    "Item": 6,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 2,
+      "AttachmentDisplayItemBackdrop": 12,
+      "AttachmentDisplayItemImage": 12,
+      "AttachmentDisplayItemRemoveButton": 12,
+      "AttachmentDisplayRoot": 2,
+      "AttachmentDisplayTrigger": 2,
+      "Context": 14,
+      "Display": 2,
+      "Item": 12,
+    },
+  },
+}
+`;
+
+exports[`AttachmentDisplay render scenarios > uncontrolled with 6 entries > update status 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "AttachmentDisplayContext": 1,
+    "AttachmentDisplayItemBackdrop": 7,
+    "AttachmentDisplayItemImage": 7,
+    "AttachmentDisplayItemRemoveButton": 7,
+    "AttachmentDisplayRoot": 1,
+    "AttachmentDisplayTrigger": 1,
+    "Context": 8,
+    "Item": 7,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 6,
+    },
+    "renders": {
+      "AttachmentDisplayContext": 4,
+      "AttachmentDisplayItemBackdrop": 26,
+      "AttachmentDisplayItemImage": 26,
+      "AttachmentDisplayItemRemoveButton": 26,
+      "AttachmentDisplayRoot": 4,
+      "AttachmentDisplayTrigger": 4,
+      "Context": 30,
+      "Display": 2,
+      "Item": 26,
+    },
+  },
+}
+`;

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { runOnBackground } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import {
   getIndependentActionProps,
@@ -171,5 +172,85 @@ describe("PageBanner.CloseButton", () => {
     expect(get(".close")).toHaveAttribute("accessibility-traits", "button");
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<PageBanner.CloseButton accessibility-label="닫기" />)).toThrow();
+  });
+});
+
+describe("PageBanner render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+  const catchEvent = { eventType: "catchEvent" };
+
+  function Example(props: PageBanner.RootProps) {
+    return (
+      <PageBanner.Root className="root" {...props}>
+        <Pressed />
+        <PageBanner.Button className="button" />
+        <PageBanner.CloseButton className="close" accessibility-label="닫기" />
+      </PageBanner.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("actionable root", async () => {
+    const tap = vi.fn();
+    const view = await mount(<Example bindtap={tap} />);
+    await expectRenderSnapshot(() => view.rerender(<Example bindtap={tap} />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(get(".root"), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(get(".root")), "tap");
+    expect(tap).toHaveBeenCalledTimes(1);
+    expect(get(".root")).toHaveTextContent("pressed=false");
+  });
+
+  it("non-actionable root", async () => {
+    await mount(<Example />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(get(".root"), {}), "press");
+    expect(get(".root")).toHaveTextContent("pressed=false");
+  });
+
+  it("independent button", async () => {
+    await mount(<Example bindtap={() => {}} />);
+    await expectRenderSnapshot(
+      () => fireEvent.touchstart(get(".button"), catchEvent),
+      "press button",
+    );
+    await expectRenderSnapshot(() => fireEvent.touchend(get(".button"), catchEvent), "release");
+    expect(get(".root")).toHaveTextContent("pressed=false");
+  });
+
+  it("uncontrolled dismiss", async () => {
+    const onDismiss = vi.fn();
+    await mount(<Example onDismiss={onDismiss} />);
+    await expectRenderSnapshot(
+      () => fireEvent.touchstart(get(".close"), catchEvent),
+      "press close",
+    );
+    await expectRenderSnapshot(() => fireEvent.tap(get(".close"), catchEvent), "dismiss");
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(query(".root")).toBeNull();
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = useState(true);
+      return <Example open={open} onDismiss={() => setOpen(false)} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(get(".close"), catchEvent), "dismiss");
+    expect(query(".root")).toBeNull();
+  });
+
+  it("controlled open prop change", async () => {
+    const view = await mount(<Example open />);
+    await expectRenderSnapshot(() => view.rerender(<Example open={false} />), "close");
+    expect(query(".root")).toBeNull();
+    await expectRenderSnapshot(() => view.rerender(<Example open />), "open");
+    expect(query(".root")).not.toBeNull();
   });
 });

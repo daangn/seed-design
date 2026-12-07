@@ -1,4 +1,5 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { usePressTap, type UsePressTapOptions } from "./usePressTap";
 
@@ -163,4 +164,50 @@ it("reuses composed main-thread handlers across press state changes", () => {
   expect(result.current["main-thread:bindtouchend"]).toBe(first["main-thread:bindtouchend"]);
   rerender({});
   expect(result.current).not.toHaveProperty("main-thread:bindtouchstart");
+});
+
+describe("usePressTap render scenarios", () => {
+  it("enabled press, release, and tap", async () => {
+    const onTap = vi.fn();
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof usePressTap>, UsePressTapOptions>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook((options: UsePressTapOptions) => usePressTap(options), {
+        initialProps: { onTap },
+      });
+    }, "mount");
+    await expectRenderSnapshot(() => hook.rerender({ onTap }), "rerender");
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.bindtouchstart(fakeEvent)),
+      "press",
+    );
+    expect(hook.result.current.pressed).toBe(true);
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.bindtouchend(fakeEvent)),
+      "release",
+    );
+    expect(hook.result.current.pressed).toBe(false);
+    await expectRenderSnapshot(() => act(() => hook.result.current.bindtap(fakeEvent)), "tap");
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it("disabled", async () => {
+    const onTap = vi.fn();
+    let hook!: ReturnType<typeof renderHook<ReturnType<typeof usePressTap>, UsePressTapOptions>>;
+    await expectRenderSnapshot(() => {
+      hook = renderHook((options: UsePressTapOptions) => usePressTap(options), {
+        initialProps: { disabled: true, onTap },
+      });
+    }, "mount");
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.bindtouchstart(fakeEvent)),
+      "press disabled",
+    );
+    await expectRenderSnapshot(
+      () => act(() => hook.result.current.bindtap(fakeEvent)),
+      "tap disabled",
+    );
+    expect(hook.result.current.pressed).toBe(false);
+    expect(onTap).not.toHaveBeenCalled();
+    await expectRenderSnapshot(() => hook.rerender({ disabled: false, onTap }), "enable");
+  });
 });

@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
-import { act, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
+import type { ReactElement } from "@lynx-js/react";
+import { act, createEvent, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppBar, useAppBar, useAppBarContext } from "./index.js";
 
@@ -116,5 +118,51 @@ describe("AppBar headless", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<AppBar.Left />)).toThrow();
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("AppBar render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function fireLayoutChange(element: Element, width: number) {
+    const init = { eventType: "bindEvent", eventName: "layoutchange", detail: { width } };
+    const event = createEvent("bindEvent:layoutchange", element, init);
+    Object.assign(event, init);
+    fireEvent(element, event);
+  }
+
+  function Example() {
+    return (
+      <AppBar.Root>
+        <AppBar.Left className="left">
+          <AppBar.IconButton accessibility-label="뒤로" />
+        </AppBar.Left>
+        <AppBar.Main>
+          <Probe />
+        </AppBar.Main>
+        <AppBar.Right className="right" />
+      </AppBar.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("side layout", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => fireLayoutChange(node(".left"), 48), "left layout");
+    expect(node(".probe")).toHaveTextContent("x=48px");
+    await expectRenderSnapshot(() => fireLayoutChange(node(".left"), 48), "same left layout");
+    await expectRenderSnapshot(() => fireLayoutChange(node(".right"), 24), "narrower right layout");
+    expect(node(".probe")).toHaveTextContent("x=48px");
+    await expectRenderSnapshot(() => fireLayoutChange(node(".right"), 72), "wider right layout");
+    expect(node(".probe")).toHaveTextContent("x=72px");
   });
 });

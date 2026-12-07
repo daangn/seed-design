@@ -2,6 +2,7 @@ import { createRef, runOnMainThread, useEffect, type MainThreadRef } from "@lynx
 import { createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { useMotionValueRef, type MotionValue } from "@lynx-js/motion/mini";
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSnap, type SnapOptions } from "./useSnap";
 import { SheetRoot } from "../SheetRoot";
@@ -632,8 +633,7 @@ describe("sheet drag end", () => {
 
   it("closes when released past the dismiss threshold", async () => {
     const sheet = await renderEnteredSheet();
-    sheet.drag([{ y: 130 }]);
-    await waitSchedule();
+    await expectRenderSnapshot(() => sheet.drag([{ y: 130 }]), "drag past dismiss threshold");
     expect(sheet.position.get()).toBe(170);
     expect(targets).toEqual([0]);
     await finish(0);
@@ -1140,8 +1140,7 @@ describe("sheet layer measurement", () => {
     expect(outer.style.width).toBe("100vw");
     expect(outer.style.height).toBe("150vh");
 
-    measure(757, 844);
-    await waitSchedule();
+    await expectRenderSnapshot(() => measure(757, 844), "layer layout");
     expect(targets).toEqual([422]);
     expect(outer.style.width).toBe("757px");
     expect(outer.style.height).toBe("1266px");

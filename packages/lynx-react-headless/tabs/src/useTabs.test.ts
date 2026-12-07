@@ -1,8 +1,9 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { expect, it, vi } from "vitest";
 import { useTabs } from "./useTabs";
 
-it("ignores unchanged or unregistered trigger disabled updates", () => {
+it("ignores unchanged or unregistered trigger disabled updates", async () => {
   const rendered = vi.fn();
   const { result } = renderHook(() => {
     rendered();
@@ -17,6 +18,9 @@ it("ignores unchanged or unregistered trigger disabled updates", () => {
   act(() => result.current.updateTriggerDisabled("missing", true));
   expect(rendered).toHaveBeenCalledTimes(renders);
   expect(result.current).toBe(first);
-  act(() => result.current.updateTriggerDisabled("a", true));
+  await expectRenderSnapshot(
+    () => act(() => result.current.updateTriggerDisabled("a", true)),
+    "disable trigger",
+  );
   expect(result.current.items).toEqual([{ value: "a", disabled: true }]);
 });

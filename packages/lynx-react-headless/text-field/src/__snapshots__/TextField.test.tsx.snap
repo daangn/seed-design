@@ -1,0 +1,389 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TextField render scenarios > controlled by a parent state > input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Parent": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Parent": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > controlled by a parent state > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Parent": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > controlled value prop change > change value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "TextFieldFocusState": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > controlled value prop change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > disabled > enable 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "TextFieldFocusState": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > disabled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > disabled > tap disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "Example": 1,
+      "TextFieldFocusState": 1,
+      "TextFieldInput": 1,
+      "TextFieldRoot": 1,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > readOnly > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > readOnly > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "TextFieldFocusState": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > textarea layoutchange > layoutchange 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "TextFieldRoot": 1,
+      "TextFieldTextarea": 1,
+      "TextareaExample": 1,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > textarea layoutchange > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "TextFieldRoot": 1,
+    "TextFieldTextarea": 1,
+    "TextareaExample": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > textarea layoutchange > same layoutchange 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 1,
+      "TextFieldRoot": 1,
+      "TextFieldTextarea": 1,
+      "TextareaExample": 1,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > uncontrolled > blur 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 11,
+    },
+    "renders": {
+      "Context": 5,
+      "Example": 2,
+      "TextFieldFocusState": 5,
+      "TextFieldInput": 5,
+      "TextFieldRoot": 5,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > uncontrolled > focus 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 5,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 2,
+      "TextFieldFocusState": 3,
+      "TextFieldInput": 3,
+      "TextFieldRoot": 3,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > uncontrolled > input 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 3,
+  },
+  "renders": {
+    "Context": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 8,
+    },
+    "renders": {
+      "Context": 4,
+      "Example": 2,
+      "TextFieldFocusState": 4,
+      "TextFieldInput": 4,
+      "TextFieldRoot": 4,
+    },
+  },
+}
+`;
+
+exports[`TextField render scenarios > uncontrolled > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+}
+`;
+
+exports[`TextField render scenarios > uncontrolled > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "TextFieldFocusState": 1,
+    "TextFieldInput": 1,
+    "TextFieldRoot": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "TextFieldFocusState": 2,
+      "TextFieldInput": 2,
+      "TextFieldRoot": 2,
+    },
+  },
+}
+`;

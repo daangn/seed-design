@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { FieldButton, useFieldButtonButton, useFieldButtonContext } from "./index.js";
 
@@ -173,5 +174,74 @@ describe("FieldButton", () => {
     }
     render(<Optional />);
     expect(get("optional")).toHaveTextContent("none");
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("FieldButton render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: FieldButton.RootProps) {
+    return (
+      <FieldButton.Root {...props}>
+        <PressedButton />
+        <ValueText />
+        <FieldButton.ClearButton className="clear" accessibility-label="지우기" />
+      </FieldButton.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("button press, release and tap", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(get("button"), {}), "press");
+    expect(get("button")).toHaveTextContent("pressed=true");
+    await expectRenderSnapshot(() => fireEvent.touchend(get("button"), {}), "release");
+    expect(get("button")).toHaveTextContent("pressed=false");
+    await expectRenderSnapshot(() => fireEvent.tap(get("button"), {}), "tap");
+    expect(get("button")).toHaveTextContent("pressed=false");
+  });
+
+  it("controlled clear by a parent state", async () => {
+    await mount(<Selection />);
+    expect(get("value")).toHaveTextContent("판교동");
+    await expectRenderSnapshot(() => fireEvent.tap(get("clear"), {}), "clear");
+    expect(get("value")).toHaveTextContent("empty");
+  });
+
+  it("controlled values prop change", async () => {
+    const view = await mount(<Example values={[]} />);
+    expect(get("value")).toHaveTextContent("empty");
+    await expectRenderSnapshot(() => view.rerender(<Example values={["판교동"]} />), "set values");
+    expect(get("value")).toHaveTextContent("판교동");
+    expect(query("clear")).not.toBeNull();
+    await expectRenderSnapshot(() => view.rerender(<Example values={[]} />), "clear values");
+    expect(get("value")).toHaveTextContent("empty");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<Example disabled values={["판교동"]} />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(get("button"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(get("button"), {}), "tap disabled");
+    expect(get("button")).toHaveTextContent("pressed=false");
+    expect(query("clear")).toBeNull();
+    await expectRenderSnapshot(() => view.rerender(<Example values={["판교동"]} />), "enable");
+    expect(query("clear")).not.toBeNull();
+  });
+
+  it("readOnly", async () => {
+    await mount(<Example readOnly values={["판교동"]} />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(get("button"), {}), "press readOnly");
+    await expectRenderSnapshot(() => fireEvent.tap(get("button"), {}), "tap readOnly");
+    expect(get("button")).toHaveTextContent("pressed=false");
+    expect(query("clear")).toBeNull();
   });
 });

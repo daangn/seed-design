@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { runOnBackground } from "@lynx-js/react";
+import { runOnBackground, type ReactElement } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { ActionButton, useActionButtonContext } from "./index.js";
 
@@ -152,5 +153,60 @@ describe("ActionButton.Root", () => {
     expect(button()).toHaveAttribute("accessibility-element", "true");
     expect(button()).toHaveAttribute("accessibility-traits", "button");
     expect(button()).toHaveAttribute("accessibility-label", "저장");
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("ActionButton render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function Example(props: ActionButton.RootProps) {
+    return (
+      <ActionButton.Root className="button" {...props}>
+        <State />
+      </ActionButton.Root>
+    );
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("press and tap", async () => {
+    const tap = vi.fn();
+    const view = await mount(<Example bindtap={tap} />);
+    await expectRenderSnapshot(() => view.rerender(<Example bindtap={tap} />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(button(), {}), "press");
+    expect(button()).toHaveTextContent("pressed=true");
+    await expectRenderSnapshot(() => fireEvent.touchend(button(), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(button(), {}), "tap");
+    expect(tap).toHaveBeenCalledTimes(1);
+    await expectRenderSnapshot(() => fireEvent.touchstart(button(), {}), "press again");
+    await expectRenderSnapshot(() => fireEvent.touchcancel(button(), {}), "cancel");
+    expect(button()).toHaveTextContent("pressed=false");
+  });
+
+  it("loading prop change", async () => {
+    const view = await mount(<Example />);
+    await expectRenderSnapshot(() => view.rerender(<Example loading />), "start loading");
+    expect(button()).toHaveTextContent("loading=true");
+    await expectRenderSnapshot(() => view.rerender(<Example />), "stop loading");
+    expect(button()).toHaveTextContent("loading=false");
+  });
+
+  it.each([
+    ["disabled", { disabled: true }],
+    ["loading", { loading: true }],
+  ])("%s", async (_, state) => {
+    const tap = vi.fn();
+    await mount(<Example bindtap={tap} {...state} />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(button(), {}), "press blocked");
+    await expectRenderSnapshot(() => fireEvent.tap(button(), {}), "tap blocked");
+    expect(button()).toHaveTextContent("pressed=false");
+    expect(tap).not.toHaveBeenCalled();
   });
 });

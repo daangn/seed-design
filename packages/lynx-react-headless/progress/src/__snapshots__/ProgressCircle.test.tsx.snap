@@ -1,0 +1,159 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ProgressCircle render scenarios > determinate value change > change value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 3,
+      "ProgressCircleRange": 3,
+      "ProgressCircleRoot": 3,
+      "ProgressCircleTrack": 3,
+      "State": 3,
+    },
+  },
+}
+`;
+
+exports[`ProgressCircle render scenarios > determinate value change > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ProgressCircle render scenarios > determinate value change > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 2,
+      "State": 2,
+    },
+  },
+}
+`;
+
+exports[`ProgressCircle render scenarios > indeterminate to determinate > clear value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 3,
+      "Example": 3,
+      "ProgressCircleRange": 3,
+      "ProgressCircleRoot": 3,
+      "ProgressCircleTrack": 3,
+      "State": 3,
+    },
+  },
+}
+`;
+
+exports[`ProgressCircle render scenarios > indeterminate to determinate > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+}
+`;
+
+exports[`ProgressCircle render scenarios > indeterminate to determinate > set value 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 1,
+    "Example": 1,
+    "ProgressCircleRange": 1,
+    "ProgressCircleRoot": 1,
+    "ProgressCircleTrack": 1,
+    "State": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "Example": 2,
+      "ProgressCircleRange": 2,
+      "ProgressCircleRoot": 2,
+      "ProgressCircleTrack": 2,
+      "State": 2,
+    },
+  },
+}
+`;

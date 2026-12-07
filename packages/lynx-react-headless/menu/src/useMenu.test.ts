@@ -1,9 +1,10 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
 import type { Position, Rect } from "@seed-design/lynx-react-floating";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { expect, it, vi } from "vitest";
 import { useMenu } from "./useMenu";
 
-it("does not render again for unchanged geometry but publishes changed rects", () => {
+it("does not render again for unchanged geometry but publishes changed rects", async () => {
   const rendered = vi.fn();
   const { result } = renderHook(() => {
     rendered();
@@ -23,11 +24,17 @@ it("does not render again for unchanged geometry but publishes changed rects", (
   act(() => result.current.setPosition(position, rect, rect));
   const renders = rendered.mock.calls.length;
   const previous = result.current;
-  act(() => result.current.setPosition({ ...position }, { ...rect }, { ...rect }));
+  await expectRenderSnapshot(
+    () => act(() => result.current.setPosition({ ...position }, { ...rect }, { ...rect })),
+    "same geometry",
+  );
   expect(rendered).toHaveBeenCalledTimes(renders);
   expect(result.current).toBe(previous);
   const shifted = { ...rect, left: 10, right: 110 };
-  act(() => result.current.setPosition(position, shifted, rect));
+  await expectRenderSnapshot(
+    () => act(() => result.current.setPosition(position, shifted, rect)),
+    "shift layer",
+  );
   expect(result.current.layerRect).toEqual(shifted);
   expect(result.current.triggerRect).toBe(previous.triggerRect);
 });

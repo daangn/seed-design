@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
-import { act, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { runOnBackground, useState } from "@lynx-js/react";
+import { act, createEvent, fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
+import { runOnBackground, useState, type ReactElement } from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
 import { describe, expect, it, vi } from "vitest";
 import { Collapsible, useCollapsibleTrigger } from "./index.js";
 
@@ -205,5 +206,77 @@ describe("Collapsible", () => {
     expect(node(".main-thread-probe")).toHaveTextContent("pressed=false");
     expect(reports.start).toHaveBeenCalledTimes(1);
     expect(reports.end).toHaveBeenCalledTimes(1);
+  });
+});
+
+// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+describe("Collapsible render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function fireLayoutChange(element: Element, height: number) {
+    const init = {
+      eventType: "bindEvent",
+      eventName: "layoutchange",
+      detail: { width: 320, height },
+    };
+    const event = createEvent("bindEvent:layoutchange", element, init);
+    Object.assign(event, init);
+    fireEvent(element, event);
+  }
+
+  function inner() {
+    return node(".content").firstElementChild as HTMLElement;
+  }
+
+  async function mount(ui: ReactElement) {
+    let view!: ReturnType<typeof render>;
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+    return view;
+  }
+
+  it("uncontrolled", async () => {
+    const view = await mount(<TestCollapsible />);
+    await expectRenderSnapshot(() => fireLayoutChange(inner(), 40), "closed layout");
+    await expectRenderSnapshot(() => view.rerender(<TestCollapsible />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.touchstart(node(".trigger"), {}), "press");
+    await expectRenderSnapshot(() => fireEvent.touchend(node(".trigger"), {}), "release");
+    await expectRenderSnapshot(() => fireEvent.tap(node(".trigger"), {}), "open");
+    expect(node(".content")).toHaveStyle({ height: "40px" });
+    await expectRenderSnapshot(() => fireEvent.tap(node(".trigger"), {}), "close");
+    expect(node(".content")).toHaveStyle({ height: "0px" });
+  });
+
+  it("initially open content layout", async () => {
+    await mount(<TestCollapsible defaultOpen />);
+    await expectRenderSnapshot(() => fireLayoutChange(inner(), 40), "first layout");
+    await expectRenderSnapshot(() => fireLayoutChange(inner(), 40), "same layout");
+    await expectRenderSnapshot(() => fireLayoutChange(inner(), 60), "content grows");
+    expect(node(".content")).toHaveStyle({ height: "60px" });
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [open, setOpen] = useState(false);
+      return <TestCollapsible open={open} onOpenChange={setOpen} />;
+    }
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(node(".trigger"), {}), "open");
+    expect(node(".trigger")).toHaveAttribute("accessibility-value", "펼쳐짐");
+  });
+
+  it("controlled open prop change", async () => {
+    const view = await mount(<TestCollapsible open={false} />);
+    await expectRenderSnapshot(() => view.rerender(<TestCollapsible open />), "open");
+    expect(node(".trigger")).toHaveAttribute("accessibility-value", "펼쳐짐");
+  });
+
+  it("disabled", async () => {
+    const view = await mount(<TestCollapsible disabled />);
+    await expectRenderSnapshot(() => fireEvent.touchstart(node(".trigger"), {}), "press disabled");
+    await expectRenderSnapshot(() => fireEvent.tap(node(".trigger"), {}), "tap disabled");
+    expect(node(".trigger")).toHaveAttribute("accessibility-value", "접힘");
+    await expectRenderSnapshot(() => view.rerender(<TestCollapsible />), "enable");
   });
 });
