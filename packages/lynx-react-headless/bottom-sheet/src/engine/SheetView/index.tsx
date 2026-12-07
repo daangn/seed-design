@@ -7,7 +7,7 @@ import { useEffect } from "@lynx-js/react";
 import { OverlayView } from "@lynx-js/lynx-ui-overlay";
 import type { IntrinsicElements, LayoutChangeEvent } from "@lynx-js/types";
 
-import { useSheetContext } from "../context";
+import { useSheetControls, useSheetLayerState } from "../context";
 import type { SheetLayerSize } from "../context";
 import type { SheetViewProps } from "../types";
 
@@ -28,7 +28,7 @@ const WIDTH_PROBE_STYLE: React.CSSProperties = {
 };
 
 export const SheetView = (props: SheetViewProps): ReactElement | null => {
-  const { mounted, forceMount } = useSheetContext();
+  const { mounted, forceMount } = useSheetLayerState();
 
   if (!mounted && !forceMount) {
     return null;
@@ -39,7 +39,7 @@ export const SheetView = (props: SheetViewProps): ReactElement | null => {
 
 function MountedSheetView(props: SheetViewProps): ReactElement {
   const { container, children, className, style, overlayLevel, nativeProps } = props;
-  const { enableRTL, setLayerSize } = useSheetContext();
+  const { enableRTL, setLayerSize } = useSheetControls();
 
   // 닫혀 unmount된 동안 바뀐 크기(회전 등)로 다음 진입을 계산하지 않도록 측정값을 지운다.
   useEffect(

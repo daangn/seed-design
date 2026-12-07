@@ -12,13 +12,13 @@ import { useMotionValueRefEvent } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 import { clsx } from "clsx";
 
-import { useSheetContext } from "../context";
+import { useSheetControls } from "../context";
 import type { SheetBackdropProps } from "../types";
 
 export function SheetBackdrop(props: SheetBackdropProps): ReactElement {
   const { clickToClose = true, onClick, children, style, className } = props;
   const { sheetProgress, setUncontrolledShow, onShowChange, presenceStateMTRef } =
-    useSheetContext();
+    useSheetControls();
   const overlayMTRef = useMainThreadRef<MainThread.Element>(null);
 
   useMotionValueRefEvent(sheetProgress, "change", (v) => {

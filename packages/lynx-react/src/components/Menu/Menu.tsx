@@ -69,6 +69,8 @@ interface MenuStyleContextValue {
 }
 
 const MenuStyleContext = React.createContext<MenuStyleContextValue | null>(null);
+// 항목은 크기만 읽는다. 열림·위치에 따라 바뀌는 `MenuStyleContext`를 구독하면 항목 수만큼 commit이 생긴다.
+const MenuSizeContext = React.createContext<MenuStyleContextValue["size"] | null>(null);
 const MenuItemClassNamesContext = React.createContext<MenuItemClassNames | null>(null);
 const MenuGroupPositionContext = React.createContext({ isFirst: true });
 
@@ -157,9 +159,15 @@ export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) =>
   return (
     <MenuProvider value={api}>
       <MenuStyleContext.Provider value={styleValue}>
-        <view {...(ref ? { ref: ref as LynxViewRef } : {})} className={className} {...nativeProps}>
-          {children}
-        </view>
+        <MenuSizeContext.Provider value={resolvedSize}>
+          <view
+            {...(ref ? { ref: ref as LynxViewRef } : {})}
+            className={className}
+            {...nativeProps}
+          >
+            {children}
+          </view>
+        </MenuSizeContext.Provider>
       </MenuStyleContext.Provider>
     </MenuProvider>
   );
@@ -364,7 +372,8 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = otherProps;
-  const { size } = useMenuStyle("MenuItem");
+  const size = React.useContext(MenuSizeContext);
+  if (!size) throw new Error("<MenuItem/> must be rendered inside <MenuRoot/>.");
   const api = useMenuItem({
     disabled,
     bindtap,
@@ -381,13 +390,11 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     onTouchEnd: bindtouchend,
     onTouchCancel: bindtouchcancel,
   });
-  const classes = menuItem({
-    ...variantProps,
-    size,
-    tone,
-    disabled: api.disabled,
-    pressed: api.pressed,
-  });
+  // 하위 Body·Label·Description이 구독하므로 값이 같으면 같은 객체를 유지한다.
+  const classes = React.useMemo(
+    () => menuItem({ size, tone, disabled: api.disabled, pressed: api.pressed }),
+    [size, tone, api.disabled, api.pressed],
+  );
   const iconSlots = React.useMemo(
     () => ({
       classNames: { prefixIcon: classes.prefixIcon, suffixIcon: classes.suffixIcon },

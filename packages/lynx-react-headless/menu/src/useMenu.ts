@@ -163,15 +163,22 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     if (!positioned) setMounted(false);
   }, [open, positioned]);
 
+  // 항목·Trigger가 구독하는 `setOpen`이 열릴 때마다 바뀌지 않도록 열림 상태와 콜백은 ref로 읽는다.
+  const isControlled = openProp !== undefined;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
   const setOpen = useCallback(
     (nextOpen: boolean, details: MenuOpenChangeDetails) => {
       "background only";
       if (disabled && nextOpen) return;
-      if (nextOpen === open) return;
+      if (nextOpen === isOpenRef.current) return;
+      // 열림과 mount를 같은 렌더에 반영한다. effect에서 mount하면 Root와 구독 부품이 한 번 더 렌더된다.
+      // controlled이면 부모가 열지 않을 수 있으므로 `open`을 따라 effect가 mount한다.
+      if (nextOpen && !isControlled) setMounted(true);
       setOpenState(nextOpen);
-      onOpenChange?.(nextOpen, details);
+      onOpenChangeRef.current?.(nextOpen, details);
     },
-    [disabled, onOpenChange, open, setOpenState],
+    [disabled, isControlled, setOpenState],
   );
   const finishClose = useCallback((immediate = false) => {
     "background only";
@@ -205,10 +212,13 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     setPositionedEpoch(null);
   }, []);
 
+  // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
+  const isMounted = mounted || open;
+
   return useMemo(
     () => ({
       open,
-      mounted,
+      mounted: isMounted,
       positioned,
       disabled,
       placement,
@@ -234,7 +244,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     }),
     [
       open,
-      mounted,
+      isMounted,
       positioned,
       disabled,
       placement,
