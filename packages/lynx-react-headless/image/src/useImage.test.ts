@@ -1,11 +1,11 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useImage } from "./useImage";
 
 describe("useImage", () => {
   it("tracks load and error transitions without duplicate notifications", async () => {
-    const onLoadingStatusChange = vi.fn();
+    const onLoadingStatusChange = rs.fn();
     const { result } = renderHook(() => useImage({ src: "a.png", onLoadingStatusChange }));
     expect(result.current.loadingStatus).toBe("loading");
     await expectRenderSnapshot(() => act(() => result.current.handleLoad()), "load");
@@ -50,8 +50,8 @@ describe("useImage", () => {
   });
 
   it("uses the latest notification callback without replaying the status", () => {
-    const first = vi.fn();
-    const next = vi.fn();
+    const first = rs.fn();
+    const next = rs.fn();
     const { result, rerender } = renderHook(
       ({ onLoadingStatusChange }) => useImage({ src: "a.png", onLoadingStatusChange }),
       {

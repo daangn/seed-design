@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { createRef } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Text } from "../Text";
 import { Box } from "./Box";
@@ -63,7 +63,7 @@ function setGlobalProps(
 describe("Box", () => {
   afterEach(() => {
     setGlobalProps({});
-    vi.unstubAllGlobals();
+    rs.unstubAllGlobals();
   });
 
   it("resolves top and bottom safe area padding from global props", () => {
@@ -190,7 +190,7 @@ describe("Box", () => {
 
   it("keeps token styles, user overrides, native props, ref, and taps on the root view", () => {
     const ref = createRef<NodesRef>();
-    const onTap = vi.fn();
+    const onTap = rs.fn();
 
     render(
       <Box

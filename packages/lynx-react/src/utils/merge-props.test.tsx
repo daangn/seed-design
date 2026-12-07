@@ -1,6 +1,6 @@
 import { createRef, runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import { mergeProps } from "./merge-props";
 
 describe("mergeProps", () => {
@@ -37,10 +37,10 @@ describe("mergeProps", () => {
 
   it("preserves three refs across replacement and unmount", async () => {
     const ref = createRef<unknown>();
-    const cleanup = vi.fn();
-    const first = vi.fn(() => cleanup);
-    const next = vi.fn();
-    const observer = vi.fn();
+    const cleanup = rs.fn();
+    const first = rs.fn(() => cleanup);
+    const next = rs.fn();
+    const observer = rs.fn();
     function Example({ callback }: { callback: (value: unknown) => void | (() => void) }) {
       return <view {...mergeProps({ ref }, { ref: callback }, { ref: observer })} />;
     }
@@ -82,8 +82,8 @@ describe("mergeProps", () => {
         />
       );
     }
-    const report = vi.fn();
-    const next = vi.fn();
+    const report = rs.fn();
+    const next = rs.fn();
     const { container, rerender } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
@@ -134,7 +134,7 @@ describe("mergeProps", () => {
         </view>
       );
     }
-    const report = vi.fn();
+    const report = rs.fn();
     const { container, rerender } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,

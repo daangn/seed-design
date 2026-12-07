@@ -1,7 +1,7 @@
 import { useMainThreadRef, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { runWorkletCtx, type Worklet } from "@lynx-js/react/worklet-runtime/bindings";
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, rs } from "@rstest/core";
 import { ProgressCircle } from "./index";
 import { PullToRefresh } from "../PullToRefresh";
 
@@ -10,8 +10,8 @@ let now = 0;
 beforeEach(() => {
   frames = new Map();
   now = 0;
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(now);
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
   let next = 1;
   const mt = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
   mt["requestAnimationFrame"] = (callback: () => void) => {
@@ -21,7 +21,9 @@ beforeEach(() => {
   };
   mt["cancelAnimationFrame"] = (id: number) => frames.delete(id);
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  rs.useRealTimers();
+});
 function get(selector: string): HTMLElement {
   const element = elementTree.root?.querySelector<HTMLElement>(selector);
   if (!element) throw new Error(selector);
@@ -36,7 +38,7 @@ async function flush() {
 }
 async function frame(ms: number) {
   now += ms;
-  vi.setSystemTime(now);
+  rs.setSystemTime(now);
   for (const [id, callback] of [...frames]) {
     frames.delete(id);
     lynxTestingEnv.switchToMainThread();
@@ -209,7 +211,7 @@ describe("ProgressCircle MT 진행률", () => {
       try {
         runWorkletCtx(callback, [
           { params: { clientY: y, clientX: 100 }, currentTarget: { element: null } },
-          { __ConsumeGesture: vi.fn<() => void>() },
+          { __ConsumeGesture: rs.fn<() => void>() },
         ]);
       } finally {
         lynxTestingEnv.switchToBackgroundThread();

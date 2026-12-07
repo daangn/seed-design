@@ -1,0 +1,22 @@
+{
+  "name": "@seed-design/lynx-rstest-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./renders": {
+      "types": "./src/renders.d.mts",
+      "default": "./src/renders.mjs"
+    }
+  },
+  "peerDependencies": {
+    "@lynx-js/react": ">=0.125.0",
+    "@rstest/core": ">=0.12.0"
+  },
+  "devDependencies": {
+    "@lynx-js/react": "catalog:",
+    "@lynx-js/react-rsbuild-plugin": "catalog:",
+    "@rstest/core": "catalog:"
+  }
+}

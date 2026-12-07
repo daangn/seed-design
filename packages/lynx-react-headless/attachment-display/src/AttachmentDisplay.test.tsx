@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { useState, type ReactElement } from "@lynx-js/react";
 import { act, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   AttachmentDisplay,
   AttachmentDisplayItemProvider,
@@ -81,7 +81,7 @@ function renderedIds() {
 
 describe("AttachmentDisplay trigger", () => {
   it("calls the trigger callback once per tap and caps added entries at maxEntries", () => {
-    const onTrigger = vi.fn((api: UseAttachmentDisplayContext) =>
+    const onTrigger = rs.fn((api: UseAttachmentDisplayContext) =>
       api.addEntries([entry("b"), entry("c"), entry("d")]),
     );
     render(<Display defaultEntries={[entry("a")]} maxEntries={3} onTrigger={onTrigger} />);
@@ -106,7 +106,7 @@ describe("AttachmentDisplay trigger", () => {
   });
 
   it("does not clamp maxEntries to 1, so 0 keeps the trigger disabled", () => {
-    const onTrigger = vi.fn();
+    const onTrigger = rs.fn();
     render(<Display maxEntries={0} onTrigger={onTrigger} />);
 
     fireEvent.tap(element(".trigger"));
@@ -116,7 +116,7 @@ describe("AttachmentDisplay trigger", () => {
   });
 
   it("blocks the trigger when disabled or readOnly", () => {
-    const onTrigger = vi.fn();
+    const onTrigger = rs.fn();
     const { rerender } = render(<Display maxEntries={5} disabled onTrigger={onTrigger} />);
     fireEvent.tap(element(".trigger"));
     rerender(<Display maxEntries={5} readOnly onTrigger={onTrigger} />);
@@ -128,7 +128,7 @@ describe("AttachmentDisplay trigger", () => {
 
 describe("AttachmentDisplay actions", () => {
   function setup(props: UseAttachmentDisplayProps) {
-    const onEntriesChange = vi.fn();
+    const onEntriesChange = rs.fn();
     const hook = renderHook(
       (current: UseAttachmentDisplayProps) => useAttachmentDisplay({ onEntriesChange, ...current }),
       { initialProps: props },
@@ -237,7 +237,7 @@ describe("AttachmentDisplay actions", () => {
 describe("AttachmentDisplay controlled entries", () => {
   it("renders the parent value and follows external resets", () => {
     let setParent!: (entries: DisplayItemEntry[]) => void;
-    const onEntriesChange = vi.fn();
+    const onEntriesChange = rs.fn();
     function Parent() {
       const [entries, setEntries] = useState<DisplayItemEntry[]>([entry("a")]);
       setParent = setEntries;
@@ -267,7 +267,7 @@ describe("AttachmentDisplay controlled entries", () => {
   });
 
   it("keeps the parent value when the parent ignores a change", () => {
-    const onEntriesChange = vi.fn();
+    const onEntriesChange = rs.fn();
     render(
       <Display
         entries={[entry("a")]}
@@ -427,7 +427,7 @@ describe("AttachmentDisplay render scenarios", () => {
   });
 
   it("full", async () => {
-    const onTrigger = vi.fn();
+    const onTrigger = rs.fn();
     await mount(<Display defaultEntries={entries(3)} maxEntries={3} onTrigger={onTrigger} />);
     await expectRenderSnapshot(() => fireEvent.tap(element(".trigger"), {}), "tap full trigger");
     expect(onTrigger).not.toHaveBeenCalled();
@@ -438,7 +438,7 @@ describe("AttachmentDisplay render scenarios", () => {
     ["disabled", { disabled: true }, 2],
     ["readOnly", { readOnly: true }, 3],
   ])("%s", async (_, state, remaining) => {
-    const onTrigger = vi.fn();
+    const onTrigger = rs.fn();
     await mount(
       <Display defaultEntries={entries(3)} maxEntries={10} onTrigger={onTrigger} {...state} />,
     );

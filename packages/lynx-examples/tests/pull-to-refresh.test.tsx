@@ -1,7 +1,7 @@
 import { createEvent, fireEvent } from "@lynx-js/react/testing-library";
 import { runWorkletCtx, type Worklet } from "@lynx-js/react/worklet-runtime/bindings";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, beforeEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByLabel, getByText, type ScenarioView } from "./scenarios";
 
@@ -20,7 +20,7 @@ function triggerPull(content: GestureElement, distance: number) {
   const callbacks = new Map(
     content.gesture!.config.callbacks.map(({ name, callback }) => [name, callback]),
   );
-  const consume = vi.fn();
+  const consume = rs.fn();
   const run = (name: string, y: number) => {
     const callback = callbacks.get(name);
     if (!callback) throw new Error(`Missing gesture callback ${name}`);
@@ -52,8 +52,8 @@ function statusText(view: ScenarioView) {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
-  vi.setSystemTime(0);
+  rs.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+  rs.setSystemTime(0);
   const mt = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
   mt.__InvokeUIMethod = (
     _element: unknown,
@@ -64,14 +64,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 async function pullAndRefresh(view: ScenarioView) {
   const content = findPtrContent(view);
   await expectRenderSnapshot(() => triggerPull(content, 200), "pull to refresh");
   expect(statusText(view)).toContain("refresh 횟수: 1");
-  await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(1000), "complete refresh");
+  await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(1000), "complete refresh");
   expect(statusText(view)).toContain("refresh 완료");
 }
 
@@ -111,7 +111,7 @@ describeScenarios(
         triggerPull(content, 200);
       }, "pull inside pullable region");
       expect(statusText(view)).toContain("refresh 횟수: 1");
-      await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(1000), "complete refresh");
+      await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(1000), "complete refresh");
       expect(statusText(view)).toContain("refresh 완료");
     },
     tabs: async (view) => {

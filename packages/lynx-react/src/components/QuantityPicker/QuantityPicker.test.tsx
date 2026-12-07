@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
 import { AccessibilityElementScope } from "../../utils/accessibility";
@@ -259,7 +259,7 @@ describe("QuantityPicker", () => {
   });
 
   it("warns for unnamed independent elements and respects element overrides", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const { rerender } = render(
         <QuantityPicker.Root min={0} max={5}>
@@ -294,7 +294,7 @@ describe("QuantityPicker", () => {
   });
 
   it("does not warn inside an accessibility element scope or for a named remove action", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const { rerender } = render(
         <AccessibilityElementScope>

@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import * as React from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 import type { FloatProps } from "../../index";
 import { Float } from "./Float";
 
@@ -45,7 +45,7 @@ describe("Float", () => {
 
   it("forwards native props, children and refs while allowing style overrides", () => {
     const ref = React.createRef();
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <Float
         ref={ref}

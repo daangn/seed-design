@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { createRef, useMainThreadRef } from "@lynx-js/react";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import type { MainThread, NodesRef } from "@lynx-js/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { ScrollFog, type ScrollFogProps } from "./ScrollFog";
 
@@ -115,7 +115,7 @@ describe("ScrollFog", () => {
   });
 
   it("forwards root props, merges class and style, and keeps children and ref on the root", () => {
-    const bindtap = vi.fn();
+    const bindtap = rs.fn();
     const rootRef = createRef<NodesRef>();
     function Content() {
       const mainThreadRef = useMainThreadRef<MainThread.Element | null>(null);

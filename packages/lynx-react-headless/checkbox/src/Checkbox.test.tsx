@@ -2,8 +2,8 @@ import "@testing-library/jest-dom";
 import { useState, type ReactElement } from "@lynx-js/react";
 import { runOnBackground } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { Checkbox, useCheckboxContext } from "./index.js";
 
 function root() {
@@ -60,7 +60,7 @@ describe("Checkbox.Root", () => {
   });
 
   it("keeps the controlled value until the parent applies its own transform", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     function Parent() {
       const [checked, setChecked] = useState(false);
       return (
@@ -90,7 +90,7 @@ describe("Checkbox.Root", () => {
   });
 
   it("reports mixed while indeterminate and leaves clearing it to the parent", () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     const { rerender } = render(
       <Checkbox.Root className="checkbox" indeterminate checked onCheckedChange={onCheckedChange}>
         <State />
@@ -117,9 +117,9 @@ describe("Checkbox.Root", () => {
   });
 
   it("blocks press, tap and checked changes while disabled", async () => {
-    const onCheckedChange = vi.fn();
-    const tap = vi.fn();
-    const mainThreadTap = vi.fn();
+    const onCheckedChange = rs.fn();
+    const tap = rs.fn();
+    const mainThreadTap = rs.fn();
     function Example(props: { disabled?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
@@ -160,7 +160,7 @@ describe("Checkbox.Root", () => {
   });
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
-    const reports = { start: vi.fn(), end: vi.fn() };
+    const reports = { start: rs.fn(), end: rs.fn() };
     function Example() {
       function handleTouchStart() {
         "main thread";
@@ -217,7 +217,7 @@ describe("Checkbox.Root", () => {
   });
 
   it("requires Control to be rendered inside Root", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    rs.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Checkbox.Control />)).toThrow();
   });
 });
@@ -270,7 +270,7 @@ describe("Checkbox render scenarios", () => {
   });
 
   it("indeterminate", async () => {
-    const onCheckedChange = vi.fn();
+    const onCheckedChange = rs.fn();
     const view = await mount(<Example indeterminate checked onCheckedChange={onCheckedChange} />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap mixed");
     expect(onCheckedChange).toHaveBeenCalledWith(false);

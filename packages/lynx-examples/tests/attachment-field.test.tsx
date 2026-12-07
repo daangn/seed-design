@@ -1,6 +1,6 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { expect, rs } from "@rstest/core";
 
 import {
   describeScenarios,
@@ -66,16 +66,16 @@ describeScenarios(
       ).toBeNull();
     },
     "customizing-items": async (view) => {
-      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout"] });
       try {
         await expectRenderSnapshot(() => fireEvent.tap(triggerButton(view)), "select image");
         expect(removeButtons(view).length).toBe(1);
         expect(view.queryByText("대표사진")).not.toBeNull();
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(500), "finish upload");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(500), "finish upload");
         await expectRenderSnapshot(() => fireEvent.tap(removeButtons(view)[0]!), "remove image");
         expect(removeButtons(view).length).toBe(0);
       } finally {
-        vi.useRealTimers();
+        rs.useRealTimers();
       }
     },
     disabled: async (view) => {
@@ -124,18 +124,18 @@ describeScenarios(
       expect(removeButtons(view).length).toBe(2);
     },
     status: async (view) => {
-      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout"] });
       try {
         await expectRenderSnapshot(() => fireEvent.tap(triggerButton(view)), "start upload");
         expect(removeButtons(view).length).toBe(1);
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(250), "upload 50%");
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(250), "upload error");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(250), "upload 50%");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(250), "upload error");
         expect(view.queryByText("재시도")).not.toBeNull();
         await expectRenderSnapshot(() => fireEvent.tap(getByText(view, "재시도")), "retry upload");
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(500), "retry success");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(500), "retry success");
         expect(view.queryByText("재시도")).toBeNull();
       } finally {
-        vi.useRealTimers();
+        rs.useRealTimers();
       }
     },
     trigger: async (view) => {
@@ -155,15 +155,15 @@ describeScenarios(
       expect(view.queryByText('"small.txt": 크기가 1KB 미만입니다')).toBeNull();
     },
     "value-changes": async (view) => {
-      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout"] });
       try {
         await expectRenderSnapshot(() => fireEvent.tap(triggerButton(view)), "select file");
         expect(view.queryByText("onFileAccept: value-changes.txt")).not.toBeNull();
-        await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(500), "finish upload");
+        await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(500), "finish upload");
         await expectRenderSnapshot(() => fireEvent.tap(removeButtons(view)[0]!), "remove file");
         expect(removeButtons(view).length).toBe(0);
       } finally {
-        vi.useRealTimers();
+        rs.useRealTimers();
       }
     },
     "video-duration": async (view) => {

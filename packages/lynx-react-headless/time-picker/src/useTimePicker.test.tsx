@@ -1,6 +1,6 @@
 import { act, renderHook } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useTimePicker, type UseTimePickerProps } from "./index.js";
 
 function renderTimePicker(props: UseTimePickerProps = {}) {
@@ -62,7 +62,7 @@ describe("useTimePicker", () => {
   });
 
   it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const { result } = renderTimePicker({
       value: { hour: 10, minute: 13 },
       minuteStep: 10,
@@ -184,7 +184,7 @@ describe("useTimePicker", () => {
   });
 
   it("disabled에서는 변경하지 않는다", () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     const disabled = renderTimePicker({
       defaultValue: { hour: 10, minute: 0 },
       onValueChange,
@@ -237,7 +237,7 @@ describe("useTimePicker render scenarios", () => {
   });
 
   it("controlled value prop change", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     let hook!: ReturnType<typeof renderTimePicker>;
     await expectRenderSnapshot(() => {
       hook = renderTimePicker({ value: { hour: 9, minute: 0 }, onValueChange });
@@ -256,7 +256,7 @@ describe("useTimePicker render scenarios", () => {
   });
 
   it("disabled", async () => {
-    const onValueChange = vi.fn();
+    const onValueChange = rs.fn();
     let hook!: ReturnType<typeof renderTimePicker>;
     await expectRenderSnapshot(() => {
       hook = renderTimePicker({

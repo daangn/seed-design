@@ -1,7 +1,7 @@
 import type { ReactNode } from "@lynx-js/react";
 import { renderHook } from "@lynx-js/react/testing-library";
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, rs } from "@rstest/core";
 
 import { useSafeArea } from "../hooks/useSafeArea";
 import { useSeedClassName } from "../hooks/useSeedClassName";
@@ -35,7 +35,7 @@ describe("useSeedContext", () => {
   beforeEach(() => {
     setGlobalProps({});
     resetDeprecatedGlobalPropWarnings();
-    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warn = rs.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -166,11 +166,11 @@ describe("useSeedClassName", () => {
   beforeEach(() => {
     setGlobalProps({});
     resetDeprecatedGlobalPropWarnings();
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    rs.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it("uses the provider color scheme and follows changes", () => {

@@ -1,17 +1,14 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
-import type * as LynxUiCommon from "@lynx-js/lynx-ui-common";
+import { describe, expect, it, rs } from "@rstest/core";
+import * as actualLynxUiCommon from "@lynx-js/lynx-ui-common" with { rstest: "importActual" };
 
 import * as Slider from "./Slider.namespace";
 
-vi.mock("@lynx-js/lynx-ui-common", async (importOriginal) => {
-  const actual = await importOriginal<typeof LynxUiCommon>();
-  return {
-    ...actual,
-    getRectByRef: vi.fn(() => Promise.resolve({ left: 10, width: 100 })),
-  };
-});
+rs.mock("@lynx-js/lynx-ui-common", () => ({
+  ...actualLynxUiCommon,
+  getRectByRef: rs.fn(() => Promise.resolve({ left: 10, width: 100 })),
+}));
 
 // 값·drag·측정 동작은 @seed-design/lynx-react-slider에서 검증한다. 여기서는 recipe 조립을 확인한다.
 describe("Slider", () => {
@@ -55,7 +52,7 @@ describe("Slider", () => {
   });
 
   it("commits a drag on the styled root once at touch end", async () => {
-    const onValuesCommit = vi.fn();
+    const onValuesCommit = rs.fn();
     const view = render(
       <Slider.Root values={[20]} onValuesCommit={onValuesCommit}>
         <Slider.Control>
@@ -79,7 +76,7 @@ describe("Slider", () => {
   });
 
   it("keeps a disabled thumb inert while allowing a user accessibility override", () => {
-    const onValuesChange = vi.fn();
+    const onValuesChange = rs.fn();
     const { container } = render(
       <Slider.Root defaultValues={[20]} disabled onValuesChange={onValuesChange}>
         <Slider.Control>

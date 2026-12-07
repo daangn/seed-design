@@ -1,7 +1,7 @@
 import type { ComponentType } from "@lynx-js/react";
 import { render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { beforeEach, describe, expect, it } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { beforeEach, describe, expect, it } from "@rstest/core";
 
 export type ScenarioView = ReturnType<typeof render>;
 

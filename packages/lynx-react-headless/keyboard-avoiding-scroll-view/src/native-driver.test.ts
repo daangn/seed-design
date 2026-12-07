@@ -1,5 +1,5 @@
 import type { NodesRef } from "@lynx-js/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import {
   lynxKeyboardAvoidingNativeDriver,
@@ -27,13 +27,13 @@ afterEach(() => {
 });
 
 function createNode(onInvoke?: (options: Parameters<NodesRef["invoke"]>[0]) => void) {
-  const exec = vi.fn();
+  const exec = rs.fn();
   const query = { exec } as unknown as ReturnType<NodesRef["invoke"]>;
-  const invoke = vi.fn((options: Parameters<NodesRef["invoke"]>[0]) => {
+  const invoke = rs.fn((options: Parameters<NodesRef["invoke"]>[0]) => {
     onInvoke?.(options);
     return query;
   });
-  const setNativeProps = vi.fn(() => query);
+  const setNativeProps = rs.fn(() => query);
   const node = { invoke, setNativeProps } as unknown as NodesRef;
 
   return { exec, invoke, node, setNativeProps };

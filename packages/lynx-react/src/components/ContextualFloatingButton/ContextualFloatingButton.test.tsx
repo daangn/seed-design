@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, getQueriesForElement, render } from "@lynx-js/react/testing-library";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, rs } from "@rstest/core";
 
 import { ContextualFloatingButton } from "./ContextualFloatingButton";
 
@@ -29,7 +29,7 @@ function getContextualFloatingButtonRoot() {
 
 describe("ContextualFloatingButton", () => {
   it("preserves its label under the loading indicator while blocking taps", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <ContextualFloatingButton loading bindtap={onTap}>
         저장하기
@@ -47,7 +47,7 @@ describe("ContextualFloatingButton", () => {
   });
 
   it("taps normally again after loading ends", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     const { rerender } = render(
       <ContextualFloatingButton loading bindtap={onTap}>
         저장하기
@@ -68,7 +68,7 @@ describe("ContextualFloatingButton", () => {
   });
 
   it("blocks taps and exposes disabled accessibility state when disabled", () => {
-    const onTap = vi.fn();
+    const onTap = rs.fn();
     render(
       <ContextualFloatingButton disabled bindtap={onTap}>
         저장하기

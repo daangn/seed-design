@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import type { ReactElement } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import {
   FileUpload,
   FileUploadItemProvider,
@@ -76,8 +76,8 @@ function names() {
 
 describe("FileUpload picker", () => {
   it("adds validated files from an async picker and reports rejections", async () => {
-    const onFileAccept = vi.fn();
-    const onFileReject = vi.fn();
+    const onFileAccept = rs.fn();
+    const onFileReject = rs.fn();
     render(
       <Upload
         maxFiles={3}
@@ -128,7 +128,7 @@ describe("FileUpload picker", () => {
   });
 
   it("keeps entries when the picker throws, rejects, or is cancelled", async () => {
-    const onSelectError = vi.fn();
+    const onSelectError = rs.fn();
     const results: Array<() => NativeFile[] | Promise<NativeFile[]>> = [
       () => {
         throw new Error("sync");
@@ -159,7 +159,7 @@ describe("FileUpload picker", () => {
 
   it("ignores a stale request and results that arrive after unmount", async () => {
     const pending: Array<PromiseWithResolvers<NativeFile[]>> = [];
-    const onSelectError = vi.fn();
+    const onSelectError = rs.fn();
     const { unmount } = render(
       <Upload
         maxFiles={3}
@@ -188,7 +188,7 @@ describe("FileUpload picker", () => {
 
   it("clamps maxFiles to 1 and replaces the entry in single mode", () => {
     let api: UseFileUploadContext | undefined;
-    const onFileReject = vi.fn();
+    const onFileReject = rs.fn();
     render(
       <Upload
         maxFiles={0}
@@ -268,7 +268,7 @@ describe("FileUpload guards", () => {
 
   it("reorders only valid, distinct indices while editable", () => {
     let api: UseFileUploadContext | undefined;
-    const onChange = vi.fn();
+    const onChange = rs.fn();
     const props = {
       maxFiles: 3,
       defaultAcceptedFileEntries: entries(),
@@ -391,7 +391,7 @@ describe("FileUpload render scenarios", () => {
   });
 
   it("disabled and readOnly", async () => {
-    const onSelectFiles = vi.fn(() => [file("added.txt")]);
+    const onSelectFiles = rs.fn(() => [file("added.txt")]);
     await mount(
       <Upload
         disabled

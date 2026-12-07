@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import * as React from "@lynx-js/react";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { describe, expect, it, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { describe, expect, it, rs } from "@rstest/core";
 import { useCollapsibleTrigger } from "@seed-design/lynx-react-collapsible";
 import { Accordion } from "./index.js";
 
@@ -79,7 +79,7 @@ describe("Accordion headless components", () => {
   });
 
   it("reports controlled changes without changing rendered values", () => {
-    const onValuesChange = vi.fn();
+    const onValuesChange = rs.fn();
     render(<TestAccordion values={[]} onValuesChange={onValuesChange} />);
     tap(".first-trigger");
     expect(onValuesChange).toHaveBeenCalledWith(["first"]);
@@ -100,7 +100,7 @@ describe("Accordion headless components", () => {
   it.each(["root", "item"] as const)(
     "blocks tap and pressed feedback when the %s is disabled",
     (scope) => {
-      const onValuesChange = vi.fn();
+      const onValuesChange = rs.fn();
       render(
         <Accordion.Root onValuesChange={onValuesChange} disabled={scope === "root"}>
           <Accordion.Item value="first" disabled={scope === "item"}>

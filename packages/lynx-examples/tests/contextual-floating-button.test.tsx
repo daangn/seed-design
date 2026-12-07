@@ -1,11 +1,11 @@
 import { fireEvent } from "@lynx-js/react/testing-library";
-import { expectRenderSnapshot } from "@seed-design/lynx-vitest-config/renders";
-import { afterEach, expect, vi } from "vitest";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { afterEach, expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByText, mountOnly, type ScenarioView } from "./scenarios";
 
 afterEach(() => {
-  vi.useRealTimers();
+  rs.useRealTimers();
 });
 
 function isLoading(view: ScenarioView) {
@@ -26,13 +26,13 @@ describeScenarios(
     "icon-only": mountOnly,
     "float-composition": mountOnly,
     loading: async (view) => {
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      rs.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       await expectRenderSnapshot(
         () => fireEvent.tap(getByText(view, "시간이 걸리는 액션")),
         "start loading",
       );
       expect(isLoading(view)).toBe(true);
-      await expectRenderSnapshot(() => vi.advanceTimersByTimeAsync(2000), "finish loading");
+      await expectRenderSnapshot(() => rs.advanceTimersByTimeAsync(2000), "finish loading");
       expect(isLoading(view)).toBe(false);
     },
   },
