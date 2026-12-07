@@ -273,6 +273,10 @@ const ActivityHome: StaticActivityComponentType<"ActivityHome"> = ({ params }) =
         { title: "Swipeable Tabs", ...to("ActivitySwipeableTabs", {}) },
         { title: "Tabs autoHeight와 지연 로딩", ...to("ActivityTabsAutoHeightLazy", {}) },
         { title: "Chip Tabs와 Scroll Fog", ...to("ActivityChipTabsScrollFog", {}) },
+        {
+          title: "Chip Tabs swipeable=false",
+          ...to("ActivityChipTabsSwipeDisabled", {}),
+        },
         { title: "Pagination", ...to("ActivityPagination", {}) },
         {
           title: "Side Navigation",
