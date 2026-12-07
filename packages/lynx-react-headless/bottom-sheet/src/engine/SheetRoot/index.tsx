@@ -18,7 +18,7 @@ import { useMemoizedFn } from "@lynx-js/lynx-ui-common";
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
 import { useMotionValueRef } from "@lynx-js/motion/mini";
 
-import { SheetContext } from "../context";
+import { SheetContext, SheetControlsContext, SheetLayerStateContext } from "../context";
 import type { SheetLayerSize, SheetMethods } from "../context";
 import type { SheetRootProps, SheetRootRef } from "../types";
 import { resolveSheetSide } from "../utils";
@@ -206,5 +206,24 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
       ],
     );
 
-    return <SheetContext.Provider value={contextValue}>{children}</SheetContext.Provider>;
+    const layerState = useMemo(() => ({ mounted, forceMount }), [mounted, forceMount]);
+    const controls = useMemo(
+      () => ({
+        sheetProgress,
+        setUncontrolledShow,
+        onShowChange: handleShowChange,
+        presenceStateMTRef,
+        enableRTL,
+        setLayerSize,
+      }),
+      [sheetProgress, handleShowChange, presenceStateMTRef, enableRTL, setLayerSize],
+    );
+
+    return (
+      <SheetContext.Provider value={contextValue}>
+        <SheetLayerStateContext.Provider value={layerState}>
+          <SheetControlsContext.Provider value={controls}>{children}</SheetControlsContext.Provider>
+        </SheetLayerStateContext.Provider>
+      </SheetContext.Provider>
+    );
   });

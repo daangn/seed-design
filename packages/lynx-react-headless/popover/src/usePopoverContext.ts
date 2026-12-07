@@ -1,11 +1,43 @@
-import { createContext, useContext, useSyncExternalStore, type Provider } from "@lynx-js/react";
+import {
+  createContext,
+  createElement,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+  type Provider,
+  type ProviderProps,
+} from "@lynx-js/react";
+import { PopoverPartsContext, usePopoverParts } from "./popoverParts.js";
 import type { PopoverPositionSnapshot, UsePopoverReturn } from "./usePopover.js";
 
 export interface UsePopoverContext extends UsePopoverReturn {}
 
 const PopoverContext = createContext<UsePopoverContext | null>(null);
 
-export const PopoverProvider: Provider<UsePopoverContext | null> = PopoverContext.Provider;
+/** `usePopover` 결과를 하위 요소에 전달합니다. Arrow·CloseButton에는 열림 상태와 무관한 값만 따로 전달합니다. */
+// Context Provider와 같은 props를 받는 함수 컴포넌트다. 공개 타입은 기존 `Provider`로 유지한다.
+export const PopoverProvider = function PopoverProvider({
+  value,
+  children,
+}: ProviderProps<UsePopoverContext | null>) {
+  const side = value?.side;
+  const arrowRef = value?.arrowRef;
+  const requestPositionUpdate = value?.requestPositionUpdate;
+  const positionStore = value?.positionStore;
+  const setOpen = value?.setOpen;
+  const parts = useMemo(
+    () =>
+      side && arrowRef && requestPositionUpdate && positionStore && setOpen
+        ? { side, arrowRef, requestPositionUpdate, positionStore, setOpen }
+        : null,
+    [side, arrowRef, requestPositionUpdate, positionStore, setOpen],
+  );
+  return createElement(
+    PopoverContext.Provider,
+    { value },
+    createElement(PopoverPartsContext.Provider, { value: parts }, children),
+  );
+} as unknown as Provider<UsePopoverContext | null>;
 
 /**
  * PopoverRoot가 내려준 `usePopover` 결과를 하위 요소에서 읽습니다.
@@ -32,6 +64,6 @@ export function usePopoverPosition<T>(selector: (snapshot: PopoverPositionSnapsh
 export function usePopoverPosition<T>(
   selector: (snapshot: PopoverPositionSnapshot) => T = (snapshot) => snapshot as T,
 ): T {
-  const { positionStore } = usePopoverContext();
+  const { positionStore } = usePopoverParts();
   return useSyncExternalStore(positionStore.subscribe, () => selector(positionStore.getSnapshot()));
 }

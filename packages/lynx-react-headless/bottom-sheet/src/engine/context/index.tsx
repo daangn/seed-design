@@ -114,6 +114,39 @@ export const SheetContext: Context<SheetContextValue> = createContext<SheetConte
   registerMethods: noop,
 });
 
+/** SheetView가 쓰는 mount 상태다. `show`는 넣지 않는다. */
+export type SheetLayerStateValue = Pick<SheetContextValue, "mounted" | "forceMount">;
+
+/** Backdrop·레이어 view가 쓰는 값이다. SheetRoot가 사는 동안 바뀌지 않는다. */
+export type SheetControlsValue = Pick<
+  SheetContextValue,
+  | "sheetProgress"
+  | "setUncontrolledShow"
+  | "onShowChange"
+  | "presenceStateMTRef"
+  | "enableRTL"
+  | "setLayerSize"
+>;
+
+// 전체 context를 구독하면 `show`·레이어 크기가 바뀔 때마다 쓰지 않는 부품도 따로 commit한다.
+export const SheetLayerStateContext: Context<SheetLayerStateValue> =
+  createContext<SheetLayerStateValue>({ mounted: false, forceMount: false });
+
+// @ts-expect-error TS2345: 실제 sheetProgress는 SheetRoot의 Provider에서 제공한다.
+export const SheetControlsContext: Context<SheetControlsValue> = createContext<SheetControlsValue>({
+  enableRTL: false,
+  setLayerSize: noop,
+  setUncontrolledShow: noop,
+});
+
+export function useSheetLayerState(): SheetLayerStateValue {
+  return useContext(SheetLayerStateContext);
+}
+
+export function useSheetControls(): SheetControlsValue {
+  return useContext(SheetControlsContext);
+}
+
 export function useSheetContext() {
   const context = useContext(SheetContext);
   if (!context) {

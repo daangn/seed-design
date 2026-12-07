@@ -19,6 +19,7 @@ import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 import { usePopover, type UsePopoverProps } from "./usePopover.js";
 import { usePopoverCloseButton, type UsePopoverCloseButtonProps } from "./usePopoverCloseButton.js";
 import { PopoverProvider, usePopoverContext, usePopoverPosition } from "./usePopoverContext.js";
+import { usePopoverParts } from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 /** 위치 style을 합치는 파트는 객체 style만 받습니다. */
@@ -688,7 +689,7 @@ export interface PopoverArrowProps extends StyledViewProps {
  */
 export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props, ref) => {
   const { children, style, size, tipHeight, ...nativeProps } = props;
-  const { side, arrowRef, requestPositionUpdate } = usePopoverContext();
+  const { side, arrowRef, requestPositionUpdate } = usePopoverParts();
   // 화살표 offset만 구독해, 기준 요소를 따라 레이어만 움직일 때는 다시 렌더링하지 않습니다.
   const arrowLeft = usePopoverPosition((snapshot) => snapshot.position?.arrow?.left);
   const arrowTop = usePopoverPosition((snapshot) => snapshot.position?.arrow?.top);

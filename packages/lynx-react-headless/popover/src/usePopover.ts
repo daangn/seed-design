@@ -241,14 +241,20 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     if (!positioned) setMounted(false);
   }, [open, positioned]);
 
+  const isControlled = openProp !== undefined;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
   const setOpen = useCallback(
     (nextOpen: boolean) => {
       "background only";
-      if (nextOpen === open) return;
+      if (nextOpen === isOpenRef.current) return;
+      // 열림과 mount를 같은 렌더에 반영한다. effect에서 mount하면 Root와 구독 부품이 한 번 더 렌더된다.
+      // controlled이면 부모가 열지 않을 수 있으므로 `open`을 따라 effect가 mount한다.
+      if (nextOpen && !isControlled) setMounted(true);
       setOpenState(nextOpen);
-      onOpenChange?.(nextOpen);
+      onOpenChangeRef.current?.(nextOpen);
     },
-    [onOpenChange, open, setOpenState],
+    [isControlled, setOpenState],
   );
   const resetPosition = useCallback(() => {
     setPositionSnapshot(EMPTY_POSITION);
@@ -297,11 +303,13 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     positionRevisionRef.current += 1;
   }, []);
   const side = (measuredPlacement ?? placement).split("-")[0] as Side;
+  // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
+  const isMounted = mounted || open;
 
   return useMemo(
     () => ({
       open,
-      mounted,
+      mounted: isMounted,
       positioned,
       side,
       positionStore,
@@ -329,7 +337,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     }),
     [
       open,
-      mounted,
+      isMounted,
       positioned,
       side,
       positionStore,

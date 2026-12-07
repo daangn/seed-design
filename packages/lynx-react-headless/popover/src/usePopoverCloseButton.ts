@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
-import { usePopoverContext } from "./usePopoverContext.js";
+import { usePopoverParts } from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
@@ -51,7 +51,7 @@ export function usePopoverCloseButton(
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits = "button",
   } = props;
-  const { setOpen } = usePopoverContext();
+  const { setOpen } = usePopoverParts();
   const handleTap = useCallback<TapHandler>(
     (...args) => {
       "background only";

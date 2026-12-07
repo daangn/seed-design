@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
-import { useMenuContext } from "./useMenuContext.js";
+import { useMenuItemActions } from "./menuItemActions.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
@@ -56,7 +56,7 @@ export function useMenuItem(props: UseMenuItemProps = {}): UseMenuItemReturn {
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   } = props;
-  const { disabled: menuDisabled, setOpen } = useMenuContext();
+  const { disabled: menuDisabled, setOpen } = useMenuItemActions();
   const disabled = menuDisabled || disabledProp;
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
