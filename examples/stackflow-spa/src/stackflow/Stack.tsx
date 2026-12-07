@@ -127,6 +127,9 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivityTimePicker: lazy(() => import("../activities/ActivityTimePicker")),
     ActivityWheelPicker: lazy(() => import("../activities/ActivityWheelPicker")),
     ActivityChipTabsScrollFog: lazy(() => import("../activities/ActivityChipTabsScrollFog")),
+    ActivityChipTabsSwipeDisabled: lazy(
+      () => import("../activities/ActivityChipTabsSwipeDisabled"),
+    ),
     ActivityAttachmentField: lazy(() => import("../activities/ActivityAttachmentField")),
     ActivityAttachmentDisplayField: lazy(
       () => import("../activities/ActivityAttachmentDisplayField"),

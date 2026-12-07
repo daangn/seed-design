@@ -95,6 +95,7 @@ export const config = defineConfig({
     { route: "/time-picker", name: "ActivityTimePicker" },
     { route: "/wheel-picker", name: "ActivityWheelPicker" },
     { route: "/chip-tabs-scroll-fog", name: "ActivityChipTabsScrollFog" },
+    { route: "/chip-tabs-swipe-disabled", name: "ActivityChipTabsSwipeDisabled" },
     { route: "/attachment-field", name: "ActivityAttachmentField" },
     { route: "/attachment-display-field", name: "ActivityAttachmentDisplayField" },
     { route: "/form", name: "ActivityForm" },
