@@ -173,7 +173,12 @@ export function useTabsList({ children, scrollAlign = "start", viewportInsets }:
   const handleListLayoutChange = React.useCallback<ScrollViewLayoutChangeHandler>((event) => {
     "background only";
     const width = getTabsLayoutWidth(event);
-    if (width !== null && width > 0 && metricsRef.current.viewportWidth !== width) {
+    if (width === 0) {
+      // 조상이 `display: none`이면 native scroll-view가 스크롤 위치를 0으로 되돌린다. 다시 보일 때의 폭을
+      // 새 측정으로 받아 선택한 trigger로 애니메이션 없이 다시 정렬한다.
+      metricsRef.current.viewportWidth = null;
+      skipsNextScrollAnimationRef.current = true;
+    } else if (width !== null && metricsRef.current.viewportWidth !== width) {
       metricsRef.current.viewportWidth = width;
       setGeometryRevision((revision) => revision + 1);
     }

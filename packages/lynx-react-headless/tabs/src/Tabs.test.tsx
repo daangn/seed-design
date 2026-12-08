@@ -379,21 +379,51 @@ describe("Tabs headless", () => {
     expect(getByTestId("indicator")).toHaveStyle({ display: "none" });
     expect(state()).toEqual({ isMeasured: false });
 
+    // 첫 측정 전에 폭 0이 보고되면 여전히 미측정 상태다.
+    fireLayoutChange(getTrigger(container, "one"), 0);
+    fireLayoutChange(getTrigger(container, "two"), 0);
+    expect(state()).toEqual({ isMeasured: false });
+
+    fireLayoutChange(getTrigger(container, "two"), 100);
+    expect(state()).toEqual({ isMeasured: false });
+
+    fireLayoutChange(getTrigger(container, "one"), 80);
+    expect(state()).toEqual({ isMeasured: true });
+  });
+
+  it("keeps the last trigger widths while an ancestor hides the list", () => {
+    function IndicatorProbe() {
+      const { isMeasured, indicatorProps } = useTabsIndicator();
+      return (
+        <text data-testid="indicator-state">
+          {JSON.stringify({ isMeasured, style: indicatorProps.style })}
+        </text>
+      );
+    }
+    const { container } = render(
+      <Tabs.Root defaultValue="two">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+          <Tabs.Trigger value="three">three</Tabs.Trigger>
+        </Tabs.List>
+        <IndicatorProbe />
+      </Tabs.Root>,
+    );
     fireLayoutChange(getTrigger(container, "one"), 80);
     fireLayoutChange(getTrigger(container, "two"), 100);
-    expect(state()).toEqual({ isMeasured: true });
+    fireLayoutChange(getTrigger(container, "three"), 90);
 
-    // 조상이 `display: none`이 되면 모든 trigger가 폭 0을 보고한다.
+    // 조상이 `display: none`이 되면 trigger가 폭 0을 보고하고, 다시 보일 때 일부 trigger만 다시 보고할 수 있다.
     fireLayoutChange(getTrigger(container, "one"), 0);
     fireLayoutChange(getTrigger(container, "two"), 0);
     fireLayoutChange(getTrigger(container, "three"), 0);
-    expect(state()).toEqual({ isMeasured: false });
+    fireLayoutChange(getTrigger(container, "three"), 90);
 
-    fireLayoutChange(getTrigger(container, "two"), 100);
-    expect(state()).toEqual({ isMeasured: false });
-
-    fireLayoutChange(getTrigger(container, "one"), 80);
-    expect(state()).toEqual({ isMeasured: true });
+    expect(getProbeState(container, "indicator-state")).toEqual({
+      isMeasured: true,
+      style: { transform: "translateX(80px)", width: "100px" },
+    });
   });
 
   it("changes an uncontrolled value when a trigger is tapped", () => {

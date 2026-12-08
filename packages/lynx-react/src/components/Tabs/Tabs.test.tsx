@@ -462,20 +462,21 @@ describe("Tabs", () => {
     }
   });
 
-  it("hides the indicator with a recipe class while trigger widths are zero", () => {
+  it("hides the indicator with a recipe class until trigger widths are measured and keeps it shown on zero width", () => {
     const { container } = render(<BasicTabs defaultValue="two" />);
     const triggers = container.querySelectorAll(".seed-tabs__trigger");
     const indicator = () => container.querySelector(".seed-tabs__indicator");
     expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_false");
+    expect(indicator()).not.toHaveStyle({ display: "none" });
 
     fireNativeEvent(triggers[0], "layoutchange", { width: 80 });
     fireNativeEvent(triggers[1], "layoutchange", { width: 100 });
     expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_true");
 
+    // 조상이 숨겨져 폭 0이 보고돼도 측정 상태를 유지한다.
     fireNativeEvent(triggers[0], "layoutchange", { width: 0 });
     fireNativeEvent(triggers[1], "layoutchange", { width: 0 });
-    expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_false");
-    expect(indicator()).not.toHaveStyle({ display: "none" });
+    expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_true");
   });
 
   it("tags the root as a Rootage tablist and each trigger as a Rootage tab", () => {
