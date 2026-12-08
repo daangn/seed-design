@@ -1,5 +1,5 @@
 import './chip-tabs.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const chipTabsSlotNames = [
   [
@@ -63,15 +63,24 @@ export const chipTabsVariantMap = {
 
 export const chipTabsVariantKeys = Object.keys(chipTabsVariantMap);
 
+const chipTabsCache = new Map();
+
 export function chipTabs(props) {
-  return Object.fromEntries(
-    chipTabsSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, chipTabsVariantMap);
+  const cached = key === undefined ? undefined : chipTabsCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      chipTabsSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) chipTabsCache.set(key, result);
+  return result;
 }
 
 Object.assign(chipTabs, { splitVariantProps: (props) => splitVariantProps(props, chipTabsVariantMap) });

@@ -1,5 +1,5 @@
 import './action-button.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "variant": "brandSolid",
@@ -66,12 +66,20 @@ export const actionButtonVariantMap = {
 
 export const actionButtonVariantKeys = Object.keys(actionButtonVariantMap);
 
+const actionButtonCache = new Map();
+
 export function actionButton(props) {
-  return createClassName(
+  const key = getVariantKey(props, actionButtonVariantMap);
+  const cached = key === undefined ? undefined : actionButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-action-button",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) actionButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(actionButton, { splitVariantProps: (props) => splitVariantProps(props, actionButtonVariantMap) });

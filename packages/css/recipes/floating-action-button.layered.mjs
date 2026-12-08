@@ -1,5 +1,5 @@
 import './floating-action-button.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const floatingActionButtonSlotNames = [
   [
@@ -31,15 +31,24 @@ export const floatingActionButtonVariantMap = {
 
 export const floatingActionButtonVariantKeys = Object.keys(floatingActionButtonVariantMap);
 
+const floatingActionButtonCache = new Map();
+
 export function floatingActionButton(props) {
-  return Object.fromEntries(
-    floatingActionButtonSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, floatingActionButtonVariantMap);
+  const cached = key === undefined ? undefined : floatingActionButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      floatingActionButtonSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) floatingActionButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(floatingActionButton, { splitVariantProps: (props) => splitVariantProps(props, floatingActionButtonVariantMap) });

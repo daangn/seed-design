@@ -1,5 +1,5 @@
 import './notification-badge.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const notificationBadgeSlotNames = [
   [
@@ -27,15 +27,24 @@ export const notificationBadgeVariantMap = {
 
 export const notificationBadgeVariantKeys = Object.keys(notificationBadgeVariantMap);
 
+const notificationBadgeCache = new Map();
+
 export function notificationBadge(props) {
-  return Object.fromEntries(
-    notificationBadgeSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, notificationBadgeVariantMap);
+  const cached = key === undefined ? undefined : notificationBadgeCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      notificationBadgeSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) notificationBadgeCache.set(key, result);
+  return result;
 }
 
 Object.assign(notificationBadge, { splitVariantProps: (props) => splitVariantProps(props, notificationBadgeVariantMap) });

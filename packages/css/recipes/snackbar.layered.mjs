@@ -1,5 +1,5 @@
 import './snackbar.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const snackbarSlotNames = [
   [
@@ -40,15 +40,24 @@ export const snackbarVariantMap = {
 
 export const snackbarVariantKeys = Object.keys(snackbarVariantMap);
 
+const snackbarCache = new Map();
+
 export function snackbar(props) {
-  return Object.fromEntries(
-    snackbarSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, snackbarVariantMap);
+  const cached = key === undefined ? undefined : snackbarCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      snackbarSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) snackbarCache.set(key, result);
+  return result;
 }
 
 Object.assign(snackbar, { splitVariantProps: (props) => splitVariantProps(props, snackbarVariantMap) });

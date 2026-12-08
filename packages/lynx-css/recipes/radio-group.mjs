@@ -1,5 +1,5 @@
 import './radio-group.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const radioGroupSlotNames = [
   [
@@ -20,15 +20,24 @@ export const radioGroupVariantMap = {};
 
 export const radioGroupVariantKeys = Object.keys(radioGroupVariantMap);
 
+const radioGroupCache = new Map();
+
 export function radioGroup(props) {
-  return Object.fromEntries(
-    radioGroupSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, radioGroupVariantMap);
+  const cached = key === undefined ? undefined : radioGroupCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      radioGroupSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) radioGroupCache.set(key, result);
+  return result;
 }
 
 Object.assign(radioGroup, { splitVariantProps: (props) => splitVariantProps(props, radioGroupVariantMap) });

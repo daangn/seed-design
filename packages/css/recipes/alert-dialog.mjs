@@ -1,5 +1,5 @@
 import './alert-dialog.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const alertDialogSlotNames = [
   [
@@ -50,15 +50,24 @@ export const alertDialogVariantMap = {
 
 export const alertDialogVariantKeys = Object.keys(alertDialogVariantMap);
 
+const alertDialogCache = new Map();
+
 export function alertDialog(props) {
-  return Object.fromEntries(
-    alertDialogSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, alertDialogVariantMap);
+  const cached = key === undefined ? undefined : alertDialogCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      alertDialogSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) alertDialogCache.set(key, result);
+  return result;
 }
 
 Object.assign(alertDialog, { splitVariantProps: (props) => splitVariantProps(props, alertDialogVariantMap) });

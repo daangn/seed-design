@@ -34,6 +34,21 @@ export function mergeVariants(a, b) {
   return result;
 }
 
+// Returns a key that identifies the class names \`mergeVariants\` + \`createClassName\` produce for \`props\`,
+// or undefined when props holds a key or value outside \`variantMap\`. Prop order is part of the key
+// because it decides class order.
+export function getVariantKey(props, variantMap) {
+  let key = "";
+  for (const k in props) {
+    const value = props[k];
+    if (value == null) continue;
+    const index = Object.prototype.hasOwnProperty.call(variantMap, k) ? variantMap[k].indexOf(value) : -1;
+    if (index === -1) return undefined;
+    key += k + ":" + index + ";";
+  }
+  return key;
+}
+
 export function splitVariantProps(props, variantMap) {
   const variantProps = {};
   const otherProps = {};

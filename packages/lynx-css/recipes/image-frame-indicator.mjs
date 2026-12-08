@@ -1,5 +1,5 @@
 import './image-frame-indicator.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const imageFrameIndicatorSlotNames = [
   [
@@ -20,15 +20,24 @@ export const imageFrameIndicatorVariantMap = {};
 
 export const imageFrameIndicatorVariantKeys = Object.keys(imageFrameIndicatorVariantMap);
 
+const imageFrameIndicatorCache = new Map();
+
 export function imageFrameIndicator(props) {
-  return Object.fromEntries(
-    imageFrameIndicatorSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, imageFrameIndicatorVariantMap);
+  const cached = key === undefined ? undefined : imageFrameIndicatorCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      imageFrameIndicatorSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) imageFrameIndicatorCache.set(key, result);
+  return result;
 }
 
 Object.assign(imageFrameIndicator, { splitVariantProps: (props) => splitVariantProps(props, imageFrameIndicatorVariantMap) });

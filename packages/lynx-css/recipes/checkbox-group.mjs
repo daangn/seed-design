@@ -1,5 +1,5 @@
 import './checkbox-group.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const checkboxGroupSlotNames = [
   [
@@ -20,15 +20,24 @@ export const checkboxGroupVariantMap = {};
 
 export const checkboxGroupVariantKeys = Object.keys(checkboxGroupVariantMap);
 
+const checkboxGroupCache = new Map();
+
 export function checkboxGroup(props) {
-  return Object.fromEntries(
-    checkboxGroupSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, checkboxGroupVariantMap);
+  const cached = key === undefined ? undefined : checkboxGroupCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      checkboxGroupSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) checkboxGroupCache.set(key, result);
+  return result;
 }
 
 Object.assign(checkboxGroup, { splitVariantProps: (props) => splitVariantProps(props, checkboxGroupVariantMap) });

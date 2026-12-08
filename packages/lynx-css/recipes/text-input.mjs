@@ -1,5 +1,5 @@
 import './text-input.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const textInputSlotNames = [
   [
@@ -131,15 +131,24 @@ export const textInputVariantMap = {
 
 export const textInputVariantKeys = Object.keys(textInputVariantMap);
 
+const textInputCache = new Map();
+
 export function textInput(props) {
-  return Object.fromEntries(
-    textInputSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, textInputVariantMap);
+  const cached = key === undefined ? undefined : textInputCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      textInputSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) textInputCache.set(key, result);
+  return result;
 }
 
 Object.assign(textInput, { splitVariantProps: (props) => splitVariantProps(props, textInputVariantMap) });

@@ -1,5 +1,5 @@
 import './tabs.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const tabsSlotNames = [
   [
@@ -81,15 +81,24 @@ export const tabsVariantMap = {
 
 export const tabsVariantKeys = Object.keys(tabsVariantMap);
 
+const tabsCache = new Map();
+
 export function tabs(props) {
-  return Object.fromEntries(
-    tabsSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, tabsVariantMap);
+  const cached = key === undefined ? undefined : tabsCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      tabsSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) tabsCache.set(key, result);
+  return result;
 }
 
 Object.assign(tabs, { splitVariantProps: (props) => splitVariantProps(props, tabsVariantMap) });

@@ -1,5 +1,5 @@
 import './list-item.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const listItemSlotNames = [
   [
@@ -83,15 +83,24 @@ export const listItemVariantMap = {
 
 export const listItemVariantKeys = Object.keys(listItemVariantMap);
 
+const listItemCache = new Map();
+
 export function listItem(props) {
-  return Object.fromEntries(
-    listItemSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, listItemVariantMap);
+  const cached = key === undefined ? undefined : listItemCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      listItemSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) listItemCache.set(key, result);
+  return result;
 }
 
 Object.assign(listItem, { splitVariantProps: (props) => splitVariantProps(props, listItemVariantMap) });

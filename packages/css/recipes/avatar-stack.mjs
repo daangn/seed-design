@@ -1,5 +1,5 @@
 import './avatar-stack.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const avatarStackSlotNames = [
   [
@@ -35,15 +35,24 @@ export const avatarStackVariantMap = {
 
 export const avatarStackVariantKeys = Object.keys(avatarStackVariantMap);
 
+const avatarStackCache = new Map();
+
 export function avatarStack(props) {
-  return Object.fromEntries(
-    avatarStackSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, avatarStackVariantMap);
+  const cached = key === undefined ? undefined : avatarStackCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      avatarStackSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) avatarStackCache.set(key, result);
+  return result;
 }
 
 Object.assign(avatarStack, { splitVariantProps: (props) => splitVariantProps(props, avatarStackVariantMap) });

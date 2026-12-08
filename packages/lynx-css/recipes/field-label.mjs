@@ -1,5 +1,5 @@
 import './field-label.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const fieldLabelSlotNames = [
   [
@@ -31,15 +31,24 @@ export const fieldLabelVariantMap = {
 
 export const fieldLabelVariantKeys = Object.keys(fieldLabelVariantMap);
 
+const fieldLabelCache = new Map();
+
 export function fieldLabel(props) {
-  return Object.fromEntries(
-    fieldLabelSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, fieldLabelVariantMap);
+  const cached = key === undefined ? undefined : fieldLabelCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      fieldLabelSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) fieldLabelCache.set(key, result);
+  return result;
 }
 
 Object.assign(fieldLabel, { splitVariantProps: (props) => splitVariantProps(props, fieldLabelVariantMap) });

@@ -1,5 +1,5 @@
 import './image-frame-reaction-button.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const imageFrameReactionButtonSlotNames = [
   [
@@ -24,15 +24,24 @@ export const imageFrameReactionButtonVariantMap = {};
 
 export const imageFrameReactionButtonVariantKeys = Object.keys(imageFrameReactionButtonVariantMap);
 
+const imageFrameReactionButtonCache = new Map();
+
 export function imageFrameReactionButton(props) {
-  return Object.fromEntries(
-    imageFrameReactionButtonSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, imageFrameReactionButtonVariantMap);
+  const cached = key === undefined ? undefined : imageFrameReactionButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      imageFrameReactionButtonSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) imageFrameReactionButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(imageFrameReactionButton, { splitVariantProps: (props) => splitVariantProps(props, imageFrameReactionButtonVariantMap) });

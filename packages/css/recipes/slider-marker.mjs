@@ -1,5 +1,5 @@
 import './slider-marker.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "align": "center"
@@ -17,12 +17,20 @@ export const sliderMarkerVariantMap = {
 
 export const sliderMarkerVariantKeys = Object.keys(sliderMarkerVariantMap);
 
+const sliderMarkerCache = new Map();
+
 export function sliderMarker(props) {
-  return createClassName(
+  const key = getVariantKey(props, sliderMarkerVariantMap);
+  const cached = key === undefined ? undefined : sliderMarkerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-slider-marker",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) sliderMarkerCache.set(key, result);
+  return result;
 }
 
 Object.assign(sliderMarker, { splitVariantProps: (props) => splitVariantProps(props, sliderMarkerVariantMap) });

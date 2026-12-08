@@ -1,5 +1,5 @@
 import './manner-temp.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "level": "l1"
@@ -24,12 +24,20 @@ export const mannerTempVariantMap = {
 
 export const mannerTempVariantKeys = Object.keys(mannerTempVariantMap);
 
+const mannerTempCache = new Map();
+
 export function mannerTemp(props) {
-  return createClassName(
+  const key = getVariantKey(props, mannerTempVariantMap);
+  const cached = key === undefined ? undefined : mannerTempCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-manner-temp",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) mannerTempCache.set(key, result);
+  return result;
 }
 
 Object.assign(mannerTemp, { splitVariantProps: (props) => splitVariantProps(props, mannerTempVariantMap) });

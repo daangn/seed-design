@@ -48,7 +48,7 @@ export function generateSlotRecipeJs(
         ? `import './${definition.name}.css';\n`
         : "") +
     outdent`
-  import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+  import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
   const ${jsName}SlotNames = ${JSON.stringify(slotNames, null, 2)};
   
@@ -60,15 +60,24 @@ export function generateSlotRecipeJs(
   
   export const ${jsName}VariantKeys = Object.keys(${jsName}VariantMap);
   
+  const ${jsName}Cache = new Map();
+
   export function ${escapeReservedWord(jsName)}(props) {
-    return Object.fromEntries(
-      ${jsName}SlotNames.map(([slot, className]) => {
-        return [
+    const key = getVariantKey(props, ${jsName}VariantMap);
+    const cached = key === undefined ? undefined : ${jsName}Cache.get(key);
+    if (cached !== undefined) return cached;
+
+    const variants = mergeVariants(defaultVariant, props);
+    const result = Object.freeze(
+      Object.fromEntries(
+        ${jsName}SlotNames.map(([slot, className]) => [
           slot,
-          createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-        ];
-      }),
+          createClassName(className, variants, compoundVariants),
+        ]),
+      ),
     );
+    if (key !== undefined) ${jsName}Cache.set(key, result);
+    return result;
   }
   
   Object.assign(${escapeReservedWord(jsName)}, { splitVariantProps: (props) => splitVariantProps(props, ${jsName}VariantMap) });
@@ -104,7 +113,7 @@ export function generateRecipeJs(
         ? `import './${definition.name}.css';\n`
         : "") +
     outdent`
-  import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+  import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
   const defaultVariant = ${JSON.stringify(definition.defaultVariants ?? {}, null, 2)};
 
@@ -114,12 +123,20 @@ export function generateRecipeJs(
   
   export const ${jsName}VariantKeys = Object.keys(${jsName}VariantMap);
   
+  const ${jsName}Cache = new Map();
+
   export function ${escapeReservedWord(jsName)}(props) {
-    return createClassName(
+    const key = getVariantKey(props, ${jsName}VariantMap);
+    const cached = key === undefined ? undefined : ${jsName}Cache.get(key);
+    if (cached !== undefined) return cached;
+
+    const result = createClassName(
       "${prefixName(definition.name, options)}",
       mergeVariants(defaultVariant, props),
       compoundVariants,
     );
+    if (key !== undefined) ${jsName}Cache.set(key, result);
+    return result;
   }
   
   Object.assign(${escapeReservedWord(jsName)}, { splitVariantProps: (props) => splitVariantProps(props, ${jsName}VariantMap) });

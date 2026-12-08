@@ -1,5 +1,5 @@
 import './manner-temp-badge.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "level": "l1"
@@ -24,12 +24,20 @@ export const mannerTempBadgeVariantMap = {
 
 export const mannerTempBadgeVariantKeys = Object.keys(mannerTempBadgeVariantMap);
 
+const mannerTempBadgeCache = new Map();
+
 export function mannerTempBadge(props) {
-  return createClassName(
+  const key = getVariantKey(props, mannerTempBadgeVariantMap);
+  const cached = key === undefined ? undefined : mannerTempBadgeCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-manner-temp-badge",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) mannerTempBadgeCache.set(key, result);
+  return result;
 }
 
 Object.assign(mannerTempBadge, { splitVariantProps: (props) => splitVariantProps(props, mannerTempBadgeVariantMap) });

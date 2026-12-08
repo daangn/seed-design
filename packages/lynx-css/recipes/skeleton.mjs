@@ -1,5 +1,5 @@
 import './skeleton.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const skeletonSlotNames = [
   [
@@ -34,15 +34,24 @@ export const skeletonVariantMap = {
 
 export const skeletonVariantKeys = Object.keys(skeletonVariantMap);
 
+const skeletonCache = new Map();
+
 export function skeleton(props) {
-  return Object.fromEntries(
-    skeletonSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, skeletonVariantMap);
+  const cached = key === undefined ? undefined : skeletonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      skeletonSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) skeletonCache.set(key, result);
+  return result;
 }
 
 Object.assign(skeleton, { splitVariantProps: (props) => splitVariantProps(props, skeletonVariantMap) });

@@ -1,5 +1,5 @@
 import './help-bubble.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const helpBubbleSlotNames = [
   [
@@ -44,15 +44,24 @@ export const helpBubbleVariantMap = {};
 
 export const helpBubbleVariantKeys = Object.keys(helpBubbleVariantMap);
 
+const helpBubbleCache = new Map();
+
 export function helpBubble(props) {
-  return Object.fromEntries(
-    helpBubbleSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, helpBubbleVariantMap);
+  const cached = key === undefined ? undefined : helpBubbleCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      helpBubbleSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) helpBubbleCache.set(key, result);
+  return result;
 }
 
 Object.assign(helpBubble, { splitVariantProps: (props) => splitVariantProps(props, helpBubbleVariantMap) });

@@ -1,5 +1,5 @@
 import './wheel-picker.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const wheelPickerSlotNames = [
   [
@@ -47,15 +47,24 @@ export const wheelPickerVariantMap = {
 
 export const wheelPickerVariantKeys = Object.keys(wheelPickerVariantMap);
 
+const wheelPickerCache = new Map();
+
 export function wheelPicker(props) {
-  return Object.fromEntries(
-    wheelPickerSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, wheelPickerVariantMap);
+  const cached = key === undefined ? undefined : wheelPickerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      wheelPickerSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) wheelPickerCache.set(key, result);
+  return result;
 }
 
 Object.assign(wheelPicker, { splitVariantProps: (props) => splitVariantProps(props, wheelPickerVariantMap) });

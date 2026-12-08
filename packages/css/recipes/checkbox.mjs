@@ -1,5 +1,5 @@
 import './checkbox.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const checkboxSlotNames = [
   [
@@ -32,15 +32,24 @@ export const checkboxVariantMap = {
 
 export const checkboxVariantKeys = Object.keys(checkboxVariantMap);
 
+const checkboxCache = new Map();
+
 export function checkbox(props) {
-  return Object.fromEntries(
-    checkboxSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, checkboxVariantMap);
+  const cached = key === undefined ? undefined : checkboxCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      checkboxSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) checkboxCache.set(key, result);
+  return result;
 }
 
 Object.assign(checkbox, { splitVariantProps: (props) => splitVariantProps(props, checkboxVariantMap) });

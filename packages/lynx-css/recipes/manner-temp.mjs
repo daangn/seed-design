@@ -1,5 +1,5 @@
 import './manner-temp.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const mannerTempSlotNames = [
   [
@@ -39,15 +39,24 @@ export const mannerTempVariantMap = {
 
 export const mannerTempVariantKeys = Object.keys(mannerTempVariantMap);
 
+const mannerTempCache = new Map();
+
 export function mannerTemp(props) {
-  return Object.fromEntries(
-    mannerTempSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, mannerTempVariantMap);
+  const cached = key === undefined ? undefined : mannerTempCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      mannerTempSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) mannerTempCache.set(key, result);
+  return result;
 }
 
 Object.assign(mannerTemp, { splitVariantProps: (props) => splitVariantProps(props, mannerTempVariantMap) });

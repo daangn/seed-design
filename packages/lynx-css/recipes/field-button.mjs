@@ -1,5 +1,5 @@
 import './field-button.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const fieldButtonSlotNames = [
   [
@@ -92,15 +92,24 @@ export const fieldButtonVariantMap = {
 
 export const fieldButtonVariantKeys = Object.keys(fieldButtonVariantMap);
 
+const fieldButtonCache = new Map();
+
 export function fieldButton(props) {
-  return Object.fromEntries(
-    fieldButtonSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, fieldButtonVariantMap);
+  const cached = key === undefined ? undefined : fieldButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      fieldButtonSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) fieldButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(fieldButton, { splitVariantProps: (props) => splitVariantProps(props, fieldButtonVariantMap) });

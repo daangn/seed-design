@@ -1,5 +1,5 @@
 import './text.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "textStyle": "t5Regular",
@@ -113,12 +113,20 @@ export const textVariantMap = {
 
 export const textVariantKeys = Object.keys(textVariantMap);
 
+const textCache = new Map();
+
 export function text(props) {
-  return createClassName(
+  const key = getVariantKey(props, textVariantMap);
+  const cached = key === undefined ? undefined : textCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-text",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) textCache.set(key, result);
+  return result;
 }
 
 Object.assign(text, { splitVariantProps: (props) => splitVariantProps(props, textVariantMap) });

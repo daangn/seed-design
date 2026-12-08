@@ -1,5 +1,5 @@
 import './switch.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const switchSlotNames = [
   [
@@ -33,15 +33,24 @@ export const switchVariantMap = {
 
 export const switchVariantKeys = Object.keys(switchVariantMap);
 
+const switchCache = new Map();
+
 export function switchStyle(props) {
-  return Object.fromEntries(
-    switchSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, switchVariantMap);
+  const cached = key === undefined ? undefined : switchCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      switchSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) switchCache.set(key, result);
+  return result;
 }
 
 Object.assign(switchStyle, { splitVariantProps: (props) => splitVariantProps(props, switchVariantMap) });

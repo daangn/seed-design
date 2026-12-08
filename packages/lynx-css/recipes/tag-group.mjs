@@ -1,5 +1,5 @@
 import './tag-group.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const tagGroupSlotNames = [
   [
@@ -32,15 +32,24 @@ export const tagGroupVariantMap = {
 
 export const tagGroupVariantKeys = Object.keys(tagGroupVariantMap);
 
+const tagGroupCache = new Map();
+
 export function tagGroup(props) {
-  return Object.fromEntries(
-    tagGroupSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, tagGroupVariantMap);
+  const cached = key === undefined ? undefined : tagGroupCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      tagGroupSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) tagGroupCache.set(key, result);
+  return result;
 }
 
 Object.assign(tagGroup, { splitVariantProps: (props) => splitVariantProps(props, tagGroupVariantMap) });

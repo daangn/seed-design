@@ -1,5 +1,5 @@
 import './slider.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const sliderSlotNames = [
   [
@@ -52,15 +52,24 @@ export const sliderVariantMap = {};
 
 export const sliderVariantKeys = Object.keys(sliderVariantMap);
 
+const sliderCache = new Map();
+
 export function slider(props) {
-  return Object.fromEntries(
-    sliderSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, sliderVariantMap);
+  const cached = key === undefined ? undefined : sliderCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      sliderSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) sliderCache.set(key, result);
+  return result;
 }
 
 Object.assign(slider, { splitVariantProps: (props) => splitVariantProps(props, sliderVariantMap) });

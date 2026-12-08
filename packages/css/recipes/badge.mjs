@@ -1,5 +1,5 @@
 import './badge.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const badgeSlotNames = [
   [
@@ -123,15 +123,24 @@ export const badgeVariantMap = {
 
 export const badgeVariantKeys = Object.keys(badgeVariantMap);
 
+const badgeCache = new Map();
+
 export function badge(props) {
-  return Object.fromEntries(
-    badgeSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, badgeVariantMap);
+  const cached = key === undefined ? undefined : badgeCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      badgeSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) badgeCache.set(key, result);
+  return result;
 }
 
 Object.assign(badge, { splitVariantProps: (props) => splitVariantProps(props, badgeVariantMap) });

@@ -1,5 +1,5 @@
 import './list.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {};
 
@@ -9,12 +9,20 @@ export const listVariantMap = {};
 
 export const listVariantKeys = Object.keys(listVariantMap);
 
+const listCache = new Map();
+
 export function list(props) {
-  return createClassName(
+  const key = getVariantKey(props, listVariantMap);
+  const cached = key === undefined ? undefined : listCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-list",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) listCache.set(key, result);
+  return result;
 }
 
 Object.assign(list, { splitVariantProps: (props) => splitVariantProps(props, listVariantMap) });

@@ -1,5 +1,5 @@
 import './slider-tick.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "weight": "thin"
@@ -16,12 +16,20 @@ export const sliderTickVariantMap = {
 
 export const sliderTickVariantKeys = Object.keys(sliderTickVariantMap);
 
+const sliderTickCache = new Map();
+
 export function sliderTick(props) {
-  return createClassName(
+  const key = getVariantKey(props, sliderTickVariantMap);
+  const cached = key === undefined ? undefined : sliderTickCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-slider-tick",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) sliderTickCache.set(key, result);
+  return result;
 }
 
 Object.assign(sliderTick, { splitVariantProps: (props) => splitVariantProps(props, sliderTickVariantMap) });
