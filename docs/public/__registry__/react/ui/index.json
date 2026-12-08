@@ -113,6 +113,12 @@
           "itemIds": [
             "progress-circle"
           ]
+        },
+        {
+          "registryId": "lib",
+          "itemIds": [
+            "format-duration"
+          ]
         }
       ]
     },
@@ -150,6 +156,12 @@
             "attachment-display-field",
             "progress-circle"
           ]
+        },
+        {
+          "registryId": "lib",
+          "itemIds": [
+            "format-duration"
+          ]
         }
       ]
     },
@@ -178,7 +190,8 @@
         {
           "registryId": "lib",
           "itemIds": [
-            "format-bytes"
+            "format-bytes",
+            "format-duration"
           ]
         }
       ]
@@ -222,7 +235,8 @@
         {
           "registryId": "lib",
           "itemIds": [
-            "format-bytes"
+            "format-bytes",
+            "format-duration"
           ]
         }
       ]

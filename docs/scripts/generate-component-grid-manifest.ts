@@ -64,3 +64,15 @@ function createManifestSource(): string {
 const outputPath = path.join(process.cwd(), "lib", "llms", "rules", "component-grid-manifest.ts");
 
 await Bun.write(outputPath, createManifestSource());
+
+const formatResult = Bun.spawnSync([process.execPath, "vp", "fmt", outputPath], {
+  cwd: process.cwd(),
+  stdout: "ignore",
+  stderr: "inherit",
+});
+
+if (formatResult.exitCode !== 0) {
+  throw new Error(
+    `Failed to format ${outputPath} with vp fmt (exit code ${formatResult.exitCode})`,
+  );
+}
