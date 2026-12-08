@@ -160,6 +160,16 @@ Chip과 FloatingActionButton은 iOS Liquid Glass로 그릴 수 있습니다. 호
 </SeedProvider>
 ```
 
+### Scale Feedback 시작 지연
+
+스크롤 목록에서 짧은 탭과 스크롤에 눌림 축소가 보이지 않게 하려면, 그 영역을 `SeedProvider`로 감싸고 `scaleFeedbackDelay`를 넘깁니다.
+
+| prop | 타입 | 넘기는 곳 | 생략했을 때 |
+| --- | --- | --- | --- |
+| `scaleFeedbackDelay` | `number` (ms) | `SeedProvider`(스크롤 목록 등 영역). 권장 값 `150` | 바깥 값, 없으면 `0`(즉시 시작) |
+
+동작과 제한은 [Scale Feedback](/lynx/components/concepts/scale-feedback#스크롤-목록에서-시작-늦추기)에서 확인하세요.
+
 ## 넘긴 값 읽기
 
 `useSeedContext()`는 `SeedProvider`가 받은 값을 그대로 돌려줍니다. px 문자열 변환이나 `env()` fallback은 하지 않습니다. 화면에 적용할 Safe Area 값이 필요하면 [`useSafeArea`](/lynx/hooks/use-safe-area)를 사용하세요.

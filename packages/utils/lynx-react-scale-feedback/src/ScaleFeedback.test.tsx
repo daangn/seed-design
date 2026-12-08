@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { PreferredMotionContext, type PreferredMotion } from "./PreferredMotionContext";
 import { ScaleFeedback } from "./ScaleFeedback";
+import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext";
 
 beforeEach(() => {
   const mainThread = lynxTestingEnv.mainThread.globalThis;
@@ -17,19 +18,33 @@ beforeEach(() => {
 function Example({
   disabled,
   preferredMotion,
+  delay,
   onTouchStart,
 }: {
   disabled?: boolean;
   preferredMotion?: PreferredMotion;
+  delay?: number;
   onTouchStart?: () => void;
 }) {
   return (
     <PreferredMotionContext.Provider value={preferredMotion}>
-      <ScaleFeedback disabled={disabled} onTouchStart={onTouchStart}>
-        <view />
-      </ScaleFeedback>
+      <ScaleFeedbackDelayContext.Provider value={delay}>
+        <ScaleFeedback disabled={disabled} onTouchStart={onTouchStart}>
+          <view />
+        </ScaleFeedback>
+      </ScaleFeedbackDelayContext.Provider>
     </PreferredMotionContext.Provider>
   );
+}
+
+const DELAY = 30;
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function touchAt(x: number, y: number) {
+  return { detail: { x, y } };
 }
 
 async function renderTarget(props: Parameters<typeof Example>[0] = {}) {
@@ -109,5 +124,58 @@ describe("ScaleFeedback", () => {
     const animation = [...elementTree.animationMap.values()].at(-1);
     expect(animation?.keyframes.at(-1)?.transform).toBe("scale(1)");
     expect(animation?.options).toMatchObject({ duration: 0 });
+  });
+});
+
+describe("ScaleFeedback with a delay", () => {
+  it("starts the scale only after the touch is held for the delay", async () => {
+    const onTouchStart = rs.fn();
+    const { target } = await renderTarget({ delay: DELAY, onTouchStart });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await waitSchedule();
+    expect(lastScale()).toBeUndefined();
+    expect(onTouchStart).toHaveBeenCalledTimes(1);
+
+    await wait(DELAY * 2);
+    expect(lastScale()).toBe("scale(0.95)");
+
+    fireEvent.touchend(target, touchAt(10, 10));
+    await waitSchedule();
+    expect(lastScale()).toBe("scale(1)");
+  });
+
+  it("does not scale when the touch ends before the delay", async () => {
+    const { target } = await renderTarget({ delay: DELAY });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    fireEvent.touchend(target, touchAt(10, 10));
+    await wait(DELAY * 2);
+
+    expect(lastScale()).toBeUndefined();
+  });
+
+  it("cancels a pending scale when the touch moves past the threshold", async () => {
+    const { target } = await renderTarget({ delay: DELAY });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    fireEvent.touchmove(target, touchAt(10, 18));
+    await waitSchedule();
+    fireEvent.touchmove(target, touchAt(10, 25));
+    await wait(DELAY * 2);
+
+    expect(lastScale()).toBeUndefined();
+  });
+
+  it("restores a started scale when the touch moves past the threshold", async () => {
+    const { target } = await renderTarget({ delay: DELAY });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await wait(DELAY * 2);
+    expect(lastScale()).toBe("scale(0.95)");
+
+    fireEvent.touchmove(target, touchAt(25, 10));
+    await waitSchedule();
+    expect(lastScale()).toBe("scale(1)");
   });
 });

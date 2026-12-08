@@ -7,6 +7,7 @@ import {
 } from "@lynx-js/react";
 import {
   PreferredMotionContext,
+  ScaleFeedbackDelayContext,
   type PreferredMotion,
 } from "@seed-design/lynx-react-scale-feedback";
 import {
@@ -45,6 +46,13 @@ export interface SeedContextValue {
   preferredColorScheme?: "light" | "dark";
   /** 호스트가 선호하는 모션 강도. `"reduced"`이면 Scale Feedback 등 장식용 모션을 끈다. */
   preferredMotion?: PreferredMotion;
+  /**
+   * 하위 트리의 Scale Feedback을 이 시간(ms)만큼 누르고 있을 때 시작한다. 그 전에 손을 떼거나 10px 넘게
+   * 움직이면 Scale을 켜지 않고, 시작한 뒤 움직이면 되돌린다. 스크롤 목록에서 짧은 탭과 스크롤에 효과가
+   * 보이지 않게 할 때 목록을 감싸 쓴다. 권장 값은 `150`이다. 눌림 색(`:active`)은 늦추지 않는다.
+   * 생략하면 바깥 값을 이어받고, 없거나 `0`이면 즉시 시작한다.
+   */
+  scaleFeedbackDelay?: number;
   /** 하위 트리의 safe area inset. 생략하면 `useSafeArea`가 기존 fallback 경로를 쓴다. */
   safeAreaInsets?: SafeAreaInsets;
   /**
@@ -68,6 +76,7 @@ export interface SeedContextValue {
 interface SeedHostValue {
   preferredColorScheme?: SeedContextValue["preferredColorScheme"];
   preferredMotion?: SeedContextValue["preferredMotion"];
+  scaleFeedbackDelay?: number;
   supportsLiquidGlass?: boolean;
   glassEffect?: ResolvedGlassEffect;
 }
@@ -112,6 +121,7 @@ export function SeedProvider({
   colorMode,
   preferredColorScheme,
   preferredMotion,
+  scaleFeedbackDelay,
   safeAreaInsets,
   windowSafeAreaInsets,
   supportsLiquidGlass,
@@ -127,6 +137,7 @@ export function SeedProvider({
 
   const resolvedColorScheme = preferredColorScheme ?? parent.preferredColorScheme;
   const resolvedMotion = preferredMotion ?? parent.preferredMotion;
+  const resolvedScaleFeedbackDelay = scaleFeedbackDelay ?? parent.scaleFeedbackDelay;
   const resolvedSupportsLiquidGlass = supportsLiquidGlass ?? parent.supportsLiquidGlass;
   // 객체 literal이 렌더마다 새로 와도 context 값이 바뀌지 않도록 정규화한 primitive를 deps로 쓴다.
   const glass = resolveGlassEffect(glassEffect, parent.glassEffect);
@@ -136,6 +147,7 @@ export function SeedProvider({
     () => ({
       preferredColorScheme: resolvedColorScheme,
       preferredMotion: resolvedMotion,
+      scaleFeedbackDelay: resolvedScaleFeedbackDelay,
       supportsLiquidGlass: resolvedSupportsLiquidGlass,
       glassEffect:
         glassStyle === undefined
@@ -145,25 +157,28 @@ export function SeedProvider({
     [
       resolvedColorScheme,
       resolvedMotion,
+      resolvedScaleFeedbackDelay,
       resolvedSupportsLiquidGlass,
       glassStyle,
       glassInteractive,
     ],
   );
 
-  // safe area·motion·color mode의 원천은 각자의 context다. 값을 생략하면 바깥 값을 그대로 이어 트리 모양을 유지한다.
+  // safe area·motion·color mode·scale feedback 지연의 원천은 각자의 context다. 값을 생략하면 바깥 값을 그대로 이어 트리 모양을 유지한다.
   return (
     <SeedContext.Provider value={value}>
       <PreferredMotionContext.Provider value={resolvedMotion}>
-        <SafeAreaContext.Provider value={stableSafeAreaInsets ?? parentSafeAreaInsets}>
-          <WindowSafeAreaContext.Provider
-            value={stableWindowSafeAreaInsets ?? parentWindowSafeAreaInsets}
-          >
-            <ColorModeProvider colorMode={colorMode ?? parentColorMode}>
-              {children}
-            </ColorModeProvider>
-          </WindowSafeAreaContext.Provider>
-        </SafeAreaContext.Provider>
+        <ScaleFeedbackDelayContext.Provider value={resolvedScaleFeedbackDelay}>
+          <SafeAreaContext.Provider value={stableSafeAreaInsets ?? parentSafeAreaInsets}>
+            <WindowSafeAreaContext.Provider
+              value={stableWindowSafeAreaInsets ?? parentWindowSafeAreaInsets}
+            >
+              <ColorModeProvider colorMode={colorMode ?? parentColorMode}>
+                {children}
+              </ColorModeProvider>
+            </WindowSafeAreaContext.Provider>
+          </SafeAreaContext.Provider>
+        </ScaleFeedbackDelayContext.Provider>
       </PreferredMotionContext.Provider>
     </SeedContext.Provider>
   );
@@ -201,6 +216,7 @@ export function useSeedContext(): SeedContextValue {
     () => ({
       preferredColorScheme,
       preferredMotion,
+      scaleFeedbackDelay: host.scaleFeedbackDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       supportsLiquidGlass: host.supportsLiquidGlass,
@@ -209,6 +225,7 @@ export function useSeedContext(): SeedContextValue {
     [
       preferredColorScheme,
       preferredMotion,
+      host.scaleFeedbackDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       host.supportsLiquidGlass,
