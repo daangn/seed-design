@@ -1,6 +1,6 @@
-import { fireEvent } from "@lynx-js/react/testing-library";
+import { createEvent, fireEvent } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
-import { expect } from "@rstest/core";
+import { expect, rs } from "@rstest/core";
 
 import { describeScenarios, getByLabel, getByText, type ScenarioView } from "./scenarios";
 
@@ -19,6 +19,66 @@ function cell(view: ScenarioView, date: string, index = 0) {
   const element = cells(view, date)[index];
   if (element === undefined) throw new Error(`Missing date cell "${date}"`);
   return element;
+}
+
+/**
+ * Time Picker 휠의 항목을 탭해 고릅니다(`time-picker.test.tsx`와 같은 방식).
+ * 가짜 시계와 프레임은 이 동작 동안만 씁니다. 다른 시나리오의 날짜 계산에 영향을 주지 않게 합니다.
+ */
+function tapWheelItem(column: Element, index: number) {
+  let now = 0;
+  const frames = new Map<number, () => void>();
+  let nextFrame = 1;
+  const mainThread = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
+  const original = {
+    requestAnimationFrame: mainThread["requestAnimationFrame"],
+    cancelAnimationFrame: mainThread["cancelAnimationFrame"],
+  };
+  const advance = (ms: number) => {
+    now += ms;
+    rs.setSystemTime(now);
+  };
+  const touchColumn = (name: "touchstart" | "touchend", y: number) => {
+    const payload = { eventType: "catchEvent", eventName: name, detail: { x: 100, y } };
+    const event = createEvent(`catchEvent:${name}`, column, payload);
+    Object.assign(event, payload);
+    fireEvent(column, event);
+  };
+
+  rs.useFakeTimers({ toFake: ["Date"] });
+  rs.setSystemTime(now);
+  mainThread["requestAnimationFrame"] = (callback: () => void) => {
+    const frame = nextFrame++;
+    frames.set(frame, callback);
+    return frame;
+  };
+  mainThread["cancelAnimationFrame"] = (frame: number) => frames.delete(frame);
+  try {
+    const mover = column.querySelector(".seed-wheel-picker__track")!
+      .firstElementChild as HTMLElement;
+    const item = mover.children[index] as HTMLElement;
+    const payload = { eventType: "bindEvent", eventName: "touchstart", detail: { x: 100, y: 300 } };
+    const event = createEvent("bindEvent:touchstart", item, payload);
+    Object.assign(event, payload);
+    fireEvent(item, event);
+    touchColumn("touchstart", 300);
+    advance(30);
+    touchColumn("touchend", 300);
+
+    let count = 0;
+    for (const [frame, callback] of frames) {
+      if (++count > 1000) throw new Error("TimePicker did not settle.");
+      advance(16);
+      frames.delete(frame);
+      lynxTestingEnv.switchToMainThread();
+      callback();
+      lynxTestingEnv.switchToBackgroundThread();
+    }
+  } finally {
+    mainThread["requestAnimationFrame"] = original.requestAnimationFrame;
+    mainThread["cancelAnimationFrame"] = original.cancelAnimationFrame;
+    rs.useRealTimers();
+  }
 }
 
 describeScenarios("date-picker", import.meta.glob("../src/date-picker/*.tsx", { eager: true }), {
@@ -94,6 +154,9 @@ describeScenarios("date-picker", import.meta.glob("../src/date-picker/*.tsx", { 
   "date-and-time": async (view) => {
     await tap(cell(view, "2026년 7월 15일 수요일"), "select date");
     expect(view.container.textContent).toContain("2026.7.15. 14:30");
+
+    await expectRenderSnapshot(() => tapWheelItem(getByLabel(view, "오전/오후"), 0), "select am");
+    expect(view.container.textContent).toContain("2026.7.15. 02:30");
   },
   "navigation-actions": async (view) => {
     expect(getByLabel(view, "2026년 5월")).toBeTruthy();

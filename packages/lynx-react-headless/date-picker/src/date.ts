@@ -75,8 +75,10 @@ export function getMonthWeekStarts(month: DatePickerDate, weekStartsOn: WeekStar
   const lastWeek = getWeekStart(last, weekStartsOn);
   const result: DatePickerDate[] = [];
 
+  // 지원하는 마지막 날짜(9999-12-31)에서는 addDays가 더 나아가지 않으므로 마지막 주를 넣으면 멈춥니다.
   for (let cursor = firstWeek; compareDates(cursor, lastWeek) <= 0; cursor = addDays(cursor, 7)) {
     result.push(cursor);
+    if (compareDates(cursor, lastWeek) === 0) break;
   }
   return result;
 }
@@ -169,11 +171,17 @@ export function assertDateInMonthRange(
 }
 
 export function eachDateInclusive(start: DatePickerDate, end: DatePickerDate) {
-  const result: DatePickerDate[] = [];
-  for (let cursor = start; compareDates(cursor, end) <= 0; cursor = addDays(cursor, 1)) {
-    result.push(cursor);
-  }
-  return result;
+  // addDays는 지원하는 마지막 날짜에서 멈추므로 비교 대신 날짜 수만큼 만듭니다.
+  return Array.from({ length: inclusiveDayCount(start, end) }, (_, index) => addDays(start, index));
+}
+
+/**
+ * `addDays`와 같지만, 지원하는 마지막 날짜를 넘어 고정된 결과면 `undefined`를 돌려줍니다.
+ * 그리드가 같은 날짜를 여러 칸에 놓지 않게 합니다.
+ */
+export function addDaysWithinCalendar(date: DatePickerDate, days: number) {
+  const result = addDays(date, days);
+  return inclusiveDayCount(date, result) === days + 1 ? result : undefined;
 }
 
 export function inclusiveDayCount(start: DatePickerDate, end: DatePickerDate) {

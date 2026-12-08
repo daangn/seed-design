@@ -25,6 +25,7 @@ export {
   maxSelectionCount,
   rangeDayCountAtLeast,
   rangeDayCountAtMost,
+  useDatePicker,
   type DatePickerAccessibilityLabels,
   type DatePickerConstraint,
   type DatePickerConstraintContext,
@@ -37,4 +38,6 @@ export {
   type DatePickerSingleProps,
   type DatePickerValue,
   type DatePickerYearMonth,
+  type UseDatePickerProps,
+  type UseDatePickerReturn,
 } from "@seed-design/lynx-react-date-picker";

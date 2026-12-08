@@ -289,7 +289,6 @@ export interface DatePickerWheelRenderProps {
     visibleItemCount?: number;
     scrollFogSize?: number;
     disabled: boolean;
-    readOnly: boolean;
   };
   columns: readonly DatePickerWheelColumn[];
 }
@@ -337,7 +336,8 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
         loop: true,
       },
     ];
-    const sharedRootProps = { disabled: api.disabled, readOnly: api.readOnly };
+    // readOnly는 값만 막고 달력 이동은 허용하므로 Wheel에는 넘기지 않습니다.
+    const sharedRootProps = { disabled: api.disabled };
 
     if (weekLayout) {
       return (

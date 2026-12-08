@@ -18,7 +18,8 @@ export function Calendar() {
         <view key={week.key} style={{ display: "flex", flexDirection: "row" }}>
           {week.cells.map((cell, index) =>
             cell ? (
-              <view key={cell.key} {...cell.cellProps}>
+              // Android는 flatten된 view를 접근성 트리에 넣지 않으므로 셀마다 flatten을 끕니다.
+              <view key={cell.key} {...cell.cellProps} flatten={false}>
                 <text>{cell.formattedDay}</text>
               </view>
             ) : (

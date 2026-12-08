@@ -131,5 +131,6 @@
     opacity: 0
 }
 .seed-date-picker__calendar--visibleRange_month-wheelOpen_true {
-    opacity: 0
+    opacity: 0;
+    min-height: 336px
 }

@@ -187,7 +187,8 @@ export const datePicker = defineSlotRecipe({
       wheelOpen: true,
       css: {
         // Wheel이 달력 자리를 덮는 동안 아래 날짜는 보이지 않게 합니다.
-        calendar: { opacity: 0 },
+        // 4·5주 달은 달력이 Wheel 높이보다 낮으므로 여는 동안만 Wheel 높이를 확보합니다.
+        calendar: { opacity: 0, minHeight: vars.base.enabled.wheelContainer.height },
       },
     },
   ],
