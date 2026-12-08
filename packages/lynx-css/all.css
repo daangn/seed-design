@@ -4204,13 +4204,8 @@ text {
   --seed-enter-opacity: 0;
 }
 
-.seed-date-picker__wheelPositioner--wheelPositioned_false {
+.seed-date-picker__wheelPositioner--wheelPositioned_false, .seed-date-picker__calendar--visibleRange_month-wheelOpen_true {
   opacity: 0;
-}
-
-.seed-date-picker__calendar--visibleRange_month-wheelOpen_true {
-  opacity: 0;
-  min-height: 336px;
 }
 
 .seed-date-picker-cell__root {
