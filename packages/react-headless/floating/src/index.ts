@@ -91,32 +91,42 @@ function getFlipMiddleware(opts: PositioningOptions, padding: DerivePadding) {
 
   const fallbackPlacements = opts.flip === true ? undefined : opts.flip;
 
-  return flip((state) => ({ padding: padding(state), fallbackPlacements }));
+  return flip(
+    (state) => ({ padding: padding(state), fallbackPlacements }),
+    [fallbackPlacements, opts.overflowPadding],
+  );
 }
 
 function getShiftMiddleware(opts: PositioningOptions, padding: DerivePadding) {
   if (!opts.slide) return;
-  return shift((state) => ({
-    mainAxis: opts.slide,
-    padding: padding(state),
-    limiter: limitShift(),
-  }));
+
+  return shift(
+    (state) => ({
+      mainAxis: opts.slide,
+      padding: padding(state),
+      limiter: limitShift(),
+    }),
+    [opts.slide, opts.overflowPadding],
+  );
 }
 
-function getSizeMiddleware(padding: DerivePadding) {
-  return size((state) => ({
-    padding: padding(state),
-    apply({ availableWidth, availableHeight, elements }) {
-      elements.floating.style.setProperty(
-        "--seed-popover-available-width",
-        `${Math.max(0, availableWidth)}px`,
-      );
-      elements.floating.style.setProperty(
-        "--seed-popover-available-height",
-        `${Math.max(0, availableHeight)}px`,
-      );
-    },
-  }));
+function getSizeMiddleware(opts: PositioningOptions, padding: DerivePadding) {
+  return size(
+    (state) => ({
+      padding: padding(state),
+      apply({ availableWidth, availableHeight, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-popover-available-width",
+          `${Math.max(0, availableWidth)}px`,
+        );
+        elements.floating.style.setProperty(
+          "--seed-popover-available-height",
+          `${Math.max(0, availableHeight)}px`,
+        );
+      },
+    }),
+    [opts.overflowPadding],
+  );
 }
 
 const rectMiddleware: Middleware = {
@@ -246,11 +256,13 @@ export function usePositionedFloating<
     open,
     placement: options.placement,
     onOpenChange: handleFloatingOpenChange,
+    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
+    // 바뀐 값으로 middleware가 교체돼요.
     middleware: [
       getOffsetMiddleware(arrowTipOffset, options),
       getFlipMiddleware(options, collisionPadding),
       getShiftMiddleware(options, collisionPadding),
-      getSizeMiddleware(collisionPadding),
+      getSizeMiddleware(options, collisionPadding),
       getArrowMiddleware(arrowEl, options),
       rectMiddleware,
     ],

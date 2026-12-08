@@ -336,3 +336,51 @@ describe("useNavigationMenu (safe area re-read)", () => {
     expect(getAvailableHeight()).toBe(withoutInset - 58);
   });
 });
+
+describe("useNavigationMenu (overflowPadding)", () => {
+  beforeAll(() => {
+    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 1024,
+    });
+    Object.defineProperty(document.documentElement, "clientHeight", {
+      configurable: true,
+      value: 768,
+    });
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(document.documentElement, "clientWidth");
+    Reflect.deleteProperty(document.documentElement, "clientHeight");
+  });
+
+  it("applies an overflowPadding changed while open", async () => {
+    function Probe({ overflowPadding }: { overflowPadding: number }) {
+      return (
+        <NavigationMenu.Provider value="products">
+          <NavigationMenu.Root value="products" overflowPadding={overflowPadding}>
+            <NavigationMenu.Trigger>Products</NavigationMenu.Trigger>
+            <NavigationMenu.Positioner data-testid="positioner">
+              <NavigationMenu.Content>
+                <NavigationMenu.Item>Item A</NavigationMenu.Item>
+              </NavigationMenu.Content>
+            </NavigationMenu.Positioner>
+          </NavigationMenu.Root>
+        </NavigationMenu.Provider>
+      );
+    }
+    const { getByTestId, rerender } = render(<Probe overflowPadding={8} />);
+    await act(async () => {});
+    const positioner = getByTestId("positioner");
+    const getAvailableHeight = () =>
+      Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
+    // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.
+    expect(getAvailableHeight()).toBe(768 - 8 * 2);
+
+    rerender(<Probe overflowPadding={40} />);
+    await act(async () => {});
+
+    expect(getAvailableHeight()).toBe(768 - 40 * 2);
+  });
+});

@@ -238,28 +238,36 @@ export function useMenu(props: UseMenuProps) {
     onOpenChange: handleFloatingOpenChange,
     strategy,
     placement,
+    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
+    // 바뀐 값으로 middleware가 교체돼요.
     middleware: [
       offset(gutter),
-      size((state) => ({
-        padding: collisionPadding(state),
-        apply({ availableHeight, rects, elements }) {
-          elements.floating.style.setProperty(
-            "--seed-menu-available-height",
-            `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-          );
-          if (matchReferenceWidth) {
+      size(
+        (state) => ({
+          padding: collisionPadding(state),
+          apply({ availableHeight, rects, elements }) {
             elements.floating.style.setProperty(
-              "--seed-menu-reference-width",
-              `${rects.reference.width}px`,
+              "--seed-menu-available-height",
+              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
             );
-          }
-        },
-      })),
-      flip((state) => ({
-        padding: collisionPadding(state),
-        fallbackStrategy: "initialPlacement",
-      })),
-      shift((state) => ({ padding: collisionPadding(state) })),
+            if (matchReferenceWidth) {
+              elements.floating.style.setProperty(
+                "--seed-menu-reference-width",
+                `${rects.reference.width}px`,
+              );
+            }
+          },
+        }),
+        [overflowPadding, matchReferenceWidth],
+      ),
+      flip(
+        (state) => ({
+          padding: collisionPadding(state),
+          fallbackStrategy: "initialPlacement",
+        }),
+        [overflowPadding],
+      ),
+      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
     ],
   });
 
