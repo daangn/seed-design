@@ -10,6 +10,7 @@ import {
   addYears,
   assertDateInMonthRange,
   assertDateInYearRange,
+  assertValidDate,
   assertValidYearMonth,
   clampDateToMonthRange,
   compareDates,
@@ -320,7 +321,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     [monthRangeEndMonth, monthRangeEndYear, monthRangeStartMonth, monthRangeStartYear, yearRange],
   );
 
-  assertDateInYearRange(today, yearRange, "today");
+  assertValidDate(today, "today");
   validateValue(selectionMode, props.value, yearRange, monthRange, "value");
   validateValue(selectionMode, props.defaultValue, yearRange, monthRange, "defaultValue");
   if (

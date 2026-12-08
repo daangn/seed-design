@@ -865,6 +865,19 @@ describe("useDatePicker", () => {
     ).toThrow("monthRange 안의 날짜");
   });
 
+  it("today가 yearRange 밖이어도 렌더하고 표시 기준 날짜는 범위 안에 둔다", () => {
+    const { result } = renderDatePicker({
+      today: { year: 2026, month: 7, day: 30 },
+      yearRange: { start: 2020, end: 2024 },
+      defaultViewDate: undefined,
+    });
+
+    expect(result.current.viewDate.year).toBe(2024);
+    expect(() => renderDatePicker({ today: { year: 2026, month: 2, day: 30 } })).toThrow(
+      "유효한 Gregorian 날짜",
+    );
+  });
+
   it("유효하지 않은 날짜와 범위를 엄격하게 거부한다", () => {
     expect(() => renderDatePicker({ value: { year: 2026, month: 2, day: 30 } })).toThrow(
       "유효한 Gregorian 날짜",

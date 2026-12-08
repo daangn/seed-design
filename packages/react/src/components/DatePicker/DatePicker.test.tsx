@@ -98,6 +98,28 @@ describe("DatePicker compound components", () => {
     expect(label).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("readOnly에서도 wheel을 잠그지 않아 연·월을 이동할 수 있다", () => {
+    let wheelRenderProps: DatePicker.WheelRenderProps | undefined;
+    const { getByRole } = render(
+      <DatePicker.Root {...commonProps} readOnly visibleRange="month">
+        <DatePicker.Header leftIcon={leftIcon} rightIcon={rightIcon} headerIcon={headerIcon} />
+        <DatePicker.Calendar leftIcon={leftIcon} rightIcon={rightIcon} />
+        <DatePicker.Wheel>
+          {(props) => {
+            wheelRenderProps = props;
+            return <div data-wheel-adapter="" />;
+          }}
+        </DatePicker.Wheel>
+      </DatePicker.Root>,
+    );
+
+    fireEvent.click(getByRole("button", { name: "2026년 7월" }));
+    expect(wheelRenderProps?.rootProps.readOnly).toBe(false);
+
+    act(() => wheelRenderProps?.columns[0]?.onValueChange("2027"));
+    expect(wheelRenderProps?.columns[0]?.value).toBe("2027");
+  });
+
   it("RTL에서는 semantic navigation에 맞춰 좌우 아이콘을 바꾼다", () => {
     const { getByRole } = render(
       <DatePicker.Root {...commonProps} locale="ar" visibleRange="month">
