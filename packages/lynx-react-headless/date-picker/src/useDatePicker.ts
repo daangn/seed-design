@@ -136,7 +136,7 @@ function validateValue(
 
   const dates = value as readonly DatePickerDate[];
   const keys = new Set<string>();
-  dates.forEach((date, index) => {
+  for (const [index, date] of dates.entries()) {
     assertDateInYearRange(date, yearRange, `${propName}[${index}]`);
     assertDateInMonthRange(date, monthRange, `${propName}[${index}]`);
     const key = dateKey(date);
@@ -144,7 +144,7 @@ function validateValue(
       throw new RangeError(`DatePicker: ${propName}에는 중복 날짜를 전달할 수 없습니다.`);
     }
     keys.add(key);
-  });
+  }
 }
 
 function getDateForMonthAndDay(year: number, month: number, preferredDay: number) {
