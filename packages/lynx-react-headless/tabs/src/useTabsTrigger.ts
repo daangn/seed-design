@@ -64,9 +64,7 @@ export function useTabsTrigger({
     (...args) => {
       "background only";
       const width = getTabsLayoutWidth(args[0]);
-      // 조상이 `display: none`이면 폭 0이 보고된다. 0으로 덮어쓰면 다시 보일 때
-      // 다시 측정될 때까지 Indicator가 숨으므로 마지막 폭을 유지한다.
-      if (width) context.updateTriggerWidth(triggerValue, width);
+      if (width !== null) context.updateTriggerWidth(triggerValue, width);
     },
     [context.updateTriggerWidth, triggerValue],
   );

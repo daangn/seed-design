@@ -114,7 +114,8 @@ export function areTabsTransitionsEnabled(
   values: string[],
   rects: Record<string, TabsLayoutRect>,
 ): boolean {
-  // 폭 0은 측정 전과 같이 본다. trigger는 조상이 `display: none`일 때의 0을 보고하지 않는다(useTabsTrigger).
+  // 폭 0은 측정 전과 같이 본다. 목록이 숨겨진 동안의 trigger 0은 반영되지 않으므로(useTabs), 여기의 0은
+  // trigger 자신이 접혔거나 아직 측정되지 않은 경우다.
   return values.length > 0 && values.every((value) => (rects[value]?.width ?? 0) > 0);
 }
 

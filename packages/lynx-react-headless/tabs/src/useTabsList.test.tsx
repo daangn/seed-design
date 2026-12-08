@@ -114,8 +114,8 @@ it("aligns without animation once the list is shown again", async () => {
   invoke.mockClear();
 
   // 조상이 `display: none`이 되면 목록과 trigger가 폭 0을 보고하고 스크롤 위치가 0으로 돌아간다.
-  setTriggerWidth("one", 0);
   fireBindEvent(list, "layoutchange", { width: 0 });
+  setTriggerWidth("one", 0);
   setTriggerWidth("two", 0);
   setTriggerWidth("three", 0);
   fireBindEvent(list, "scroll", { scrollLeft: 0, scrollWidth: 332 });

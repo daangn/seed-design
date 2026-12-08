@@ -473,7 +473,8 @@ describe("Tabs", () => {
     fireNativeEvent(triggers[1], "layoutchange", { width: 100 });
     expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_true");
 
-    // 조상이 숨겨져 폭 0이 보고돼도 측정 상태를 유지한다.
+    // 조상이 숨겨지면 목록이 trigger보다 먼저 폭 0을 보고한다. trigger의 폭 0이 와도 측정 상태를 유지한다.
+    fireNativeEvent(container.querySelector("scroll-view")!, "layoutchange", { width: 0 });
     fireNativeEvent(triggers[0], "layoutchange", { width: 0 });
     fireNativeEvent(triggers[1], "layoutchange", { width: 0 });
     expect(indicator()).toHaveClass("seed-tabs__indicator--indicatorMeasured_true");

@@ -43,6 +43,8 @@ export interface UseTabsReturn {
   updateTriggerDisabled: (value: string, disabled: boolean) => void;
   syncTriggerOrder: (values: string[]) => void;
   updateTriggerWidth: (value: string, width: number) => void;
+  /** 목록이 폭 0을 보고해 숨겨졌는지 알립니다. 숨겨진 동안에는 trigger의 폭 0을 반영하지 않습니다. */
+  setListHidden: (hidden: boolean) => void;
   setPagerRef: (ref: NodesRef | null) => void;
   selectValue: (value: string) => void;
   handlePagerWillChange: (index: number) => void;
@@ -73,6 +75,7 @@ export function useTabs({
   const [triggerWidths, setTriggerWidths] = React.useState<Record<string, number>>({});
   // 최신 측정값. 화면에 쓰이는 폭만 triggerWidths state로 옮긴다(publishTriggerWidths).
   const measuredWidthsRef = React.useRef<Record<string, number>>({});
+  const listHiddenRef = React.useRef(false);
   const pagerRef = React.useRef<NodesRef | null>(null);
   const syncedPagerRef = React.useRef<{ index: number; pagerValues: string[] } | null>(null);
   const indicatorRef = React.useMainThreadRef<MainThread.Element>(null);
@@ -220,12 +223,20 @@ export function useTabs({
 
   const updateTriggerWidth = React.useCallback(
     (triggerValue: string, width: number) => {
+      // 조상이 `display: none`이면 기기는 목록의 폭 0을 trigger보다 먼저, 다시 보일 때 목록의 양수 폭을 trigger보다
+      // 먼저 보낸다. 그 사이 trigger의 0을 버려 마지막 폭과 Indicator를 유지한다. 순서가 반대면 0이 저장됐다가
+      // 다시 측정될 때 복구된다.
+      if (width === 0 && listHiddenRef.current) return;
       if (measuredWidthsRef.current[triggerValue] === width) return;
       measuredWidthsRef.current = { ...measuredWidthsRef.current, [triggerValue]: width };
       publishTriggerWidths();
     },
     [publishTriggerWidths],
   );
+
+  const setListHidden = React.useCallback((hidden: boolean) => {
+    listHiddenRef.current = hidden;
+  }, []);
 
   const selectValue = React.useCallback(
     (nextValue: string) => {
@@ -309,6 +320,7 @@ export function useTabs({
       updateTriggerDisabled,
       syncTriggerOrder,
       updateTriggerWidth,
+      setListHidden,
       setPagerRef: setPagerNode,
       selectValue,
       handlePagerWillChange,
@@ -329,6 +341,7 @@ export function useTabs({
       updateTriggerDisabled,
       syncTriggerOrder,
       updateTriggerWidth,
+      setListHidden,
       setPagerNode,
       selectValue,
       handlePagerWillChange,
