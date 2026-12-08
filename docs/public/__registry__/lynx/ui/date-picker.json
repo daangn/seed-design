@@ -1,0 +1,26 @@
+{
+  "id": "date-picker",
+  "dependencies": [
+    "@karrotmarket/lynx-monochrome-icon",
+    "@seed-design/lynx-react"
+  ],
+  "innerDependencies": [
+    {
+      "registryId": "ui",
+      "itemIds": [
+        "wheel-picker"
+      ]
+    }
+  ],
+  "snippets": [
+    {
+      "path": "date-picker.tsx",
+      "content": "/**\n * @file ui:date-picker\n * @requires @seed-design/lynx-react@^1.7.0\n * @requires @seed-design/lynx-css@^1.7.0\n * @requires @karrotmarket/lynx-monochrome-icon@>=1.20.0 <2.0.0\n **/\n\nimport IconChevronDownSmallLine from \"@karrotmarket/lynx-monochrome-icon/IconChevronDownSmallLine\";\nimport IconChevronLeftLine from \"@karrotmarket/lynx-monochrome-icon/IconChevronLeftLine\";\nimport IconChevronRightLine from \"@karrotmarket/lynx-monochrome-icon/IconChevronRightLine\";\nimport * as React from \"@lynx-js/react\";\nimport { DatePicker as SeedDatePicker } from \"@seed-design/lynx-react\";\nimport { WheelPicker, type WheelPickerColumn } from \"./wheel-picker\";\n\ntype DatePickerRootRef = React.ComponentRef<typeof SeedDatePicker.Root>;\n\ntype DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;\n\ntype DatePickerSharedProps = DistributiveOmit<\n  SeedDatePicker.RootProps,\n  \"children\" | \"visibleRange\"\n>;\n\ntype DatePickerWheelLayerProps = Pick<SeedDatePicker.WheelProps, \"container\" | \"overlayLevel\">;\n\nexport type DatePickerCellContentRenderProps = SeedDatePicker.CellContentRenderProps;\nexport type DatePickerActions = SeedDatePicker.Actions;\nexport type DatePickerProps = DatePickerSharedProps;\nexport type WeekDatePickerProps = DatePickerSharedProps & DatePickerWheelLayerProps;\nexport type TwoWeekDatePickerProps = DatePickerSharedProps & DatePickerWheelLayerProps;\n\ntype DatePickerImplementationProps = DatePickerSharedProps &\n  DatePickerWheelLayerProps & {\n    visibleRange: SeedDatePicker.RootProps[\"visibleRange\"];\n  };\n\nfunction renderWheelPicker({\n  rootProps,\n  columns,\n}: SeedDatePicker.WheelRenderProps): React.ReactNode {\n  const wheelPickerColumns: readonly WheelPickerColumn[] = columns;\n\n  return <WheelPicker {...rootProps} columns={wheelPickerColumns} />;\n}\n\nconst DatePickerImplementation = React.forwardRef<DatePickerRootRef, DatePickerImplementationProps>(\n  ({ visibleRange, container, overlayLevel, ...props }, ref) => (\n    <SeedDatePicker.Root {...(ref ? { ref } : {})} {...props} visibleRange={visibleRange}>\n      <SeedDatePicker.Header\n        leftIcon={<IconChevronLeftLine />}\n        rightIcon={<IconChevronRightLine />}\n        headerIcon={<IconChevronDownSmallLine />}\n      />\n      <SeedDatePicker.Wheel container={container} overlayLevel={overlayLevel}>\n        {renderWheelPicker}\n      </SeedDatePicker.Wheel>\n      <SeedDatePicker.Calendar />\n    </SeedDatePicker.Root>\n  ),\n);\nDatePickerImplementation.displayName = \"DatePickerImplementation\";\n\n/**\n * 한 달을 표시하는 날짜 선택 컴포넌트입니다.\n *\n * @see https://seed-design.io/lynx/components/date-picker\n */\nexport const DatePicker = React.forwardRef<DatePickerRootRef, DatePickerProps>((props, ref) => (\n  <DatePickerImplementation {...(ref ? { ref } : {})} {...props} visibleRange=\"month\" />\n));\nDatePicker.displayName = \"DatePicker\";\n\n/**\n * 한 주를 표시하는 날짜 선택 컴포넌트입니다. 연·월 Wheel은 제목 아래 popover로 엽니다.\n *\n * @see https://seed-design.io/lynx/components/date-picker\n */\nexport const WeekDatePicker = React.forwardRef<DatePickerRootRef, WeekDatePickerProps>(\n  (props, ref) => (\n    <DatePickerImplementation {...(ref ? { ref } : {})} {...props} visibleRange=\"week\" />\n  ),\n);\nWeekDatePicker.displayName = \"WeekDatePicker\";\n\n/**\n * 연속한 두 주를 표시하는 날짜 선택 컴포넌트입니다. 연·월 Wheel은 제목 아래 popover로 엽니다.\n *\n * @see https://seed-design.io/lynx/components/date-picker\n */\nexport const TwoWeekDatePicker = React.forwardRef<DatePickerRootRef, TwoWeekDatePickerProps>(\n  (props, ref) => (\n    <DatePickerImplementation {...(ref ? { ref } : {})} {...props} visibleRange=\"twoWeeks\" />\n  ),\n);\nTwoWeekDatePicker.displayName = \"TwoWeekDatePicker\";\n\n/**\n * This file is a snippet from SEED Design, helping you get started quickly with @seed-design/* packages.\n * You can extend this snippet however you want.\n */\n",
+      "dependencies": {
+        "@seed-design/lynx-react": "^1.7.0",
+        "@seed-design/lynx-css": "^1.7.0",
+        "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
+      }
+    }
+  ]
+}

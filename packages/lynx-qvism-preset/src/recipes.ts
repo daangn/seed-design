@@ -16,6 +16,7 @@ import chip from "./recipes/chip";
 import chipTabs from "./recipes/chip-tabs";
 import contextualFloatingButton from "./recipes/contextual-floating-button";
 import contentPlaceholder from "./recipes/content-placeholder";
+import { datePicker, datePickerCell } from "./recipes/date-picker";
 import dialog from "./recipes/dialog";
 import field from "./recipes/field";
 import fieldLabel from "./recipes/field-label";
@@ -94,6 +95,8 @@ export const recipes = {
   chipTabs,
   contextualFloatingButton,
   contentPlaceholder,
+  datePicker,
+  datePickerCell,
   dialog,
   field,
   fieldLabel,
