@@ -16,6 +16,13 @@ const timePickerPackageRanges = {
   "@seed-design/lynx-css": "^1.4.0",
 };
 
+// `DatePicker` ships in @seed-design/lynx-react 1.7.0 and the date-picker recipes in @seed-design/lynx-css 1.7.0.
+const datePickerPackageRanges = {
+  ...lynxSeedIconPackageRanges,
+  "@seed-design/lynx-react": "^1.7.0",
+  "@seed-design/lynx-css": "^1.7.0",
+};
+
 // `AppBarTextButton` ships in @seed-design/lynx-react 1.1.0 and its recipe in @seed-design/lynx-css 1.1.0.
 const appBarPackageRanges = {
   "@seed-design/lynx-react": "^1.1.0",
@@ -84,6 +91,15 @@ export const registryUI: Registry = {
         {
           path: "alert-dialog.tsx",
           dependencies: lynxSeedPackageRanges,
+        },
+      ],
+    },
+    {
+      id: "date-picker",
+      snippets: [
+        {
+          path: "date-picker.tsx",
+          dependencies: datePickerPackageRanges,
         },
       ],
     },

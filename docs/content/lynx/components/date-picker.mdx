@@ -1,0 +1,160 @@
+---
+title: Date Picker
+description: 달력에서 하나의 날짜, 날짜 범위 또는 여러 날짜를 선택하는 컴포넌트입니다.
+compatibility:
+  lynx:
+    engine: "3.6"
+---
+
+<AvailableSince packages="@seed-design/lynx-react@1.7.0, @seed-design/lynx-css@1.7.0" />
+
+<LynxComponentExample name="lynx/date-picker/preview" />
+
+## Installation
+
+```package-install
+npx @seed-design/cli@latest add ui:date-picker
+```
+
+<LynxManualInstallation name="date-picker" />
+
+Snippet은 Date Picker 컴포넌트와 컴포넌트 전용 props만 제공합니다. 날짜 값 타입, 제약 조건 helper처럼 UI 구현과 독립적인 API는 `@seed-design/lynx-react`에서 가져오세요.
+
+```tsx
+import { dateOnOrAfter, type DatePickerDate } from "@seed-design/lynx-react";
+import { DatePicker } from "@/components/ui/date-picker";
+```
+
+CLI로 설치하면 Date Picker가 사용하는 `ui:wheel-picker`도 함께 설치됩니다.
+
+## Props
+
+### DatePicker
+
+<react-type-table path="./registry/lynx/ui/date-picker.tsx" name="DatePickerProps" />
+
+### WeekDatePicker
+
+<react-type-table path="./registry/lynx/ui/date-picker.tsx" name="WeekDatePickerProps" />
+
+### TwoWeekDatePicker
+
+<react-type-table path="./registry/lynx/ui/date-picker.tsx" name="TwoWeekDatePickerProps" />
+
+## Examples
+
+### 레이아웃
+
+Date Picker는 레이아웃에 따라 다음 공개 컴포넌트로 나뉩니다.
+
+- `DatePicker`: 현재 월의 실제 주 수만 렌더링합니다.
+- `WeekDatePicker`: 한 주만 표시하며 이전·다음 버튼은 한 주씩 이동합니다.
+- `TwoWeekDatePicker`: 연속한 두 주를 두 줄로 표시합니다. 이전·다음 버튼은 두 주씩 이동합니다.
+
+`DatePicker`는 항상 6주 높이를 확보하지 않고 각 월에 필요한 4~6주만 렌더링합니다.
+
+이전·다음 버튼이나 월·연도 휠로 표시 구간이 바뀌면 새 날짜 줄이 이동한 방향에서 20px 밀려 들어오며 나타납니다. 다음 구간은 오른쪽에서, 이전 구간은 왼쪽에서 들어옵니다. [`SeedProvider`](/lynx/getting-started/host-integration)의 `preferredMotion`이 `"reduced"`이면 이동 없이 페이드만 적용합니다.
+
+Date Picker는 자체적으로 고정 폭이나 최대 폭을 제한하지 않고 부모 컨테이너의 너비를 채웁니다. 필요한 가로 크기는 사용하는 화면에서 컨테이너로 감싸서 결정하세요.
+
+<LynxComponentExample name="lynx/date-picker/visible-ranges" height={520} />
+
+### 선택 방식
+
+`selectionMode`에 따라 하나의 날짜(`single`), 날짜 범위(`range`), 여러 날짜(`multiple`)를 선택합니다. 기본값은 `single`입니다.
+
+- `single`의 값은 `DatePickerDate`입니다.
+- `range`는 시작일을 선택한 직후 `{ start }`, 종료일까지 선택하면 `{ start, end }`를 반환합니다.
+- `multiple`은 중복 없는 날짜 배열을 항상 오름차순으로 반환합니다.
+
+`onValueChange`와 `onViewDateChange`는 Background Thread에서 호출됩니다.
+
+<LynxComponentExample name="lynx/date-picker/selection-modes" />
+
+### 날짜 선택 제약 조건
+
+`constraints`는 후보 날짜를 선택할 수 있는지 판단하는 함수 배열입니다. 모든 함수가 `true`를 반환해야 선택할 수 있습니다. 직접 함수를 작성하거나 `@seed-design/lynx-react`의 다음 helper를 조합할 수 있습니다.
+
+- `dateOnOrAfter`, `dateOnOrBefore`: 선택 가능한 날짜의 양끝을 포함해 제한합니다.
+- `excludeDates`: 예약 완료일, 휴무일처럼 선택할 수 없는 날짜를 제외합니다. Range에서는 기본적으로 시작일부터 후보 종료일까지의 전체 구간을 검사합니다.
+- `rangeDayCountAtLeast`, `rangeDayCountAtMost`: 시작일과 종료일을 모두 포함한 날짜 수를 제한합니다.
+- `maxSelectionCount`: Multiple에서 선택 가능한 최대 개수를 제한합니다. 이미 선택한 날짜의 해제는 허용합니다.
+
+조건을 만족하지 않는 날짜는 취소선과 비활성 색으로 표시되며 탭해도 선택되지 않습니다.
+
+아래 예시는 체크인·체크아웃을 포함한 선택 구간을 1~14일로 제한해 당일치기를 허용하고, 예약 완료일이 포함된 구간은 선택할 수 없도록 구성합니다.
+
+<LynxComponentExample name="lynx/date-picker/reservation" />
+
+### 시작일을 유지하고 종료일만 변경
+
+이미 시작된 기간을 수정할 때는 `selectionMode="range"`와 `rangeStartReadOnly`를 함께 사용합니다. 기존 시작일은 선택 상태로 표시되지만 변경할 수 없고, 시작일보다 늦은 날짜만 새 종료일로 선택할 수 있습니다.
+
+`rangeStartReadOnly`에는 시작일을 포함한 `value` 또는 `defaultValue`가 필요합니다. 제어 방식으로 사용할 때 외부에서 전달하는 시작일이 바뀌면 Date Picker에도 새 값이 반영됩니다.
+
+아래 광고 기간 예시는 시작일이 8월 7일이고 오늘이 8월 10일인 상황입니다. `dateOnOrAfter`를 함께 사용해 이미 지난 8일과 9일은 새 종료일로 선택할 수 없도록 제한합니다.
+
+<LynxComponentExample name="lynx/date-picker/read-only-range-start" />
+
+### 날짜 셀에 추가 정보 표시
+
+기본 날짜 숫자를 유지하면서 가격, 예약 가능 여부, 혼잡도 같은 정보를 추가할 때는 `renderDateCellSupplement`를 우선 사용하세요. 함수에는 날짜와 포맷된 날짜 숫자, 선택·오늘·범위·사용 불가 상태가 전달됩니다.
+
+`renderDateCellSupplement`로 표현할 수 없어 날짜 숫자를 포함한 내부 콘텐츠 전체를 직접 구성해야 할 때만 `renderDateCellContent`를 사용합니다. 이 prop은 일반적인 확장 지점이 아니라 저수준 이스케이프 해치이며, 두 prop은 동시에 사용할 수 없습니다.
+
+컴포넌트는 날짜 셀의 탭 처리, 접근성 속성, 상태 배경을 계속 소유합니다. 따라서 두 함수에서는 탭할 수 있는 요소나 접근성 요소를 만들지 말고 콘텐츠만 반환합니다. 각 주의 셀 높이는 가장 높은 콘텐츠에 맞춰 늘어납니다. 좁은 화면에서 콘텐츠가 가로로 넘치는 경우에는 렌더 함수에서 `maxLines` 같은 말줄임 정책을 직접 적용합니다.
+
+렌더 함수를 렌더링마다 새로 만들면 모든 날짜 셀이 다시 렌더링됩니다. 상태에 따라 바뀌지 않는 함수는 컴포넌트 밖에 선언하거나 `useCallback`으로 고정하세요.
+
+<LynxComponentExample name="lynx/date-picker/custom-cell" />
+
+### Time Picker와 조합
+
+Date Picker는 시간과 시간대를 해석하지 않는 달력 날짜인 `DatePickerDate`를 사용합니다. Time Picker의 `TimePickerValue`와 별도로 상태를 관리한 뒤, 서버 요청이나 도메인 모델 경계에서 두 값을 합칩니다.
+
+<LynxComponentExample name="lynx/date-picker/date-and-time" />
+
+### 날짜로 이동하기
+
+`viewDate`, `defaultViewDate`, `onViewDateChange`는 현재 표시하는 월·주의 기준점을 제어합니다. Month에서는 월의 첫날, Week와 Two Weeks에서는 주 시작일로 정규화되므로 특정 날짜가 보이도록 이동할 때는 `actionsRef`의 `navigateToDate(date)`를 사용합니다. 외부의 "오늘" 버튼에 이 action을 권장합니다.
+
+<LynxComponentExample name="lynx/date-picker/navigation-actions" />
+
+### 월·연도 이동
+
+제목을 누르면 Time Picker와 같은 Wheel Picker로 전환합니다. 연도 휠은 반복하지 않고 `yearRange` 안에서 이동하며, 월 휠은 반복합니다. `yearRange`의 기본값은 `today`를 기준으로 앞뒤 100년입니다.
+
+`DatePicker`는 달력 그리드 자리에 Wheel Picker를 표시합니다. `WeekDatePicker`와 `TwoWeekDatePicker`는 대체할 그리드가 한두 주뿐이므로 달력을 그대로 두고, 제목 아래 popover 안에 작은(`small`) Wheel Picker를 표시합니다. 제목을 다시 누르거나 popover 바깥을 누르면 고른 월로 이동하며 닫힙니다. Week가 두 달에 걸치면 제목과 Wheel Picker는 다음 달을 표시하고, 다음 달이 이동 가능한 월 범위 밖이면 이전 달을 표시합니다. Two Weeks는 첫 줄에서 더 많은 날짜를 차지하는 월을 표시합니다.
+
+popover는 기본적으로 Lynx view 안의 `position: fixed` view로 렌더링됩니다. `container`를 지정하면 native overlay 레이어에 렌더링되어 Lynx view 밖의 host 화면까지 덮고, `overlayLevel`로 overlay 사이의 표시 순서를 정합니다. 자세한 동작은 [Help Bubble](/lynx/components/help-bubble#portalled)과 같습니다.
+
+### Locale
+
+기본 locale은 `ko-KR`입니다. 월·요일·날짜 표기와 기본 접근성 이름은 `locale`을 따릅니다.
+
+Lynx에는 `Intl`이 없어 locale의 언어 하위 태그 `ko`, `ja`, `en`만 구분합니다. 그 밖의 언어는 `en`으로 표시합니다. 배열을 전달하면 지원하는 첫 locale을 사용합니다. 주 시작일은 locale과 관계없이 일요일이며, `weekStartsOn`으로 바꿀 수 있습니다.
+
+제품 맥락에 맞는 이름이 필요하면 `accessibilityLabels`로 이전·다음 버튼, 연도·월 휠, 날짜 셀에 덧붙이는 상태 문구를 재정의합니다.
+
+### Accessibility
+
+- 각 날짜 셀은 접근성 요소이며 `"2026년 7월 30일 목요일, 오늘"`처럼 전체 날짜를 읽습니다.
+- iOS는 선택된 날짜에 `selected` trait를, 선택할 수 없는 날짜에 `disabled` trait를 둡니다. Android는 trait를 읽지 않으므로 `"선택됨"`, `"선택할 수 없음"`을 접근성 이름에 덧붙입니다.
+- 요일 머리글은 `"목요일"`처럼 요일의 전체 이름을 읽습니다.
+- 제목은 Wheel Picker의 펼침 상태를 `accessibility-value`로 알립니다. Month에서 Wheel Picker를 열면 달력 그리드를 접근성 트리에서 숨깁니다.
+- 이전·다음 버튼이나 휠로 표시 구간이 바뀌면 새 제목을 스크린 리더로 알립니다.
+
+## 웹 버전과의 차이
+
+- `TwoMonthDatePicker`와 `ContinuousDatePicker`는 아직 제공하지 않습니다.
+- 접근성 이름은 `ariaLabels` 대신 `accessibilityLabels`로 지정합니다. 전체 컴포넌트에 대한 `aria-label`과 `aria-labelledby`, 루트의 접근성 이름은 없습니다. 날짜 셀에 덧붙이는 `today`, `selected`, `unavailable` 문구를 추가로 재정의할 수 있습니다.
+- `locale`은 `Intl` 대신 언어 하위 태그 `ko`, `ja`, `en`만 비교합니다. 주 시작일의 기본값은 locale과 관계없이 일요일(`0`)입니다.
+- `actionsRef`는 `navigateToDate`만 제공합니다. 날짜 셀에 포커스를 두는 `focusDate`는 없습니다.
+- 동작 줄이기는 `prefers-reduced-motion` 대신 `SeedProvider`의 `preferredMotion`을 따릅니다.
+- 렌더 함수에 전달하는 상태에 `isFocused`가 없습니다.
+
+## Lynx 미지원 기능
+
+- 방향키, `Home`·`End`, `PageUp`·`PageDown`, `Enter`·`Space` 같은 키보드 조작과 roving focus는 지원하지 않습니다. 날짜와 버튼을 탭해서 조작하세요.
+- RTL locale에서 좌우 방향을 반전하지 않습니다.
+- Week·Two Weeks의 popover는 `Escape`나 포커스 이동으로 닫히지 않습니다. 제목을 다시 누르거나 popover 바깥을 누르세요.

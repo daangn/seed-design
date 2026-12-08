@@ -18,6 +18,7 @@ export * from "./FieldButton";
 export * from "./Float";
 export * from "./FloatingActionButton";
 export * from "./Icon";
+export * from "./DatePicker";
 export * from "./Dialog";
 export * from "./AlertDialog";
 export * from "./HelpBubble";

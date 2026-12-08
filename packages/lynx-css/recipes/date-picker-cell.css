@@ -1,0 +1,110 @@
+.seed-date-picker-cell__root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--seed-dimension-x12);
+}
+.seed-date-picker-cell__rangeBackground {
+    position: absolute;
+    top: 3px;
+    height: 42px;
+    background-color: var(--seed-color-bg-neutral-weak);
+}
+.seed-date-picker-cell__visual {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--seed-radius-full);
+    transform: translateX(-50%);
+    background-color: var(--seed-color-bg-transparent);
+}
+.seed-date-picker-cell__pressedOverlay {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--seed-radius-full);
+    transform: translateX(-50%);
+    background-color: var(--seed-color-bg-transparent-pressed);
+    opacity: 0;
+}
+.seed-date-picker-cell__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: var(--seed-dimension-x12);
+    padding-top: 3px;
+    color: var(--seed-color-fg-neutral-muted);
+}
+.seed-date-picker-cell__content text {
+    color: var(--seed-color-fg-neutral-muted);
+}
+.seed-date-picker-cell__day {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    margin-bottom: 3px;
+}
+.seed-date-picker-cell__dayText {
+    font-size: var(--seed-font-size-t5);
+    line-height: var(--seed-line-height-t5);
+    font-weight: var(--seed-font-weight-medium);
+    color: var(--seed-color-fg-neutral-muted);
+}
+.seed-date-picker-cell__rangeBackground--rangeBackground_none {
+    display: none;
+}
+.seed-date-picker-cell__rangeBackground--rangeBackground_full {
+    left: 0;
+    right: 0;
+}
+.seed-date-picker-cell__rangeBackground--rangeBackground_start {
+    left: 50%;
+    right: 0;
+}
+.seed-date-picker-cell__rangeBackground--rangeBackground_end {
+    left: 0;
+    right: 50%;
+}
+.seed-date-picker-cell__visual--visual_today {
+    background-color: var(--seed-color-bg-neutral-weak);
+}
+.seed-date-picker-cell__visual--visual_selected {
+    background-color: var(--seed-color-bg-neutral-solid);
+}
+.seed-date-picker-cell__visual--visual_readOnly {
+    background-color: var(--seed-color-palette-gray-600);
+}
+.seed-date-picker-cell__content--tone_inverse {
+    color: var(--seed-color-fg-on-neutral-solid);
+}
+.seed-date-picker-cell__content--tone_inverse text {
+    color: var(--seed-color-fg-on-neutral-solid);
+}
+.seed-date-picker-cell__dayText--tone_inverse {
+    color: var(--seed-color-fg-on-neutral-solid);
+}
+.seed-date-picker-cell__content--tone_disabled {
+    color: var(--seed-color-fg-disabled);
+}
+.seed-date-picker-cell__content--tone_disabled text {
+    color: var(--seed-color-fg-disabled);
+}
+.seed-date-picker-cell__dayText--tone_disabled {
+    color: var(--seed-color-fg-disabled);
+}
+.seed-date-picker-cell__dayText--strikethrough_true {
+    text-decoration: line-through;
+}
+.seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_none {
+    opacity: 1;
+}
+.seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_today {
+    opacity: 1;
+}
