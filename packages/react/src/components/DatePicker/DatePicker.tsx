@@ -369,6 +369,9 @@ export interface DatePickerWheelRenderProps {
     itemSize?: number;
     visibleItemCount?: number;
     disabled: boolean;
+    /**
+     * 항상 `false`입니다. `readOnly`는 값 변경만 막고 연·월 이동은 허용하므로 Wheel을 잠그지 않습니다.
+     */
     readOnly: boolean;
     scrollFogSize?: number;
   };
@@ -411,7 +414,7 @@ export const DatePickerWheel = React.forwardRef<HTMLDivElement, DatePickerWheelP
     const sharedRootProps = {
       ...api.wheelProps,
       disabled: api.disabled,
-      readOnly: api.readOnly,
+      readOnly: false,
       "aria-label": api.headerLabel,
       className: classNames.wheelView,
     };
