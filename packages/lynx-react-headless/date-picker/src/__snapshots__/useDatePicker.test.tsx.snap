@@ -1,0 +1,86 @@
+// Rstest Snapshot v1
+
+exports[`useDatePicker render scenarios > disabled 상태의 탭 > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useDatePicker render scenarios > disabled 상태의 탭 > tap disabled date 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 1,
+    },
+    "renders": {
+      "TestComponent": 1,
+    },
+  },
+}
+`;
+
+exports[`useDatePicker render scenarios > uncontrolled 선택과 이동 > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+}
+`;
+
+exports[`useDatePicker render scenarios > uncontrolled 선택과 이동 > next month 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "TestComponent": 3,
+    },
+  },
+}
+`;
+
+exports[`useDatePicker render scenarios > uncontrolled 선택과 이동 > select date 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "TestComponent": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "TestComponent": 2,
+    },
+  },
+}
+`;

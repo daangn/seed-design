@@ -67,6 +67,7 @@
     "@seed-design/lynx-react-callout": "^1.0.2",
     "@seed-design/lynx-react-checkbox": "^1.0.2",
     "@seed-design/lynx-react-collapsible": "^1.0.2",
+    "@seed-design/lynx-react-date-picker": "^0.0.0",
     "@seed-design/lynx-react-dialog": "^1.0.1",
     "@seed-design/lynx-react-field": "^1.0.1",
     "@seed-design/lynx-react-field-button": "^1.0.2",

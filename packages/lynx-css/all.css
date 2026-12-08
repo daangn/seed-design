@@ -4060,6 +4060,273 @@ text {
   display: var(--seed-content-placeholder-preset-dark-display, none);
 }
 
+.seed-date-picker__root {
+  background-color: var(--seed-color-bg-layer-floating);
+  flex-direction: column;
+  width: 100%;
+  display: flex;
+  position: relative;
+}
+
+.seed-date-picker__header {
+  height: var(--seed-dimension-x12);
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+}
+
+.seed-date-picker__headerLabel {
+  height: 100%;
+  padding-left: var(--seed-dimension-x1);
+  padding-right: var(--seed-dimension-x1);
+  border-radius: var(--seed-radius-r2);
+  flex-direction: row;
+  flex-shrink: 1;
+  align-items: center;
+  display: flex;
+}
+
+.seed-date-picker__headerLabelText {
+  font-size: var(--seed-font-size-t5);
+  line-height: var(--seed-line-height-t5);
+  font-weight: var(--seed-font-weight-bold);
+  color: var(--seed-color-fg-neutral);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.seed-date-picker__headerChevron {
+  width: var(--seed-dimension-x5);
+  height: var(--seed-dimension-x5);
+  margin-left: var(--seed-dimension-x1);
+  color: var(--seed-color-fg-neutral);
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+
+.seed-date-picker__navigation {
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  display: flex;
+}
+
+.seed-date-picker__calendar {
+  flex-direction: column;
+  display: flex;
+}
+
+.seed-date-picker__weekdayRow {
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  display: grid;
+}
+
+.seed-date-picker__weekday {
+  height: var(--seed-dimension-x12);
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+
+.seed-date-picker__weekdayText {
+  font-size: var(--seed-font-size-t4);
+  line-height: var(--seed-line-height-t4);
+  font-weight: var(--seed-font-weight-medium);
+  color: var(--seed-color-fg-neutral-subtle);
+}
+
+.seed-date-picker__weekRow {
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  display: grid;
+}
+
+.seed-date-picker__emptyCell {
+  min-height: var(--seed-dimension-x12);
+}
+
+.seed-date-picker__wheelContainer {
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: var(--seed-dimension-x12);
+  background-color: var(--seed-color-bg-layer-floating);
+  flex-direction: column;
+  justify-content: center;
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.seed-date-picker__wheelPopover {
+  border-radius: var(--seed-radius-r3);
+  background-color: var(--seed-color-bg-layer-floating);
+  width: 240px;
+  box-shadow: var(--seed-shadow-s3);
+  overflow: hidden;
+}
+
+.seed-date-picker__weekday--visibleRange_week, .seed-date-picker__weekday--visibleRange_twoWeeks {
+  height: 24px;
+}
+
+.seed-date-picker__headerChevron--wheelOpen_true {
+  transform: rotate(180deg);
+}
+
+.seed-date-picker__weekRow--viewEnter_next {
+  animation-name: seed-enter;
+  animation-duration: var(--seed-duration-d6);
+  animation-timing-function: var(--seed-timing-function-enter);
+  --seed-enter-opacity: 0;
+  --seed-enter-translate-x: 20px;
+}
+
+.seed-date-picker__weekRow--viewEnter_previous {
+  animation-name: seed-enter;
+  animation-duration: var(--seed-duration-d6);
+  animation-timing-function: var(--seed-timing-function-enter);
+  --seed-enter-opacity: 0;
+  --seed-enter-translate-x: -20px;
+}
+
+.seed-date-picker__weekRow--viewEnter_fade {
+  animation-name: seed-enter;
+  animation-duration: var(--seed-duration-d6);
+  animation-timing-function: var(--seed-timing-function-enter);
+  --seed-enter-opacity: 0;
+}
+
+.seed-date-picker__wheelPositioner--wheelPositioned_false {
+  opacity: 0;
+}
+
+.seed-date-picker__calendar--visibleRange_month-wheelOpen_true {
+  opacity: 0;
+  min-height: 336px;
+}
+
+.seed-date-picker-cell__root {
+  min-height: var(--seed-dimension-x12);
+  flex-direction: column;
+  display: flex;
+  position: relative;
+}
+
+.seed-date-picker-cell__rangeBackground {
+  background-color: var(--seed-color-bg-neutral-weak);
+  height: 42px;
+  position: absolute;
+  top: 3px;
+}
+
+.seed-date-picker-cell__visual {
+  border-radius: var(--seed-radius-full);
+  background-color: var(--seed-color-bg-transparent);
+  width: 42px;
+  height: 42px;
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.seed-date-picker-cell__pressedOverlay {
+  border-radius: var(--seed-radius-full);
+  background-color: var(--seed-color-bg-transparent-pressed);
+  opacity: 0;
+  width: 42px;
+  height: 42px;
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.seed-date-picker-cell__content {
+  min-height: var(--seed-dimension-x12);
+  color: var(--seed-color-fg-neutral-muted);
+  flex-direction: column;
+  align-items: center;
+  padding-top: 3px;
+  display: flex;
+  position: relative;
+}
+
+.seed-date-picker-cell__content text {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.seed-date-picker-cell__day {
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  height: 42px;
+  margin-bottom: 3px;
+  display: flex;
+}
+
+.seed-date-picker-cell__dayText {
+  font-size: var(--seed-font-size-t5);
+  line-height: var(--seed-line-height-t5);
+  font-weight: var(--seed-font-weight-medium);
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.seed-date-picker-cell__rangeBackground--rangeBackground_none {
+  display: none;
+}
+
+.seed-date-picker-cell__rangeBackground--rangeBackground_full {
+  left: 0;
+  right: 0;
+}
+
+.seed-date-picker-cell__rangeBackground--rangeBackground_start {
+  left: 50%;
+  right: 0;
+}
+
+.seed-date-picker-cell__rangeBackground--rangeBackground_end {
+  left: 0;
+  right: 50%;
+}
+
+.seed-date-picker-cell__visual--visual_today {
+  background-color: var(--seed-color-bg-neutral-weak);
+}
+
+.seed-date-picker-cell__visual--visual_selected {
+  background-color: var(--seed-color-bg-neutral-solid);
+}
+
+.seed-date-picker-cell__visual--visual_readOnly {
+  background-color: var(--seed-color-palette-gray-600);
+}
+
+.seed-date-picker-cell__content--tone_inverse, .seed-date-picker-cell__content--tone_inverse text, .seed-date-picker-cell__dayText--tone_inverse {
+  color: var(--seed-color-fg-on-neutral-solid);
+}
+
+.seed-date-picker-cell__content--tone_disabled, .seed-date-picker-cell__content--tone_disabled text, .seed-date-picker-cell__dayText--tone_disabled {
+  color: var(--seed-color-fg-disabled);
+}
+
+.seed-date-picker-cell__dayText--strikethrough_true {
+  text-decoration: line-through;
+}
+
+.seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_none, .seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_today {
+  opacity: 1;
+}
+
 .seed-dialog__positioner {
   --dialog-z-index: 2;
   z-index: calc(var(--dialog-z-index) + var(--layer-index, 0));
