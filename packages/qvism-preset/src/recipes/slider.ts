@@ -175,7 +175,7 @@ const slider = defineSlotRecipe({
       position: "relative",
 
       // we set height here because all markers' position is absolute
-      height: vars.base.enabled.marker.lineHeight,
+      height: `calc(${vars.base.enabled.marker.lineHeight} * var(--seed-static-font-scale, 1))`,
     },
     valueIndicatorRoot: {
       display: "flex",

@@ -53,7 +53,7 @@ const checkbox = defineSlotRecipe({
           fontSize: vars.sizeLarge.enabled.label.fontSize,
           lineHeight: vars.sizeLarge.enabled.label.lineHeight,
 
-          marginTop: `calc(${vars.sizeLarge.enabled.root.minHeight} / 2 - ${vars.sizeLarge.enabled.label.lineHeight} / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.sizeLarge.enabled.root.minHeight} / 2 - ${vars.sizeLarge.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
         },
       },
       medium: {
@@ -65,7 +65,7 @@ const checkbox = defineSlotRecipe({
           fontSize: vars.sizeMedium.enabled.label.fontSize,
           lineHeight: vars.sizeMedium.enabled.label.lineHeight,
 
-          marginTop: `calc(${vars.sizeMedium.enabled.root.minHeight} / 2 - ${vars.sizeMedium.enabled.label.lineHeight} / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.sizeMedium.enabled.root.minHeight} / 2 - ${vars.sizeMedium.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
         },
       },
     },

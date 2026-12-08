@@ -19,14 +19,13 @@ function createItemIconAlignmentStyles({
   fontSize: string;
   lineHeight: string;
 }) {
+  // Under Android textZoom, em resolves against the unzoomed font-size like the token, but cap comes from the zoomed font metrics.
   return {
     // TODO: use `1lh` here once browser support allows.
-    "--tag-group-item-inline-icon-offset": `calc(${
-      1 - GLYPH_CENTER_EM_RATIO_FALLBACK
-    }em - ${lineHeight} / 2)`,
-    "--tag-group-item-icon-flex-offset": `calc(${iconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em)`,
-    "--tag-group-item-prefix-icon-flex-offset": `calc(${prefixIconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em)`,
-    "--tag-group-item-suffix-icon-flex-offset": `calc(${suffixIconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em)`,
+    "--tag-group-item-inline-icon-offset": `calc((${1 - GLYPH_CENTER_EM_RATIO_FALLBACK}em - ${lineHeight} / 2) * var(--seed-static-font-scale, 1))`,
+    "--tag-group-item-icon-flex-offset": `calc(${iconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em * var(--seed-static-font-scale, 1))`,
+    "--tag-group-item-prefix-icon-flex-offset": `calc(${prefixIconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em * var(--seed-static-font-scale, 1))`,
+    "--tag-group-item-suffix-icon-flex-offset": `calc(${suffixIconSize} / 2 - ${GLYPH_CENTER_EM_RATIO_FALLBACK}em * var(--seed-static-font-scale, 1))`,
     ...onlyIcon({
       size: iconSize,
       fontSize,
@@ -40,7 +39,7 @@ function createItemIconAlignmentStyles({
       fontSize,
     }),
     "@supports (top: 1cap)": {
-      "--tag-group-item-inline-icon-offset": `calc(1em - ${lineHeight} / 2 - ${GLYPH_CENTER_CAP_RATIO}cap)`,
+      "--tag-group-item-inline-icon-offset": `calc((1em - ${lineHeight} / 2) * var(--seed-static-font-scale, 1) - ${GLYPH_CENTER_CAP_RATIO}cap)`,
       "--tag-group-item-icon-flex-offset": `calc(${iconSize} / 2 - ${GLYPH_CENTER_CAP_RATIO}cap)`,
       "--tag-group-item-prefix-icon-flex-offset": `calc(${prefixIconSize} / 2 - ${GLYPH_CENTER_CAP_RATIO}cap)`,
       "--tag-group-item-suffix-icon-flex-offset": `calc(${suffixIconSize} / 2 - ${GLYPH_CENTER_CAP_RATIO}cap)`,

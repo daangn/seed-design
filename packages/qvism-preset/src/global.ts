@@ -67,7 +67,8 @@ export const globalCss = defineGlobalCss({
     // Divisor for *-static tokens. Only Android has to cancel anything, so
     // only there does the theming script overwrite this with the measured
     // WebView textZoom; everywhere else it stays 1 and the tokens emit their
-    // literal px.
+    // literal px. textZoom also skips non-font lengths, so recipes multiply
+    // ones derived from a font-size, line-height or em by this var.
     "--seed-static-font-scale": "1",
 
     ...scaleFeedbackRootVars,

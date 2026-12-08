@@ -56,7 +56,7 @@ export const field = defineSlotRecipe({
         color: vars.base.enabled.descriptionIcon.color,
         marginRight: vars.base.enabled.descriptionIcon.paddingRight,
         // TODO: use `1lh` here once browser support allows.
-        marginTop: `calc((${vars.base.enabled.description.lineHeight} - ${vars.base.enabled.descriptionIcon.size}) / 2)`,
+        marginTop: `calc((${vars.base.enabled.description.lineHeight} * var(--seed-static-font-scale, 1) - ${vars.base.enabled.descriptionIcon.size}) / 2)`,
       }),
     },
     errorMessage: {
@@ -71,7 +71,7 @@ export const field = defineSlotRecipe({
         size: vars.base.enabled.errorIcon.size,
         color: vars.base.enabled.errorIcon.color,
         marginRight: vars.base.enabled.errorIcon.paddingRight,
-        marginTop: `calc((${vars.base.enabled.errorMessage.lineHeight} - ${vars.base.enabled.errorIcon.size}) / 2)`,
+        marginTop: `calc((${vars.base.enabled.errorMessage.lineHeight} * var(--seed-static-font-scale, 1) - ${vars.base.enabled.errorIcon.size}) / 2)`,
       }),
     },
     characterCountArea: {
@@ -124,9 +124,8 @@ export const fieldLabel = defineSlotRecipe({
       display: "inline",
       verticalAlign: "bottom",
 
-      // TODO: have some better way to derive `--seed-font-size-limit-min/max` and px values
       // NOTE: when updating vars, update px values accordingly
-      paddingLeft: `clamp(calc(4px * var(--seed-font-size-limit-min)), ${vars.base.enabled.indicatorText.paddingLeft}, calc(4px * var(--seed-font-size-limit-max)))`,
+      paddingLeft: `clamp(calc(4px * var(--seed-font-size-limit-min)), calc(${vars.base.enabled.indicatorText.paddingLeft} * var(--seed-font-size-multiplier, 1) * var(--seed-static-font-scale, 1)), calc(4px * var(--seed-font-size-limit-max)))`,
 
       color: vars.base.enabled.indicatorText.color,
       fontSize: vars.base.enabled.indicatorText.fontSize,
@@ -137,12 +136,11 @@ export const fieldLabel = defineSlotRecipe({
       display: "inline",
       verticalAlign: "top",
 
-      // TODO: have some better way to derive `--seed-font-size-limit-min/max` and px values
       // NOTE: when updating vars, update px values accordingly
-      width: `clamp(calc(6px * var(--seed-font-size-limit-min)), ${vars.base.enabled.indicatorIcon.size}, calc(6px * var(--seed-font-size-limit-max)))`,
-      height: `clamp(calc(6px * var(--seed-font-size-limit-min)), ${vars.base.enabled.indicatorIcon.size}, calc(6px * var(--seed-font-size-limit-max)))`,
-      marginTop: `clamp(calc(4px * var(--seed-font-size-limit-min)), ${vars.base.enabled.indicatorIcon.paddingTop}, calc(4px * var(--seed-font-size-limit-max)))`,
-      marginLeft: `clamp(calc(2px * var(--seed-font-size-limit-min)), ${vars.base.enabled.indicatorIcon.paddingLeft}, calc(2px * var(--seed-font-size-limit-max)))`,
+      width: `clamp(calc(6px * var(--seed-font-size-limit-min)), calc(${vars.base.enabled.indicatorIcon.size} * var(--seed-font-size-multiplier, 1) * var(--seed-static-font-scale, 1)), calc(6px * var(--seed-font-size-limit-max)))`,
+      height: `clamp(calc(6px * var(--seed-font-size-limit-min)), calc(${vars.base.enabled.indicatorIcon.size} * var(--seed-font-size-multiplier, 1) * var(--seed-static-font-scale, 1)), calc(6px * var(--seed-font-size-limit-max)))`,
+      marginTop: `clamp(calc(4px * var(--seed-font-size-limit-min)), calc(${vars.base.enabled.indicatorIcon.paddingTop} * var(--seed-font-size-multiplier, 1) * var(--seed-static-font-scale, 1)), calc(4px * var(--seed-font-size-limit-max)))`,
+      marginLeft: `clamp(calc(2px * var(--seed-font-size-limit-min)), calc(${vars.base.enabled.indicatorIcon.paddingLeft} * var(--seed-font-size-multiplier, 1) * var(--seed-static-font-scale, 1)), calc(2px * var(--seed-font-size-limit-max)))`,
 
       color: vars.base.enabled.indicatorIcon.color,
     },
