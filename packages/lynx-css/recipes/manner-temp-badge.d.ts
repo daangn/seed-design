@@ -17,7 +17,7 @@ export declare const mannerTempBadgeVariantMap: MannerTempBadgeVariantMap;
 
 export declare const mannerTempBadge: ((
   props?: MannerTempBadgeVariantProps,
-) => Record<MannerTempBadgeSlotName, string>) & {
+) => Readonly<Record<MannerTempBadgeSlotName, string>>) & {
   splitVariantProps: <T extends MannerTempBadgeVariantProps>(
     props: T,
   ) => [MannerTempBadgeVariantProps, Omit<T, keyof MannerTempBadgeVariantProps>];

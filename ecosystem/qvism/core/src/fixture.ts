@@ -42,9 +42,10 @@ export function getVariantKey(props, variantMap) {
   for (const k in props) {
     const value = props[k];
     if (value == null) continue;
-    const index = Object.prototype.hasOwnProperty.call(variantMap, k) ? variantMap[k].indexOf(value) : -1;
-    if (index === -1) return undefined;
-    key += k + ":" + index + ";";
+    if (!Object.prototype.hasOwnProperty.call(variantMap, k) || !variantMap[k].includes(value)) {
+      return undefined;
+    }
+    key += k + ":" + value + ";";
   }
   return key;
 }

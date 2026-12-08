@@ -17,7 +17,7 @@ export declare const contentPlaceholderVariantMap: ContentPlaceholderVariantMap;
 
 export declare const contentPlaceholder: ((
   props?: ContentPlaceholderVariantProps,
-) => Record<ContentPlaceholderSlotName, string>) & {
+) => Readonly<Record<ContentPlaceholderSlotName, string>>) & {
   splitVariantProps: <T extends ContentPlaceholderVariantProps>(
     props: T,
   ) => [ContentPlaceholderVariantProps, Omit<T, keyof ContentPlaceholderVariantProps>];

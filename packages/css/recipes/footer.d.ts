@@ -17,7 +17,7 @@ export declare const footerVariantMap: FooterVariantMap;
 
 export declare const footer: ((
   props?: FooterVariantProps,
-) => Record<FooterSlotName, string>) & {
+) => Readonly<Record<FooterSlotName, string>>) & {
   splitVariantProps: <T extends FooterVariantProps>(
     props: T,
   ) => [FooterVariantProps, Omit<T, keyof FooterVariantProps>];

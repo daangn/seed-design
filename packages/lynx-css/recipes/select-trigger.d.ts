@@ -37,7 +37,7 @@ export declare const selectTriggerVariantMap: SelectTriggerVariantMap;
 
 export declare const selectTrigger: ((
   props?: SelectTriggerVariantProps,
-) => Record<SelectTriggerSlotName, string>) & {
+) => Readonly<Record<SelectTriggerSlotName, string>>) & {
   splitVariantProps: <T extends SelectTriggerVariantProps>(
     props: T,
   ) => [SelectTriggerVariantProps, Omit<T, keyof SelectTriggerVariantProps>];

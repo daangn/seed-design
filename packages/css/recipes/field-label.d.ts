@@ -17,7 +17,7 @@ export declare const fieldLabelVariantMap: FieldLabelVariantMap;
 
 export declare const fieldLabel: ((
   props?: FieldLabelVariantProps,
-) => Record<FieldLabelSlotName, string>) & {
+) => Readonly<Record<FieldLabelSlotName, string>>) & {
   splitVariantProps: <T extends FieldLabelVariantProps>(
     props: T,
   ) => [FieldLabelVariantProps, Omit<T, keyof FieldLabelVariantProps>];

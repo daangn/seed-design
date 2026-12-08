@@ -48,6 +48,15 @@ test("prop order still decides class order after the first call is cached", asyn
   );
 });
 
+test("reordering the exported variant map does not return another value's classes", async () => {
+  const tabs = await loadTabs();
+  const { tabsVariantMap } = await import(join(dir, "tabs.mjs"));
+  tabs({ size: "small" });
+  tabsVariantMap.size.reverse();
+
+  expect(tabs({ size: "medium" }).root).toContain("seed-tabs__root--size_medium");
+});
+
 test("values outside the variant map are computed, not cached", async () => {
   const tabs = await loadTabs();
   const first = tabs({ size: "large", selected: "true" });

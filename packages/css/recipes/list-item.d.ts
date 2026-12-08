@@ -17,7 +17,7 @@ export declare const listItemVariantMap: ListItemVariantMap;
 
 export declare const listItem: ((
   props?: ListItemVariantProps,
-) => Record<ListItemSlotName, string>) & {
+) => Readonly<Record<ListItemSlotName, string>>) & {
   splitVariantProps: <T extends ListItemVariantProps>(
     props: T,
   ) => [ListItemVariantProps, Omit<T, keyof ListItemVariantProps>];

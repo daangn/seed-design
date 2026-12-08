@@ -21,7 +21,7 @@ export declare const quantityPickerVariantMap: QuantityPickerVariantMap;
 
 export declare const quantityPicker: ((
   props?: QuantityPickerVariantProps,
-) => Record<QuantityPickerSlotName, string>) & {
+) => Readonly<Record<QuantityPickerSlotName, string>>) & {
   splitVariantProps: <T extends QuantityPickerVariantProps>(
     props: T,
   ) => [QuantityPickerVariantProps, Omit<T, keyof QuantityPickerVariantProps>];

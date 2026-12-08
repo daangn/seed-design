@@ -37,7 +37,7 @@ export declare const tabsVariantMap: TabsVariantMap;
 
 export declare const tabs: ((
   props?: TabsVariantProps,
-) => Record<TabsSlotName, string>) & {
+) => Readonly<Record<TabsSlotName, string>>) & {
   splitVariantProps: <T extends TabsVariantProps>(
     props: T,
   ) => [TabsVariantProps, Omit<T, keyof TabsVariantProps>];

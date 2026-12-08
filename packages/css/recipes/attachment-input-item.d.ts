@@ -17,7 +17,7 @@ export declare const attachmentInputItemVariantMap: AttachmentInputItemVariantMa
 
 export declare const attachmentInputItem: ((
   props?: AttachmentInputItemVariantProps,
-) => Record<AttachmentInputItemSlotName, string>) & {
+) => Readonly<Record<AttachmentInputItemSlotName, string>>) & {
   splitVariantProps: <T extends AttachmentInputItemVariantProps>(
     props: T,
   ) => [AttachmentInputItemVariantProps, Omit<T, keyof AttachmentInputItemVariantProps>];

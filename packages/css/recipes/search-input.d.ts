@@ -14,7 +14,7 @@ export declare const searchInputVariantMap: SearchInputVariantMap;
 
 export declare const searchInput: ((
   props?: SearchInputVariantProps,
-) => Record<SearchInputSlotName, string>) & {
+) => Readonly<Record<SearchInputSlotName, string>>) & {
   splitVariantProps: <T extends SearchInputVariantProps>(
     props: T,
   ) => [SearchInputVariantProps, Omit<T, keyof SearchInputVariantProps>];

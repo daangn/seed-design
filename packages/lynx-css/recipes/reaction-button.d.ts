@@ -29,7 +29,7 @@ export declare const reactionButtonVariantMap: ReactionButtonVariantMap;
 
 export declare const reactionButton: ((
   props?: ReactionButtonVariantProps,
-) => Record<ReactionButtonSlotName, string>) & {
+) => Readonly<Record<ReactionButtonSlotName, string>>) & {
   splitVariantProps: <T extends ReactionButtonVariantProps>(
     props: T,
   ) => [ReactionButtonVariantProps, Omit<T, keyof ReactionButtonVariantProps>];

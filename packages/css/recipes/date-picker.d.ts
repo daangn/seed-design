@@ -17,7 +17,7 @@ export declare const datePickerVariantMap: DatePickerVariantMap;
 
 export declare const datePicker: ((
   props?: DatePickerVariantProps,
-) => Record<DatePickerSlotName, string>) & {
+) => Readonly<Record<DatePickerSlotName, string>>) & {
   splitVariantProps: <T extends DatePickerVariantProps>(
     props: T,
   ) => [DatePickerVariantProps, Omit<T, keyof DatePickerVariantProps>];

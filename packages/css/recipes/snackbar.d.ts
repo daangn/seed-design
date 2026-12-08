@@ -17,7 +17,7 @@ export declare const snackbarVariantMap: SnackbarVariantMap;
 
 export declare const snackbar: ((
   props?: SnackbarVariantProps,
-) => Record<SnackbarSlotName, string>) & {
+) => Readonly<Record<SnackbarSlotName, string>>) & {
   splitVariantProps: <T extends SnackbarVariantProps>(
     props: T,
   ) => [SnackbarVariantProps, Omit<T, keyof SnackbarVariantProps>];

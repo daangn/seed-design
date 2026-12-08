@@ -20,7 +20,7 @@ export declare const notificationBadgeVariantMap: NotificationBadgeVariantMap;
 
 export declare const notificationBadge: ((
   props?: NotificationBadgeVariantProps,
-) => Record<NotificationBadgeSlotName, string>) & {
+) => Readonly<Record<NotificationBadgeSlotName, string>>) & {
   splitVariantProps: <T extends NotificationBadgeVariantProps>(
     props: T,
   ) => [NotificationBadgeVariantProps, Omit<T, keyof NotificationBadgeVariantProps>];

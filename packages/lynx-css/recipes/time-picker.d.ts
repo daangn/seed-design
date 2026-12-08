@@ -17,7 +17,7 @@ export declare const timePickerVariantMap: TimePickerVariantMap;
 
 export declare const timePicker: ((
   props?: TimePickerVariantProps,
-) => Record<TimePickerSlotName, string>) & {
+) => Readonly<Record<TimePickerSlotName, string>>) & {
   splitVariantProps: <T extends TimePickerVariantProps>(
     props: T,
   ) => [TimePickerVariantProps, Omit<T, keyof TimePickerVariantProps>];

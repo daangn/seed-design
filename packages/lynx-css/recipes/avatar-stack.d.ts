@@ -17,7 +17,7 @@ export declare const avatarStackVariantMap: AvatarStackVariantMap;
 
 export declare const avatarStack: ((
   props?: AvatarStackVariantProps,
-) => Record<AvatarStackSlotName, string>) & {
+) => Readonly<Record<AvatarStackSlotName, string>>) & {
   splitVariantProps: <T extends AvatarStackVariantProps>(
     props: T,
   ) => [AvatarStackVariantProps, Omit<T, keyof AvatarStackVariantProps>];

@@ -25,7 +25,7 @@ export declare const appBarVariantMap: AppBarVariantMap;
 
 export declare const appBar: ((
   props?: AppBarVariantProps,
-) => Record<AppBarSlotName, string>) & {
+) => Readonly<Record<AppBarSlotName, string>>) & {
   splitVariantProps: <T extends AppBarVariantProps>(
     props: T,
   ) => [AppBarVariantProps, Omit<T, keyof AppBarVariantProps>];

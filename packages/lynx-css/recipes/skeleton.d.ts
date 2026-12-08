@@ -29,7 +29,7 @@ export declare const skeletonVariantMap: SkeletonVariantMap;
 
 export declare const skeleton: ((
   props?: SkeletonVariantProps,
-) => Record<SkeletonSlotName, string>) & {
+) => Readonly<Record<SkeletonSlotName, string>>) & {
   splitVariantProps: <T extends SkeletonVariantProps>(
     props: T,
   ) => [SkeletonVariantProps, Omit<T, keyof SkeletonVariantProps>];

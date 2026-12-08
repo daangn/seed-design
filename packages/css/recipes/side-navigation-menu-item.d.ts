@@ -14,7 +14,7 @@ export declare const sideNavigationMenuItemVariantMap: SideNavigationMenuItemVar
 
 export declare const sideNavigationMenuItem: ((
   props?: SideNavigationMenuItemVariantProps,
-) => Record<SideNavigationMenuItemSlotName, string>) & {
+) => Readonly<Record<SideNavigationMenuItemSlotName, string>>) & {
   splitVariantProps: <T extends SideNavigationMenuItemVariantProps>(
     props: T,
   ) => [SideNavigationMenuItemVariantProps, Omit<T, keyof SideNavigationMenuItemVariantProps>];

@@ -17,7 +17,7 @@ export declare const segmentedTextInputVariantMap: SegmentedTextInputVariantMap;
 
 export declare const segmentedTextInput: ((
   props?: SegmentedTextInputVariantProps,
-) => Record<SegmentedTextInputSlotName, string>) & {
+) => Readonly<Record<SegmentedTextInputSlotName, string>>) & {
   splitVariantProps: <T extends SegmentedTextInputVariantProps>(
     props: T,
   ) => [SegmentedTextInputVariantProps, Omit<T, keyof SegmentedTextInputVariantProps>];

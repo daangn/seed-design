@@ -17,7 +17,7 @@ export declare const alertDialogVariantMap: AlertDialogVariantMap;
 
 export declare const alertDialog: ((
   props?: AlertDialogVariantProps,
-) => Record<AlertDialogSlotName, string>) & {
+) => Readonly<Record<AlertDialogSlotName, string>>) & {
   splitVariantProps: <T extends AlertDialogVariantProps>(
     props: T,
   ) => [AlertDialogVariantProps, Omit<T, keyof AlertDialogVariantProps>];

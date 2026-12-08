@@ -33,7 +33,7 @@ export declare const fieldButtonVariantMap: FieldButtonVariantMap;
 
 export declare const fieldButton: ((
   props?: FieldButtonVariantProps,
-) => Record<FieldButtonSlotName, string>) & {
+) => Readonly<Record<FieldButtonSlotName, string>>) & {
   splitVariantProps: <T extends FieldButtonVariantProps>(
     props: T,
   ) => [FieldButtonVariantProps, Omit<T, keyof FieldButtonVariantProps>];

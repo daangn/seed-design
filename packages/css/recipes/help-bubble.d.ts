@@ -14,7 +14,7 @@ export declare const helpBubbleVariantMap: HelpBubbleVariantMap;
 
 export declare const helpBubble: ((
   props?: HelpBubbleVariantProps,
-) => Record<HelpBubbleSlotName, string>) & {
+) => Readonly<Record<HelpBubbleSlotName, string>>) & {
   splitVariantProps: <T extends HelpBubbleVariantProps>(
     props: T,
   ) => [HelpBubbleVariantProps, Omit<T, keyof HelpBubbleVariantProps>];

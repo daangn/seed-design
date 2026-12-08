@@ -25,7 +25,7 @@ export declare const checkboxVariantMap: CheckboxVariantMap;
 
 export declare const checkbox: ((
   props?: CheckboxVariantProps,
-) => Record<CheckboxSlotName, string>) & {
+) => Readonly<Record<CheckboxSlotName, string>>) & {
   splitVariantProps: <T extends CheckboxVariantProps>(
     props: T,
   ) => [CheckboxVariantProps, Omit<T, keyof CheckboxVariantProps>];

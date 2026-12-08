@@ -14,7 +14,7 @@ export declare const fieldVariantMap: FieldVariantMap;
 
 export declare const field: ((
   props?: FieldVariantProps,
-) => Record<FieldSlotName, string>) & {
+) => Readonly<Record<FieldSlotName, string>>) & {
   splitVariantProps: <T extends FieldVariantProps>(
     props: T,
   ) => [FieldVariantProps, Omit<T, keyof FieldVariantProps>];

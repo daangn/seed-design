@@ -17,7 +17,7 @@ export declare const wheelPickerVariantMap: WheelPickerVariantMap;
 
 export declare const wheelPicker: ((
   props?: WheelPickerVariantProps,
-) => Record<WheelPickerSlotName, string>) & {
+) => Readonly<Record<WheelPickerSlotName, string>>) & {
   splitVariantProps: <T extends WheelPickerVariantProps>(
     props: T,
   ) => [WheelPickerVariantProps, Omit<T, keyof WheelPickerVariantProps>];

@@ -17,7 +17,7 @@ export declare const sideNavigationVariantMap: SideNavigationVariantMap;
 
 export declare const sideNavigation: ((
   props?: SideNavigationVariantProps,
-) => Record<SideNavigationSlotName, string>) & {
+) => Readonly<Record<SideNavigationSlotName, string>>) & {
   splitVariantProps: <T extends SideNavigationVariantProps>(
     props: T,
   ) => [SideNavigationVariantProps, Omit<T, keyof SideNavigationVariantProps>];

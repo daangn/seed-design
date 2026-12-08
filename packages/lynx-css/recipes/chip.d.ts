@@ -38,7 +38,7 @@ export declare const chipVariantMap: ChipVariantMap;
 
 export declare const chip: ((
   props?: ChipVariantProps,
-) => Record<ChipSlotName, string>) & {
+) => Readonly<Record<ChipSlotName, string>>) & {
   splitVariantProps: <T extends ChipVariantProps>(
     props: T,
   ) => [ChipVariantProps, Omit<T, keyof ChipVariantProps>];
