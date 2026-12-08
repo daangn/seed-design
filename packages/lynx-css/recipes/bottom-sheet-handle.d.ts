@@ -14,7 +14,7 @@ export declare const bottomSheetHandleVariantMap: BottomSheetHandleVariantMap;
 
 export declare const bottomSheetHandle: ((
   props?: BottomSheetHandleVariantProps,
-) => Record<BottomSheetHandleSlotName, string>) & {
+) => Readonly<Record<BottomSheetHandleSlotName, string>>) & {
   splitVariantProps: <T extends BottomSheetHandleVariantProps>(
     props: T,
   ) => [BottomSheetHandleVariantProps, Omit<T, keyof BottomSheetHandleVariantProps>];

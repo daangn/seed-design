@@ -17,7 +17,7 @@ export declare const identityPlaceholderVariantMap: IdentityPlaceholderVariantMa
 
 export declare const identityPlaceholder: ((
   props?: IdentityPlaceholderVariantProps,
-) => Record<IdentityPlaceholderSlotName, string>) & {
+) => Readonly<Record<IdentityPlaceholderSlotName, string>>) & {
   splitVariantProps: <T extends IdentityPlaceholderVariantProps>(
     props: T,
   ) => [IdentityPlaceholderVariantProps, Omit<T, keyof IdentityPlaceholderVariantProps>];

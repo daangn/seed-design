@@ -1,5 +1,5 @@
 import './contextual-floating-button.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const contextualFloatingButtonSlotNames = [
   [
@@ -98,15 +98,24 @@ export const contextualFloatingButtonVariantMap = {
 
 export const contextualFloatingButtonVariantKeys = Object.keys(contextualFloatingButtonVariantMap);
 
+const contextualFloatingButtonCache = new Map();
+
 export function contextualFloatingButton(props) {
-  return Object.fromEntries(
-    contextualFloatingButtonSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, contextualFloatingButtonVariantMap);
+  const cached = key === undefined ? undefined : contextualFloatingButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      contextualFloatingButtonSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) contextualFloatingButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(contextualFloatingButton, { splitVariantProps: (props) => splitVariantProps(props, contextualFloatingButtonVariantMap) });

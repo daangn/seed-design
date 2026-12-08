@@ -26,7 +26,7 @@ export declare const accordionVariantMap: AccordionVariantMap;
 
 export declare const accordion: ((
   props?: AccordionVariantProps,
-) => Record<AccordionSlotName, string>) & {
+) => Readonly<Record<AccordionSlotName, string>>) & {
   splitVariantProps: <T extends AccordionVariantProps>(
     props: T,
   ) => [AccordionVariantProps, Omit<T, keyof AccordionVariantProps>];

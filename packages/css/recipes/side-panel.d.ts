@@ -17,7 +17,7 @@ export declare const sidePanelVariantMap: SidePanelVariantMap;
 
 export declare const sidePanel: ((
   props?: SidePanelVariantProps,
-) => Record<SidePanelSlotName, string>) & {
+) => Readonly<Record<SidePanelSlotName, string>>) & {
   splitVariantProps: <T extends SidePanelVariantProps>(
     props: T,
   ) => [SidePanelVariantProps, Omit<T, keyof SidePanelVariantProps>];

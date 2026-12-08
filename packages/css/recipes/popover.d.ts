@@ -14,7 +14,7 @@ export declare const popoverVariantMap: PopoverVariantMap;
 
 export declare const popover: ((
   props?: PopoverVariantProps,
-) => Record<PopoverSlotName, string>) & {
+) => Readonly<Record<PopoverSlotName, string>>) & {
   splitVariantProps: <T extends PopoverVariantProps>(
     props: T,
   ) => [PopoverVariantProps, Omit<T, keyof PopoverVariantProps>];

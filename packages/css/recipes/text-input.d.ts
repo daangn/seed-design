@@ -28,7 +28,7 @@ export declare const textInputVariantMap: TextInputVariantMap;
 
 export declare const textInput: ((
   props?: TextInputVariantProps,
-) => Record<TextInputSlotName, string>) & {
+) => Readonly<Record<TextInputSlotName, string>>) & {
   splitVariantProps: <T extends TextInputVariantProps>(
     props: T,
   ) => [TextInputVariantProps, Omit<T, keyof TextInputVariantProps>];

@@ -1,5 +1,5 @@
 import './time-picker.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const timePickerSlotNames = [
   [
@@ -32,15 +32,24 @@ export const timePickerVariantMap = {};
 
 export const timePickerVariantKeys = Object.keys(timePickerVariantMap);
 
+const timePickerCache = new Map();
+
 export function timePicker(props) {
-  return Object.fromEntries(
-    timePickerSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, timePickerVariantMap);
+  const cached = key === undefined ? undefined : timePickerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      timePickerSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) timePickerCache.set(key, result);
+  return result;
 }
 
 Object.assign(timePicker, { splitVariantProps: (props) => splitVariantProps(props, timePickerVariantMap) });

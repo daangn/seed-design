@@ -1,5 +1,5 @@
 import './image-frame-indicator.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {};
 
@@ -9,12 +9,20 @@ export const imageFrameIndicatorVariantMap = {};
 
 export const imageFrameIndicatorVariantKeys = Object.keys(imageFrameIndicatorVariantMap);
 
+const imageFrameIndicatorCache = new Map();
+
 export function imageFrameIndicator(props) {
-  return createClassName(
+  const key = getVariantKey(props, imageFrameIndicatorVariantMap);
+  const cached = key === undefined ? undefined : imageFrameIndicatorCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-image-frame-indicator",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) imageFrameIndicatorCache.set(key, result);
+  return result;
 }
 
 Object.assign(imageFrameIndicator, { splitVariantProps: (props) => splitVariantProps(props, imageFrameIndicatorVariantMap) });

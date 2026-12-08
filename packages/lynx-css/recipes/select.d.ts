@@ -25,7 +25,7 @@ export declare const selectVariantMap: SelectVariantMap;
 
 export declare const select: ((
   props?: SelectVariantProps,
-) => Record<SelectSlotName, string>) & {
+) => Readonly<Record<SelectSlotName, string>>) & {
   splitVariantProps: <T extends SelectVariantProps>(
     props: T,
   ) => [SelectVariantProps, Omit<T, keyof SelectVariantProps>];

@@ -1,5 +1,5 @@
 import './callout.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const calloutSlotNames = [
   [
@@ -47,15 +47,24 @@ export const calloutVariantMap = {
 
 export const calloutVariantKeys = Object.keys(calloutVariantMap);
 
+const calloutCache = new Map();
+
 export function callout(props) {
-  return Object.fromEntries(
-    calloutSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, calloutVariantMap);
+  const cached = key === undefined ? undefined : calloutCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      calloutSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) calloutCache.set(key, result);
+  return result;
 }
 
 Object.assign(callout, { splitVariantProps: (props) => splitVariantProps(props, calloutVariantMap) });

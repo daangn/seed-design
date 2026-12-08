@@ -1,5 +1,5 @@
 import './accordion.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const accordionSlotNames = [
   [
@@ -104,15 +104,24 @@ export const accordionVariantMap = {
 
 export const accordionVariantKeys = Object.keys(accordionVariantMap);
 
+const accordionCache = new Map();
+
 export function accordion(props) {
-  return Object.fromEntries(
-    accordionSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, accordionVariantMap);
+  const cached = key === undefined ? undefined : accordionCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      accordionSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) accordionCache.set(key, result);
+  return result;
 }
 
 Object.assign(accordion, { splitVariantProps: (props) => splitVariantProps(props, accordionVariantMap) });

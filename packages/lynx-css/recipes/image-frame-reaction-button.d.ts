@@ -14,7 +14,7 @@ export declare const imageFrameReactionButtonVariantMap: ImageFrameReactionButto
 
 export declare const imageFrameReactionButton: ((
   props?: ImageFrameReactionButtonVariantProps,
-) => Record<ImageFrameReactionButtonSlotName, string>) & {
+) => Readonly<Record<ImageFrameReactionButtonSlotName, string>>) & {
   splitVariantProps: <T extends ImageFrameReactionButtonVariantProps>(
     props: T,
   ) => [ImageFrameReactionButtonVariantProps, Omit<T, keyof ImageFrameReactionButtonVariantProps>];

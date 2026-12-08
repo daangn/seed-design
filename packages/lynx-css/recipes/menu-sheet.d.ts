@@ -21,7 +21,7 @@ export declare const menuSheetVariantMap: MenuSheetVariantMap;
 
 export declare const menuSheet: ((
   props?: MenuSheetVariantProps,
-) => Record<MenuSheetSlotName, string>) & {
+) => Readonly<Record<MenuSheetSlotName, string>>) & {
   splitVariantProps: <T extends MenuSheetVariantProps>(
     props: T,
   ) => [MenuSheetVariantProps, Omit<T, keyof MenuSheetVariantProps>];

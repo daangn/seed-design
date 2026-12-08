@@ -29,7 +29,7 @@ export declare const scrollFogVariantMap: ScrollFogVariantMap;
 
 export declare const scrollFog: ((
   props?: ScrollFogVariantProps,
-) => Record<ScrollFogSlotName, string>) & {
+) => Readonly<Record<ScrollFogSlotName, string>>) & {
   splitVariantProps: <T extends ScrollFogVariantProps>(
     props: T,
   ) => [ScrollFogVariantProps, Omit<T, keyof ScrollFogVariantProps>];

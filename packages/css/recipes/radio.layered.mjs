@@ -1,5 +1,5 @@
 import './radio.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const radioSlotNames = [
   [
@@ -32,15 +32,24 @@ export const radioVariantMap = {
 
 export const radioVariantKeys = Object.keys(radioVariantMap);
 
+const radioCache = new Map();
+
 export function radio(props) {
-  return Object.fromEntries(
-    radioSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, radioVariantMap);
+  const cached = key === undefined ? undefined : radioCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      radioSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) radioCache.set(key, result);
+  return result;
 }
 
 Object.assign(radio, { splitVariantProps: (props) => splitVariantProps(props, radioVariantMap) });

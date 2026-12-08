@@ -1,5 +1,5 @@
 import './notification-badge-positioner.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "size": "large",
@@ -38,12 +38,20 @@ export const notificationBadgePositionerVariantMap = {
 
 export const notificationBadgePositionerVariantKeys = Object.keys(notificationBadgePositionerVariantMap);
 
+const notificationBadgePositionerCache = new Map();
+
 export function notificationBadgePositioner(props) {
-  return createClassName(
+  const key = getVariantKey(props, notificationBadgePositionerVariantMap);
+  const cached = key === undefined ? undefined : notificationBadgePositionerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-notification-badge-positioner",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) notificationBadgePositionerCache.set(key, result);
+  return result;
 }
 
 Object.assign(notificationBadgePositioner, { splitVariantProps: (props) => splitVariantProps(props, notificationBadgePositionerVariantMap) });

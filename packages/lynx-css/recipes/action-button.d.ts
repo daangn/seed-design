@@ -37,7 +37,7 @@ export declare const actionButtonVariantMap: ActionButtonVariantMap;
 
 export declare const actionButton: ((
   props?: ActionButtonVariantProps,
-) => Record<ActionButtonSlotName, string>) & {
+) => Readonly<Record<ActionButtonSlotName, string>>) & {
   splitVariantProps: <T extends ActionButtonVariantProps>(
     props: T,
   ) => [ActionButtonVariantProps, Omit<T, keyof ActionButtonVariantProps>];

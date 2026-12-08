@@ -21,7 +21,7 @@ export declare const inputButtonVariantMap: InputButtonVariantMap;
 
 export declare const inputButton: ((
   props?: InputButtonVariantProps,
-) => Record<InputButtonSlotName, string>) & {
+) => Readonly<Record<InputButtonSlotName, string>>) & {
   splitVariantProps: <T extends InputButtonVariantProps>(
     props: T,
   ) => [InputButtonVariantProps, Omit<T, keyof InputButtonVariantProps>];

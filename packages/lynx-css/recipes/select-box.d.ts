@@ -33,7 +33,7 @@ export declare const selectBoxVariantMap: SelectBoxVariantMap;
 
 export declare const selectBox: ((
   props?: SelectBoxVariantProps,
-) => Record<SelectBoxSlotName, string>) & {
+) => Readonly<Record<SelectBoxSlotName, string>>) & {
   splitVariantProps: <T extends SelectBoxVariantProps>(
     props: T,
   ) => [SelectBoxVariantProps, Omit<T, keyof SelectBoxVariantProps>];

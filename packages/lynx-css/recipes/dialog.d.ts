@@ -21,7 +21,7 @@ export declare const dialogVariantMap: DialogVariantMap;
 
 export declare const dialog: ((
   props?: DialogVariantProps,
-) => Record<DialogSlotName, string>) & {
+) => Readonly<Record<DialogSlotName, string>>) & {
   splitVariantProps: <T extends DialogVariantProps>(
     props: T,
   ) => [DialogVariantProps, Omit<T, keyof DialogVariantProps>];

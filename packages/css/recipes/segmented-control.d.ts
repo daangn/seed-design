@@ -14,7 +14,7 @@ export declare const segmentedControlVariantMap: SegmentedControlVariantMap;
 
 export declare const segmentedControl: ((
   props?: SegmentedControlVariantProps,
-) => Record<SegmentedControlSlotName, string>) & {
+) => Readonly<Record<SegmentedControlSlotName, string>>) & {
   splitVariantProps: <T extends SegmentedControlVariantProps>(
     props: T,
   ) => [SegmentedControlVariantProps, Omit<T, keyof SegmentedControlVariantProps>];

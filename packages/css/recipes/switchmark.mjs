@@ -1,5 +1,5 @@
 import './switchmark.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const switchmarkSlotNames = [
   [
@@ -33,15 +33,24 @@ export const switchmarkVariantMap = {
 
 export const switchmarkVariantKeys = Object.keys(switchmarkVariantMap);
 
+const switchmarkCache = new Map();
+
 export function switchmark(props) {
-  return Object.fromEntries(
-    switchmarkSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, switchmarkVariantMap);
+  const cached = key === undefined ? undefined : switchmarkCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      switchmarkSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) switchmarkCache.set(key, result);
+  return result;
 }
 
 Object.assign(switchmark, { splitVariantProps: (props) => splitVariantProps(props, switchmarkVariantMap) });

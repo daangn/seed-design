@@ -1,5 +1,5 @@
 import './reaction-button.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "size": "small"
@@ -16,12 +16,20 @@ export const reactionButtonVariantMap = {
 
 export const reactionButtonVariantKeys = Object.keys(reactionButtonVariantMap);
 
+const reactionButtonCache = new Map();
+
 export function reactionButton(props) {
-  return createClassName(
+  const key = getVariantKey(props, reactionButtonVariantMap);
+  const cached = key === undefined ? undefined : reactionButtonCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-reaction-button",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) reactionButtonCache.set(key, result);
+  return result;
 }
 
 Object.assign(reactionButton, { splitVariantProps: (props) => splitVariantProps(props, reactionButtonVariantMap) });

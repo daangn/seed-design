@@ -1,5 +1,5 @@
 import './app-bar-main.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const appBarMainSlotNames = [
   [
@@ -47,15 +47,24 @@ export const appBarMainVariantMap = {
 
 export const appBarMainVariantKeys = Object.keys(appBarMainVariantMap);
 
+const appBarMainCache = new Map();
+
 export function appBarMain(props) {
-  return Object.fromEntries(
-    appBarMainSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, appBarMainVariantMap);
+  const cached = key === undefined ? undefined : appBarMainCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      appBarMainSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) appBarMainCache.set(key, result);
+  return result;
 }
 
 Object.assign(appBarMain, { splitVariantProps: (props) => splitVariantProps(props, appBarMainVariantMap) });

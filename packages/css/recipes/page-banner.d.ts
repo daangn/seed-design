@@ -30,7 +30,7 @@ export declare const pageBannerVariantMap: PageBannerVariantMap;
 
 export declare const pageBanner: ((
   props?: PageBannerVariantProps,
-) => Record<PageBannerSlotName, string>) & {
+) => Readonly<Record<PageBannerSlotName, string>>) & {
   splitVariantProps: <T extends PageBannerVariantProps>(
     props: T,
   ) => [PageBannerVariantProps, Omit<T, keyof PageBannerVariantProps>];

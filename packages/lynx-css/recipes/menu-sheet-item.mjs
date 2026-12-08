@@ -1,5 +1,5 @@
 import './menu-sheet-item.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const menuSheetItemSlotNames = [
   [
@@ -57,15 +57,24 @@ export const menuSheetItemVariantMap = {
 
 export const menuSheetItemVariantKeys = Object.keys(menuSheetItemVariantMap);
 
+const menuSheetItemCache = new Map();
+
 export function menuSheetItem(props) {
-  return Object.fromEntries(
-    menuSheetItemSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, menuSheetItemVariantMap);
+  const cached = key === undefined ? undefined : menuSheetItemCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      menuSheetItemSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) menuSheetItemCache.set(key, result);
+  return result;
 }
 
 Object.assign(menuSheetItem, { splitVariantProps: (props) => splitVariantProps(props, menuSheetItemVariantMap) });

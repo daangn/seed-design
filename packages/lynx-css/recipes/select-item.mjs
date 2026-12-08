@@ -1,5 +1,5 @@
 import './select-item.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const selectItemSlotNames = [
   [
@@ -71,15 +71,24 @@ export const selectItemVariantMap = {
 
 export const selectItemVariantKeys = Object.keys(selectItemVariantMap);
 
+const selectItemCache = new Map();
+
 export function selectItem(props) {
-  return Object.fromEntries(
-    selectItemSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, selectItemVariantMap);
+  const cached = key === undefined ? undefined : selectItemCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      selectItemSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) selectItemCache.set(key, result);
+  return result;
 }
 
 Object.assign(selectItem, { splitVariantProps: (props) => splitVariantProps(props, selectItemVariantMap) });

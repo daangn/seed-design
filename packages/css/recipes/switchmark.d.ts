@@ -21,7 +21,7 @@ export declare const switchmarkVariantMap: SwitchmarkVariantMap;
 
 export declare const switchmark: ((
   props?: SwitchmarkVariantProps,
-) => Record<SwitchmarkSlotName, string>) & {
+) => Readonly<Record<SwitchmarkSlotName, string>>) & {
   splitVariantProps: <T extends SwitchmarkVariantProps>(
     props: T,
   ) => [SwitchmarkVariantProps, Omit<T, keyof SwitchmarkVariantProps>];

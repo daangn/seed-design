@@ -14,7 +14,7 @@ export declare const pullToRefreshVariantMap: PullToRefreshVariantMap;
 
 export declare const pullToRefresh: ((
   props?: PullToRefreshVariantProps,
-) => Record<PullToRefreshSlotName, string>) & {
+) => Readonly<Record<PullToRefreshSlotName, string>>) & {
   splitVariantProps: <T extends PullToRefreshVariantProps>(
     props: T,
   ) => [PullToRefreshVariantProps, Omit<T, keyof PullToRefreshVariantProps>];

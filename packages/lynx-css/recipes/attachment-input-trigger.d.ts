@@ -21,7 +21,7 @@ export declare const attachmentInputTriggerVariantMap: AttachmentInputTriggerVar
 
 export declare const attachmentInputTrigger: ((
   props?: AttachmentInputTriggerVariantProps,
-) => Record<AttachmentInputTriggerSlotName, string>) & {
+) => Readonly<Record<AttachmentInputTriggerSlotName, string>>) & {
   splitVariantProps: <T extends AttachmentInputTriggerVariantProps>(
     props: T,
   ) => [AttachmentInputTriggerVariantProps, Omit<T, keyof AttachmentInputTriggerVariantProps>];

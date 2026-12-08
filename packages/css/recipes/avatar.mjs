@@ -1,5 +1,5 @@
 import './avatar.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const avatarSlotNames = [
   [
@@ -50,15 +50,24 @@ export const avatarVariantMap = {
 
 export const avatarVariantKeys = Object.keys(avatarVariantMap);
 
+const avatarCache = new Map();
+
 export function avatar(props) {
-  return Object.fromEntries(
-    avatarSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, avatarVariantMap);
+  const cached = key === undefined ? undefined : avatarCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      avatarSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) avatarCache.set(key, result);
+  return result;
 }
 
 Object.assign(avatar, { splitVariantProps: (props) => splitVariantProps(props, avatarVariantMap) });

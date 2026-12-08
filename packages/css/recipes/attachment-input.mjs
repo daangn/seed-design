@@ -1,5 +1,5 @@
 import './attachment-input.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const attachmentInputSlotNames = [
   [
@@ -39,15 +39,24 @@ export const attachmentInputVariantMap = {
 
 export const attachmentInputVariantKeys = Object.keys(attachmentInputVariantMap);
 
+const attachmentInputCache = new Map();
+
 export function attachmentInput(props) {
-  return Object.fromEntries(
-    attachmentInputSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, attachmentInputVariantMap);
+  const cached = key === undefined ? undefined : attachmentInputCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      attachmentInputSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) attachmentInputCache.set(key, result);
+  return result;
 }
 
 Object.assign(attachmentInput, { splitVariantProps: (props) => splitVariantProps(props, attachmentInputVariantMap) });

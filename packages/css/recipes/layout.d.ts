@@ -17,7 +17,7 @@ export declare const layoutVariantMap: LayoutVariantMap;
 
 export declare const layout: ((
   props?: LayoutVariantProps,
-) => Record<LayoutSlotName, string>) & {
+) => Readonly<Record<LayoutSlotName, string>>) & {
   splitVariantProps: <T extends LayoutVariantProps>(
     props: T,
   ) => [LayoutVariantProps, Omit<T, keyof LayoutVariantProps>];

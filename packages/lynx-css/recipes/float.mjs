@@ -1,5 +1,5 @@
 import './float.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {};
 
@@ -21,12 +21,20 @@ export const floatVariantMap = {
 
 export const floatVariantKeys = Object.keys(floatVariantMap);
 
+const floatCache = new Map();
+
 export function float(props) {
-  return createClassName(
+  const key = getVariantKey(props, floatVariantMap);
+  const cached = key === undefined ? undefined : floatCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-float",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) floatCache.set(key, result);
+  return result;
 }
 
 Object.assign(float, { splitVariantProps: (props) => splitVariantProps(props, floatVariantMap) });

@@ -28,7 +28,7 @@ export declare const progressCircleVariantMap: ProgressCircleVariantMap;
 
 export declare const progressCircle: ((
   props?: ProgressCircleVariantProps,
-) => Record<ProgressCircleSlotName, string>) & {
+) => Readonly<Record<ProgressCircleSlotName, string>>) & {
   splitVariantProps: <T extends ProgressCircleVariantProps>(
     props: T,
   ) => [ProgressCircleVariantProps, Omit<T, keyof ProgressCircleVariantProps>];

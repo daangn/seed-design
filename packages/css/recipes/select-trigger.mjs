@@ -1,5 +1,5 @@
 import './select-trigger.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const selectTriggerSlotNames = [
   [
@@ -40,15 +40,24 @@ export const selectTriggerVariantMap = {
 
 export const selectTriggerVariantKeys = Object.keys(selectTriggerVariantMap);
 
+const selectTriggerCache = new Map();
+
 export function selectTrigger(props) {
-  return Object.fromEntries(
-    selectTriggerSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, selectTriggerVariantMap);
+  const cached = key === undefined ? undefined : selectTriggerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      selectTriggerSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) selectTriggerCache.set(key, result);
+  return result;
 }
 
 Object.assign(selectTrigger, { splitVariantProps: (props) => splitVariantProps(props, selectTriggerVariantMap) });

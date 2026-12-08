@@ -1,5 +1,5 @@
 import './bottom-sheet.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const bottomSheetSlotNames = [
   [
@@ -86,15 +86,24 @@ export const bottomSheetVariantMap = {
 
 export const bottomSheetVariantKeys = Object.keys(bottomSheetVariantMap);
 
+const bottomSheetCache = new Map();
+
 export function bottomSheet(props) {
-  return Object.fromEntries(
-    bottomSheetSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, bottomSheetVariantMap);
+  const cached = key === undefined ? undefined : bottomSheetCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      bottomSheetSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) bottomSheetCache.set(key, result);
+  return result;
 }
 
 Object.assign(bottomSheet, { splitVariantProps: (props) => splitVariantProps(props, bottomSheetVariantMap) });

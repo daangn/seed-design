@@ -14,7 +14,7 @@ export declare const imageFrameIndicatorVariantMap: ImageFrameIndicatorVariantMa
 
 export declare const imageFrameIndicator: ((
   props?: ImageFrameIndicatorVariantProps,
-) => Record<ImageFrameIndicatorSlotName, string>) & {
+) => Readonly<Record<ImageFrameIndicatorSlotName, string>>) & {
   splitVariantProps: <T extends ImageFrameIndicatorVariantProps>(
     props: T,
   ) => [ImageFrameIndicatorVariantProps, Omit<T, keyof ImageFrameIndicatorVariantProps>];

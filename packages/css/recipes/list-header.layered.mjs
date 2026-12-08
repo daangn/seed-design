@@ -1,5 +1,5 @@
 import './list-header.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const defaultVariant = {
   "variant": "mediumWeak"
@@ -16,12 +16,20 @@ export const listHeaderVariantMap = {
 
 export const listHeaderVariantKeys = Object.keys(listHeaderVariantMap);
 
+const listHeaderCache = new Map();
+
 export function listHeader(props) {
-  return createClassName(
+  const key = getVariantKey(props, listHeaderVariantMap);
+  const cached = key === undefined ? undefined : listHeaderCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = createClassName(
     "seed-list-header",
     mergeVariants(defaultVariant, props),
     compoundVariants,
   );
+  if (key !== undefined) listHeaderCache.set(key, result);
+  return result;
 }
 
 Object.assign(listHeader, { splitVariantProps: (props) => splitVariantProps(props, listHeaderVariantMap) });

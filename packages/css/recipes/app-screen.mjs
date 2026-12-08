@@ -1,5 +1,5 @@
 import './app-screen.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const appScreenSlotNames = [
   [
@@ -82,15 +82,24 @@ export const appScreenVariantMap = {
 
 export const appScreenVariantKeys = Object.keys(appScreenVariantMap);
 
+const appScreenCache = new Map();
+
 export function appScreen(props) {
-  return Object.fromEntries(
-    appScreenSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, appScreenVariantMap);
+  const cached = key === undefined ? undefined : appScreenCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      appScreenSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) appScreenCache.set(key, result);
+  return result;
 }
 
 Object.assign(appScreen, { splitVariantProps: (props) => splitVariantProps(props, appScreenVariantMap) });

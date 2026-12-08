@@ -1,5 +1,5 @@
 import './dialog.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const dialogSlotNames = [
   [
@@ -55,15 +55,24 @@ export const dialogVariantMap = {
 
 export const dialogVariantKeys = Object.keys(dialogVariantMap);
 
+const dialogCache = new Map();
+
 export function dialog(props) {
-  return Object.fromEntries(
-    dialogSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, dialogVariantMap);
+  const cached = key === undefined ? undefined : dialogCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      dialogSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) dialogCache.set(key, result);
+  return result;
 }
 
 Object.assign(dialog, { splitVariantProps: (props) => splitVariantProps(props, dialogVariantMap) });

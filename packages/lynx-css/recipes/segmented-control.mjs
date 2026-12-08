@@ -1,5 +1,5 @@
 import './segmented-control.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const segmentedControlSlotNames = [
   [
@@ -67,15 +67,24 @@ export const segmentedControlVariantMap = {
 
 export const segmentedControlVariantKeys = Object.keys(segmentedControlVariantMap);
 
+const segmentedControlCache = new Map();
+
 export function segmentedControl(props) {
-  return Object.fromEntries(
-    segmentedControlSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, segmentedControlVariantMap);
+  const cached = key === undefined ? undefined : segmentedControlCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      segmentedControlSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) segmentedControlCache.set(key, result);
+  return result;
 }
 
 Object.assign(segmentedControl, { splitVariantProps: (props) => splitVariantProps(props, segmentedControlVariantMap) });

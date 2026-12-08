@@ -21,7 +21,7 @@ export declare const tagGroupVariantMap: TagGroupVariantMap;
 
 export declare const tagGroup: ((
   props?: TagGroupVariantProps,
-) => Record<TagGroupSlotName, string>) & {
+) => Readonly<Record<TagGroupSlotName, string>>) & {
   splitVariantProps: <T extends TagGroupVariantProps>(
     props: T,
   ) => [TagGroupVariantProps, Omit<T, keyof TagGroupVariantProps>];

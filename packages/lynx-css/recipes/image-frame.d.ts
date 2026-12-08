@@ -25,7 +25,7 @@ export declare const imageFrameVariantMap: ImageFrameVariantMap;
 
 export declare const imageFrame: ((
   props?: ImageFrameVariantProps,
-) => Record<ImageFrameSlotName, string>) & {
+) => Readonly<Record<ImageFrameSlotName, string>>) & {
   splitVariantProps: <T extends ImageFrameVariantProps>(
     props: T,
   ) => [ImageFrameVariantProps, Omit<T, keyof ImageFrameVariantProps>];

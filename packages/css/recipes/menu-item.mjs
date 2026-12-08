@@ -1,5 +1,5 @@
 import './menu-item.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const menuItemSlotNames = [
   [
@@ -41,15 +41,24 @@ export const menuItemVariantMap = {
 
 export const menuItemVariantKeys = Object.keys(menuItemVariantMap);
 
+const menuItemCache = new Map();
+
 export function menuItem(props) {
-  return Object.fromEntries(
-    menuItemSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, menuItemVariantMap);
+  const cached = key === undefined ? undefined : menuItemCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      menuItemSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) menuItemCache.set(key, result);
+  return result;
 }
 
 Object.assign(menuItem, { splitVariantProps: (props) => splitVariantProps(props, menuItemVariantMap) });

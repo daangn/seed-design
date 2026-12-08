@@ -21,7 +21,7 @@ export declare const radiomarkVariantMap: RadiomarkVariantMap;
 
 export declare const radiomark: ((
   props?: RadiomarkVariantProps,
-) => Record<RadiomarkSlotName, string>) & {
+) => Readonly<Record<RadiomarkSlotName, string>>) & {
   splitVariantProps: <T extends RadiomarkVariantProps>(
     props: T,
   ) => [RadiomarkVariantProps, Omit<T, keyof RadiomarkVariantProps>];

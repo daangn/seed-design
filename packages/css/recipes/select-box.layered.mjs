@@ -1,5 +1,5 @@
 import './select-box.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const selectBoxSlotNames = [
   [
@@ -47,15 +47,24 @@ export const selectBoxVariantMap = {
 
 export const selectBoxVariantKeys = Object.keys(selectBoxVariantMap);
 
+const selectBoxCache = new Map();
+
 export function selectBox(props) {
-  return Object.fromEntries(
-    selectBoxSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, selectBoxVariantMap);
+  const cached = key === undefined ? undefined : selectBoxCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      selectBoxSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) selectBoxCache.set(key, result);
+  return result;
 }
 
 Object.assign(selectBox, { splitVariantProps: (props) => splitVariantProps(props, selectBoxVariantMap) });

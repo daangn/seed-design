@@ -1,5 +1,5 @@
 import './side-panel.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const sidePanelSlotNames = [
   [
@@ -56,15 +56,24 @@ export const sidePanelVariantMap = {
 
 export const sidePanelVariantKeys = Object.keys(sidePanelVariantMap);
 
+const sidePanelCache = new Map();
+
 export function sidePanel(props) {
-  return Object.fromEntries(
-    sidePanelSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, sidePanelVariantMap);
+  const cached = key === undefined ? undefined : sidePanelCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      sidePanelSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) sidePanelCache.set(key, result);
+  return result;
 }
 
 Object.assign(sidePanel, { splitVariantProps: (props) => splitVariantProps(props, sidePanelVariantMap) });

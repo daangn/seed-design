@@ -25,7 +25,7 @@ export declare const badgeVariantMap: BadgeVariantMap;
 
 export declare const badge: ((
   props?: BadgeVariantProps,
-) => Record<BadgeSlotName, string>) & {
+) => Readonly<Record<BadgeSlotName, string>>) & {
   splitVariantProps: <T extends BadgeVariantProps>(
     props: T,
   ) => [BadgeVariantProps, Omit<T, keyof BadgeVariantProps>];

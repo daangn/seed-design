@@ -1,5 +1,5 @@
 import './scroll-fog.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const scrollFogSlotNames = [
   [
@@ -54,15 +54,24 @@ export const scrollFogVariantMap = {
 
 export const scrollFogVariantKeys = Object.keys(scrollFogVariantMap);
 
+const scrollFogCache = new Map();
+
 export function scrollFog(props) {
-  return Object.fromEntries(
-    scrollFogSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, scrollFogVariantMap);
+  const cached = key === undefined ? undefined : scrollFogCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      scrollFogSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) scrollFogCache.set(key, result);
+  return result;
 }
 
 Object.assign(scrollFog, { splitVariantProps: (props) => splitVariantProps(props, scrollFogVariantMap) });

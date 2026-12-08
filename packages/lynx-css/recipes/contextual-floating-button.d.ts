@@ -33,7 +33,7 @@ export declare const contextualFloatingButtonVariantMap: ContextualFloatingButto
 
 export declare const contextualFloatingButton: ((
   props?: ContextualFloatingButtonVariantProps,
-) => Record<ContextualFloatingButtonSlotName, string>) & {
+) => Readonly<Record<ContextualFloatingButtonSlotName, string>>) & {
   splitVariantProps: <T extends ContextualFloatingButtonVariantProps>(
     props: T,
   ) => [ContextualFloatingButtonVariantProps, Omit<T, keyof ContextualFloatingButtonVariantProps>];

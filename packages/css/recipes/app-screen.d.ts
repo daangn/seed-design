@@ -37,7 +37,7 @@ export declare const appScreenVariantMap: AppScreenVariantMap;
 
 export declare const appScreen: ((
   props?: AppScreenVariantProps,
-) => Record<AppScreenSlotName, string>) & {
+) => Readonly<Record<AppScreenSlotName, string>>) & {
   splitVariantProps: <T extends AppScreenVariantProps>(
     props: T,
   ) => [AppScreenVariantProps, Omit<T, keyof AppScreenVariantProps>];

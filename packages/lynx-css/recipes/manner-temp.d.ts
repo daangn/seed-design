@@ -17,7 +17,7 @@ export declare const mannerTempVariantMap: MannerTempVariantMap;
 
 export declare const mannerTemp: ((
   props?: MannerTempVariantProps,
-) => Record<MannerTempSlotName, string>) & {
+) => Readonly<Record<MannerTempSlotName, string>>) & {
   splitVariantProps: <T extends MannerTempVariantProps>(
     props: T,
   ) => [MannerTempVariantProps, Omit<T, keyof MannerTempVariantProps>];

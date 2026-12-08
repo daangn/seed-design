@@ -1,5 +1,5 @@
 import './select-box-checkmark.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const selectBoxCheckmarkSlotNames = [
   [
@@ -20,15 +20,24 @@ export const selectBoxCheckmarkVariantMap = {};
 
 export const selectBoxCheckmarkVariantKeys = Object.keys(selectBoxCheckmarkVariantMap);
 
+const selectBoxCheckmarkCache = new Map();
+
 export function selectBoxCheckmark(props) {
-  return Object.fromEntries(
-    selectBoxCheckmarkSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, selectBoxCheckmarkVariantMap);
+  const cached = key === undefined ? undefined : selectBoxCheckmarkCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      selectBoxCheckmarkSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) selectBoxCheckmarkCache.set(key, result);
+  return result;
 }
 
 Object.assign(selectBoxCheckmark, { splitVariantProps: (props) => splitVariantProps(props, selectBoxCheckmarkVariantMap) });

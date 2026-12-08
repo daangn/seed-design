@@ -24,7 +24,7 @@ export declare const calloutVariantMap: CalloutVariantMap;
 
 export declare const callout: ((
   props?: CalloutVariantProps,
-) => Record<CalloutSlotName, string>) & {
+) => Readonly<Record<CalloutSlotName, string>>) & {
   splitVariantProps: <T extends CalloutVariantProps>(
     props: T,
   ) => [CalloutVariantProps, Omit<T, keyof CalloutVariantProps>];

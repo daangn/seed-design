@@ -14,7 +14,7 @@ export declare const sliderVariantMap: SliderVariantMap;
 
 export declare const slider: ((
   props?: SliderVariantProps,
-) => Record<SliderSlotName, string>) & {
+) => Readonly<Record<SliderSlotName, string>>) & {
   splitVariantProps: <T extends SliderVariantProps>(
     props: T,
   ) => [SliderVariantProps, Omit<T, keyof SliderVariantProps>];

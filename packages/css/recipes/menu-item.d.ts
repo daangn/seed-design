@@ -28,7 +28,7 @@ export declare const menuItemVariantMap: MenuItemVariantMap;
 
 export declare const menuItem: ((
   props?: MenuItemVariantProps,
-) => Record<MenuItemSlotName, string>) & {
+) => Readonly<Record<MenuItemSlotName, string>>) & {
   splitVariantProps: <T extends MenuItemVariantProps>(
     props: T,
   ) => [MenuItemVariantProps, Omit<T, keyof MenuItemVariantProps>];

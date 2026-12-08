@@ -1,5 +1,5 @@
 import './identity-placeholder.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const identityPlaceholderSlotNames = [
   [
@@ -27,15 +27,24 @@ export const identityPlaceholderVariantMap = {
 
 export const identityPlaceholderVariantKeys = Object.keys(identityPlaceholderVariantMap);
 
+const identityPlaceholderCache = new Map();
+
 export function identityPlaceholder(props) {
-  return Object.fromEntries(
-    identityPlaceholderSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, identityPlaceholderVariantMap);
+  const cached = key === undefined ? undefined : identityPlaceholderCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      identityPlaceholderSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) identityPlaceholderCache.set(key, result);
+  return result;
 }
 
 Object.assign(identityPlaceholder, { splitVariantProps: (props) => splitVariantProps(props, identityPlaceholderVariantMap) });

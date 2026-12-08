@@ -123,7 +123,7 @@ export function generateSlotRecipeDts(
 
   export declare const ${escapeReservedWord(jsName)}: ((
     props?: ${capitalizedName}VariantProps,
-  ) => Record<${capitalizedName}SlotName, string>) & {
+  ) => Readonly<Record<${capitalizedName}SlotName, string>>) & {
     splitVariantProps: <T extends ${capitalizedName}VariantProps>(
       props: T,
     ) => [${capitalizedName}VariantProps, Omit<T, keyof ${capitalizedName}VariantProps>];

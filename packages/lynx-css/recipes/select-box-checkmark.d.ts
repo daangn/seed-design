@@ -25,7 +25,7 @@ export declare const selectBoxCheckmarkVariantMap: SelectBoxCheckmarkVariantMap;
 
 export declare const selectBoxCheckmark: ((
   props?: SelectBoxCheckmarkVariantProps,
-) => Record<SelectBoxCheckmarkSlotName, string>) & {
+) => Readonly<Record<SelectBoxCheckmarkSlotName, string>>) & {
   splitVariantProps: <T extends SelectBoxCheckmarkVariantProps>(
     props: T,
   ) => [SelectBoxCheckmarkVariantProps, Omit<T, keyof SelectBoxCheckmarkVariantProps>];

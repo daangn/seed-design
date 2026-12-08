@@ -1,5 +1,5 @@
 import './search-input.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const searchInputSlotNames = [
   [
@@ -28,15 +28,24 @@ export const searchInputVariantMap = {};
 
 export const searchInputVariantKeys = Object.keys(searchInputVariantMap);
 
+const searchInputCache = new Map();
+
 export function searchInput(props) {
-  return Object.fromEntries(
-    searchInputSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, searchInputVariantMap);
+  const cached = key === undefined ? undefined : searchInputCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      searchInputSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) searchInputCache.set(key, result);
+  return result;
 }
 
 Object.assign(searchInput, { splitVariantProps: (props) => splitVariantProps(props, searchInputVariantMap) });

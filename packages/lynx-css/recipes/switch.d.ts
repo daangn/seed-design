@@ -21,7 +21,7 @@ export declare const switchVariantMap: SwitchVariantMap;
 
 export declare const switchStyle: ((
   props?: SwitchVariantProps,
-) => Record<SwitchSlotName, string>) & {
+) => Readonly<Record<SwitchSlotName, string>>) & {
   splitVariantProps: <T extends SwitchVariantProps>(
     props: T,
   ) => [SwitchVariantProps, Omit<T, keyof SwitchVariantProps>];

@@ -1,5 +1,5 @@
 import './quantity-picker.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const quantityPickerSlotNames = [
   [
@@ -61,15 +61,24 @@ export const quantityPickerVariantMap = {
 
 export const quantityPickerVariantKeys = Object.keys(quantityPickerVariantMap);
 
+const quantityPickerCache = new Map();
+
 export function quantityPicker(props) {
-  return Object.fromEntries(
-    quantityPickerSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, quantityPickerVariantMap);
+  const cached = key === undefined ? undefined : quantityPickerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      quantityPickerSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) quantityPickerCache.set(key, result);
+  return result;
 }
 
 Object.assign(quantityPicker, { splitVariantProps: (props) => splitVariantProps(props, quantityPickerVariantMap) });

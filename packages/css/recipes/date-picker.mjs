@@ -1,5 +1,5 @@
 import './date-picker.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const datePickerSlotNames = [
   [
@@ -142,15 +142,24 @@ export const datePickerVariantMap = {
 
 export const datePickerVariantKeys = Object.keys(datePickerVariantMap);
 
+const datePickerCache = new Map();
+
 export function datePicker(props) {
-  return Object.fromEntries(
-    datePickerSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, datePickerVariantMap);
+  const cached = key === undefined ? undefined : datePickerCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      datePickerSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) datePickerCache.set(key, result);
+  return result;
 }
 
 Object.assign(datePicker, { splitVariantProps: (props) => splitVariantProps(props, datePickerVariantMap) });

@@ -1,5 +1,5 @@
 import './side-navigation-menu-item.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const sideNavigationMenuItemSlotNames = [
   [
@@ -32,15 +32,24 @@ export const sideNavigationMenuItemVariantMap = {};
 
 export const sideNavigationMenuItemVariantKeys = Object.keys(sideNavigationMenuItemVariantMap);
 
+const sideNavigationMenuItemCache = new Map();
+
 export function sideNavigationMenuItem(props) {
-  return Object.fromEntries(
-    sideNavigationMenuItemSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, sideNavigationMenuItemVariantMap);
+  const cached = key === undefined ? undefined : sideNavigationMenuItemCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      sideNavigationMenuItemSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) sideNavigationMenuItemCache.set(key, result);
+  return result;
 }
 
 Object.assign(sideNavigationMenuItem, { splitVariantProps: (props) => splitVariantProps(props, sideNavigationMenuItemVariantMap) });

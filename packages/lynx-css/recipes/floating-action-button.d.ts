@@ -30,7 +30,7 @@ export declare const floatingActionButtonVariantMap: FloatingActionButtonVariant
 
 export declare const floatingActionButton: ((
   props?: FloatingActionButtonVariantProps,
-) => Record<FloatingActionButtonSlotName, string>) & {
+) => Readonly<Record<FloatingActionButtonSlotName, string>>) & {
   splitVariantProps: <T extends FloatingActionButtonVariantProps>(
     props: T,
   ) => [FloatingActionButtonVariantProps, Omit<T, keyof FloatingActionButtonVariantProps>];

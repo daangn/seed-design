@@ -1,5 +1,5 @@
 import './segmented-text-input.layered.css';
-import { createClassName, mergeVariants, splitVariantProps } from "./shared.mjs";
+import { createClassName, getVariantKey, mergeVariants, splitVariantProps } from "./shared.mjs";
 
 const segmentedTextInputSlotNames = [
   [
@@ -67,15 +67,24 @@ export const segmentedTextInputVariantMap = {
 
 export const segmentedTextInputVariantKeys = Object.keys(segmentedTextInputVariantMap);
 
+const segmentedTextInputCache = new Map();
+
 export function segmentedTextInput(props) {
-  return Object.fromEntries(
-    segmentedTextInputSlotNames.map(([slot, className]) => {
-      return [
+  const key = getVariantKey(props, segmentedTextInputVariantMap);
+  const cached = key === undefined ? undefined : segmentedTextInputCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const variants = mergeVariants(defaultVariant, props);
+  const result = Object.freeze(
+    Object.fromEntries(
+      segmentedTextInputSlotNames.map(([slot, className]) => [
         slot,
-        createClassName(className, mergeVariants(defaultVariant, props), compoundVariants),
-      ];
-    }),
+        createClassName(className, variants, compoundVariants),
+      ]),
+    ),
   );
+  if (key !== undefined) segmentedTextInputCache.set(key, result);
+  return result;
 }
 
 Object.assign(segmentedTextInput, { splitVariantProps: (props) => splitVariantProps(props, segmentedTextInputVariantMap) });
