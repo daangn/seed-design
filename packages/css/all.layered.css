@@ -11576,7 +11576,7 @@
     animation-timing-function: var(--seed-timing-function-enter);
     animation-duration: var(--seed-duration-d4);
     --seed-enter-translate-x: -50%;
-    --seed-enter-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - .3125rem);
+    --seed-enter-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - 5px);
     --seed-enter-opacity: 0;
     --seed-enter-scale: .9;
   }
@@ -11586,7 +11586,7 @@
     animation-timing-function: var(--seed-timing-function-enter);
     animation-duration: var(--seed-duration-d4);
     --seed-enter-translate-x: 50%;
-    --seed-enter-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - .3125rem);
+    --seed-enter-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - 5px);
     --seed-enter-opacity: 0;
     --seed-enter-scale: .9;
   }
@@ -11596,7 +11596,7 @@
     animation-timing-function: var(--seed-timing-function-easing);
     animation-duration: var(--seed-duration-d4);
     --seed-exit-translate-x: -50%;
-    --seed-exit-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - .3125rem);
+    --seed-exit-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - 5px);
     --seed-exit-opacity: 0;
     --seed-exit-scale: 1;
     animation-fill-mode: forwards;
@@ -11607,7 +11607,7 @@
     animation-timing-function: var(--seed-timing-function-easing);
     animation-duration: var(--seed-duration-d4);
     --seed-exit-translate-x: 50%;
-    --seed-exit-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - .3125rem);
+    --seed-exit-translate-y: calc(-100% - var(--seed-dimension-x5) / 2 - 5px);
     --seed-exit-opacity: 0;
     --seed-exit-scale: 1;
     animation-fill-mode: forwards;
