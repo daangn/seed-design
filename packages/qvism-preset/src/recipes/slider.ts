@@ -226,8 +226,8 @@ const slider = defineSlotRecipe({
           timingFunction: vars.base.enabled.valueIndicatorRoot.enterTimingFunction,
 
           translateX: "-50%",
-          // TODO: make 0.3125rem a rootage constant
-          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 0.3125rem)`,
+          // TODO: make 5px a rootage constant
+          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 5px)`,
         }),
       },
 
@@ -239,7 +239,7 @@ const slider = defineSlotRecipe({
           timingFunction: vars.base.enabled.valueIndicatorRoot.enterTimingFunction,
 
           translateX: "50%",
-          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 0.3125rem)`,
+          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 5px)`,
         }),
       },
 
@@ -251,7 +251,7 @@ const slider = defineSlotRecipe({
           timingFunction: vars.base.enabled.valueIndicatorRoot.exitTimingFunction,
 
           translateX: "-50%",
-          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 0.3125rem)`,
+          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 5px)`,
         }),
       },
 
@@ -263,7 +263,7 @@ const slider = defineSlotRecipe({
           timingFunction: vars.base.enabled.valueIndicatorRoot.exitTimingFunction,
 
           translateX: "50%",
-          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 0.3125rem)`,
+          translateY: `calc(-100% - ${vars.base.enabled.thumb.size} / 2 - 5px)`,
         }),
       },
 
