@@ -254,6 +254,7 @@ export function usePointerDownOutside(
       touchStateRef.current = null;
       suppressPointerRef.current = false;
     };
+    // FIXME: pressBehavior isn't a dependency, so switching to "drag" after mount never adds the touch listeners.
   }, [node, ctx, options.enabled]);
 
   return {
