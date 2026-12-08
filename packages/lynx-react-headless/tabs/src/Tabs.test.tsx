@@ -97,6 +97,19 @@ function fireLayoutChange(element: Element, width: number) {
   fireEvent(element, event);
 }
 
+// `fireEvent`는 `scroll-view` 요소를 받지 않으므로 목록에는 직접 보낸다.
+function fireListLayoutChange(container: HTMLElement, width: number) {
+  const list = container.querySelector("scroll-view");
+  if (!list) throw new Error("Expected the tabs list.");
+  const init = { eventType: "bindEvent", eventName: "layoutchange", detail: { width } };
+  const event = createEvent("bindEvent:layoutchange", list, init);
+  Object.assign(event, init);
+  lynxTestingEnv.switchToBackgroundThread();
+  act(() => {
+    list.dispatchEvent(event);
+  });
+}
+
 describe("Tabs headless", () => {
   it("registers wrapped triggers in fragment order and preserves widths through reorder and removal", () => {
     function WrappedTrigger(props: React.ComponentProps<typeof Tabs.Trigger>) {
@@ -379,21 +392,77 @@ describe("Tabs headless", () => {
     expect(getByTestId("indicator")).toHaveStyle({ display: "none" });
     expect(state()).toEqual({ isMeasured: false });
 
+    // 첫 측정 전에 폭 0이 보고되면 여전히 미측정 상태다.
+    fireLayoutChange(getTrigger(container, "one"), 0);
+    fireLayoutChange(getTrigger(container, "two"), 0);
+    expect(state()).toEqual({ isMeasured: false });
+
+    fireLayoutChange(getTrigger(container, "two"), 100);
+    expect(state()).toEqual({ isMeasured: false });
+
+    fireLayoutChange(getTrigger(container, "one"), 80);
+    expect(state()).toEqual({ isMeasured: true });
+  });
+
+  it("keeps the last trigger widths while an ancestor hides the list", () => {
+    function IndicatorProbe() {
+      const { isMeasured, indicatorProps } = useTabsIndicator();
+      return (
+        <text data-testid="indicator-state">
+          {JSON.stringify({ isMeasured, style: indicatorProps.style })}
+        </text>
+      );
+    }
+    const { container } = render(
+      <Tabs.Root defaultValue="two">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+          <Tabs.Trigger value="three">three</Tabs.Trigger>
+        </Tabs.List>
+        <IndicatorProbe />
+      </Tabs.Root>,
+    );
     fireLayoutChange(getTrigger(container, "one"), 80);
     fireLayoutChange(getTrigger(container, "two"), 100);
-    expect(state()).toEqual({ isMeasured: true });
+    fireLayoutChange(getTrigger(container, "three"), 90);
 
-    // 조상이 `display: none`이 되면 모든 trigger가 폭 0을 보고한다.
+    // 조상이 `display: none`이 되면 목록, trigger 순으로 폭 0을 보고한다. 다시 보일 때는 목록이 먼저
+    // 보고하고, 일부 trigger만 다시 보고할 수 있다.
+    fireListLayoutChange(container, 0);
     fireLayoutChange(getTrigger(container, "one"), 0);
     fireLayoutChange(getTrigger(container, "two"), 0);
     fireLayoutChange(getTrigger(container, "three"), 0);
-    expect(state()).toEqual({ isMeasured: false });
+    fireListLayoutChange(container, 300);
+    fireLayoutChange(getTrigger(container, "three"), 90);
 
-    fireLayoutChange(getTrigger(container, "two"), 100);
-    expect(state()).toEqual({ isMeasured: false });
+    expect(getProbeState(container, "indicator-state")).toEqual({
+      isMeasured: true,
+      style: { transform: "translateX(80px)", width: "100px" },
+    });
+  });
 
+  it("hides the indicator when the selected trigger collapses while the list is shown", () => {
+    function IndicatorProbe() {
+      const { isMeasured } = useTabsIndicator();
+      return <text data-testid="indicator-state">{JSON.stringify({ isMeasured })}</text>;
+    }
+    const { container } = render(
+      <Tabs.Root defaultValue="two">
+        <Tabs.List>
+          <Tabs.Trigger value="one">one</Tabs.Trigger>
+          <Tabs.Trigger value="two">two</Tabs.Trigger>
+        </Tabs.List>
+        <IndicatorProbe />
+      </Tabs.Root>,
+    );
+    fireListLayoutChange(container, 300);
     fireLayoutChange(getTrigger(container, "one"), 80);
-    expect(state()).toEqual({ isMeasured: true });
+    fireLayoutChange(getTrigger(container, "two"), 100);
+    expect(getProbeState(container, "indicator-state")).toEqual({ isMeasured: true });
+
+    fireLayoutChange(getTrigger(container, "two"), 0);
+    expect(getProbeState(container, "indicator-state")).toEqual({ isMeasured: false });
   });
 
   it("changes an uncontrolled value when a trigger is tapped", () => {

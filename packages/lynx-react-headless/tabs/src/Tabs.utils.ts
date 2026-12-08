@@ -114,14 +114,14 @@ export function areTabsTransitionsEnabled(
   values: string[],
   rects: Record<string, TabsLayoutRect>,
 ): boolean {
-  // 폭 0은 조상이 `display: none`인 동안의 측정값이다. Lynx는 `display: none`인 요소에도 transition을
-  // 적용하므로, 숨긴 Indicator도 다시 보일 때 0에서 미끄러진다 → 첫 측정처럼 transition을 끈다.
+  // 폭 0은 측정 전과 같이 본다. 목록이 숨겨진 동안의 trigger 0은 반영되지 않으므로(useTabs), 여기의 0은
+  // trigger 자신이 접혔거나 아직 측정되지 않은 경우다.
   return values.length > 0 && values.every((value) => (rects[value]?.width ?? 0) > 0);
 }
 
 /**
- * 조상이 `display: none`이면 trigger 폭이 0으로 보고된다. rect의 `left`는 앞선 trigger 폭의 합이므로,
- * 대상 trigger뿐 아니라 그 앞의 trigger까지 모두 측정돼야 위치를 믿을 수 있다.
+ * rect의 `left`는 앞선 trigger 폭의 합이므로, 대상 trigger뿐 아니라 그 앞의 trigger까지 모두 0보다 큰 폭으로
+ * 측정돼야 위치를 믿을 수 있다.
  */
 export const areTabsTriggersMeasured = (
   items: { value: string }[],

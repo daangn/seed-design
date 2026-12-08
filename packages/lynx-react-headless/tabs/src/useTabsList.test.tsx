@@ -67,7 +67,7 @@ function fireBindEvent(element: Element, eventName: string, detail: Record<strin
   });
 }
 
-it("aligns without animation once every trigger before the selected one is measured again", async () => {
+it("aligns without animation once the list is shown again", async () => {
   const listRef = React.createRef<NodesRef>();
   function Subject({ value }: { value: string }) {
     return (
@@ -113,13 +113,15 @@ it("aligns without animation once every trigger before the selected one is measu
   fireBindEvent(list, "scroll", { scrollLeft: 132, scrollWidth: 332 });
   invoke.mockClear();
 
-  // 조상이 `display: none`이 되면 trigger 폭이 하나씩 0으로 보고된다.
+  // 조상이 `display: none`이 되면 목록과 trigger가 폭 0을 보고하고 스크롤 위치가 0으로 돌아간다.
+  fireBindEvent(list, "layoutchange", { width: 0 });
   setTriggerWidth("one", 0);
-  expect(scrollCalls()).toEqual([]);
-
   setTriggerWidth("two", 0);
   setTriggerWidth("three", 0);
   fireBindEvent(list, "scroll", { scrollLeft: 0, scrollWidth: 332 });
+  expect(scrollCalls()).toEqual([]);
+
+  fireBindEvent(list, "layoutchange", { width: 150 });
   for (const value of ["one", "two", "three"]) setTriggerWidth(value, 100);
   expect(scrollCalls()).toEqual([{ offset: 132, smooth: false }]);
 
