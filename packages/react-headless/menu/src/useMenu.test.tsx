@@ -1211,6 +1211,7 @@ describe("useMenu (safe area re-read)", () => {
     rerender(<Probe open={false} />);
     await waitForPositioning();
     positioner.style.setProperty("--seed-safe-area-bottom", "34px");
+    reportSafeAreaSentinel();
     rerender(<Probe open />);
     await waitForPositioning();
     expect(getAvailableHeight()).toBe(withoutInset - 34);

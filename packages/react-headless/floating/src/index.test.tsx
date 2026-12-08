@@ -161,6 +161,7 @@ describe("usePositionedFloating", () => {
       rerender(<Floating open={false} />);
       await waitForPositioning();
       positioner.style.setProperty("--seed-safe-area-bottom", "34px");
+      reportSafeAreaSentinel();
       rerender(<Floating open />);
       await waitForPositioning();
 
