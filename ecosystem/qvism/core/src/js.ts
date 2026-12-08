@@ -16,6 +16,19 @@ import { sharedMjs } from "./fixture";
 const prefixName = (name: string, options: { prefix?: string } = {}) =>
   options.prefix ? `${options.prefix}-${name}` : name;
 
+// `getVariantKey` joins variant names and values with ":" and ";", so they must not contain them.
+function assertVariantKeySafe(definition: { name: string; variants: object }) {
+  for (const [variantName, variant] of Object.entries(definition.variants)) {
+    for (const part of [variantName, ...Object.keys(variant)]) {
+      if (/[\s:;]/.test(part)) {
+        throw new Error(
+          `Recipe "${definition.name}" variant "${variantName}": "${part}" must not contain whitespace, ":" or ";".`,
+        );
+      }
+    }
+  }
+}
+
 export function generateSharedJs(): string {
   return sharedMjs;
 }
@@ -24,6 +37,7 @@ export function generateSlotRecipeJs(
   definition: SlotRecipeDefinition<string, SlotRecipeVariantRecord<string>>,
   options: { prefix?: string; importCss?: boolean; cssImportPath?: string } = {},
 ): string {
+  assertVariantKeySafe(definition);
   const { importCss = true } = options;
   const jsName = camelCase(definition.name);
 
@@ -91,6 +105,7 @@ export function generateRecipeJs(
   definition: RecipeDefinition<RecipeVariantRecord>,
   options: { prefix?: string; importCss?: boolean; cssImportPath?: string } = {},
 ): string {
+  assertVariantKeySafe(definition);
   const { importCss = true } = options;
   const jsName = camelCase(definition.name);
 

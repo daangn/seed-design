@@ -57,6 +57,18 @@ test("reordering the exported variant map does not return another value's classe
   expect(tabs({ size: "medium" }).root).toContain("seed-tabs__root--size_medium");
 });
 
+test("rejects variant values that would collide in the cache key", () => {
+  expect(() =>
+    generateSlotRecipeJs({
+      name: "tabs",
+      slots: ["root"],
+      base: {},
+      variants: { mode: { a: {}, "a;selected:true": {} }, selected: { true: {}, false: {} } },
+      defaultVariants: {},
+    }),
+  ).toThrow('"a;selected:true" must not contain');
+});
+
 test("values outside the variant map are computed, not cached", async () => {
   const tabs = await loadTabs();
   const first = tabs({ size: "large", selected: "true" });
