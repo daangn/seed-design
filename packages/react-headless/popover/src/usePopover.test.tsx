@@ -94,6 +94,66 @@ function BasicPopover(props: Omit<PopoverRootProps, "children">) {
   );
 }
 
+describe("popover buttons in a form", () => {
+  it.each(["open", "close"] as const)("does not submit when used to %s", async (action) => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault());
+    const { getByTestId, getByText } = render(
+      <form onSubmit={onSubmit}>
+        <BasicPopover defaultOpen={action === "close"} />
+      </form>,
+    );
+    await waitForPositioning();
+
+    await user.click(getByText(action === "open" ? "Open Popover" : "Close"));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(getByTestId("content").hasAttribute("data-open")).toBe(action === "open");
+  });
+
+  it("preserves an explicit submit type on the close button", async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault());
+    const { getByRole } = render(
+      <form onSubmit={onSubmit}>
+        <PopoverRoot defaultOpen>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverPositioner>
+            <PopoverContent>
+              <PopoverCloseButton type="submit">Save</PopoverCloseButton>
+            </PopoverContent>
+          </PopoverPositioner>
+        </PopoverRoot>
+      </form>,
+    );
+    await waitForPositioning();
+
+    await user.click(getByRole("button", { name: "Save" }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not add a button type to slotted anchors", () => {
+    const { getByRole } = render(
+      <PopoverRoot defaultOpen>
+        <PopoverTrigger asChild>
+          <a href="#open">Open</a>
+        </PopoverTrigger>
+        <PopoverPositioner>
+          <PopoverContent>
+            <PopoverCloseButton asChild>
+              <a href="#close">Close</a>
+            </PopoverCloseButton>
+          </PopoverContent>
+        </PopoverPositioner>
+      </PopoverRoot>,
+    );
+
+    expect(getByRole("link", { name: "Open" })).not.toHaveAttribute("type");
+    expect(getByRole("link", { name: "Close" })).not.toHaveAttribute("type");
+  });
+});
+
 describe("PopoverContent", () => {
   // The content stays mounted while closing so the exit transition can play, and it has
   // to keep the very same DOM nodes: a remount throws away whatever the user typed and
