@@ -14,5 +14,5 @@ export const onTouchMoveMT = (value: number) => {
 
 export function onTouchEndMT(value: number) {
   "main-thread";
-  return format`${new Spring(value).value}`;
+  return format`${new Spring(value).value}${new Utils.Spring(value).value}` + Utils.format`${value}`;
 }

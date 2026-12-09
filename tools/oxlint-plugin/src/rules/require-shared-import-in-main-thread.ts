@@ -5,26 +5,29 @@ import type { ESTree } from "vite-plus/lint/plugins";
 const MAIN_THREAD = new Set(["main thread", "main-thread"]);
 const RUN_ON_BACKGROUND = "runOnBackground";
 
+function isInvoked(node: ESTree.Node) {
+  const parent = node.parent;
+
+  if (parent?.type === "CallExpression" || parent?.type === "NewExpression") {
+    return parent.callee === node;
+  }
+
+  return parent?.type === "TaggedTemplateExpression" && parent.tag === node;
+}
+
 // Other imported values are captured and serialized into the main thread, so
-// only calls break: `fn()`, `new Fn()`, a tagged template and `object.method()`. The
-// last also covers methods of an imported constant, because the transform
-// captures `object.method` itself. A function passed as a value, such as
-// `items.map(fn)` or an alias, is out of reach.
+// only calls break: `fn()`, `new Fn()`, a tagged template, and the same through
+// a member such as `object.method()`. The member form also covers methods of an
+// imported constant, because the transform captures `object.method` itself. A
+// function passed as a value, such as `items.map(fn)` or an alias, is out of reach.
 function isCalled(identifier: ESTree.Node) {
   const parent = identifier.parent;
 
-  if (parent?.type === "CallExpression" || parent?.type === "NewExpression") {
-    return parent.callee === identifier;
+  if (parent?.type === "MemberExpression" && parent.object === identifier) {
+    return isInvoked(parent);
   }
 
-  if (parent?.type === "TaggedTemplateExpression") return parent.tag === identifier;
-
-  return (
-    parent?.type === "MemberExpression" &&
-    parent.object === identifier &&
-    parent.parent?.type === "CallExpression" &&
-    parent.parent.callee === parent
-  );
+  return isInvoked(identifier);
 }
 
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;

@@ -13,6 +13,8 @@ describe("seed/require-shared-import-in-main-thread", () => {
       "invalid.ts:12 Utils",
       "invalid.ts:17 format",
       "invalid.ts:17 Spring",
+      "invalid.ts:17 Utils",
+      "invalid.ts:17 Utils",
     ]);
   });
 });
