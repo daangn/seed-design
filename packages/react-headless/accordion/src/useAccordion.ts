@@ -1,5 +1,6 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
+import { accordionPrimitive, selectedKeys } from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import { useCallback, useId, useMemo } from "react";
 import * as dom from "./dom";
 
@@ -19,13 +20,15 @@ export function useAccordion(props: UseAccordionProps) {
   const disabled = props.disabled ?? false;
   const rootId = dom.getRootId(accordionId);
 
-  const [rawValues, setValues] = useControllableState<string[]>({
-    prop: props.values,
-    defaultProp: props.defaultValues ?? [],
-    onChange: props.onValuesChange,
+  const { state, api } = usePrimitive(accordionPrimitive, {
+    values: props.values,
+    defaultValues: props.defaultValues,
+    onValuesChange: props.onValuesChange,
+    disabled,
+    multiple: isMultiple,
   });
 
-  const values = isMultiple ? rawValues : rawValues.slice(0, 1);
+  const values = useMemo(() => selectedKeys(state.values, isMultiple), [isMultiple, state.values]);
 
   const isOpen = useCallback((itemValue: string) => values.includes(itemValue), [values]);
 
@@ -87,25 +90,9 @@ export function useAccordion(props: UseAccordionProps) {
 
   const toggle = useCallback(
     (itemValue: string) => {
-      if (disabled) return;
-
-      if (!isMultiple) {
-        const isCurrentOpen = values[0] === itemValue;
-
-        if (isCurrentOpen) {
-          setValues([]);
-          return;
-        }
-
-        setValues([itemValue]);
-        return;
-      }
-
-      setValues((prev) =>
-        prev.includes(itemValue) ? prev.filter((v) => v !== itemValue) : [...prev, itemValue],
-      );
+      api.toggle(itemValue);
     },
-    [disabled, isMultiple, setValues, values],
+    [api],
   );
 
   return useMemo(

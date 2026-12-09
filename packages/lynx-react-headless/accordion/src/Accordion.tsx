@@ -7,7 +7,8 @@ import {
   type CollapsibleContentProps,
   type CollapsibleTriggerProps,
 } from "@seed-design/lynx-react-collapsible";
-import { useAccordion, type UseAccordionProps } from "./useAccordion.js";
+import { useAccordionRoot } from "./accordionParts.js";
+import type { UseAccordionProps } from "./useAccordion.js";
 import { AccordionProvider } from "./useAccordionContext.js";
 import { AccordionItemProvider } from "./useAccordionItemContext.js";
 import { useAccordionItem, type UseAccordionItemProps } from "./useAccordionItem.js";
@@ -20,7 +21,10 @@ export interface AccordionRootProps
 export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((props, ref) => {
   const { children, values, defaultValues, onValuesChange, disabled, multiple, ...nativeProps } =
     props;
-  const api = useAccordion({ values, defaultValues, onValuesChange, disabled, multiple });
+  const api = useAccordionRoot(
+    { values, defaultValues, onValuesChange, disabled, multiple },
+    false,
+  );
 
   return (
     <AccordionProvider value={api}>
