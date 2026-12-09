@@ -1,6 +1,6 @@
 {
   "name": "@seed-design/lynx-react-create-parts",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/daangn/seed-design.git",
@@ -29,8 +29,8 @@
     "lint:publish": "bun publint"
   },
   "dependencies": {
-    "@seed-design/headless-core": "0.0.0",
-    "@seed-design/lynx-react-use-press-tap": "1.0.2"
+    "@seed-design/headless-core": "0.0.1",
+    "@seed-design/lynx-react-use-press-tap": "1.0.3"
   },
   "peerDependencies": {
     "@lynx-js/react": ">=0.117.0",

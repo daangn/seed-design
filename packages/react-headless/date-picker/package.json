@@ -1,6 +1,6 @@
 {
   "name": "@seed-design/react-date-picker",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/daangn/seed-design.git",
@@ -42,6 +42,6 @@
     "@internationalized/date": "^3.12.2",
     "@radix-ui/react-use-controllable-state": "^1.2.2",
     "@radix-ui/react-use-layout-effect": "^1.1.1",
-    "@seed-design/dom-utils": "^2.1.0"
+    "@seed-design/dom-utils": "^2.2.0"
   }
 }

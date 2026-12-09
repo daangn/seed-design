@@ -1,5 +1,38 @@
 # @seed-design/react
 
+## 3.6.1
+
+### Patch Changes
+
+- 1752bf0: `DatePicker`의 오늘 날짜와 `readOnly` 동작을 고칩니다.
+  
+  - `today`가 `yearRange` 밖이어도 오류 없이 렌더링합니다. 처음 보여 주는 달은 `yearRange` 안으로 맞춥니다.
+  - `readOnly`에서도 연·월 Wheel을 돌려 달력을 이동할 수 있습니다. `DatePicker.Wheel`이 넘기는 `rootProps.readOnly`는 항상 `false`입니다.
+- d825769: Popover, Help Bubble, Help Bubble Tooltip, Menu, Navigation Menu, Select가 mount된 뒤 바뀐 `overflowPadding`을 위치에 반영하지 않고, Popover, Help Bubble, Help Bubble Tooltip이 바뀐 `flip` 배열을 반영하지 않던 문제를 수정합니다.
+- d825769: 웹뷰 위 네이티브 바나 툴바처럼 `resize` 없이 safe area inset이 바뀌면 Popover, Help Bubble, Menu, Navigation Menu, Select가 이전 inset으로 위치를 잡아 네이티브 바와 겹치고, Snackbar가 피해야 할 영역과 겹치던 문제를 수정합니다.
+- 53e7665: Help Bubble, Help Bubble Tooltip, Popover, Date Picker의 위치 추적을 수정합니다.
+  
+  - 닫히는 애니메이션이 끝날 때까지 기준 요소를 따라갑니다. 이전에는 닫히기 시작하는 순간 위치 추적이 멈춰, 사라지는 도중에 페이지를 스크롤하면 기준 요소에서 떨어져 보였습니다.
+  - 스크롤로 위치가 바뀔 때마다 스크롤 리스너와 옵저버를 해제하고 다시 등록하던 문제를 수정합니다.
+- 53e7665: Menu와 Navigation Menu가 스크롤로 위치가 바뀔 때마다 스크롤 리스너와 옵저버를 해제하고 다시 등록하던 문제를 수정합니다.
+- Updated dependencies [99ea160]
+- Updated dependencies [1752bf0]
+- Updated dependencies [d825769]
+- Updated dependencies [d825769]
+- Updated dependencies [62a9c3b]
+- Updated dependencies [582be23]
+- Updated dependencies [d825769]
+- Updated dependencies [53e7665]
+  - @seed-design/css@3.6.1
+  - @seed-design/react-date-picker@1.4.1
+  - @seed-design/react-popover@3.0.1
+  - @seed-design/react-tooltip@1.0.2
+  - @seed-design/react-menu@2.0.5
+  - @seed-design/react-navigation-menu@2.0.4
+  - @seed-design/react-select@1.0.4
+  - @seed-design/react-snackbar@2.0.3
+  - @seed-design/dom-utils@2.2.0
+
 ## 3.6.0
 
 ### Minor Changes

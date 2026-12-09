@@ -1,5 +1,45 @@
 # @seed-design/lynx-react
 
+## 1.6.1
+
+### Patch Changes
+
+- 03758c6: `Menu`, `HelpBubble`, `BottomSheet`을 열고 닫거나 항목을 선택할 때 열림 상태를 쓰지 않는 부품이 다시 렌더링되지 않도록 합니다.
+  
+  - `Menu.Item`은 열림·위치가 바뀌어도 다시 렌더링되지 않습니다. 메뉴를 열고 닫을 때 항목 수만큼 생기던 commit이 사라집니다.
+  - `HelpBubble`의 화살표와 닫기 버튼은 열고 닫을 때 다시 렌더링되지 않습니다.
+  - `BottomSheet`의 backdrop과 레이어는 `show`가 바뀌어도 mount 상태가 그대로면 다시 렌더링되지 않습니다.
+  - uncontrolled `Menu`·`Popover`는 열림과 mount를 한 번의 렌더링에 반영합니다. controlled이면 부모가 `open`을 바꾼 렌더링에서 바로 mount합니다.
+- 0c48fc2: 같은 props로 다시 렌더링할 때 Main Thread에 불필요한 patch를 보내지 않습니다.
+  
+  - `Field.CharacterCount`, `AttachmentInput.TriggerItemCount`, `AttachmentDisplay`의 항목 수, 숫자 label을 받은 `Slider.Marker`가 값이 0일 때 렌더링마다 같은 텍스트를 다시 보내던 문제를 고칩니다.
+  - `Sortable.Root`의 항목 key가 그대로면 `getItemKey`를 인라인 함수로 넘기거나 `items` 배열을 새로 만들어도 드래그 handler를 다시 보내지 않습니다.
+- e963eb5: `Slider`의 상태가 바뀔 때 그 값을 쓰지 않는 부품을 다시 렌더링하지 않습니다.
+  
+  - 드래그를 시작하거나 끝낼 때 `Slider.Tick`, `Slider.Markers`, `Slider.Marker`를 다시 렌더링하지 않습니다.
+  - 크기 측정 결과만 바뀔 때 `Slider.Range`, `Slider.Thumb`, `Slider.ValueIndicatorArrow`, `Slider.ValueIndicatorArrowTip`을 다시 렌더링하지 않습니다.
+  - 드래그 중 값이 바뀌어도 `Slider.ValueIndicatorArrow`, `Slider.ValueIndicatorArrowTip`은 다시 렌더링하지 않습니다.
+- b61c250: `Tabs`가 마운트된 채 숨겨진 화면에 있을 때 목록이 숨겨진 동안 trigger가 보고한 폭 0으로 마지막 측정 폭을 덮어쓰지 않습니다. 화면이 다시 보일 때 Indicator가 잠깐 사라지거나 목록이 처음 위치에서 보였다가 선택한 탭으로 옮겨 가는 깜빡임이 없습니다.
+- 3cf733f: Scale Feedback target의 `transform-origin`을 `layoutchange`에서 설정하지 않고 `scaleFeedbackTargetProps.style`로 선언합니다. Android에서 같은 화면의 여러 줄 `textarea`가 첫 렌더링 때 `min-height`에 머물러 텍스트가 잘리고 아래 요소가 겹치던 문제를 우회합니다.
+  
+  `scaleFeedbackTargetProps`에 `style`이 추가되어, target에 `style` prop을 따로 전달하면 spread 순서에 따라 한쪽 `style` 객체가 다른 쪽을 대체합니다. target에 `style`을 함께 지정한다면 `mergeProps()`로 합치세요.
+- Updated dependencies [b3ed6c1]
+- Updated dependencies [03758c6]
+- Updated dependencies [494760c]
+- Updated dependencies [cba9f22]
+- Updated dependencies [b61c250]
+- Updated dependencies [62a9c3b]
+- Updated dependencies [3cf733f]
+  - @seed-design/lynx-react-loop-scroll@1.0.3
+  - @seed-design/lynx-react-menu@1.1.3
+  - @seed-design/lynx-react-popover@1.1.3
+  - @seed-design/lynx-react-bottom-sheet@1.3.1
+  - @seed-design/lynx-react-use-press-tap@1.0.3
+  - @seed-design/lynx-react-segmented-text-input@1.0.2
+  - @seed-design/lynx-react-tabs@1.1.8
+  - @seed-design/lynx-css@1.6.1
+  - @seed-design/lynx-react-scale-feedback@1.1.3
+
 ## 1.6.0
 
 ### Minor Changes

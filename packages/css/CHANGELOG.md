@@ -1,5 +1,15 @@
 # @seed-design/css
 
+## 3.6.1
+
+### Patch Changes
+
+- 99ea160: Android 웹뷰에서 시스템 글자 크기를 키웠을 때 Field 필수 표시, Checkbox·Radio·Switch 라벨 정렬, Field 설명·오류 아이콘, Slider 마커, Page Banner 버튼, Tag Group 아이콘이 커진 글자를 따라가지 않던 문제를 수정합니다.
+  
+  iOS에서 font scaling을 켰을 때 Field 필수 표시의 점 크기와 간격이 텍스트보다 약 6% 크게 계산되던 문제도 함께 수정합니다. 기본 글자 크기에서 간격이 4.25px에서 4px로, 점이 6.375px에서 6px로 바뀝니다.
+- 62a9c3b: recipe 함수가 같은 variant 조합으로 다시 호출되면 이전에 만든 클래스 이름 결과를 그대로 반환합니다. 슬롯 recipe가 반환하는 객체는 고정(frozen) 객체이므로 값을 직접 바꿀 수 없고, 반환 타입도 `Readonly<Record<SlotName, string>>`입니다.
+- 582be23: iOS에서 font scaling을 켰을 때 Slider 값 표시의 등장·퇴장 시작 위치가 Dynamic Type을 따라 바뀌던 문제를 수정합니다. 이제 모든 글자 크기에서 값 표시가 같은 거리만큼 올라오며 나타납니다.
+
 ## 3.6.0
 
 ### Minor Changes

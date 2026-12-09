@@ -1,5 +1,11 @@
 # @seed-design/lynx-react-loop-scroll
 
+## 1.0.3
+
+### Patch Changes
+
+- b3ed6c1: 제어 모드에서 `index`를 바꾼 뒤 정착 보고가 같은 렌더 범위를 돌려주면 트랙 전체를 다시 렌더링하지 않습니다.
+
 ## 1.0.2
 
 ### Patch Changes

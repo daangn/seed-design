@@ -1,5 +1,18 @@
 # @seed-design/react-floating
 
+## 1.1.2
+
+### Patch Changes
+
+- d825769: Popover, Help Bubble, Help Bubble Tooltip, Menu, Navigation Menu, Select가 mount된 뒤 바뀐 `overflowPadding`을 위치에 반영하지 않고, Popover, Help Bubble, Help Bubble Tooltip이 바뀐 `flip` 배열을 반영하지 않던 문제를 수정합니다.
+- d825769: 웹뷰 위 네이티브 바나 툴바처럼 `resize` 없이 safe area inset이 바뀌면 Popover, Help Bubble, Menu, Navigation Menu, Select가 이전 inset으로 위치를 잡아 네이티브 바와 겹치고, Snackbar가 피해야 할 영역과 겹치던 문제를 수정합니다.
+- 53e7665: Help Bubble, Help Bubble Tooltip, Popover, Date Picker의 위치 추적을 수정합니다.
+  
+  - 닫히는 애니메이션이 끝날 때까지 기준 요소를 따라갑니다. 이전에는 닫히기 시작하는 순간 위치 추적이 멈춰, 사라지는 도중에 페이지를 스크롤하면 기준 요소에서 떨어져 보였습니다.
+  - 스크롤로 위치가 바뀔 때마다 스크롤 리스너와 옵저버를 해제하고 다시 등록하던 문제를 수정합니다.
+- Updated dependencies [d825769]
+  - @seed-design/dom-utils@2.2.0
+
 ## 1.1.1
 
 ### Patch Changes
