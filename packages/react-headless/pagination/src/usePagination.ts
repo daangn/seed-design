@@ -23,17 +23,17 @@ export interface PaginationChangeDetails {
 }
 
 export interface UsePaginationProps {
-  /** 제어할 현재 페이지입니다. 페이지 번호는 1부터 시작합니다. */
+  /** Controlled current page (1-indexed). */
   page?: number;
-  /** 비제어 방식으로 사용할 때의 초기 페이지입니다. */
+  /** Initial page when uncontrolled. */
   defaultPage?: number;
-  /** 페이지가 바뀔 때 호출됩니다. */
+  /** Called when the page changes. */
   onPageChange?: (page: number, details: PaginationChangeDetails) => void;
-  /** 전체 페이지 수입니다. */
+  /** Total number of pages. */
   totalPages: number;
-  /** 이전·다음 버튼, 페이지, 생략 표시를 합친 전체 슬롯 수입니다. @default 9 */
+  /** Total slot budget including previous/next buttons, pages, and ellipses. @default 9 */
   visibleItemCount?: PaginationVisibleItemCount;
-  /** 모든 페이지 이동을 비활성화합니다. @default false */
+  /** Disables all page navigation. @default false */
   disabled?: boolean;
 }
 
@@ -70,12 +70,14 @@ function validateProps({
   visibleItemCount,
 }: Pick<UsePaginationProps, "page" | "defaultPage" | "totalPages" | "visibleItemCount">) {
   assertSafeInteger(totalPages, "totalPages");
+
   if (totalPages < 0) {
     throw new RangeError("Pagination: totalPages는 0 이상의 정수여야 합니다.");
   }
 
   if (page !== undefined) assertSafeInteger(page, "page");
   if (defaultPage !== undefined) assertSafeInteger(defaultPage, "defaultPage");
+
   if (visibleItemCount !== 7 && visibleItemCount !== 9) {
     throw new RangeError("Pagination: visibleItemCount는 7 또는 9여야 합니다.");
   }
@@ -104,6 +106,7 @@ export function usePagination({
   const page = clampPaginationPage(rawPage, totalPages);
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     if (rawPage === page) {
       constraintKeyRef.current = undefined;
@@ -120,6 +123,7 @@ export function usePagination({
     () => createPaginationItems(page, totalPages, visibleItemCount),
     [page, totalPages, visibleItemCount],
   );
+
   const hasPreviousPage = page > 1;
   const hasNextPage = page < totalPages;
 
@@ -129,9 +133,11 @@ export function usePagination({
     },
     [api],
   );
+
   const goToPreviousPage = useCallback(() => {
     api.goToPreviousPage();
   }, [api]);
+
   const goToNextPage = useCallback(() => {
     api.goToNextPage();
   }, [api]);
@@ -139,6 +145,7 @@ export function usePagination({
   const getPageButtonProps = useCallback(
     (itemPage: number) => {
       assertSafeInteger(itemPage, "getPageButtonProps의 page");
+
       if (itemPage < 1 || itemPage > totalPages) {
         throw new RangeError(
           "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
@@ -146,6 +153,7 @@ export function usePagination({
       }
 
       const current = itemPage === page;
+
       return buttonProps({
         type: "button",
         disabled,

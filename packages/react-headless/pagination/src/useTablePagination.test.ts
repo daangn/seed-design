@@ -23,6 +23,7 @@ describe("useTablePagination", () => {
 
   it("known 모드의 페이지 이동 사유를 원자적 값과 함께 제공한다", async () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderHook(() =>
       useTablePagination({
         totalItems: 100,
@@ -33,6 +34,7 @@ describe("useTablePagination", () => {
 
     act(() => result.current.goToPreviousPage());
     await waitFor(() => expect(result.current.page).toBe(2));
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 2, pageSize: 10 },
       { reason: "previous", previousValue: { page: 3, pageSize: 10 } },
@@ -40,6 +42,7 @@ describe("useTablePagination", () => {
 
     act(() => result.current.goToNextPage());
     await waitFor(() => expect(result.current.page).toBe(3));
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 3, pageSize: 10 },
       { reason: "next", previousValue: { page: 2, pageSize: 10 } },
@@ -47,6 +50,7 @@ describe("useTablePagination", () => {
 
     act(() => result.current.goToPage(8));
     await waitFor(() => expect(result.current.page).toBe(8));
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 8, pageSize: 10 },
       { reason: "page-range", previousValue: { page: 3, pageSize: 10 } },
@@ -55,6 +59,7 @@ describe("useTablePagination", () => {
 
   it("pageSize 변경은 page 1로 원자적으로 이동한다", async () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderHook(() =>
       useTablePagination({
         totalItems: 100,
@@ -66,10 +71,12 @@ describe("useTablePagination", () => {
     act(() => result.current.setPageSize(25));
 
     await waitFor(() => expect(result.current.value).toEqual({ page: 1, pageSize: 25 }));
+
     expect(onValueChange).toHaveBeenCalledWith(
       { page: 1, pageSize: 25 },
       { reason: "page-size", previousValue: { page: 3, pageSize: 10 } },
     );
+
     expect(result.current.range).toEqual({ start: 1, end: 25 });
   });
 
@@ -120,6 +127,7 @@ describe("useTablePagination", () => {
     ]);
 
     rerender({ page: 500 });
+
     expect(result.current.pageRangeOptions.map((option) => option.page)).toEqual([
       1,
       ...Array.from({ length: 198 }, (_, index) => index + 402),
@@ -127,6 +135,7 @@ describe("useTablePagination", () => {
     ]);
 
     rerender({ page: 1_000 });
+
     expect(result.current.pageRangeOptions.map((option) => option.page)).toEqual([
       1,
       ...Array.from({ length: 199 }, (_, index) => index + 802),
@@ -163,6 +172,7 @@ describe("useTablePagination", () => {
 
   it("known total 감소로 벗어난 페이지를 clamp하고 constraint를 한 번 알린다", async () => {
     const onValueChange = mock(() => {});
+
     const { result, rerender } = renderHook(
       ({ totalItems }) =>
         useTablePagination({
@@ -176,6 +186,7 @@ describe("useTablePagination", () => {
     rerender({ totalItems: 15 });
     expect(result.current.value).toEqual({ page: 2, pageSize: 10 });
     await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(1));
+
     expect(onValueChange).toHaveBeenCalledWith(
       { page: 2, pageSize: 10 },
       { reason: "constraint", previousValue: { page: 10, pageSize: 10 } },
@@ -187,9 +198,11 @@ describe("useTablePagination", () => {
 
   it("제어 페이지가 범위를 벗어나면 보정된 값을 렌더링하고 constraint를 한 번 알린다", async () => {
     const onValueChange = mock(() => {});
+
     const { result, rerender } = renderHook(
       ({ marker }) => {
         void marker;
+
         return useTablePagination({
           totalItems: 25,
           value: { page: 99, pageSize: 10 },
@@ -201,6 +214,7 @@ describe("useTablePagination", () => {
 
     expect(result.current.value).toEqual({ page: 3, pageSize: 10 });
     await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(1));
+
     expect(onValueChange).toHaveBeenCalledWith(
       { page: 3, pageSize: 10 },
       { reason: "constraint", previousValue: { page: 99, pageSize: 10 } },
@@ -250,6 +264,7 @@ describe("useTablePagination", () => {
 
   it("unknown 모드도 이전/다음 변경 사유를 전달한다", async () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderHook(() =>
       useTablePagination({
         value: { page: 3, pageSize: 10 },
@@ -260,12 +275,15 @@ describe("useTablePagination", () => {
     );
 
     act(() => result.current.previousButtonProps.onClick?.(clickEvent));
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 2, pageSize: 10 },
       { reason: "previous", previousValue: { page: 3, pageSize: 10 } },
     );
+
     await act(async () => {});
     act(() => result.current.nextButtonProps.onClick?.(clickEvent));
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 4, pageSize: 10 },
       { reason: "next", previousValue: { page: 3, pageSize: 10 } },
@@ -274,6 +292,7 @@ describe("useTablePagination", () => {
 
   it("disabled이면 모든 변경 action과 버튼을 막는다", () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderHook(() =>
       useTablePagination({
         totalItems: 100,
@@ -286,17 +305,20 @@ describe("useTablePagination", () => {
     expect(result.current.previousButtonProps.disabled).toBe(true);
     expect(result.current.nextButtonProps.disabled).toBe(true);
     expect(result.current.pageRangeSelectDisabled).toBe(true);
+
     act(() => {
       result.current.goToPage(5);
       result.current.goToPreviousPage();
       result.current.goToNextPage();
       result.current.setPageSize(25);
     });
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("제어 값은 고정하고 변경 요청만 전달한다", () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderHook(() =>
       useTablePagination({
         totalItems: 100,
@@ -307,6 +329,7 @@ describe("useTablePagination", () => {
 
     act(() => result.current.goToNextPage());
     expect(result.current.value).toEqual({ page: 3, pageSize: 10 });
+
     expect(onValueChange).toHaveBeenCalledWith(
       { page: 4, pageSize: 10 },
       { reason: "next", previousValue: { page: 3, pageSize: 10 } },
@@ -315,18 +338,23 @@ describe("useTablePagination", () => {
 
   it("구조적으로 잘못된 숫자와 중복 옵션을 거부한다", () => {
     expect(() => renderHook(() => useTablePagination({ totalItems: -1 }))).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => useTablePagination({ totalItems: 10, value: { page: 1.5, pageSize: 10 } })),
     ).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => useTablePagination({ totalItems: 10, pageOptions: [1, 1] })),
     ).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => useTablePagination({ totalItems: 10, pageSizeOptions: [10, 10] })),
     ).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => useTablePagination({ totalItems: 10, pageOptions: new Array(2) })),
     ).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => useTablePagination({ totalItems: 10, pageSizeOptions: new Array(2) })),
     ).toThrow(RangeError);

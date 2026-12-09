@@ -15,9 +15,9 @@ const EMPTY_PAGE_RANGE_OPTIONS: readonly [] = [];
 const MAX_AUTO_PAGE_OPTIONS = 200;
 
 export interface TablePaginationValue {
-  /** 1부터 시작하는 현재 페이지입니다. */
+  /** 1-indexed current page. */
   page: number;
-  /** 한 페이지에 표시하는 항목 수입니다. */
+  /** Number of items shown per page. */
   pageSize: number;
 }
 
@@ -40,22 +40,22 @@ export interface TablePaginationPageRangeOption {
 }
 
 interface UseTablePaginationBaseProps {
-  /** 제어할 페이지와 페이지 크기입니다. */
+  /** Controlled page and page size. */
   value?: TablePaginationValue;
-  /** 비제어 방식으로 사용할 때의 초기 값입니다. @default { page: 1, pageSize: 10 } */
+  /** Initial value when uncontrolled. @default { page: 1, pageSize: 10 } */
   defaultValue?: TablePaginationValue;
-  /** 페이지 또는 페이지 크기가 바뀔 때 호출됩니다. */
+  /** Called when the page or page size changes. */
   onValueChange?: (value: TablePaginationValue, details: TablePaginationChangeDetails) => void;
-  /** 사용자가 선택할 수 있는 페이지 크기입니다. @default [10, 25, 50] */
+  /** Selectable page sizes. @default [10, 25, 50] */
   pageSizeOptions?: readonly number[];
-  /** 모든 페이지 이동과 선택을 비활성화합니다. @default false */
+  /** Disables all navigation and selection. @default false */
   disabled?: boolean;
 }
 
 export interface UseTablePaginationKnownProps extends UseTablePaginationBaseProps {
-  /** 전체 항목 수입니다. */
+  /** Total number of items. */
   totalItems: number;
-  /** 페이지 범위 선택기에 노출할 페이지입니다. 생략하면 200페이지까지는 전체를, 그보다 많으면 첫·마지막·현재 주변 페이지를 자동으로 노출합니다. */
+  /** Pages exposed in the range selector. Defaults to all pages up to 200, or a windowed subset around the current page. */
   pageOptions?: readonly number[];
   hasPreviousPage?: never;
   hasNextPage?: never;
@@ -65,11 +65,11 @@ export interface UseTablePaginationKnownProps extends UseTablePaginationBaseProp
 export interface UseTablePaginationUnknownProps extends UseTablePaginationBaseProps {
   totalItems?: never;
   pageOptions?: never;
-  /** 이전 페이지가 있는지 서버가 알려주는 값입니다. */
+  /** Whether a previous page exists according to the server. */
   hasPreviousPage: boolean;
-  /** 다음 페이지가 있는지 서버가 알려주는 값입니다. */
+  /** Whether a next page exists according to the server. */
   hasNextPage: boolean;
-  /** 현재 페이지에 실제로 포함된 항목 수입니다. 없으면 pageSize를 사용하며, pageSize보다 크면 pageSize로 보정합니다. */
+  /** Actual item count on the current page. Defaults to pageSize and is clamped to pageSize. */
   currentPageItemCount?: number;
 }
 
@@ -98,7 +98,7 @@ export interface UseTablePaginationKnownReturn extends UseTablePaginationCommonR
   isTotalKnown: true;
   totalItems: number;
   totalPages: number;
-  /** 페이지 수가 많으면 첫·마지막·현재 주변 페이지로 축약될 수 있습니다. */
+  /** May be truncated to the first, last, and nearby pages when there are many pages. */
   pageRangeOptions: readonly TablePaginationPageRangeOption[];
 }
 
@@ -122,6 +122,7 @@ function assertSafeInteger(value: number, name: string) {
 
 function assertPositiveInteger(value: number, name: string) {
   assertSafeInteger(value, name);
+
   if (value < 1) {
     throw new RangeError(`TablePagination: ${name}는 1 이상의 정수여야 합니다.`);
   }
@@ -135,12 +136,15 @@ function validateValue(value: TablePaginationValue | undefined, name: "value" | 
 
 function validateOptions(options: readonly number[], name: "pageOptions" | "pageSizeOptions") {
   const seen = new Set<number>();
+
   for (let index = 0; index < options.length; index += 1) {
     const option = options[index];
     assertPositiveInteger(option, `${name}[${index}]`);
+
     if (seen.has(option)) {
       throw new RangeError(`TablePagination: ${name}에는 중복 값을 전달할 수 없습니다.`);
     }
+
     seen.add(option);
   }
 }
@@ -151,22 +155,26 @@ function createRange(page: number, pageSize: number, itemCount: number) {
   const offset = (page - 1) * pageSize;
   const start = offset + 1;
   const end = offset + itemCount;
+
   if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)) {
     throw new RangeError(
       "TablePagination: page와 pageSize로 계산한 범위가 안전한 정수를 벗어납니다.",
     );
   }
+
   return { start, end };
 }
 
 function createKnownRange(page: number, pageSize: number, totalItems: number) {
   if (totalItems === 0) return { start: 0, end: 0 };
   const offset = (page - 1) * pageSize;
+
   if (!Number.isSafeInteger(offset)) {
     throw new RangeError(
       "TablePagination: page와 pageSize로 계산한 범위가 안전한 정수를 벗어납니다.",
     );
   }
+
   return createRange(page, pageSize, Math.min(pageSize, totalItems - offset));
 }
 
@@ -189,9 +197,11 @@ function validateProps(props: UseTablePaginationProps) {
 
   if (props.totalItems !== undefined) {
     assertSafeInteger(props.totalItems, "totalItems");
+
     if (props.totalItems < 0) {
       throw new RangeError("TablePagination: totalItems는 0 이상의 정수여야 합니다.");
     }
+
     if (props.pageOptions !== undefined) validateOptions(props.pageOptions, "pageOptions");
     return;
   }
@@ -201,8 +211,10 @@ function validateProps(props: UseTablePaginationProps) {
       "TablePagination: 전체 항목 수를 모르는 경우 hasPreviousPage와 hasNextPage가 필요합니다.",
     );
   }
+
   if (props.currentPageItemCount !== undefined) {
     assertSafeInteger(props.currentPageItemCount, "currentPageItemCount");
+
     if (props.currentPageItemCount < 0) {
       throw new RangeError("TablePagination: currentPageItemCount는 0 이상의 정수여야 합니다.");
     }
@@ -212,10 +224,13 @@ function validateProps(props: UseTablePaginationProps) {
 export function useTablePagination(
   props: UseTablePaginationKnownProps,
 ): UseTablePaginationKnownReturn;
+
 export function useTablePagination(
   props: UseTablePaginationUnknownProps,
 ): UseTablePaginationUnknownReturn;
+
 export function useTablePagination(props: UseTablePaginationProps): UseTablePaginationReturn;
+
 export function useTablePagination(props: UseTablePaginationProps): UseTablePaginationReturn {
   validateProps(props);
 
@@ -226,6 +241,7 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
     disabled = false,
   } = props;
+
   const isTotalKnown = props.totalItems !== undefined;
   const totalItems = isTotalKnown ? props.totalItems : undefined;
 
@@ -240,18 +256,22 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
   });
 
   const rawValue = state.value;
+
   const totalPages =
     totalItems === undefined
       ? undefined
       : getTablePaginationTotalPages(totalItems, rawValue.pageSize);
+
   const page = clampTablePaginationPage(rawValue.page, totalPages);
   const pageSize = rawValue.pageSize;
+
   const value = useMemo(
     () => (rawValue.page === page ? rawValue : { page, pageSize }),
     [page, pageSize, rawValue],
   );
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     if (rawValue.page === page) {
       constraintKeyRef.current = undefined;
@@ -276,6 +296,7 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     const pageOptions = props.pageOptions ?? createAutoPageOptions(page, totalPages);
     const pages = new Set(pageOptions.filter((option) => option <= totalPages));
     pages.add(page);
+
     return [...pages]
       .sort((a, b) => a - b)
       .map((optionPage) => ({
@@ -306,15 +327,18 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     },
     [api],
   );
+
   const setPageSize = useCallback(
     (nextPageSize: number) => {
       api.setPageSize(nextPageSize);
     },
     [api],
   );
+
   const goToPreviousPage = useCallback(() => {
     api.goToPreviousPage();
   }, [api]);
+
   const goToNextPage = useCallback(() => {
     api.goToNextPage();
   }, [api]);
@@ -322,6 +346,7 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
   const previousDisabled = disabled || !hasPreviousPage;
   const nextDisabled = disabled || !hasNextPage;
   const pageRangeSelectDisabled = !isTotalKnown || disabled || pageRangeOptions.length <= 1;
+
   const common = {
     value,
     page,
