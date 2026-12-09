@@ -51,6 +51,7 @@ describe("SelectBox", () => {
         </CheckSelectBox.Root>
       </CheckSelectBox.Group>,
     );
+
     const group = container.querySelector(".fruit-group");
     const [apple, banana] = container.querySelectorAll(".seed-select-box__root");
 
@@ -60,13 +61,16 @@ describe("SelectBox", () => {
     expect(apple).toHaveAttribute("accessibility-label", "사과");
     expect(apple).toHaveAttribute("accessibility-value", "not checked");
     expect(apple).toHaveAttribute("flatten", "false");
+
     expect(apple.querySelector(".seed-select-box__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(banana).toHaveAttribute("accessibility-label", "바나나 선택");
     expect(banana).toHaveAttribute("accessibility-value", "checked");
     expect(banana).toHaveAttribute("flatten", "true");
+
     expect(banana.querySelector(".seed-select-box__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "false",
@@ -90,13 +94,16 @@ describe("SelectBox", () => {
         </RadioSelectBox.Group>
       </HeadlessRadioGroup.Root>,
     );
+
     const [apple, banana] = container.querySelectorAll(".seed-select-box__root");
 
     expect(container.querySelector(".fruit")).toHaveAttribute("accessibility-element", "false");
+
     expect(container.querySelector(".fruit-group")).toHaveAttribute(
       "accessibility-element",
       "false",
     );
+
     for (const [item, label, value] of [
       [apple, "사과", "selected"],
       [banana, "바나나", "not selected"],
@@ -105,10 +112,12 @@ describe("SelectBox", () => {
       expect(item).toHaveAttribute("accessibility-label", label);
       expect(item).toHaveAttribute("accessibility-value", value);
       expect(item).toHaveAttribute("flatten", "false");
+
       expect(item.querySelector(".seed-select-box__label")).toHaveAttribute(
         "accessibility-element",
         "false",
       );
+
       expect(item.querySelector(".seed-select-box__label")).toHaveAttribute(
         "accessibility-elements-hidden",
         "true",
@@ -118,6 +127,7 @@ describe("SelectBox", () => {
 
   it("warns for unnamed items only while exposed as accessibility elements", () => {
     const accessibilityWarnings = rs.fn();
+
     const warn = rs.spyOn(console, "warn").mockImplementation((message) => {
       if (
         String(message).startsWith("CheckSelectBoxRoot:") ||
@@ -126,6 +136,7 @@ describe("SelectBox", () => {
         accessibilityWarnings();
       }
     });
+
     try {
       const { container, rerender } = render(
         <HeadlessRadioGroup.Root>
@@ -137,9 +148,11 @@ describe("SelectBox", () => {
           </RadioSelectBox.Item>
         </HeadlessRadioGroup.Root>,
       );
+
       for (const item of container.querySelectorAll(".seed-select-box__root")) {
         expect(item).not.toHaveAttribute("accessibility-label");
       }
+
       expect(accessibilityWarnings).toHaveBeenCalled();
       accessibilityWarnings.mockClear();
 
@@ -149,6 +162,7 @@ describe("SelectBox", () => {
           <RadioSelectBox.Item value="apple" accessibility-element={false} />
         </HeadlessRadioGroup.Root>,
       );
+
       expect(accessibilityWarnings).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
@@ -157,6 +171,7 @@ describe("SelectBox", () => {
 
   it("shares checkbox touch state with content feedback and cancels without selecting", async () => {
     const onCheckedChange = rs.fn();
+
     const { container } = render(
       <CheckSelectBox.Root onCheckedChange={onCheckedChange}>
         <CheckSelectBox.Trigger>
@@ -165,6 +180,7 @@ describe("SelectBox", () => {
       </CheckSelectBox.Root>,
       { enableMainThread: true, enableBackgroundThread: true },
     );
+
     await waitSchedule();
     const trigger = container.querySelector<HTMLElement>(".seed-select-box__interactionRoot")!;
     const surface = container.querySelector(".seed-select-box__root")!;
@@ -232,6 +248,7 @@ describe("SelectBox", () => {
 
   it("toggles a check item and reveals the measured footer", () => {
     const onCheckedChange = rs.fn();
+
     render(
       <CheckSelectBox.Root accessibility-label="마케팅 정보 수신" onCheckedChange={onCheckedChange}>
         <CheckSelectBox.Trigger>
@@ -256,6 +273,7 @@ describe("SelectBox", () => {
     act(() => {
       fireEvent.layoutchange(footerInner as HTMLElement, { height: 48 });
     });
+
     fireEvent.tap(interactionRoot as HTMLElement);
 
     expect(onCheckedChange).toHaveBeenCalledWith(true);
@@ -266,8 +284,10 @@ describe("SelectBox", () => {
 
   it("keeps an indeterminate check item mixed until the parent resolves it", () => {
     const onCheckedChange = rs.fn();
+
     function Parent() {
       const [state, setState] = useState({ checked: false, indeterminate: true });
+
       return (
         <CheckSelectBox.Root
           accessibility-label="전체"
@@ -287,6 +307,7 @@ describe("SelectBox", () => {
         </CheckSelectBox.Root>
       );
     }
+
     render(<Parent />);
 
     const root = getRenderedRoot();
@@ -322,6 +343,7 @@ describe("SelectBox", () => {
 
   it("selects one radio item and ignores a disabled item", () => {
     const onValueChange = rs.fn();
+
     render(
       <HeadlessRadioGroup.Root defaultValue="first" onValueChange={onValueChange}>
         <RadioSelectBox.Group>
@@ -348,9 +370,11 @@ describe("SelectBox", () => {
     );
 
     const root = getRenderedRoot();
+
     const interactionRoots = root.querySelectorAll<HTMLElement>(
       ".seed-select-box__interactionRoot",
     );
+
     const surfaces = root.querySelectorAll<HTMLElement>(".seed-select-box__root");
     const radioContent = surfaces[1].querySelector(".seed-select-box__scaleContent");
     const radioMark = surfaces[1].querySelector(".seed-radiomark__root");
@@ -386,17 +410,21 @@ describe("SelectBox", () => {
         />
       </CheckSelectBox.Group>,
     );
+
     const [apple, banana] = container.querySelectorAll(".seed-select-box__root");
 
     expect(container.querySelector(".seed-select-box-group")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectBoxGroup",
     );
+
     expect(apple).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectBox;layout=vertical",
     );
+
     expect(banana).toHaveAttribute("ios-platform-accessibility-id", "banana-box");
+
     expect(container.querySelector(".seed-select-box-checkmark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectBoxCheckmark",
@@ -407,6 +435,7 @@ describe("SelectBox", () => {
         <RadioSelectBox.Item value="apple" accessibility-label="사과" />
       </HeadlessRadioGroup.Root>,
     );
+
     expect(getRenderedRoot().querySelector(".seed-select-box__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectBox;layout=horizontal",

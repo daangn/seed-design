@@ -6,7 +6,8 @@ export interface NodeRefObject {
 }
 
 /**
- * 회피 엔진이 읽는 내부 ref와 소비자 ref를 함께 연결합니다. 소비자 ref가 없으면 내부 ref를 그대로 씁니다.
+ * Connects both the internal ref read by the avoidance engine and the consumer ref. Without a
+ * consumer ref, uses the internal ref as is.
  */
 export function useComposedNodeRef(
   internalRef: NodeRefObject,
@@ -17,6 +18,7 @@ export function useComposedNodeRef(
 
     return (node: NodesRef | null) => {
       internalRef.current = node;
+
       if (typeof forwardedRef === "function") {
         forwardedRef(node);
       } else {

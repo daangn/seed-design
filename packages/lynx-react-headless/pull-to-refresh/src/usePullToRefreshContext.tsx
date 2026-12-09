@@ -17,12 +17,13 @@ export function usePullToRefreshContext<T extends boolean | undefined = true>({
 
 /**
  * @platform Lynx
- * Root 내부에서 호출하고 반환 props를 보호할 native view에 펼칩니다.
- * 해당 view에 별도의 main-thread:bindtouchstart를 함께 지정하면 보호 handler를 덮어씁니다.
- * React의 preventPull attribute 객체와 다르게 hook 호출이 필요합니다.
+ * Call inside Root and spread the returned props onto the native view to protect.
+ * Setting a separate main-thread:bindtouchstart on that view overrides the protection handler.
+ * Unlike the React preventPull attribute object, this requires a hook call.
  */
 export function usePullToRefreshPreventPull() {
   const { prevented } = usePullToRefreshContext();
+
   return useMemo(
     () => ({
       "main-thread:bindtouchstart": () => {

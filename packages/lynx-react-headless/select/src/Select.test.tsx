@@ -14,7 +14,7 @@ const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 rs.mock("@lynx-js/lynx-ui-common", () => ({
   ...actualLynxUiCommon,
   getRectByRef: geometry.getRectByRef,
-  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  // For the reference element, `measureReferenceRect` calls `boundingClientRect` directly.
   invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
 }));
 
@@ -45,15 +45,18 @@ function elementForRef(current: unknown) {
 const PROBE_STYLE = "width:0px;height:0px";
 
 /**
- * SafeAreaProbe는 0×0 view 두 개를 왼쪽 위·오른쪽 아래 순서로 그리고, inline style의 px inset에 놓입니다.
- * jsdom은 `env()` 값을 버리므로 host 값이 없으면 0으로 봅니다.
+ * SafeAreaProbe draws two 0×0 views, top-left then bottom-right, placed at the px insets of their
+ * inline style. jsdom drops `env()` values, so a missing host value counts as 0.
  */
 function safeAreaProbeRect(element: Element | null) {
   const style = element ? styleOf(element) : "";
   if (!style.includes(PROBE_STYLE)) return null;
+
   const inset = (edge: string) =>
     Number(style.match(new RegExp(`(?:^|;)${edge}:([\\d.]+)px`))?.[1] ?? 0);
+
   const previous = element?.previousElementSibling;
+
   return previous && styleOf(previous).includes(PROBE_STYLE)
     ? toRect({ left: 390 - inset("right"), top: 844 - inset("bottom"), width: 0, height: 0 })
     : toRect({ left: inset("left"), top: inset("top"), width: 0, height: 0 });
@@ -69,7 +72,7 @@ function setSafeAreaInsetBottom(safeAreaInsetBottom: number | undefined) {
   }
 }
 
-// 측정은 비동기 native query를 거치므로 frame과 macrotask를 번갈아 진행합니다.
+// Measurement goes through async native queries, so alternate between frames and macrotasks.
 async function flush(rounds = 10) {
   for (let round = 0; round < rounds; round += 1) {
     await act(async () => {
@@ -92,17 +95,21 @@ function fireNativeEvent(element: Element, eventName: string) {
   const event = createEvent(`bindEvent:${eventName}`, element, init);
   Object.assign(event, init);
   lynxTestingEnv.switchToBackgroundThread();
+
   act(() => {
     element.dispatchEvent(event);
   });
 }
 
-// 직렬화된 inline style의 공백을 지워 `prop:value` 형태로 비교합니다.
+// Strip whitespace from the serialized inline style to compare in `prop:value` form.
 function styleOf(element: Element) {
   return (element.getAttribute("style") ?? "").replace(/\s/g, "");
 }
 
-/** Positioner className은 레이어 요소에 붙고, 그 첫 자식이 측정 기준 레이어, 그 첫 자식이 backdrop입니다. */
+/**
+ * The Positioner className goes on the layer element. Its first child is the measured layer, and
+ * that layer's first child is the backdrop.
+ */
 function backdrop() {
   const element = query(".positioner").firstElementChild?.firstElementChild;
   if (!element) throw new Error("Expected the select backdrop to be rendered.");
@@ -118,6 +125,7 @@ beforeEach(() => {
   itemBoxes = {};
   const createSelectorQuery = () => ({ selectRoot: () => ROOT });
   const requestAnimationFrame = (callback: () => void) => frames.push(callback);
+
   for (const target of [
     lynxTestingEnv.backgroundThread.globalThis,
     lynxTestingEnv.mainThread.globalThis,
@@ -125,17 +133,20 @@ beforeEach(() => {
   ] as Array<Record<string, unknown>>) {
     target["requestAnimationFrame"] = requestAnimationFrame;
     target["cancelAnimationFrame"] = () => {};
-    // lynx-ui OverlayView는 overlayLevel을 지정하면 lynx.requestAnimationFrame으로 표시를 늦춥니다.
+    // lynx-ui OverlayView delays showing via lynx.requestAnimationFrame when overlayLevel is set.
     target["lynx"] = { ...(target["lynx"] as object), createSelectorQuery, requestAnimationFrame };
   }
+
   geometry.getRectByRef.mockImplementation(async (ref: { current: unknown }) => {
     if (ref.current === ROOT) return toRect({ left: 0, top: 0, width: 390, height: 844 });
     const element = elementForRef(ref.current);
     const safeArea = safeAreaProbeRect(element);
     if (safeArea) return safeArea;
+
     if (element?.parentElement?.classList.contains("positioner")) {
       return toRect({ left: 0, top: 0, width: 390, height: 844 });
     }
+
     if (element?.classList.contains("list")) return toRect(listBox);
     const value = element?.getAttribute("data-value");
     if (value && itemBoxes[value]) return toRect(itemBoxes[value]);
@@ -206,7 +217,8 @@ describe("Select", () => {
     expect(elementTree.root?.querySelector("overlay")).toBeNull();
     expect(styleOf(query(".positioner"))).toContain("position:fixed");
     expect(styleOf(query(".positioner"))).toContain("display:none");
-    // Android에서 레이어를 끌어도 아래의 native 스크롤 영역이 스크롤되지 않도록 플랫폼 터치를 소비합니다.
+    // Consume platform touches so dragging the layer on Android does not scroll the native scroll
+    // area beneath it.
     const layer = query(".positioner").firstElementChild;
     expect(layer).toHaveAttribute("native-interaction-enabled", "true");
     expect(layer).toHaveAttribute("flatten", "false");
@@ -218,13 +230,16 @@ describe("Select", () => {
     expect(query(".trigger")).toHaveTextContent("선택");
 
     cleanup();
+
     const formatValue = (items: SelectSelectedItem[]) =>
       items.map((item) => `${item.value}:${item.textValue}:${item.resolved}`).join("|");
+
     render(
       <TestSelect
         rootProps={{ multiple: true, defaultValue: ["apple", "unknown"], formatValue }}
       />,
     );
+
     expect(query(".value")).toHaveTextContent("apple:사과:true|unknown::false");
   });
 
@@ -246,6 +261,7 @@ describe("Select", () => {
       "open:false:itemSelect",
       "item:cherry",
     ]);
+
     expect(query(".item-banana")).toHaveAttribute("accessibility-traits", "disabled");
     expect(query(".value")).toHaveTextContent("체리 열매");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
@@ -298,7 +314,7 @@ describe("Select", () => {
     const style = styleOf(query(".content"));
     expect(style).toContain("visibility:visible");
     expect(style).toContain("left:20px");
-    // 기준 요소 아래 gutter 8px
+    // 8px gutter below the reference element
     expect(style).toContain("top:156px");
     expect(style).toContain("width:350px");
     expect(styleOf(query(".positioner"))).toContain("display:flex");
@@ -309,7 +325,7 @@ describe("Select", () => {
     render(<TestSelect rootProps={{ defaultOpen: true }} />);
     await flush();
 
-    // 화면 너비 390 - overflowPadding 8 × 2
+    // Screen width 390 - overflowPadding 8 × 2
     expect(styleOf(query(".content"))).toContain("width:374px");
     expect(styleOf(query(".content"))).toContain("visibility:visible");
   });
@@ -321,7 +337,7 @@ describe("Select", () => {
     render(<TestSelect rootProps={{ defaultOpen: true }} />);
     await flush();
 
-    // 화면 높이 844 - 하단 inset 34 - overflowPadding 8 = 802까지만 내려옵니다.
+    // Extends down only to screen height 844 - bottom inset 34 - overflowPadding 8 = 802.
     expect(styleOf(query(".content"))).toContain("top:576px");
     expect(styleOf(query(".list").parentElement!)).toContain("height:226px");
   });
@@ -329,15 +345,17 @@ describe("Select", () => {
   it("keeps the list above the provider's bottom safe area inset without a probe", async () => {
     triggerBox = { left: 20, top: 520, width: 350, height: 48 };
     listBox = { left: 0, top: 0, width: 350, height: 300 };
+
     const { container } = render(
       <SafeAreaProvider insets={{ top: 0, right: 0, bottom: 34, left: 0 }}>
         <TestSelect rootProps={{ defaultOpen: true }} />
       </SafeAreaProvider>,
     );
+
     await flush();
 
     expect(container.querySelector('[style*="width: 0px; height: 0px"]')).toBeNull();
-    // 레이어 높이 844 - 하단 inset 34 - overflowPadding 8 = 802까지만 내려옵니다.
+    // Extends down only to layer height 844 - bottom inset 34 - overflowPadding 8 = 802.
     expect(styleOf(query(".content"))).toContain("top:576px");
     expect(styleOf(query(".list").parentElement!)).toContain("height:226px");
   });
@@ -365,6 +383,7 @@ describe("Select", () => {
     const scrollBy = rs.fn(() => ({ exec }));
     listBox = { left: 0, top: 0, width: 350, height: 300 };
     itemBoxes = { cherry: { left: 0, top: 250, width: 350, height: 40 } };
+
     render(
       <TestSelect
         rootProps={{ defaultValue: ["cherry"], defaultOpen: true }}
@@ -374,6 +393,7 @@ describe("Select", () => {
         }}
       />,
     );
+
     await flush();
 
     expect(styleOf(query(".list").parentElement!)).toContain("height:100px");
@@ -391,6 +411,7 @@ describe("Select", () => {
     const proxy = Array.from(query(".positioner").querySelectorAll("view")).find((element) =>
       styleOf(element).includes("width:350px;height:48px"),
     );
+
     if (!proxy) throw new Error("Expected the trigger tap area to be rendered.");
     fireEvent.tap(proxy);
     expect(calls).toEqual(["open:false:trigger", "trigger"]);
@@ -398,6 +419,7 @@ describe("Select", () => {
 
   it("hides the layer after closing even without an exit transition signal", async () => {
     rs.useFakeTimers();
+
     try {
       render(<TestSelect rootProps={{ defaultOpen: true }} />);
       for (let round = 0; round < 5; round += 1) await act(() => rs.advanceTimersByTimeAsync(0));
@@ -434,6 +456,7 @@ describe("Select", () => {
 
   it("ignores the overlay dismissal sent before an overlayLevel layer is shown", () => {
     const calls: string[] = [];
+
     render(
       <TestSelect
         calls={calls}
@@ -441,6 +464,7 @@ describe("Select", () => {
         positionerProps={{ container: "window", overlayLevel: 2 }}
       />,
     );
+
     const overlay = query("overlay");
 
     fireNativeEvent(overlay, "dismissoverlay");
@@ -490,13 +514,14 @@ describe("Select render scenarios", () => {
     );
   }
 
-  // 측정은 테스트가 수동으로 넘기는 frame을 기다리지 않는다. 열기·측정·닫기를 한 action 안에서 끝낸다.
+  // Measurement does not wait for frames the test advances manually. Open, measure, and close
+  // within one action.
   async function settle(action: () => void) {
     action();
     await flush();
   }
 
-  // 닫힘 전환 신호가 없으면 Positioner를 200ms 뒤에 숨긴다.
+  // Without a close-transition signal, the Positioner hides after 200ms.
   async function settleClose(action: () => void) {
     action();
     await flush();
@@ -506,25 +531,31 @@ describe("Select render scenarios", () => {
 
   async function mount(ui: React.ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(async () => {
       view = render(ui, threads);
       await flush();
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled single with %i items", async (count) => {
     const view = await mount(<CountedSelect count={count} defaultValue={["item-0"]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedSelect count={count} defaultValue={["item-0"]} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "open");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+
     await expectRenderSnapshot(
       () => settleClose(() => fireEvent.tap(query(".item-1"))),
       "select second",
     );
+
     expect(query(".value")).toHaveTextContent("item-1");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
   });
@@ -547,6 +578,7 @@ describe("Select render scenarios", () => {
     function Parent() {
       const [value, setValue] = useState<string[]>([]);
       const [open, setOpen] = useState(false);
+
       return (
         <CountedSelect
           count={3}
@@ -557,27 +589,34 @@ describe("Select render scenarios", () => {
         />
       );
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "open");
+
     await expectRenderSnapshot(
       () => settleClose(() => fireEvent.tap(query(".item-1"))),
       "select second",
     );
+
     expect(query(".value")).toHaveTextContent("item-1");
   });
 
   it("controlled prop change", async () => {
     const view = await mount(<CountedSelect count={3} value={["item-0"]} open={false} />);
+
     await expectRenderSnapshot(
       () =>
         settle(() => view.rerender(<CountedSelect count={3} value={["item-1"]} open={false} />)),
       "change value",
     );
+
     expect(query(".value")).toHaveTextContent("item-1");
+
     await expectRenderSnapshot(
       () => settle(() => view.rerender(<CountedSelect count={3} value={["item-1"]} open />)),
       "open",
     );
+
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
   });
 
@@ -585,6 +624,7 @@ describe("Select render scenarios", () => {
     const view = await mount(<CountedSelect count={3} disabled defaultValue={["item-0"]} />);
     await expectRenderSnapshot(() => settle(() => fireEvent.tap(query(".trigger"))), "tap trigger");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
+
     await expectRenderSnapshot(
       () => settle(() => view.rerender(<CountedSelect count={3} defaultValue={["item-0"]} />)),
       "enable",

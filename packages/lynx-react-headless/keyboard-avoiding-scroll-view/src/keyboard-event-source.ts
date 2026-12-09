@@ -7,8 +7,8 @@ export type KeyboardEventListener = (state: RawKeyboardState) => void;
 export interface KeyboardEventSource {
   subscribe(listener: KeyboardEventListener): () => void;
   /**
-   * 처음 구독할 때 시작한 native 감지가 초기 상태를 보낼 때까지 남은 시간(ms)입니다.
-   * 0이면 구독 때 받은 상태를 첫 위치로 믿을 수 있습니다.
+   * Remaining time (ms) until the native detection started on the first subscription sends its
+   * initial state. If 0, the state received on subscribe can be trusted as the first position.
    */
   getInitialStateDelay(): number;
 }
@@ -16,8 +16,9 @@ export interface KeyboardEventSource {
 type GetGlobalEventEmitter = () => GlobalEventEmitter;
 
 /**
- * Lynx Android는 `keyboardstatuschanged` listener를 처음 붙일 때 감지를 시작하고, 감지용 window의 첫 layout에서
- * 내비게이션 바가 가린 높이 같은 초기 상태를 보낸다. iOS는 키보드가 바뀔 때만 보낸다.
+ * Lynx Android starts detection when the first `keyboardstatuschanged` listener is attached, and
+ * sends initial state such as the height covered by the navigation bar on the first layout of the
+ * detection window. iOS sends only when the keyboard changes.
  */
 const ANDROID_INITIAL_STATE_WAIT_MS = 100;
 
@@ -35,6 +36,7 @@ export function createKeyboardEventSource(
 
     const status = args[0];
     const height = args[1];
+
     currentState = {
       visible: status === "on",
       height:
@@ -62,7 +64,7 @@ export function createKeyboardEventSource(
           emitter = nextEmitter;
           detectionStartedAt = Date.now();
         } catch {
-          // GlobalEventEmitter가 없는 host에서는 기본 닫힘 상태로 fail-soft 처리한다.
+          // On hosts without GlobalEventEmitter, fail soft with the default closed state.
         }
       }
 
@@ -77,8 +79,9 @@ export function createKeyboardEventSource(
         subscribed = false;
         subscriptions.delete(subscription);
 
-        // Lynx의 keyboard detection은 listener별 ref-count가 아니다. 모듈 수명 동안
-        // 단일 native listener를 유지해 다른 구독자와 간섭하지 않고 최신 상태도 보존한다.
+        // Lynx keyboard detection is not ref-counted per listener. Keep a single native listener
+        // for the module lifetime so it does not interfere with other subscribers and keeps the
+        // latest state.
       };
     },
     getInitialStateDelay() {
