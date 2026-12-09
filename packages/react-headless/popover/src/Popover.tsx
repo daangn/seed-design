@@ -43,7 +43,11 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
   return (
     <Primitive.button
       ref={composeRefs(api.refs.trigger, ref)}
-      {...mergeProps(api.triggerProps, props)}
+      {...mergeProps(
+        { type: props.asChild ? undefined : ("button" as const) },
+        api.triggerProps,
+        props,
+      )}
     />
   );
 });
@@ -260,6 +264,15 @@ export interface PopoverCloseButtonProps
 export const PopoverCloseButton = forwardRef<HTMLButtonElement, PopoverCloseButtonProps>(
   (props, ref) => {
     const api = usePopoverContext();
-    return <Primitive.button ref={ref} {...mergeProps(api.closeButtonProps, props)} />;
+    return (
+      <Primitive.button
+        ref={ref}
+        {...mergeProps(
+          { type: props.asChild ? undefined : ("button" as const) },
+          api.closeButtonProps,
+          props,
+        )}
+      />
+    );
   },
 );
