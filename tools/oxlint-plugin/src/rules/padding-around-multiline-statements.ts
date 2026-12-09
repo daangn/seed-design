@@ -37,11 +37,19 @@ export default defineRule({
 
         if (effectiveStartLine - prev.loc.end.line >= 2) continue;
 
+        const trailingCommentsOnSameLine = sourceCode
+          .getCommentsAfter(prev)
+          .filter((comment) => comment.loc.start.line === prev.loc.end.line);
+        const fixTarget =
+          trailingCommentsOnSameLine.length > 0
+            ? trailingCommentsOnSameLine[trailingCommentsOnSameLine.length - 1]!
+            : prev;
+
         context.report({
           node: curr,
           messageId: "expectedBlankLine",
           fix(fixer) {
-            return fixer.insertTextAfter(prev, "\n");
+            return fixer.insertTextAfter(fixTarget, "\n");
           },
         });
       }
