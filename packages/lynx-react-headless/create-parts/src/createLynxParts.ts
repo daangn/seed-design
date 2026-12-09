@@ -120,12 +120,20 @@ export function createLynxParts<
 
     // Safe during render because `setOptions` updates the reference without notifying listeners.
     instance.setOptions(options);
+    const state = instance.resolve(options);
+    const renderedState = useRef(state);
+    renderedState.current = state;
     const [, setVersion] = useState(instance.version);
 
     useEffect(() => {
       if (!subscribe) return;
 
-      const update = () => setVersion(instance.version());
+      const update = () => {
+        if (!shallowEqual(instance.get(), renderedState.current)) {
+          setVersion(instance.version());
+        }
+      };
+
       const unsubscribe = instance.subscribe(update);
 
       // Catch changes that happened between render and effect subscription.
@@ -137,7 +145,7 @@ export function createLynxParts<
       instance.syncControlled();
     });
 
-    return { instance, api: instance.api, options, state: instance.resolve(options) };
+    return { instance, api: instance.api, options, state };
   }
 
   function useSelector<Selected>(
