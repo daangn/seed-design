@@ -1,5 +1,5 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useEffect, useRef, useState } from "react";
+import type * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   dataAttr,
@@ -9,6 +9,10 @@ import {
   visuallyHidden,
 } from "@seed-design/dom-utils";
 import { useSupports } from "@seed-design/react-supports";
+import { checkboxPrimitive } from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface UseCheckboxStateProps {
   checked?: boolean;
@@ -20,12 +24,21 @@ interface UseCheckboxStateProps {
   indeterminate?: boolean;
 }
 
-function useCheckboxState(props: UseCheckboxStateProps) {
-  const [isChecked = false, setIsChecked] = useControllableState({
-    prop: props.checked,
-    defaultProp: props.defaultChecked ?? false,
-    onChange: props.onCheckedChange,
+function useCheckboxState(props: UseCheckboxStateProps & { disabled?: boolean }) {
+  const { state, api, instance } = usePrimitive(checkboxPrimitive, {
+    checked: props.checked,
+    defaultChecked: props.defaultChecked,
+    onCheckedChange: props.onCheckedChange,
+    indeterminate: props.indeterminate,
+    disabled: props.disabled,
   });
+  const isChecked = state.checked;
+  const setIsChecked = useCallback<SetStateFn<boolean>>(
+    (next) => {
+      api.setChecked(typeof next === "function" ? next(instance.get().checked) : next);
+    },
+    [api, instance],
+  );
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
