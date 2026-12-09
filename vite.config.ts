@@ -302,6 +302,8 @@ export default defineConfig({
         files: [
           "packages/lynx-react/src/**",
           "packages/lynx-react-headless/*/src/**",
+          // Platform-neutral code shared with Lynx adapters.
+          "packages/utils/headless-core/src/**",
           "packages/lynx-examples/src/**",
           "docs/lynx-host/**",
           "examples/lynx-spa/src/**",
