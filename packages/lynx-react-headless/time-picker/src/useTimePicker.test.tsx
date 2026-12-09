@@ -24,6 +24,7 @@ describe("useTimePicker", () => {
       defaultValue: { hour: 10, minute: 13 },
       minuteStep: 5,
     });
+
     const { result: wrapped } = renderTimePicker({
       defaultValue: { hour: 23, minute: 59 },
       minuteStep: 5,
@@ -41,6 +42,7 @@ describe("useTimePicker", () => {
 
     expect(result.current.value).toEqual({ hour: 9, minute: 15 });
     expect(result.current.columns.minute.value).toBe("15");
+
     expect(result.current.columns.minute.options.some((option) => option.value === "13")).toBe(
       false,
     );
@@ -61,8 +63,9 @@ describe("useTimePicker", () => {
     expect(result.current.columns.minute.value).toBe("30");
   });
 
-  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", () => {
+  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", async () => {
     const onValueChange = rs.fn();
+
     const { result } = renderTimePicker({
       value: { hour: 10, minute: 13 },
       minuteStep: 10,
@@ -71,9 +74,11 @@ describe("useTimePicker", () => {
 
     act(() => result.current.columns.hour.onValueChange("11"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 11, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.period.onValueChange("pm"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 22, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.minute.onValueChange("20"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 10, minute: 20 });
@@ -146,11 +151,14 @@ describe("useTimePicker", () => {
       "오전",
       "오후",
     ]);
+
     expect(ko.result.current.columnOrder).toEqual(["period", "hour", "minute"]);
+
     expect(en.result.current.columns.period.options.map((option) => option.label)).toEqual([
       "AM",
       "PM",
     ]);
+
     expect(en.result.current.columnOrder).toEqual(["hour", "minute", "period"]);
   });
 
@@ -163,6 +171,7 @@ describe("useTimePicker", () => {
       "午前",
       "午後",
     ]);
+
     expect(ja.result.current.columnOrder).toEqual(["period", "hour", "minute"]);
     expect(fallbackList.result.current.columns.period.options[0]?.label).toBe("오전");
     expect(unsupported.result.current.columns.period.options[1]?.label).toBe("PM");
@@ -175,6 +184,7 @@ describe("useTimePicker", () => {
     expect(result.current.columns.hour.options.map((option) => option.label)).toEqual(
       Array.from({ length: 12 }, (_, index) => String(index + 1)),
     );
+
     expect(result.current.columns.minute.options.map((option) => option.label)).toEqual([
       "00",
       "15",
@@ -185,6 +195,7 @@ describe("useTimePicker", () => {
 
   it("disabled에서는 변경하지 않는다", () => {
     const onValueChange = rs.fn();
+
     const disabled = renderTimePicker({
       defaultValue: { hour: 10, minute: 0 },
       onValueChange,
@@ -215,49 +226,63 @@ describe("useTimePicker render scenarios", () => {
   it("uncontrolled", async () => {
     const initialProps: UseTimePickerProps = { defaultValue: { hour: 10, minute: 15 } };
     let hook!: ReturnType<typeof renderTimePicker>;
+
     await expectRenderSnapshot(() => {
       hook = renderTimePicker(initialProps);
     }, "mount");
+
     await expectRenderSnapshot(() => hook.rerender(initialProps), "rerender");
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.columns.hour.onValueChange("11")),
       "change hour",
     );
+
     expect(hook.result.current.value).toEqual({ hour: 11, minute: 15 });
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.columns.minute.onValueChange("30")),
       "change minute",
     );
+
     expect(hook.result.current.value).toEqual({ hour: 11, minute: 30 });
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.columns.period.onValueChange("pm")),
       "change period",
     );
+
     expect(hook.result.current.value).toEqual({ hour: 23, minute: 30 });
   });
 
   it("controlled value prop change", async () => {
     const onValueChange = rs.fn();
     let hook!: ReturnType<typeof renderTimePicker>;
+
     await expectRenderSnapshot(() => {
       hook = renderTimePicker({ value: { hour: 9, minute: 0 }, onValueChange });
     }, "mount");
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.columns.hour.onValueChange("10")),
       "request change",
     );
+
     expect(onValueChange).toHaveBeenCalledWith({ hour: 10, minute: 0 });
     expect(hook.result.current.value).toEqual({ hour: 9, minute: 0 });
+
     await expectRenderSnapshot(
       () => hook.rerender({ value: { hour: 10, minute: 0 }, onValueChange }),
       "update value prop",
     );
+
     expect(hook.result.current.value).toEqual({ hour: 10, minute: 0 });
   });
 
   it("disabled", async () => {
     const onValueChange = rs.fn();
     let hook!: ReturnType<typeof renderTimePicker>;
+
     await expectRenderSnapshot(() => {
       hook = renderTimePicker({
         defaultValue: { hour: 10, minute: 0 },
@@ -265,10 +290,12 @@ describe("useTimePicker render scenarios", () => {
         onValueChange,
       });
     }, "mount");
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.columns.hour.onValueChange("11")),
       "change disabled",
     );
+
     expect(onValueChange).not.toHaveBeenCalled();
     expect(hook.result.current.value).toEqual({ hour: 10, minute: 0 });
   });
