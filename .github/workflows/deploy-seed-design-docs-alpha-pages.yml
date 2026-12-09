@@ -15,6 +15,7 @@ on:
       - "packages/lynx-css/**"
       - "packages/lynx-examples/**"
       - "packages/stackflow/**"
+      - "packages/utils/headless-core/**"
       - ".github/workflows/deploy-seed-design-docs-alpha-pages.yml"
       - ".github/actions/setup/action.yml"
       - ".bun-version"
