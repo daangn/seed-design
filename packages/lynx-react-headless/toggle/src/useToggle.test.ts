@@ -29,9 +29,11 @@ describe("useToggle", () => {
     it("does not toggle on bindtap when disabled", () => {
       const onPressedChange = rs.fn();
       const bindtap = rs.fn();
+
       function mainThreadTap() {
         "main thread";
       }
+
       const { result } = renderHook(() =>
         useToggle({
           disabled: true,
@@ -41,6 +43,7 @@ describe("useToggle", () => {
           "main-thread:bindtap": mainThreadTap,
         }),
       );
+
       act(() => result.current.rootProps.bindtap(fakeEvent));
       expect(result.current.pressed).toBe(false);
       expect(onPressedChange).not.toHaveBeenCalled();
@@ -50,12 +53,14 @@ describe("useToggle", () => {
 
     it("runs the consumer bindtap before the pressed change", () => {
       const calls: string[] = [];
+
       const { result } = renderHook(() =>
         useToggle({
           bindtap: () => calls.push("bindtap"),
           onPressedChange: (pressed) => calls.push(`pressed:${pressed}`),
         }),
       );
+
       act(() => result.current.rootProps.bindtap(fakeEvent));
       expect(calls).toEqual(["bindtap", "pressed:true"]);
       expect(result.current.rootProps["accessibility-value"]).toBe("pressed");
@@ -66,10 +71,12 @@ describe("useToggle", () => {
 it("preserves consecutive uncontrolled toggles before a render", () => {
   const onPressedChange = rs.fn();
   const { result } = renderHook(() => useToggle({ onPressedChange }));
+
   act(() => {
     result.current.toggle();
     result.current.toggle();
   });
+
   expect(result.current.pressed).toBe(false);
   expect(onPressedChange.mock.calls).toEqual([[true], [false]]);
 });
@@ -77,9 +84,11 @@ it("preserves consecutive uncontrolled toggles before a render", () => {
 it("uses the latest controlled value and callback", () => {
   const first = rs.fn();
   const next = rs.fn();
+
   const { result, rerender } = renderHook((props) => useToggle(props), {
     initialProps: { pressed: false, onPressedChange: first },
   });
+
   const tap = result.current.rootProps.bindtap;
   rerender({ pressed: true, onPressedChange: next });
   act(() => tap(fakeEvent));

@@ -17,6 +17,7 @@ function event(name: string) {
 
 function State() {
   const { checked, pressed, disabled } = useSwitchContext();
+
   return (
     <Switch.Control>
       <Switch.Thumb />
@@ -28,6 +29,7 @@ function State() {
 describe("Switch.Root", () => {
   it("toggles uncontrolled state on tap after the consumer tap handler", () => {
     const calls: string[] = [];
+
     render(
       <Switch.Root
         className="switch"
@@ -55,8 +57,10 @@ describe("Switch.Root", () => {
 
   it("keeps the controlled value until the parent applies its own transform", async () => {
     const onCheckedChange = rs.fn();
+
     function Parent() {
       const [checked, setChecked] = useState(false);
+
       return (
         <Switch.Root
           className="switch"
@@ -71,6 +75,7 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     render(<Parent />);
 
     event("tap");
@@ -105,11 +110,13 @@ describe("Switch.Root", () => {
     const onCheckedChange = rs.fn();
     const tap = rs.fn();
     const mainThreadTap = rs.fn();
+
     function Example(props: { disabled?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
         runOnBackground(mainThreadTap)();
       }
+
       return (
         <Switch.Root
           className="switch"
@@ -122,6 +129,7 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     const view = render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
     fireEvent.touchstart(root(), {});
@@ -153,15 +161,18 @@ describe("Switch.Root", () => {
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function Example() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       return (
         <Switch.Root
           className="switch"
@@ -172,6 +183,7 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
 
@@ -187,6 +199,7 @@ describe("Switch.Root", () => {
 
   it("forwards Root, Control and Thumb refs to native views", () => {
     const refs: Record<string, unknown> = {};
+
     render(
       <Switch.Root className="switch" ref={(value) => (refs.root = value)}>
         <Switch.Control className="control" ref={(value) => (refs.control = value)}>
@@ -207,6 +220,7 @@ describe("Switch.Root", () => {
         <Switch.Thumb className="thumb" />
       </Switch.Root>,
     );
+
     expect(root().querySelector(".thumb")).not.toBeNull();
 
     rs.spyOn(console, "error").mockImplementation(() => {});
@@ -214,7 +228,6 @@ describe("Switch.Root", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
 describe("Switch render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -228,9 +241,11 @@ describe("Switch render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -248,6 +263,7 @@ describe("Switch render scenarios", () => {
       const [checked, setChecked] = useState(false);
       return <Example checked={checked} onCheckedChange={setChecked} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
     expect(root()).toHaveTextContent("checked=true");

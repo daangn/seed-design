@@ -29,13 +29,16 @@ function useSwitchState(props: UseSwitchStateProps & { disabled?: boolean }) {
     onCheckedChange: props.onCheckedChange,
     disabled: props.disabled,
   });
+
   const isChecked = state.checked;
+
   const setIsChecked = useCallback<SetStateFn<boolean>>(
     (next) => {
       api.setChecked(typeof next === "function" ? next(instance.get().checked) : next);
     },
     [api, instance],
   );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -142,18 +145,21 @@ export function useSwitch(props: UseSwitchProps) {
       ...stateProps,
       onChange(event) {
         setIsChecked(event.currentTarget.checked);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onBlur() {
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }

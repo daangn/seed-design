@@ -18,6 +18,7 @@ export function useToggleState(props: UseToggleStateProps) {
     defaultPressed: props.defaultPressed,
     onPressedChange: props.onPressedChange,
   });
+
   const isPressed = state.pressed;
 
   const toggle = useCallback(() => {

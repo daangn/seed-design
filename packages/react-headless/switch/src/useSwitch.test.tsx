@@ -121,6 +121,7 @@ describe("useSwitch", () => {
       const { getByRole, user } = setUp(
         <Switch disabled={true} onCheckedChange={handleCheckedChange} />,
       );
+
       const swc = getByRole("switch");
 
       await user.click(swc);

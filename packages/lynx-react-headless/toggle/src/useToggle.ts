@@ -11,6 +11,7 @@ export interface UseToggleStateProps {
 }
 
 type ViewProps = IntrinsicElements["view"];
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -18,14 +19,14 @@ type MainThreadTouchProps = Pick<
 
 export interface UseToggleProps extends UseToggleStateProps, MainThreadTouchProps {
   /**
-   * 토글의 비활성화 여부입니다. `true`이면 tap·`main-thread:bindtap`·눌림 상태가 막히고
-   * `accessibility-traits`가 `"disabled"`가 됩니다.
+   * Whether the toggle is disabled. When `true`, blocks tap, `main-thread:bindtap`, and pressed state,
+   * and sets `accessibility-traits` to `"disabled"`.
    * @default false
    */
   disabled?: boolean;
-  /** 사용자 tap handler입니다. disabled가 아니면 pressed 전이보다 먼저 실행됩니다. */
+  /** User tap handler. Runs before the pressed state transition when not disabled. */
   bindtap?: ViewProps["bindtap"];
-  /** 사용자 Main Thread tap handler입니다. disabled인 동안에는 연결된 채로 호출되지 않습니다. */
+  /** User Main Thread tap handler. Not invoked while disabled. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
@@ -51,12 +52,8 @@ const toggleParts = createLynxParts(togglePrimitive, {
 /**
  * @platform Lynx
  *
- * Toggle(pressed) 상태 + tap 인터랙션을 묶는 headless 훅.
- *
- * 웹 `@seed-design/react-toggle`은 `onClick` + `data-pressed`/`aria-pressed`로 동작하지만,
- * Lynx는 click/attribute selector가 없으므로 `createLynxParts`로 tap/press 인터랙션과
- * `togglePrimitive` 상태를 조합한다. 시각 상태는 소비 측(`lynx-react`)이 `pressed`/`active`를
- * recipe variant로 전달한다.
+ * Headless hook combining toggle (`pressed`) state and tap interaction.
+ * Visual state is passed as recipe variants by consumers (`lynx-react`) via `pressed` and `active`.
  */
 export function useToggle(props: UseToggleProps) {
   const { pressed, defaultPressed, onPressedChange, disabled, ...partProps } = props;
@@ -80,17 +77,17 @@ export function useToggle(props: UseToggleProps) {
   }, [root.api, root.instance]);
 
   return {
-    /** 토글 on/off 상태 (예: 좋아요 채움) */
+    /** Toggle on/off state. */
     pressed: state.pressed,
-    /** 상태를 반전한다. (disabled 차단은 rootProps가 담당) */
+    /** Flips the pressed state (`rootProps` handles blocking while disabled). */
     toggle,
     disabled: state.disabled,
-    /** 손가락으로 누르고 있는 동안 true (눌림 시각 피드백용) */
+    /** `true` while being pressed (for visual press feedback). */
     active,
     /**
-     * Toggle root 요소(`<view>`)에 펼친다. disabled가 아니면 tap 시 사용자 `bindtap` 뒤에 toggle한다.
-     * 소비자의 `main-thread:bindtouch*`는 누름 상태와 합성된 handler로 포함된다.
-     * 접근성 기본값은 뒤에 펼친 props로 덮어쓸 수 있다.
+     * Spread onto the toggle root `<view>`. When not disabled, runs user `bindtap` before toggling.
+     * Consumer `main-thread:bindtouch*` handlers are composed with pressed state updates.
+     * Later accessibility props override defaults.
      */
     rootProps: {
       ...(rootProps as Omit<UsePressTapReturn, "pressed">),

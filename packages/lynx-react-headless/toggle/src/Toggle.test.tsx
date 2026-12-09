@@ -4,29 +4,36 @@ import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
 import { Toggle, useToggleContext } from "./index";
+
 function Label() {
   const { pressed, active } = useToggleContext();
   return <text>{`${pressed}/${active}`}</text>;
 }
+
 function root() {
   const node =
     elementTree.root?.querySelector(".toggle") ??
     (elementTree.root?.matches(".toggle") ? elementTree.root : null);
+
   if (!node) throw new Error("Missing root");
   return node;
 }
+
 function event(name: string) {
   fireEvent(root(), new Event(`bindEvent:${name}`));
 }
+
 describe("Toggle.Root", () => {
   it("shares state with children, composes handlers and updates accessibility", () => {
     const onChange = rs.fn();
     const tap = rs.fn();
+
     render(
       <Toggle.Root className="toggle" onPressedChange={onChange} bindtap={tap}>
         <Label />
       </Toggle.Root>,
     );
+
     event("touchstart");
     expect(root()).toHaveTextContent("false/true");
     event("touchcancel");
@@ -37,39 +44,48 @@ describe("Toggle.Root", () => {
     expect(onChange).toHaveBeenCalledWith(true);
     expect(tap).toHaveBeenCalledTimes(1);
   });
+
   it("keeps controlled state and blocks disabled handlers", () => {
     const onChange = rs.fn();
     const tap = rs.fn();
+
     const { rerender } = render(
       <Toggle.Root className="toggle" pressed={false} onPressedChange={onChange} bindtap={tap}>
         <Label />
       </Toggle.Root>,
     );
+
     event("tap");
     expect(onChange).toHaveBeenCalledWith(true);
     expect(root()).toHaveTextContent("false/false");
+
     rerender(
       <Toggle.Root className="toggle" pressed disabled onPressedChange={onChange} bindtap={tap}>
         <Label />
       </Toggle.Root>,
     );
+
     event("tap");
     event("touchstart");
     expect(tap).toHaveBeenCalledTimes(1);
     expect(root()).toHaveTextContent("true/false");
     expect(root()).toHaveAttribute("accessibility-traits", "disabled");
   });
+
   it("keeps the active state when the consumer installs Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function Example() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       return (
         <Toggle.Root
           className="toggle"
@@ -80,6 +96,7 @@ describe("Toggle.Root", () => {
         </Toggle.Root>
       );
     }
+
     render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
 
@@ -94,7 +111,6 @@ describe("Toggle.Root", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
 describe("Toggle render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -108,9 +124,11 @@ describe("Toggle render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -128,6 +146,7 @@ describe("Toggle render scenarios", () => {
       const [pressed, setPressed] = useState(false);
       return <Example pressed={pressed} onPressedChange={setPressed} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
     expect(root()).toHaveTextContent("true/false");
