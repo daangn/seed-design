@@ -220,31 +220,10 @@ describe("useGlobalInteraction — swipe back", () => {
     expect(calls.count).toBe(0);
   });
 
-  it("drops a pending move when the touch ends before its frame", async () => {
+  it("does not call onSwipeBackMove after the touch ends before the move's frame", async () => {
     const onSwipeBackMove = mock();
     const onSwipeBackEnd = mock();
-
-    function Edge() {
-      const { edgeProps } = useSwipeBack({ onSwipeBackMove, onSwipeBackEnd });
-      return <div data-testid="edge" {...edgeProps} />;
-    }
-    function SwipeHarness() {
-      const value = useGlobalInteraction();
-      const visible = currentStack.activities.filter((a) => a.transitionState !== "exit-done");
-      return (
-        <GlobalInteractionProvider value={value}>
-          <div ref={value.stackRef}>
-            {visible.map((activity) => (
-              <ActivityMarkup key={activity.id} id={activity.id} isTop={activity.isTop} />
-            ))}
-          </div>
-          <Edge />
-        </GlobalInteractionProvider>
-      );
-    }
-
-    const { getByTestId } = render(<SwipeHarness />);
-    const edge = getByTestId("edge");
+    const edge = renderSwipeEdge({ onSwipeBackMove, onSwipeBackEnd });
 
     const { calls, restore } = countAppBarScrubs();
     try {
@@ -260,4 +239,45 @@ describe("useGlobalInteraction — swipe back", () => {
     expect(onSwipeBackMove).not.toHaveBeenCalled();
     expect(calls.count).toBe(0);
   });
+
+  it("ignores a second edge touch that keeps moving after the first one lifts", async () => {
+    const edge = renderSwipeEdge({});
+    const a = { identifier: 0, clientX: 3, clientY: 400 };
+    const b = { identifier: 1, clientX: 12, clientY: 400 };
+
+    const { calls, restore } = countAppBarScrubs();
+    try {
+      fireEvent.touchStart(edge, { touches: [a] });
+      fireEvent.touchStart(edge, { touches: [a, b] });
+      fireEvent.touchEnd(edge, { touches: [b] });
+      fireEvent.touchMove(edge, { touches: [{ ...b, clientX: 45 }] });
+      await nextFrame();
+    } finally {
+      restore();
+    }
+
+    expect(calls.count).toBe(0);
+  });
 });
+
+function renderSwipeEdge(props: Parameters<typeof useSwipeBack>[0]) {
+  function Edge() {
+    const { edgeProps } = useSwipeBack(props);
+    return <div data-testid="edge" {...edgeProps} />;
+  }
+  function SwipeHarness() {
+    const value = useGlobalInteraction();
+    const visible = currentStack.activities.filter((a) => a.transitionState !== "exit-done");
+    return (
+      <GlobalInteractionProvider value={value}>
+        <div ref={value.stackRef}>
+          {visible.map((activity) => (
+            <ActivityMarkup key={activity.id} id={activity.id} isTop={activity.isTop} />
+          ))}
+        </div>
+        <Edge />
+      </GlobalInteractionProvider>
+    );
+  }
+  return render(<SwipeHarness />).getByTestId("edge");
+}
