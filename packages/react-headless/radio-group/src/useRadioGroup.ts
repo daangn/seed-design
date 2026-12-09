@@ -1,5 +1,4 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useState } from "react";
+import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 
 import {
   ariaAttr,
@@ -8,8 +7,13 @@ import {
   inputProps,
   visuallyHidden,
 } from "@seed-design/dom-utils";
+import { radioGroupPrimitive } from "@seed-design/headless-core";
 import { useFieldset } from "@seed-design/react-fieldset";
 import { useSupports } from "@seed-design/react-supports";
+import { usePrimitive } from "@seed-design/react-use-primitive";
+
+// 공개 표면(`UseRadioGroupContext["setValue"]`)의 이름을 유지한다. 기존 Radix `useControllableState`의 반환 타입과 같다.
+type SetStateFn<T> = Dispatch<SetStateAction<T>>;
 
 interface UseRadioGroupStateProps {
   value?: string;
@@ -20,11 +24,18 @@ interface UseRadioGroupStateProps {
 }
 
 function useRadioGroupState(props: UseRadioGroupStateProps) {
-  const [value, setValue] = useControllableState({
-    prop: props.value,
-    defaultProp: props.defaultValue,
-    onChange: props.onValueChange,
+  const { state, api, instance } = usePrimitive(radioGroupPrimitive, {
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
   });
+  // 공개 타입은 기존 Radix 추론대로 `string`이다. 선택 전에는 실제로 `undefined`일 수 있다.
+  const value = state.value as string;
+  const setValue = useCallback<SetStateFn<string>>(
+    (next) =>
+      api.setValue(typeof next === "function" ? next(instance.get().value as string) : next),
+    [api, instance],
+  );
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
   const [focusedValue, setFocusedValue] = useState<string | null>(null);

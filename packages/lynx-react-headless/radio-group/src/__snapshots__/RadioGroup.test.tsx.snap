@@ -389,29 +389,28 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > select second
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 7,
+    "total": 5,
   },
   "renders": {
-    "Context": 4,
+    "Context": 2,
     "GroupValue": 1,
     "ItemState": 2,
-    "RadioGroupItem": 3,
+    "RadioGroupItem": 2,
     "RadioGroupItemControl": 2,
-    "RadioGroupRoot": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 13,
+      "total": 11,
     },
     "renders": {
-      "Context": 14,
+      "Context": 12,
       "CountedGroup": 2,
       "GroupValue": 3,
       "ItemState": 10,
-      "RadioGroupItem": 11,
+      "RadioGroupItem": 10,
       "RadioGroupItemControl": 10,
-      "RadioGroupRoot": 3,
+      "RadioGroupRoot": 2,
     },
   },
 }
@@ -532,29 +531,28 @@ exports[`RadioGroup render scenarios > uncontrolled with 6 items > select second
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 10,
+    "total": 5,
   },
   "renders": {
-    "Context": 7,
+    "Context": 2,
     "GroupValue": 1,
     "ItemState": 2,
-    "RadioGroupItem": 6,
+    "RadioGroupItem": 2,
     "RadioGroupItemControl": 2,
-    "RadioGroupRoot": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 16,
+      "total": 11,
     },
     "renders": {
-      "Context": 23,
+      "Context": 18,
       "CountedGroup": 2,
       "GroupValue": 3,
       "ItemState": 16,
-      "RadioGroupItem": 20,
+      "RadioGroupItem": 16,
       "RadioGroupItemControl": 16,
-      "RadioGroupRoot": 3,
+      "RadioGroupRoot": 2,
     },
   },
 }

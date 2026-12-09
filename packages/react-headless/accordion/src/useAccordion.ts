@@ -1,7 +1,8 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
+import { accordionPrimitive } from "@seed-design/headless-core";
 import { useCallback, useId, useMemo } from "react";
 import * as dom from "./dom";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 
 export interface UseAccordionProps {
   values?: string[];
@@ -15,17 +16,17 @@ export type UseAccordionReturn = ReturnType<typeof useAccordion>;
 
 export function useAccordion(props: UseAccordionProps) {
   const accordionId = useId();
-  const isMultiple = props.multiple === true;
-  const disabled = props.disabled ?? false;
   const rootId = dom.getRootId(accordionId);
 
-  const [rawValues, setValues] = useControllableState<string[]>({
-    prop: props.values,
-    defaultProp: props.defaultValues ?? [],
-    onChange: props.onValuesChange,
-  });
-
-  const values = isMultiple ? rawValues : rawValues.slice(0, 1);
+  const options = {
+    values: props.values,
+    defaultValues: props.defaultValues,
+    onValuesChange: props.onValuesChange,
+    disabled: props.disabled,
+    multiple: props.multiple === true,
+  };
+  const { api, state } = usePrimitive(accordionPrimitive, options);
+  const { values, disabled } = accordionPrimitive.definition.slots.root(state, options);
 
   const isOpen = useCallback((itemValue: string) => values.includes(itemValue), [values]);
 
@@ -87,25 +88,9 @@ export function useAccordion(props: UseAccordionProps) {
 
   const toggle = useCallback(
     (itemValue: string) => {
-      if (disabled) return;
-
-      if (!isMultiple) {
-        const isCurrentOpen = values[0] === itemValue;
-
-        if (isCurrentOpen) {
-          setValues([]);
-          return;
-        }
-
-        setValues([itemValue]);
-        return;
-      }
-
-      setValues((prev) =>
-        prev.includes(itemValue) ? prev.filter((v) => v !== itemValue) : [...prev, itemValue],
-      );
+      api.toggle(itemValue);
     },
-    [disabled, isMultiple, setValues, values],
+    [api],
   );
 
   return useMemo(

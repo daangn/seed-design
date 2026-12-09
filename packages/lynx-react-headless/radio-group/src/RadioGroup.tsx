@@ -1,6 +1,7 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useRadioGroup, type UseRadioGroupProps } from "./useRadioGroup.js";
+import { useRadioGroupRoot } from "./radioGroupParts.js";
+import type { UseRadioGroupProps } from "./useRadioGroup.js";
 import { RadioGroupProvider, useRadioGroupContext } from "./useRadioGroupContext.js";
 import { useRadioGroupItem, type UseRadioGroupItemProps } from "./useRadioGroupItem.js";
 import { RadioGroupItemProvider, useRadioGroupItemContext } from "./useRadioGroupItemContext.js";
@@ -28,16 +29,20 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const api = useRadioGroup({
-    value,
-    defaultValue,
-    onValueChange,
-    disabled,
-    invalid,
-    "accessibility-element": accessibilityElement,
-    "accessibility-role-description": accessibilityRoleDescription,
-    "accessibility-traits": accessibilityTraits,
-  });
+  // uncontrolled 선택 변경에 Root와 Provider 값이 바뀌지 않는다. 선택이 바뀐 item만 다시 렌더링된다.
+  const api = useRadioGroupRoot(
+    {
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      invalid,
+      "accessibility-element": accessibilityElement,
+      "accessibility-role-description": accessibilityRoleDescription,
+      "accessibility-traits": accessibilityTraits,
+    },
+    false,
+  );
 
   return (
     <RadioGroupProvider value={api}>

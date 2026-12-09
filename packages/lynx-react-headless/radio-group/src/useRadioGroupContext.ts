@@ -1,9 +1,8 @@
-import { createContext, useContext, type Provider } from "@lynx-js/react";
+import { useContext, type Provider } from "@lynx-js/react";
+import { RadioGroupContext, useCurrentRadioGroupContext } from "./radioGroupParts.js";
 import type { UseRadioGroupReturn } from "./useRadioGroup.js";
 
 export interface UseRadioGroupContext extends UseRadioGroupReturn {}
-
-const RadioGroupContext = createContext<UseRadioGroupContext | null>(null);
 
 export const RadioGroupProvider: Provider<UseRadioGroupContext | null> = RadioGroupContext.Provider;
 
@@ -20,5 +19,5 @@ export function useRadioGroupContext<T extends boolean | undefined = true>({
   if (!context && strict) {
     throw new Error("useRadioGroupContext must be used within a RadioGroupRoot");
   }
-  return context as UseRadioGroupContext;
+  return useCurrentRadioGroupContext(context) as UseRadioGroupContext;
 }

@@ -7,7 +7,8 @@ import {
   type CollapsibleContentProps,
   type CollapsibleTriggerProps,
 } from "@seed-design/lynx-react-collapsible";
-import { useAccordion, type UseAccordionProps } from "./useAccordion.js";
+import { useAccordionRoot } from "./accordionParts.js";
+import type { UseAccordionProps } from "./useAccordion.js";
 import { AccordionProvider } from "./useAccordionContext.js";
 import { AccordionItemProvider } from "./useAccordionItemContext.js";
 import { useAccordionItem, type UseAccordionItemProps } from "./useAccordionItem.js";
@@ -20,7 +21,11 @@ export interface AccordionRootProps
 export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((props, ref) => {
   const { children, values, defaultValues, onValuesChange, disabled, multiple, ...nativeProps } =
     props;
-  const api = useAccordion({ values, defaultValues, onValuesChange, disabled, multiple });
+  // uncontrolled 열림 변경에 Root와 Provider 값이 바뀌지 않는다. 열림이 바뀐 item만 다시 렌더링된다.
+  const api = useAccordionRoot(
+    { values, defaultValues, onValuesChange, disabled, multiple },
+    false,
+  );
 
   return (
     <AccordionProvider value={api}>

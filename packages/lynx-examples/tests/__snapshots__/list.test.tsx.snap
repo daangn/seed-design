@@ -2639,123 +2639,22 @@ exports[`list > radio > select 옵션 1 1`] = `
 {
   "commits": {
     "nonEmpty": 6,
-    "total": 8,
+    "total": 6,
   },
   "renders": {
-    "AccessibilityElementScope": 3,
-    "ClassNamesProvider": 3,
-    "Context": 18,
-    "IconSlotProvider": 3,
-    "ListItemSurface": 3,
-    "ListRadioItem": 3,
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "IconSlotProvider": 2,
+    "ListItemSurface": 2,
+    "ListRadioItem": 2,
     "RadioGroupItemControl": 4,
     "RadioGroupItemIndicator": 2,
-    "RadioGroupRoot": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 19,
-      "total": 26,
-    },
-    "renders": {
-      "AccessibilityElementScope": 15,
-      "Box": 4,
-      "ClassNamesProvider": 17,
-      "Context": 94,
-      "Divider": 4,
-      "Example": 2,
-      "IconSlotProvider": 15,
-      "ListContent": 6,
-      "ListDetail": 6,
-      "ListDivider": 4,
-      "ListItemSurface": 15,
-      "ListPrefix": 4,
-      "ListRadioItem": 21,
-      "ListRoot": 2,
-      "ListSuffix": 2,
-      "ListTitle": 6,
-      "RadioGroup": 2,
-      "RadioGroupFieldRoot": 2,
-      "RadioGroupItemControl": 24,
-      "RadioGroupItemIndicator": 12,
-      "RadioGroupRoot": 7,
-      "Radiomark": 6,
-    },
-  },
-}
-`;
-
-exports[`list > radio > select 옵션 2 1`] = `
-{
-  "commits": {
-    "nonEmpty": 6,
-    "total": 8,
-  },
-  "renders": {
-    "AccessibilityElementScope": 3,
-    "ClassNamesProvider": 3,
-    "Context": 18,
-    "IconSlotProvider": 3,
-    "ListItemSurface": 3,
-    "ListRadioItem": 3,
-    "RadioGroupItemControl": 4,
-    "RadioGroupItemIndicator": 2,
-    "RadioGroupRoot": 1,
-  },
-  "total": {
-    "commits": {
-      "nonEmpty": 7,
-      "total": 10,
-    },
-    "renders": {
-      "AccessibilityElementScope": 9,
-      "Box": 4,
-      "ClassNamesProvider": 11,
-      "Context": 58,
-      "Divider": 4,
-      "Example": 2,
-      "IconSlotProvider": 9,
-      "ListContent": 6,
-      "ListDetail": 6,
-      "ListDivider": 4,
-      "ListItemSurface": 9,
-      "ListPrefix": 4,
-      "ListRadioItem": 15,
-      "ListRoot": 2,
-      "ListSuffix": 2,
-      "ListTitle": 6,
-      "RadioGroup": 2,
-      "RadioGroupFieldRoot": 2,
-      "RadioGroupItemControl": 16,
-      "RadioGroupItemIndicator": 8,
-      "RadioGroupRoot": 5,
-      "Radiomark": 6,
-    },
-  },
-}
-`;
-
-exports[`list > radio > select 옵션 3 1`] = `
-{
-  "commits": {
-    "nonEmpty": 6,
-    "total": 8,
-  },
-  "renders": {
-    "AccessibilityElementScope": 3,
-    "ClassNamesProvider": 3,
-    "Context": 18,
-    "IconSlotProvider": 3,
-    "ListItemSurface": 3,
-    "ListRadioItem": 3,
-    "RadioGroupItemControl": 4,
-    "RadioGroupItemIndicator": 2,
-    "RadioGroupRoot": 1,
-  },
-  "total": {
-    "commits": {
-      "nonEmpty": 13,
-      "total": 18,
+      "total": 20,
     },
     "renders": {
       "AccessibilityElementScope": 12,
@@ -2776,9 +2675,107 @@ exports[`list > radio > select 옵션 3 1`] = `
       "ListTitle": 6,
       "RadioGroup": 2,
       "RadioGroupFieldRoot": 2,
+      "RadioGroupItemControl": 24,
+      "RadioGroupItemIndicator": 12,
+      "RadioGroupRoot": 4,
+      "Radiomark": 6,
+    },
+  },
+}
+`;
+
+exports[`list > radio > select 옵션 2 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 6,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "IconSlotProvider": 2,
+    "ListItemSurface": 2,
+    "ListRadioItem": 2,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 7,
+      "total": 8,
+    },
+    "renders": {
+      "AccessibilityElementScope": 8,
+      "Box": 4,
+      "ClassNamesProvider": 10,
+      "Context": 52,
+      "Divider": 4,
+      "Example": 2,
+      "IconSlotProvider": 8,
+      "ListContent": 6,
+      "ListDetail": 6,
+      "ListDivider": 4,
+      "ListItemSurface": 8,
+      "ListPrefix": 4,
+      "ListRadioItem": 14,
+      "ListRoot": 2,
+      "ListSuffix": 2,
+      "ListTitle": 6,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
+      "RadioGroupItemControl": 16,
+      "RadioGroupItemIndicator": 8,
+      "RadioGroupRoot": 4,
+      "Radiomark": 6,
+    },
+  },
+}
+`;
+
+exports[`list > radio > select 옵션 3 1`] = `
+{
+  "commits": {
+    "nonEmpty": 6,
+    "total": 6,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 2,
+    "Context": 12,
+    "IconSlotProvider": 2,
+    "ListItemSurface": 2,
+    "ListRadioItem": 2,
+    "RadioGroupItemControl": 4,
+    "RadioGroupItemIndicator": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 13,
+      "total": 14,
+    },
+    "renders": {
+      "AccessibilityElementScope": 10,
+      "Box": 4,
+      "ClassNamesProvider": 12,
+      "Context": 64,
+      "Divider": 4,
+      "Example": 2,
+      "IconSlotProvider": 10,
+      "ListContent": 6,
+      "ListDetail": 6,
+      "ListDivider": 4,
+      "ListItemSurface": 10,
+      "ListPrefix": 4,
+      "ListRadioItem": 16,
+      "ListRoot": 2,
+      "ListSuffix": 2,
+      "ListTitle": 6,
+      "RadioGroup": 2,
+      "RadioGroupFieldRoot": 2,
       "RadioGroupItemControl": 20,
       "RadioGroupItemIndicator": 10,
-      "RadioGroupRoot": 6,
+      "RadioGroupRoot": 4,
       "Radiomark": 6,
     },
   },

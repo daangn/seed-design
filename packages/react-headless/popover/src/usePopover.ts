@@ -20,7 +20,13 @@ import {
   usePositionedFloating,
   type UsePositionedFloatingProps,
 } from "@seed-design/react-floating";
+import {
+  normalizePositioning,
+  popoverPrimitive,
+  type PopoverPrimitiveOptions,
+} from "@seed-design/headless-core";
 import { getDescriptionId, getTitleId } from "./dom";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 
 interface PopoverReasonToDetailMap {
   /** The trigger toggled the popover — a click on it, or a key that activates it. */
@@ -95,24 +101,51 @@ function getTransformOrigin(placement: string) {
 export type UsePopoverReturn = ReturnType<typeof usePopover>;
 
 export function usePopover({
-  closeOnInteractOutside = true,
+  closeOnInteractOutside: closeOnInteractOutsideProp,
   autoFocus = true,
   lazyMount = false,
   unmountOnExit = false,
   ...props
 }: UsePopoverProps = {}) {
-  const {
-    open,
-    onOpenChange,
-    refs,
-    isPositioned,
-    side,
-    alignment,
-    context,
-    floatingStyles,
-    arrowStyles,
-    rects,
-  } = usePositionedFloating<ReferenceType, PopoverChangeDetails>(props, getFloatingChangeDetails);
+  const { open: openProp, defaultOpen, onOpenChange: onOpenChangeProp, ...positioning } = props;
+  const primitiveOptions: PopoverPrimitiveOptions = {
+    open: openProp,
+    defaultOpen,
+    // 공유 core는 reason만 안다. 웹의 details는 `setOpen`이 넘긴 값 그대로다.
+    onOpenChange: onOpenChangeProp
+      ? (nextOpen, details) =>
+          onOpenChangeProp(nextOpen, details as PopoverChangeDetails | undefined)
+      : undefined,
+    closeOnInteractOutside: closeOnInteractOutsideProp,
+  };
+  const { state, api } = usePrimitive(popoverPrimitive, primitiveOptions);
+  const { open, closeOnInteractOutside } = popoverPrimitive.definition.slots.content(
+    state,
+    primitiveOptions,
+  );
+  const { placement, flip } = normalizePositioning(positioning);
+
+  // 열림 상태를 쓰는 유일한 경로다. floating-ui 상호작용, 닫기 버튼, Popover.tsx의 layer stack 콜백이 모두
+  // 공유 primitive를 거친다.
+  const setOpen = useCallback(
+    (nextOpen: boolean, details?: PopoverChangeDetails) => {
+      api.setOpen(nextOpen, details);
+    },
+    [api],
+  );
+
+  // floating-ui에는 항상 controlled `open`을 넘긴다. 열림 변경은 공유 core가 사용자 콜백을 한 번만 부른다.
+  const { refs, isPositioned, side, alignment, context, floatingStyles, arrowStyles, rects } =
+    usePositionedFloating<ReferenceType, PopoverChangeDetails>(
+      {
+        ...positioning,
+        placement,
+        flip: flip === false ? false : (flip.fallbackPlacements ?? true),
+        open,
+        onOpenChange: setOpen,
+      },
+      getFloatingChangeDetails,
+    );
 
   const focusOutTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -132,15 +165,6 @@ export function usePopover({
       },
     }),
     [context],
-  );
-
-  // The single write path for open state, so every caller — the close button here and the
-  // layer-stack callbacks in Popover.tsx — funnels through one place.
-  const setOpen = useCallback(
-    (nextOpen: boolean, details?: PopoverChangeDetails) => {
-      onOpenChange(nextOpen, details);
-    },
-    [onOpenChange],
   );
 
   const id = useId();

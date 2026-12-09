@@ -558,6 +558,11 @@ describe("Popover render scenarios", () => {
     const view = await mount(<Example />);
     await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
     await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(query(".trigger"));
+      fireEvent.touchend(query(".trigger"));
+      await flush(2);
+    }, "trigger touch");
+    await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "open");

@@ -1,9 +1,8 @@
-import { createContext, useContext, type Provider } from "@lynx-js/react";
+import { useContext, type Provider } from "@lynx-js/react";
+import { AccordionContext, useCurrentAccordionContext } from "./accordionParts.js";
 import type { UseAccordionReturn } from "./useAccordion.js";
 
 export interface UseAccordionContext extends UseAccordionReturn {}
-
-const AccordionContext = createContext<UseAccordionContext | null>(null);
 
 export const AccordionProvider: Provider<UseAccordionContext | null> = AccordionContext.Provider;
 
@@ -20,5 +19,5 @@ export function useAccordionContext<T extends boolean | undefined = true>({
   if (!context && strict) {
     throw new Error("useAccordionContext must be used within an AccordionRoot");
   }
-  return context as UseAccordionContext;
+  return useCurrentAccordionContext(context) as UseAccordionContext;
 }

@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as Slider from "./Slider.namespace.js";
 import { useSliderContext } from "./useSliderContext.js";
-import { hasMinimumSteps, normalizeValue, normalizeValues, valueForPercentage } from "./utils.js";
 
 interface Rect {
   left: number;
@@ -60,28 +59,6 @@ function SingleThumb(props: Slider.RootProps) {
     </Slider.Root>
   );
 }
-
-describe("Slider utilities", () => {
-  it("normalizes to bounds and step increments", () => {
-    expect(normalizeValue(14, 0, 100, 10)).toBe(10);
-    expect(normalizeValue(140, 0, 100, 10)).toBe(100);
-    expect(normalizeValues([70, -2, 31], 0, 100, 10)).toEqual([0, 30, 70]);
-  });
-
-  it("uses allowed values instead of step snapping", () => {
-    expect(normalizeValue(34, 0, 100, 10, [5, 35, 90])).toBe(35);
-    expect(normalizeValues([89, 6], 0, 100, 1, [5, 35, 90])).toEqual([5, 90]);
-    expect(normalizeValue(-8, 0, 100, 10, [-10, 50])).toBe(-10);
-  });
-
-  it("enforces minimum steps and converts RTL geometry", () => {
-    expect(hasMinimumSteps([10, 30], 2, 10)).toBe(true);
-    expect(hasMinimumSteps([10, 20], 2, 10)).toBe(false);
-    expect(hasMinimumSteps([10, 10], 1, 0)).toBe(false);
-    expect(hasMinimumSteps([0.1, 0.3], 2, 0.1)).toBe(true);
-    expect(valueForPercentage(25, 0, 100, "rtl")).toBe(75);
-  });
-});
 
 describe("Slider", () => {
   it("exposes adjustable thumb accessibility and indicator labels without styles", () => {

@@ -13,13 +13,18 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { normalizePositioning } from "@seed-design/headless-core";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
-import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
 import { usePopover, type UsePopoverProps } from "./usePopover.js";
 import { usePopoverCloseButton, type UsePopoverCloseButtonProps } from "./usePopoverCloseButton.js";
 import { PopoverProvider, usePopoverContext, usePopoverPosition } from "./usePopoverContext.js";
-import { usePopoverParts } from "./popoverParts.js";
+import {
+  getPopoverInstance,
+  getPopoverPartRoot,
+  popoverParts,
+  usePopoverParts,
+} from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 /** 위치 style을 합치는 파트는 객체 style만 받습니다. */
@@ -156,38 +161,14 @@ export interface PopoverTriggerProps extends ViewProps {}
  * 사용자 `bindtap`은 열림 상태를 바꾼 뒤 실행합니다.
  */
 export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((props, ref) => {
-  const {
-    children,
-    bindtap,
-    bindlayoutchange,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-    "accessibility-element": accessibilityElement = true,
-    "accessibility-label": accessibilityLabel,
-    "accessibility-traits": accessibilityTraits = "button",
-    ...nativeProps
-  } = props;
-  const { open, setOpen, triggerRef, requestPositionUpdate } = usePopoverContext();
-  const handleTap = React.useCallback<TapHandler>(
-    (...args) => {
-      "background only";
-      setOpen(!open);
-      bindtap?.(...args);
-    },
-    [bindtap, open, setOpen],
+  const { children, bindlayoutchange, ...triggerProps } = props;
+  const api = usePopoverContext();
+  const { triggerRef, requestPositionUpdate } = api;
+  const { props: partProps } = popoverParts.usePart(
+    "trigger",
+    getPopoverPartRoot(getPopoverInstance(api)),
+    triggerProps,
   );
-  const { pressed: _pressed, ...pressHandlers } = usePressTap({
-    onTap: handleTap,
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
-  });
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       triggerRef.current = node;
@@ -205,20 +186,7 @@ export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((pr
   );
 
   return (
-    <view
-      ref={handleRef as ViewProps["ref"]}
-      accessibility-element={accessibilityElement}
-      accessibility-label={accessibilityLabel}
-      accessibility-role-description="button"
-      accessibility-value={open ? "expanded" : "collapsed"}
-      accessibility-traits={accessibilityTraits}
-      {...nativeProps}
-      {...pressHandlers}
-      bindlayoutchange={handleLayoutChange}
-      bindtouchstart={withPressTouch(bindtouchstart, pressHandlers.bindtouchstart)}
-      bindtouchend={withPressTouch(bindtouchend, pressHandlers.bindtouchend)}
-      bindtouchcancel={withPressTouch(bindtouchcancel, pressHandlers.bindtouchcancel)}
-    >
+    <view ref={handleRef as ViewProps["ref"]} {...partProps} bindlayoutchange={handleLayoutChange}>
       {children}
     </view>
   );
@@ -258,7 +226,8 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
     ...nativeProps
   } = props;
   const api = usePopoverContext();
-  const { setOpen, layerRef, safeAreaRef, positionStore } = api;
+  const { layerRef, safeAreaRef, positionStore } = api;
+  const popover = getPopoverInstance(api);
   const position = usePopoverPosition((snapshot) => snapshot.position);
   const layerRect = usePopoverPosition((snapshot) => snapshot.layerRect);
   const handleGlobalTap = React.useCallback<TapHandler>(
@@ -282,9 +251,9 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
         (rect) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom,
       );
       if (tappedInside) return;
-      setOpen(false);
+      popover.api.setOpen(false, { reason: "interactOutside" });
     },
-    [api.closeOnInteractOutside, api.open, globalBindtap, positionStore, setOpen],
+    [api.closeOnInteractOutside, api.open, globalBindtap, popover, positionStore],
   );
   const handleLayerRef = React.useCallback(
     (node: NodesRef | null) => {
@@ -504,7 +473,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         placement,
         gutter,
         overflowPadding,
-        flip: flip === false ? false : flip === true ? { fallbackStrategy: "bestFit" } : flip,
+        flip: normalizePositioning({ placement, flip }).flip,
         shift: {
           crossAxis: placement.startsWith("top") || placement.startsWith("bottom"),
           limit: true,

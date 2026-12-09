@@ -1,7 +1,11 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
-import { useRadioGroupContext } from "./useRadioGroupContext.js";
+import {
+  getRadioGroupInstance,
+  radioGroupParts,
+  useRadioGroupRootContext,
+} from "./radioGroupParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
@@ -82,9 +86,12 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
-  const root = useRadioGroupContext();
+  // 다른 item의 선택 변경에 다시 렌더링되지 않도록 Provider 값을 구독 없이 읽고 자기 선택 상태만 구독한다.
+  const root = useRadioGroupRootContext();
   const disabled = root.disabled || itemDisabled;
-  const checked = root.value === value;
+  const checked =
+    radioGroupParts.useSlotState("item", getRadioGroupInstance(root), value)?.checked ??
+    root.value === value;
   const { setValue } = root;
 
   const { pressed, ...pressHandlers } = usePressTap({
