@@ -9,6 +9,7 @@
 
 ## 규칙
 
+- `@seed-design/headless-core`로 옮긴 컴포넌트는 `@seed-design/lynx-react-create-parts`의 `createLynxParts`로 연결한다. 어댑터는 props만 반환하며, intrinsic 요소는 각 컴포넌트 파일이 리터럴 JSX로 렌더링한다.
 - floating 레이어(Menu·Select·HelpBubble 등)를 렌더링하는 패키지는 raw `<overlay>`를 쓰지 않는다 → [`packages/lynx-react/AGENTS.md`의 floating 레이어 규칙](../lynx-react/AGENTS.md#floating-레이어)대로 `@lynx-js/lynx-ui-overlay`의 `OverlayView`를 직접 쓴다.
 
 ### 렌더 시나리오
