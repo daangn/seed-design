@@ -162,11 +162,11 @@ Chip과 FloatingActionButton은 iOS Liquid Glass로 그릴 수 있습니다. 호
 
 ### Scale Feedback 시작 지연
 
-스크롤 목록에서 짧은 탭과 스크롤에 눌림 축소가 보이지 않게 하려면, 그 영역을 `SeedProvider`로 감싸고 `scaleFeedbackDelay`를 넘깁니다.
+스크롤을 시작하려고 항목을 짚을 때 눌림 축소가 보이지 않게 하려면 `SeedProvider`에 `scaleFeedbackDelay`를 넘깁니다. iOS `delaysContentTouches`처럼 `scroll-view`·`list` 안의 Scale Feedback만 늦추고, 스크롤 영역 밖은 즉시 시작합니다.
 
 | prop | 타입 | 넘기는 곳 | 생략했을 때 |
 | --- | --- | --- | --- |
-| `scaleFeedbackDelay` | `number` (ms) | `SeedProvider`(스크롤 목록 등 영역). 권장 값 `150` | 바깥 값, 없으면 `0`(즉시 시작) |
+| `scaleFeedbackDelay` | `number` (ms) | 앱 루트의 `SeedProvider`. 권장 값 `150` | 바깥 값, 없으면 `0`(즉시 시작) |
 
 동작과 제한은 [Scale Feedback](/lynx/components/concepts/scale-feedback#스크롤-목록에서-시작-늦추기)에서 확인하세요.
 

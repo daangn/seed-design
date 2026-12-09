@@ -47,9 +47,9 @@ export interface SeedContextValue {
   /** 호스트가 선호하는 모션 강도. `"reduced"`이면 Scale Feedback 등 장식용 모션을 끈다. */
   preferredMotion?: PreferredMotion;
   /**
-   * 하위 트리의 Scale Feedback을 이 시간(ms)만큼 누르고 있을 때 시작한다. 그 전에 손을 떼거나 10px 넘게
-   * 움직이면 Scale을 켜지 않고, 시작한 뒤 움직이면 되돌린다. 스크롤 목록에서 짧은 탭과 스크롤에 효과가
-   * 보이지 않게 할 때 목록을 감싸 쓴다. 권장 값은 `150`이다. 눌림 색(`:active`)은 늦추지 않는다.
+   * iOS `delaysContentTouches`처럼 `scroll-view`·`list` 안의 Scale Feedback을 이 시간(ms)만큼 누르고 있을 때
+   * 시작한다. 그 전에 손을 떼면 짧게 축소했다가 돌아오고, 10px 넘게 움직이면 축소하지 않는다. 시작한 뒤
+   * 움직이면 되돌린다. 스크롤 영역 밖은 즉시 시작한다. 권장 값은 `150`이다. 눌림 색(`:active`)은 늦추지 않는다.
    * 생략하면 바깥 값을 이어받고, 없거나 `0`이면 즉시 시작한다.
    */
   scaleFeedbackDelay?: number;

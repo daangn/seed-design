@@ -9,9 +9,15 @@ import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext";
 beforeEach(() => {
   const mainThread = lynxTestingEnv.mainThread.globalThis;
   const systemInfo = mainThread["SystemInfo"];
+  const { __GetParent, __GetTag } = mainThread;
   mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
+  // 테스트 환경에는 __GetParent가 없고 __GetTag가 대문자 nodeName을 돌려줘 native처럼 맞춘다.
+  mainThread.__GetParent = (element: Element) => element.parentElement;
+  mainThread.__GetTag = (element: Element) => element.localName;
   return () => {
     mainThread["SystemInfo"] = systemInfo;
+    mainThread.__GetParent = __GetParent;
+    mainThread.__GetTag = __GetTag;
   };
 });
 
@@ -19,19 +25,24 @@ function Example({
   disabled,
   preferredMotion,
   delay,
+  inScrollView,
   onTouchStart,
 }: {
   disabled?: boolean;
   preferredMotion?: PreferredMotion;
   delay?: number;
+  inScrollView?: boolean;
   onTouchStart?: () => void;
 }) {
+  const feedback = (
+    <ScaleFeedback disabled={disabled} onTouchStart={onTouchStart}>
+      <view />
+    </ScaleFeedback>
+  );
   return (
     <PreferredMotionContext.Provider value={preferredMotion}>
       <ScaleFeedbackDelayContext.Provider value={delay}>
-        <ScaleFeedback disabled={disabled} onTouchStart={onTouchStart}>
-          <view />
-        </ScaleFeedback>
+        {inScrollView ? <scroll-view>{feedback}</scroll-view> : feedback}
       </ScaleFeedbackDelayContext.Provider>
     </PreferredMotionContext.Provider>
   );
@@ -53,16 +64,21 @@ async function renderTarget(props: Parameters<typeof Example>[0] = {}) {
     enableBackgroundThread: true,
   });
   await waitSchedule();
-  const target = view.container.children[0] as HTMLElement;
+  const root = view.container.children[0] as HTMLElement;
+  const target = (props.inScrollView ? root.children[0] : root) as HTMLElement;
   // touchstart에서 layout 측정이 없으면 computed width·height로 scale을 계산합니다.
   target.style.width = "40px";
   target.style.height = "40px";
   return { ...view, target };
 }
 
-function lastScale() {
+function lastKeyframes() {
   const animations = [...elementTree.animationMap.values()];
-  return animations.at(-1)?.keyframes.at(-1)?.transform;
+  return animations.at(-1)?.keyframes.map((keyframe) => keyframe.transform);
+}
+
+function lastScale() {
+  return lastKeyframes()?.at(-1);
 }
 
 describe("ScaleFeedback", () => {
@@ -130,7 +146,7 @@ describe("ScaleFeedback", () => {
 describe("ScaleFeedback with a delay", () => {
   it("starts the scale only after the touch is held for the delay", async () => {
     const onTouchStart = rs.fn();
-    const { target } = await renderTarget({ delay: DELAY, onTouchStart });
+    const { target } = await renderTarget({ delay: DELAY, inScrollView: true, onTouchStart });
 
     fireEvent.touchstart(target, touchAt(10, 10));
     await waitSchedule();
@@ -145,18 +161,27 @@ describe("ScaleFeedback with a delay", () => {
     expect(lastScale()).toBe("scale(1)");
   });
 
-  it("does not scale when the touch ends before the delay", async () => {
-    const { target } = await renderTarget({ delay: DELAY });
+  it("plays a short press when the touch ends before the delay", async () => {
+    const { target } = await renderTarget({ delay: DELAY, inScrollView: true });
 
     fireEvent.touchstart(target, touchAt(10, 10));
     fireEvent.touchend(target, touchAt(10, 10));
     await wait(DELAY * 2);
 
-    expect(lastScale()).toBeUndefined();
+    expect(lastKeyframes()).toEqual(["scale(1)", "scale(0.95)", "scale(1)"]);
+  });
+
+  it("scales immediately outside a scroll container", async () => {
+    const { target } = await renderTarget({ delay: DELAY });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await waitSchedule();
+
+    expect(lastScale()).toBe("scale(0.95)");
   });
 
   it("cancels a pending scale when the touch moves past the threshold", async () => {
-    const { target } = await renderTarget({ delay: DELAY });
+    const { target } = await renderTarget({ delay: DELAY, inScrollView: true });
 
     fireEvent.touchstart(target, touchAt(10, 10));
     fireEvent.touchmove(target, touchAt(10, 18));
@@ -168,7 +193,7 @@ describe("ScaleFeedback with a delay", () => {
   });
 
   it("restores a started scale when the touch moves past the threshold", async () => {
-    const { target } = await renderTarget({ delay: DELAY });
+    const { target } = await renderTarget({ delay: DELAY, inScrollView: true });
 
     fireEvent.touchstart(target, touchAt(10, 10));
     await wait(DELAY * 2);

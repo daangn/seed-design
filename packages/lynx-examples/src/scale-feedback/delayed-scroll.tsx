@@ -23,23 +23,24 @@ export default function Example() {
   const [delay, setDelay] = useState("150");
   const [selected, setSelected] = useState<string | null>(null);
 
+  // 지연은 scroll-view 안에서만 걸린다. 스크롤 밖의 SegmentedControl은 같은 값 아래에서도 즉시 축소된다.
   return (
-    <view className="scale-feedback-example scale-feedback-example--fill-width">
-      <SegmentedControl
-        value={delay}
-        onValueChange={(value: string) => {
-          "background only";
-          setDelay(value);
-        }}
-        accessibility-label="Scale Feedback 지연 시간"
-      >
-        <SegmentedControlItem value="0">즉시</SegmentedControlItem>
-        <SegmentedControlItem value="100">100ms</SegmentedControlItem>
-        <SegmentedControlItem value="150">150ms</SegmentedControlItem>
-        <SegmentedControlItem value="200">200ms</SegmentedControlItem>
-      </SegmentedControl>
-      <scroll-view className="scale-feedback-example__scroll" scroll-orientation="vertical">
-        <SeedProvider scaleFeedbackDelay={Number(delay)}>
+    <SeedProvider scaleFeedbackDelay={Number(delay)}>
+      <view className="scale-feedback-example scale-feedback-example--fill-width">
+        <SegmentedControl
+          value={delay}
+          onValueChange={(value: string) => {
+            "background only";
+            setDelay(value);
+          }}
+          accessibility-label="Scale Feedback 지연 시간"
+        >
+          <SegmentedControlItem value="0">즉시</SegmentedControlItem>
+          <SegmentedControlItem value="100">100ms</SegmentedControlItem>
+          <SegmentedControlItem value="150">150ms</SegmentedControlItem>
+          <SegmentedControlItem value="200">200ms</SegmentedControlItem>
+        </SegmentedControl>
+        <scroll-view className="scale-feedback-example__scroll" scroll-orientation="vertical">
           <List>
             {ITEMS.map((title, index) => (
               <Fragment key={title}>
@@ -54,9 +55,9 @@ export default function Example() {
               </Fragment>
             ))}
           </List>
-        </SeedProvider>
-      </scroll-view>
-      <text className="scale-feedback-example__status">선택: {selected ?? "-"}</text>
-    </view>
+        </scroll-view>
+        <text className="scale-feedback-example__status">선택: {selected ?? "-"}</text>
+      </view>
+    </SeedProvider>
   );
 }

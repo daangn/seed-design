@@ -141,29 +141,23 @@ Scale은 `Element.animate()`로 실행하므로 target에 선언된 색상 trans
 
 기본적으로 Scale Feedback은 손가락이 닿는 즉시 시작합니다. 그래서 스크롤을 시작하려고 카드를 짚거나 목록 항목을 빠르게 탭할 때도 축소가 보입니다. iOS 네이티브 스크롤 뷰는 콘텐츠 터치를 잠시 늦춰(`delaysContentTouches`) 이런 경우를 거르지만, Lynx는 터치를 즉시 전달하므로 이 동작이 없습니다.
 
-`SeedProvider`의 `scaleFeedbackDelay`(ms)로 하위 트리의 Scale Feedback 시작을 늦출 수 있습니다. 권장 값은 `150`입니다. 스크롤 목록처럼 필요한 영역만 감싸세요. 스크롤과 관계없는 버튼까지 늦추면 짧은 탭에 피드백이 보이지 않습니다.
+`SeedProvider`의 `scaleFeedbackDelay`(ms)를 넘기면 `scroll-view`나 `list` 안에 있는 Scale Feedback만 그 시간만큼 늦게 시작합니다. 스크롤 영역 밖의 버튼은 값이 있어도 즉시 시작하므로, 앱 루트의 `SeedProvider`에 한 번 넘기면 됩니다. 권장 값은 `150`입니다.
 
 ```tsx
-import { List, SeedProvider } from "@seed-design/lynx-react";
+import { SeedProvider } from "@seed-design/lynx-react";
 
-function Feed() {
-  return (
-    <scroll-view scroll-orientation="vertical">
-      <SeedProvider scaleFeedbackDelay={150}>
-        <List>{/* ... */}</List>
-      </SeedProvider>
-    </scroll-view>
-  );
+function App() {
+  return <SeedProvider scaleFeedbackDelay={150}>{/* ... */}</SeedProvider>;
 }
 ```
 
-아래 예제는 스크롤 목록을 `SeedProvider`로 감싸고 지연 시간을 바꿔 볼 수 있게 합니다. 빠르게 탭하거나 항목 위에서 스크롤을 시작해 즉시 시작할 때와 비교해 보세요.
+아래 예제는 지연 시간을 바꿔 볼 수 있게 합니다. 목록 항목을 빠르게 탭하거나 항목 위에서 스크롤을 시작해 즉시 시작할 때와 비교해 보세요. 스크롤 영역 밖의 Segmented Control은 어떤 값에서도 즉시 축소합니다.
 
 <LynxComponentExample name="lynx/scale-feedback/delayed-scroll" />
 
 | 상황 | 동작 |
 |---|---|
-| 지연 시간보다 짧게 탭 | 축소하지 않습니다 |
+| 지연 시간보다 짧게 탭 | 손을 뗄 때 짧게 축소했다가 돌아옵니다 |
 | 지연 시간보다 길게 누름 | 지연 시간이 지난 뒤 축소합니다 |
 | 축소 전에 10px 넘게 움직임 | 축소하지 않습니다 |
 | 축소 뒤에 10px 넘게 움직임 | `scale(1)`로 돌아갑니다 |
@@ -171,7 +165,8 @@ function Feed() {
 - 눌림 색은 늦추지 않습니다. 대부분의 SEED 컴포넌트가 눌림 색을 CSS `:active`로 칠하고, Lynx는 `:active`를 터치 시작과 동시에 켭니다.
 - `useScaleFeedback`의 `onTouchStart`·`onTouchEnd`·`onTouchCancel`은 지연과 관계없이 바로 실행됩니다.
 - `useScaleFeedback`과 `ScaleFeedback`을 직접 쓴 요소도 같은 값을 따릅니다.
-- 생략하면 바깥 `SeedProvider`의 값을 이어받고, 없거나 `0`이면 즉시 시작합니다. 안쪽 영역만 즉시 시작하게 하려면 `scaleFeedbackDelay={0}`을 넘기세요.
+- 스크롤 영역은 Scale Feedback target의 조상 중 `scroll-view`·`list`가 있는지로 판단합니다.
+- 생략하면 바깥 `SeedProvider`의 값을 이어받고, 없거나 `0`이면 즉시 시작합니다. 특정 스크롤 영역만 즉시 시작하게 하려면 그 영역을 `scaleFeedbackDelay={0}`인 `SeedProvider`로 감싸세요.
 
 ## disabled, loading, 중첩 target
 
