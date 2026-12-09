@@ -33,7 +33,6 @@ describe("definePrimitive", () => {
     expect(instance.get().open).toBe(true);
     expect(listener).not.toHaveBeenCalled();
 
-    // 같은 tick에서 같은 값으로 다시 요청하면 무시한다.
     expect(instance.api.setOpen(true)).toBe(false);
     expect(onOpenChange).toHaveBeenCalledTimes(1);
 

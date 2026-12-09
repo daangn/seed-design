@@ -1,6 +1,3 @@
-// `primitive(name).use(behavior).define({ api, slots })`는 behavior를 기존 `definePrimitive` 정의 하나로 컴파일한다.
-// 플랫폼 중립 코드다. React·Lynx·DOM API와 `Object.hasOwn` 같은 일부 Lynx 런타임 미지원 API를 쓰지 않는다.
-
 import {
   definePrimitive,
   type ChangeCallback,
@@ -8,13 +5,8 @@ import {
   type PrimitiveContext,
 } from "./definePrimitive";
 
-/** keyed slot(item·thumb 등)은 `key`로 item을 받는다. key가 없는 slot은 무시한다. */
 export type SlotFn<Options, State> = (state: State, options: Options, key: string) => object;
 
-/**
- * 상태 조각 하나와 그 전이 규칙. 플랫폼 이벤트·타이머·측정을 모른다.
- * `Requires`는 앞서 `use`한 behavior가 만든 상태 중 이 behavior가 읽는 부분이다.
- */
 export interface Behavior<
   Options,
   Requires extends object,
@@ -23,7 +15,6 @@ export interface Behavior<
   Details = undefined,
   Name extends string = string,
 > {
-  /** `define`의 `api`가 이 behavior의 api를 찾는 이름. */
   name: Name;
   state: (options: Options, base: Requires) => Slice;
   controlled?: (options: Options) => Partial<Slice>;
@@ -32,7 +23,6 @@ export interface Behavior<
   api: (context: PrimitiveContext<Options, Requires & Slice, Details>) => Api;
 }
 
-/** `PrimitiveContext`와 같지만 `change`의 details를 상태 key별로 타이핑한다. */
 export interface ComposedContext<Options, State, DetailsMap> extends Omit<
   PrimitiveContext<Options, State>,
   "change"
@@ -44,7 +34,6 @@ export interface ComposedContext<Options, State, DetailsMap> extends Omit<
   ) => boolean;
 }
 
-/** 커널에 넘기는 details. key별 details 중 `undefined`가 아닌 것의 합이다. */
 export type DetailsOf<DetailsMap> = [Exclude<DetailsMap[keyof DetailsMap], undefined>] extends [
   never,
 ]
@@ -55,7 +44,6 @@ type Duplicate<State, Uses, Slice, Name> =
   | Extract<keyof Slice, keyof State>
   | Extract<Name, keyof Uses | "base">;
 
-/** 같은 상태 key나 behavior 이름을 두 번 쓰면 `use` 인자가 이 타입과 맞지 않아 컴파일 에러가 난다. */
 type UniqueKeys<State, Uses, Slice, Name> = [Duplicate<State, Uses, Slice, Name>] extends [never]
   ? unknown
   : { "duplicate state key or behavior name": Duplicate<State, Uses, Slice, Name> };
@@ -68,7 +56,6 @@ export interface ComposedPrimitive<
   Slots,
   DetailsMap,
 > extends Primitive<Options, State, Api, Slots, DetailsOf<DetailsMap>> {
-  /** 같은 store에 behavior·api·slot을 덧붙인 새 primitive를 만든다. 플랫폼 전용 상태에 쓴다. */
   extend: <ExtraOptions = {}>(
     name?: string,
   ) => PrimitiveBuilder<Options & ExtraOptions, State, Uses, DetailsMap, Api, Slots>;
@@ -93,9 +80,8 @@ export interface PrimitiveBuilder<
     BaseApi,
     BaseSlots
   >;
-  // 타입 인자 기본값을 두면 slot 함수의 인자를 문맥으로 추론하지 못한다. 생략한 api·slots는 반환 타입에서 지운다.
+  // Omit type parameter defaults so TypeScript infers slot function parameters contextually.
   define: <Api, Slots extends Record<string, SlotFn<Options, State>>>(definition: {
-    /** behavior api를 공개 api로 묶는다. `extend` 뒤에는 `uses.base`가 기본 primitive의 api다. */
     api?: (
       uses: Uses & { base: BaseApi },
       context: ComposedContext<Options, State, DetailsMap>,
@@ -148,7 +134,7 @@ function build(blueprint: Blueprint): ComposedPrimitive<any, any, any, any, any,
         : (previous, next) => {
             let patch: object | undefined;
             for (const behavior of derives) {
-              // 앞 behavior가 정한 값을 뒤 behavior가 본다.
+              // Forward accumulated patches so later behaviors observe earlier derived state.
               const part = behavior.derive?.(previous, patch ? { ...next, ...patch } : next);
               if (part) patch = { ...patch, ...part };
             }

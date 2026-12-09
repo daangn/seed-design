@@ -89,15 +89,15 @@ describe("primitive builder", () => {
 
   it("rejects duplicate keys, missing requirements and unconventional options at compile time", () => {
     const build = () => {
-      // @ts-expect-error `open` 상태를 두 번 만든다.
+      // @ts-expect-error duplicate state key "open"
       disclosure.extend().use(createToggle("open"));
-      // @ts-expect-error presence가 읽을 `expanded` 상태가 없다.
+      // @ts-expect-error missing required state key "expanded"
       disclosure.extend().use(createPresence("expanded"));
       const radio = primitive<{ selected?: string; onSelect?: (value: string) => void }>("radio");
-      // @ts-expect-error `onSelect`는 관례 이름(`onSelectedChange`)이 아니다. accessor를 넘겨야 한다.
+      // @ts-expect-error missing conventional option "onSelectedChange"
       radio.use(createChoice("selected"));
       disclosure.extend().define({
-        // @ts-expect-error `open`의 details에 없는 reason이다.
+        // @ts-expect-error invalid reason for "open" details
         api: (_uses, context) => ({ close: () => context.change("open", false, { reason: "x" }) }),
       });
     };
