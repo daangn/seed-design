@@ -20,6 +20,13 @@ export {
 export { inheritField, type FieldStateInput } from "./field";
 
 export {
+  checkboxPrimitive,
+  type CheckboxPrimitiveOptions,
+  type CheckboxPrimitiveState,
+  type CheckboxSlotState,
+} from "./checkbox";
+
+export {
   createChoice,
   createPresence,
   createSelection,

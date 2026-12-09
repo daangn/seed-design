@@ -1,10 +1,10 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { checkboxPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type CheckboxAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -69,6 +69,27 @@ export interface UseCheckboxReturn {
   rootProps: CheckboxAccessibilityProps & Omit<UsePressTapReturn, "pressed">;
 }
 
+const checkboxParts = createLynxParts(checkboxPrimitive, {
+  root: {
+    press: {
+      onPress: ({ api }) => {
+        api.toggle();
+      },
+      disabled: (state) => state.disabled,
+    },
+    native: (state) => ({
+      "accessibility-element": true,
+      "accessibility-role-description": "checkbox",
+      "accessibility-traits": state.disabled ? "disabled" : undefined,
+      "accessibility-value": state.indeterminate
+        ? "mixed"
+        : state.checked
+          ? "checked"
+          : "not checked",
+    }),
+  },
+});
+
 /**
  * @platform Lynx
  *
@@ -76,100 +97,33 @@ export interface UseCheckboxReturn {
  * 웹 `@seed-design/react-checkbox`와 달리 form 제출 모델이 없어 hidden input을 만들지 않습니다.
  */
 export function useCheckbox(props: UseCheckboxProps = {}): UseCheckboxReturn {
-  const {
-    checked: checkedProp,
-    defaultChecked = false,
+  const { checked, defaultChecked, onCheckedChange, indeterminate, disabled, ...partProps } = props;
+
+  const root = checkboxParts.useRoot({
+    checked,
+    defaultChecked,
     onCheckedChange,
-    indeterminate = false,
-    disabled = false,
-    "accessibility-element": accessibilityElement = true,
-    "accessibility-role-description": accessibilityRoleDescription = "checkbox",
-    "accessibility-traits": accessibilityTraits,
-    "accessibility-value": accessibilityValue,
-    bindtap: onTap,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-  } = props;
-
-  const [checked, setChecked] = useControllableState({
-    value: checkedProp,
-    defaultValue: defaultChecked,
-    onChange: onCheckedChange,
-  });
-
-  const { pressed, ...pressHandlers } = usePressTap({
+    indeterminate,
     disabled,
-    onTap: (event: TapEvent) => {
-      "background only";
-      onTap?.(event);
-      setChecked(!checked);
-    },
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
   });
-  const {
-    bindtap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": mainThreadBindtap,
-    "main-thread:bindtouchstart": mainThreadBindtouchstart,
-    "main-thread:bindtouchend": mainThreadBindtouchend,
-    "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
-  } = pressHandlers;
 
-  const resolvedAccessibilityTraits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
-  const resolvedAccessibilityValue =
-    accessibilityValue ?? (indeterminate ? "mixed" : checked ? "checked" : "not checked");
+  const {
+    state,
+    interaction: { pressed },
+    props: rootProps,
+  } = checkboxParts.usePart("root", root, partProps);
+
+  const { setChecked } = root.api;
 
   return useMemo<UseCheckboxReturn>(
     () => ({
-      checked,
-      indeterminate,
-      disabled,
+      checked: state.checked,
+      indeterminate: state.indeterminate,
+      disabled: state.disabled,
       pressed,
       setChecked,
-      rootProps: {
-        bindtap,
-        bindtouchstart,
-        bindtouchend,
-        bindtouchcancel,
-        ...(mainThreadBindtap ? { "main-thread:bindtap": mainThreadBindtap } : {}),
-        ...(mainThreadBindtouchstart
-          ? { "main-thread:bindtouchstart": mainThreadBindtouchstart }
-          : {}),
-        ...(mainThreadBindtouchend ? { "main-thread:bindtouchend": mainThreadBindtouchend } : {}),
-        ...(mainThreadBindtouchcancel
-          ? { "main-thread:bindtouchcancel": mainThreadBindtouchcancel }
-          : {}),
-        "accessibility-element": accessibilityElement,
-        "accessibility-role-description": accessibilityRoleDescription,
-        "accessibility-traits": resolvedAccessibilityTraits,
-        "accessibility-value": resolvedAccessibilityValue,
-      },
+      rootProps,
     }),
-    [
-      checked,
-      indeterminate,
-      disabled,
-      pressed,
-      setChecked,
-      bindtap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      mainThreadBindtap,
-      mainThreadBindtouchstart,
-      mainThreadBindtouchend,
-      mainThreadBindtouchcancel,
-      accessibilityElement,
-      accessibilityRoleDescription,
-      resolvedAccessibilityTraits,
-      resolvedAccessibilityValue,
-    ],
+    [state.checked, state.indeterminate, state.disabled, pressed, setChecked, rootProps],
   );
 }
