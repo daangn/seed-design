@@ -151,6 +151,10 @@ export function useGlobalInteraction() {
 
   const moveSwipeBack = useCallback(({ x, t }: MoveSwipeBackProps): SwipeBackContext => {
     const ctx = swipeBackContextRef.current;
+
+    // A move landing after endSwipeBack would recreate the fill-forwards app bar scrub that nothing cancels.
+    if (swipeBackStateRef.current !== "swiping") return ctx;
+
     const displacement = Math.max(0, x - ctx.x0);
     const displacementRatio = displacement / window.innerWidth;
     const velocity = displacement / (t - ctx.t0);
