@@ -749,7 +749,7 @@
       "version": "1.0.2",
       "dependencies": {
         "@seed-design/headless-core": "0.0.1",
-        "@seed-design/lynx-react-create-parts": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
       "devDependencies": {
@@ -1279,9 +1279,10 @@
     },
     "packages/lynx-react-headless/time-picker": {
       "name": "@seed-design/lynx-react-time-picker",
-      "version": "1.0.1",
+      "version": "1.0.0",
       "dependencies": {
-        "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
       },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
@@ -1555,7 +1556,7 @@
         "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-primitive": "^2.0.1",
         "@seed-design/react-supports": "^1.0.1",
-        "@seed-design/react-use-primitive": "0.0.0",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -1854,7 +1855,8 @@
       "version": "1.0.0",
       "dependencies": {
         "@seed-design/dom-utils": "^2.1.0",
-        "@seed-design/react-use-controllable-state": "^2.0.1",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -2249,7 +2251,8 @@
       "name": "@seed-design/react-time-picker",
       "version": "1.0.0",
       "dependencies": {
-        "@radix-ui/react-use-controllable-state": "^1.2.2",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -7881,6 +7884,8 @@
 
     "@seed-design/lynx-react/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
 
+    "@seed-design/lynx-react/@seed-design/lynx-react-time-picker": ["@seed-design/lynx-react-time-picker@1.0.1", "", { "dependencies": { "@seed-design/lynx-react-use-controllable-state": "^1.1.0" }, "peerDependencies": { "@lynx-js/react": ">=0.117.0" } }, "sha512-PJ6Q/FnN/hDVeKzmXZ2uH+f2rTaWwO6L7FQrCtJKZ8Y4nSvxzploSpPCuVjbP7iCYA2jH0sgGzzFtbBpaPLcwg=="],
+
     "@seed-design/lynx-react-accordion/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
 
     "@seed-design/lynx-react-action-button/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
@@ -7974,8 +7979,6 @@
     "@seed-design/react-side-navigation/@radix-ui/react-use-controllable-state": ["@radix-ui/react-use-controllable-state@1.2.6", "", { "dependencies": { "@radix-ui/primitive": "1.1.7", "@radix-ui/react-use-effect-event": "0.0.5", "@radix-ui/react-use-layout-effect": "1.1.4" }, "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-uEQJGT97ZA/TgP/Hydw47lHu+/vQj6z/0jA+WeTbK1o9Rx45GImjpD0tc3W5ad3D6XTSR6e1yEO0FvGq6WQfVQ=="],
 
     "@seed-design/react-slider/@radix-ui/react-use-controllable-state": ["@radix-ui/react-use-controllable-state@1.2.6", "", { "dependencies": { "@radix-ui/primitive": "1.1.7", "@radix-ui/react-use-effect-event": "0.0.5", "@radix-ui/react-use-layout-effect": "1.1.4" }, "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-uEQJGT97ZA/TgP/Hydw47lHu+/vQj6z/0jA+WeTbK1o9Rx45GImjpD0tc3W5ad3D6XTSR6e1yEO0FvGq6WQfVQ=="],
-
-    "@seed-design/react-time-picker/@radix-ui/react-use-controllable-state": ["@radix-ui/react-use-controllable-state@1.2.6", "", { "dependencies": { "@radix-ui/primitive": "1.1.7", "@radix-ui/react-use-effect-event": "0.0.5", "@radix-ui/react-use-layout-effect": "1.1.4" }, "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-uEQJGT97ZA/TgP/Hydw47lHu+/vQj6z/0jA+WeTbK1o9Rx45GImjpD0tc3W5ad3D6XTSR6e1yEO0FvGq6WQfVQ=="],
 
     "@seed-design/react-wheel-picker/@radix-ui/react-use-controllable-state": ["@radix-ui/react-use-controllable-state@1.2.6", "", { "dependencies": { "@radix-ui/primitive": "1.1.7", "@radix-ui/react-use-effect-event": "0.0.5", "@radix-ui/react-use-layout-effect": "1.1.4" }, "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-uEQJGT97ZA/TgP/Hydw47lHu+/vQj6z/0jA+WeTbK1o9Rx45GImjpD0tc3W5ad3D6XTSR6e1yEO0FvGq6WQfVQ=="],
 
@@ -8986,8 +8989,6 @@
     "@seed-design/react-side-navigation/@radix-ui/react-use-controllable-state/@radix-ui/primitive": ["@radix-ui/primitive@1.1.7", "", {}, "sha512-rqWnm76nYT8HoNNqEjpgJ7Pw/DrBj5iBTrmEPo6HTX5+VJyBNOqTdv4g89G63HuR5g0AaENoAcH7Is5fF2kZ8Q=="],
 
     "@seed-design/react-slider/@radix-ui/react-use-controllable-state/@radix-ui/primitive": ["@radix-ui/primitive@1.1.7", "", {}, "sha512-rqWnm76nYT8HoNNqEjpgJ7Pw/DrBj5iBTrmEPo6HTX5+VJyBNOqTdv4g89G63HuR5g0AaENoAcH7Is5fF2kZ8Q=="],
-
-    "@seed-design/react-time-picker/@radix-ui/react-use-controllable-state/@radix-ui/primitive": ["@radix-ui/primitive@1.1.7", "", {}, "sha512-rqWnm76nYT8HoNNqEjpgJ7Pw/DrBj5iBTrmEPo6HTX5+VJyBNOqTdv4g89G63HuR5g0AaENoAcH7Is5fF2kZ8Q=="],
 
     "@seed-design/react-wheel-picker/@radix-ui/react-use-controllable-state/@radix-ui/primitive": ["@radix-ui/primitive@1.1.7", "", {}, "sha512-rqWnm76nYT8HoNNqEjpgJ7Pw/DrBj5iBTrmEPo6HTX5+VJyBNOqTdv4g89G63HuR5g0AaENoAcH7Is5fF2kZ8Q=="],
 

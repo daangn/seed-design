@@ -88,12 +88,14 @@ describe("usePagination", () => {
 
   it("비제어 페이지 이동과 변경 사유를 함께 제공한다", async () => {
     const onPageChange = mock(() => {});
+
     const { result } = renderHook(() =>
       usePagination({ defaultPage: 3, totalPages: 10, onPageChange }),
     );
 
     act(() => result.current.goToPreviousPage());
     await waitFor(() => expect(result.current.page).toBe(2));
+
     expect(onPageChange).toHaveBeenLastCalledWith(2, {
       reason: "previous",
       previousPage: 3,
@@ -105,6 +107,7 @@ describe("usePagination", () => {
 
     act(() => result.current.goToPage(8));
     await waitFor(() => expect(result.current.page).toBe(8));
+
     expect(onPageChange).toHaveBeenLastCalledWith(8, {
       reason: "page-item",
       previousPage: 3,
@@ -138,6 +141,7 @@ describe("usePagination", () => {
     const { result } = renderHook(() => usePagination({ page: 4, totalPages: 10, onPageChange }));
 
     act(() => result.current.getPageButtonProps(7).onClick?.(clickEvent));
+
     expect(onPageChange).toHaveBeenCalledWith(7, {
       reason: "page-item",
       previousPage: 4,
@@ -146,6 +150,7 @@ describe("usePagination", () => {
 
   it("경계와 disabled 상태에서 이동을 막고 버튼 상태를 제공한다", () => {
     const onPageChange = mock(() => {});
+
     const { result } = renderHook(() =>
       usePagination({ page: 1, totalPages: 10, disabled: true, onPageChange }),
     );
@@ -153,16 +158,19 @@ describe("usePagination", () => {
     expect(result.current.previousButtonProps.disabled).toBe(true);
     expect(result.current.nextButtonProps.disabled).toBe(true);
     expect(result.current.getPageButtonProps(2).disabled).toBe(true);
+
     act(() => {
       result.current.goToNextPage();
       result.current.goToPage(3);
       result.current.nextButtonProps.onClick?.(clickEvent);
     });
+
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
   it("범위를 벗어난 입력 페이지를 clamp하고 constraint를 한 번 알린다", async () => {
     const onPageChange = mock(() => {});
+
     const { result, rerender } = renderHook(
       ({ marker }) => {
         void marker;
@@ -173,6 +181,7 @@ describe("usePagination", () => {
 
     expect(result.current.page).toBe(10);
     await waitFor(() => expect(onPageChange).toHaveBeenCalledTimes(1));
+
     expect(onPageChange).toHaveBeenCalledWith(10, {
       reason: "constraint",
       previousPage: 99,
@@ -184,6 +193,7 @@ describe("usePagination", () => {
 
   it("비제어 초기 페이지도 clamp하고 Strict Mode에서 constraint를 한 번 알린다", async () => {
     const onPageChange = mock(() => {});
+
     const { result } = renderHook(
       () => usePagination({ defaultPage: 99, totalPages: 10, onPageChange }),
       { wrapper: StrictModeWrapper },
@@ -191,6 +201,7 @@ describe("usePagination", () => {
 
     expect(result.current.page).toBe(10);
     await waitFor(() => expect(onPageChange).toHaveBeenCalledTimes(1));
+
     expect(onPageChange).toHaveBeenCalledWith(10, {
       reason: "constraint",
       previousPage: 99,
@@ -202,6 +213,7 @@ describe("usePagination", () => {
     const { result } = renderHook(() => usePagination({ page: 4, totalPages: 10, onPageChange }));
 
     act(() => result.current.goToPage(99));
+
     expect(onPageChange).toHaveBeenCalledWith(10, {
       reason: "page-item",
       previousPage: 4,
@@ -211,9 +223,11 @@ describe("usePagination", () => {
   it("구조적으로 잘못된 숫자를 거부한다", () => {
     expect(() => renderHook(() => usePagination({ totalPages: -1 }))).toThrow(RangeError);
     expect(() => renderHook(() => usePagination({ totalPages: 1.5 }))).toThrow(RangeError);
+
     expect(() =>
       renderHook(() => usePagination({ totalPages: 10, visibleItemCount: 8 as 7 })),
     ).toThrow(RangeError);
+
     expect(() => renderHook(() => usePagination({ page: Number.NaN, totalPages: 10 }))).toThrow(
       RangeError,
     );
