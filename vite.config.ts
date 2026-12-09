@@ -309,6 +309,7 @@ export default defineConfig({
         rules: {
           "seed/no-unsupported-lynx-runtime-api": "error",
           "seed/await-render-snapshot": "error",
+          "seed/require-shared-import-in-main-thread": "error",
           // Suggests `Object.hasOwn`, which seed/no-unsupported-lynx-runtime-api forbids.
           "eslint/prefer-object-has-own": "off",
         },
