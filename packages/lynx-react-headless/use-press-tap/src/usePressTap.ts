@@ -10,6 +10,12 @@ type PressStateHandler = TouchHandler & (() => void);
 
 export interface UsePressTapOptions {
   disabled?: boolean;
+  /**
+   * When `false`, touch events do not update `pressed` state so elements without press feedback
+   * avoid rerendering on every touch. Tap handling is unchanged.
+   * @default true
+   */
+  trackPressed?: boolean;
   onTap?: TouchHandler;
   mainThreadOnTap?: MainThreadBindtap;
   /**
@@ -52,6 +58,7 @@ export interface UsePressTapReturn {
 export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn {
   const {
     disabled = false,
+    trackPressed = true,
     onTap,
     mainThreadOnTap,
     mainThreadOnTouchStart,
@@ -66,7 +73,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
 
   const press = useMemoizedFn(() => {
     "background only";
-    if (disabled) return;
+    if (disabled || !trackPressed) return;
     setPressed(true);
   });
 
@@ -130,7 +137,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
 
   return useMemo<UsePressTapReturn>(
     () => ({
-      pressed: !disabled && pressed,
+      pressed: !disabled && trackPressed && pressed,
       bindtap: handleTap,
       bindtouchstart: press,
       bindtouchend: reset,
@@ -142,6 +149,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
     }),
     [
       disabled,
+      trackPressed,
       pressed,
       handleTap,
       press,

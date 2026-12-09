@@ -2,6 +2,13 @@
   "$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
+  "fixed": [
+    [
+      "@seed-design/headless-core",
+      "@seed-design/react-use-primitive",
+      "@seed-design/lynx-react-create-parts"
+    ]
+  ],
   "linked": [
     ["@seed-design/figma", "@seed-design/mcp"],
     ["@seed-design/codemod", "@seed-design/migration-index"]

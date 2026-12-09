@@ -316,7 +316,11 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/utils/headless-core/**", "packages/react-headless/use-primitive/**"],
+        files: [
+          "packages/utils/headless-core/**",
+          "packages/react-headless/use-primitive/**",
+          "packages/lynx-react-headless/create-parts/**",
+        ],
         rules: {
           "seed/no-korean-comment": "error",
           "seed/padding-around-multiline-statements": "error",
