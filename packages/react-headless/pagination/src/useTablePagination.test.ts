@@ -248,7 +248,7 @@ describe("useTablePagination", () => {
     expect(result.current.range).toEqual({ start: 0, end: 0 });
   });
 
-  it("unknown 모드도 이전/다음 변경 사유를 전달한다", () => {
+  it("unknown 모드도 이전/다음 변경 사유를 전달한다", async () => {
     const onValueChange = mock(() => {});
     const { result } = renderHook(() =>
       useTablePagination({
@@ -264,6 +264,7 @@ describe("useTablePagination", () => {
       { page: 2, pageSize: 10 },
       { reason: "previous", previousValue: { page: 3, pageSize: 10 } },
     );
+    await act(async () => {});
     act(() => result.current.nextButtonProps.onClick?.(clickEvent));
     expect(onValueChange).toHaveBeenLastCalledWith(
       { page: 4, pageSize: 10 },

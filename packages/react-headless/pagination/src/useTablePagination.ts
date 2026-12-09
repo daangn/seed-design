@@ -1,7 +1,12 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  clampTablePaginationPage,
+  getTablePaginationTotalPages,
+  tablePaginationPrimitive,
+} from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 const DEFAULT_VALUE: TablePaginationValue = { page: 1, pageSize: 10 };
@@ -140,15 +145,6 @@ function validateOptions(options: readonly number[], name: "pageOptions" | "page
   }
 }
 
-function getTotalPages(totalItems: number, pageSize: number) {
-  return Math.ceil(totalItems / pageSize);
-}
-
-function clampPage(page: number, totalPages: number | undefined) {
-  if (totalPages === 0) return 1;
-  return totalPages === undefined ? Math.max(page, 1) : Math.min(Math.max(page, 1), totalPages);
-}
-
 function createRange(page: number, pageSize: number, itemCount: number) {
   if (itemCount === 0) return { start: 0, end: 0 };
 
@@ -231,23 +227,24 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     disabled = false,
   } = props;
   const isTotalKnown = props.totalItems !== undefined;
+  const totalItems = isTotalKnown ? props.totalItems : undefined;
 
-  const [rawValue, setRawValue] = useControllableState<
-    TablePaginationValue,
-    TablePaginationChangeDetails
-  >({
-    prop: valueProp,
-    defaultProp: defaultValue,
-    onChange: (nextValue, details) => {
-      if (details !== undefined) onValueChange?.(nextValue, details);
-    },
-    caller: "useTablePagination",
+  const { state, api } = usePrimitive(tablePaginationPrimitive, {
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    totalItems,
+    hasPreviousPage: isTotalKnown ? undefined : props.hasPreviousPage,
+    hasNextPage: isTotalKnown ? undefined : props.hasNextPage,
+    disabled,
   });
 
-  const totalItems = isTotalKnown ? props.totalItems : undefined;
+  const rawValue = state.value;
   const totalPages =
-    totalItems === undefined ? undefined : getTotalPages(totalItems, rawValue.pageSize);
-  const page = clampPage(rawValue.page, totalPages);
+    totalItems === undefined
+      ? undefined
+      : getTablePaginationTotalPages(totalItems, rawValue.pageSize);
+  const page = clampTablePaginationPage(rawValue.page, totalPages);
   const pageSize = rawValue.pageSize;
   const value = useMemo(
     () => (rawValue.page === page ? rawValue : { page, pageSize }),
@@ -264,8 +261,8 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     const constraintKey = `${rawValue.page}:${rawValue.pageSize}:${page}:${pageSize}`;
     if (constraintKeyRef.current === constraintKey) return;
     constraintKeyRef.current = constraintKey;
-    setRawValue(value, { reason: "constraint", previousValue: rawValue });
-  }, [page, pageSize, rawValue, setRawValue, value]);
+    api.setValue(value, { reason: "constraint", previousValue: rawValue });
+  }, [api, page, pageSize, rawValue, value]);
 
   const resolvedPageSizeOptions = useMemo(() => {
     const options = new Set(pageSizeOptionsProp);
@@ -303,41 +300,24 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     hasNextPage = unknownProps.hasNextPage;
   }
 
-  const changePage = useCallback(
-    (nextPage: number, reason: "previous" | "next" | "page-range") => {
-      if (disabled) return;
-      assertSafeInteger(nextPage, "goToPage의 page");
-      const constrainedPage = clampPage(nextPage, totalPages);
-      if (constrainedPage === page) return;
-      setRawValue({ page: constrainedPage, pageSize }, { reason, previousValue: value });
-    },
-    [disabled, page, pageSize, setRawValue, totalPages, value],
-  );
-
   const goToPage = useCallback(
-    (nextPage: number) => changePage(nextPage, "page-range"),
-    [changePage],
+    (nextPage: number) => {
+      api.goToPage(nextPage);
+    },
+    [api],
   );
   const setPageSize = useCallback(
     (nextPageSize: number) => {
-      if (disabled) return;
-      assertPositiveInteger(nextPageSize, "setPageSize의 pageSize");
-      if (nextPageSize === pageSize) return;
-      setRawValue(
-        { page: 1, pageSize: nextPageSize },
-        { reason: "page-size", previousValue: value },
-      );
+      api.setPageSize(nextPageSize);
     },
-    [disabled, pageSize, setRawValue, value],
+    [api],
   );
   const goToPreviousPage = useCallback(() => {
-    if (!hasPreviousPage) return;
-    changePage(page - 1, "previous");
-  }, [changePage, hasPreviousPage, page]);
+    api.goToPreviousPage();
+  }, [api]);
   const goToNextPage = useCallback(() => {
-    if (!hasNextPage) return;
-    changePage(page + 1, "next");
-  }, [changePage, hasNextPage, page]);
+    api.goToNextPage();
+  }, [api]);
 
   const previousDisabled = disabled || !hasPreviousPage;
   const nextDisabled = disabled || !hasNextPage;

@@ -1,7 +1,12 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  clampPaginationPage,
+  createPaginationItems,
+  paginationPrimitive,
+} from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 export type PaginationVisibleItemCount = 7 | 9;
@@ -76,73 +81,6 @@ function validateProps({
   }
 }
 
-function clampPage(page: number, totalPages: number) {
-  if (totalPages === 0) return 1;
-  return Math.min(Math.max(page, 1), totalPages);
-}
-
-function pageItems(start: number, end: number): PaginationItem[] {
-  return Array.from({ length: end - start + 1 }, (_, index) => ({
-    type: "page",
-    page: start + index,
-  }));
-}
-
-function createCompactItems(page: number, totalPages: number): PaginationItem[] {
-  if (page <= 3) {
-    return [...pageItems(1, 4), { type: "ellipsis", side: "end" }];
-  }
-
-  if (page >= totalPages - 2) {
-    return [{ type: "ellipsis", side: "start" }, ...pageItems(totalPages - 3, totalPages)];
-  }
-
-  return [
-    { type: "ellipsis", side: "start" },
-    ...pageItems(page - 1, page + 1),
-    { type: "ellipsis", side: "end" },
-  ];
-}
-
-function createItems(
-  page: number,
-  totalPages: number,
-  visibleItemCount: PaginationVisibleItemCount,
-): PaginationItem[] {
-  const navigationItemCount = totalPages > 1 ? 2 : 0;
-  const availableItemCount = visibleItemCount - navigationItemCount;
-  if (totalPages <= availableItemCount) return pageItems(1, totalPages);
-  if (availableItemCount === 5) return createCompactItems(page, totalPages);
-
-  const siblingCount = Math.floor((availableItemCount - 5) / 2);
-  const edgePageCount = availableItemCount - 2;
-  const edgeThreshold = edgePageCount - siblingCount;
-
-  if (page <= edgeThreshold) {
-    return [
-      ...pageItems(1, edgePageCount),
-      { type: "ellipsis", side: "end" },
-      { type: "page", page: totalPages },
-    ];
-  }
-
-  if (page >= totalPages - edgeThreshold + 1) {
-    return [
-      { type: "page", page: 1 },
-      { type: "ellipsis", side: "start" },
-      ...pageItems(totalPages - edgePageCount + 1, totalPages),
-    ];
-  }
-
-  return [
-    { type: "page", page: 1 },
-    { type: "ellipsis", side: "start" },
-    ...pageItems(page - siblingCount, page + siblingCount),
-    { type: "ellipsis", side: "end" },
-    { type: "page", page: totalPages },
-  ];
-}
-
 export function usePagination({
   page: pageProp,
   defaultPage = 1,
@@ -153,15 +91,17 @@ export function usePagination({
 }: UsePaginationProps): UsePaginationReturn {
   validateProps({ page: pageProp, defaultPage, totalPages, visibleItemCount });
 
-  const [rawPage, setRawPage] = useControllableState<number, PaginationChangeDetails>({
-    prop: pageProp,
-    defaultProp: defaultPage,
-    onChange: (nextPage, details) => {
-      if (details !== undefined) onPageChange?.(nextPage, details);
-    },
-    caller: "usePagination",
+  const { state, api } = usePrimitive(paginationPrimitive, {
+    page: pageProp,
+    defaultPage,
+    onPageChange,
+    totalPages,
+    visibleItemCount,
+    disabled,
   });
-  const page = clampPage(rawPage, totalPages);
+
+  const rawPage = state.page;
+  const page = clampPaginationPage(rawPage, totalPages);
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -173,39 +113,28 @@ export function usePagination({
     const constraintKey = `${rawPage}:${page}`;
     if (constraintKeyRef.current === constraintKey) return;
     constraintKeyRef.current = constraintKey;
-    setRawPage(page, { reason: "constraint", previousPage: rawPage });
-  }, [page, rawPage, setRawPage]);
+    api.setPage(page, { reason: "constraint", previousPage: rawPage });
+  }, [api, page, rawPage]);
 
   const items = useMemo(
-    () => createItems(page, totalPages, visibleItemCount),
+    () => createPaginationItems(page, totalPages, visibleItemCount),
     [page, totalPages, visibleItemCount],
   );
   const hasPreviousPage = page > 1;
   const hasNextPage = page < totalPages;
 
-  const changePage = useCallback(
-    (nextPage: number, reason: Exclude<PaginationChangeReason, "constraint">) => {
-      if (disabled) return;
-      assertSafeInteger(nextPage, "goToPage의 page");
-      const constrainedPage = clampPage(nextPage, totalPages);
-      if (constrainedPage === page) return;
-      setRawPage(constrainedPage, { reason, previousPage: page });
-    },
-    [disabled, page, setRawPage, totalPages],
-  );
-
   const goToPage = useCallback(
-    (nextPage: number) => changePage(nextPage, "page-item"),
-    [changePage],
+    (nextPage: number) => {
+      api.goToPage(nextPage);
+    },
+    [api],
   );
   const goToPreviousPage = useCallback(() => {
-    if (!hasPreviousPage) return;
-    changePage(page - 1, "previous");
-  }, [changePage, hasPreviousPage, page]);
+    api.goToPreviousPage();
+  }, [api]);
   const goToNextPage = useCallback(() => {
-    if (!hasNextPage) return;
-    changePage(page + 1, "next");
-  }, [changePage, hasNextPage, page]);
+    api.goToNextPage();
+  }, [api]);
 
   const getPageButtonProps = useCallback(
     (itemPage: number) => {

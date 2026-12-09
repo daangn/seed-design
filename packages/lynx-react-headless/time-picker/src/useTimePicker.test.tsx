@@ -61,7 +61,7 @@ describe("useTimePicker", () => {
     expect(result.current.columns.minute.value).toBe("30");
   });
 
-  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", () => {
+  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", async () => {
     const onValueChange = rs.fn();
     const { result } = renderTimePicker({
       value: { hour: 10, minute: 13 },
@@ -71,9 +71,11 @@ describe("useTimePicker", () => {
 
     act(() => result.current.columns.hour.onValueChange("11"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 11, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.period.onValueChange("pm"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 22, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.minute.onValueChange("20"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 10, minute: 20 });

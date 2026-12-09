@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@seed-design/dom-utils": "^2.1.0",
-    "@seed-design/react-use-controllable-state": "^2.0.1"
+    "@seed-design/headless-core": "0.0.0",
+    "@seed-design/react-use-primitive": "0.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.6",
