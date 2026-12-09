@@ -1,15 +1,23 @@
 import { defineRule } from "vite-plus/lint/plugins";
 import type { ESTree } from "vite-plus/lint/plugins";
 
-const MAIN_THREAD = "main thread";
+// The worklet transform accepts both spellings, only as the first statement.
+const MAIN_THREAD = new Set(["main thread", "main-thread"]);
+const RUN_ON_BACKGROUND = "runOnBackground";
 
 // Other imported values are captured and serialized into the main thread, so
-// only calls break: `fn()` and `namespace.fn()`. A function passed as a value,
-// such as `runOnBackground(fn)`, is not reported.
+// only calls break: `fn()`, `new Fn()`, a tagged template and `object.method()`. The
+// last also covers methods of an imported constant, because the transform
+// captures `object.method` itself. A function passed as a value, such as
+// `items.map(fn)` or an alias, is out of reach.
 function isCalled(identifier: ESTree.Node) {
   const parent = identifier.parent;
 
-  if (parent?.type === "CallExpression") return parent.callee === identifier;
+  if (parent?.type === "CallExpression" || parent?.type === "NewExpression") {
+    return parent.callee === identifier;
+  }
+
+  if (parent?.type === "TaggedTemplateExpression") return parent.tag === identifier;
 
   return (
     parent?.type === "MemberExpression" &&
@@ -21,18 +29,35 @@ function isCalled(identifier: ESTree.Node) {
 
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
 
-function directiveOf(fn: FunctionNode) {
-  if (fn.body?.type !== "BlockStatement") return undefined;
+function isMainThread(fn: FunctionNode) {
+  if (fn.body?.type !== "BlockStatement") return false;
 
-  for (const statement of fn.body.body) {
-    if (statement.type !== "ExpressionStatement" || typeof statement.directive !== "string") {
-      return undefined;
+  const [first] = fn.body.body;
+
+  return (
+    first?.type === "ExpressionStatement" &&
+    typeof first.directive === "string" &&
+    MAIN_THREAD.has(first.directive)
+  );
+}
+
+// The first argument of `runOnBackground` is moved to the background thread
+// whole, so calls inside it need no attribute.
+function isInBackground(identifier: ESTree.Node, fn: FunctionNode) {
+  for (let node: ESTree.Node = identifier; node !== fn && node.parent; node = node.parent) {
+    const parent = node.parent;
+
+    if (
+      parent.type === "CallExpression" &&
+      parent.arguments[0] === node &&
+      parent.callee.type === "Identifier" &&
+      parent.callee.name === RUN_ON_BACKGROUND
+    ) {
+      return true;
     }
-
-    if (statement.directive === MAIN_THREAD) return MAIN_THREAD;
   }
 
-  return undefined;
+  return false;
 }
 
 // Only workspace packages and relative modules. `@lynx-js/*` ships APIs meant
@@ -70,10 +95,10 @@ export default defineRule({
     const reported = new Set<ESTree.Node>();
 
     function check(fn: FunctionNode) {
-      if (directiveOf(fn) !== MAIN_THREAD) return;
+      if (!isMainThread(fn)) return;
 
       for (const reference of context.sourceCode.getScope(fn).through) {
-        if (!isCalled(reference.identifier)) continue;
+        if (!isCalled(reference.identifier) || isInBackground(reference.identifier, fn)) continue;
 
         const definition = reference.resolved?.defs[0];
 

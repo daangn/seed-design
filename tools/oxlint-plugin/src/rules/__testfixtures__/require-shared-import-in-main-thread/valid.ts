@@ -12,7 +12,15 @@ export function onScrollMT(value: number, easing: Easing): Progress {
   const point: Geometry.Shape = { size: ease(shape.size) };
   const next: typeof point = { size: easing(point.size) };
   runOnBackground(track)();
+  runOnBackground(() => track())();
   return { value: next.size };
+}
+
+// The worklet transform reads only the first statement as the directive.
+export function notMainThread(value: number) {
+  "use strict";
+  "main thread";
+  return settle(value);
 }
 
 export function onTap(value: number) {

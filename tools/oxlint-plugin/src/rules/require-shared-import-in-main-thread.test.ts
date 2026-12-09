@@ -11,6 +11,8 @@ describe("seed/require-shared-import-in-main-thread", () => {
       "invalid.ts:7 clamp",
       "invalid.ts:12 ease",
       "invalid.ts:13 Engine",
+      "invalid.ts:18 format",
+      "invalid.ts:18 Spring",
     ]);
   });
 });
