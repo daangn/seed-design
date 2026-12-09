@@ -35,6 +35,16 @@ describe("usePressTap", () => {
       expect(result.current.pressed).toBe(false);
     });
 
+    it("stays false on bindtouchstart when trackPressed is false", () => {
+      const { result } = renderHook(() => usePressTap({ trackPressed: false }));
+
+      act(() => {
+        result.current.bindtouchstart(fakeEvent);
+      });
+
+      expect(result.current.pressed).toBe(false);
+    });
+
     it("becomes false on bindtouchcancel", () => {
       const { result } = renderHook(() => usePressTap());
 

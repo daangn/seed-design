@@ -10,6 +10,12 @@ type PressStateHandler = TouchHandler & (() => void);
 
 export interface UsePressTapOptions {
   disabled?: boolean;
+  /**
+   * `false`이면 touch로 `pressed`를 바꾸지 않아 눌림 표시가 없는 요소가 touch마다 다시 렌더링되지 않습니다.
+   * tap 처리는 그대로입니다.
+   * @default true
+   */
+  trackPressed?: boolean;
   onTap?: TouchHandler;
   mainThreadOnTap?: MainThreadBindtap;
   /**
@@ -52,6 +58,7 @@ export interface UsePressTapReturn {
 export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn {
   const {
     disabled = false,
+    trackPressed = true,
     onTap,
     mainThreadOnTap,
     mainThreadOnTouchStart,
@@ -66,7 +73,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
 
   const press = useMemoizedFn(() => {
     "background only";
-    if (disabled) return;
+    if (disabled || !trackPressed) return;
     setPressed(true);
   });
 
