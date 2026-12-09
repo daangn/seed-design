@@ -24,18 +24,22 @@ export function getAccordionInstance(value: Pick<UseAccordionReturn, "toggle">) 
  */
 export function useAccordionRoot(props: UseAccordionProps, subscribe: boolean): UseAccordionReturn {
   const { values: valuesProp, defaultValues, onValuesChange, disabled, multiple } = props;
+
   const { instance, api, options, state } = accordionParts.useRoot(
     { values: valuesProp, defaultValues, onValuesChange, disabled, multiple },
     { subscribe },
   );
+
   const { disabled: isDisabled, multiple: isMultiple } = accordionPrimitive.definition.slots.root(
     state,
     options,
   );
+
   const rawValues = state.values;
   // Memoize to avoid allocating a new single-mode slice on every render.
   const values = React.useMemo(() => getOpenValues(rawValues, isMultiple), [rawValues, isMultiple]);
   const isOpen = React.useCallback((value: string) => values.includes(value), [values]);
+
   const toggle = React.useCallback(
     (value: string) => {
       "background only";
@@ -43,6 +47,7 @@ export function useAccordionRoot(props: UseAccordionProps, subscribe: boolean): 
     },
     [api],
   );
+
   React.useState(() => accordionParts.attachInstance(toggle, instance));
 
   return React.useMemo(
@@ -56,9 +61,11 @@ export const AccordionContext = React.createContext<UseAccordionContext | null>(
 /** Reads the Provider value without subscribing to `values` so sibling items skip re-renders. */
 export function useAccordionRootContext(): UseAccordionContext {
   const context = React.useContext(AccordionContext);
+
   if (!context) {
     throw new Error("useAccordionContext must be used within an AccordionRoot");
   }
+
   return context;
 }
 

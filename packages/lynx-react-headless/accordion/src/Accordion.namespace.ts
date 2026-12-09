@@ -5,6 +5,7 @@ export {
   AccordionTrigger as Trigger,
   AccordionContent as Content,
 } from "./Accordion.jsx";
+
 export type {
   AccordionRootProps as RootProps,
   AccordionItemProps as ItemProps,

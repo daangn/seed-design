@@ -51,6 +51,7 @@ export function useAccordion(props: UseAccordionProps) {
 
       const prevValue =
         enabledValues[currentIndex - 1 < 0 ? enabledValues.length - 1 : currentIndex - 1];
+
       if (!prevValue) return;
 
       focusTriggerByValue(prevValue);
@@ -66,6 +67,7 @@ export function useAccordion(props: UseAccordionProps) {
 
       const nextValue =
         enabledValues[currentIndex + 1 >= enabledValues.length ? 0 : currentIndex + 1];
+
       if (!nextValue) return;
 
       focusTriggerByValue(nextValue);
