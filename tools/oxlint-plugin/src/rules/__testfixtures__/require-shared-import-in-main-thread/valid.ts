@@ -1,0 +1,21 @@
+import { runOnBackground } from "@lynx-js/react";
+import type { Progress } from "./engine";
+import { type Easing, settle } from "./engine";
+import * as Geometry from "./shape";
+import { Shape } from "./shape";
+import { clamp } from "@seed-design/utils";
+import { ease } from "./engine" with { runtime: "shared" };
+
+export function onScrollMT(value: number, easing: Easing): Progress {
+  "main thread";
+  const shape: Shape = { size: value };
+  const point: Geometry.Shape = { size: ease(shape.size) };
+  const next: typeof point = { size: easing(point.size) };
+  runOnBackground(() => {})();
+  return { value: next.size };
+}
+
+export function onTap(value: number) {
+  "background only";
+  return settle(clamp(value, 0, 1));
+}
