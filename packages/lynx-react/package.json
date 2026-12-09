@@ -95,7 +95,6 @@
     "@seed-design/lynx-react-toggle": "^1.0.2",
     "@seed-design/lynx-react-use-press-tap": "^1.0.2",
     "@seed-design/lynx-react-use-safe-area": "^1.2.0",
-    "@seed-design/lynx-react-image": "^1.0.2",
-    "@seed-design/headless-core": "0.0.0"
+    "@seed-design/lynx-react-image": "^1.0.2"
   }
 }

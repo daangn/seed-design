@@ -36,6 +36,7 @@ const attachmentReorderablePackageRanges = {
   "@seed-design/lynx-react-sortable": "^1.0.0",
 };
 
+// `resolveFieldSlots` ships in @seed-design/lynx-react 1.7.0.
 const fieldSlotsPackageRanges = {
   ...lynxSeedPackageRanges,
   "@seed-design/lynx-react": "^1.7.0",
