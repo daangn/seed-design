@@ -59,7 +59,7 @@ describe("Checkbox.Root", () => {
     expect(root()).toHaveAttribute("accessibility-value", "checked");
   });
 
-  it("keeps the controlled value until the parent applies its own transform", () => {
+  it("keeps the controlled value until the parent applies its own transform", async () => {
     const onCheckedChange = rs.fn();
     function Parent() {
       const [checked, setChecked] = useState(false);
@@ -82,6 +82,8 @@ describe("Checkbox.Root", () => {
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
     expect(root()).toHaveTextContent("checked=false");
+    // A controlled change stays pending within the same tick; real taps are separated by a microtask flush.
+    await Promise.resolve();
 
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
