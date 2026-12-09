@@ -14,6 +14,7 @@ function root() {
 
 function FocusInput() {
   const { focused, disabled, readOnly, invalid, required, setFocused } = useFieldContext();
+
   return (
     <view
       className="input"
@@ -49,20 +50,25 @@ describe("Field.Root", () => {
 
   it("keeps rootRef on the native root when the forwarded ref is replaced", () => {
     let context: UseFieldContext | null = null;
+
     function Capture() {
       context = useFieldContext();
       return null;
     }
+
     const first = createRef<NodesRef>();
     const second = createRef<NodesRef>();
+
     function Parent() {
       const [ref, setRef] = useState(() => first);
+
       return (
         <Field.Root ref={ref} className="field" bindtap={() => setRef(second)}>
           <Capture />
         </Field.Root>
       );
     }
+
     render(<Parent />);
 
     expect(first.current).toBeTruthy();
@@ -98,6 +104,7 @@ describe("useFieldContext", () => {
       useFieldContext();
       return null;
     }
+
     expect(() => render(<Strict />)).toThrow();
     expect(() => render(<Field.Label>이름</Field.Label>)).toThrow();
     expect(() => render(<Field.Description>설명</Field.Description>)).toThrow();
@@ -109,13 +116,14 @@ describe("useFieldContext", () => {
       const field = useFieldContext({ strict: false });
       return <text className="optional">{field === null ? "none" : "field"}</text>;
     }
+
     render(<Optional />);
 
     expect(elementTree.root?.querySelector(".optional")).toHaveTextContent("none");
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshots render and commit counts. Renders on both threads like a device; mount includes hydration.
 describe("Field render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -138,9 +146,11 @@ describe("Field render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -159,10 +169,12 @@ describe("Field render scenarios", () => {
     expect(input()).toHaveTextContent("invalid=true");
     await expectRenderSnapshot(() => view.rerender(<Example invalid disabled />), "disabled");
     expect(input()).toHaveAttribute("accessibility-traits", "disabled");
+
     await expectRenderSnapshot(
       () => view.rerender(<Example invalid disabled readOnly required />),
       "readOnly and required",
     );
+
     expect(input()).toHaveTextContent("readOnly=true invalid=true required=true");
   });
 });

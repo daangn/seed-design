@@ -21,6 +21,7 @@ export const FieldRoot = forwardRef<HTMLDivElement, FieldRootProps>((props, ref)
     readOnly,
     name,
   });
+
   const mergedProps = mergeProps(api.rootProps, otherProps);
 
   return (
@@ -29,6 +30,7 @@ export const FieldRoot = forwardRef<HTMLDivElement, FieldRootProps>((props, ref)
     </FieldProvider>
   );
 });
+
 FieldRoot.displayName = "FieldRoot";
 
 export interface FieldLabelProps extends PrimitiveProps, React.HTMLAttributes<HTMLLabelElement> {}
@@ -38,6 +40,7 @@ export const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>((props, 
   const mergedProps = mergeProps(labelProps, props);
   return <Primitive.label ref={composeRefs(refs.label, ref)} {...mergedProps} />;
 });
+
 FieldLabel.displayName = "FieldLabel";
 
 export interface FieldDescriptionProps
@@ -49,6 +52,7 @@ export const FieldDescription = forwardRef<HTMLSpanElement, FieldDescriptionProp
 
   return <Primitive.span ref={composeRefs(refs.description, ref)} {...mergedProps} />;
 });
+
 FieldDescription.displayName = "FieldDescription";
 
 export interface FieldErrorMessageProps
@@ -61,4 +65,5 @@ export const FieldErrorMessage = forwardRef<HTMLDivElement, FieldErrorMessagePro
     return <Primitive.div ref={composeRefs(refs.errorMessage, ref)} {...mergedProps} />;
   },
 );
+
 FieldErrorMessage.displayName = "FieldErrorMessage";
