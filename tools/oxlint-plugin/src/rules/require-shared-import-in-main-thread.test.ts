@@ -6,13 +6,13 @@ describe("seed/require-shared-import-in-main-thread", () => {
     const { files, diagnostics } = lintFixture("require-shared-import-in-main-thread");
 
     expect(files).toBe(4);
-    // ease is called from a nested function inside the main thread function.
+    // clamp on line 11 is called from a nested function inside the main thread function.
     expect(diagnostics).toEqual([
-      "invalid.ts:7 clamp",
-      "invalid.ts:12 ease",
-      "invalid.ts:13 Engine",
-      "invalid.ts:18 format",
-      "invalid.ts:18 Spring",
+      "invalid.ts:6 clamp",
+      "invalid.ts:11 clamp",
+      "invalid.ts:12 Utils",
+      "invalid.ts:17 format",
+      "invalid.ts:17 Spring",
     ]);
   });
 });

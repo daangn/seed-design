@@ -21,6 +21,7 @@
 - ref → `forwardRef`에서 null ref를 Lynx primitive에 넘기지 않는다. `{...(ref ? { ref } : {})}`로 있을 때만 전달한다.
 - CSS `inherit` → Lynx가 지원하지 않는다. 필요한 값은 요소에 직접 적용한다.
 - `.at()`·`toSorted()` 같은 ES2022+ 배열 메서드, `Object.hasOwn`, `URL`·`URLSearchParams`, `Intl.DateTimeFormat` 등은 일부 Lynx 런타임과 Android에 없다 → 메시지가 알려 주는 대체 코드를 쓴다. `seed/no-unsupported-lynx-runtime-api`가 막는다. Node에서 도는 테스트 파일은 제외한다. 기기에서 새 미지원 API를 발견하면 이 규칙 목록에 추가한다.
+- `"main thread"` 함수에서 directive 없는 일반 함수를 호출하려면 그 import에 `with { runtime: "shared" }`를 붙인다(ReactLynx 「Cross-thread Shared Modules」). 없으면 main thread에 함수가 없어 기기에서만 깨진다. import한 함수 자체가 `"main thread"` 함수이거나, 상수만 읽거나, `runOnBackground` 인자 안에서 호출하면 필요 없다. `seed/require-shared-import-in-main-thread`가 `@seed-design/*` import의 호출만 막는다 → 상대 경로 import와 barrel 재export를 거친 함수는 직접 확인한다.
 
 ### 파일과 공개 API
 

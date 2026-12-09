@@ -60,11 +60,12 @@ function isInBackground(identifier: ESTree.Node, fn: FunctionNode) {
   return false;
 }
 
-// Only workspace packages and relative modules. `@lynx-js/*` ships APIs meant
-// for the main thread, and an allowlist of them would drift. Third-party
+// Only workspace packages. Relative modules often export `'main thread'`
+// functions, which need no attribute, and this file alone cannot tell them
+// apart. `@lynx-js/*` ships APIs meant for the main thread, and third-party
 // packages are out of scope.
 function isCheckedSource(source: string) {
-  return source.startsWith("@seed-design/") || source.startsWith(".");
+  return source.startsWith("@seed-design/");
 }
 
 function isShared(declaration: ESTree.ImportDeclaration) {
@@ -75,15 +76,14 @@ function isShared(declaration: ESTree.ImportDeclaration) {
   );
 }
 
-// Only the import in the current file is read, so two cases are out of reach:
-// re-exports through a barrel file, and imported functions that declare
-// `'main thread'` themselves, which need no attribute but are still reported.
+// Only the import in the current file is read, so re-exports through a barrel
+// file are not followed.
 export default defineRule({
   meta: {
     type: "problem",
     docs: {
       description:
-        "Require `with { runtime: \"shared\" }` on imports that `'main thread'` functions use (https://lynxjs.org/react/main-thread-script#cross-thread-shared-modules).",
+        "Require `with { runtime: \"shared\" }` on imports that `'main thread'` functions use (packages/lynx-react/AGENTS.md).",
     },
     messages: {
       missingShared:

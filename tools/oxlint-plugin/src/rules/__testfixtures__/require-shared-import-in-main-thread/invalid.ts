@@ -1,6 +1,5 @@
-import { clamp } from "@seed-design/utils";
-import * as Engine from "./engine";
-import { ease, format, Spring } from "./engine";
+import { clamp, format, Spring } from "@seed-design/utils";
+import * as Utils from "@seed-design/utils";
 
 export function onScrollMT(value: number) {
   "main thread";
@@ -9,8 +8,8 @@ export function onScrollMT(value: number) {
 
 export const onTouchMoveMT = (value: number) => {
   "main thread";
-  const step = () => ease(value);
-  return Engine.settle(step());
+  const step = () => clamp(value, 0, 1);
+  return Utils.round(step());
 };
 
 export function onTouchEndMT(value: number) {
