@@ -61,6 +61,8 @@ export interface ComposedPrimitive<
   ) => PrimitiveBuilder<Options & ExtraOptions, State, Uses, DetailsMap, Api, Slots>;
 }
 
+type Override<Base, Extra> = Omit<Base, keyof Extra> & Extra;
+
 export interface PrimitiveBuilder<
   Options,
   State extends object,
@@ -85,14 +87,14 @@ export interface PrimitiveBuilder<
     api?: (
       uses: Uses & { base: BaseApi },
       context: ComposedContext<Options, State, DetailsMap>,
-    ) => Api;
+    ) => Api extends (...args: never[]) => unknown ? never : Api;
     slots?: Slots;
   }) => ComposedPrimitive<
     Options,
     State,
     Uses,
-    BaseApi & Api,
-    BaseSlots & (string extends keyof Slots ? {} : Slots),
+    Override<BaseApi, Api>,
+    Override<BaseSlots, string extends keyof Slots ? {} : Slots>,
     DetailsMap
   >;
 }

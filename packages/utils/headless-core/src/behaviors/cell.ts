@@ -68,7 +68,12 @@ export function cell<Key extends string, Options, Value, Details>(
 
   return {
     name: key,
-    state: (options: Options) => slice(value(options) ?? defaultValue(options) ?? fallback),
+    state: (options: Options) => {
+      const controlled = value(options);
+      if (controlled !== undefined) return slice(controlled);
+      const initial = defaultValue(options);
+      return slice(initial !== undefined ? initial : fallback);
+    },
     controlled: (options: Options): Partial<Record<Key, Value>> => {
       const controlled = value(options);
       return controlled === undefined ? EMPTY : slice(controlled);
