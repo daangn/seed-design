@@ -61,6 +61,7 @@ export function definePrimitive<
 
   function create(initialOptions: Options): PrimitiveInstance<Options, State, Api> {
     let options = initialOptions;
+    let lastOptions = initialOptions;
     let held = definition.state(initialOptions);
     let lastControlled = controlled?.(initialOptions) ?? {};
     let pending: Partial<State> = {};
@@ -173,8 +174,18 @@ export function definePrimitive<
       const pendingChanged = clearPending();
       const current = controlled?.(options) ?? {};
 
+      const optionsChanged =
+        options !== null &&
+        typeof options === "object" &&
+        lastOptions !== null &&
+        typeof lastOptions === "object"
+          ? !shallowEqual(options, lastOptions)
+          : !Object.is(options, lastOptions);
+
+      lastOptions = options;
+
       if (shallowEqual(current, lastControlled)) {
-        if (pendingChanged) notify();
+        if (pendingChanged || optionsChanged) notify();
         return;
       }
 
@@ -182,7 +193,7 @@ export function definePrimitive<
       lastControlled = current;
       const patch = derive?.(previous, { ...held, ...current });
       const wrote = patch ? write(patch) : false;
-      if (!wrote && pendingChanged) notify();
+      if (!wrote) notify();
     };
 
     const api = definition.api({ options: () => options, get, set, change });
