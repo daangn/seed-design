@@ -1,5 +1,5 @@
 import { aggregate, makeEvent, type DomainEvent, type Stack } from "@stackflow/core";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { appBarAnatomy } from "../AppBar/anatomy";
 import { appScreenAnatomy } from "../AppScreen/anatomy";
@@ -14,6 +14,8 @@ mock.module("@stackflow/react", () => ({ useStack: () => currentStack }));
 
 const { useGlobalInteraction } = await import("./useGlobalInteraction");
 const { findTransitionTargets, setIdlePositions } = await import("./dom");
+const { useSwipeBack } = await import("./useSwipeBack");
+const { GlobalInteractionProvider } = await import("./useGlobalInteractionContext");
 
 // happy-dom ships no WAAPI. A `finished` that never settles models an
 // animation that is still in flight, which is all these tests need.
@@ -155,5 +157,107 @@ describe("useGlobalInteraction — settle safety-net", () => {
     // The WAAPI pop animation owns the unwind from here — the safety-net must
     // stay out of the way until everything settles.
     expect(getByTestId("a1-layer").style.transform).toBe("translate3d(-30%, 0, 0)");
+  });
+});
+
+// ─── Swipe back gesture ─────────────────────────────────────────────────────
+
+function isAppBarScrub(el: Element, options: unknown) {
+  return (
+    el instanceof HTMLElement &&
+    el.dataset["part"] === appBarAnatomy.background &&
+    (options as KeyframeAnimationOptions | undefined)?.fill === "forwards" &&
+    (options as KeyframeAnimationOptions | undefined)?.duration === 1
+  );
+}
+
+function countAppBarScrubs() {
+  const calls = { count: 0 };
+  const original = Element.prototype.animate;
+  Element.prototype.animate = function (this: Element, keyframes, options) {
+    if (isAppBarScrub(this, options)) calls.count += 1;
+    return original.call(this, keyframes, options);
+  } as Element["animate"];
+  return { calls, restore: () => (Element.prototype.animate = original) };
+}
+
+function nextFrame() {
+  return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+}
+
+describe("useGlobalInteraction — swipe back", () => {
+  beforeEach(() => {
+    currentStack = stackAfter();
+  });
+
+  it("ignores a move that arrives after the gesture ended", () => {
+    let api: ReturnType<typeof useGlobalInteraction> | undefined;
+    function ApiHarness() {
+      const value = useGlobalInteraction();
+      api = value;
+      const visible = currentStack.activities.filter((a) => a.transitionState !== "exit-done");
+      return (
+        <div ref={value.stackRef} data-testid="stack">
+          {visible.map((activity) => (
+            <ActivityMarkup key={activity.id} id={activity.id} isTop={activity.isTop} />
+          ))}
+        </div>
+      );
+    }
+    render(<ApiHarness />);
+    if (!api) throw new Error("harness did not render");
+
+    api.startSwipeBack({ x0: 0, t0: 0 });
+    api.endSwipeBack();
+
+    const { calls, restore } = countAppBarScrubs();
+    try {
+      api.moveSwipeBack({ x: 100, t: 16 });
+    } finally {
+      restore();
+    }
+
+    expect(calls.count).toBe(0);
+  });
+
+  it("drops a pending move when the touch ends before its frame", async () => {
+    const onSwipeBackMove = mock();
+    const onSwipeBackEnd = mock();
+
+    function Edge() {
+      const { edgeProps } = useSwipeBack({ onSwipeBackMove, onSwipeBackEnd });
+      return <div data-testid="edge" {...edgeProps} />;
+    }
+    function SwipeHarness() {
+      const value = useGlobalInteraction();
+      const visible = currentStack.activities.filter((a) => a.transitionState !== "exit-done");
+      return (
+        <GlobalInteractionProvider value={value}>
+          <div ref={value.stackRef}>
+            {visible.map((activity) => (
+              <ActivityMarkup key={activity.id} id={activity.id} isTop={activity.isTop} />
+            ))}
+          </div>
+          <Edge />
+        </GlobalInteractionProvider>
+      );
+    }
+
+    const { getByTestId } = render(<SwipeHarness />);
+    const edge = getByTestId("edge");
+
+    const { calls, restore } = countAppBarScrubs();
+    try {
+      fireEvent.touchStart(edge, { touches: [{ clientX: 5, clientY: 400 }] });
+      fireEvent.touchMove(edge, { touches: [{ clientX: 100, clientY: 400 }] });
+      fireEvent.touchEnd(edge, { touches: [] });
+      await nextFrame();
+    } finally {
+      restore();
+    }
+
+    expect(onSwipeBackEnd).toHaveBeenCalledTimes(1);
+    expect(onSwipeBackMove).not.toHaveBeenCalled();
+    expect(calls.count).toBe(0);
   });
 });

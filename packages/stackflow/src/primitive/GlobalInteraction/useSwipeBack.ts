@@ -33,13 +33,22 @@ export function useSwipeBack(props: UseSwipeBackProps) {
   const { startSwipeBack, moveSwipeBack, endSwipeBack, resetSwipeBack } =
     useGlobalInteractionContext();
 
-  const rAFLockRef = useRef(false);
+  // Non-null also serves as the one-move-per-frame lock.
+  const moveRAFRef = useRef<number | null>(null);
+
+  const cancelPendingMove = useCallbackRef(() => {
+    if (moveRAFRef.current !== null) {
+      cancelAnimationFrame(moveRAFRef.current);
+      moveRAFRef.current = null;
+    }
+  });
 
   useEffect(() => {
     return () => {
+      cancelPendingMove();
       resetSwipeBack();
     };
-  }, [resetSwipeBack]);
+  }, [resetSwipeBack, cancelPendingMove]);
 
   return useMemo(
     () => ({
@@ -61,18 +70,18 @@ export function useSwipeBack(props: UseSwipeBackProps) {
           }
           const x0 = e.touches[0].clientX;
           const t0 = Date.now();
+          cancelPendingMove();
           startSwipeBack({ x0, t0 });
           onSwipeStart();
         },
         onTouchMove: (e: React.TouchEvent) => {
           // rAF lock: process at most once per animation frame
-          if (rAFLockRef.current) return;
-          rAFLockRef.current = true;
+          if (moveRAFRef.current !== null) return;
           const x = e.touches[0].clientX;
           const t = Date.now();
-          requestAnimationFrame(() => {
+          moveRAFRef.current = requestAnimationFrame(() => {
+            moveRAFRef.current = null;
             const ctx = moveSwipeBack({ x, t });
-            rAFLockRef.current = false;
             onSwipeMove({
               displacement: ctx.displacement,
               displacementRatio: ctx.displacementRatio,
@@ -80,10 +89,12 @@ export function useSwipeBack(props: UseSwipeBackProps) {
           });
         },
         onTouchEnd: () => {
+          cancelPendingMove();
           const swiped = endSwipeBack({ displacementRatioThreshold, velocityThreshold });
           onSwipeEnd({ swiped });
         },
         onTouchCancel: () => {
+          cancelPendingMove();
           const swiped = endSwipeBack({ displacementRatioThreshold, velocityThreshold });
           onSwipeEnd({ swiped });
         },
@@ -96,6 +107,7 @@ export function useSwipeBack(props: UseSwipeBackProps) {
       onSwipeStart,
       onSwipeMove,
       onSwipeEnd,
+      cancelPendingMove,
       displacementRatioThreshold,
       velocityThreshold,
     ],
