@@ -22,10 +22,12 @@ function getRenderedRoot() {
 function stubInvoke(ref: { current: NodesRef | null }) {
   const calls: InvokeCall[] = [];
   if (!ref.current) throw new Error("Expected native input ref to exist.");
+
   ref.current.invoke = ((call: InvokeCall) => {
     calls.push(call);
     return { exec: () => {} };
   }) as unknown as NodesRef["invoke"];
+
   return calls;
 }
 
@@ -53,6 +55,7 @@ function renderSegments(
 ) {
   const onValueChange = rs.fn();
   const refs = lengths.map(() => createRef<NodesRef>());
+
   render(
     <SegmentedTextInput.Root onValueChange={onValueChange}>
       {lengths.map((length, i) => (
@@ -67,6 +70,7 @@ function renderSegments(
       ))}
     </SegmentedTextInput.Root>,
   );
+
   return { refs, calls: refs.map(stubInvoke), onValueChange };
 }
 
@@ -90,9 +94,11 @@ describe("SegmentedTextInput", () => {
     await Promise.resolve();
 
     expect(onValueChange).toHaveBeenLastCalledWith(["12", "34", ""]);
+
     expect(calls[1]).toContainEqual(
       expect.objectContaining({ method: "setValue", params: { value: "34" } }),
     );
+
     expect(calls[2]).toEqual([{ method: "focus" }]);
   });
 
@@ -107,6 +113,7 @@ describe("SegmentedTextInput", () => {
 
     const root = getRenderedRoot();
     expect(root.querySelector("input")).toBeNull();
+
     expect(Array.from(root.querySelectorAll("text"), (text) => text.textContent)).toEqual([
       "12",
       "••",
@@ -117,11 +124,14 @@ describe("SegmentedTextInput", () => {
   it("keeps the Field focused while focus moves between segments", () => {
     rs.useFakeTimers();
     const focusedStates: boolean[] = [];
+
     function FieldFocusProbe() {
       focusedStates.push(useFieldContext().focused);
       return null;
     }
+
     const refs = [createRef<NodesRef>(), createRef<NodesRef>()];
+
     render(
       <FieldRoot>
         <SegmentedTextInput.Root>
@@ -146,11 +156,14 @@ describe("SegmentedTextInput", () => {
 
   it("releases the Field focus when the focused segment unmounts without a blur", () => {
     const focusedStates: boolean[] = [];
+
     function FieldFocusProbe() {
       focusedStates.push(useFieldContext().focused);
       return null;
     }
+
     const ref = createRef<NodesRef>();
+
     const tree = (showSecond: boolean) => (
       <FieldRoot>
         <SegmentedTextInput.Root>
@@ -162,6 +175,7 @@ describe("SegmentedTextInput", () => {
         <FieldFocusProbe />
       </FieldRoot>
     );
+
     const { rerender } = render(tree(true));
 
     fireNativeEvent(ref, "focus", { value: "" });
@@ -228,7 +242,7 @@ describe("SegmentedTextInput render scenarios", () => {
     );
   }
 
-  // dual-thread render의 ref는 testing-library `fireEvent`가 찾지 못하는 `<input>`을 가리킨다. element에 직접 보낸다.
+  // In dual-thread renders, testing-library fireEvent cannot locate `<input>` via ref, so dispatch directly on the element.
   function fire(index: number, eventName: string, detail: object) {
     const input = getRenderedRoot().querySelectorAll("input")[index];
     const EventConstructor = getRenderedRoot().ownerDocument.defaultView?.CustomEvent;
@@ -254,25 +268,30 @@ describe("SegmentedTextInput render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled with %i segments", async (count) => {
     const onValueChange = rs.fn();
     const view = await mount(<Example count={count} onValueChange={onValueChange} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={count} onValueChange={onValueChange} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fire(0, "focus", { value: "" }), "focus");
     await expectRenderSnapshot(() => type(0, "1"), "type one digit");
     await expectRenderSnapshot(() => type(0, "12"), "fill first segment");
     await expectRenderSnapshot(() => type(0, "123"), "type past length");
     await expectRenderSnapshot(() => type(1, "3456"), "paste across segments");
     await expectRenderSnapshot(() => fire(0, "blur", { value: "12" }), "blur");
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       Array.from({ length: count }, (_, i) => ["12", "34", "56"][i] ?? ""),
     );
@@ -280,11 +299,13 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("controlled by a parent state", async () => {
     let latest: string[] = [];
+
     function Parent() {
       const [value, setValue] = useState<string[]>([]);
       latest = value;
       return <Example count={3} value={value} onValueChange={setValue} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => type(0, "1"), "type one digit");
     expect(latest).toEqual(["1", "", ""]);
@@ -292,10 +313,12 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("controlled value prop change", async () => {
     const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={3} readOnly value={["12", "34", ""]} />),
       "change value",
     );
+
     expect(texts()).toEqual(["12", "34", ""]);
   });
 
@@ -308,10 +331,12 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("read-only", async () => {
     const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={3} value={["12", "", ""]} />),
       "make editable",
     );
+
     expect(elementTree.root?.querySelectorAll("input")).toHaveLength(3);
   });
 });

@@ -10,7 +10,7 @@ import {
 
 export interface UseSegmentedTextInputProps {
   /**
-   * 입력 Segment 순서대로 나열한 값입니다. 정적 Segment는 포함하지 않습니다.
+   * Values in input segment order. Excludes static segments.
    */
   value?: string[];
   /**
@@ -19,28 +19,28 @@ export interface UseSegmentedTextInputProps {
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * Inherits from `FieldRoot` when omitted.
    * @default false
    */
   required?: boolean;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * Inherits from `FieldRoot` when omitted.
    * @default false
    */
   disabled?: boolean;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * Inherits from `FieldRoot` when omitted.
    * @default false
    */
   readOnly?: boolean;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * Inherits from `FieldRoot` when omitted.
    * @default false
    */
   invalid?: boolean;
 }
 
-/** 입력 Segment가 렌더링마다 Root에 알리는 설정입니다. 붙여넣기 분배와 focus 이동에 씁니다. */
+/** Per-segment registration metadata updated on render for paste distribution and focus movement. */
 export interface SegmentedTextInputSegmentEntry {
   length: number;
   masked: boolean;
@@ -49,28 +49,28 @@ export interface SegmentedTextInputSegmentEntry {
 }
 
 export interface UseSegmentedTextInputReturn {
-  /** Root native `<view>`의 ref입니다. 각 Segment가 키보드 회피의 입력 영역으로 씁니다. */
+  /** Ref to the root native `<view>`, used by segments for keyboard-avoiding bounds. */
   rootRef: RefObject<NodesRef | null>;
   values: string[];
   /**
-   * `values`를 구독하는 store입니다. Segment처럼 자기 값만 필요한 요소는 `useSyncExternalStore`로
-   * 구독해 값이 바뀐 Segment만 렌더링되게 합니다.
+   * Store backing `values`. Consumers that only need a single segment value subscribe via
+   * `useSyncExternalStore` so only the changed segment rerenders.
    */
   valuesStore: ValueStore<string[]>;
-  /** 입력 Segment 중 하나라도 focus되어 있는지 여부입니다. `FieldRoot` 안에서는 Field에도 알립니다. */
+  /** Whether any input segment is focused. Also reported to `FieldRoot` when present. */
   focused: boolean;
   required: boolean;
   disabled: boolean;
   readOnly: boolean;
   invalid: boolean;
-  /** 입력 Segment의 값 위치를 정합니다. 처음 렌더링한 순서대로 자리를 받습니다. */
+  /** Assigns a value index to an input segment in first-render order. */
   claimSegment: (key: object) => number;
   releaseSegment: (key: object) => void;
   getSegmentIndex: (key: object) => number;
   updateSegment: (key: object, entry: SegmentedTextInputSegmentEntry) => void;
-  /** 여러 Segment의 값을 한 번에 바꿉니다. key는 입력 Segment의 순서입니다. */
+  /** Updates multiple segment values at once, keyed by input segment index. */
   setSegmentValues: (updates: Record<number, string>) => void;
-  /** `startIndex` Segment부터 `text`를 차례로 채우고, 다 채운 Segment 다음으로 focus를 옮깁니다. */
+  /** Distributes `text` starting at `startIndex` and moves focus past filled segments. */
   distribute: (startIndex: number, text: string) => void;
   focusSegment: (index: number) => void;
   setSegmentFocused: (key: object, focused: boolean) => void;
@@ -79,8 +79,8 @@ export interface UseSegmentedTextInputReturn {
 /**
  * @platform Lynx
  *
- * SegmentedTextInput Root의 값·상태와 Segment 등록부를 만듭니다. 값은 입력 Segment 순서대로 나열한
- * `string[]`이고, Segment의 순서는 처음 렌더링한 순서입니다.
+ * Manages SegmentedTextInput root values, state, and segment registry.
+ * Values are ordered as `string[]` matching the segments' first-render order.
  */
 export function useSegmentedTextInput(
   props: UseSegmentedTextInputProps,
@@ -96,13 +96,14 @@ export function useSegmentedTextInput(
     defaultValue: props.defaultValue ?? [],
     onChange: props.onValueChange,
   });
+
   const valuesStore = useValueStore(values);
   const valuesRef = useRef(values);
   valuesRef.current = values;
 
   const rootRef = useRef<NodesRef | null>(null);
 
-  // Segment 사이로 focus가 옮겨 갈 때 blur와 focus가 따로 와도 focus 상태가 깜빡이지 않게 한다.
+  // Keep focused state from flickering when blur and focus fire separately between segments.
   const focusedKeysRef = useRef(new Set<object>());
   const [focused, setFocused] = useState(false);
   const fieldSetFocusedRef = useRef(fieldContext?.setFocused);
@@ -121,11 +122,13 @@ export function useSegmentedTextInput(
   const releaseSegment = useCallback((key: object) => {
     orderRef.current = orderRef.current.filter((segmentKey) => segmentKey !== key);
     entriesRef.current.delete(key);
-    // focus된 채 unmount된 Segment에는 blur가 오지 않을 수 있다.
+
+    // Unmounting a focused segment may not fire blur.
     if (focusedKeysRef.current.delete(key) && focusedKeysRef.current.size === 0) {
       setFocused(false);
       fieldSetFocusedRef.current?.(false);
     }
+
     invalidateOrder();
   }, []);
 
@@ -197,6 +200,7 @@ export function useSegmentedTextInput(
     }
 
     focusedKeysRef.current.delete(key);
+
     setTimeout(() => {
       "background only";
       if (focusedKeysRef.current.size > 0) return;

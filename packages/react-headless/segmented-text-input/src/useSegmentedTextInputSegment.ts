@@ -14,11 +14,11 @@ import { useSegmentedTextInputContext } from "./useSegmentedTextInputContext";
 
 export interface UseSegmentedTextInputSegmentProps {
   /**
-   * 자리 수. 자동완성 값이 잘리지 않도록 네이티브 `maxLength` 대신 JS로 제한한다.
+   * Character length. Enforced in JS rather than native `maxLength` so autofill values are not truncated.
    */
   length: number;
   /**
-   * 값을 가린다. `type="password"`로 렌더링하고, 가린 값 안에서 caret을 옮길 수 없도록 caret을 항상 끝에 둔다.
+   * Masks the value. Renders as `type="password"` and keeps the caret at the end.
    * @default false
    */
   masked?: boolean;
@@ -27,12 +27,12 @@ export interface UseSegmentedTextInputSegmentProps {
    */
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   /**
-   * `"bday"`면 자동완성·붙여넣기한 날짜를 `length`에 맞춰 정규화한다(6 → `yyMMdd`, 8 → `yyyyMMdd`).
-   * masked Segment의 기본값은 `"off"`다.
+   * When `"bday"`, normalizes autofilled or pasted dates to `length` (6 -> `yyMMdd`, 8 -> `yyyyMMdd`).
+   * Defaults to `"off"` for masked segments.
    */
   autoComplete?: string;
   /**
-   * 입력값을 정규화한다. 기본값은 `inputMode`가 `"numeric"`일 때 숫자 외 문자를 지우고, 그 밖에는 그대로 둔다.
+   * Normalizes input values. Defaults to stripping non-digits when `inputMode` is `"numeric"`, otherwise identity.
    */
   normalize?: (value: string) => string;
 }
@@ -64,16 +64,17 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
   const composedValueRef = useRef<string | null>(null);
 
   const { registerSegment, invalidateSegments } = ctx;
+
   useLayoutEffect(
     () => registerSegment(segmentId, { length }),
     [registerSegment, segmentId, length],
   );
 
-  // Segment가 등록·해제 없이 자리만 바뀌면 값 위치를 다시 센다.
+  // Recompute value positions if a segment moves without mounting or unmounting.
   useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el) return;
-    // Root의 ref는 자식 layout effect보다 늦게 붙을 수 있어 input이 속한 문서에서 찾는다.
+    // Root ref may attach after child layout effects, so query from the input's root node.
     const segments = getSegmentElements(el.getRootNode() as ParentNode, ctx.rootId);
     if (segments.indexOf(el) !== index) invalidateSegments();
   });
@@ -81,8 +82,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
   const latest = useRef({ value, length, normalize });
   latest.current = { value, length, normalize };
 
-  // 붙여넣기·자동완성이 아닌 한 글자 입력은 브라우저가 반영하기 전에 막는다.
-  // 막으면 caret과 값이 그대로 남는다.
+  // Block single-character edits before the browser applies them so the caret and value stay intact.
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
@@ -96,6 +96,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
       if (event.isComposing || event.inputType !== "insertText" || event.data == null) return;
 
       const data = normalize(event.data);
+
       if (data === "" || value.length - (end - start) + data.length > length) {
         event.preventDefault();
       }
@@ -108,6 +109,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
     const el = inputRef.current;
+
     if (el && !el.hasAttribute("aria-label") && !el.hasAttribute("aria-labelledby")) {
       console.warn(
         "SegmentedTextInputSegment: Please provide `aria-label` or `aria-labelledby` for each input segment so that assistive technologies can tell the segments apart.",
@@ -116,8 +118,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
   }, []);
 
   /**
-   * `text`를 `startIndex` Segment부터 차례로 채운다. masked·readOnly·disabled Segment 앞에서 멈추고,
-   * 다 채운 Segment 다음으로 focus를 옮긴다.
+   * Distributes `text` across segments starting from `startEl`, stopping before masked, readOnly, or disabled segments.
    */
   const distribute = (startEl: HTMLInputElement, text: string) => {
     const segments = ctx.getSegments();
@@ -144,7 +145,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
     const next = normalize(raw);
 
     if (next.length > length) {
-      // beforeinput에서 막지 못한 입력(IME 등)은 이전 값과 caret으로 되돌린다.
+      // Revert inputs that bypassed beforeinput (e.g. IME) to the previous value and caret.
       el.value = value;
       if (snapshot) el.setSelectionRange(snapshot.start, snapshot.end);
       return;
@@ -170,6 +171,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
       const date = normalizeBirthDate(text, length, { allowCompact: false });
       if (date) return { text: date, replaceAll: true };
     }
+
     return { text: normalize(text), replaceAll: false };
   };
 
@@ -201,12 +203,12 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
         const raw = el.value;
 
         if (composingRef.current || (event.nativeEvent as InputEvent).isComposing) {
-          // 조합 중에는 값만 반영하고, 반영 여부와 자동 이동은 조합이 끝난 뒤에 판단한다.
+          // During composition, only update the value; defer validation and auto-advance until compositionend.
           ctx.setSegmentValues({ [index]: raw });
           return;
         }
 
-        // compositionend 뒤에 오는 input(Safari 등)은 이미 처리한 조합 결과다.
+        // Ignore duplicate input events fired after compositionend (e.g. Safari).
         const composedValue = composedValueRef.current;
         composedValueRef.current = null;
         if (composedValue !== null && raw === composedValue) return;
@@ -214,14 +216,15 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
         const snapshot = snapshotRef.current;
         snapshotRef.current = null;
         const inputType = (event.nativeEvent as InputEvent).inputType;
+
         const insertedLength = snapshot
           ? raw.length - (snapshot.value.length - (snapshot.end - snapshot.start))
           : raw.length - value.length;
 
-        // beforeinput 없이 들어온 값, 교체 입력, 여러 글자 입력은 자동완성으로 보고 Segment 전체를 바꾼다.
+        // Treat inputs without beforeinput, replacements, or multi-char insertions as autofill.
         const isAutofill = !snapshot || inputType === "insertReplacementText" || insertedLength > 1;
 
-        // 선택 영역 뒤에 값이 남아 있으면 붙여넣기처럼 현재 Segment 안에서만 반영한다.
+        // If unselected characters remain after the selection, apply only within the current segment.
         const keepsSuffix = snapshot !== null && snapshot.end < snapshot.value.length;
 
         if (isAutofill && !keepsSuffix) {
@@ -236,6 +239,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
       onCompositionStart(event) {
         composingRef.current = true;
         const el = event.currentTarget;
+
         compositionSnapshotRef.current = {
           start: el.selectionStart ?? value.length,
           end: el.selectionEnd ?? value.length,
@@ -247,27 +251,32 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
         composingRef.current = false;
         const el = event.currentTarget;
         const raw = el.value;
+
         const snapshot = compositionSnapshotRef.current ?? {
           start: value.length,
           end: value.length,
           value,
         };
+
         compositionSnapshotRef.current = null;
 
-        // 조합은 조합 시작 때의 선택 영역을 바꾼 것으로 본다. 앞뒤 값은 그대로 두고 조합한 글자만 정규화한다.
+        // Treat composition as replacing the selection from compositionstart, normalizing only the composed text.
         const prefix = snapshot.value.slice(0, snapshot.start);
         const suffix = snapshot.value.slice(snapshot.end);
+
         const keepsSurroundings =
           raw.length >= prefix.length + suffix.length &&
           raw.startsWith(prefix) &&
           raw.endsWith(suffix);
+
         const inserted = keepsSurroundings
           ? normalize(raw.slice(prefix.length, raw.length - suffix.length))
           : null;
+
         const next = inserted !== null ? prefix + inserted + suffix : normalize(raw);
 
         if (next.length > length) {
-          // 자리 수를 넘는 조합은 반영하지 않고 조합 전 값과 선택 영역으로 되돌린다.
+          // Revert compositions that exceed the segment length.
           composedValueRef.current = snapshot.value;
           flushSync(() => ctx.setSegmentValues({ [index]: snapshot.value }));
           el.value = snapshot.value;
@@ -285,6 +294,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
 
         const segments = ctx.getSegments();
         const nextEl = segments[segments.indexOf(el) + 1];
+
         if (typedAtEnd && next.length === length && nextEl && !nextEl.disabled) {
           focusSegment(nextEl, 0);
         } else {
@@ -294,9 +304,10 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
 
       onSelect(event) {
         if (!masked) return;
-        // 가린 값은 보이지 않으므로 가운데를 고칠 수 없게 caret을 끝에 둔다. 전체 선택은 바꿔 쓸 수 있게 둔다.
+        // Keep caret at the end of masked values while allowing full selection for replacement.
         const el = event.currentTarget;
         const end = el.value.length;
+
         if (
           shouldClampMaskedCaret({
             start: el.selectionStart,
@@ -322,7 +333,7 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
         const end = pasted.replaceAll ? value.length : (el.selectionEnd ?? value.length);
 
         if (end < value.length) {
-          // caret 뒤에 선택하지 않은 값이 남아 있으면 현재 Segment 안에서만 반영한다.
+          // Keep paste within the current segment when unselected characters remain after the caret.
           const next = value.slice(0, start) + pasted.text + value.slice(end);
           if (next.length > length) return;
 
@@ -347,9 +358,10 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
 
         switch (event.key) {
           case "Backspace": {
-            // 빈 Segment에서는 이전 Segment로 옮겨 마지막 글자를 지운다.
+            // On Backspace in an empty segment, move to the previous segment and delete its last character.
             if (el.value !== "" || el.readOnly || !prev || prev.disabled) return;
             event.preventDefault();
+
             if (!prev.readOnly) {
               flushSync(() =>
                 ctx.setSegmentValues({
@@ -357,10 +369,11 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
                 }),
               );
             }
+
             focusSegment(prev, "end");
             return;
           }
-          // masked Segment는 caret이 끝에 고정되어 있으므로 바로 옆 Segment로 옮긴다.
+          // Masked segments pin the caret to the end, so arrow keys move directly to adjacent segments.
           case "ArrowRight": {
             if (!next || next.disabled) return;
             if (!masked && (!collapsed || el.selectionEnd !== el.value.length)) return;
