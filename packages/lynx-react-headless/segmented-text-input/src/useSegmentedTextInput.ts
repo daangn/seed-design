@@ -19,12 +19,12 @@ export interface UseSegmentedTextInputProps {
    */
   required?: boolean;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * `FieldRoot`가 `disabled`이면 `false`를 줘도 `disabled`입니다.
    * @default false
    */
   disabled?: boolean;
   /**
-   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
+   * `FieldRoot`가 `readOnly`이면 `false`를 줘도 `readOnly`입니다.
    * @default false
    */
   readOnly?: boolean;
@@ -77,8 +77,8 @@ export function useSegmentedTextInput(
 ): UseSegmentedTextInputReturn {
   const fieldContext = useFieldContext({ strict: false });
   const required = props.required ?? fieldContext?.required ?? false;
-  const disabled = props.disabled ?? fieldContext?.disabled ?? false;
-  const readOnly = props.readOnly ?? fieldContext?.readOnly ?? false;
+  const disabled = (props.disabled ?? false) || (fieldContext?.disabled ?? false);
+  const readOnly = (props.readOnly ?? false) || (fieldContext?.readOnly ?? false);
   const invalid = props.invalid ?? fieldContext?.invalid ?? false;
 
   const [values, setValues] = useControllableState<string[]>({
