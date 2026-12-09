@@ -2412,6 +2412,10 @@
         "react-dom": ">=18.0.0",
       },
     },
+    "packages/utils/headless-core": {
+      "name": "@seed-design/headless-core",
+      "version": "0.0.0",
+    },
     "packages/utils/lynx-react-scale-feedback": {
       "name": "@seed-design/lynx-react-scale-feedback",
       "version": "1.1.2",
@@ -4192,6 +4196,8 @@
     "@seed-design/figma-extractor": ["@seed-design/figma-extractor@workspace:ecosystem/figma-extractor"],
 
     "@seed-design/figma-spec-widget": ["@seed-design/figma-spec-widget@workspace:tools/figma-spec-widget"],
+
+    "@seed-design/headless-core": ["@seed-design/headless-core@workspace:packages/utils/headless-core"],
 
     "@seed-design/lynx-css": ["@seed-design/lynx-css@workspace:packages/lynx-css"],
 

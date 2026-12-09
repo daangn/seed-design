@@ -3,6 +3,7 @@ name: Test React
 on:
   push:
     paths:
+      - "packages/utils/headless-core/**"
       - "packages/react/**/*"
       - ".github/workflows/react-test.yml"
       - ".github/actions/setup/action.yml"

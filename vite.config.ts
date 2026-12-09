@@ -300,6 +300,7 @@ export default defineConfig({
       {
         // packages/lynx-react/AGENTS.md: code that runs in the Lynx runtime.
         files: [
+          "packages/utils/headless-core/src/**",
           "packages/lynx-react/src/**",
           "packages/lynx-react-headless/*/src/**",
           "packages/lynx-examples/src/**",

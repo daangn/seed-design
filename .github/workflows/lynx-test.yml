@@ -3,6 +3,7 @@ name: Test Lynx
 on:
   push:
     paths:
+      - "packages/utils/headless-core/**"
       - "packages/lynx-react/**/*"
       - "packages/lynx-react-headless/**/*"
       - "packages/utils/lynx-react-*/**/*"
