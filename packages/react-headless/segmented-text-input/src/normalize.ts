@@ -1,7 +1,6 @@
-export const digitsOnly = (value: string) => value.replace(/\D/g, "");
+import { normalizeBirthDate as normalizeBirthDateCore } from "@seed-design/headless-core";
 
-const SEPARATED_DATE = /^\s*(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/;
-const COMPACT_DATE = /^\s*(\d{4})(\d{2})(\d{2})\s*$/;
+export { digitsOnly } from "@seed-design/headless-core";
 
 /**
  * OS 자동완성이 넣은 날짜(`yyyy-MM-dd`, `yyyy. MM. dd.`, `yyyyMMdd` 등)를 Segment 길이에 맞춘다.
@@ -12,13 +11,5 @@ export function normalizeBirthDate(
   length: number,
   { allowCompact = true }: { allowCompact?: boolean } = {},
 ) {
-  if (length !== 6 && length !== 8) return null;
-
-  const match = SEPARATED_DATE.exec(value) ?? (allowCompact ? COMPACT_DATE.exec(value) : null);
-  if (!match) return null;
-
-  const [, year, month, day] = match as unknown as [string, string, string, string];
-  const date = `${year}${month.padStart(2, "0")}${day.padStart(2, "0")}`;
-
-  return length === 6 ? date.slice(2) : date;
+  return normalizeBirthDateCore(value, length, { allowCompact });
 }

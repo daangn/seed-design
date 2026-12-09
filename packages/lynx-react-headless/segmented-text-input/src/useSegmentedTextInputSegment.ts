@@ -8,6 +8,7 @@ import {
   type ForwardedRef,
 } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { shouldClampMaskedCaret } from "@seed-design/headless-core";
 import {
   useTextFieldInput,
   type TextFieldInputEvent,
@@ -311,7 +312,16 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
       const nativeLength = nativeLengthRef.current;
       // 가린 값은 보이지 않으므로 가운데를 고칠 수 없게 caret을 끝에 둔다.
       // 입력보다 먼저 온 선택 변경(입력 직후 caret)은 끝보다 뒤에 있으므로 건드리지 않는다.
-      if (latest.current.masked && (start !== end || start < nativeLength)) {
+      if (
+        latest.current.masked &&
+        shouldClampMaskedCaret({
+          start,
+          end,
+          length: nativeLength,
+          allowSelectAll: false,
+          allowPastEnd: true,
+        })
+      ) {
         selectionRef.current = { start: nativeLength, end: nativeLength };
         try {
           nativeRef.current

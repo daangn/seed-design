@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useReducer, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { planDistribution } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import {
   useControllableState,
@@ -161,28 +162,26 @@ export function useSegmentedTextInput(
       "background only";
 
       const order = orderRef.current;
-      const updates: Record<number, string> = {};
-      let rest = text;
-      let focusIndex = startIndex;
+      const lengths: number[] = [];
+      const flags: { masked: boolean; readOnly: boolean }[] = [];
 
-      for (let i = startIndex; i < order.length; i++) {
+      for (let i = 0; i < order.length; i++) {
         const entry = entriesRef.current.get(order[i] as object);
         if (!entry) break;
-
-        const chunk = rest.slice(0, entry.length);
-        rest = rest.slice(entry.length);
-        updates[i] = chunk;
-
-        const next = entriesRef.current.get(order[i + 1] as object);
-        const isFull = chunk.length === entry.length;
-        focusIndex = isFull && next ? i + 1 : i;
-
-        // masked·readOnly Segment는 붙여넣기로 채우지 않는다.
-        if (!isFull || rest === "" || !next || next.masked || next.readOnly) break;
+        lengths.push(entry.length);
+        flags.push({ masked: entry.masked, readOnly: entry.readOnly });
       }
 
-      setSegmentValues(updates);
-      if (focusIndex !== startIndex) focusSegment(focusIndex);
+      const plan = planDistribution({
+        lengths,
+        flags,
+        startIndex,
+        text,
+        stopOnDisabled: false,
+      });
+
+      setSegmentValues(plan.updates);
+      if (plan.focusIndex !== startIndex) focusSegment(plan.focusIndex);
     },
     [focusSegment, setSegmentValues],
   );

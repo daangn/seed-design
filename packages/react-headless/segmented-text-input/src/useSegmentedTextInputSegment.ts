@@ -1,10 +1,15 @@
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
 import { ariaAttr, dataAttr, inputProps } from "@seed-design/dom-utils";
+import {
+  digitsOnly,
+  normalizeBirthDate,
+  planDistribution,
+  shouldClampMaskedCaret,
+} from "@seed-design/headless-core";
 import type * as React from "react";
 import { useEffect, useId, useRef } from "react";
 import { flushSync } from "react-dom";
 import { focusSegment, getSegmentElements, isMasked } from "./dom";
-import { digitsOnly, normalizeBirthDate } from "./normalize";
 import { useSegmentedTextInputContext } from "./useSegmentedTextInputContext";
 
 export interface UseSegmentedTextInputSegmentProps {
@@ -119,31 +124,20 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
     const startIndex = segments.indexOf(startEl);
     if (startIndex === -1) return;
 
-    const updates: Record<number, string> = {};
-    let rest = text;
-    let focusTarget: { el: HTMLInputElement; caret: number | "end" } = {
-      el: startEl,
-      caret: "end",
-    };
+    const plan = planDistribution({
+      lengths: segments.map((el) => ctx.getSegmentLength(el)),
+      flags: segments.map((el) => ({
+        masked: isMasked(el),
+        readOnly: el.readOnly,
+        disabled: el.disabled,
+      })),
+      startIndex,
+      text,
+      stopOnDisabled: true,
+    });
 
-    for (let i = startIndex; i < segments.length; i++) {
-      const el = segments[i] as HTMLInputElement;
-      const segmentLength = ctx.getSegmentLength(el);
-      const chunk = rest.slice(0, segmentLength);
-      rest = rest.slice(segmentLength);
-      updates[i] = chunk;
-
-      const next = segments[i + 1];
-      const isFull = chunk.length === segmentLength;
-      focusTarget =
-        isFull && next && !next.disabled ? { el: next, caret: 0 } : { el, caret: "end" };
-
-      const canFillNext = next && !isMasked(next) && !next.readOnly && !next.disabled;
-      if (!isFull || rest === "" || !canFillNext) break;
-    }
-
-    flushSync(() => ctx.setSegmentValues(updates));
-    focusSegment(focusTarget.el, focusTarget.caret);
+    flushSync(() => ctx.setSegmentValues(plan.updates));
+    focusSegment(segments[plan.focusIndex] ?? startEl, plan.focusCaret);
   };
 
   const commitTyping = (el: HTMLInputElement, raw: string, snapshot: InputSnapshot | null) => {
@@ -303,9 +297,17 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
         // 가린 값은 보이지 않으므로 가운데를 고칠 수 없게 caret을 끝에 둔다. 전체 선택은 바꿔 쓸 수 있게 둔다.
         const el = event.currentTarget;
         const end = el.value.length;
-        const atEnd = el.selectionStart === end && el.selectionEnd === end;
-        const selectsAll = el.selectionStart === 0 && el.selectionEnd === end;
-        if (!atEnd && !selectsAll) el.setSelectionRange(end, end);
+        if (
+          shouldClampMaskedCaret({
+            start: el.selectionStart,
+            end: el.selectionEnd,
+            length: end,
+            allowSelectAll: true,
+            allowPastEnd: false,
+          })
+        ) {
+          el.setSelectionRange(end, end);
+        }
       },
 
       onPaste(event) {
