@@ -15,6 +15,7 @@ import {
   attachmentInputTriggerSeedTagSpec,
   type AttachmentInputTriggerVariantProps,
 } from "@seed-design/lynx-css/recipes/attachment-input-trigger";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import {
   FileUploadContext,
@@ -65,27 +66,20 @@ const triggerRecipe = createSlotRecipeContext(attachmentInputTrigger);
 const itemRecipe = createSlotRecipeContext(attachmentInputItem);
 
 /**
- * image item은 thumbnail·metadata를 렌더링하지 않는다. Lynx의 `display: none`은 레이아웃만 0으로 만들고
- * 노드를 남겨, 텍스트를 자르지 않는 환경에서는 파일 크기·이름이 이미지 위에 그려진다.
+ * Image items skip rendering thumbnail and metadata. Lynx's `display: none` only zeroes layout
+ * while leaving nodes behind, which can paint file size/name over the image when text isn't clipped.
  */
 const ItemTypeContext = React.createContext<"general" | "image">("general");
 
-/** 명시한 상태 props를 먼저 쓰고, 생략한 값만 감싼 Field 상태를 사용합니다. */
 function useFieldStateFallback(
   props: Pick<AttachmentInputProps, "disabled" | "required" | "invalid" | "readOnly">,
 ) {
   const fieldContext = useFieldContext({ strict: false });
-  return {
-    disabled: props.disabled ?? fieldContext?.disabled ?? false,
-    required: props.required ?? fieldContext?.required ?? false,
-    invalid: props.invalid ?? fieldContext?.invalid ?? false,
-    readOnly: props.readOnly ?? fieldContext?.readOnly ?? false,
-  };
+  return inheritField(fieldContext, props);
 }
 
 /**
- * `@seed-design/lynx-react-file-upload`의 `useFileUpload`에 Field 상태 fallback을 더합니다.
- * 명시한 `disabled`·`required`·`invalid`·`readOnly`가 Field 값보다 우선합니다.
+ * Wraps `useFileUpload` from `@seed-design/lynx-react-file-upload` with Field state inheritance.
  */
 export function useAttachmentInput(props: AttachmentInputProps = {}): AttachmentInputContextValue {
   return useFileUpload({ ...props, ...useFieldStateFallback(props) });
@@ -95,12 +89,12 @@ export interface AttachmentInputRootProps
   extends AttachmentInputProps, AttachmentInputVariantProps, LynxHostProps<"view"> {}
 
 /**
- * `@seed-design/lynx-react-file-upload`의 `FileUploadRoot`에 SEED recipe를 조립합니다.
- * 명시한 `disabled`·`required`·`invalid`·`readOnly`가 감싼 Field 상태보다 우선합니다.
+ * Composes `FileUploadRoot` from `@seed-design/lynx-react-file-upload` with SEED recipes and Field inheritance.
  */
 export const AttachmentInputRoot = React.forwardRef<NodesRef, AttachmentInputRootProps>(
   (props, forwardedRef) => {
     const [variantProps, otherProps] = attachmentInput.splitVariantProps(props);
+
     const {
       children,
       className,
@@ -123,6 +117,7 @@ export const AttachmentInputRoot = React.forwardRef<NodesRef, AttachmentInputRoo
       readOnly: _readOnly,
       ...nativeProps
     } = otherProps;
+
     const fieldState = useFieldStateFallback(otherProps);
     const classes = attachmentInput(variantProps);
     const safeAreaStyle = useSafeAreaStyle();
@@ -157,6 +152,7 @@ export const AttachmentInputRoot = React.forwardRef<NodesRef, AttachmentInputRoo
     );
   },
 );
+
 AttachmentInputRoot.displayName = "AttachmentInputRoot";
 
 export interface AttachmentInputContainerProps extends LynxHostProps<"scroll-view"> {}
@@ -164,6 +160,7 @@ export interface AttachmentInputContainerProps extends LynxHostProps<"scroll-vie
 export const AttachmentInputContainer = React.forwardRef<NodesRef, AttachmentInputContainerProps>(
   ({ children, className, ...nativeProps }, forwardedRef) => {
     const classes = rootRecipe.useClassNames();
+
     return (
       <scroll-view
         {...mergeProps(
@@ -178,6 +175,7 @@ export const AttachmentInputContainer = React.forwardRef<NodesRef, AttachmentInp
     );
   },
 );
+
 AttachmentInputContainer.displayName = "AttachmentInputContainer";
 
 export interface AttachmentInputItemGroupProps extends LynxHostProps<"view"> {}
@@ -185,6 +183,7 @@ export interface AttachmentInputItemGroupProps extends LynxHostProps<"view"> {}
 export const AttachmentInputItemGroup = React.forwardRef<NodesRef, AttachmentInputItemGroupProps>(
   ({ children, className, ...nativeProps }, forwardedRef) => {
     const classes = rootRecipe.useClassNames();
+
     return (
       <view
         {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -195,6 +194,7 @@ export const AttachmentInputItemGroup = React.forwardRef<NodesRef, AttachmentInp
     );
   },
 );
+
 AttachmentInputItemGroup.displayName = "AttachmentInputItemGroup";
 
 export interface AttachmentInputTriggerProps
@@ -204,11 +204,12 @@ export interface AttachmentInputTriggerProps
     LynxPressableProps {}
 
 /**
- * `useFileUploadTrigger`의 파일 선택·눌림 상태·접근성 위에 SEED recipe를 조립합니다.
+ * Composes `useFileUploadTrigger` file selection, pressed state, and accessibility with SEED recipes.
  */
 export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInputTriggerProps>(
   (props, forwardedRef) => {
     const [variantProps, restProps] = attachmentInputTrigger.splitVariantProps(props);
+
     const {
       children,
       className,
@@ -218,19 +219,23 @@ export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInput
       "accessibility-traits": accessibilityTraits,
       ...nativeProps
     } = restProps;
+
     const trigger = useFileUploadTrigger({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
       "accessibility-element": accessibilityElement,
       "accessibility-traits": accessibilityTraits,
     });
+
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...triggerProps } = trigger.triggerProps;
+
     const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
       disabled: trigger.disabled,
       onTouchStart: bindtouchstart,
       onTouchEnd: bindtouchend,
       onTouchCancel: bindtouchcancel,
     });
+
     const classes = attachmentInputTrigger({
       ...variantProps,
       pressed: trigger.pressed,
@@ -256,6 +261,7 @@ export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInput
     );
   },
 );
+
 AttachmentInputTrigger.displayName = "AttachmentInputTrigger";
 
 export interface AttachmentInputTriggerIconProps extends LynxHostProps<"view"> {
@@ -286,6 +292,7 @@ export const AttachmentInputTriggerIcon = React.forwardRef<
     </triggerRecipe.ClassNamesProvider>
   );
 });
+
 AttachmentInputTriggerIcon.displayName = "AttachmentInputTriggerIcon";
 
 export interface AttachmentInputTriggerItemCountProps extends LynxHostProps<"view"> {}
@@ -295,18 +302,21 @@ export const AttachmentInputTriggerItemCount = React.forwardRef<
   AttachmentInputTriggerItemCountProps
 >(({ children, className, ...nativeProps }, forwardedRef) => {
   const { acceptedFileEntriesStore, maxFiles, triggerDisabled } = useFileUploadDependencies();
+
   const count = React.useSyncExternalStore(
     acceptedFileEntriesStore.subscribe,
     () => acceptedFileEntriesStore.getSnapshot().length,
   );
+
   const classes = attachmentInputTrigger({ pressed: false, disabled: triggerDisabled });
+
   return (
     <triggerRecipe.ClassNamesProvider value={classes}>
       <view
         {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
         className={clsx(classes.itemCountArea, className)}
       >
-        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        {/* Passing numeric 0 directly makes Preact text diff read the previous value as `{}` and send a patch on every rerender. */}
         <text className={classes.itemCount}>{String(count)}</text>
         <text className={classes.maxItemCount}>/{maxFiles}</text>
         {children}
@@ -314,6 +324,7 @@ export const AttachmentInputTriggerItemCount = React.forwardRef<
     </triggerRecipe.ClassNamesProvider>
   );
 });
+
 AttachmentInputTriggerItemCount.displayName = "AttachmentInputTriggerItemCount";
 
 export interface AttachmentInputItemProps
@@ -322,14 +333,15 @@ export interface AttachmentInputItemProps
 }
 
 /**
- * `useFileUploadItem`으로 item 상태를 내려 주고 SEED recipe를 조립합니다.
- * `type`을 주지 않으면 Root의 `acceptType`을 따르며 `"image"`일 때만 미리보기를 만듭니다.
+ * Provides item state via `useFileUploadItem` and composes SEED recipes.
+ * When `type` is omitted, follows Root's `acceptType` and renders a preview only for `"image"`.
  */
 export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputItemProps>(
   ({ fileEntry, children, className, ...props }, forwardedRef) => {
     const root = useFileUploadDependencies();
     const [variantProps, nativeProps] = attachmentInputItem.splitVariantProps(props);
     const type = variantProps.type ?? root.acceptType ?? "general";
+
     const classes = attachmentInputItem({
       ...variantProps,
       type,
@@ -338,6 +350,7 @@ export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputIte
       pressed: false,
       dragging: variantProps.dragging ?? false,
     });
+
     const item = useFileUploadItem(fileEntry, { imagePreview: type === "image" });
 
     return (
@@ -361,6 +374,7 @@ export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputIte
     );
   },
 );
+
 AttachmentInputItem.displayName = "AttachmentInputItem";
 
 export interface AttachmentInputItemNameProps extends LynxHostProps<"text"> {}
@@ -368,6 +382,7 @@ export interface AttachmentInputItemNameProps extends LynxHostProps<"text"> {}
 export const AttachmentInputItemName = React.forwardRef<NodesRef, AttachmentInputItemNameProps>(
   ({ className, ...nativeProps }, forwardedRef) => {
     const classes = itemRecipe.useClassNames();
+
     return (
       <FileUploadItemName
         ref={forwardedRef}
@@ -378,6 +393,7 @@ export const AttachmentInputItemName = React.forwardRef<NodesRef, AttachmentInpu
     );
   },
 );
+
 AttachmentInputItemName.displayName = "AttachmentInputItemName";
 
 export interface AttachmentInputItemSizeProps extends LynxHostProps<"text"> {
@@ -387,6 +403,7 @@ export interface AttachmentInputItemSizeProps extends LynxHostProps<"text"> {
 export const AttachmentInputItemSize = React.forwardRef<NodesRef, AttachmentInputItemSizeProps>(
   ({ className, ...nativeProps }, forwardedRef) => {
     const classes = itemRecipe.useClassNames();
+
     return (
       <FileUploadItemSize
         ref={forwardedRef}
@@ -396,6 +413,7 @@ export const AttachmentInputItemSize = React.forwardRef<NodesRef, AttachmentInpu
     );
   },
 );
+
 AttachmentInputItemSize.displayName = "AttachmentInputItemSize";
 
 export interface AttachmentInputItemSurfaceProps extends LynxHostProps<"view"> {}
@@ -405,6 +423,7 @@ export const AttachmentInputItemSurface = React.forwardRef<
   AttachmentInputItemSurfaceProps
 >(({ children, className, ...nativeProps }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
+
   return (
     <view
       {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -414,6 +433,7 @@ export const AttachmentInputItemSurface = React.forwardRef<
     </view>
   );
 });
+
 AttachmentInputItemSurface.displayName = "AttachmentInputItemSurface";
 
 export interface AttachmentInputItemImageProps extends LynxHostProps<"image"> {}
@@ -421,6 +441,7 @@ export interface AttachmentInputItemImageProps extends LynxHostProps<"image"> {}
 export const AttachmentInputItemImage = React.forwardRef<NodesRef, AttachmentInputItemImageProps>(
   ({ className, ...nativeProps }, forwardedRef) => {
     const classes = itemRecipe.useClassNames();
+
     return (
       <FileUploadItemImage
         ref={forwardedRef}
@@ -430,6 +451,7 @@ export const AttachmentInputItemImage = React.forwardRef<NodesRef, AttachmentInp
     );
   },
 );
+
 AttachmentInputItemImage.displayName = "AttachmentInputItemImage";
 
 export interface AttachmentInputItemThumbnailProps extends LynxHostProps<"view"> {}
@@ -440,6 +462,7 @@ export const AttachmentInputItemThumbnail = React.forwardRef<
 >(({ children, className, ...nativeProps }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
   if (React.useContext(ItemTypeContext) === "image") return null;
+
   return (
     <view
       {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -451,6 +474,7 @@ export const AttachmentInputItemThumbnail = React.forwardRef<
     </view>
   );
 });
+
 AttachmentInputItemThumbnail.displayName = "AttachmentInputItemThumbnail";
 
 export interface AttachmentInputItemMetadataProps extends LynxHostProps<"view"> {}
@@ -461,6 +485,7 @@ export const AttachmentInputItemMetadata = React.forwardRef<
 >(({ children, className, ...nativeProps }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
   if (React.useContext(ItemTypeContext) === "image") return null;
+
   return (
     <view
       {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -470,6 +495,7 @@ export const AttachmentInputItemMetadata = React.forwardRef<
     </view>
   );
 });
+
 AttachmentInputItemMetadata.displayName = "AttachmentInputItemMetadata";
 
 export interface AttachmentInputItemBadgeProps extends LynxHostProps<"view"> {}
@@ -477,6 +503,7 @@ export interface AttachmentInputItemBadgeProps extends LynxHostProps<"view"> {}
 export const AttachmentInputItemBadge = React.forwardRef<NodesRef, AttachmentInputItemBadgeProps>(
   ({ children, className, ...nativeProps }, forwardedRef) => {
     const classes = itemRecipe.useClassNames();
+
     return (
       <view
         {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -487,6 +514,7 @@ export const AttachmentInputItemBadge = React.forwardRef<NodesRef, AttachmentInp
     );
   },
 );
+
 AttachmentInputItemBadge.displayName = "AttachmentInputItemBadge";
 
 export interface AttachmentInputItemDurationBadgeProps extends LynxHostProps<"view"> {}
@@ -496,6 +524,7 @@ export const AttachmentInputItemDurationBadge = React.forwardRef<
   AttachmentInputItemDurationBadgeProps
 >(({ children, className, ...nativeProps }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
+
   return (
     <view
       {...mergeProps(forwardedRef ? { ref: forwardedRef } : {}, nativeProps)}
@@ -505,6 +534,7 @@ export const AttachmentInputItemDurationBadge = React.forwardRef<
     </view>
   );
 });
+
 AttachmentInputItemDurationBadge.displayName = "AttachmentInputItemDurationBadge";
 
 export interface AttachmentInputItemActionButtonProps
@@ -520,6 +550,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
   ) => {
     const context = useFileUploadDependencies();
     const classes = itemRecipe.useClassNames();
+
     const {
       pressed: _pressed,
       bindtouchstart: _pressStart,
@@ -531,9 +562,11 @@ export const AttachmentInputItemActionButton = React.forwardRef<
       onTap: bindtap,
       mainThreadOnTap: mainThreadBindtap,
     });
+
     const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
       disabled: context.disabled || context.readOnly,
     });
+
     const actionChildren = toArray(children).map((child: React.ReactNode, index) => {
       if (typeof child === "string" || typeof child === "number") {
         return (
@@ -542,6 +575,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
           </text>
         );
       }
+
       return child;
     });
 
@@ -563,6 +597,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
     );
   },
 );
+
 AttachmentInputItemActionButton.displayName = "AttachmentInputItemActionButton";
 
 export interface AttachmentInputItemBackdropProps extends Omit<LynxHostProps<"view">, "children"> {
@@ -575,6 +610,7 @@ export const AttachmentInputItemBackdrop = React.forwardRef<
   AttachmentInputItemBackdropProps
 >(({ className, ...props }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
+
   return (
     <FileUploadItemBackdrop
       ref={forwardedRef}
@@ -583,13 +619,14 @@ export const AttachmentInputItemBackdrop = React.forwardRef<
     />
   );
 });
+
 AttachmentInputItemBackdrop.displayName = "AttachmentInputItemBackdrop";
 
 export interface AttachmentInputItemRemoveButtonProps
   extends Omit<LynxHostProps<"view">, "bindtap" | "main-thread:bindtap">, LynxPressableProps {}
 
 /**
- * `FileUploadItemRemoveButton`의 삭제·`readOnly` 차단·접근성 위에 SEED recipe와 아이콘 slot을 조립합니다.
+ * Composes `FileUploadItemRemoveButton` removal, `readOnly` guard, and accessibility with SEED recipes and icon slot.
  */
 export const AttachmentInputItemRemoveButton = React.forwardRef<
   NodesRef,
@@ -597,15 +634,18 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
 >(({ children, className, ...props }, forwardedRef) => {
   const classes = itemRecipe.useClassNames();
   const { readOnly } = useFileUploadDependencies();
+
   const { pressed, bindtouchstart, bindtouchend, bindtouchcancel } = usePressTap({
     disabled: readOnly,
   });
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: readOnly,
     onTouchStart: bindtouchstart,
     onTouchEnd: bindtouchend,
     onTouchCancel: bindtouchcancel,
   });
+
   const feedbackClasses = attachmentInputItem({ readOnly, removePressed: pressed });
 
   return (
@@ -625,6 +665,7 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
     </FileUploadItemRemoveButton>
   );
 });
+
 AttachmentInputItemRemoveButton.displayName = "AttachmentInputItemRemoveButton";
 
 export type AttachmentInputContextProps = FileUploadContextProps;

@@ -78,6 +78,7 @@ describe("useTextFieldWithGraphemes", () => {
     it("should handle controlled mode", async () => {
       function ControlledComponent() {
         const [value, setValue] = React.useState("initial");
+
         return (
           <TextFieldWithGraphemes value={value} onValueChange={({ value }) => setValue(value)} />
         );
@@ -114,6 +115,7 @@ describe("useTextFieldWithGraphemes", () => {
       const { getByTestId } = setUp(
         <TextFieldWithGraphemes maxGraphemeCount={10} defaultValue="Hello" />,
       );
+
       const counter = getByTestId("counter");
 
       expect(counter).toBeInTheDocument();
@@ -138,6 +140,7 @@ describe("useTextFieldWithGraphemes", () => {
       const { getByTestId } = setUp(
         <TextFieldWithGraphemes maxGraphemeCount={0} defaultValue="Test" />,
       );
+
       const counter = getByTestId("counter");
 
       expect(counter).toHaveTextContent("4/0");
@@ -154,12 +157,15 @@ describe("useTextFieldWithGraphemes", () => {
 
     it("should call onValueChange with correct parameters", async () => {
       const handleValueChange = mock<(params: ValueChangeParams) => void>(() => {});
+
       const { getByTestId, user } = setUp(
         <TextFieldWithGraphemes onValueChange={handleValueChange} />,
       );
+
       const input = getByTestId("input");
 
       await user.type(input, "H");
+
       expect(handleValueChange).toHaveBeenLastCalledWith({
         value: "H",
         graphemes: ["H"],
@@ -168,6 +174,7 @@ describe("useTextFieldWithGraphemes", () => {
       });
 
       await user.type(input, "i");
+
       expect(handleValueChange).toHaveBeenLastCalledWith({
         value: "Hi",
         graphemes: ["H", "i"],
@@ -178,9 +185,11 @@ describe("useTextFieldWithGraphemes", () => {
 
     it("should provide sliced values when maxGraphemes is set", async () => {
       const handleValueChange = mock<(params: ValueChangeParams) => void>(() => {});
+
       const { getByTestId, user } = setUp(
         <TextFieldWithGraphemes maxGraphemeCount={3} onValueChange={handleValueChange} />,
       );
+
       const input = getByTestId("input");
 
       await user.type(input, "Hello");
@@ -196,9 +205,11 @@ describe("useTextFieldWithGraphemes", () => {
 
     it("should handle empty string", async () => {
       const handleValueChange = mock(() => {});
+
       const { getByTestId, user } = setUp(
         <TextFieldWithGraphemes defaultValue="Test" onValueChange={handleValueChange} />,
       );
+
       const input = getByTestId("input");
 
       await user.clear(input);
@@ -272,9 +283,11 @@ describe("useTextFieldWithGraphemes", () => {
   describe("edge cases", () => {
     it("should handle very long text", () => {
       const longText = "a".repeat(1000);
+
       const { getByTestId } = setUp(
         <TextFieldWithGraphemes defaultValue={longText} maxGraphemeCount={2000} />,
       );
+
       const counter = getByTestId("counter");
 
       expect(counter).toHaveTextContent("1000/2000");
@@ -284,6 +297,7 @@ describe("useTextFieldWithGraphemes", () => {
       const { getByTestId } = setUp(
         <TextFieldWithGraphemes defaultValue="👫🏼é🏳️‍🌈" maxGraphemeCount={2} />,
       );
+
       const counter = getByTestId("counter");
 
       // 3 graphemes: family emoji, rainbow flag, é
@@ -292,9 +306,11 @@ describe("useTextFieldWithGraphemes", () => {
 
     it("should call onValueChange even when value doesn't change in controlled mode", async () => {
       const handleValueChange = mock(() => {});
+
       const { getByTestId, user } = setUp(
         <TextFieldWithGraphemes value="fixed" onValueChange={handleValueChange} />,
       );
+
       const input = getByTestId("input");
 
       await user.type(input, "test");

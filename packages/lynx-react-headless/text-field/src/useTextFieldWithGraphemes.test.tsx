@@ -15,6 +15,7 @@ describe("useTextFieldWithGraphemes", () => {
 
   it("reports the original and grapheme-sliced values", async () => {
     const onValueChange = rs.fn();
+
     const { result } = renderHook(() =>
       useTextFieldWithGraphemes({ maxGraphemeCount: 2, onValueChange }),
     );
@@ -31,11 +32,13 @@ describe("useTextFieldWithGraphemes", () => {
       slicedValue: "A👨‍👩‍👧‍👦",
       slicedGraphemes: ["A", "👨‍👩‍👧‍👦"],
     });
+
     expect(result.current.counterProps).toEqual({ current: 3, max: 2 });
   });
 
   it("keeps a controlled value fixed", () => {
     const onValueChange = rs.fn();
+
     const { result } = renderHook(() =>
       useTextFieldWithGraphemes({ value: "고정", onValueChange }),
     );
@@ -56,6 +59,7 @@ describe("useTextFieldWithGraphemes", () => {
 
   it("provides a UTF-16 native insertion cap only at the grapheme limit", () => {
     const family = "👨‍👩‍👧‍👦";
+
     const { result, rerender } = renderHook(
       ({ value }: { value: string }) => useTextFieldWithGraphemes({ value, maxGraphemeCount: 2 }),
       { initialProps: { value: family } },

@@ -6,6 +6,8 @@ import * as actualFloating from "@seed-design/lynx-react-floating" with { rstest
 
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
+import { Field } from "@seed-design/lynx-react-field";
+import { useSelectContext } from "@seed-design/lynx-react-select";
 import { Select } from "./index";
 import { SeedProvider } from "../../contexts/SeedContext";
 
@@ -17,7 +19,7 @@ const geometry = rs.hoisted(() => ({
 rs.mock("@lynx-js/lynx-ui-common", () => ({
   ...actualLynxUiCommon,
   getRectByRef: geometry.getRectByRef,
-  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  // Reference element is measured directly via `boundingClientRect` in `measureReferenceRect`.
   invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
 }));
 
@@ -41,20 +43,25 @@ function createRect(left: number, top: number, width: number, height: number): G
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
+
   const promise = new Promise<T>((resolvePromise) => {
     resolve = resolvePromise;
   });
+
   return { promise, resolve };
 }
+
 function installRootSelectorQuery() {
-  // `useViewport`의 root 측정은 결과 없이 끝낸다. floating 측정은 `getRectByRef` mock이 맡는다.
+  // `useViewport` root measurement is a no-op; floating measurement is handled by the `getRectByRef` mock.
   const createSelectorQuery = () => ({
     selectRoot: () => ({ invoke: () => ({ exec: () => {} }) }),
   });
+
   rs.stubGlobal("lynx", {
     ...globalThis.lynx,
     createSelectorQuery,
   });
+
   for (const testGlobal of [
     lynxTestingEnv.backgroundThread.globalThis,
     lynxTestingEnv.mainThread.globalThis,
@@ -77,6 +84,7 @@ function FloatingSelect({
     styleOrder === "normal"
       ? { paddingTop: "4px", paddingBottom: "8px" }
       : { paddingBottom: "8px", paddingTop: "4px" };
+
   return (
     <Select.Root defaultOpen>
       <Select.Trigger accessibility-label="열기" />
@@ -99,6 +107,7 @@ function getFloatingContent() {
   const content = getRenderedRoot().querySelector<HTMLElement>(
     '[accessibility-label="floating-content"]',
   );
+
   if (!content) throw new Error("Expected floating Select content to exist.");
   return content;
 }
@@ -147,6 +156,7 @@ describe("Select", () => {
 
     const root = getRenderedRoot();
     const trigger = root.querySelector<HTMLElement>(".select-trigger");
+
     const banana = Array.from(root.querySelectorAll<HTMLElement>("[accessibility-label]")).find(
       (element) => element.getAttribute("accessibility-label") === "바나나",
     );
@@ -163,20 +173,24 @@ describe("Select", () => {
 
   it("preserves controlled open state after splitting recipe variants", () => {
     const onOpenChange = rs.fn();
+
     const { rerender } = render(
       <Select.Root open onOpenChange={onOpenChange}>
         <Select.Trigger className="controlled-trigger" accessibility-label="과일" />
       </Select.Root>,
     );
+
     const trigger = getRenderedRoot().querySelector<HTMLElement>(".controlled-trigger");
     if (!trigger) throw new Error("Expected the controlled Select trigger.");
 
     expect(trigger).toHaveAttribute("accessibility-value", "expanded");
     fireEvent.tap(trigger);
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "trigger" }),
     );
+
     expect(trigger).toHaveAttribute("accessibility-value", "expanded");
 
     rerender(
@@ -184,6 +198,7 @@ describe("Select", () => {
         <Select.Trigger className="controlled-trigger" accessibility-label="과일" />
       </Select.Root>,
     );
+
     expect(trigger).toHaveAttribute("accessibility-value", "collapsed");
   });
 
@@ -209,14 +224,17 @@ describe("Select", () => {
   it("tags the root, trigger, and items with the resolved Rootage size", () => {
     render(<TestSelect />);
     const root = getRenderedRoot();
+
     expect(root.querySelector(".select-trigger")?.parentElement).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Select;size=large",
     );
+
     expect(root.querySelector(".select-trigger")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectTrigger;size=large",
     );
+
     expect(root.querySelector(".seed-select-item__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectItem;size=large",
@@ -234,10 +252,12 @@ describe("Select", () => {
         </Select.Positioner>
       </Select.Root>,
     );
+
     expect(getRenderedRoot().querySelector(".medium-trigger")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectTrigger;size=medium",
     );
+
     expect(getRenderedRoot().querySelector(".medium-item")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SelectItem;size=medium",
@@ -253,6 +273,7 @@ describe("Select", () => {
       (_ref: unknown, _relative: boolean, scrollAreaId?: string) =>
         scrollAreaId ? Promise.resolve(intrinsic) : pendingGeometry.promise,
     );
+
     geometry.computePosition.mockImplementation(async ({ width }: { width: number }) => ({
       availableWidth: width,
       availableHeight: 480,
@@ -275,6 +296,7 @@ describe("Select", () => {
     });
 
     rerender(<FloatingSelect contentRef={patchedRef} />);
+
     await act(async () => {
       pendingGeometry.resolve(createRect(72, 112, 240, 52));
       await pendingGeometry.promise;
@@ -301,6 +323,7 @@ describe("Select", () => {
           ? repeatedMeasurement.promise
           : Promise.resolve(scrollAreaId ? intrinsic : createRect(72, 112, 240, 52)),
     );
+
     geometry.computePosition.mockImplementation(async ({ width }: { width: number }) => ({
       availableWidth: width,
       availableHeight: 480,
@@ -313,6 +336,7 @@ describe("Select", () => {
     }));
 
     const { rerender } = render(<FloatingSelect />);
+
     await waitFor(() => {
       expect(getFloatingContent()).toHaveStyle({
         left: "72px",
@@ -320,9 +344,11 @@ describe("Select", () => {
         width: "240px",
       });
     });
+
     blockIntrinsicMeasurement = true;
 
     rerender(<FloatingSelect styleOrder="reversed" />);
+
     await act(async () => {
       await Promise.resolve();
     });
@@ -342,6 +368,7 @@ describe("Select", () => {
       (_ref: unknown, _relative: boolean, scrollAreaId?: string) =>
         Promise.resolve(scrollAreaId ? intrinsic : createRect(72, 112, 240, 52)),
     );
+
     geometry.computePosition.mockImplementation(async ({ width }: { width: number }) => ({
       availableWidth: width === 240 ? 180 : width,
       availableHeight: 480,
@@ -369,7 +396,7 @@ describe("Select window safe area", () => {
   const viewInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   const windowInsets = { top: 59, right: 0, bottom: 34, left: 0 };
 
-  /** Provider의 숫자 inset으로 레이어 rect에서 뺀 위치 계산 경계의 아래쪽 끝을 반환합니다. */
+  /** Returns the bottom edge of the positioning boundary after subtracting the Provider's numeric inset. */
   async function renderBoundaryBottom({
     container,
     windowSafeAreaInsets,
@@ -380,10 +407,12 @@ describe("Select window safe area", () => {
     installRootSelectorQuery();
     geometry.computePosition.mockClear();
     const screen = createRect(0, 0, 390, 844);
+
     geometry.getRectByRef.mockImplementation(
       async (_ref: unknown, _relative: boolean, scrollAreaId?: string) =>
         scrollAreaId ? createRect(0, 0, 240, 100) : screen,
     );
+
     geometry.computePosition.mockImplementation(async ({ width }: { width: number }) => ({
       availableWidth: width,
       availableHeight: 480,
@@ -394,6 +423,7 @@ describe("Select window safe area", () => {
       placement: "bottom",
       transformOrigin: "50% 0%",
     }));
+
     render(
       <SeedProvider safeAreaInsets={viewInsets} windowSafeAreaInsets={windowSafeAreaInsets}>
         <Select.Root defaultOpen>
@@ -414,12 +444,14 @@ describe("Select window safe area", () => {
     );
 
     await waitFor(() => expect(geometry.computePosition).toHaveBeenCalled());
-    // Provider가 있으면 probe 없이 숫자 inset으로 계산합니다.
+
+    // With a Provider, compute directly from numeric insets without probing.
     expect(
       Array.from(getRenderedRoot().querySelectorAll<HTMLElement>("view")).some(
         (element) => element.style.width === "0px" && element.style.height === "0px",
       ),
     ).toBe(false);
+
     return geometry.computePosition.mock.calls.at(-1)?.[0].boundary.bottom;
   }
 
@@ -435,5 +467,71 @@ describe("Select window safe area", () => {
 
   it("keeps the view inset for a native overlay list without window insets", async () => {
     expect(await renderBoundaryBottom({ container: "window" })).toBe(844);
+  });
+});
+
+describe("Select Field inheritance", () => {
+  function StateProbe({
+    onState,
+  }: {
+    onState: (state: {
+      disabled: boolean;
+      readOnly: boolean;
+      invalid: boolean;
+      required: boolean;
+    }) => void;
+  }) {
+    const ctx = useSelectContext();
+
+    onState({
+      disabled: ctx.disabled,
+      readOnly: ctx.readOnly,
+      invalid: ctx.invalid,
+      required: ctx.required,
+    });
+
+    return null;
+  }
+
+  it("inherits Field-only states", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <Select.Root>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root>
+        <Select.Root disabled readOnly invalid required>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("merges disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <Select.Root disabled={false} readOnly={false} invalid={false} required={false}>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: false, required: false });
   });
 });

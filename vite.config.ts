@@ -323,6 +323,12 @@ export default defineConfig({
           "packages/lynx-react-headless/create-parts/**",
           "packages/lynx-react-headless/checkbox/**",
           "packages/lynx-react-headless/use-press-tap/**",
+          "packages/lynx-react-headless/text-field/**",
+          "packages/react/src/components/TextField/**",
+          "packages/react/src/components/SegmentedTextInput/**",
+          "packages/react/src/components/AttachmentInput/**",
+          "packages/lynx-react/src/components/Select/**",
+          "packages/lynx-react/src/components/AttachmentInput/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

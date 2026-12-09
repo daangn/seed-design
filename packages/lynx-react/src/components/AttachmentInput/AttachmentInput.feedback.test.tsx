@@ -9,6 +9,7 @@ const fileEntry = {
   status: "error" as const,
   file: { uri: "file://test.png", name: "test.png", type: "image/png", size: 10 },
 };
+
 const displayEntry = { id: "test", status: "error" as const };
 
 function Example({
@@ -30,6 +31,7 @@ function Example({
     "main thread";
     runOnBackground(onTouch)();
   }
+
   if (display) {
     return (
       <AttachmentDisplay.Root
@@ -51,6 +53,7 @@ function Example({
       </AttachmentDisplay.Root>
     );
   }
+
   return (
     <AttachmentInput.Root
       defaultAcceptedFileEntries={[fileEntry]}
@@ -77,10 +80,12 @@ describe.each([false, true])("attachment feedback (display: %s)", (display) => {
     const onTouch = rs.fn();
     const onAction = rs.fn();
     const onRemove = rs.fn();
+
     const { container } = render(<Example {...{ display, onTouch, onAction, onRemove }} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
     });
+
     await waitSchedule();
     const item = container.querySelector(".seed-attachment-input-item__root")!;
     const remove = container.querySelector(".seed-attachment-input-item__removeButton")!;
@@ -108,10 +113,12 @@ describe.each([false, true])("attachment feedback (display: %s)", (display) => {
     async (state) => {
       const onAction = rs.fn();
       const onRemove = rs.fn();
+
       const { container } = render(
         <Example {...{ display, onAction, onRemove, onTouch: rs.fn(), [state]: true }} />,
         { enableMainThread: true, enableBackgroundThread: true },
       );
+
       await waitSchedule();
       const remove = container.querySelector(".seed-attachment-input-item__removeButton")!;
       const action = container.querySelector(".seed-attachment-input-item__actionButton")!;

@@ -84,6 +84,7 @@ describe("TextField", () => {
 
       it("should handle uncontrolled modes", async () => {
         const handleChange = mock(() => {});
+
         const { getByRole, user } = setUp(
           <TextFieldRoot onValueChange={handleChange}>
             <TextFieldInput aria-label="Test input" />
@@ -145,7 +146,7 @@ describe("TextField", () => {
         expect(input).toBeDisabled();
       });
 
-      it("should prioritize direct props over context props", () => {
+      it("should keep Field disabled even when TextFieldTextarea passes disabled={false}", () => {
         const { getByRole } = setUp(
           <Field.Root disabled name="field-name">
             <TextFieldRoot>
@@ -156,7 +157,7 @@ describe("TextField", () => {
 
         const input = getByRole("textbox");
         expect(input).toHaveAttribute("name", "direct-name");
-        expect(input).not.toBeDisabled();
+        expect(input).toBeDisabled();
       });
 
       it("should merge data attributes", () => {
@@ -177,6 +178,7 @@ describe("TextField", () => {
 
       it("should handle uncontrolled modes", async () => {
         const handleChange = mock(() => {});
+
         const { getByRole, user } = setUp(
           <TextFieldRoot onValueChange={handleChange}>
             <TextFieldTextarea aria-label="Test textarea" />
@@ -251,6 +253,60 @@ describe("TextField", () => {
         expect(input).toHaveAttribute("aria-required", "true");
         expect(input).toHaveAttribute("aria-invalid", "true");
         expect(input).toHaveAttribute("aria-describedby");
+      });
+
+      it("should keep control disabled inside a non-disabled Field", () => {
+        const { getByRole } = setUp(
+          <Field.Root>
+            <TextFieldRoot disabled>
+              <TextFieldInput aria-label="Test input" />
+            </TextFieldRoot>
+          </Field.Root>,
+        );
+
+        expect(getByRole("textbox")).toBeDisabled();
+      });
+
+      it("should inherit disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+        const { getByRole, getByTestId } = setUp(
+          <Field.Root disabled readOnly invalid required>
+            <TextFieldRoot
+              data-testid="root"
+              disabled={false}
+              readOnly={false}
+              invalid={false}
+              required={false}
+            >
+              <TextFieldInput aria-label="Test input" />
+            </TextFieldRoot>
+          </Field.Root>,
+        );
+
+        const input = getByRole("textbox");
+        const root = getByTestId("root");
+        expect(root).toHaveAttribute("data-disabled", "");
+        expect(root).toHaveAttribute("data-readonly", "");
+        expect(root).not.toHaveAttribute("data-invalid");
+        expect(input).toBeDisabled();
+        expect(input).toHaveAttribute("readonly");
+        expect(input).not.toHaveAttribute("aria-invalid");
+        expect(input).not.toHaveAttribute("aria-required");
+      });
+
+      it("should apply control-only states inside a default Field", () => {
+        const { getByRole } = setUp(
+          <Field.Root>
+            <TextFieldRoot disabled readOnly invalid required>
+              <TextFieldInput aria-label="Test input" />
+            </TextFieldRoot>
+          </Field.Root>,
+        );
+
+        const input = getByRole("textbox");
+        expect(input).toBeDisabled();
+        expect(input).toHaveAttribute("readonly");
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(input).toHaveAttribute("aria-required", "true");
       });
     });
   });

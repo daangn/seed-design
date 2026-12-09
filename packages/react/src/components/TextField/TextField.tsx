@@ -11,21 +11,40 @@ import { createWithStateProps } from "../../utils/createWithStateProps";
 import { InternalIcon, type InternalIconProps } from "../private/Icon";
 import { composeRefs } from "@radix-ui/react-compose-refs";
 import { mergeProps } from "@seed-design/dom-utils";
+import { inheritField } from "@seed-design/headless-core";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(textInput);
 
-const withFieldStateProps = createWithStateProps([{ useContext: useFieldContext, strict: false }]);
-const withStateProps = createWithStateProps([
-  useTextFieldContext,
-  { useContext: useFieldContext, strict: false },
-]);
+const withStateProps = createWithStateProps([useTextFieldContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface TextFieldRootProps extends TextInputVariantProps, TextField.RootProps {}
 
+const FieldAwareRoot = forwardRef<HTMLDivElement, TextField.RootProps>(
+  ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
+    const fieldContext = useFieldContext({ strict: false });
+
+    const fieldState = inheritField(
+      fieldContext
+        ? {
+            disabled: fieldContext.inputProps.disabled,
+            readOnly: fieldContext.inputProps.readOnly,
+            invalid: fieldContext.invalid,
+            required: fieldContext.required,
+          }
+        : null,
+      { disabled, readOnly, invalid, required },
+    );
+
+    return <TextField.Root ref={ref} {...fieldState} {...otherProps} />;
+  },
+);
+
+FieldAwareRoot.displayName = "TextFieldRoot";
+
 export const TextFieldRoot = withProvider<HTMLDivElement, TextFieldRootProps>(
-  withFieldStateProps(TextField.Root),
+  FieldAwareRoot,
   "root",
 );
 
@@ -71,12 +90,45 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
     const textFieldContext = useTextFieldContext();
     const fieldContext = useFieldContext({ strict: false });
 
+    const {
+      disabled: _fieldDisabled,
+      readOnly: _fieldReadOnly,
+      ...fieldInputProps
+    } = fieldContext?.inputProps ?? {};
+
+    const fieldAriaAttributes = fieldContext
+      ? {
+          ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
+            "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+          }),
+          ...(fieldContext.inputAriaAttributes["aria-describedby"] && {
+            "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+          }),
+        }
+      : {};
+
+    const resolvedState = inheritField(
+      {
+        disabled: textFieldContext.inputProps.disabled,
+        readOnly: textFieldContext.inputProps.readOnly,
+        invalid: textFieldContext.invalid,
+        required: textFieldContext.required,
+      },
+      {
+        disabled: otherProps.disabled,
+        readOnly: otherProps.readOnly,
+      },
+    );
+
     const mergedProps = mergeProps(
-      fieldContext ? fieldContext.stateProps : {},
-      fieldContext ? fieldContext.inputAriaAttributes : {},
+      fieldAriaAttributes,
       textFieldContext.inputProps,
-      fieldContext ? fieldContext.inputProps : {},
+      fieldInputProps,
       otherProps,
+      {
+        disabled: resolvedState.disabled,
+        readOnly: resolvedState.readOnly,
+      },
     );
 
     if (
@@ -95,6 +147,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
     );
   },
 );
+
 TextFieldInput.displayName = "TextFieldInput";
 
 export interface TextFieldTextareaProps extends TextField.TextareaProps {
@@ -111,12 +164,45 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
     const textFieldContext = useTextFieldContext();
     const fieldContext = useFieldContext({ strict: false });
 
+    const {
+      disabled: _fieldDisabled,
+      readOnly: _fieldReadOnly,
+      ...fieldInputProps
+    } = fieldContext?.inputProps ?? {};
+
+    const fieldAriaAttributes = fieldContext
+      ? {
+          ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
+            "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+          }),
+          ...(fieldContext.inputAriaAttributes["aria-describedby"] && {
+            "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+          }),
+        }
+      : {};
+
+    const resolvedState = inheritField(
+      {
+        disabled: textFieldContext.inputProps.disabled,
+        readOnly: textFieldContext.inputProps.readOnly,
+        invalid: textFieldContext.invalid,
+        required: textFieldContext.required,
+      },
+      {
+        disabled: otherProps.disabled,
+        readOnly: otherProps.readOnly,
+      },
+    );
+
     const mergedProps = mergeProps(
-      fieldContext ? fieldContext.stateProps : {},
-      fieldContext ? fieldContext.inputAriaAttributes : {},
+      fieldAriaAttributes,
       textFieldContext.inputProps,
-      fieldContext ? fieldContext.inputProps : {},
+      fieldInputProps,
       otherProps,
+      {
+        disabled: resolvedState.disabled,
+        readOnly: resolvedState.readOnly,
+      },
     );
 
     if (
@@ -132,6 +218,7 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
 
     // referenced from React Spectrum
     const inputRef = useRef<HTMLTextAreaElement>(null);
+
     // oxlint-disable-next-line react/exhaustive-deps -- intended
     const onHeightChange = useCallback(() => {
       if (!inputRef.current) return;
@@ -148,14 +235,15 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
       // The measure/applied height is also incorrect/reset if we turn on and off
       // overflow: hidden in Firefox https://bugzilla.mozilla.org/show_bug.cgi?id=1787062
       const isFirefox = "MozAppearance" in input.style;
+
       if (!isFirefox) {
         input.style.overflow = "hidden";
       }
 
-      // `auto`로 줄인 채 scrollHeight를 읽으면 줄어든 레이아웃이 확정된다. 아래로 남은 스크롤
-      // 거리가 줄어든 양보다 작으면 조상(문서 포함)의 scrollTop이 줄어든 범위로 잘리고,
-      // 높이를 되돌려도 복원되지 않는다.
-      // 측정하는 동안 부모 높이를 고정해 바깥 레이아웃이 줄어들지 않게 한다.
+      // Reading scrollHeight while height is "auto" commits the shrunk layout. If the remaining
+      // scroll distance below is smaller than the shrinkage, ancestor scrollTop (including the
+      // document) is clamped and not restored when height grows back. Lock the parent height
+      // while measuring so outer layout does not shrink.
       const parent = input.parentElement;
       const prevParentMinHeight = parent?.style.minHeight ?? "";
       if (parent) parent.style.minHeight = getComputedStyle(parent).height;
@@ -186,4 +274,5 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
     );
   },
 );
+
 TextFieldTextarea.displayName = "TextFieldTextarea";
