@@ -187,7 +187,8 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
           swallowed by DismissibleLayer's own destructuring and never reach the DOM. */}
       <DismissibleLayer
         enabled={isOpen}
-        // Not "drag": its touchmove listener sits in the document bubble phase, so a sheet gesture claimed at capture would starve it.
+        // Not "drag": it tracks outside touches with a document bubble-phase touchmove listener, which stops firing once the
+        // sheet gesture is claimed by stopping touchmove at the document capture phase (planned; this Drawer doesn't yet).
         // pressBehavior="confirm"
         onEscapeKeyDown={(e) => {
           if (e.defaultPrevented) return;
