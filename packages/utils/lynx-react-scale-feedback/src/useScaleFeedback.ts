@@ -18,6 +18,7 @@ import {
 import { calculateScaleFeedback, isReducedMotion } from "./calculate-scale-feedback.js";
 import { warnDeprecatedMotionGlobalProp } from "./deprecated-global-props.js";
 import { PreferredMotionContext } from "./PreferredMotionContext.js";
+import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext.js";
 import { useHostGlobalProps } from "./use-host-global-props.js";
 
 type LynxViewProps = IntrinsicElements["view"] & ViewProps;
@@ -46,6 +47,8 @@ export interface UseScaleFeedbackOptions {
 
 export interface ScaleFeedbackTriggerProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
+  /** Present only while `SeedProvider` sets `scaleFeedbackDelay`; cancels the delayed press on movement. */
+  "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
   "main-thread:bindtouchcancel": MainThreadTouchHandler;
 }
@@ -119,6 +122,92 @@ function readScaleFeedbackScale(target: ScaleFeedbackElement | null): number | n
 // on the same page at its min-height until the user types.
 const targetStyle = { transformOrigin: "center center" };
 
+// Lynx iOS가 pan 제스처를 인식하는 거리와 같다(LynxTouchHandler의 10px swipe threshold).
+const DELAYED_PRESS_CANCEL_DISTANCE = 10;
+
+interface ElementPAPI {
+  __GetParent?: (element: unknown) => unknown;
+  __GetTag: (element: unknown) => string;
+}
+
+/** Whether the element sits inside a `scroll-view` or `list`, like iOS `delaysContentTouches`. */
+function isInScrollContainer(element: MainThread.Element | null): boolean {
+  "main thread";
+
+  if (!element) return false;
+  // MainThread.Element 래퍼는 부모를 노출하지 않아 Element PAPI로 원본 element의 조상을 따라간다.
+  // worklet 변환이 자유 식별자를 클로저로 캡처하지 않도록 globalThis로 읽는다.
+  const { __GetParent, __GetTag } = globalThis as unknown as ElementPAPI;
+  if (typeof __GetParent !== "function") return false;
+  let node = __GetParent((element as MainThread.Element & { element?: unknown }).element);
+  while (node) {
+    const tag = __GetTag(node);
+    if (tag === "scroll-view" || tag === "list") return true;
+    node = __GetParent(node);
+  }
+  return false;
+}
+
+/** A press delayed inside a scroll container. `timer` is null once the scale has started. */
+interface DelayedPress {
+  x: number;
+  y: number;
+  scale: number;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+/** Scales down and back for a tap released before the delay, as iOS delivers it on release. */
+function runScaleFeedbackPulse(
+  targetRef: RefObject<ScaleFeedbackElement | null>,
+  animationRef: RefObject<MainThread.Animation | null>,
+  scale: number,
+) {
+  "main thread";
+
+  const target = targetRef.current;
+  if (!target) return;
+
+  animationRef.current?.cancel();
+  animationRef.current = target.animate(
+    [
+      { transform: "scale(1)", offset: 0 },
+      { transform: `scale(${scale})`, offset: 0.5 },
+      { transform: "scale(1)", offset: 1 },
+    ],
+    {
+      duration: feedbackScaleDuration * 2,
+      easing: feedbackScaleTimingFunction,
+      fill: "forwards",
+    },
+  );
+}
+
+/** Clears the delayed press. Returns true when its scale had not started yet. */
+function clearDelayedPress(pressRef: RefObject<DelayedPress | null>): boolean {
+  "main thread";
+
+  const press = pressRef.current;
+  pressRef.current = null;
+  if (press?.timer == null) return false;
+  clearTimeout(press.timer);
+  return true;
+}
+
+function resetScaleFeedback(
+  pressRef: RefObject<DelayedPress | null>,
+  targetRef: RefObject<ScaleFeedbackElement | null>,
+  animationRef: RefObject<MainThread.Animation | null>,
+) {
+  "main thread";
+
+  clearDelayedPress(pressRef);
+  runScaleFeedback(targetRef, animationRef, 1, 0);
+}
+
+function toScaleFeedbackDelay(value: number | undefined): number {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 function readDeprecatedReducedMotion(motion: unknown): boolean {
   if (motion !== undefined) warnDeprecatedMotionGlobalProp();
   return isReducedMotion(motion);
@@ -139,10 +228,18 @@ function readDeprecatedReducedMotion(motion: unknown): boolean {
  * `SeedProvider` disables scaling. Without it, the deprecated
  * `GlobalProps.motion` fallback is used; only the exact `"reduced"` value
  * disables scaling.
+ *
+ * `scaleFeedbackDelay` on `SeedProvider` works like iOS `delaysContentTouches`:
+ * inside a `scroll-view` or `list`, the scale starts only after the touch is
+ * held for that many milliseconds and is cancelled when the touch moves, so a
+ * scroll does not flash the feedback. A tap released before the delay plays a
+ * short press instead. Outside scroll containers the scale starts immediately.
+ * Touch callbacks always run immediately.
  */
 export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScaleFeedbackReturn {
   const { disabled = false, onTouchStart, onTouchEnd, onTouchCancel } = options;
   const preferredMotion = useContext(PreferredMotionContext);
+  const delay = toScaleFeedbackDelay(useContext(ScaleFeedbackDelayContext));
   const globalProps = useHostGlobalProps() as SeedMotionGlobalProps | undefined;
   const reducedMotion =
     preferredMotion !== undefined
@@ -151,6 +248,7 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
   const targetRef = useMainThreadRef<ScaleFeedbackElement | null>(null);
   const animationRef = useMainThreadRef<MainThread.Animation>(null);
   const scaleRef = useMainThreadRef<number | null>(null);
+  const delayedPressRef = useMainThreadRef<DelayedPress | null>(null);
   const hasMountedRef = useRef(false);
 
   const handleLayoutChange = useCallback(
@@ -169,32 +267,85 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
     [targetRef, scaleRef],
   );
 
-  const handleTouchStart = useCallback(() => {
-    "main thread";
+  const handleTouchStart = useCallback(
+    (event: MainThread.TouchEvent) => {
+      "main thread";
 
-    if (!disabled && !reducedMotion) {
-      const scale = scaleRef.current ?? readScaleFeedbackScale(targetRef.current);
-      if (scale !== null) {
-        scaleRef.current = scale;
-        runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
+      clearDelayedPress(delayedPressRef);
+      if (!disabled && !reducedMotion) {
+        const scale = scaleRef.current ?? readScaleFeedbackScale(targetRef.current);
+        if (scale !== null) {
+          scaleRef.current = scale;
+          // target은 trigger 자신이거나 그 안에 있어 같은 스크롤 영역에 속한다.
+          if (delay > 0 && isInScrollContainer(targetRef.current)) {
+            const press: DelayedPress = {
+              x: event.detail.x,
+              y: event.detail.y,
+              scale,
+              timer: null,
+            };
+            press.timer = setTimeout(() => {
+              press.timer = null;
+              runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
+            }, delay);
+            delayedPressRef.current = press;
+          } else {
+            runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
+          }
+        }
       }
-    }
-    if (onTouchStart) runOnBackground(onTouchStart)();
-  }, [disabled, reducedMotion, scaleRef, targetRef, animationRef, onTouchStart]);
+      if (onTouchStart) runOnBackground(onTouchStart)();
+    },
+    [
+      disabled,
+      reducedMotion,
+      delay,
+      scaleRef,
+      targetRef,
+      animationRef,
+      delayedPressRef,
+      onTouchStart,
+    ],
+  );
+
+  const handleTouchMove = useCallback(
+    (event: MainThread.TouchEvent) => {
+      "main thread";
+
+      const press = delayedPressRef.current;
+      if (!press) return;
+      const dx = event.detail.x - press.x;
+      const dy = event.detail.y - press.y;
+      if (dx * dx + dy * dy <= DELAYED_PRESS_CANCEL_DISTANCE * DELAYED_PRESS_CANCEL_DISTANCE) {
+        return;
+      }
+      if (!clearDelayedPress(delayedPressRef)) {
+        runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
+      }
+    },
+    [delayedPressRef, targetRef, animationRef],
+  );
 
   const handleTouchEnd = useCallback(() => {
     "main thread";
 
-    runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
+    const press = delayedPressRef.current;
+    if (clearDelayedPress(delayedPressRef)) {
+      runScaleFeedbackPulse(targetRef, animationRef, press!.scale);
+    } else {
+      runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
+    }
     if (onTouchEnd) runOnBackground(onTouchEnd)();
-  }, [targetRef, animationRef, onTouchEnd]);
+  }, [delayedPressRef, targetRef, animationRef, onTouchEnd]);
 
   const handleTouchCancel = useCallback(() => {
     "main thread";
 
-    runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
+    if (!clearDelayedPress(delayedPressRef)) {
+      runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
+    }
     if (onTouchCancel) runOnBackground(onTouchCancel)();
-  }, [targetRef, animationRef, onTouchCancel]);
+  }, [delayedPressRef, targetRef, animationRef, onTouchCancel]);
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -203,16 +354,18 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
     }
     if (!disabled && !reducedMotion) return;
 
-    runOnMainThread(runScaleFeedback)(targetRef, animationRef, 1, 0);
+    runOnMainThread(resetScaleFeedback)(delayedPressRef, targetRef, animationRef);
   }, [disabled, reducedMotion]);
 
   const scaleFeedbackTriggerProps = useMemo<ScaleFeedbackTriggerProps>(
     () => ({
       "main-thread:bindtouchstart": handleTouchStart,
+      // 지연이 없으면 touchmove를 묶지 않아 매 이동마다 Main Thread handler를 부르지 않는다.
+      ...(delay > 0 ? { "main-thread:bindtouchmove": handleTouchMove } : {}),
       "main-thread:bindtouchend": handleTouchEnd,
       "main-thread:bindtouchcancel": handleTouchCancel,
     }),
-    [handleTouchStart, handleTouchEnd, handleTouchCancel],
+    [delay, handleTouchStart, handleTouchMove, handleTouchEnd, handleTouchCancel],
   );
   const scaleFeedbackTargetProps = useMemo<ScaleFeedbackTargetProps>(
     () => ({
