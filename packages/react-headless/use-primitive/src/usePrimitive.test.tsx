@@ -88,6 +88,7 @@ describe("usePrimitive", () => {
     expect(latestChecked).toBe(true);
     expect(onCheckedChange).toHaveBeenCalledTimes(1);
     expect(onCheckedChange).toHaveBeenCalledWith(true);
+
     expect(events).toEqual([
       "render:false",
       "before-toggle",
