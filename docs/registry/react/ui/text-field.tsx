@@ -7,6 +7,7 @@ import {
   type UseTextFieldWithGraphemesParams,
   useTextFieldWithGraphemes,
   VisuallyHidden,
+  resolveFieldSlots,
   PrefixIcon,
 } from "@seed-design/react";
 import { IconExclamationmarkCircleFill } from "@karrotmarket/react-monochrome-icon";
@@ -86,11 +87,14 @@ export const TextField = React.forwardRef<HTMLDivElement, TextFieldProps>(
       maxGraphemeCount,
     });
 
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && invalid;
-    const renderGraphemeCount = !hideCharacterCount && maxGraphemeCount !== undefined;
-    const renderFooter = renderDescription || renderErrorMessage || renderGraphemeCount;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid,
+      characterCount: !hideCharacterCount && maxGraphemeCount !== undefined,
+    });
 
     if (process.env.NODE_ENV !== "production" && !label) {
       console.warn(
@@ -107,7 +111,7 @@ export const TextField = React.forwardRef<HTMLDivElement, TextFieldProps>(
         name={name}
         ref={fieldRef}
       >
-        {renderHeader && (
+        {slots.header && (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -124,23 +128,23 @@ export const TextField = React.forwardRef<HTMLDivElement, TextFieldProps>(
           {suffix && <SeedTextField.SuffixText>{suffix}</SeedTextField.SuffixText>}
           {suffixIcon && <SeedTextField.SuffixIcon svg={suffixIcon} />}
         </SeedTextField.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedField.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedField.Description>{description}</SeedField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedField.Description>{description}</SeedField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedField.Description>{description}</SeedField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}
               </SeedField.ErrorMessage>
             )}
-            {renderGraphemeCount && <SeedField.CharacterCount {...counterProps} />}
+            {slots.characterCount && <SeedField.CharacterCount {...counterProps} />}
           </SeedField.Footer>
         )}
       </SeedField.Root>

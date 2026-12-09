@@ -11,6 +11,7 @@ import {
   Fieldset as SeedFieldset,
   PrefixIcon,
   VisuallyHidden,
+  resolveFieldSlots,
 } from "@seed-design/react";
 import {
   selectBoxGroup,
@@ -73,12 +74,17 @@ export const RadioSelectBoxRoot = React.forwardRef<HTMLDivElement, RadioSelectBo
       );
     }
 
-    const renderErrorMessage = errorMessage && restProps.invalid;
-    const renderFooter = description || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: restProps.invalid,
+    });
 
     return (
       <SeedRadioGroupField.Root ref={ref} {...restProps}>
-        {(label || indicator) && (
+        {slots.header && (
           <SeedRadioGroupField.Header>
             <SeedRadioGroupField.Label weight={labelWeight}>
               {label}
@@ -93,17 +99,17 @@ export const RadioSelectBoxRoot = React.forwardRef<HTMLDivElement, RadioSelectBo
         <SeedRadioSelectBox.Group {...variantProps} columns={columns}>
           {children}
         </SeedRadioSelectBox.Group>
-        {renderFooter && (
+        {slots.footer && (
           <SeedRadioGroupField.Footer>
-            {description &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedRadioGroupField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}
@@ -217,9 +223,17 @@ export const CheckSelectBoxGroup = React.forwardRef<HTMLDivElement, CheckSelectB
       );
     }
 
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: errorMessage != null,
+    });
+
     return (
       <SeedFieldset.Root ref={ref} {...restProps}>
-        {(label || indicator) && (
+        {slots.header && (
           <SeedFieldset.Header>
             <SeedFieldset.Label weight={labelWeight}>
               {label}
@@ -232,17 +246,17 @@ export const CheckSelectBoxGroup = React.forwardRef<HTMLDivElement, CheckSelectB
         <SeedCheckSelectBox.Group {...variantProps} columns={columns}>
           {children}
         </SeedCheckSelectBox.Group>
-        {(description || errorMessage) && (
+        {slots.footer && (
           <SeedFieldset.Footer>
-            {description &&
-              (errorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedFieldset.Description>{description}</SeedFieldset.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedFieldset.Description>{description}</SeedFieldset.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedFieldset.Description>{description}</SeedFieldset.Description>
-              ))}
-            {errorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedFieldset.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

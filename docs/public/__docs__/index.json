@@ -2172,6 +2172,19 @@
               "docUrl": "/lynx/components/contextual-floating-button"
             },
             {
+              "id": "date-picker",
+              "title": "Date Picker",
+              "description": "달력에서 하나의 날짜, 날짜 범위 또는 여러 날짜를 선택하는 컴포넌트입니다.",
+              "docUrl": "/lynx/components/date-picker",
+              "snippetKey": "lynx/ui:date-picker",
+              "snippets": [
+                {
+                  "label": "react",
+                  "path": "date-picker.tsx"
+                }
+              ]
+            },
+            {
               "id": "dialog",
               "title": "Dialog",
               "description": "화면 중앙에 떠서 사용자의 주의를 모으고, 제목·본문·푸터를 담는 모달형 컴포넌트입니다.",

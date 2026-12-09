@@ -6,6 +6,7 @@ import {
   Fieldset as SeedFieldset,
   PrefixIcon,
   VisuallyHidden,
+  resolveFieldSlots,
 } from "@seed-design/react";
 import * as React from "react";
 import {
@@ -59,9 +60,17 @@ export const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps
       );
     }
 
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: errorMessage != null,
+    });
+
     return (
       <SeedFieldset.Root ref={ref} {...restProps}>
-        {(label || indicator) && (
+        {slots.header && (
           <SeedFieldset.Header>
             <SeedFieldset.Label weight={labelWeight}>
               {label}
@@ -71,17 +80,17 @@ export const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps
           </SeedFieldset.Header>
         )}
         <SeedCheckbox.Group {...variantProps}>{children}</SeedCheckbox.Group>
-        {(description || errorMessage) && (
+        {slots.footer && (
           <SeedFieldset.Footer>
-            {description &&
-              (errorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedFieldset.Description>{description}</SeedFieldset.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedFieldset.Description>{description}</SeedFieldset.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedFieldset.Description>{description}</SeedFieldset.Description>
-              ))}
-            {errorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedFieldset.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

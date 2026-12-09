@@ -2,6 +2,7 @@ import * as React from "@lynx-js/react";
 import {
   RadioGroup as SeedRadioGroup,
   RadioGroupField as SeedRadioGroupField,
+  resolveFieldSlots,
 } from "@seed-design/lynx-react";
 
 export interface RadioGroupProps extends SeedRadioGroupField.RootProps {
@@ -35,10 +36,13 @@ export const RadioGroup = React.forwardRef<unknown, RadioGroupProps>(
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = props.invalid && errorMessage != null;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: props.invalid,
+    });
     const defaultAccessibilityLabel = typeof label === "string" ? label : undefined;
 
     return (
@@ -47,7 +51,7 @@ export const RadioGroup = React.forwardRef<unknown, RadioGroupProps>(
         accessibility-label={accessibilityLabel ?? defaultAccessibilityLabel}
         {...props}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedRadioGroupField.Header>
             <SeedRadioGroupField.Label weight={labelWeight}>
               {label}
@@ -59,12 +63,12 @@ export const RadioGroup = React.forwardRef<unknown, RadioGroupProps>(
           </SeedRadioGroupField.Header>
         ) : null}
         <SeedRadioGroup.Root>{children}</SeedRadioGroup.Root>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedRadioGroupField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedRadioGroupField.ErrorMessage>{errorMessage}</SeedRadioGroupField.ErrorMessage>
             ) : null}
           </SeedRadioGroupField.Footer>
