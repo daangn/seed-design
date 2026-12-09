@@ -53,7 +53,7 @@ describe("Switch.Root", () => {
     expect(root()).toHaveAttribute("accessibility-value", "checked");
   });
 
-  it("keeps the controlled value until the parent applies its own transform", () => {
+  it("keeps the controlled value until the parent applies its own transform", async () => {
     const onCheckedChange = rs.fn();
     function Parent() {
       const [checked, setChecked] = useState(false);
@@ -76,6 +76,8 @@ describe("Switch.Root", () => {
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
     expect(root()).toHaveTextContent("checked=false");
+
+    await Promise.resolve();
 
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);

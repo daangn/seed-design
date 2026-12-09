@@ -1,7 +1,8 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { useCallback, useMemo } from "react";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
+import { togglePrimitive } from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 
 export interface UseToggleStateProps {
   pressed?: boolean;
@@ -12,15 +13,16 @@ export interface UseToggleStateProps {
 }
 
 export function useToggleState(props: UseToggleStateProps) {
-  const [isPressed, setIsPressed] = useControllableState({
-    prop: props.pressed,
-    defaultProp: props.defaultPressed ?? false,
-    onChange: props.onPressedChange,
+  const { state, api, instance } = usePrimitive(togglePrimitive, {
+    pressed: props.pressed,
+    defaultPressed: props.defaultPressed,
+    onPressedChange: props.onPressedChange,
   });
+  const isPressed = state.pressed;
 
   const toggle = useCallback(() => {
-    setIsPressed((prev) => !prev);
-  }, [setIsPressed]);
+    api.setPressed(!instance.get().pressed);
+  }, [api, instance]);
 
   return useMemo(
     () => ({

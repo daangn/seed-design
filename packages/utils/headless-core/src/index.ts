@@ -67,6 +67,20 @@ export {
 } from "./timePicker";
 
 export {
+  switchPrimitive,
+  type SwitchPrimitiveOptions,
+  type SwitchPrimitiveState,
+  type SwitchSlotState,
+} from "./switch";
+
+export {
+  togglePrimitive,
+  type TogglePrimitiveOptions,
+  type TogglePrimitiveState,
+  type ToggleSlotState,
+} from "./toggle";
+
+export {
   createChoice,
   createPresence,
   createSelection,

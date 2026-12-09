@@ -1,8 +1,8 @@
-import { useRef } from "@lynx-js/react";
+import { useCallback } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useMemoizedFn } from "@lynx-js/lynx-ui-common";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
-import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
+import { togglePrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
 export interface UseToggleStateProps {
   pressed?: boolean;
@@ -11,7 +11,6 @@ export interface UseToggleStateProps {
 }
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -32,66 +31,60 @@ export interface UseToggleProps extends UseToggleStateProps, MainThreadTouchProp
 
 export type UseToggleReturn = ReturnType<typeof useToggle>;
 
+const toggleParts = createLynxParts(togglePrimitive, {
+  root: {
+    press: {
+      onPress: ({ api }) => {
+        api.toggle();
+      },
+      disabled: (state) => state.disabled,
+    },
+    native: (state) => ({
+      "accessibility-element": true,
+      "accessibility-traits": state.disabled ? ("disabled" as const) : ("button" as const),
+      "accessibility-role-description": "toggle button",
+      "accessibility-value": state.pressed ? "pressed" : "not pressed",
+    }),
+  },
+});
+
 /**
  * @platform Lynx
  *
  * Toggle(pressed) 상태 + tap 인터랙션을 묶는 headless 훅.
  *
  * 웹 `@seed-design/react-toggle`은 `onClick` + `data-pressed`/`aria-pressed`로 동작하지만,
- * Lynx는 click/attribute selector가 없으므로 `usePressTap`(bindtap → toggle, 누름 상태)과
- * `useControllableState`(controlled/uncontrolled pressed)를 조합한다. 시각 상태는
- * 소비 측(`lynx-react`)이 `pressed`/`active`를 recipe variant로 전달한다.
+ * Lynx는 click/attribute selector가 없으므로 `createLynxParts`로 tap/press 인터랙션과
+ * `togglePrimitive` 상태를 조합한다. 시각 상태는 소비 측(`lynx-react`)이 `pressed`/`active`를
+ * recipe variant로 전달한다.
  */
 export function useToggle(props: UseToggleProps) {
-  const {
+  const { pressed, defaultPressed, onPressedChange, disabled, ...partProps } = props;
+
+  const root = toggleParts.useRoot({
     pressed,
-    defaultPressed = false,
+    defaultPressed,
     onPressedChange,
-    disabled = false,
-    bindtap,
-    "main-thread:bindtap": mainThreadBindtap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-  } = props;
-
-  const [isPressed, setPressed] = useControllableState({
-    value: pressed,
-    defaultValue: defaultPressed,
-    onChange: onPressedChange,
-  });
-
-  // Keep pending uncontrolled updates available to consecutive calls before rerender.
-  // Controlled requests continue to use the external value until its owner updates it.
-  const pendingPressed = useRef(isPressed);
-  pendingPressed.current = isPressed;
-  const toggle = useMemoizedFn(() => {
-    "background only";
-    const nextPressed = !(pressed === undefined ? pendingPressed.current : isPressed);
-    pendingPressed.current = nextPressed;
-    setPressed(nextPressed);
-  });
-  const handleTap = useMemoizedFn((event: TapEvent) => {
-    "background only";
-    bindtap?.(event);
-    toggle();
-  });
-
-  const { pressed: active, ...pressHandlers } = usePressTap({
     disabled,
-    onTap: handleTap,
-    mainThreadOnTap: mainThreadBindtap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
   });
+
+  const {
+    state,
+    interaction: { pressed: active },
+    props: rootProps,
+  } = toggleParts.usePart("root", root, partProps);
+
+  const toggle = useCallback(() => {
+    "background only";
+    root.api.setPressed(!root.instance.get().pressed);
+  }, [root.api, root.instance]);
 
   return {
     /** 토글 on/off 상태 (예: 좋아요 채움) */
-    pressed: isPressed,
+    pressed: state.pressed,
     /** 상태를 반전한다. (disabled 차단은 rootProps가 담당) */
     toggle,
-    disabled,
+    disabled: state.disabled,
     /** 손가락으로 누르고 있는 동안 true (눌림 시각 피드백용) */
     active,
     /**
@@ -100,11 +93,11 @@ export function useToggle(props: UseToggleProps) {
      * 접근성 기본값은 뒤에 펼친 props로 덮어쓸 수 있다.
      */
     rootProps: {
-      ...pressHandlers,
+      ...(rootProps as Omit<UsePressTapReturn, "pressed">),
       "accessibility-element": true,
-      "accessibility-traits": disabled ? ("disabled" as const) : ("button" as const),
+      "accessibility-traits": state.disabled ? ("disabled" as const) : ("button" as const),
       "accessibility-role-description": "toggle button",
-      "accessibility-value": isPressed ? "pressed" : "not pressed",
+      "accessibility-value": state.pressed ? "pressed" : "not pressed",
     },
   };
 }
