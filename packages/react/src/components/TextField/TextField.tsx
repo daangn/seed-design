@@ -11,21 +11,38 @@ import { createWithStateProps } from "../../utils/createWithStateProps";
 import { InternalIcon, type InternalIconProps } from "../private/Icon";
 import { composeRefs } from "@radix-ui/react-compose-refs";
 import { mergeProps } from "@seed-design/dom-utils";
+import { inheritField } from "@seed-design/headless-core";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(textInput);
 
-const withFieldStateProps = createWithStateProps([{ useContext: useFieldContext, strict: false }]);
-const withStateProps = createWithStateProps([
-  useTextFieldContext,
-  { useContext: useFieldContext, strict: false },
-]);
+const withStateProps = createWithStateProps([useTextFieldContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface TextFieldRootProps extends TextInputVariantProps, TextField.RootProps {}
 
+const FieldAwareRoot = forwardRef<HTMLDivElement, TextField.RootProps>(
+  ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
+    const fieldContext = useFieldContext({ strict: false });
+    const fieldState = inheritField(
+      fieldContext
+        ? {
+            disabled: fieldContext.inputProps.disabled,
+            readOnly: fieldContext.inputProps.readOnly,
+            invalid: fieldContext.invalid,
+            required: fieldContext.required,
+          }
+        : null,
+      { disabled, readOnly, invalid, required },
+    );
+
+    return <TextField.Root ref={ref} {...fieldState} {...otherProps} />;
+  },
+);
+FieldAwareRoot.displayName = "TextFieldRoot";
+
 export const TextFieldRoot = withProvider<HTMLDivElement, TextFieldRootProps>(
-  withFieldStateProps(TextField.Root),
+  FieldAwareRoot,
   "root",
 );
 
@@ -71,12 +88,43 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
     const textFieldContext = useTextFieldContext();
     const fieldContext = useFieldContext({ strict: false });
 
+    const {
+      disabled: _fieldDisabled,
+      readOnly: _fieldReadOnly,
+      ...fieldInputProps
+    } = fieldContext?.inputProps ?? {};
+    const fieldAriaAttributes = fieldContext
+      ? {
+          ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
+            "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+          }),
+          ...(fieldContext.inputAriaAttributes["aria-describedby"] && {
+            "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+          }),
+        }
+      : {};
+    const resolvedState = inheritField(
+      {
+        disabled: textFieldContext.inputProps.disabled,
+        readOnly: textFieldContext.inputProps.readOnly,
+        invalid: textFieldContext.invalid,
+        required: textFieldContext.required,
+      },
+      {
+        disabled: otherProps.disabled,
+        readOnly: otherProps.readOnly,
+      },
+    );
+
     const mergedProps = mergeProps(
-      fieldContext ? fieldContext.stateProps : {},
-      fieldContext ? fieldContext.inputAriaAttributes : {},
+      fieldAriaAttributes,
       textFieldContext.inputProps,
-      fieldContext ? fieldContext.inputProps : {},
+      fieldInputProps,
       otherProps,
+      {
+        disabled: resolvedState.disabled,
+        readOnly: resolvedState.readOnly,
+      },
     );
 
     if (
@@ -111,12 +159,43 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
     const textFieldContext = useTextFieldContext();
     const fieldContext = useFieldContext({ strict: false });
 
+    const {
+      disabled: _fieldDisabled,
+      readOnly: _fieldReadOnly,
+      ...fieldInputProps
+    } = fieldContext?.inputProps ?? {};
+    const fieldAriaAttributes = fieldContext
+      ? {
+          ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
+            "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+          }),
+          ...(fieldContext.inputAriaAttributes["aria-describedby"] && {
+            "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+          }),
+        }
+      : {};
+    const resolvedState = inheritField(
+      {
+        disabled: textFieldContext.inputProps.disabled,
+        readOnly: textFieldContext.inputProps.readOnly,
+        invalid: textFieldContext.invalid,
+        required: textFieldContext.required,
+      },
+      {
+        disabled: otherProps.disabled,
+        readOnly: otherProps.readOnly,
+      },
+    );
+
     const mergedProps = mergeProps(
-      fieldContext ? fieldContext.stateProps : {},
-      fieldContext ? fieldContext.inputAriaAttributes : {},
+      fieldAriaAttributes,
       textFieldContext.inputProps,
-      fieldContext ? fieldContext.inputProps : {},
+      fieldInputProps,
       otherProps,
+      {
+        disabled: resolvedState.disabled,
+        readOnly: resolvedState.readOnly,
+      },
     );
 
     if (

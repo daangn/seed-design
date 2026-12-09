@@ -6,6 +6,8 @@ import * as actualFloating from "@seed-design/lynx-react-floating" with { rstest
 
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
+import { Field } from "@seed-design/lynx-react-field";
+import { useSelectContext } from "@seed-design/lynx-react-select";
 import { Select } from "./index";
 import { SeedProvider } from "../../contexts/SeedContext";
 
@@ -435,5 +437,63 @@ describe("Select window safe area", () => {
 
   it("keeps the view inset for a native overlay list without window insets", async () => {
     expect(await renderBoundaryBottom({ container: "window" })).toBe(844);
+  });
+});
+
+describe("Select Field inheritance", () => {
+  function StateProbe({
+    onState,
+  }: {
+    onState: (state: {
+      disabled: boolean;
+      readOnly: boolean;
+      invalid: boolean;
+      required: boolean;
+    }) => void;
+  }) {
+    const ctx = useSelectContext();
+    onState({
+      disabled: ctx.disabled,
+      readOnly: ctx.readOnly,
+      invalid: ctx.invalid,
+      required: ctx.required,
+    });
+    return null;
+  }
+
+  it("inherits Field-only states", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <Select.Root>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root>
+        <Select.Root disabled readOnly invalid required>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("merges disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <Select.Root disabled={false} readOnly={false} invalid={false} required={false}>
+          <StateProbe onState={(s) => (observed = s)} />
+        </Select.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: false, required: false });
   });
 });

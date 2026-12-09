@@ -285,6 +285,50 @@ describe("AttachmentInput", () => {
         // hidden input itself stays enabled so the form value is preserved when read-only
         expect(input.disabled).toBe(false);
       });
+
+      it("should inherit disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+        const { getByTestId } = setUp(
+          <Field.Root disabled readOnly invalid required>
+            <AttachmentInputRoot
+              data-testid="root"
+              disabled={false}
+              readOnly={false}
+              invalid={false}
+              required={false}
+            >
+              <AttachmentInputHiddenInput data-testid="hidden-input" />
+            </AttachmentInputRoot>
+          </Field.Root>,
+        );
+
+        const root = getByTestId("root");
+        const input = getByTestId("hidden-input") as HTMLInputElement;
+        expect(root).toHaveAttribute("data-disabled", "");
+        expect(root).toHaveAttribute("data-readonly", "");
+        expect(root).not.toHaveAttribute("data-invalid");
+        expect(input).toBeDisabled();
+        expect(input.getAttribute("aria-invalid")).toBeNull();
+        expect(input.getAttribute("aria-required")).toBeNull();
+      });
+
+      it("should apply control-only states inside a default Field", () => {
+        const { getByTestId } = setUp(
+          <Field.Root>
+            <AttachmentInputRoot data-testid="root" disabled readOnly invalid required>
+              <AttachmentInputHiddenInput data-testid="hidden-input" />
+            </AttachmentInputRoot>
+          </Field.Root>,
+        );
+
+        const root = getByTestId("root");
+        const input = getByTestId("hidden-input") as HTMLInputElement;
+        expect(root).toHaveAttribute("data-disabled", "");
+        expect(root).toHaveAttribute("data-readonly", "");
+        expect(root).toHaveAttribute("data-invalid", "");
+        expect(input).toBeDisabled();
+        expect(input.getAttribute("aria-invalid")).toBe("true");
+        expect(input.getAttribute("aria-required")).toBe("true");
+      });
     });
   });
 });

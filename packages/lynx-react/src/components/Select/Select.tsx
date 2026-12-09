@@ -18,6 +18,7 @@ import {
   type SelectItemVariantProps,
 } from "@seed-design/lynx-css/recipes/select-item";
 import { select as selectVars } from "@seed-design/lynx-css/vars/component";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import {
   SelectContent as SelectContentPrimitive,
@@ -200,6 +201,7 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
     ...nativeProps
   } = otherProps;
   const fieldContext = useFieldContext({ strict: false });
+  const fieldState = inheritField(fieldContext, { disabled, readOnly, invalid, required });
   const api = useSelect({
     value,
     defaultValue,
@@ -208,10 +210,7 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
     open,
     defaultOpen,
     onOpenChange,
-    disabled: disabled ?? fieldContext?.disabled ?? false,
-    readOnly: readOnly ?? fieldContext?.readOnly ?? false,
-    invalid: invalid ?? fieldContext?.invalid ?? false,
-    required: required ?? fieldContext?.required ?? false,
+    ...fieldState,
     placement,
     gutter,
     overflowPadding,

@@ -15,6 +15,7 @@ import {
   attachmentInputTriggerSeedTagSpec,
   type AttachmentInputTriggerVariantProps,
 } from "@seed-design/lynx-css/recipes/attachment-input-trigger";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import {
   FileUploadContext,
@@ -70,17 +71,11 @@ const itemRecipe = createSlotRecipeContext(attachmentInputItem);
  */
 const ItemTypeContext = React.createContext<"general" | "image">("general");
 
-/** 명시한 상태 props를 먼저 쓰고, 생략한 값만 감싼 Field 상태를 사용합니다. */
 function useFieldStateFallback(
   props: Pick<AttachmentInputProps, "disabled" | "required" | "invalid" | "readOnly">,
 ) {
   const fieldContext = useFieldContext({ strict: false });
-  return {
-    disabled: props.disabled ?? fieldContext?.disabled ?? false,
-    required: props.required ?? fieldContext?.required ?? false,
-    invalid: props.invalid ?? fieldContext?.invalid ?? false,
-    readOnly: props.readOnly ?? fieldContext?.readOnly ?? false,
-  };
+  return inheritField(fieldContext, props);
 }
 
 /**

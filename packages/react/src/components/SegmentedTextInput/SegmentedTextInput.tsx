@@ -4,6 +4,7 @@ import {
   type SegmentedTextInputVariantProps,
 } from "@seed-design/css/recipes/segmented-text-input";
 import { dataAttr, mergeProps } from "@seed-design/dom-utils";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/react-field";
 import { Primitive, type PrimitiveProps } from "@seed-design/react-primitive";
 import {
@@ -29,16 +30,24 @@ export interface SegmentedTextInputRootProps
 const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.RootProps>(
   ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
     const fieldContext = useFieldContext({ strict: false });
+    const fieldState = inheritField(
+      fieldContext
+        ? {
+            disabled: fieldContext.inputProps.disabled,
+            readOnly: fieldContext.inputProps.readOnly,
+            invalid: fieldContext.invalid,
+            required: fieldContext.required,
+          }
+        : null,
+      { disabled, readOnly, invalid, required },
+    );
 
     return (
       <SegmentedTextInputPrimitive.Root
         ref={ref}
         // Field label이 group 전체의 이름이 된다.
         aria-labelledby={fieldContext?.inputAriaAttributes["aria-labelledby"]}
-        disabled={disabled || fieldContext?.inputProps.disabled}
-        readOnly={readOnly || fieldContext?.inputProps.readOnly}
-        invalid={invalid || fieldContext?.invalid}
-        required={required || fieldContext?.required}
+        {...fieldState}
         {...otherProps}
       />
     );

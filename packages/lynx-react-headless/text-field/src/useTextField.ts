@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 
 type ViewProps = IntrinsicElements["view"];
@@ -118,10 +119,7 @@ export function useTextField(props: UseTextFieldProps = {}): UseTextFieldReturn 
   const [localFocused, setLocalFocused] = useState(false);
   const controlled = controlledValue !== undefined;
   const value = controlled ? controlledValue : uncontrolledValue;
-  const required = props.required ?? fieldContext?.required ?? false;
-  const disabled = props.disabled ?? fieldContext?.disabled ?? false;
-  const readOnly = props.readOnly ?? fieldContext?.readOnly ?? false;
-  const invalid = props.invalid ?? fieldContext?.invalid ?? false;
+  const { required, disabled, readOnly, invalid } = inheritField(fieldContext, props);
   const focused = fieldContext?.focused ?? localFocused;
   const valueRef = useRef(value);
   const controlledRef = useRef(controlled);

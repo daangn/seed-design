@@ -1216,3 +1216,63 @@ describe("TextField render scenarios", () => {
     );
   });
 });
+
+describe("TextField Field inheritance", () => {
+  function StateProbe({
+    onState,
+  }: {
+    onState: (state: {
+      disabled: boolean;
+      readOnly: boolean;
+      invalid: boolean;
+      required: boolean;
+    }) => void;
+  }) {
+    const ctx = useTextFieldContext();
+    onState({
+      disabled: ctx.disabled,
+      readOnly: ctx.readOnly,
+      invalid: ctx.invalid,
+      required: ctx.required,
+    });
+    return null;
+  }
+
+  it("inherits Field-only states", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <TextField.Root>
+          <StateProbe onState={(s) => (observed = s)} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root>
+        <TextField.Root disabled readOnly invalid required>
+          <StateProbe onState={(s) => (observed = s)} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("merges disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <TextField.Root disabled={false} readOnly={false} invalid={false} required={false}>
+          <StateProbe onState={(s) => (observed = s)} />
+          <TextField.Input disabled={false} readonly={false} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: false, required: false });
+    expect(getRenderedRoot().querySelector("input")).toBeNull();
+  });
+});

@@ -8,6 +8,7 @@ import {
   type Ref,
 } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import { useKeyboardAvoidingScrollViewContext } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
 import { useTextFieldContext } from "./useTextFieldContext.js";
@@ -239,8 +240,10 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
   const textFieldContext = useTextFieldContext();
   const fieldContext = useFieldContext({ strict: false });
   const keyboardAvoidance = useKeyboardAvoidingScrollViewContext({ strict: false });
-  const disabled = disabledProp ?? textFieldContext.disabled;
-  const readOnly = readOnlyProp ?? textFieldContext.readOnly;
+  const { disabled, readOnly } = inheritField(textFieldContext, {
+    disabled: disabledProp,
+    readOnly: readOnlyProp,
+  });
   const nativeRef = useRef<NodesRef | null>(null);
   const initialNativeValueRef = useRef(textFieldContext.value);
   const ownerRef = useRef<object>({});

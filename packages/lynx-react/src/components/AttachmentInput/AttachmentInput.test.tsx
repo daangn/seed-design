@@ -55,17 +55,32 @@ describe("AttachmentInput Field state fallback", () => {
     expect(root).toHaveAttribute("data-invalid", "true");
   });
 
-  it("prefers explicit states over the enclosing Field", () => {
+  it("inherits disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
     const { container } = render(
-      <Field.Root disabled required invalid>
-        <AttachmentInputRoot disabled={false} required={false} invalid={false} />
+      <Field.Root disabled readOnly required invalid>
+        <AttachmentInputRoot disabled={false} readOnly={false} required={false} invalid={false} />
       </Field.Root>,
     );
     const root = container.querySelector(".seed-attachment-input__root");
 
-    expect(root).toHaveAttribute("data-disabled", "false");
+    expect(root).toHaveAttribute("data-disabled", "true");
+    expect(root).toHaveAttribute("data-readonly", "true");
     expect(root).toHaveAttribute("data-required", "false");
     expect(root).toHaveAttribute("data-invalid", "false");
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    const { container } = render(
+      <Field.Root>
+        <AttachmentInputRoot disabled readOnly required invalid />
+      </Field.Root>,
+    );
+    const root = container.querySelector(".seed-attachment-input__root");
+
+    expect(root).toHaveAttribute("data-disabled", "true");
+    expect(root).toHaveAttribute("data-readonly", "true");
+    expect(root).toHaveAttribute("data-required", "true");
+    expect(root).toHaveAttribute("data-invalid", "true");
   });
 
   it("applies the same fallback in useAttachmentInput", () => {

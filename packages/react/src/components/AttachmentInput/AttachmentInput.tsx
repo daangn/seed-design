@@ -12,7 +12,8 @@ import {
 
 import { useFieldContext } from "@seed-design/react-field";
 import { Primitive, type PrimitiveProps } from "@seed-design/react-primitive";
-import { mergeProps } from "@seed-design/dom-utils";
+import { ariaAttr, mergeProps } from "@seed-design/dom-utils";
+import { inheritField } from "@seed-design/headless-core";
 import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
 
@@ -23,8 +24,28 @@ const withStateProps = createWithStateProps([useFileUploadContext]);
 export interface AttachmentInputRootProps
   extends AttachmentInputVariantProps, FileUploadPrimitive.RootProps {}
 
+const FieldAwareRoot = React.forwardRef<HTMLDivElement, FileUploadPrimitive.RootProps>(
+  ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
+    const fieldContext = useFieldContext({ strict: false });
+    const fieldState = inheritField(
+      fieldContext
+        ? {
+            disabled: fieldContext.inputProps.disabled,
+            readOnly: fieldContext.inputProps.readOnly,
+            invalid: fieldContext.invalid,
+            required: fieldContext.required,
+          }
+        : null,
+      { disabled, readOnly, invalid, required },
+    );
+
+    return <FileUploadPrimitive.Root ref={ref} {...fieldState} {...otherProps} />;
+  },
+);
+FieldAwareRoot.displayName = "AttachmentInputRoot";
+
 export const AttachmentInputRoot = withProvider<HTMLDivElement, AttachmentInputRootProps>(
-  FileUploadPrimitive.Root,
+  FieldAwareRoot,
   "root",
 );
 
@@ -45,19 +66,50 @@ export const AttachmentInputHiddenInput = React.forwardRef<
   const fileUploadContext = useFileUploadContext();
   const fieldContext = useFieldContext({ strict: false });
 
-  const mergedProps = mergeProps(
-    fieldContext ? fieldContext.inputAriaAttributes : {},
-    fileUploadContext.hiddenInputProps,
-    fieldContext ? fieldContext.inputProps : {},
-    props,
+  const {
+    disabled: _fieldDisabled,
+    readOnly: _fieldReadOnly,
+    ...fieldInputProps
+  } = fieldContext?.inputProps ?? {};
+  const fieldAriaAttributes = fieldContext
+    ? {
+        ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
+          "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+        }),
+        ...(fieldContext.inputAriaAttributes["aria-describedby"] && {
+          "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+        }),
+      }
+    : {};
+  const resolvedState = inheritField(
+    {
+      disabled: fileUploadContext.hiddenInputProps.disabled,
+      readOnly: fileUploadContext.readOnly,
+      invalid: fileUploadContext.invalid,
+      required: fileUploadContext.required,
+    },
+    {
+      disabled: props.disabled,
+      readOnly: props.readOnly,
+    },
   );
 
-  // aria-readonly is invalid on <input type="file"> per ARIA 1.2 (only valid on
-  // textbox/spinbutton/checkbox/switch/slider/etc), but Field spreads it onto every
-  // child input. Strip it here so we keep Field's other aria attributes intact.
-  const { "aria-readonly": _ariaReadOnly, ...rest } = mergedProps;
+  const mergedProps = mergeProps(
+    fieldAriaAttributes,
+    fileUploadContext.hiddenInputProps,
+    fieldInputProps,
+    {
+      "aria-invalid": ariaAttr(resolvedState.invalid),
+      "aria-required": ariaAttr(resolvedState.required),
+    },
+    props,
+    {
+      disabled: resolvedState.disabled,
+      readOnly: resolvedState.readOnly,
+    },
+  );
 
-  return <FileUploadPrimitive.HiddenInput ref={ref} {...rest} />;
+  return <FileUploadPrimitive.HiddenInput ref={ref} {...mergedProps} />;
 });
 AttachmentInputHiddenInput.displayName = "AttachmentInputHiddenInput";
 
