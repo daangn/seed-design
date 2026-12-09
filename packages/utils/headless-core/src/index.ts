@@ -17,6 +17,8 @@ export {
   type SlotFn,
 } from "./compose";
 
+export { inheritField, type FieldStateInput } from "./field";
+
 export {
   createChoice,
   createPresence,
