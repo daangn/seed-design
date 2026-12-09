@@ -111,6 +111,7 @@ describe("useCheckbox", () => {
       const { getByRole, user } = setUp(
         <Checkbox disabled={true} onCheckedChange={handleCheckedChange} />,
       );
+
       const checkbox = getByRole("checkbox");
 
       await user.click(checkbox);

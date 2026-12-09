@@ -38,13 +38,16 @@ function useCheckboxState(props: UseCheckboxStateProps & { disabled?: boolean })
     indeterminate: props.indeterminate,
     disabled: props.disabled,
   });
+
   const isChecked = state.checked;
+
   const setIsChecked = useCallback<SetStateFn<boolean>>(
     (next) => {
       api.setChecked(typeof next === "function" ? next(instance.get().checked) : next);
     },
     [api, instance],
   );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -55,6 +58,7 @@ function useCheckboxState(props: UseCheckboxStateProps & { disabled?: boolean })
 
   useEffect(() => {
     const form = inputRef.current?.form;
+
     if (form) {
       const reset = () => setIsChecked(initialCheckedRef.current);
       form.addEventListener("reset", reset);
@@ -170,18 +174,21 @@ export function useCheckbox(props: UseCheckboxProps) {
       ...stateProps,
       onChange(event) {
         setIsChecked(event.currentTarget.checked);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onBlur() {
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }

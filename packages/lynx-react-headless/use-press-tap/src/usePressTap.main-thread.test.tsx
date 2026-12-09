@@ -17,6 +17,7 @@ afterEach(() => {
 describe("usePressTap main-thread:bindtap", () => {
   it("skips the consumer handler while disabled without leaving an empty worklet", async () => {
     const mainThreadTap = rs.fn();
+
     const mainThreadWarn = rs
       .spyOn(lynxTestingEnv.mainThread.globalThis.console, "warn")
       .mockImplementation(() => {});
@@ -26,20 +27,24 @@ describe("usePressTap main-thread:bindtap", () => {
         "main thread";
         runOnBackground(mainThreadTap)();
       }
+
       const { pressed: _pressed, ...pressProps } = usePressTap({
         disabled,
         mainThreadOnTap: handleMainThreadTap,
       });
+
       return <view className="target" {...pressProps} />;
     }
 
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(<Example disabled={false} />, {
         enableMainThread: true,
         enableBackgroundThread: true,
       });
     }, "mount");
+
     await expectRenderSnapshot(() => fireEvent.tap(target(), {}), "tap enabled");
     expect(mainThreadTap).toHaveBeenCalledTimes(1);
 

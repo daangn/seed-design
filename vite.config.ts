@@ -319,7 +319,10 @@ export default defineConfig({
         files: [
           "packages/utils/headless-core/**",
           "packages/react-headless/use-primitive/**",
+          "packages/react-headless/checkbox/**",
           "packages/lynx-react-headless/create-parts/**",
+          "packages/lynx-react-headless/checkbox/**",
+          "packages/lynx-react-headless/use-press-tap/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

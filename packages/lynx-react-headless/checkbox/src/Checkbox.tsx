@@ -9,9 +9,9 @@ export interface CheckboxRootProps
   extends UseCheckboxProps, Omit<ViewProps, keyof UseCheckboxProps> {}
 
 /**
- * 스타일 없이 Checkbox의 선택 상태·press·접근성을 연결하는 native `<view>`입니다.
- * press와 disabled는 Root만 소유합니다. 하위 요소는 `useCheckboxContext`로
- * `checked`·`indeterminate`·`disabled`·`pressed`를 읽습니다.
+ * Unstyled native `<view>` that connects Checkbox checked state, press, and accessibility.
+ * Only Root owns press and disabled state; descendants read `checked`, `indeterminate`,
+ * `disabled`, and `pressed` via `useCheckboxContext`.
  */
 export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props, ref) => {
   const {
@@ -35,6 +35,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     ...nativeProps
   } = props;
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -51,6 +52,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   });
+
   const {
     bindtap: handleTap,
     bindtouchstart: pressStart,
@@ -84,12 +86,13 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     </CheckboxProvider>
   );
 });
+
 CheckboxRoot.displayName = "CheckboxRoot";
 
 export interface CheckboxControlProps extends ViewProps {}
 
 /**
- * 선택 상태를 표시하는 무스타일 native `<view>`입니다. press와 접근성 요소는 Root가 소유합니다.
+ * Unstyled native `<view>` displaying the checked state. Root owns press and accessibility.
  */
 export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -101,4 +104,5 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
     </view>
   );
 });
+
 CheckboxControl.displayName = "CheckboxControl";
