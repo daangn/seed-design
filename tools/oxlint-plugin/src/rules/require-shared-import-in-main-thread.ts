@@ -3,14 +3,21 @@ import type { ESTree } from "vite-plus/lint/plugins";
 
 const MAIN_THREAD = "main thread";
 
-// Parents of an identifier used only as a type, which the bundler erases.
-const TYPE_POSITIONS = new Set([
-  "TSTypeReference",
-  "TSQualifiedName",
-  "TSTypeQuery",
-  "TSClassImplements",
-  "TSInterfaceHeritage",
-]);
+// Other imported values are captured and serialized into the main thread, so
+// only calls break: `fn()` and `namespace.fn()`. A function passed as a value,
+// such as `runOnBackground(fn)`, is not reported.
+function isCalled(identifier: ESTree.Node) {
+  const parent = identifier.parent;
+
+  if (parent?.type === "CallExpression") return parent.callee === identifier;
+
+  return (
+    parent?.type === "MemberExpression" &&
+    parent.object === identifier &&
+    parent.parent?.type === "CallExpression" &&
+    parent.parent.callee === parent
+  );
+}
 
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
 
@@ -28,8 +35,9 @@ function directiveOf(fn: FunctionNode) {
   return undefined;
 }
 
-// Only workspace packages and relative modules: `@lynx-js/*` ships APIs meant
-// for the main thread, and an allowlist of them would drift.
+// Only workspace packages and relative modules. `@lynx-js/*` ships APIs meant
+// for the main thread, and an allowlist of them would drift. Third-party
+// packages are out of scope.
 function isCheckedSource(source: string) {
   return source.startsWith("@seed-design/") || source.startsWith(".");
 }
@@ -65,7 +73,7 @@ export default defineRule({
       if (directiveOf(fn) !== MAIN_THREAD) return;
 
       for (const reference of context.sourceCode.getScope(fn).through) {
-        if (TYPE_POSITIONS.has(reference.identifier.parent?.type ?? "")) continue;
+        if (!isCalled(reference.identifier)) continue;
 
         const definition = reference.resolved?.defs[0];
 

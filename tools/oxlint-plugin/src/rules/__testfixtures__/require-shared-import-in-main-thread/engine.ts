@@ -8,3 +8,7 @@ export function ease(value: number) {
 export function settle(value: number) {
   return Math.round(value);
 }
+
+export const STEP = 2;
+
+export function track() {}
