@@ -73,6 +73,20 @@ describe("primitive builder", () => {
     expect(Object.keys(lynx.definition.slots)).toEqual(["trigger"]);
   });
 
+  it("snapshots uses.base per extend layer so chained extensions do not recurse", () => {
+    const base = primitive<{}>("counter").define({
+      api: () => ({ read: () => 1 }),
+    });
+    const first = base.extend().define({
+      api: ({ base: prev }) => ({ read: () => prev.read() + 10 }),
+    });
+    const second = first.extend().define({
+      api: ({ base: prev }) => ({ read: () => prev.read() + 100 }),
+    });
+
+    expect(second.create({}).api.read()).toBe(111);
+  });
+
   it("rejects duplicate keys, missing requirements and unconventional options at compile time", () => {
     const build = () => {
       // @ts-expect-error `open` 상태를 두 번 만든다.

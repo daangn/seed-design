@@ -159,8 +159,7 @@ function build(blueprint: Blueprint): ComposedPrimitive<any, any, any, any, any,
       for (const behavior of behaviors) uses[behavior.name] = behavior.api(context);
       let api = {};
       for (const finish of finishes) {
-        uses["base"] = api;
-        api = { ...api, ...finish(uses, context) };
+        api = { ...api, ...finish({ ...uses, base: api }, context) };
       }
       return api;
     },

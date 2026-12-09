@@ -164,8 +164,8 @@ export function definePrimitive<
         pending = { ...pending, [key]: next };
         hasPending = true;
       }
-      const callback = callbacks?.[key]?.(options);
       try {
+        const callback = callbacks?.[key]?.(options);
         // 기존 콜백 호출 인자 수를 유지한다. details가 없으면 넘기지 않는다.
         if (details === undefined) callback?.(next);
         else callback?.(next, details);
