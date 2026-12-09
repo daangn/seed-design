@@ -28,8 +28,10 @@ export function useTextFieldWithGraphemes({
   const handleValueChange = useCallback(
     (newValue: string) => {
       const newGraphemes = collectGraphemes(newValue);
+
       const newSlicedGraphemes =
         maxGraphemeCount === undefined ? newGraphemes : newGraphemes.slice(0, maxGraphemeCount);
+
       const newSlicedValue = newSlicedGraphemes.join("");
 
       // Update internal state if uncontrolled

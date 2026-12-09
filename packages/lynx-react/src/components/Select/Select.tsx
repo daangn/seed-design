@@ -59,7 +59,7 @@ export type {
   SelectSelectedItem,
 } from "@seed-design/lynx-react-select";
 
-// 목록 최대 높이 token(px)을 위치 계산에 숫자로 넘깁니다.
+// Pass the max list height token (px) as a number for positioning calculations.
 const selectMaxHeight = Number.parseFloat(selectVars.base.enabled.root.maxHeight);
 
 interface SelectClassNames {
@@ -82,15 +82,18 @@ interface SelectItemClassNames {
   prefixIcon: string;
   indicator: string;
 }
+
 type NativeTransitionHandler = NonNullable<LynxViewProps["bindtransitionend"]>;
 
 type SelectPublicVariantProps = Omit<SelectVariantProps, "size" | "open" | "positioned"> & {
   size?: "large" | "medium" | "responsive";
 };
+
 type SelectTriggerPublicVariantProps = Omit<
   SelectTriggerVariantProps,
   "size" | "open" | "pressed" | "disabled" | "readOnly" | "invalid"
 >;
+
 type SelectItemPublicVariantProps = Omit<
   SelectItemVariantProps,
   "size" | "selected" | "pressed" | "disabled"
@@ -104,7 +107,7 @@ interface SelectStyleContextValue {
 const SelectStyleContext = React.createContext<SelectStyleContextValue | null>(null);
 const SelectItemClassNamesContext = React.createContext<SelectItemClassNames | null>(null);
 const SelectGroupPositionContext = React.createContext({ isFirst: true });
-// 항목은 size만 읽습니다. 열림·위치 variant class가 바뀔 때 모든 항목이 다시 렌더링되지 않게 분리합니다.
+// Items only read size so changing open/positioned variant classes does not re-render every item.
 const SelectItemSizeContext = React.createContext<SelectStyleContextValue["size"] | null>(null);
 
 function useSelectStyle(consumer: string): SelectStyleContextValue {
@@ -121,6 +124,7 @@ function useSelectItemClassNames(consumer: string): SelectItemClassNames {
 
 function hasExitTransition(event: Parameters<NativeTransitionHandler>[0]): boolean {
   if (event.target.uid !== event.currentTarget.uid) return false;
+
   return (
     event.params.animation_type === "transition-opacity" ||
     event.params.animation_name === "opacity"
@@ -148,7 +152,7 @@ function renderTextContent(
   );
 }
 
-/** Trigger 안의 파트가 함께 쓰는 trigger recipe class입니다. 눌림 상태는 Trigger root에만 적용합니다. */
+/** Shared trigger recipe classes for parts inside Trigger; pressed state applies only to the Trigger root. */
 function useTriggerClassNames() {
   const { size } = useSelectStyle("SelectTrigger");
   const { open, disabled, readOnly, invalid } = useSelectContext();
@@ -160,8 +164,8 @@ function useTriggerClassNames() {
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-select`에 select recipe를 적용합니다. Root는 자식을 native `view`로 감쌉니다.
- * `disabled`·`readOnly`·`invalid`·`required`를 생략하면 감싼 Field의 값을 쓰고, Field 밖이면 `false`입니다.
+ * Applies the select recipe to `@seed-design/lynx-react-select`. Root wraps children in a native `view`.
+ * Inherits `disabled`, `readOnly`, `invalid`, and `required` from the enclosing Field via `inheritField`.
  *
  * Web-only DOM APIs are intentionally omitted: `asChild`, hidden native select/name/form
  * submission, DOM focus/typeahead/keyboard navigation, and ARIA ids all rely on a browser DOM.
@@ -177,10 +181,12 @@ export interface SelectRootProps
 
 export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref) => {
   const { size: sizeProp = "large", open, ...restProps } = props;
+
   const [variantProps, otherProps] = select.splitVariantProps({
     ...restProps,
     size: sizeProp === "responsive" ? undefined : sizeProp,
   });
+
   const {
     children,
     className,
@@ -200,8 +206,10 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
     formatValue,
     ...nativeProps
   } = otherProps;
+
   const fieldContext = useFieldContext({ strict: false });
   const fieldState = inheritField(fieldContext, { disabled, readOnly, invalid, required });
+
   const api = useSelect({
     value,
     defaultValue,
@@ -216,14 +224,18 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
     overflowPadding,
     formatValue,
   });
+
   const { width: screenWidth } = useViewport();
+
   const size =
     sizeProp === "responsive"
       ? screenWidth !== undefined && screenWidth >= 1280
         ? "medium"
         : "large"
       : (variantProps.size ?? "large");
+
   const classes = select({ size, open: api.open, positioned: api.positioned });
+
   const styleValue = React.useMemo<SelectStyleContextValue>(
     () => ({ classes, size }),
     [
@@ -254,6 +266,7 @@ export const SelectRoot = React.forwardRef<unknown, SelectRootProps>((props, ref
     </SelectProvider>
   );
 });
+
 SelectRoot.displayName = "SelectRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -278,8 +291,10 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
+
   const { size } = useSelectStyle("SelectTrigger");
   const { open, disabled, readOnly, invalid } = useSelectContext();
+
   const trigger = useSelectTrigger({
     ref,
     bindtap,
@@ -288,14 +303,17 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   });
-  // 눌림 상태는 Scale Feedback의 Main Thread touch handler를 따라갑니다.
+
+  // Pressed state follows Scale Feedback's Main Thread touch handler.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = trigger.rootProps;
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: trigger.disabled,
     onTouchStart: bindtouchstart,
     onTouchEnd: bindtouchend,
     onTouchCancel: bindtouchcancel,
   });
+
   const classes = selectTrigger({
     size,
     open,
@@ -330,6 +348,7 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     </view>
   );
 });
+
 SelectTrigger.displayName = "SelectTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -339,6 +358,7 @@ export interface SelectValueProps extends LynxHostProps<"view"> {}
 export const SelectValue = React.forwardRef<unknown, SelectValueProps>((props, ref) => {
   const { className, ...valueProps } = props;
   const classes = useTriggerClassNames();
+
   return (
     <SelectValuePrimitive
       {...(ref ? { ref } : {})}
@@ -347,6 +367,7 @@ export const SelectValue = React.forwardRef<unknown, SelectValueProps>((props, r
     />
   );
 });
+
 SelectValue.displayName = "SelectValue";
 
 export interface SelectPlaceholderProps extends LynxHostProps<"view"> {}
@@ -354,6 +375,7 @@ export interface SelectPlaceholderProps extends LynxHostProps<"view"> {}
 export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProps>((props, ref) => {
   const { className, ...placeholderProps } = props;
   const classes = useTriggerClassNames();
+
   return (
     <SelectPlaceholderPrimitive
       {...(ref ? { ref } : {})}
@@ -362,10 +384,11 @@ export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProp
     />
   );
 });
+
 SelectPlaceholder.displayName = "SelectPlaceholder";
 
 export interface SelectPrefixIconProps extends Omit<InternalIconProps, "icon" | "deps"> {
-  /** 단일 선택 항목에 `prefixIcon`이 없을 때 표시합니다. */
+  /** Displayed on single-select items when `prefixIcon` is omitted. */
   fallback?: React.ReactNode;
 }
 
@@ -375,6 +398,7 @@ export const SelectPrefixIcon = React.forwardRef<unknown, SelectPrefixIconProps>
   const classes = useTriggerClassNames();
   const icon = selectedItem?.icon ?? fallback;
   if (!isValidElement<LynxIconElementProps>(icon)) return null;
+
   return (
     <InternalIcon
       ref={ref}
@@ -386,6 +410,7 @@ export const SelectPrefixIcon = React.forwardRef<unknown, SelectPrefixIconProps>
     />
   );
 });
+
 SelectPrefixIcon.displayName = "SelectPrefixIcon";
 
 export interface SelectSuffixIconProps extends Omit<InternalIconProps, "icon" | "deps"> {
@@ -396,6 +421,7 @@ export const SelectSuffixIcon = React.forwardRef<unknown, SelectSuffixIconProps>
   const { icon, className, ...nativeProps } = props;
   const { open } = useSelectContext();
   const classes = useTriggerClassNames();
+
   if (!isValidElement<LynxIconElementProps>(icon)) {
     return (
       <text
@@ -408,6 +434,7 @@ export const SelectSuffixIcon = React.forwardRef<unknown, SelectSuffixIconProps>
       </text>
     );
   }
+
   return (
     <InternalIcon
       ref={ref}
@@ -419,6 +446,7 @@ export const SelectSuffixIcon = React.forwardRef<unknown, SelectSuffixIconProps>
     />
   );
 });
+
 SelectSuffixIcon.displayName = "SelectSuffixIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -429,9 +457,9 @@ export interface SelectPositionerProps
     Pick<SelectPositionerPrimitiveProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * 화면 전체를 덮는 목록 레이어입니다. `container`가 없으면 Lynx view 안의 고정 native `view`로,
- * `container`를 지정하면 Lynx view 밖까지 덮는 native overlay로 렌더링합니다. `container`가 없을 때
- * 같은 화면의 형제 요소와의 순서는 recipe의 z-index `99`가 정합니다. 닫힌 동안에도 mount해 둡니다.
+ * Full-screen list layer. Renders as a fixed native `view` inside the Lynx view when `container` is omitted,
+ * or as a native overlay covering outside the Lynx view when `container` is set. Without `container`,
+ * stacking against siblings is controlled by recipe z-index `99`. Stays mounted while closed.
  */
 export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>((props, ref) => {
   const { className, ...positionerProps } = props;
@@ -445,6 +473,7 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     />
   );
 });
+
 SelectPositioner.displayName = "SelectPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -452,12 +481,13 @@ SelectPositioner.displayName = "SelectPositioner";
 export interface SelectContentProps extends LynxHostProps<"view"> {}
 
 /**
- * 위치를 계산해 표시하는 목록 표면입니다. `SelectPositioner` 안에 두고, 항목은 `SelectScrollArea` 안에 둡니다.
+ * Positioned list surface. Place inside `SelectPositioner` with items inside `SelectScrollArea`.
  */
 export const SelectContent = React.forwardRef<unknown, SelectContentProps>((props, ref) => {
   const { className, ...contentProps } = props;
   const { classes } = useSelectStyle("SelectContent");
   const { open, finishClose } = useSelectContext();
+
   const handleTransitionEnd = React.useCallback<NativeTransitionHandler>(
     (event) => {
       "background only";
@@ -474,11 +504,12 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     />
   );
 });
+
 SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** `SelectContent` 안에서 목록을 세로로 스크롤하는 viewport입니다. 그룹 사이에 구분선을 넣습니다. */
+/** Vertically scrolling viewport inside `SelectContent` with separators between groups. */
 export interface SelectScrollAreaProps extends LynxHostProps<"scroll-view"> {}
 
 export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>((props, ref) => {
@@ -504,6 +535,7 @@ export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>
     </SelectScrollAreaPrimitive>
   );
 });
+
 SelectScrollArea.displayName = "SelectScrollArea";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -514,6 +546,7 @@ export const SelectGroup = React.forwardRef<unknown, SelectGroupProps>((props, r
   const { children, className, ...nativeProps } = props;
   const { classes } = useSelectStyle("SelectGroup");
   const position = React.useContext(SelectGroupPositionContext);
+
   return (
     <SelectGroupPrimitive
       {...(ref ? { ref } : {})}
@@ -527,6 +560,7 @@ export const SelectGroup = React.forwardRef<unknown, SelectGroupProps>((props, r
     </SelectGroupPrimitive>
   );
 });
+
 SelectGroup.displayName = "SelectGroup";
 
 export interface SelectGroupLabelProps extends LynxHostProps<"text"> {}
@@ -534,6 +568,7 @@ export interface SelectGroupLabelProps extends LynxHostProps<"text"> {}
 export const SelectGroupLabel = React.forwardRef<unknown, SelectGroupLabelProps>((props, ref) => {
   const { className, ...labelProps } = props;
   const { classes } = useSelectStyle("SelectGroupLabel");
+
   return (
     <SelectGroupLabelPrimitive
       {...(ref ? { ref } : {})}
@@ -542,6 +577,7 @@ export const SelectGroupLabel = React.forwardRef<unknown, SelectGroupLabelProps>
     />
   );
 });
+
 SelectGroupLabel.displayName = "SelectGroupLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -550,7 +586,7 @@ export interface SelectItemProps extends SelectItemPublicVariantProps, LynxHostP
   value: string;
   label?: React.ReactNode;
   textValue?: string;
-  /** 항목 앞 아이콘입니다. 단일 선택이면 Trigger의 `SelectPrefixIcon`에도 표시합니다. */
+  /** Leading icon for an item; also shown in Trigger's `SelectPrefixIcon` for single selection. */
   prefixIcon?: React.ReactNode;
   disabled?: boolean;
   readOnly?: boolean;
@@ -559,6 +595,7 @@ export interface SelectItemProps extends SelectItemPublicVariantProps, LynxHostP
 export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref) => {
   const [variantProps, otherProps] = selectItem.splitVariantProps(props);
   const { disabled } = variantProps;
+
   const {
     value,
     label,
@@ -575,8 +612,10 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     "accessibility-value": accessibilityValue,
     ...nativeProps
   } = otherProps;
+
   const size = React.useContext(SelectItemSizeContext);
   if (!size) throw new Error("<SelectItem/> must be rendered inside <SelectRoot/>.");
+
   const api = useSelectItem({
     ref,
     value,
@@ -592,14 +631,17 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
-  // 눌림 상태는 Scale Feedback의 Main Thread touch handler를 따라갑니다.
+
+  // Pressed state follows Scale Feedback's Main Thread touch handler.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: api.disabled,
     onTouchStart: bindtouchstart,
     onTouchEnd: bindtouchend,
     onTouchCancel: bindtouchcancel,
   });
+
   const classes = selectItem({
     ...variantProps,
     size,
@@ -630,6 +672,7 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     </SelectItemProvider>
   );
 });
+
 SelectItem.displayName = "SelectItem";
 
 export interface SelectItemPrefixIconProps extends Omit<InternalIconProps, "icon" | "deps"> {
@@ -643,6 +686,7 @@ export const SelectItemPrefixIcon = React.forwardRef<unknown, SelectItemPrefixIc
     const classes = useSelectItemClassNames("SelectItemPrefixIcon");
     const icon = iconOverride ?? item.icon;
     if (!isValidElement<LynxIconElementProps>(icon)) return null;
+
     return (
       <InternalIcon
         ref={ref}
@@ -655,6 +699,7 @@ export const SelectItemPrefixIcon = React.forwardRef<unknown, SelectItemPrefixIc
     );
   },
 );
+
 SelectItemPrefixIcon.displayName = "SelectItemPrefixIcon";
 
 export interface SelectItemBodyProps extends LynxHostProps<"view"> {}
@@ -662,6 +707,7 @@ export interface SelectItemBodyProps extends LynxHostProps<"view"> {}
 export const SelectItemBody = React.forwardRef<unknown, SelectItemBodyProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const classes = useSelectItemClassNames("SelectItemBody");
+
   return (
     <view
       {...(ref ? { ref: ref as LynxViewRef } : {})}
@@ -672,6 +718,7 @@ export const SelectItemBody = React.forwardRef<unknown, SelectItemBodyProps>((pr
     </view>
   );
 });
+
 SelectItemBody.displayName = "SelectItemBody";
 
 export interface SelectItemLabelProps extends LynxHostProps<"view"> {}
@@ -682,6 +729,7 @@ export const SelectItemLabel = React.forwardRef<unknown, SelectItemLabelProps>((
   const classes = useSelectItemClassNames("SelectItemLabel");
   return renderTextContent(clsx(classes.label, className), children ?? label, ref, nativeProps);
 });
+
 SelectItemLabel.displayName = "SelectItemLabel";
 
 export interface SelectItemDescriptionProps extends LynxHostProps<"view"> {}
@@ -693,6 +741,7 @@ export const SelectItemDescription = React.forwardRef<unknown, SelectItemDescrip
     return renderTextContent(clsx(classes.description, className), children, ref, nativeProps);
   },
 );
+
 SelectItemDescription.displayName = "SelectItemDescription";
 
 export interface SelectItemIndicatorProps extends Omit<InternalIconProps, "icon" | "deps"> {
@@ -706,8 +755,10 @@ export const SelectItemIndicator = React.forwardRef<unknown, SelectItemIndicator
     const item = useSelectItemContext();
     const classes = useSelectItemClassNames("SelectItemIndicator");
     const icon = item.selected ? selectedIcon : unselected;
+
     if (!isValidElement<LynxIconElementProps>(icon)) {
       if (!item.selected) return null;
+
       return (
         <text
           {...(ref ? { ref: ref as LynxTextRef } : {})}
@@ -719,6 +770,7 @@ export const SelectItemIndicator = React.forwardRef<unknown, SelectItemIndicator
         </text>
       );
     }
+
     return (
       <InternalIcon
         ref={ref}
@@ -731,4 +783,5 @@ export const SelectItemIndicator = React.forwardRef<unknown, SelectItemIndicator
     );
   },
 );
+
 SelectItemIndicator.displayName = "SelectItemIndicator";

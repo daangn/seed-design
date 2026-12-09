@@ -27,6 +27,7 @@ export interface AttachmentInputRootProps
 const FieldAwareRoot = React.forwardRef<HTMLDivElement, FileUploadPrimitive.RootProps>(
   ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
     const fieldContext = useFieldContext({ strict: false });
+
     const fieldState = inheritField(
       fieldContext
         ? {
@@ -42,6 +43,7 @@ const FieldAwareRoot = React.forwardRef<HTMLDivElement, FileUploadPrimitive.Root
     return <FileUploadPrimitive.Root ref={ref} {...fieldState} {...otherProps} />;
   },
 );
+
 FieldAwareRoot.displayName = "AttachmentInputRoot";
 
 export const AttachmentInputRoot = withProvider<HTMLDivElement, AttachmentInputRootProps>(
@@ -71,6 +73,7 @@ export const AttachmentInputHiddenInput = React.forwardRef<
     readOnly: _fieldReadOnly,
     ...fieldInputProps
   } = fieldContext?.inputProps ?? {};
+
   const fieldAriaAttributes = fieldContext
     ? {
         ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
@@ -81,6 +84,7 @@ export const AttachmentInputHiddenInput = React.forwardRef<
         }),
       }
     : {};
+
   const resolvedState = inheritField(
     {
       disabled: fileUploadContext.hiddenInputProps.disabled,
@@ -111,6 +115,7 @@ export const AttachmentInputHiddenInput = React.forwardRef<
 
   return <FileUploadPrimitive.HiddenInput ref={ref} {...mergedProps} />;
 });
+
 AttachmentInputHiddenInput.displayName = "AttachmentInputHiddenInput";
 
 export interface AttachmentInputItemGroupProps

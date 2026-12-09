@@ -29,6 +29,7 @@ function ResidentNumber() {
 describe("SegmentedTextInput", () => {
   it("connects the Field label to the group and the first segment", async () => {
     const user = userEvent.setup();
+
     const { getByRole, getByLabelText, getByText } = render(
       <Field.Root invalid disabled={false}>
         <Field.Label>주민등록번호</Field.Label>
@@ -104,6 +105,7 @@ describe("SegmentedTextInput", () => {
 
   it("draws masked segments as dots that fill as the user types", async () => {
     const user = userEvent.setup();
+
     const { container, getByLabelText } = render(
       <SegmentedTextInputRoot>
         <SegmentedTextInputSegment aria-label="뒷자리" length={7} masked />
@@ -122,6 +124,7 @@ describe("SegmentedTextInput", () => {
   it("hides static text from assistive technologies and excludes static segments from the value", async () => {
     const user = userEvent.setup();
     const values: string[][] = [];
+
     const { container, getByLabelText } = render(
       <SegmentedTextInputRoot onValueChange={(value) => values.push(value)}>
         <SegmentedTextInputSegment aria-label="앞 6자리" length={6} />

@@ -84,6 +84,7 @@ describe("TextField", () => {
 
       it("should handle uncontrolled modes", async () => {
         const handleChange = mock(() => {});
+
         const { getByRole, user } = setUp(
           <TextFieldRoot onValueChange={handleChange}>
             <TextFieldInput aria-label="Test input" />
@@ -177,6 +178,7 @@ describe("TextField", () => {
 
       it("should handle uncontrolled modes", async () => {
         const handleChange = mock(() => {});
+
         const { getByRole, user } = setUp(
           <TextFieldRoot onValueChange={handleChange}>
             <TextFieldTextarea aria-label="Test textarea" />

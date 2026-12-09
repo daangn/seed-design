@@ -30,6 +30,7 @@ export interface SegmentedTextInputRootProps
 const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.RootProps>(
   ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
     const fieldContext = useFieldContext({ strict: false });
+
     const fieldState = inheritField(
       fieldContext
         ? {
@@ -45,7 +46,7 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.Ro
     return (
       <SegmentedTextInputPrimitive.Root
         ref={ref}
-        // Field label이 group 전체의 이름이 된다.
+        // Field label names the entire group.
         aria-labelledby={fieldContext?.inputAriaAttributes["aria-labelledby"]}
         {...fieldState}
         {...otherProps}
@@ -53,6 +54,7 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.Ro
     );
   },
 );
+
 FieldAwareRoot.displayName = "SegmentedTextInputRoot";
 
 export const SegmentedTextInputRoot = withProvider<HTMLDivElement, SegmentedTextInputRootProps>(
@@ -64,12 +66,12 @@ export const SegmentedTextInputRoot = withProvider<HTMLDivElement, SegmentedText
 
 interface SegmentLayoutProps {
   /**
-   * `fill`이면 남은 공간을 나눠 가진다.
+   * When `fill`, divides the remaining space evenly.
    * @default "fit"
    */
   sizing?: "fit" | "fill";
   /**
-   * Segment 안의 입력과 정적 텍스트 묶음을 정렬한다. 입력 안의 텍스트 정렬이 아니다.
+   * Aligns the input and static text bundle inside the segment, not the text inside the input.
    * @default "start"
    */
   align?: "start" | "center";
@@ -78,16 +80,17 @@ interface SegmentLayoutProps {
 export interface SegmentedTextInputInputSegmentProps
   extends SegmentLayoutProps, Omit<SegmentedTextInputPrimitive.SegmentProps, "placeholder"> {
   /**
-   * 빈 Segment에 표시하는 내용. 문자열이 아니면(예: `<SegmentedTextInput.Dots count={1} />`) 입력 위에 겹쳐 그린다.
-   * masked Segment는 빈 자리를 점으로 그리므로 쓰지 않는다.
+   * Content shown in an empty segment. Non-string nodes (e.g. `<SegmentedTextInput.Dots count={1} />`)
+   * are overlaid on top of the input. Not used for masked segments, which render dots for empty slots.
    */
   placeholder?: React.ReactNode;
   /**
-   * 입력 앞에 고정으로 표시하는 내용. 보조기기에서 읽지 않는다.
+   * Static content shown before the input. Hidden from assistive technologies.
    */
   staticPrefix?: React.ReactNode;
   /**
-   * 입력 뒤에 고정으로 표시하는 내용(예: 주민등록번호 뒷자리 `<SegmentedTextInput.Dots count={6} />`). 보조기기에서 읽지 않는다.
+   * Static content shown after the input (e.g. `<SegmentedTextInput.Dots count={6} />`).
+   * Hidden from assistive technologies.
    */
   staticSuffix?: React.ReactNode;
   staticText?: never;
@@ -96,7 +99,8 @@ export interface SegmentedTextInputInputSegmentProps
 export interface SegmentedTextInputStaticSegmentProps
   extends SegmentLayoutProps, PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * Segment 전체를 입력 없이 정적 내용으로 표시한다. 값 배열에 포함하지 않으며 보조기기에서 읽지 않는다.
+   * Renders the entire segment as static content without an input. Excluded from the value array
+   * and hidden from assistive technologies.
    */
   staticText: React.ReactNode;
 }
@@ -149,6 +153,7 @@ const SegmentedTextInputInputSegment = forwardRef<
     const fieldContext = useFieldContext({ strict: false });
     const ctx = useSegmentedTextInputContext();
     const [focused, setFocused] = useState(false);
+
     const { index, value, inputRef, inputProps } = useSegmentedTextInputSegment({
       length,
       masked,
@@ -162,7 +167,7 @@ const SegmentedTextInputInputSegment = forwardRef<
       fieldContext
         ? {
             "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
-            // Field label을 누르면 첫 입력 Segment로 이동한다.
+            // Clicking the Field label focuses the first input segment.
             ...(index === 0 && { id: fieldContext.inputProps.id }),
           }
         : {},
@@ -192,7 +197,7 @@ const SegmentedTextInputInputSegment = forwardRef<
         )}
         <span className={classNames.valueContainer} data-sizing={sizing} data-align={align}>
           {masked ? (
-            // 입력 글자 대신 자리 수만큼 점을 그린다. 채운 자리는 진하게, caret은 마지막 글자 뒤에 둔다.
+            // Render dots for each slot instead of characters; place the caret after the last filled slot.
             <span
               className={classNames.dots}
               data-masked=""
@@ -200,7 +205,7 @@ const SegmentedTextInputInputSegment = forwardRef<
               aria-hidden
             >
               {Array.from({ length }, (_, i) => (
-                // oxlint-disable-next-line react/no-array-index-key -- 점은 자리 순서 외에 구분할 값이 없다.
+                // oxlint-disable-next-line react/no-array-index-key -- dots are identified solely by slot index.
                 <Fragment key={i}>
                   {i === value.length && <MaskedCaret focused={focused} readOnly={readOnly} />}
                   <span
@@ -213,7 +218,7 @@ const SegmentedTextInputInputSegment = forwardRef<
               {value.length >= length && <MaskedCaret focused={focused} readOnly={readOnly} />}
             </span>
           ) : (
-            // 입력 너비를 자리 수만큼의 숫자 글자 너비로 맞춘다.
+            // Size the input width to match the width of `length` digit characters.
             <span className={classNames.valueSizer} aria-hidden>
               {"0".repeat(length)}
             </span>
@@ -279,6 +284,7 @@ export const SegmentedTextInputSegment = forwardRef<
     />
   );
 });
+
 SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -286,14 +292,14 @@ SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 export interface SegmentedTextInputDotsProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * 점 개수.
+   * Number of dots to render.
    */
   count: number;
 }
 
 /**
- * 주민등록번호 뒷자리처럼 가린 자리를 점으로 표시한다. `staticText`·`staticPrefix`·`staticSuffix`·`placeholder`에 넣는다.
- * 보조기기에서 읽지 않는다.
+ * Renders masked slots as dots. Pass to `staticText`, `staticPrefix`, `staticSuffix`, or `placeholder`.
+ * Hidden from assistive technologies.
  */
 export const SegmentedTextInputDots = forwardRef<HTMLSpanElement, SegmentedTextInputDotsProps>(
   ({ count, className, ...otherProps }, ref) => {
@@ -307,13 +313,14 @@ export const SegmentedTextInputDots = forwardRef<HTMLSpanElement, SegmentedTextI
         className={clsx(classNames.dots, className)}
       >
         {Array.from({ length: count }, (_, i) => (
-          // oxlint-disable-next-line react/no-array-index-key -- 점은 자리 순서 외에 구분할 값이 없다.
+          // oxlint-disable-next-line react/no-array-index-key -- dots are identified solely by slot index.
           <span key={i} className={classNames.dot} />
         ))}
       </Primitive.span>
     );
   },
 );
+
 SegmentedTextInputDots.displayName = "SegmentedTextInputDots";
 
 export interface SegmentedTextInputSeparatorProps
@@ -328,7 +335,7 @@ export interface SegmentedTextInputSuffixProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
 
 /**
- * 카드사 로고처럼 입력 끝에 붙는 부가 요소. 세로 가운데에 두고 오른쪽 끝에 붙인다. 크기는 내용이 정한다.
+ * Trailing element attached to the end of the input (e.g. a card issuer logo), vertically centered.
  */
 export const SegmentedTextInputSuffix = withContext<HTMLDivElement, SegmentedTextInputSuffixProps>(
   withStateProps(Primitive.div),

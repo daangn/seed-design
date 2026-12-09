@@ -133,6 +133,7 @@ describe("AttachmentInput", () => {
       expect(badge.className).toBe(
         "seed-attachment-input-item__durationBadge seed-attachment-input-item__durationBadge--type_image",
       );
+
       expect(badge.innerHTML).toBe(
         '<span class="seed-attachment-input-item__durationBadgeLabel seed-attachment-input-item__durationBadgeLabel--type_image">1:02:05</span>',
       );
