@@ -158,4 +158,62 @@ describe("definePrimitive", () => {
     instance.syncControlled();
     expect(instance.get().epoch).toBe(1);
   });
+
+  it("notifies on syncControlled when a controlled value changes without derive", () => {
+    const plain = definePrimitive<
+      { checked?: boolean; disabled?: boolean; onCheckedChange?: (v: boolean) => void },
+      { checked: boolean },
+      { setChecked: (v: boolean) => boolean },
+      {}
+    >({
+      name: "plain",
+      state: (options) => ({ checked: options.checked ?? false }),
+      controlled: (options) => (options.checked !== undefined ? { checked: options.checked } : {}),
+      callbacks: { checked: (options) => options.onCheckedChange },
+      api: ({ change }) => ({ setChecked: (v) => change("checked", v) }),
+      slots: {},
+    });
+
+    const instance = plain.create({ checked: false, disabled: false });
+    let notified = 0;
+
+    instance.subscribe(() => {
+      notified += 1;
+    });
+
+    instance.setOptions({ checked: true, disabled: false });
+    instance.syncControlled();
+
+    expect(notified).toBe(1);
+    expect(instance.get()).toEqual({ checked: true });
+  });
+
+  it("notifies on non-controlled option changes but ignores inline callback identity changes", () => {
+    const plain = definePrimitive<
+      { disabled?: boolean; onChange?: (v: boolean) => void },
+      { checked: boolean },
+      {},
+      {}
+    >({
+      name: "plain-options",
+      state: () => ({ checked: false }),
+      api: () => ({}),
+      slots: {},
+    });
+
+    const instance = plain.create({ disabled: false, onChange: () => {} });
+    let notified = 0;
+
+    instance.subscribe(() => {
+      notified += 1;
+    });
+
+    instance.setOptions({ disabled: false, onChange: () => {} });
+    instance.syncControlled();
+    expect(notified).toBe(0);
+
+    instance.setOptions({ disabled: true, onChange: () => {} });
+    instance.syncControlled();
+    expect(notified).toBe(1);
+  });
 });

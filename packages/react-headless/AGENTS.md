@@ -8,7 +8,7 @@
 
 - 스타일 로직을 넣지 않는다 → CSS·className 코드는 `packages/react`와 Recipe에 둔다. 접근성용 인라인 스타일(`visuallyHidden` 등)만 예외다.
 - 상태는 `data-*` 속성(`data-checked`, `data-disabled` 등)으로 드러낸다.
-- controlled·uncontrolled는 `@seed-design/react-use-controllable-state`의 `useControllableState`로 지원한다.
+- controlled·uncontrolled는 `@seed-design/react-use-controllable-state`의 `useControllableState`로 지원한다. `@seed-design/headless-core`로 이전한 컴포넌트는 `@seed-design/react-use-primitive`의 `usePrimitive`를 쓴다.
 - 컴포넌트는 `forwardRef`로 감싼다.
 
 ### 훅과 컴포넌트 분담

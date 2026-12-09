@@ -316,7 +316,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/utils/headless-core/**"],
+        files: ["packages/utils/headless-core/**", "packages/react-headless/use-primitive/**"],
         rules: {
           "seed/no-korean-comment": "error",
           "seed/padding-around-multiline-statements": "error",

@@ -48,6 +48,21 @@ function shallowEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
   return aKeys.every((key) => key in b && Object.is(Reflect.get(a, key), Reflect.get(b, key)));
 }
 
+// Ignore function-to-function identity changes so inline callbacks in options
+// do not trigger subscriber notifications on every parent render.
+function optionsEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b).length) return false;
+
+  return aKeys.every((key) => {
+    if (!(key in b)) return false;
+    const av = Reflect.get(a, key);
+    const bv = Reflect.get(b, key);
+    if (typeof av === "function" && typeof bv === "function") return true;
+    return Object.is(av, bv);
+  });
+}
+
 export function definePrimitive<
   Options,
   State extends object,
@@ -61,6 +76,7 @@ export function definePrimitive<
 
   function create(initialOptions: Options): PrimitiveInstance<Options, State, Api> {
     let options = initialOptions;
+    let lastOptions = initialOptions;
     let held = definition.state(initialOptions);
     let lastControlled = controlled?.(initialOptions) ?? {};
     let pending: Partial<State> = {};
@@ -173,8 +189,18 @@ export function definePrimitive<
       const pendingChanged = clearPending();
       const current = controlled?.(options) ?? {};
 
+      const optionsChanged =
+        options !== null &&
+        typeof options === "object" &&
+        lastOptions !== null &&
+        typeof lastOptions === "object"
+          ? !optionsEqual(options, lastOptions)
+          : !Object.is(options, lastOptions);
+
+      lastOptions = options;
+
       if (shallowEqual(current, lastControlled)) {
-        if (pendingChanged) notify();
+        if (pendingChanged || optionsChanged) notify();
         return;
       }
 
@@ -182,7 +208,7 @@ export function definePrimitive<
       lastControlled = current;
       const patch = derive?.(previous, { ...held, ...current });
       const wrote = patch ? write(patch) : false;
-      if (!wrote && pendingChanged) notify();
+      if (!wrote) notify();
     };
 
     const api = definition.api({ options: () => options, get, set, change });
