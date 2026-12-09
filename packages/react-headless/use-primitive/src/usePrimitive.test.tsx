@@ -378,6 +378,42 @@ describe("usePrimitiveSelector and useSlotState", () => {
     expect(disabledValues).toEqual([false, true]);
   });
 
+  it("does not re-render memo slot subscribers when parent re-renders with a new inline callback", () => {
+    type Instance = ReturnType<typeof togglePrimitive.create>;
+    const InstanceContext = createContext<Instance | null>(null);
+
+    let slotRenders = 0;
+
+    const MemoSlot = memo(function MemoSlot() {
+      slotRenders += 1;
+      const instance = useContext(InstanceContext)!;
+      const slot = useSlotState(togglePrimitive, "root", instance);
+      return <div data-disabled={slot.disabled} />;
+    });
+
+    function Host({ tick }: { tick: number }) {
+      const { instance } = usePrimitive(togglePrimitive, {
+        defaultChecked: false,
+        disabled: false,
+        onCheckedChange: () => {
+          void tick;
+        },
+      });
+
+      return (
+        <InstanceContext.Provider value={instance}>
+          <MemoSlot />
+        </InstanceContext.Provider>
+      );
+    }
+
+    const { rerender } = render(<Host tick={0} />);
+    expect(slotRenders).toBe(1);
+
+    rerender(<Host tick={1} />);
+    expect(slotRenders).toBe(1);
+  });
+
   it("reverts a rejected controlled change synchronously on layout sync during a discrete event", async () => {
     function Test() {
       const [count, setCount] = useState(0);

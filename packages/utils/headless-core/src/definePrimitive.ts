@@ -48,6 +48,21 @@ function shallowEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
   return aKeys.every((key) => key in b && Object.is(Reflect.get(a, key), Reflect.get(b, key)));
 }
 
+// Ignore function-to-function identity changes so inline callbacks in options
+// do not trigger subscriber notifications on every parent render.
+function optionsEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b).length) return false;
+
+  return aKeys.every((key) => {
+    if (!(key in b)) return false;
+    const av = Reflect.get(a, key);
+    const bv = Reflect.get(b, key);
+    if (typeof av === "function" && typeof bv === "function") return true;
+    return Object.is(av, bv);
+  });
+}
+
 export function definePrimitive<
   Options,
   State extends object,
@@ -179,7 +194,7 @@ export function definePrimitive<
         typeof options === "object" &&
         lastOptions !== null &&
         typeof lastOptions === "object"
-          ? !shallowEqual(options, lastOptions)
+          ? !optionsEqual(options, lastOptions)
           : !Object.is(options, lastOptions);
 
       lastOptions = options;
