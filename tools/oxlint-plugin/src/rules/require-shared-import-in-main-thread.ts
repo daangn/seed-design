@@ -76,8 +76,9 @@ function isShared(declaration: ESTree.ImportDeclaration) {
   );
 }
 
-// Only the import in the current file is read, so re-exports through a barrel
-// file are not followed.
+// Only the import in the current file is read, so two cases are out of reach:
+// re-exports through a barrel file, and an `@seed-design/*` export that declares
+// `'main thread'` itself, which needs no attribute but is still reported.
 export default defineRule({
   meta: {
     type: "problem",
