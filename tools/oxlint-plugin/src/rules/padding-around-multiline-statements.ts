@@ -29,14 +29,6 @@ export default defineRule({
         if (prev.type === "ImportDeclaration" && curr.type === "ImportDeclaration") continue;
         if (!isMultiline(prev) && !isMultiline(curr)) continue;
 
-        const leadingComments = sourceCode
-          .getCommentsBefore(curr)
-          .filter((comment) => comment.loc.start.line > prev.loc.end.line);
-        const effectiveStartLine =
-          leadingComments.length > 0 ? leadingComments[0]!.loc.start.line : curr.loc.start.line;
-
-        if (effectiveStartLine - prev.loc.end.line >= 2) continue;
-
         const trailingCommentsOnSameLine = sourceCode
           .getCommentsAfter(prev)
           .filter((comment) => comment.loc.start.line === prev.loc.end.line);
@@ -44,6 +36,15 @@ export default defineRule({
           trailingCommentsOnSameLine.length > 0
             ? trailingCommentsOnSameLine[trailingCommentsOnSameLine.length - 1]!
             : prev;
+        const effectivePrevEndLine = fixTarget.loc.end.line;
+
+        const leadingComments = sourceCode
+          .getCommentsBefore(curr)
+          .filter((comment) => comment.loc.start.line > effectivePrevEndLine);
+        const effectiveStartLine =
+          leadingComments.length > 0 ? leadingComments[0]!.loc.start.line : curr.loc.start.line;
+
+        if (effectiveStartLine - effectivePrevEndLine >= 2) continue;
 
         context.report({
           node: curr,
