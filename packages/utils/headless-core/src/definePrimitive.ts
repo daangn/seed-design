@@ -76,23 +76,29 @@ export function definePrimitive<
 
     const resolve = (target: Options): State => {
       const controlledOverlay = controlled?.(target);
+
       const hasControlled =
         controlledOverlay !== undefined && Object.keys(controlledOverlay).length > 0;
+
       if (!hasControlled && !hasPending) return held;
+
       const overlay: Partial<State> = hasPending
         ? { ...controlledOverlay, ...pending }
         : (controlledOverlay as Partial<State>);
+
       const next = { ...held, ...overlay };
       if (!derive || shallowEqual(overlay, lastControlled)) return next;
       // Compute derived state on read so controlled transitions are visible before `syncControlled` commits.
       return { ...next, ...derive({ ...held, ...lastControlled }, next), ...overlay };
     };
+
     const get = () => resolve(options);
 
     const write = (patch: Partial<State>): boolean => {
       const changed = Object.keys(patch).some(
         (key) => !Object.is(Reflect.get(held, key), Reflect.get(patch, key)),
       );
+
       if (!changed) return false;
       held = { ...held, ...patch };
       notify();
@@ -111,6 +117,7 @@ export function definePrimitive<
     const scheduleFlushPending = () => {
       if (flushScheduled) return;
       flushScheduled = true;
+
       // Use Promise microtask instead of `queueMicrotask` for dual-thread Lynx runtime compatibility.
       Promise.resolve().then(() => {
         flushScheduled = false;
@@ -123,6 +130,7 @@ export function definePrimitive<
         write(patch);
         return;
       }
+
       const previous = get();
       const next = { ...previous, ...patch };
       write({ ...patch, ...derive(previous, next) });
@@ -135,12 +143,15 @@ export function definePrimitive<
     ): boolean => {
       if (Object.is(get()[key], next)) return false;
       const isControlled = controlled ? key in controlled(options) : false;
+
       if (isControlled) {
         pending = { ...pending, [key]: next };
         hasPending = true;
       }
+
       try {
         const callback = callbacks?.[key]?.(options);
+
         // Omit `details` when undefined to preserve callback argument arity.
         if (details === undefined) callback?.(next);
         else callback?.(next, details);
@@ -148,21 +159,25 @@ export function definePrimitive<
         // Schedule after the callback so parent microtasks queued inside it run before pending flushes.
         if (isControlled) scheduleFlushPending();
       }
+
       if (!isControlled) {
         const patch: Partial<State> = {};
         patch[key] = next;
         set(patch);
       }
+
       return true;
     };
 
     const syncControlled = () => {
       const pendingChanged = clearPending();
       const current = controlled?.(options) ?? {};
+
       if (shallowEqual(current, lastControlled)) {
         if (pendingChanged) notify();
         return;
       }
+
       const previous = { ...held, ...lastControlled };
       lastControlled = current;
       const patch = derive?.(previous, { ...held, ...current });
@@ -183,6 +198,7 @@ export function definePrimitive<
       syncControlled,
       subscribe: (listener) => {
         listeners.add(listener);
+
         return () => {
           listeners.delete(listener);
         };

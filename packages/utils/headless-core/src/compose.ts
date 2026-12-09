@@ -112,6 +112,7 @@ const EMPTY = {};
 function build(blueprint: Blueprint): ComposedPrimitive<any, any, any, any, any, any> {
   const { behaviors, finishes } = blueprint;
   const derives = behaviors.filter((behavior) => behavior.derive);
+
   const primitive = definePrimitive<any, any, any, any, any>({
     name: blueprint.name,
     state: (options) => {
@@ -121,10 +122,12 @@ function build(blueprint: Blueprint): ComposedPrimitive<any, any, any, any, any,
     },
     controlled: (options) => {
       let overlay: object | undefined;
+
       for (const behavior of behaviors) {
         const part = behavior.controlled?.(options);
         if (part && Object.keys(part).length > 0) overlay = { ...overlay, ...part };
       }
+
       return overlay ?? EMPTY;
     },
     callbacks: Object.assign({}, ...behaviors.map((behavior) => behavior.callbacks)),
@@ -133,24 +136,29 @@ function build(blueprint: Blueprint): ComposedPrimitive<any, any, any, any, any,
         ? undefined
         : (previous, next) => {
             let patch: object | undefined;
+
             for (const behavior of derives) {
               // Forward accumulated patches so later behaviors observe earlier derived state.
               const part = behavior.derive?.(previous, patch ? { ...next, ...patch } : next);
               if (part) patch = { ...patch, ...part };
             }
+
             return patch;
           },
     api: (context) => {
       const uses: Record<string, unknown> = {};
       for (const behavior of behaviors) uses[behavior.name] = behavior.api(context);
       let api = {};
+
       for (const finish of finishes) {
         api = { ...api, ...finish({ ...uses, base: api }, context) };
       }
+
       return api;
     },
     slots: blueprint.slots,
   });
+
   return Object.assign(primitive, {
     extend: (name = blueprint.name) => builder({ ...blueprint, name }),
   });

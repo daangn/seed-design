@@ -315,6 +315,13 @@ export default defineConfig({
         },
       },
       {
+        files: ["packages/utils/headless-core/**"],
+        rules: {
+          "seed/no-korean-comment": "error",
+          "seed/padding-around-multiline-statements": "error",
+        },
+      },
+      {
         // Tests run on Node, not in the Lynx runtime.
         files: ["**/*.test.{ts,tsx}"],
         rules: { "seed/no-unsupported-lynx-runtime-api": "off" },

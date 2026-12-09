@@ -44,10 +44,12 @@ describe("definePrimitive", () => {
 
   it("lets consecutive controlled toggles in the same tick see the pending value", async () => {
     const calls: boolean[] = [];
+
     const instance = disclosure.create({
       open: false,
       onOpenChange: (next) => calls.push(next),
     });
+
     const listener = mock(() => {});
     instance.subscribe(listener);
 
@@ -110,6 +112,7 @@ describe("definePrimitive", () => {
 
   it("lets a parent microtask scheduled inside the callback sync before pending flushes", async () => {
     const listener = mock(() => {});
+
     const instance = disclosure.create({
       open: false,
       onOpenChange: (next) => {
@@ -119,6 +122,7 @@ describe("definePrimitive", () => {
         });
       },
     });
+
     instance.subscribe(listener);
 
     expect(instance.api.toggle()).toBe(true);

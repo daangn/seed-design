@@ -42,6 +42,7 @@ describe("primitive builder", () => {
 
     await Promise.resolve();
     expect(instance.get().open).toBe(false);
+
     expect(disclosure.definition.slots.trigger(instance.get())).toEqual({
       open: false,
     });
@@ -54,6 +55,7 @@ describe("primitive builder", () => {
       .define({
         api: ({ presence, base }) => ({ unmount: presence.unmount, close: base.setOpen }),
       });
+
     const instance = lynx.create({ open: false, label: "a" });
 
     instance.setOptions({ open: true });
@@ -77,9 +79,11 @@ describe("primitive builder", () => {
     const base = primitive<{}>("counter").define({
       api: () => ({ read: (): number => 1 }),
     });
+
     const first = base.extend().define({
       api: ({ base: prev }) => ({ read: () => prev.read() + 10 }),
     });
+
     const second = first.extend().define({
       api: ({ base: prev }) => ({ read: () => prev.read() + 100 }),
     });
@@ -96,11 +100,13 @@ describe("primitive builder", () => {
       const radio = primitive<{ selected?: string; onSelect?: (value: string) => void }>("radio");
       // @ts-expect-error missing conventional option "onSelectedChange"
       radio.use(createChoice("selected"));
+
       disclosure.extend().define({
         // @ts-expect-error invalid reason for "open" details
         api: (_uses, context) => ({ close: () => context.change("open", false, { reason: "x" }) }),
       });
     };
+
     expect(build).toBeFunction();
   });
 });
@@ -123,7 +129,9 @@ describe("behaviors", () => {
       initial?: number;
       onAmount?: (amount: number) => void;
     }
+
     const onAmount = mock(() => {});
+
     const quantity = primitive<Options>("quantity")
       .use(
         createValue("amount", {
@@ -156,6 +164,7 @@ describe("behaviors", () => {
       onValueChange?: (value: string | undefined) => void;
       deselectable?: boolean;
     }
+
     const tabs = primitive<Options>("tabs")
       .use(createChoice("value", { deselectable: (options) => options.deselectable ?? false }))
       .define({ api: ({ value }) => value });
@@ -179,6 +188,7 @@ describe("behaviors", () => {
       onValuesChange?: (values: string[]) => void;
       multiple?: boolean;
     }
+
     const list = primitive<Options>("list")
       .use(createSelection("values", { multiple: (options) => options.multiple ?? false }))
       .define({ api: ({ values }) => values });
@@ -203,6 +213,7 @@ describe("behaviors", () => {
       outside: (options) => options.outside,
       escape: (options) => options.escape,
     });
+
     const strict = { outside: false, escape: false };
 
     expect(guard(true, { reason: "interactOutside" }, strict)).toBe(true);

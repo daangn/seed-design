@@ -53,15 +53,19 @@ function cell<Key extends string, Options, Value, Details>(
   const defaultKey = `default${capitalize(key)}`;
   const changeKey = `on${capitalize(key)}Change`;
   const value = accessors.value ?? ((options: Options) => read(options, key) as Value | undefined);
+
   const defaultValue =
     accessors.defaultValue ??
     ((options: Options) => read(options, defaultKey) as Value | undefined);
+
   const onChange =
     accessors.onChange ??
     ((options: Options) => read(options, changeKey) as ChangeCallback<Value, Details>);
+
   const slice = (next: Value) => ({ [key]: next }) as Record<Key, Value>;
   const callbacks: { [K in Key]?: (options: Options) => ChangeCallback<Value, Details> } = {};
   Reflect.set(callbacks, key, onChange);
+
   return {
     name: key,
     state: (options: Options) => slice(value(options) ?? defaultValue(options) ?? fallback),
@@ -105,6 +109,7 @@ export function createValue<Key extends string, Options, Value, Details = undefi
   key: Key,
   spec: ValueSpec<Options, Value, Details> & Required<OptionAccessors<Options, Value, Details>>,
 ): CellBehavior<Options, Key, Value, ValueApi<Value, Details>, Details>;
+
 export function createValue<
   Key extends string,
   Value,
@@ -119,6 +124,7 @@ export function createValue<
   ValueApi<Value, ChangeDetailsOf<Options, Key>>,
   ChangeDetailsOf<Options, Key>
 >;
+
 export function createValue<Key extends string, Options, Value, Details>(
   key: Key,
   spec: ValueSpec<Options, Value, Details>,
@@ -146,6 +152,7 @@ export function createToggle<Key extends string, Options, Details = undefined>(
   key: Key,
   spec: ToggleSpec<Options, Details> & Required<OptionAccessors<Options, boolean, Details>>,
 ): CellBehavior<Options, Key, boolean, ToggleApi<Details>, Details>;
+
 export function createToggle<
   Key extends string,
   Options extends Conventional<Options, Key, boolean>,
@@ -159,6 +166,7 @@ export function createToggle<
   ToggleApi<ChangeDetailsOf<Options, Key>>,
   ChangeDetailsOf<Options, Key>
 >;
+
 export function createToggle<Key extends string, Options, Details>(
   key: Key,
   spec: ToggleSpec<Options, Details> = {},
@@ -170,6 +178,7 @@ export function createToggle<Key extends string, Options, Details>(
         if (spec.guard && !spec.guard(next, details, context.options())) return false;
         return context.change(key, next, details);
       };
+
       return {
         get: () => context.get()[key],
         set,
@@ -223,6 +232,7 @@ export function createChoice<Key extends string, Options, Details = undefined>(
   spec: ChoiceSpec<Options, Details> &
     Required<OptionAccessors<Options, string | undefined, Details>>,
 ): CellBehavior<Options, Key, string | undefined, ChoiceApi<Details>, Details>;
+
 export function createChoice<
   Key extends string,
   Options extends Conventional<Options, Key, string>,
@@ -236,6 +246,7 @@ export function createChoice<
   ChoiceApi<ChangeDetailsOf<Options, Key>>,
   ChangeDetailsOf<Options, Key>
 >;
+
 export function createChoice<Key extends string, Options, Details>(
   key: Key,
   spec: ChoiceSpec<Options, Details> = {},
@@ -246,8 +257,10 @@ export function createChoice<Key extends string, Options, Details>(
       const get = () => context.get()[key];
       const has = (item: string) => get() === item;
       const select = (item: string, details?: Details) => context.change(key, item, details);
+
       const deselect = (item: string, details?: Details) =>
         has(item) ? context.change(key, undefined, details) : false;
+
       return {
         get,
         has,
@@ -290,6 +303,7 @@ export function createSelection<Key extends string, Options, Details = undefined
   key: Key,
   spec: SelectionSpec<Options, Details> & Required<OptionAccessors<Options, string[], Details>>,
 ): CellBehavior<Options, Key, string[], SelectionApi<Details>, Details>;
+
 export function createSelection<
   Key extends string,
   Options extends Conventional<Options, Key, string[]>,
@@ -303,6 +317,7 @@ export function createSelection<
   SelectionApi<ChangeDetailsOf<Options, Key>>,
   ChangeDetailsOf<Options, Key>
 >;
+
 export function createSelection<Key extends string, Options, Details>(
   key: Key,
   spec: SelectionSpec<Options, Details> = {},
@@ -313,15 +328,18 @@ export function createSelection<Key extends string, Options, Details>(
       const multiple = () => spec.multiple?.(context.options()) ?? false;
       const keys = () => selectedKeys(context.get()[key], multiple());
       const has = (item: string) => keys().includes(item);
+
       const select = (item: string, details?: Details) => {
         if (has(item)) return false;
         return context.change(key, multiple() ? [...context.get()[key], item] : [item], details);
       };
+
       const deselect = (item: string, details?: Details) => {
         if (!has(item)) return false;
         const next = multiple() ? context.get()[key].filter((value) => value !== item) : [];
         return context.change(key, next, details);
       };
+
       return {
         keys,
         has,

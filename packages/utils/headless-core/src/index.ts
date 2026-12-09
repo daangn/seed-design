@@ -6,6 +6,7 @@ export {
   type PrimitiveDefinition,
   type PrimitiveInstance,
 } from "./definePrimitive";
+
 export {
   primitive,
   type Behavior,
@@ -15,6 +16,7 @@ export {
   type PrimitiveBuilder,
   type SlotFn,
 } from "./compose";
+
 export {
   createChoice,
   createPresence,
