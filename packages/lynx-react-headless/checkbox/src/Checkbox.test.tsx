@@ -18,6 +18,7 @@ function event(name: string) {
 
 function State() {
   const { checked, indeterminate, pressed, disabled } = useCheckboxContext();
+
   return (
     <Checkbox.Control>
       <text>{`checked=${checked} indeterminate=${indeterminate} pressed=${pressed} disabled=${disabled}`}</text>
@@ -26,7 +27,7 @@ function State() {
 }
 
 function expectRefOn(ref: unknown, element: Element | null) {
-  // Lynx ref는 native node 대신 RefProxy이고, 붙은 요소에 `react-ref-<refAttr>` 속성을 남긴다.
+  // Lynx refs are RefProxies rather than native nodes and attach a `react-ref-<refAttr>` attribute to the target element.
   const { refAttr } = ref as { refAttr: number[] };
   expect(element).toHaveAttribute(`react-ref-${refAttr.join("-")}`);
 }
@@ -34,6 +35,7 @@ function expectRefOn(ref: unknown, element: Element | null) {
 describe("Checkbox.Root", () => {
   it("toggles uncontrolled state on tap after the consumer tap handler", () => {
     const calls: string[] = [];
+
     render(
       <Checkbox.Root
         className="checkbox"
@@ -61,8 +63,10 @@ describe("Checkbox.Root", () => {
 
   it("keeps the controlled value until the parent applies its own transform", async () => {
     const onCheckedChange = rs.fn();
+
     function Parent() {
       const [checked, setChecked] = useState(false);
+
       return (
         <Checkbox.Root
           className="checkbox"
@@ -77,6 +81,7 @@ describe("Checkbox.Root", () => {
         </Checkbox.Root>
       );
     }
+
     render(<Parent />);
 
     event("tap");
@@ -93,6 +98,7 @@ describe("Checkbox.Root", () => {
 
   it("reports mixed while indeterminate and leaves clearing it to the parent", () => {
     const onCheckedChange = rs.fn();
+
     const { rerender } = render(
       <Checkbox.Root className="checkbox" indeterminate checked onCheckedChange={onCheckedChange}>
         <State />
@@ -115,6 +121,7 @@ describe("Checkbox.Root", () => {
         <State />
       </Checkbox.Root>,
     );
+
     expect(root()).toHaveAttribute("accessibility-value", "일부 선택됨");
   });
 
@@ -122,11 +129,13 @@ describe("Checkbox.Root", () => {
     const onCheckedChange = rs.fn();
     const tap = rs.fn();
     const mainThreadTap = rs.fn();
+
     function Example(props: { disabled?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
         runOnBackground(mainThreadTap)();
       }
+
       return (
         <Checkbox.Root
           className="checkbox"
@@ -139,6 +148,7 @@ describe("Checkbox.Root", () => {
         </Checkbox.Root>
       );
     }
+
     const view = render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
     fireEvent.touchstart(root(), {});
@@ -163,15 +173,18 @@ describe("Checkbox.Root", () => {
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function Example() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       return (
         <Checkbox.Root
           className="checkbox"
@@ -182,6 +195,7 @@ describe("Checkbox.Root", () => {
         </Checkbox.Root>
       );
     }
+
     render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
 
@@ -198,6 +212,7 @@ describe("Checkbox.Root", () => {
   it("forwards Root and Control refs to native views", () => {
     let rootRef: unknown;
     let controlRef: unknown;
+
     render(
       <Checkbox.Root
         className="checkbox"
@@ -224,7 +239,7 @@ describe("Checkbox.Root", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshot render and commit counts using dual-thread rendering like a device; mount is measured through hydration.
 describe("Checkbox render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -238,9 +253,11 @@ describe("Checkbox render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -260,6 +277,7 @@ describe("Checkbox render scenarios", () => {
       const [checked, setChecked] = useState(false);
       return <Example checked={checked} onCheckedChange={setChecked} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "check");
     expect(root()).toHaveTextContent("checked=true");
@@ -276,10 +294,12 @@ describe("Checkbox render scenarios", () => {
     const view = await mount(<Example indeterminate checked onCheckedChange={onCheckedChange} />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap mixed");
     expect(onCheckedChange).toHaveBeenCalledWith(false);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example checked onCheckedChange={onCheckedChange} />),
       "clear indeterminate",
     );
+
     expect(root()).toHaveAttribute("accessibility-value", "checked");
   });
 

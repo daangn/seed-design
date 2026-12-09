@@ -13,6 +13,7 @@ export function useCheckboxContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseCheckboxContext | null : UseCheckboxContext {
   const context = useContext(CheckboxContext);
+
   if (!context && strict) {
     throw new Error("useCheckboxContext must be used within a Checkbox");
   }
