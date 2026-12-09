@@ -14,6 +14,7 @@
 
 변경 경로의 명령만 실행한다. 하위 `AGENTS.md`에 검증 명령이 있으면 그것을 따른다. 문서·`AGENTS.md`·Skill처럼 실행 동작이 없는 변경은 내용·링크·형식 검토로 끝낸다.
 
+- `packages/utils/headless-core/` → `bun test packages/utils/headless-core && bun --filter @seed-design/headless-core typecheck`
 - `packages/react-headless/*/` → `bun headless:test`
 - `packages/react/` → `bun react:test`
 - `packages/lynx-react/`, `packages/lynx-react-headless/*/` → `bun test:lynx-react`

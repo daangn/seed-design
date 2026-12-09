@@ -3,6 +3,7 @@ name: Test React Headless
 on:
   push:
     paths:
+      - "packages/utils/headless-core/**"
       - "packages/react-headless/**/*"
       - ".github/workflows/react-headless-test.yml"
       - ".github/actions/setup/action.yml"
@@ -23,6 +24,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
+
+      - name: Test and typecheck headless-core
+        run: bun test packages/utils/headless-core && bun --filter @seed-design/headless-core typecheck
 
       - name: Build headless common dependencies
         run: bun utils:build && bun headless:build

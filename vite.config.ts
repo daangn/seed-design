@@ -300,6 +300,7 @@ export default defineConfig({
       {
         // packages/lynx-react/AGENTS.md: code that runs in the Lynx runtime.
         files: [
+          "packages/utils/headless-core/src/**",
           "packages/lynx-react/src/**",
           "packages/lynx-react-headless/*/src/**",
           "packages/lynx-examples/src/**",
@@ -312,6 +313,13 @@ export default defineConfig({
           "seed/require-shared-import-in-main-thread": "error",
           // Suggests `Object.hasOwn`, which seed/no-unsupported-lynx-runtime-api forbids.
           "eslint/prefer-object-has-own": "off",
+        },
+      },
+      {
+        files: ["packages/utils/headless-core/**"],
+        rules: {
+          "seed/no-korean-comment": "error",
+          "seed/padding-around-multiline-statements": "error",
         },
       },
       {
