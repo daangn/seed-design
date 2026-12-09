@@ -75,7 +75,7 @@ describe("primitive builder", () => {
 
   it("snapshots uses.base per extend layer so chained extensions do not recurse", () => {
     const base = primitive<{}>("counter").define({
-      api: () => ({ read: () => 1 }),
+      api: () => ({ read: (): number => 1 }),
     });
     const first = base.extend().define({
       api: ({ base: prev }) => ({ read: () => prev.read() + 10 }),
