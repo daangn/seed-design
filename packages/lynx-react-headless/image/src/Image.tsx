@@ -10,13 +10,33 @@ interface ImageContextValue {
   isLoaded: boolean;
   setLoadingStatus: (status: ImageLoadingStatus) => void;
 }
-const ImageContext = React.createContext<ImageContextValue | null>(null);
-const ImageStatusContext = React.createContext<ImageContextValue["setLoadingStatus"] | null>(null);
+// Root never rerenders on status changes; each slot subscribes to the part it draws.
+interface ImageStore {
+  getLoadingStatus: () => ImageLoadingStatus;
+  subscribe: (listener: () => void) => () => void;
+  setLoadingStatus: (status: ImageLoadingStatus) => void;
+}
+const ImageContext = React.createContext<ImageStore | null>(null);
+
+function useImageStore(): ImageStore {
+  const store = React.useContext(ImageContext);
+  if (!store) throw new Error("Image slots must be rendered inside Image.Root.");
+  return store;
+}
 
 export function useImageContext(): ImageContextValue {
-  const context = React.useContext(ImageContext);
-  if (!context) throw new Error("Image slots must be rendered inside Image.Root.");
-  return context;
+  const { getLoadingStatus, subscribe, setLoadingStatus } = useImageStore();
+  const loadingStatus = React.useSyncExternalStore(subscribe, getLoadingStatus);
+  return React.useMemo(
+    () => ({ loadingStatus, isLoaded: loadingStatus === "loaded", setLoadingStatus }),
+    [loadingStatus, setLoadingStatus],
+  );
+}
+
+/** `isLoaded`만 구독한다. `loading`과 `error` 사이 전환에는 다시 렌더링하지 않는다. */
+export function useImageLoaded(): boolean {
+  const { getLoadingStatus, subscribe } = useImageStore();
+  return React.useSyncExternalStore(subscribe, () => getLoadingStatus() === "loaded");
 }
 
 export interface ImageRootProps extends ViewProps {
@@ -24,27 +44,34 @@ export interface ImageRootProps extends ViewProps {
 }
 export const ImageRoot = React.forwardRef<unknown, ImageRootProps>((props, ref) => {
   const { children, onLoadingStatusChange, ...nativeProps } = props;
-  const [loadingStatus, setStatus] = React.useState<ImageLoadingStatus>("error");
-  const setLoadingStatus = useMemoizedFn((status: ImageLoadingStatus) => {
+  const notify = useMemoizedFn((status: ImageLoadingStatus) => {
     "background only";
-    setStatus(status);
     onLoadingStatusChange?.(status);
   });
-  const context = React.useMemo(
-    () => ({
-      loadingStatus,
-      isLoaded: loadingStatus === "loaded",
-      setLoadingStatus,
-    }),
-    [loadingStatus, setLoadingStatus],
-  );
+  const [store] = React.useState<ImageStore>(() => {
+    let loadingStatus: ImageLoadingStatus = "error";
+    const listeners = new Set<() => void>();
+    return {
+      getLoadingStatus: () => loadingStatus,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      setLoadingStatus: (status) => {
+        "background only";
+        if (loadingStatus !== status) {
+          loadingStatus = status;
+          for (const listener of listeners) listener();
+        }
+        notify(status);
+      },
+    };
+  });
   return (
-    <ImageContext.Provider value={context}>
-      <ImageStatusContext.Provider value={setLoadingStatus}>
-        <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...nativeProps}>
-          {children}
-        </view>
-      </ImageStatusContext.Provider>
+    <ImageContext.Provider value={store}>
+      <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...nativeProps}>
+        {children}
+      </view>
     </ImageContext.Provider>
   );
 });
@@ -72,8 +99,7 @@ const ImageRequest = React.forwardRef<unknown, ImageContentProps>((props, ref) =
 });
 ImageRequest.displayName = "ImageRequest";
 export const ImageContent = React.forwardRef<unknown, ImageContentProps>((props, ref) => {
-  const setLoadingStatus = React.useContext(ImageStatusContext);
-  if (!setLoadingStatus) throw new Error("Image slots must be rendered inside Image.Root.");
+  const { setLoadingStatus } = useImageStore();
   const { request, activeRequest } = useImageRequest(props.src);
   const status = React.useMemo<{ current: ImageLoadingStatus }>(
     () => ({ current: request.src ? "loading" : "error" }),
@@ -124,8 +150,7 @@ ImageContent.displayName = "ImageContent";
 export interface ImageFallbackProps extends ViewProps {}
 export const ImageFallback = React.forwardRef<unknown, ImageFallbackProps>((props, ref) => {
   const { children, ...nativeProps } = props;
-  const { isLoaded } = useImageContext();
-  if (isLoaded) return null;
+  if (useImageLoaded()) return null;
   return (
     <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...nativeProps}>
       {children}

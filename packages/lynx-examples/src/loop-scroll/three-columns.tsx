@@ -1,4 +1,4 @@
-import { useState } from "@lynx-js/react";
+import { useMemo, useState } from "@lynx-js/react";
 import { LoopScroll, type LoopScrollItem } from "@seed-design/lynx-react-loop-scroll";
 
 const ITEM_SIZE = 44;
@@ -7,9 +7,13 @@ const FIRST_YEAR = 2020;
 const YEARS = Array.from({ length: 16 }, (_, index) => `${FIRST_YEAR + index}년`);
 const MONTHS = Array.from({ length: 12 }, (_, index) => `${index + 1}월`);
 
+// 일수가 같은 달은 같은 배열을 써서 day 컬럼이 항목을 다시 렌더링하지 않게 합니다.
+const DAYS = Array.from({ length: 31 }, (_, index) => `${index + 1}일`);
+const DAY_LABELS_BY_COUNT = [28, 29, 30, 31].map((count) => DAYS.slice(0, count));
+
 function getDayLabels(yearIndex: number, monthIndex: number) {
   const dayCount = new Date(FIRST_YEAR + yearIndex, monthIndex + 1, 0).getDate();
-  return Array.from({ length: dayCount }, (_, index) => `${index + 1}일`);
+  return DAY_LABELS_BY_COUNT[dayCount - 28];
 }
 
 interface ColumnProps {
@@ -20,21 +24,31 @@ interface ColumnProps {
   onIndexChange: (index: number) => void;
 }
 
+function renderLabel(labels: string[], color: string) {
+  return (item: LoopScrollItem) => (
+    <view
+      style={{
+        display: "flex",
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <text style={{ color, fontSize: "17px" }}>{labels[item.index]}</text>
+    </view>
+  );
+}
+
 function Column({ id, labels, index, loop, onIndexChange }: ColumnProps) {
-  function renderLabel(color: string) {
-    return (item: LoopScrollItem) => (
-      <view
-        style={{
-          display: "flex",
-          height: "100%",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <text style={{ color, fontSize: "17px" }}>{labels[item.index]}</text>
-      </view>
-    );
-  }
+  // Track은 render 함수가 바뀌면 모든 항목을 다시 렌더링하므로 labels가 같으면 같은 함수를 넘깁니다.
+  const renderPlaceholder = useMemo(
+    () => renderLabel(labels, "var(--seed-color-fg-placeholder)"),
+    [labels],
+  );
+  const renderHighlighted = useMemo(
+    () => renderLabel(labels, "var(--seed-color-fg-neutral)"),
+    [labels],
+  );
 
   return (
     <LoopScroll.Root
@@ -47,9 +61,9 @@ function Column({ id, labels, index, loop, onIndexChange }: ColumnProps) {
       onIndexChange={onIndexChange}
       style={{ display: "flex", flexGrow: 1, flexBasis: "0px" }}
     >
-      <LoopScroll.Track>{renderLabel("var(--seed-color-fg-placeholder)")}</LoopScroll.Track>
+      <LoopScroll.Track>{renderPlaceholder}</LoopScroll.Track>
       <LoopScroll.Highlight>
-        <LoopScroll.Track>{renderLabel("var(--seed-color-fg-neutral)")}</LoopScroll.Track>
+        <LoopScroll.Track>{renderHighlighted}</LoopScroll.Track>
       </LoopScroll.Highlight>
     </LoopScroll.Root>
   );

@@ -7,13 +7,12 @@ exports[`remeasures changed inset expressions without looping on inline hook opt
     "total": 2,
   },
   "renders": {
-    "Context": 2,
+    "Context": 3,
     "List": 2,
     "Memo(TabsProvider)": 1,
     "Subject": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTriggerStateProvider": 1,
   },
 }
 `;

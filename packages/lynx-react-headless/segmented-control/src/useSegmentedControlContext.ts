@@ -15,7 +15,7 @@ const SegmentedControlContext = createContext<UseSegmentedControlContext | null>
 
 type ItemDependencies = Pick<
   UseSegmentedControlContext,
-  "value" | "disabled" | "registerItem" | "setValue"
+  "valueStore" | "disabled" | "registerItem" | "setValue"
 >;
 
 const ItemDependenciesContext = createContext<ItemDependencies | null>(null);
@@ -37,11 +37,11 @@ function ItemDependenciesProvider({
   value,
   children,
 }: ProviderProps<UseSegmentedControlContext | null>) {
-  const { value: selected, disabled, registerItem, setValue } = value ?? {};
+  const { valueStore, disabled, registerItem, setValue } = value ?? {};
   const dependencies = useMemo<ItemDependencies | null>(() => {
-    if (disabled === undefined || !registerItem || !setValue) return null;
-    return { value: selected, disabled, registerItem, setValue };
-  }, [selected, disabled, registerItem, setValue]);
+    if (!valueStore || disabled === undefined || !registerItem || !setValue) return null;
+    return { valueStore, disabled, registerItem, setValue };
+  }, [valueStore, disabled, registerItem, setValue]);
   return createElement(ItemDependenciesContext.Provider, { value: dependencies }, children);
 }
 

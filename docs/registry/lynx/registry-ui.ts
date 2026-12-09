@@ -16,10 +16,23 @@ const timePickerPackageRanges = {
   "@seed-design/lynx-css": "^1.4.0",
 };
 
+// `DatePicker` ships in @seed-design/lynx-react 1.7.0 and the date-picker recipes in @seed-design/lynx-css 1.7.0.
+const datePickerPackageRanges = {
+  ...lynxSeedIconPackageRanges,
+  "@seed-design/lynx-react": "^1.7.0",
+  "@seed-design/lynx-css": "^1.7.0",
+};
+
 // `AppBarTextButton` ships in @seed-design/lynx-react 1.1.0 and its recipe in @seed-design/lynx-css 1.1.0.
 const appBarPackageRanges = {
   "@seed-design/lynx-react": "^1.1.0",
   "@seed-design/lynx-css": "^1.1.0",
+};
+
+// attachment-field snippet은 @seed-design/lynx-react 1.6.1의 `AttachmentInput.Context`가 주는 `dependencies`를 읽는다.
+const attachmentFieldPackageRanges = {
+  ...lynxSeedIconPackageRanges,
+  "@seed-design/lynx-react": "^1.6.1",
 };
 
 // reorderable snippet은 @seed-design/lynx-react 1.2.0의 `useSeedContext().preferredMotion`을 읽는다.
@@ -78,6 +91,15 @@ export const registryUI: Registry = {
         {
           path: "alert-dialog.tsx",
           dependencies: lynxSeedPackageRanges,
+        },
+      ],
+    },
+    {
+      id: "date-picker",
+      snippets: [
+        {
+          path: "date-picker.tsx",
+          dependencies: datePickerPackageRanges,
         },
       ],
     },
@@ -162,7 +184,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-field.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: attachmentFieldPackageRanges,
         },
       ],
     },

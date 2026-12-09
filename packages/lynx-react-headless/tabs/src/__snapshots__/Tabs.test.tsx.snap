@@ -8,7 +8,7 @@ exports[`Tabs render scenarios > carousel swipe > mount 1`] = `
   },
   "renders": {
     "CarouselTabs": 1,
-    "Context": 10,
+    "Context": 12,
     "Memo(TabsProvider)": 2,
     "TabsCarousel": 1,
     "TabsCarouselCamera": 2,
@@ -18,7 +18,6 @@ exports[`Tabs render scenarios > carousel swipe > mount 1`] = `
     "TabsProvider": 2,
     "TabsRoot": 2,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -27,38 +26,36 @@ exports[`Tabs render scenarios > carousel swipe > swipe to second 1`] = `
 {
   "commits": {
     "nonEmpty": 6,
-    "total": 10,
+    "total": 8,
   },
   "renders": {
     "Context": 6,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 10,
-      "total": 32,
+      "total": 21,
     },
     "renders": {
       "CarouselTabs": 1,
-      "Context": 25,
+      "Context": 30,
       "Memo(TabsProvider)": 6,
       "TabsCarousel": 1,
       "TabsCarouselCamera": 6,
-      "TabsContent": 18,
+      "TabsContent": 8,
       "TabsIndicator": 6,
       "TabsList": 6,
       "TabsProvider": 6,
       "TabsRoot": 6,
-      "TabsTrigger": 6,
-      "TabsTriggerStateProvider": 6,
+      "TabsTrigger": 5,
     },
   },
 }
@@ -68,37 +65,34 @@ exports[`Tabs render scenarios > carousel swipe > trigger layout 1`] = `
 {
   "commits": {
     "nonEmpty": 3,
-    "total": 21,
+    "total": 12,
   },
   "renders": {
-    "Context": 9,
+    "Context": 12,
     "Memo(TabsProvider)": 3,
     "TabsCarouselCamera": 3,
-    "TabsContent": 9,
     "TabsIndicator": 3,
     "TabsList": 3,
     "TabsProvider": 3,
     "TabsRoot": 3,
-    "TabsTriggerStateProvider": 3,
   },
   "total": {
     "commits": {
       "nonEmpty": 4,
-      "total": 22,
+      "total": 13,
     },
     "renders": {
       "CarouselTabs": 1,
-      "Context": 19,
+      "Context": 24,
       "Memo(TabsProvider)": 5,
       "TabsCarousel": 1,
       "TabsCarouselCamera": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -111,7 +105,7 @@ exports[`Tabs render scenarios > controlled value prop change > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 9,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -120,7 +114,6 @@ exports[`Tabs render scenarios > controlled value prop change > mount 1`] = `
     "TabsProvider": 2,
     "TabsRoot": 2,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -132,7 +125,7 @@ exports[`Tabs render scenarios > controlled value prop change > select second 1`
     "total": 1,
   },
   "renders": {
-    "Context": 5,
+    "Context": 6,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -141,24 +134,22 @@ exports[`Tabs render scenarios > controlled value prop change > select second 1`
     "TabsProvider": 1,
     "TabsRoot": 1,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 3,
-      "total": 20,
+      "total": 11,
     },
     "renders": {
-      "Context": 18,
+      "Context": 24,
       "CountedTabs": 2,
       "Memo(TabsProvider)": 6,
-      "TabsContent": 18,
+      "TabsContent": 9,
       "TabsIndicator": 6,
       "TabsList": 6,
       "TabsProvider": 6,
       "TabsRoot": 6,
       "TabsTrigger": 6,
-      "TabsTriggerStateProvider": 6,
     },
   },
 }
@@ -168,34 +159,31 @@ exports[`Tabs render scenarios > controlled value prop change > trigger layout 1
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 18,
+    "total": 9,
   },
   "renders": {
-    "Context": 6,
+    "Context": 9,
     "Memo(TabsProvider)": 3,
-    "TabsContent": 9,
     "TabsIndicator": 3,
     "TabsList": 3,
     "TabsProvider": 3,
     "TabsRoot": 3,
-    "TabsTriggerStateProvider": 3,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -208,7 +196,7 @@ exports[`Tabs render scenarios > disabled trigger > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 9,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -217,7 +205,6 @@ exports[`Tabs render scenarios > disabled trigger > mount 1`] = `
     "TabsProvider": 2,
     "TabsRoot": 2,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -232,19 +219,18 @@ exports[`Tabs render scenarios > disabled trigger > press 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -260,19 +246,18 @@ exports[`Tabs render scenarios > disabled trigger > tap 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -282,34 +267,31 @@ exports[`Tabs render scenarios > disabled trigger > trigger layout 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 18,
+    "total": 9,
   },
   "renders": {
-    "Context": 6,
+    "Context": 9,
     "Memo(TabsProvider)": 3,
-    "TabsContent": 9,
     "TabsIndicator": 3,
     "TabsList": 3,
     "TabsProvider": 3,
     "TabsRoot": 3,
-    "TabsTriggerStateProvider": 3,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -322,7 +304,7 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 9,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 6,
@@ -331,7 +313,6 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > mount 1`] = `
     "TabsProvider": 2,
     "TabsRoot": 2,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -343,7 +324,7 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > rerender 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 5,
+    "Context": 6,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 3,
@@ -352,24 +333,22 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > rerender 1`] = `
     "TabsProvider": 1,
     "TabsRoot": 1,
     "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 20,
+      "total": 11,
     },
     "renders": {
-      "Context": 18,
+      "Context": 24,
       "CountedTabs": 2,
       "Memo(TabsProvider)": 6,
-      "TabsContent": 18,
+      "TabsContent": 9,
       "TabsIndicator": 6,
       "TabsList": 6,
       "TabsProvider": 6,
       "TabsRoot": 6,
       "TabsTrigger": 6,
-      "TabsTriggerStateProvider": 6,
     },
   },
 }
@@ -385,19 +364,18 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > same trigger lay
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -407,35 +385,33 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > select second 1`
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 9,
+    "total": 7,
   },
   "renders": {
     "Context": 5,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 3,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 3,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 29,
+      "total": 18,
     },
     "renders": {
-      "Context": 23,
+      "Context": 29,
       "CountedTabs": 2,
       "Memo(TabsProvider)": 7,
-      "TabsContent": 21,
+      "TabsContent": 11,
       "TabsIndicator": 7,
       "TabsList": 7,
       "TabsProvider": 7,
       "TabsRoot": 7,
-      "TabsTrigger": 9,
-      "TabsTriggerStateProvider": 7,
+      "TabsTrigger": 8,
     },
   },
 }
@@ -445,34 +421,31 @@ exports[`Tabs render scenarios > uncontrolled with 3 triggers > trigger layout 1
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 18,
+    "total": 9,
   },
   "renders": {
-    "Context": 6,
+    "Context": 9,
     "Memo(TabsProvider)": 3,
-    "TabsContent": 9,
     "TabsIndicator": 3,
     "TabsList": 3,
     "TabsProvider": 3,
     "TabsRoot": 3,
-    "TabsTriggerStateProvider": 3,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 19,
+      "total": 10,
     },
     "renders": {
-      "Context": 13,
+      "Context": 18,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 15,
+      "TabsContent": 6,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 3,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -485,7 +458,7 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 10,
+    "Context": 12,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 2,
     "TabsContent": 12,
@@ -494,7 +467,6 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > mount 1`] = `
     "TabsProvider": 2,
     "TabsRoot": 2,
     "TabsTrigger": 6,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -506,7 +478,7 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > rerender 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 8,
+    "Context": 9,
     "CountedTabs": 1,
     "Memo(TabsProvider)": 1,
     "TabsContent": 6,
@@ -515,24 +487,22 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > rerender 1`] = `
     "TabsProvider": 1,
     "TabsRoot": 1,
     "TabsTrigger": 6,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 29,
+      "total": 11,
     },
     "renders": {
-      "Context": 24,
+      "Context": 30,
       "CountedTabs": 2,
       "Memo(TabsProvider)": 6,
-      "TabsContent": 36,
+      "TabsContent": 18,
       "TabsIndicator": 6,
       "TabsList": 6,
       "TabsProvider": 6,
       "TabsRoot": 6,
       "TabsTrigger": 12,
-      "TabsTriggerStateProvider": 6,
     },
   },
 }
@@ -548,19 +518,18 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > same trigger lay
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 28,
+      "total": 10,
     },
     "renders": {
-      "Context": 16,
+      "Context": 21,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 30,
+      "TabsContent": 12,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 6,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -570,35 +539,33 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > select second 1`
 {
   "commits": {
     "nonEmpty": 5,
-    "total": 15,
+    "total": 7,
   },
   "renders": {
-    "Context": 8,
+    "Context": 5,
     "Memo(TabsProvider)": 1,
-    "TabsContent": 6,
+    "TabsContent": 2,
     "TabsIndicator": 1,
     "TabsList": 1,
     "TabsProvider": 1,
     "TabsRoot": 1,
-    "TabsTrigger": 6,
-    "TabsTriggerStateProvider": 1,
+    "TabsTrigger": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 44,
+      "total": 18,
     },
     "renders": {
-      "Context": 32,
+      "Context": 35,
       "CountedTabs": 2,
       "Memo(TabsProvider)": 7,
-      "TabsContent": 42,
+      "TabsContent": 20,
       "TabsIndicator": 7,
       "TabsList": 7,
       "TabsProvider": 7,
       "TabsRoot": 7,
-      "TabsTrigger": 18,
-      "TabsTriggerStateProvider": 7,
+      "TabsTrigger": 14,
     },
   },
 }
@@ -608,34 +575,31 @@ exports[`Tabs render scenarios > uncontrolled with 6 triggers > trigger layout 1
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 27,
+    "total": 9,
   },
   "renders": {
-    "Context": 6,
+    "Context": 9,
     "Memo(TabsProvider)": 3,
-    "TabsContent": 18,
     "TabsIndicator": 3,
     "TabsList": 3,
     "TabsProvider": 3,
     "TabsRoot": 3,
-    "TabsTriggerStateProvider": 3,
   },
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 28,
+      "total": 10,
     },
     "renders": {
-      "Context": 16,
+      "Context": 21,
       "CountedTabs": 1,
       "Memo(TabsProvider)": 5,
-      "TabsContent": 30,
+      "TabsContent": 12,
       "TabsIndicator": 5,
       "TabsList": 5,
       "TabsProvider": 5,
       "TabsRoot": 5,
       "TabsTrigger": 6,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }

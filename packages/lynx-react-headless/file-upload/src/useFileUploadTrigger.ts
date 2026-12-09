@@ -1,7 +1,7 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
-import { useFileUploadContext } from "./useFileUploadContext.js";
+import { useFileUploadDependencies } from "./useFileUploadContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TriggerAccessibilityProps = Pick<ViewProps, "accessibility-element" | "accessibility-traits">;
@@ -53,7 +53,7 @@ export function useFileUploadTrigger(
     "accessibility-element": accessibilityElement = true,
     "accessibility-traits": accessibilityTraitsProp,
   } = props;
-  const { triggerDisabled: disabled, openFilePicker } = useFileUploadContext();
+  const { triggerDisabled: disabled, openFilePicker } = useFileUploadDependencies();
   const accessibilityTraits = accessibilityTraitsProp ?? (disabled ? "disabled" : "button");
   const {
     pressed,

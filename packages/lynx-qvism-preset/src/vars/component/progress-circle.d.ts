@@ -52,7 +52,7 @@ export declare const vars: {
   "toneNeutral": {
     "enabled": {
       "track": {
-        "color": "var(--seed-color-palette-gray-200)"
+        "color": "var(--seed-color-bg-neutral-weak-alpha)"
       },
       "range": {
         "color": "var(--seed-color-palette-gray-500)"

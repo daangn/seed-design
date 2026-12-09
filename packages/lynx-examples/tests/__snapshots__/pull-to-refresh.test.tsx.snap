@@ -851,7 +851,7 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 13,
+    "Context": 14,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -873,7 +873,6 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -883,7 +882,7 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 8,
       "ClassNamesProvider": 4,
-      "Context": 50,
+      "Context": 55,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -905,7 +904,6 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
       "TabsRoot": 9,
       "TabsTrigger": 16,
       "TabsTriggerLabel": 8,
-      "TabsTriggerStateProvider": 5,
     },
   },
 }
@@ -920,7 +918,7 @@ exports[`pull-to-refresh > tabs > mount 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 15,
+    "Context": 17,
     "DeterminateRange": 1,
     "Example": 1,
     "Memo(TabsProvider)": 2,
@@ -941,7 +939,6 @@ exports[`pull-to-refresh > tabs > mount 1`] = `
     "TabsRoot": 3,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 2,
   },
 }
 `;
@@ -955,7 +952,7 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 11,
+    "Context": 12,
     "Example": 1,
     "IndeterminateRange": 1,
     "Memo(TabsProvider)": 1,
@@ -976,7 +973,6 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -986,7 +982,7 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 6,
       "ClassNamesProvider": 3,
-      "Context": 37,
+      "Context": 41,
       "DeterminateRange": 2,
       "Example": 3,
       "IndeterminateRange": 1,
@@ -1008,7 +1004,6 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
       "TabsRoot": 7,
       "TabsTrigger": 12,
       "TabsTriggerLabel": 6,
-      "TabsTriggerStateProvider": 4,
     },
   },
 }
@@ -1023,7 +1018,7 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 11,
+    "Context": 12,
     "DeterminateRange": 1,
     "Example": 1,
     "Memo(TabsProvider)": 1,
@@ -1044,7 +1039,6 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
     "TabsRoot": 2,
     "TabsTrigger": 4,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1054,7 +1048,7 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
     "renders": {
       "AccessibilityElementScope": 4,
       "ClassNamesProvider": 2,
-      "Context": 26,
+      "Context": 29,
       "DeterminateRange": 2,
       "Example": 2,
       "Memo(TabsProvider)": 3,
@@ -1075,7 +1069,6 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
       "TabsRoot": 5,
       "TabsTrigger": 8,
       "TabsTriggerLabel": 4,
-      "TabsTriggerStateProvider": 3,
     },
   },
 }
@@ -1089,7 +1082,7 @@ exports[`pull-to-refresh > tabs > switch to tab 1 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 2,
-    "Context": 6,
+    "Context": 7,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
     "TabsContent": 2,
@@ -1099,7 +1092,6 @@ exports[`pull-to-refresh > tabs > switch to tab 1 1`] = `
     "TabsRoot": 1,
     "TabsTrigger": 2,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1109,7 +1101,7 @@ exports[`pull-to-refresh > tabs > switch to tab 1 1`] = `
     "renders": {
       "AccessibilityElementScope": 12,
       "ClassNamesProvider": 4,
-      "Context": 62,
+      "Context": 69,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -1131,7 +1123,6 @@ exports[`pull-to-refresh > tabs > switch to tab 1 1`] = `
       "TabsRoot": 11,
       "TabsTrigger": 20,
       "TabsTriggerLabel": 12,
-      "TabsTriggerStateProvider": 7,
     },
   },
 }
@@ -1145,7 +1136,7 @@ exports[`pull-to-refresh > tabs > switch to tab 2 1`] = `
   },
   "renders": {
     "AccessibilityElementScope": 2,
-    "Context": 6,
+    "Context": 7,
     "Memo(TabsProvider)": 1,
     "TabsCarouselCamera": 1,
     "TabsContent": 2,
@@ -1155,7 +1146,6 @@ exports[`pull-to-refresh > tabs > switch to tab 2 1`] = `
     "TabsRoot": 1,
     "TabsTrigger": 2,
     "TabsTriggerLabel": 2,
-    "TabsTriggerStateProvider": 1,
   },
   "total": {
     "commits": {
@@ -1165,7 +1155,7 @@ exports[`pull-to-refresh > tabs > switch to tab 2 1`] = `
     "renders": {
       "AccessibilityElementScope": 10,
       "ClassNamesProvider": 4,
-      "Context": 56,
+      "Context": 62,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -1187,7 +1177,6 @@ exports[`pull-to-refresh > tabs > switch to tab 2 1`] = `
       "TabsRoot": 10,
       "TabsTrigger": 18,
       "TabsTriggerLabel": 10,
-      "TabsTriggerStateProvider": 6,
     },
   },
 }
