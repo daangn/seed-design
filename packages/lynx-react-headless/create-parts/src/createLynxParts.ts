@@ -10,6 +10,7 @@ type ViewProps = IntrinsicElements["view"];
 type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type PressProps = Omit<UsePressTapReturn, "pressed">;
+
 type SlotStateOf<Slots, Slot extends keyof Slots> = Slots[Slot] extends (
   ...args: never[]
 ) => infer SlotState
