@@ -2,7 +2,7 @@ name: Lint and Format
 
 on:
   pull_request:
-    branches: [dev, minor, major]
+    branches: [dev, minor, major, refactor/headless-core]
   push:
     branches: [dev]
 
