@@ -29,10 +29,10 @@ function getGraphemes(value: string): string[] {
 /**
  * @platform Lynx
  *
- * 값을 grapheme(사용자가 한 글자로 보는 단위)으로 나누고 `maxGraphemeCount`로 자른 결과를 만듭니다.
- * `textFieldRootProps`를 `TextFieldRoot`에 펼치면 `onValueChange`가 grapheme 결과를 함께 받고,
- * 최대 개수에 도달한 동안 native 입력에 UTF-16 삽입 상한을 적용합니다.
- * `counterProps`는 글자 수 표시에 씁니다.
+ * Splits the value into graphemes and slices it to `maxGraphemeCount`.
+ * Spread `textFieldRootProps` onto `TextFieldRoot` to receive grapheme details in `onValueChange`
+ * and enforce a UTF-16 insertion cap on the native input while at the limit.
+ * `counterProps` provides the character count props.
  */
 export function useTextFieldWithGraphemes({
   maxGraphemeCount,
@@ -50,12 +50,14 @@ export function useTextFieldWithGraphemes({
       "background only";
 
       const nextGraphemes = getGraphemes(nextValue);
+
       const slicedGraphemes =
         maxGraphemeCount === undefined ? nextGraphemes : nextGraphemes.slice(0, maxGraphemeCount);
 
       if (!isControlled) {
         setUncontrolledValue(nextValue);
       }
+
       onValueChange?.({
         value: nextValue,
         graphemes: nextGraphemes,

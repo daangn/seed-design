@@ -78,6 +78,7 @@ export const AttachmentInputItem = React.forwardRef<HTMLLIElement, AttachmentInp
     );
   },
 );
+
 AttachmentInputItem.displayName = "AttachmentInputItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -103,6 +104,7 @@ export const AttachmentInputItemName = React.forwardRef<
     </FileUploadPrimitive.ItemName>
   );
 });
+
 AttachmentInputItemName.displayName = "AttachmentInputItemName";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -123,6 +125,7 @@ export const AttachmentInputItemSize = React.forwardRef<
     />
   );
 });
+
 AttachmentInputItemSize.displayName = "AttachmentInputItemSize";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -188,6 +191,7 @@ export const AttachmentInputItemBadge = React.forwardRef<
     </Primitive.div>
   );
 });
+
 AttachmentInputItemBadge.displayName = "AttachmentInputItemBadge";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -209,6 +213,7 @@ export const AttachmentInputItemDurationBadge = React.forwardRef<
     </Primitive.div>
   );
 });
+
 AttachmentInputItemDurationBadge.displayName = "AttachmentInputItemDurationBadge";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -232,6 +237,7 @@ export const AttachmentInputItemActionButton = React.forwardRef<
     />
   );
 });
+
 AttachmentInputItemActionButton.displayName = "AttachmentInputItemActionButton";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -307,4 +313,5 @@ export const AttachmentInputItemReorderHandle = React.forwardRef<
     />
   );
 });
+
 AttachmentInputItemReorderHandle.displayName = "AttachmentInputItemReorderHandle";

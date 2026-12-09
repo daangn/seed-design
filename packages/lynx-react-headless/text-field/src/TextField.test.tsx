@@ -22,6 +22,7 @@ interface TestLynxGlobal {
 
 function setSystemInfo(systemInfo: TestSystemInfo | undefined) {
   const lynxTestingEnv = (globalThis as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as TestLynxGlobal,
     lynxTestingEnv?.backgroundThread.globalThis,
@@ -53,6 +54,7 @@ function getRenderedQueries() {
 
 function getTextFieldRoot() {
   const root = getRenderedRoot();
+
   const textFieldRoot = root.classList.contains("test-text-field")
     ? root
     : root.querySelector<HTMLElement>(".test-text-field");
@@ -95,9 +97,10 @@ let nativeInvokeCalls: InvokeCall[] = [];
 
 beforeEach(() => {
   nativeInvokeCalls = [];
-  // ReactLynx는 첫 렌더 중 UI method를 render 끝으로 미루고 Testing Library의 NodesRef로 실행한다.
-  // 그 NodesRef.invoke는 구현되지 않아 throw하므로 기기처럼 호출만 기록한다.
+  // ReactLynx defers UI methods called during initial render to the end of render and runs them
+  // on Testing Library's NodesRef, whose `invoke` throws because it is unimplemented; record calls instead.
   const nodesRefPrototype = Object.getPrototypeOf(lynx.createSelectorQuery().selectUniqueID(0));
+
   rs.spyOn(nodesRefPrototype, "invoke").mockImplementation((call: InvokeCall) => {
     nativeInvokeCalls.push(call);
     return { exec: () => {} };
@@ -124,6 +127,7 @@ describe("TextField", () => {
   it("renders a native input with root-owned native props and initial value", () => {
     const onValueChange = rs.fn();
     const inputRef = createRef<NodesRef>();
+
     const renderTextField = () => (
       <TextField.Root
         className="test-text-field"
@@ -134,6 +138,7 @@ describe("TextField", () => {
         <TextField.Input ref={inputRef} placeholder="제목" />
       </TextField.Root>
     );
+
     const { rerender } = render(renderTextField());
 
     const input = getRenderedRoot().querySelector("input");
@@ -233,6 +238,7 @@ describe("TextField", () => {
     it("focuses the input from anywhere in the Root and keeps the consumer bindtap", () => {
       const inputRef = createRef<NodesRef>();
       const bindtap = rs.fn();
+
       render(
         <TextField.Root className="test-text-field" bindtap={bindtap}>
           <text className="suffix">원</text>
@@ -241,7 +247,7 @@ describe("TextField", () => {
       );
 
       const root = getTextFieldRoot();
-      // Root 탭이 다른 입력을 blur하지 않게 하고, 상속된 값이 입력의 Android focus를 막지 않게 한다.
+      // Root tap must not blur other inputs, and inherited ignore-focus must not block Android input focus.
       expect(root).toHaveAttribute("ignore-focus", "true");
       expect(root.querySelector("input")).toHaveAttribute("ignore-focus", "false");
 
@@ -249,26 +255,31 @@ describe("TextField", () => {
       expect(focusCalls()).toHaveLength(1);
       expect(bindtap).toHaveBeenCalledOnce();
 
-      // 입력 위 탭도 Root로 전파되어 native focus가 없던 기기에서 focus를 보완한다.
-      // 0.121.0 미만 testing-library는 tap을 전파하지 않아 버블링 이벤트를 직접 보낸다.
+      // Taps on the input also bubble to Root to trigger focus on devices without native tap focus.
+      // Testing Library < 0.121.0 does not propagate tap, so dispatch a bubbling event directly.
       if (!inputRef.current) throw new Error("Expected native input ref to exist.");
+
       fireEvent(
         inputRef.current as unknown as Element,
         new Event("bindEvent:tap", { bubbles: true }),
       );
+
       expect(focusCalls()).toHaveLength(2);
 
       fireEvent.focus(inputRef.current as unknown as Element);
+
       fireEvent(
         root.querySelector(".suffix") as Element,
         new Event("bindEvent:tap", { bubbles: true }),
       );
+
       expect(focusCalls()).toHaveLength(2);
       expect(bindtap).toHaveBeenCalledTimes(3);
     });
 
     it("focuses its own input even when another TextField in the same Field is focused", () => {
       const firstInputRef = createRef<NodesRef>();
+
       render(
         <Field.Root>
           <FieldFocusState />
@@ -304,6 +315,7 @@ describe("TextField", () => {
       ["readOnly", { readOnly: true }],
     ])("does not focus the input when %s", (_, state) => {
       const bindtap = rs.fn();
+
       render(
         <TextField.Root className="test-text-field" bindtap={bindtap} {...state}>
           <TextField.Input />
@@ -320,9 +332,11 @@ describe("TextField", () => {
     function renderWithInvoke() {
       const calls = nativeInvokeCalls;
       let nativeNode: NodesRef | null = null;
+
       const setRef = (node: NodesRef | null) => {
         if (!node) return;
         nativeNode = node;
+
         node.invoke = ((call: InvokeCall) => {
           calls.push(call);
           return { exec: () => {} };
@@ -337,6 +351,7 @@ describe("TextField", () => {
 
       const getValueCall = calls.find((call) => call.method === "getValue");
       if (!getValueCall || !nativeNode) throw new Error("Expected getValue on the native input.");
+
       return {
         nativeNode: nativeNode as NodesRef,
         getValueCall,
@@ -380,6 +395,7 @@ describe("TextField", () => {
         selectionEnd: 3,
         isComposing: false,
       });
+
       getValueCall.success?.({ value: "" });
 
       expect(setValueCalls()).toHaveLength(0);
@@ -406,12 +422,14 @@ describe("TextField", () => {
 
     const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
+
     fireNativeEvent(inputRef.current, input, "input", {
       value: "수정값",
       selectionStart: 3,
       selectionEnd: 3,
       isComposing: false,
     });
+
     await flushControlledReconciliation();
 
     expect(invoke).not.toHaveBeenCalled();
@@ -445,18 +463,21 @@ describe("TextField", () => {
       selectionEnd: 3,
       isComposing: false,
     });
+
     await flushControlledReconciliation();
 
     fireNativeEvent(inputRef.current, input, "blur", { value: "이전값" });
     await flushControlledReconciliation();
 
     expect(invoke).toHaveBeenCalledTimes(1);
+
     expect(invoke).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "setValue",
         params: { value: "최신값" },
       }),
     );
+
     expect(exec).toHaveBeenCalledTimes(1);
 
     fireNativeEvent(inputRef.current, input, "blur", { value: "최신값" });
@@ -491,12 +512,14 @@ describe("TextField", () => {
 
     const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
+
     fireNativeEvent(inputRef.current, input, "input", {
       value: "수정값",
       selectionStart: 3,
       selectionEnd: 3,
       isComposing: false,
     });
+
     await flushControlledReconciliation();
 
     expect(invoke).not.toHaveBeenCalled();
@@ -504,11 +527,13 @@ describe("TextField", () => {
 
   it("syncs a controlled value that changes after the initial layout", () => {
     const inputRef = createRef<NodesRef>();
+
     const renderTextField = (value: string) => (
       <TextField.Root className="test-text-field" value={value}>
         <TextField.Input ref={inputRef} />
       </TextField.Root>
     );
+
     const { rerender } = render(renderTextField("초기값"));
 
     const input = getRenderedRoot().querySelector("input");
@@ -525,11 +550,13 @@ describe("TextField", () => {
         params: { value: "외부 변경값" },
       }),
     );
+
     expect(exec).toHaveBeenCalledTimes(1);
   });
 
   it("restores a rejected controlled value before the next frame", async () => {
     const inputRef = createRef<NodesRef>();
+
     render(
       <TextField.Root className="test-text-field" value="고정값">
         <TextField.Input ref={inputRef} />
@@ -542,6 +569,7 @@ describe("TextField", () => {
     const exec = rs.fn();
     const invoke = rs.fn(() => ({ exec }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
+
     fireNativeEvent(inputRef.current, input, "input", {
       value: "거부할 값",
       selectionStart: 4,
@@ -558,6 +586,7 @@ describe("TextField", () => {
         params: { value: "고정값" },
       }),
     );
+
     expect(exec).toHaveBeenCalledTimes(1);
   });
 
@@ -585,15 +614,18 @@ describe("TextField", () => {
 
     const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
+
     fireNativeEvent(inputRef.current, input, "input", {
       value: "changed",
       selectionStart: 7,
       selectionEnd: 7,
       isComposing: false,
     });
+
     await flushControlledReconciliation();
 
     expect(invoke).toHaveBeenCalledTimes(1);
+
     expect(invoke).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "setValue",
@@ -604,6 +636,7 @@ describe("TextField", () => {
 
   it("does not reconcile a controlled input after it unmounts", async () => {
     const inputRef = createRef<NodesRef>();
+
     const { unmount } = render(
       <TextField.Root className="test-text-field" value="고정값">
         <TextField.Input ref={inputRef} />
@@ -615,12 +648,14 @@ describe("TextField", () => {
 
     const invoke = rs.fn(() => ({ exec: rs.fn() }));
     inputRef.current.invoke = invoke as unknown as NodesRef["invoke"];
+
     fireNativeEvent(inputRef.current, input, "input", {
       value: "거부할 값",
       selectionStart: 4,
       selectionEnd: 4,
       isComposing: false,
     });
+
     unmount();
     await flushControlledReconciliation();
 
@@ -629,6 +664,7 @@ describe("TextField", () => {
 
   it("does not resync a disabled value after setValue emits the accepted input event", () => {
     const inputRef = createRef<NodesRef>();
+
     render(
       <TextField.Root className="test-text-field" defaultValue="고정값" disabled>
         <TextField.Input ref={inputRef} />
@@ -650,6 +686,7 @@ describe("TextField", () => {
     });
 
     expect(invoke).toHaveBeenCalledTimes(1);
+
     expect(invoke).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "setValue",
@@ -670,6 +707,7 @@ describe("TextField", () => {
 
   it("applies the native insertion cap only to collapsed input selections", () => {
     const inputRef = createRef<NodesRef>();
+
     render(
       <TextField.Root className="test-text-field" nativeInsertionMaxLength={12}>
         <TextField.Input ref={inputRef} />
@@ -692,6 +730,7 @@ describe("TextField", () => {
 
   it("preserves a stricter explicit input maxlength for selection replacement", () => {
     const inputRef = createRef<NodesRef>();
+
     render(
       <TextField.Root className="test-text-field" nativeInsertionMaxLength={12}>
         <TextField.Input ref={inputRef} maxlength={8} />
@@ -718,6 +757,7 @@ describe("TextField", () => {
         <TextField.Input />
       </TextField.Root>
     );
+
     const { rerender } = render(renderTextField(12));
     const input = getRenderedRoot().querySelector("input");
     if (!input) throw new Error("Expected native input to exist.");
@@ -737,6 +777,7 @@ describe("TextField", () => {
         <TextField.Input maxlength={maxlength} />
       </TextField.Root>
     );
+
     const { rerender } = render(renderTextField(8));
     const input = getRenderedRoot().querySelector("input");
     if (!input) throw new Error("Expected native input to exist.");
@@ -754,6 +795,7 @@ describe("TextField", () => {
     const inputRef = createRef<NodesRef>();
     const controlRef = createRef<NodesRef>();
     const fieldRef = createRef<NodesRef>();
+
     const actions = {
       focus: rs.fn(),
       blur: rs.fn(),
@@ -773,7 +815,8 @@ describe("TextField", () => {
     );
 
     if (!inputRef.current) throw new Error("Expected native input ref to exist.");
-    // KeyboardAvoidingScrollView가 회피를 맡으므로 Android window가 함께 움직이지 않게 한다.
+
+    // KeyboardAvoidingScrollView handles avoidance, so keep the Android window from panning too.
     expect(getRenderedRoot().querySelector("input")).toHaveAttribute(
       "android-set-soft-input-mode",
       "nothing",
@@ -783,12 +826,14 @@ describe("TextField", () => {
     // currently exposes only DOM Element inputs.
     fireEvent.focus(inputRef.current as unknown as Element);
     expect(actions.focus).toHaveBeenCalledOnce();
+
     expect(actions.focus.mock.calls[0]?.[0]).toMatchObject({
       enabled: true,
       nativeRef: { current: inputRef.current },
       controlRef: { current: controlRef.current },
       fieldRef: { current: fieldRef.current },
     });
+
     expect(getTextFieldRoot().querySelector(".text-field-focus")).toHaveTextContent("true");
 
     fireEvent.blur(inputRef.current as unknown as Element);
@@ -820,6 +865,7 @@ describe("TextField", () => {
 
   it("clears Field focus when a focused input unmounts without blur", () => {
     const inputRef = createRef<NodesRef>();
+
     const renderField = (multiline: boolean) => (
       <Field.Root>
         <FieldFocusState />
@@ -829,6 +875,7 @@ describe("TextField", () => {
         </TextField.Root>
       </Field.Root>
     );
+
     const { rerender } = render(renderField(false));
 
     fireEvent.focus(inputRef.current as unknown as Element);
@@ -847,6 +894,7 @@ describe("TextField", () => {
     const textareaRef = createRef<NodesRef>();
     const bindtap = rs.fn();
     const bindfocus = rs.fn();
+
     render(
       <Field.Root disabled readOnly>
         <TextField.Root className="test-text-field" defaultValue="고정값">
@@ -942,6 +990,7 @@ describe("TextField", () => {
 
       const root = getRenderedRoot();
       const textarea = root.querySelector("textarea");
+
       if (!textarea || !textareaRef.current) {
         throw new Error("Expected native textarea to exist.");
       }
@@ -955,6 +1004,7 @@ describe("TextField", () => {
         selectionEnd: 4,
         isComposing: false,
       });
+
       expect(onValueChange).toHaveBeenCalledWith("첫 줄\n");
       expect(bindinput).toHaveBeenCalledOnce();
       expect(invoke).not.toHaveBeenCalled();
@@ -967,6 +1017,7 @@ describe("TextField", () => {
 
   it("preserves explicit textarea maxlength through selection changes", () => {
     const textareaRef = createRef<NodesRef>();
+
     render(
       <TextField.Root className="test-text-field" nativeInsertionMaxLength={10}>
         <TextField.Textarea ref={textareaRef} maxlength={20} />
@@ -984,17 +1035,20 @@ describe("TextField", () => {
       selectionStart: 0,
       selectionEnd: 2,
     });
+
     expect(textarea).toHaveAttribute("maxlength", "20");
 
     fireNativeEvent(textareaRef.current, textarea, "selection", {
       selectionStart: 2,
       selectionEnd: 2,
     });
+
     expect(textarea).toHaveAttribute("maxlength", "20");
   });
 
   it("disables the textarea insertion cap while native input is composing", () => {
     const textareaRef = createRef<NodesRef>();
+
     render(
       <TextField.Root
         className="test-text-field"
@@ -1018,6 +1072,7 @@ describe("TextField", () => {
       selectionEnd: 3,
       isComposing: true,
     });
+
     expect(textarea).toHaveAttribute("maxlength", String(NATIVE_TEXT_MAX_LENGTH_UNLIMITED));
 
     fireNativeEvent(textareaRef.current, textarea, "input", {
@@ -1026,6 +1081,7 @@ describe("TextField", () => {
       selectionEnd: 3,
       isComposing: false,
     });
+
     expect(textarea).toHaveAttribute("maxlength", "3");
   });
 
@@ -1035,6 +1091,7 @@ describe("TextField", () => {
         <TextField.Input />
       </TextField.Root>
     );
+
     const { rerender } = render(renderTextField(true));
     const input = getRenderedRoot().querySelector("input");
 
@@ -1054,14 +1111,17 @@ describe("TextField", () => {
     expect(disabledInput).toBe(input);
     expect(disabledInput).toHaveAttribute("disabled");
   });
+
   it("notifies keyboard avoidance of native textarea layout changes before the user handler", () => {
     const textareaRef = createRef<NodesRef>();
+
     const actions = {
       focus: rs.fn(),
       blur: rs.fn(),
       layoutChanged: rs.fn(),
       unregister: rs.fn(),
     };
+
     const bindlayoutchange = rs.fn(() => {
       expect(actions.layoutChanged).toHaveBeenCalledOnce();
     });
@@ -1086,13 +1146,14 @@ describe("TextField", () => {
 
     expect(actions.layoutChanged).toHaveBeenCalledExactlyOnceWith(registration.owner);
     expect(bindlayoutchange).toHaveBeenCalledOnce();
+
     expect(bindlayoutchange).toHaveBeenCalledWith(
       expect.objectContaining({ detail: { width: 200, height: 120 } }),
     );
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshot render and commit counts across both threads; mount measures through hydration.
 describe("TextField render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -1115,9 +1176,11 @@ describe("TextField render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -1149,6 +1212,7 @@ describe("TextField render scenarios", () => {
   it("controlled by a parent state", async () => {
     function Parent() {
       const [value, setValue] = useState("초기값");
+
       return (
         <TextField.Root className="test-text-field" value={value} onValueChange={setValue}>
           <text className="controlled-value">{value}</text>
@@ -1156,6 +1220,7 @@ describe("TextField render scenarios", () => {
         </TextField.Root>
       );
     }
+
     await mount(<Parent />);
     const input = getRenderedRoot().querySelector("input");
     if (!input) throw new Error("Expected native input to exist.");
@@ -1170,6 +1235,7 @@ describe("TextField render scenarios", () => {
         }),
       "input",
     );
+
     expect(getTextFieldRoot().querySelector(".controlled-value")).toHaveTextContent("변경값");
   });
 
@@ -1187,10 +1253,12 @@ describe("TextField render scenarios", () => {
 
   it("readOnly", async () => {
     const view = await mount(<Example defaultValue="읽기전용" readOnly />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example defaultValue="읽기전용" readOnly />),
       "rerender",
     );
+
     expect(getRenderedRoot().querySelector("input")).toBeNull();
   });
 
@@ -1202,6 +1270,7 @@ describe("TextField render scenarios", () => {
         </TextField.Root>
       );
     }
+
     await mount(<TextareaExample />);
     const textarea = getRenderedRoot().querySelector("textarea");
     if (!textarea) throw new Error("Expected native textarea to exist.");
@@ -1210,9 +1279,78 @@ describe("TextField render scenarios", () => {
       () => dispatchNativeEvent(textarea, "layoutchange", { width: 200, height: 120 }),
       "layoutchange",
     );
+
     await expectRenderSnapshot(
       () => dispatchNativeEvent(textarea, "layoutchange", { width: 200, height: 120 }),
       "same layoutchange",
     );
+  });
+});
+
+describe("TextField Field inheritance", () => {
+  function StateProbe({
+    onState,
+  }: {
+    onState: (state: {
+      disabled: boolean;
+      readOnly: boolean;
+      invalid: boolean;
+      required: boolean;
+    }) => void;
+  }) {
+    const ctx = useTextFieldContext();
+
+    onState({
+      disabled: ctx.disabled,
+      readOnly: ctx.readOnly,
+      invalid: ctx.invalid,
+      required: ctx.required,
+    });
+
+    return null;
+  }
+
+  it("inherits Field-only states", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <TextField.Root>
+          <StateProbe onState={(s) => (observed = s)} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root>
+        <TextField.Root disabled readOnly invalid required>
+          <StateProbe onState={(s) => (observed = s)} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: true, required: true });
+  });
+
+  it("merges disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+    let observed = { disabled: false, readOnly: false, invalid: false, required: false };
+
+    render(
+      <Field.Root disabled readOnly invalid required>
+        <TextField.Root disabled={false} readOnly={false} invalid={false} required={false}>
+          <StateProbe onState={(s) => (observed = s)} />
+          <TextField.Input disabled={false} readonly={false} />
+        </TextField.Root>
+      </Field.Root>,
+    );
+
+    expect(observed).toEqual({ disabled: true, readOnly: true, invalid: false, required: false });
+    expect(getRenderedRoot().querySelector("input")).toBeNull();
   });
 });
