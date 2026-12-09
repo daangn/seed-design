@@ -110,6 +110,29 @@ describe("definePrimitive", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it("drops controlled pending on setOptions so a parent render with rejected value reads the controlled prop", async () => {
+    const onOpenChange = mock(() => {});
+    const instance = disclosure.create({ open: false, onOpenChange });
+    const listener = mock(() => {});
+    instance.subscribe(listener);
+
+    expect(instance.api.toggle()).toBe(true);
+    expect(instance.get().open).toBe(true);
+
+    // Parent re-renders with the rejected controlled value (e.g. alongside another prop change).
+    instance.setOptions({ open: false, onOpenChange });
+    expect(instance.resolve({ open: false, onOpenChange }).open).toBe(false);
+    expect(instance.get().open).toBe(false);
+    expect(listener).not.toHaveBeenCalled();
+
+    instance.syncControlled();
+    expect(instance.get().open).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await Promise.resolve();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
   it("lets a parent microtask scheduled inside the callback sync before pending flushes", async () => {
     const listener = mock(() => {});
 
