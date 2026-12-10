@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, beforeEach } from "@rstest/core";
 
+// Must stay before `./commits.mjs`: see `timers.mjs`.
+import { clearPendingTimers, startTrackingTimers } from "./timers.mjs";
 import { cancelLynxAnimationFrames, installLynxAnimationFrames } from "./commits.mjs";
 
 // testing-library는 테스트가 끝날 때마다 `lynxTestingEnv.reset()`으로 thread 전역을 다시 주입한다.
@@ -8,10 +10,13 @@ import { cancelLynxAnimationFrames, installLynxAnimationFrames } from "./commits
 // 첫 테스트도 다른 테스트와 같은 환경에서 시작하도록 한 번 reset한다.
 beforeAll(() => {
   globalThis.lynxTestingEnv.reset();
+  startTrackingTimers();
 });
 
 // reset이 `lynx`를 새로 만들므로 테스트마다 설치한다. 테스트 파일의 `beforeEach`가 다시 덮어쓸 수 있다.
 beforeEach(() => {
+  // Cleared here rather than in afterEach so timers scheduled by testing-library's cleanup are included.
+  clearPendingTimers();
   installLynxAnimationFrames(globalThis.lynxTestingEnv.backgroundThread.globalThis.lynx);
   installLynxAnimationFrames(globalThis.lynxTestingEnv.mainThread.globalThis.lynx);
 });
