@@ -5,6 +5,7 @@ import {
   Icon,
   PrefixIcon,
   VisuallyHidden,
+  resolveFieldSlots,
   type AttachmentInputFileEntry,
   useAttachmentInputContext,
   type AttachmentInputContextValue,
@@ -74,10 +75,13 @@ export const AttachmentField = React.forwardRef<HTMLInputElement, AttachmentFiel
     },
     ref,
   ) => {
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && props.invalid;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: props.invalid,
+    });
 
     if (process.env.NODE_ENV !== "production" && !label) {
       console.warn(
@@ -95,7 +99,7 @@ export const AttachmentField = React.forwardRef<HTMLInputElement, AttachmentFiel
         readOnly={props.readOnly}
         ref={fieldRef}
       >
-        {renderHeader && (
+        {slots.header && (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -109,17 +113,17 @@ export const AttachmentField = React.forwardRef<HTMLInputElement, AttachmentFiel
           {children}
           <SeedAttachmentInput.HiddenInput ref={ref} {...inputProps} />
         </SeedAttachmentInput.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedField.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedField.Description>{description}</SeedField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedField.Description>{description}</SeedField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedField.Description>{description}</SeedField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

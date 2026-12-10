@@ -6,6 +6,7 @@ import {
   SegmentedTextInput as SeedSegmentedTextInput,
   Field as SeedField,
   VisuallyHidden,
+  resolveFieldSlots,
   PrefixIcon,
 } from "@seed-design/react";
 import { IconExclamationmarkCircleFill } from "@karrotmarket/react-monochrome-icon";
@@ -57,10 +58,13 @@ export const SegmentedTextField = React.forwardRef<HTMLDivElement, SegmentedText
     },
     ref,
   ) => {
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && invalid;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid,
+    });
 
     if (process.env.NODE_ENV !== "production" && !label) {
       console.warn(
@@ -76,7 +80,7 @@ export const SegmentedTextField = React.forwardRef<HTMLDivElement, SegmentedText
         readOnly={readOnly}
         ref={fieldRef}
       >
-        {renderHeader && (
+        {slots.header && (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -89,17 +93,17 @@ export const SegmentedTextField = React.forwardRef<HTMLDivElement, SegmentedText
         <SeedSegmentedTextInput.Root ref={ref} {...otherProps}>
           {children}
         </SeedSegmentedTextInput.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedField.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedField.Description>{description}</SeedField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedField.Description>{description}</SeedField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedField.Description>{description}</SeedField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

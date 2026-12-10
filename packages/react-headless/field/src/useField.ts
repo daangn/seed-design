@@ -10,14 +10,19 @@ function useFieldState() {
   const [isFocusVisible, setIsFocusVisible] = useState(false);
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLLabelElement | null) => {
     setIsLabelRendered(!!node);
   }, []);
+
   const [isDescriptionRendered, setIsDescriptionRendered] = useState(false);
+
   const descriptionRef = useCallback((node: HTMLElement | null) => {
     setIsDescriptionRendered(!!node);
   }, []);
+
   const [isErrorMessageRendered, setIsErrorMessageRendered] = useState(false);
+
   const errorMessageRef = useCallback((node: HTMLElement | null) => {
     setIsErrorMessageRendered(!!node);
   }, []);
@@ -166,12 +171,14 @@ export function useField(props: UseFieldProps) {
       },
       onBlur() {
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }

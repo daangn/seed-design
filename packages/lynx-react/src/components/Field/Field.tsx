@@ -23,6 +23,7 @@ import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { ClassNamesProvider: FieldClassNamesProvider, useClassNames: useFieldClassNames } =
   createSlotRecipeContext(field);
+
 const { ClassNamesProvider: FieldLabelClassNamesProvider, useClassNames: useFieldLabelClassNames } =
   createSlotRecipeContext(fieldLabel);
 
@@ -31,11 +32,12 @@ const { ClassNamesProvider: FieldLabelClassNamesProvider, useClassNames: useFiel
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-field`의 상태·native root 위에 SEED recipe와 안내 slot 표현을 조립한다.
+ * Composes SEED recipes and the helper-text slots on top of the state and native root of
+ * `@seed-design/lynx-react-field`.
  *
- * 웹 대비 미지원 기능:
- * - HTML label의 `for` 연결과 native form의 `name` 제출 모델
- * - DOM ARIA id 연결. 입력 컴포넌트에서 `accessibility-label`을 사용해야 함
+ * Not supported compared to the web:
+ * - HTML label `for` linking and the native form `name` submission model
+ * - DOM ARIA id linking. Set `accessibility-label` on the input component instead.
  */
 export interface FieldRootProps
   extends UseFieldProps, Omit<LynxHostProps<"view">, keyof UseFieldProps> {}
@@ -55,6 +57,7 @@ export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, ref)
     </HeadlessFieldRoot>
   );
 });
+
 FieldRoot.displayName = "FieldRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -74,6 +77,7 @@ export const FieldHeader = React.forwardRef<unknown, FieldHeaderProps>((props, r
     </view>
   );
 });
+
 FieldHeader.displayName = "FieldHeader";
 
 export interface FieldLabelProps
@@ -96,6 +100,7 @@ export const FieldLabel = React.forwardRef<unknown, FieldLabelProps>((props, ref
     </FieldLabelClassNamesProvider>
   );
 });
+
 FieldLabel.displayName = "FieldLabel";
 
 export interface FieldIndicatorTextProps extends LynxHostProps<"text"> {}
@@ -116,6 +121,7 @@ export const FieldIndicatorText = React.forwardRef<unknown, FieldIndicatorTextPr
     );
   },
 );
+
 FieldIndicatorText.displayName = "FieldIndicatorText";
 
 export interface FieldRequiredIndicatorProps extends LynxHostProps<"text"> {}
@@ -140,6 +146,7 @@ export const FieldRequiredIndicator = React.forwardRef<unknown, FieldRequiredInd
     );
   },
 );
+
 FieldRequiredIndicator.displayName = "FieldRequiredIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -159,6 +166,7 @@ export const FieldFooter = React.forwardRef<unknown, FieldFooterProps>((props, r
     </view>
   );
 });
+
 FieldFooter.displayName = "FieldFooter";
 
 export interface FieldDescriptionProps extends LynxHostProps<"text"> {}
@@ -177,6 +185,7 @@ export const FieldDescription = React.forwardRef<unknown, FieldDescriptionProps>
     </HeadlessFieldDescription>
   );
 });
+
 FieldDescription.displayName = "FieldDescription";
 
 export interface FieldErrorMessageProps extends LynxHostProps<"text"> {}
@@ -195,14 +204,15 @@ export const FieldErrorMessage = React.forwardRef<unknown, FieldErrorMessageProp
     </HeadlessFieldErrorMessage>
   );
 });
+
 FieldErrorMessage.displayName = "FieldErrorMessage";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface FieldCharacterCountProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** 현재 문자 또는 grapheme 수 */
+  /** Current number of characters or graphemes */
   current: number;
-  /** 허용하는 최대 문자 또는 grapheme 수 */
+  /** Maximum number of characters or graphemes allowed */
   max: number;
 }
 
@@ -217,11 +227,12 @@ export const FieldCharacterCount = React.forwardRef<unknown, FieldCharacterCount
         {...mergeProps(ref ? { ref: ref as LynxViewRef } : {}, nativeProps)}
         className={clsx(classes.characterCountArea, className)}
       >
-        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        {/* Passing the number 0 as-is makes the Preact text diff read the previous value as `{}`, sending a patch on every rerender. */}
         <text className={classes.characterCount}>{String(current)}</text>
         <text className={classes.maxCharacterCount}>/{max}</text>
       </view>
     );
   },
 );
+
 FieldCharacterCount.displayName = "FieldCharacterCount";

@@ -4,6 +4,7 @@ import {
   RadioGroupField as SeedRadioGroupField,
   PrefixIcon,
   VisuallyHidden,
+  resolveFieldSlots,
 } from "@seed-design/react";
 import { radioGroup, type RadioGroupVariantProps } from "@seed-design/css/recipes/radio-group";
 import * as React from "react";
@@ -55,12 +56,17 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
       );
     }
 
-    const renderErrorMessage = errorMessage && restProps.invalid;
-    const renderFooter = description || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: restProps.invalid,
+    });
 
     return (
       <SeedRadioGroupField.Root ref={ref} {...restProps}>
-        {(label || indicator) && (
+        {slots.header && (
           <SeedRadioGroupField.Header>
             <SeedRadioGroupField.Label weight={labelWeight}>
               {label}
@@ -72,17 +78,17 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
           </SeedRadioGroupField.Header>
         )}
         <SeedRadioGroup.Root {...variantProps}>{children}</SeedRadioGroup.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedRadioGroupField.Footer>
-            {description &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedRadioGroupField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

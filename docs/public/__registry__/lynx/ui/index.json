@@ -54,7 +54,7 @@
         {
           "path": "attachment-display-field.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0",
             "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
           }
@@ -112,7 +112,7 @@
         {
           "path": "attachment-field.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.6.1",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0",
             "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
           }
@@ -235,7 +235,7 @@
         {
           "path": "card-number-field.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.1.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.1.0"
           }
         }
@@ -250,7 +250,7 @@
         {
           "path": "checkbox.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0"
           }
         }
@@ -338,7 +338,7 @@
         {
           "path": "field-button.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0",
             "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
           }
@@ -573,7 +573,7 @@
         {
           "path": "radio-group.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0"
           }
         }
@@ -588,7 +588,7 @@
         {
           "path": "resident-number-field.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.1.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.1.0"
           }
         }
@@ -671,7 +671,7 @@
         {
           "path": "select.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0",
             "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
           }
@@ -688,7 +688,7 @@
         {
           "path": "select-box.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0",
             "@karrotmarket/lynx-monochrome-icon": ">=1.20.0 <2.0.0"
           }
@@ -705,7 +705,7 @@
         {
           "path": "slider.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0"
           }
         }
@@ -765,7 +765,7 @@
         {
           "path": "text-field.tsx",
           "dependencies": {
-            "@seed-design/lynx-react": "^1.0.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.0.0"
           }
         }
