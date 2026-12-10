@@ -1,6 +1,16 @@
 import { act, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock,
+} from "bun:test";
 
 import type { ReactElement } from "react";
 import * as React from "react";
@@ -206,6 +216,21 @@ describe("useCollapsible", () => {
   });
 
   describe("exit presence", () => {
+    // happy-dom computes only the longhand transition properties.
+    const HEIGHT_TRANSITION = {
+      transitionProperty: "height, opacity",
+      transitionDuration: "200ms, 100ms",
+    };
+
+    function AnimatedCollapsible(props: CollapsibleRootProps) {
+      return (
+        <CollapsibleRoot {...props}>
+          <CollapsibleTrigger>Toggle</CollapsibleTrigger>
+          <CollapsibleContent style={HEIGHT_TRANSITION}>Content</CollapsibleContent>
+        </CollapsibleRoot>
+      );
+    }
+
     function endTransition(element: HTMLElement, propertyName: string) {
       const event = new Event("transitionend", { bubbles: true });
       Object.defineProperty(event, "propertyName", { value: propertyName });
@@ -215,11 +240,33 @@ describe("useCollapsible", () => {
       });
     }
 
-    it("should keep the closed content unhidden until its height transition ends", async () => {
-      const { getByRole, getByText, user } = setUp(<Collapsible defaultOpen={true} />);
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("should hide the closed content at once without a height transition", async () => {
+      const { getByRole, getByText } = setUp(<Collapsible defaultOpen={true} />);
       const content = getByText("Content");
 
-      await user.click(getByRole("button"));
+      await act(async () => {
+        getByRole("button").click();
+      });
+
+      expect(content).not.toHaveAttribute("data-open");
+      expect(content).toHaveAttribute("hidden");
+    });
+
+    it("should keep the closed content unhidden until its height transition ends", async () => {
+      const { getByRole, getByText } = setUp(<AnimatedCollapsible defaultOpen={true} />);
+      const content = getByText("Content");
+
+      await act(async () => {
+        getByRole("button").click();
+      });
 
       expect(content).not.toHaveAttribute("data-open");
       expect(content).not.toHaveAttribute("hidden");
@@ -231,28 +278,65 @@ describe("useCollapsible", () => {
       expect(content).toHaveAttribute("hidden");
     });
 
-    it("should ignore a height transition end while open", async () => {
-      const { getByRole, getByText, user } = setUp(<Collapsible />);
+    it("should hide the closed content shortly after the height transition when no end arrives", async () => {
+      const { getByRole, getByText } = setUp(<AnimatedCollapsible defaultOpen={true} />);
       const content = getByText("Content");
 
-      await user.click(getByRole("button"));
+      await act(async () => {
+        getByRole("button").click();
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(200);
+      });
+
+      expect(content).not.toHaveAttribute("hidden");
+
+      act(() => {
+        jest.advanceTimersByTime(100);
+      });
+
+      expect(content).toHaveAttribute("hidden");
+    });
+
+    it("should ignore a height transition end while open", async () => {
+      const { getByRole, getByText } = setUp(<AnimatedCollapsible />);
+      const content = getByText("Content");
+
+      await act(async () => {
+        getByRole("button").click();
+      });
+
       endTransition(content, "height");
 
       expect(content).not.toHaveAttribute("hidden");
     });
 
     it("should stay unhidden when reopened before the exit transition ends", async () => {
-      const { getByRole, getByText, user } = setUp(<Collapsible defaultOpen={true} />);
+      const { getByRole, getByText } = setUp(<AnimatedCollapsible defaultOpen={true} />);
       const trigger = getByRole("button");
       const content = getByText("Content");
 
-      await user.click(trigger);
-      await user.click(trigger);
+      await act(async () => {
+        trigger.click();
+      });
+
+      await act(async () => {
+        trigger.click();
+      });
+
       endTransition(content, "height");
+
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
 
       expect(content).not.toHaveAttribute("hidden");
 
-      await user.click(trigger);
+      await act(async () => {
+        trigger.click();
+      });
+
       endTransition(content, "height");
 
       expect(content).toHaveAttribute("hidden");
@@ -267,19 +351,25 @@ describe("useCollapsible", () => {
             <button type="button" onClick={() => setOpen((prev) => !prev)}>
               External
             </button>
-            <Collapsible open={open} onOpenChange={setOpen} />
+            <AnimatedCollapsible open={open} onOpenChange={setOpen} />
           </>
         );
       }
 
-      const { getByText, user } = setUp(<Controlled />);
+      const { getByText } = setUp(<Controlled />);
       const external = getByText("External");
       const content = getByText("Content");
 
-      await user.click(external);
+      await act(async () => {
+        external.click();
+      });
+
       expect(content).not.toHaveAttribute("hidden");
 
-      await user.click(external);
+      await act(async () => {
+        external.click();
+      });
+
       expect(content).not.toHaveAttribute("hidden");
 
       endTransition(content, "height");
