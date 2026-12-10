@@ -7,6 +7,7 @@ import {
   DrawerHandle,
   DrawerRoot,
   DrawerTitle,
+  DrawerTrigger,
   type DrawerRootProps,
 } from "./Drawer";
 
@@ -249,5 +250,58 @@ describe("DrawerCloseButton", () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
+  });
+});
+
+describe("DrawerRoot onAnimationEnd", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("lazyMount로 처음 열 때도 mount된 content의 애니메이션이 끝날 때 호출한다", () => {
+    jest.useFakeTimers();
+
+    const onAnimationEnd = mock((_open: boolean) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot lazyMount onAnimationEnd={onAnimationEnd}>
+        <DrawerTrigger data-testid="trigger" />
+        <DrawerContent data-testid="content">
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(getByTestId("trigger"));
+
+    const content = getByTestId("content");
+    fireEvent.animationStart(content, { animationName: "enter" });
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(content, { animationName: "enter" });
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+  });
+
+  it("content의 animationend 전파를 막아도 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot defaultOpen onAnimationEnd={onAnimationEnd}>
+        <DrawerContent data-testid="content" onAnimationEnd={(e) => e.stopPropagation()}>
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    const content = getByTestId("content");
+    fireEvent.animationStart(content, { animationName: "enter" });
+    fireEvent.animationEnd(content, { animationName: "enter" });
+
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
   });
 });

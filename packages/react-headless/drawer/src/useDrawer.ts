@@ -131,7 +131,9 @@ export interface UseDrawerProps {
   snapToSequentialPoint?: boolean;
   container?: HTMLElement | null;
   /**
-   * 열림 또는 닫힘 애니메이션이 끝난 뒤 호출됩니다. 인자 `open`은 호출 시점의 열림 상태입니다.
+   * 열림 애니메이션이 끝나면 `true`, 닫힘 애니메이션이 끝나면 `false`와 함께 호출됩니다.
+   * Trigger, CloseButton, `open` prop 등 열림 상태를 바꾼 방법과 관계없이 호출됩니다.
+   * 애니메이션이 끝나기 전에 열림 상태가 다시 바뀌면 중단된 애니메이션에는 호출되지 않습니다.
    * 예를 들어 닫힌 뒤 상태를 되돌릴 때 씁니다.
    */
   onAnimationEnd?: (open: boolean) => void;
@@ -210,19 +212,11 @@ export function useDrawer(props: UseDrawerProps) {
   const titleId = `${drawerId}-title`;
   const descriptionId = `${drawerId}-description`;
 
-  const handleOpenChange = (open: boolean, details?: DrawerChangeDetails) => {
-    onOpenChange?.(open, details);
-
-    setTimeout(() => {
-      onAnimationEnd?.(open);
-    }, TRANSITIONS.EXIT_DURATION * 1000);
-  };
-
   const primitiveOptions: SheetPrimitiveOptions<DrawerOpenChangeReason> = {
     open: openProp,
     defaultOpen,
     // The primitive forwards `details` untouched, so callers still receive the event.
-    onOpenChange: handleOpenChange as SheetPrimitiveOptions<DrawerOpenChangeReason>["onOpenChange"],
+    onOpenChange: onOpenChange as SheetPrimitiveOptions<DrawerOpenChangeReason>["onOpenChange"],
     snapIndex:
       activeSnapPointProp === undefined ? undefined : toSnapIndex(snapPoints, activeSnapPointProp),
     defaultSnapIndex: snapPoints?.length ? 0 : null,
@@ -234,6 +228,8 @@ export function useDrawer(props: UseDrawerProps) {
 
   const { instance, api, state } = usePrimitive(drawerPrimitive, primitiveOptions);
   const isOpen = state.open;
+  const { phase, openEpoch } = state;
+  const hasAnimationDone = phase === "entered";
 
   // A controlled snap point outside `snapPoints` has no index, so report the prop itself.
   const activeSnapPoint =
@@ -256,8 +252,7 @@ export function useDrawer(props: UseDrawerProps) {
     [api, activeSnapPoint, snapPoints],
   );
 
-  const [hasBeenOpened, setHasBeenOpened] = useState<boolean>(false);
-  const [hasAnimationDone, setHasAnimationDone] = useState<boolean>(false);
+  const [, setHasBeenOpened] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [shouldOverlayAnimate, setShouldOverlayAnimate] = useState<boolean>(false);
 
@@ -1690,31 +1685,56 @@ export function useDrawer(props: UseDrawerProps) {
     isOpen,
   ]);
 
-  // Effect 1: Track drawer open state
-  useEffect(() => {
-    if (isOpen) {
-      setHasBeenOpened(true);
-    }
-  }, [isOpen]);
+  // Settles on the end of the CSS animation that started on the content during this phase. The
+  // timer covers a phase whose animation never starts and stops once one starts, so a recipe with a
+  // longer duration (SidePanel exits in 300ms) still settles on the real end.
+  // - Listens on the document because a lazily mounted content is not in `drawerRef` yet when the
+  //   phase starts, in the capture phase so a handler that stops propagation cannot hide the end.
+  // - A layout effect so the listener is in place before the browser starts the animation.
+  // - The name check keeps the `animationcancel` of an interrupted previous phase from settling this one.
+  useLayoutEffect(() => {
+    if (phase !== "entering" && phase !== "leaving") return;
 
-  // Effect 2: Handle animation state and timer
-  useEffect(() => {
-    if (isOpen) {
-      // Only reset animation state if this is the first open
-      if (!hasBeenOpened) {
-        setHasAnimationDone(false);
+    const duration = phase === "entering" ? TRANSITIONS.ENTER_DURATION : TRANSITIONS.EXIT_DURATION;
+    const timeoutId = setTimeout(() => api.settle(openEpoch), duration * 1000);
+    let animationName: string | null = null;
+
+    const handleStart = (event: AnimationEvent) => {
+      if (event.target !== drawerRef.current) return;
+
+      animationName = event.animationName;
+      clearTimeout(timeoutId);
+    };
+
+    const handleEnd = (event: AnimationEvent) => {
+      if (event.target === drawerRef.current && event.animationName === animationName) {
+        api.settle(openEpoch);
       }
+    };
 
-      const timeoutId = setTimeout(() => {
-        setHasAnimationDone(true);
-      }, TRANSITIONS.ENTER_DURATION * 1000);
+    document.addEventListener("animationstart", handleStart, true);
+    document.addEventListener("animationend", handleEnd, true);
+    document.addEventListener("animationcancel", handleEnd, true);
 
-      return () => clearTimeout(timeoutId);
-    }
+    return () => {
+      clearTimeout(timeoutId);
+      document.removeEventListener("animationstart", handleStart, true);
+      document.removeEventListener("animationend", handleEnd, true);
+      document.removeEventListener("animationcancel", handleEnd, true);
+    };
+  }, [api, phase, openEpoch]);
 
-    // Reset animation state when drawer closes
-    setHasAnimationDone(false);
-  }, [isOpen, hasBeenOpened]);
+  const onAnimationEndRef = useRef(onAnimationEnd);
+  onAnimationEndRef.current = onAnimationEnd;
+  const previousPhase = useRef(phase);
+
+  useEffect(() => {
+    const previous = previousPhase.current;
+    previousPhase.current = phase;
+
+    if (previous === "entering" && phase === "entered") onAnimationEndRef.current?.(true);
+    if (previous === "leaving" && phase === "left") onAnimationEndRef.current?.(false);
+  }, [phase]);
 
   useEffect(() => {
     if (isOpen && snapPoints && fadeFromIndex === 0) {

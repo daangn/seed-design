@@ -348,6 +348,166 @@ describe("useDrawer", () => {
   });
 });
 
+describe("onAnimationEnd", () => {
+  const ENTER_MS = TRANSITIONS.ENTER_DURATION * 1000;
+  const EXIT_MS = TRANSITIONS.EXIT_DURATION * 1000;
+
+  function PartsHarness(props: UseDrawerProps) {
+    const api = useDrawer(props);
+
+    return (
+      <>
+        <button type="button" data-testid="trigger" {...api.triggerProps} />
+        <button type="button" data-testid="close-button" {...api.closeButtonProps} />
+      </>
+    );
+  }
+
+  function advance(ms: number) {
+    act(() => {
+      jest.advanceTimersByTime(ms);
+    });
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("Trigger로 열면 열림 애니메이션 시간이 지난 뒤 true로 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<PartsHarness onAnimationEnd={onAnimationEnd} />);
+
+    fireEvent.click(getByTestId("trigger"));
+    advance(ENTER_MS - 1);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    advance(1);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+  });
+
+  it("CloseButton으로 닫으면 닫힘 애니메이션 시간이 지난 뒤 false로 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<PartsHarness defaultOpen onAnimationEnd={onAnimationEnd} />);
+
+    advance(ENTER_MS);
+    onAnimationEnd.mockClear();
+
+    fireEvent.click(getByTestId("close-button"));
+    advance(EXIT_MS - 1);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    advance(1);
+    expect(onAnimationEnd.mock.calls).toEqual([[false]]);
+  });
+
+  it("controlled open prop을 바꿔도 애니메이션이 끝난 뒤 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { rerender } = render(<PartsHarness open={false} onAnimationEnd={onAnimationEnd} />);
+
+    rerender(<PartsHarness open onAnimationEnd={onAnimationEnd} />);
+    advance(ENTER_MS - 1);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    advance(1);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+
+    rerender(<PartsHarness open={false} onAnimationEnd={onAnimationEnd} />);
+    advance(EXIT_MS - 1);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+
+    advance(1);
+    expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("controlled 소유자가 닫힘을 거부하면 호출하지 않는다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<PartsHarness open onAnimationEnd={onAnimationEnd} />);
+
+    advance(ENTER_MS);
+    onAnimationEnd.mockClear();
+
+    fireEvent.click(getByTestId("close-button"));
+    advance(EXIT_MS);
+
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+  });
+
+  it("content의 CSS 애니메이션이 시작되면 그 애니메이션이 끝날 때 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<DrawerHarness defaultOpen onAnimationEnd={onAnimationEnd} />);
+    const drawer = getByTestId("drawer");
+
+    fireEvent.animationStart(drawer);
+    advance(ENTER_MS);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(drawer);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+
+    fireEvent.click(getByTestId("set-close"));
+    fireEvent.animationStart(drawer);
+    advance(EXIT_MS * 2);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+
+    fireEvent.animationEnd(drawer);
+    expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("열림 도중 닫으면 중단된 열림 애니메이션의 animationcancel로 닫힘을 확정하지 않는다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<DrawerHarness onAnimationEnd={onAnimationEnd} />);
+    const drawer = getByTestId("drawer");
+
+    fireEvent.click(getByTestId("set-open"));
+    fireEvent.animationStart(drawer, { animationName: "enter" });
+    fireEvent.click(getByTestId("set-close"));
+
+    fireEvent(
+      drawer,
+      new AnimationEvent("animationcancel", { animationName: "enter", bubbles: true }),
+    );
+
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationStart(drawer, { animationName: "exit" });
+    advance(EXIT_MS * 2);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(drawer, { animationName: "exit" });
+    expect(onAnimationEnd.mock.calls).toEqual([[false]]);
+  });
+
+  it("content 자식의 애니메이션 이벤트는 무시한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<DrawerHarness defaultOpen onAnimationEnd={onAnimationEnd} />);
+    const child = document.createElement("span");
+    getByTestId("drawer").append(child);
+
+    fireEvent.animationStart(child);
+    fireEvent.animationEnd(child);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    advance(ENTER_MS);
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+  });
+
+  it("열림 애니메이션 중에 닫으면 중단된 열림에는 호출하지 않는다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<PartsHarness onAnimationEnd={onAnimationEnd} />);
+
+    fireEvent.click(getByTestId("trigger"));
+    advance(ENTER_MS / 2);
+    fireEvent.click(getByTestId("close-button"));
+    advance(ENTER_MS + EXIT_MS);
+
+    expect(onAnimationEnd.mock.calls).toEqual([[false]]);
+  });
+});
+
 describe("스크롤 락", () => {
   // usePreventScroll locks the root element (`overflow: hidden`), not the body.
   const isScrollLocked = () => document.documentElement.style.overflow === "hidden";
