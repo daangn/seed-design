@@ -31,6 +31,7 @@ const ContextualFloatingButtonRoot = React.forwardRef<unknown, ContextualFloatin
     const [variantProps, otherProps] = contextualFloatingButton.splitVariantProps(innerProps);
     const classNames = contextualFloatingButton(variantProps);
     const { children, className, ...nativeProps } = otherProps;
+
     const iconSlotContextValue = React.useMemo(
       () => ({
         classNames: {
@@ -70,6 +71,7 @@ const ContextualFloatingButtonRoot = React.forwardRef<unknown, ContextualFloatin
     );
   },
 );
+
 ContextualFloatingButtonRoot.displayName = "ContextualFloatingButtonRoot";
 
 function ContextualFloatingButtonText({ children }: LynxElementProps) {
@@ -97,6 +99,7 @@ function ContextualFloatingButtonContent({
       prefixIconChildren.push(child);
       continue;
     }
+
     if (slotName === "icon") {
       iconChildren.push(child);
       continue;
@@ -154,6 +157,7 @@ export interface ContextualFloatingButtonProps
 export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloatingButtonProps>(
   (props, ref) => {
     const [variantProps, otherProps] = contextualFloatingButton.splitVariantProps(props);
+
     const {
       children,
       bindtap,
@@ -164,7 +168,9 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       "accessibility-traits": accessibilityTraits,
       ...nativeProps
     } = otherProps;
+
     const layout = variantProps.layout ?? "withText";
+
     const api = useActionButton({
       disabled: variantProps.disabled,
       loading: variantProps.loading,
@@ -173,6 +179,7 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       "accessibility-element": accessibilityElement,
       "accessibility-traits": accessibilityTraits,
     });
+
     // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
 
@@ -219,4 +226,5 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
     );
   },
 );
+
 ContextualFloatingButton.displayName = "ContextualFloatingButton";

@@ -56,6 +56,7 @@ const FloatingActionButtonRootView = React.forwardRef<unknown, FloatingActionBut
     const { children, className, style, ...nativeProps } = otherProps;
     const initiallyExtended = React.useRef(variantProps.extended !== false);
     const [labelWidth, setLabelWidth] = React.useState<number>();
+
     const classNames = floatingActionButton({
       ...variantProps,
       transitionEnabled: labelWidth !== undefined || !initiallyExtended.current,
@@ -105,6 +106,7 @@ const FloatingActionButtonRootView = React.forwardRef<unknown, FloatingActionBut
     );
   },
 );
+
 FloatingActionButtonRootView.displayName = "FloatingActionButtonRootView";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -136,6 +138,7 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
       "accessibility-traits": accessibilityTraitsProp,
       ...otherProps
     } = props;
+
     const api = useActionButton({
       disabled,
       bindtap,
@@ -143,6 +146,7 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
       "accessibility-element": accessibilityElementProp,
       "accessibility-traits": accessibilityTraitsProp,
     });
+
     // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const {
       bindtouchstart,
@@ -152,7 +156,9 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
       "accessibility-traits": accessibilityTraits,
       ...tapHandlers
     } = api.rootProps;
+
     const liquidGlass = useLiquidGlass(glassEffect);
+
     const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: !api.interactive,
       scaleFeedback: liquidGlass === null,
@@ -180,6 +186,7 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
     );
   },
 );
+
 FloatingActionButtonRoot.displayName = "FloatingActionButtonRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -206,6 +213,7 @@ export const FloatingActionButtonIcon = React.forwardRef<unknown, FloatingAction
     );
   },
 );
+
 FloatingActionButtonIcon.displayName = "FloatingActionButtonIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -226,14 +234,15 @@ export const FloatingActionButtonLabel = React.forwardRef<unknown, FloatingActio
       (event) => {
         "background only";
         const { width, height } = event.detail;
-        // 조상이 `display: none`이면 0×0으로 보고된다. 이 값을 따르면 다시 보일 때 폭 0에서 늘어나므로
-        // 마지막 폭을 유지한다.
+        // An ancestor with `display: none` reports 0×0. Following it would grow the width from 0 when shown again,
+        // so keep the last width.
         if (width === 0 && height === 0) return;
         if (!Number.isFinite(width) || width < 0) return;
-        // label이 움직이는 동안(펼침·접힘의 padding·icon transition) 보고 폭이 px 반올림으로 흔들린다.
-        // 그대로 저장하면 root width transition의 끝값이 바뀌어 매번 처음부터 다시 시작하므로 1px 이하 변화는 무시한다.
-        // 올림 값으로 저장해 root가 label보다 좁아지지 않게 한다.
+        // While the label moves (padding and icon transitions on extend/collapse), px rounding makes the reported width jitter.
+        // Storing it would change the root width transition's end value and restart it each time, so ignore changes of 1px or less.
+        // Store the ceiling so the root never becomes narrower than the label.
         const next = Math.ceil(width);
+
         setLabelWidth((previous) =>
           previous !== undefined && Math.abs(previous - next) <= 1 ? previous : next,
         );
@@ -255,4 +264,5 @@ export const FloatingActionButtonLabel = React.forwardRef<unknown, FloatingActio
     );
   },
 );
+
 FloatingActionButtonLabel.displayName = "FloatingActionButtonLabel";

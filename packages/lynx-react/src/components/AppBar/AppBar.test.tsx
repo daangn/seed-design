@@ -57,6 +57,7 @@ function getAppBarRoot() {
   if (root.classList.contains("seed-app-bar__root")) return root;
 
   const appBarRoot = root.querySelector<HTMLElement>(".seed-app-bar__root");
+
   if (!appBarRoot) {
     throw new Error("Expected AppBar root to exist.");
   }
@@ -72,6 +73,7 @@ function expectStyle(style: CSSStyleDeclaration, expected: Record<string, string
 
 function setSystemInfo(systemInfo: TestSystemInfo | undefined) {
   const lynxTestingEnv = (globalThis as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as TestLynxGlobal,
     lynxTestingEnv?.backgroundThread.globalThis,
@@ -91,6 +93,7 @@ function setGlobalProps(
   globalProps: NonNullable<NonNullable<TestLynxGlobal["lynx"]>["__globalProps"]>,
 ) {
   const lynxTestingEnv = (globalThis as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as TestLynxGlobal,
     lynxTestingEnv?.backgroundThread.globalThis,
@@ -152,12 +155,14 @@ describe("AppBar", () => {
   it("tags the root as TopNavigation with Rootage theme values", () => {
     stubPlatform("iOS");
     render(<AppBar.Root />);
+
     expect(getAppBarRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:TopNavigation;theme=ios;tone=layer",
     );
 
     render(<AppBar.Root theme="android" tone="transparent" />);
+
     expect(getAppBarRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:TopNavigation;theme=android;tone=transparent",
@@ -181,6 +186,7 @@ describe("AppBar", () => {
       "ios-platform-accessibility-id",
       "seed:TopNavigationIconButton",
     );
+
     expect(getAppBarRoot().querySelector(".seed-app-bar__textButton")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "done-button",
@@ -239,6 +245,7 @@ describe("AppBar", () => {
     const main = getAppBarRoot().querySelector<HTMLElement>(".seed-app-bar-main__root");
 
     expect(main).toBeInTheDocument();
+
     expectStyle(main!.style, {
       top: "47px",
       bottom: "0px",
@@ -285,6 +292,7 @@ describe("AppBar", () => {
   it("blocks taps and announces a disabled text button", () => {
     const handleTap = rs.fn();
     const handleCatchTap = rs.fn();
+
     render(
       <AppBar.Root>
         <AppBar.Right>
@@ -351,6 +359,7 @@ describe("AppBar", () => {
     "bleeds both sides of a single button in the %s slot",
     (side) => {
       const Slot = side === "left" ? AppBar.Left : AppBar.Right;
+
       render(
         <AppBar.Root>
           <Slot>
@@ -358,6 +367,7 @@ describe("AppBar", () => {
           </Slot>
         </AppBar.Root>,
       );
+
       const button = getAppBarRoot().querySelector(".seed-app-bar__iconButton");
       expect(button).toHaveClass("seed-app-bar__icon-button-edge-leading");
       expect(button).toHaveClass("seed-app-bar__icon-button-edge-trailing");
@@ -368,6 +378,7 @@ describe("AppBar", () => {
     "bleeds only the outer sides of buttons in the %s slot",
     (side) => {
       const Slot = side === "left" ? AppBar.Left : AppBar.Right;
+
       render(
         <AppBar.Root>
           <Slot>
@@ -377,6 +388,7 @@ describe("AppBar", () => {
           </Slot>
         </AppBar.Root>,
       );
+
       const buttons = getAppBarRoot().querySelectorAll(".seed-app-bar__iconButton");
       expect(buttons).toHaveLength(3);
       expect(buttons[0]).toHaveClass("seed-app-bar__icon-button-edge-leading");
@@ -390,12 +402,15 @@ describe("AppBar", () => {
 
   it("updates both edges when a conditional sibling changes without remounting the button", () => {
     const mount = rs.fn();
+
     function WrappedButton() {
       useEffect(() => {
         mount();
       }, []);
+
       return <AppBar.IconButton accessibility-label="Back" />;
     }
+
     function Example({ showCustom }: { showCustom: boolean }) {
       return (
         <AppBar.Root>
@@ -410,6 +425,7 @@ describe("AppBar", () => {
         </AppBar.Root>
       );
     }
+
     const { rerender } = render(<Example showCustom={false} />);
     const button = () => getAppBarRoot().querySelector(".seed-app-bar__iconButton");
     expect(button()).toHaveClass("seed-app-bar__icon-button-edge-leading");
@@ -468,10 +484,13 @@ describe("AppBar", () => {
           </AppBar.Left>
         </AppBar.Root>,
       );
+
       const button = getAppBarRoot().querySelector(".seed-app-bar__iconButton");
+
       expect(button?.classList.contains("seed-app-bar__icon-button-edge-leading")).toBe(
         edge !== "trailing",
       );
+
       expect(button?.classList.contains("seed-app-bar__icon-button-edge-trailing")).toBe(
         edge !== "leading",
       );
@@ -489,6 +508,7 @@ describe("AppBar", () => {
         </AppBar.Left>
       </AppBar.Root>,
     );
+
     const button = getAppBarRoot().querySelector<HTMLElement>(".seed-app-bar__iconButton");
     expect(button).toHaveClass("seed-app-bar__icon-button-edge-leading");
     expectStyle(button!.style, { width: "60px", opacity: "0.5" });
@@ -510,6 +530,7 @@ describe("AppBar", () => {
         </AppBar.Right>
       </AppBar.Root>,
     );
+
     const buttons = getAppBarRoot().querySelectorAll<HTMLElement>(".seed-app-bar__iconButton");
     expect(buttons).toHaveLength(2);
     expect(buttons[0]).toHaveClass("seed-app-bar__icon-button-edge-leading");
@@ -533,9 +554,11 @@ describe("AppBar", () => {
         </AppBar.Right>
       </AppBar.Root>,
     );
+
     const root = getAppBarRoot();
     expect(root.querySelector("#native-edge")).not.toHaveAttribute("edge");
     expect(root.querySelector("[edge]")).toBeNull();
+
     for (const button of root.querySelectorAll(".seed-app-bar__iconButton")) {
       expect(button).not.toHaveClass("seed-app-bar__icon-button-edge-leading");
       expect(button).not.toHaveClass("seed-app-bar__icon-button-edge-trailing");
@@ -545,13 +568,17 @@ describe("AppBar", () => {
   it("passes edge through wrapper components without changing their props or remounting", () => {
     const mount = rs.fn();
     const received = rs.fn();
+
     function WrappedButton(props: { edge?: "leading" | "trailing" }) {
       received(props);
+
       useEffect(() => {
         mount();
       }, []);
+
       return <AppBar.IconButton accessibility-label="Wrapped" {...props} />;
     }
+
     const { rerender } = render(
       <AppBar.Root>
         <AppBar.Left>
@@ -559,10 +586,13 @@ describe("AppBar", () => {
         </AppBar.Left>
       </AppBar.Root>,
     );
+
     expect(getAppBarRoot().querySelector(".seed-app-bar__iconButton")).toHaveClass(
       "seed-app-bar__icon-button-edge-leading",
     );
+
     expect(received.mock.lastCall?.[0]).not.toHaveProperty("edge");
+
     rerender(
       <AppBar.Root>
         <AppBar.Left>
@@ -570,9 +600,11 @@ describe("AppBar", () => {
         </AppBar.Left>
       </AppBar.Root>,
     );
+
     expect(getAppBarRoot().querySelector(".seed-app-bar__iconButton")).toHaveClass(
       "seed-app-bar__icon-button-edge-trailing",
     );
+
     expect(mount).toHaveBeenCalledTimes(1);
   });
 });
@@ -581,8 +613,10 @@ describe("AppBar icon recipe ownership", () => {
   const TestIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => (
     <image {...props} {...(ref ? { "main-thread:ref": ref } : {})} />
   ));
+
   it.each(["prop", "children"])("connects the %s icon without fallback styles", (mode) => {
     const icon = <TestIcon />;
+
     const { container } = render(
       <AppBar.Root theme="cupertino">
         <AppBar.Left>
@@ -592,6 +626,7 @@ describe("AppBar icon recipe ownership", () => {
         </AppBar.Left>
       </AppBar.Root>,
     );
+
     const wrapper = container.querySelector(".seed-app-bar__icon")!;
     expect(wrapper).not.toBeNull();
     expect(wrapper.classList.contains("seed-icon-slot")).toBe(true);

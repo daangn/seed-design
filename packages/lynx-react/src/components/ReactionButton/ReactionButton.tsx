@@ -20,9 +20,9 @@ import { ProgressCircleRange, ProgressCircleRoot, ProgressCircleTrack } from "..
 /**
  * @platform Lynx
  *
- * 웹 대비 미지원 기능:
- * - HTML button 속성 및 native form 제출
- * - 키보드 focus / focusVisible
+ * Unsupported compared to web:
+ * - HTML button attributes and native form submission
+ * - Keyboard focus / focusVisible
  * - `asChild`
  */
 export interface ReactionButtonProps
@@ -34,13 +34,13 @@ export interface ReactionButtonProps
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean) => void;
   /**
-   * 버튼의 비활성화 여부입니다. `true`이면 tap, `onPressedChange`, 눌림 상태가 막힙니다.
+   * Whether the button is disabled. When `true`, tap, `onPressedChange`, and the pressed state are blocked.
    * @default false
    */
   disabled?: boolean;
   /**
-   * 버튼에 등록된 비동기 작업이 진행 중임을 나타냅니다. `disabled`와 같이 tap, `onPressedChange`,
-   * 눌림 상태를 막습니다.
+   * Indicates that an async action registered on the button is in progress. Like `disabled`, it blocks tap,
+   * `onPressedChange`, and the pressed state.
    * @default false
    */
   loading?: boolean;
@@ -50,6 +50,7 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
   // `pressed` is the toggle state here, not the recipe's press variant.
   const { pressed, defaultPressed, onPressedChange, ...propsWithoutToggle } = props;
   const [variantProps, otherProps] = reactionButton.splitVariantProps(propsWithoutToggle);
+
   const {
     children,
     className,
@@ -58,7 +59,9 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
     ...nativeProps
   } = otherProps;
+
   const { size, disabled = false, loading = false } = variantProps;
+
   const api = useToggle({
     pressed,
     defaultPressed,
@@ -67,7 +70,9 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   const selected = api.pressed;
+
   // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const {
     bindtouchstart: _pressStart,
@@ -75,7 +80,9 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     bindtouchcancel: _pressCancel,
     ...rootProps
   } = api.rootProps;
+
   const press = usePressFeedback({ disabled: api.disabled });
+
   const classNames = reactionButton({
     ...variantProps,
     selected,
@@ -83,6 +90,7 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     disabled,
     loading,
   });
+
   const iconSlotContextValue = useMemo(
     () => ({
       classNames: { prefixIcon: classNames.prefixIcon },
@@ -146,4 +154,5 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     </IconSlotProvider>
   );
 });
+
 ReactionButton.displayName = "ReactionButton";

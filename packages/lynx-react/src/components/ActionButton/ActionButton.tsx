@@ -35,10 +35,10 @@ import {
   useLabelTextAccessibilityProps,
 } from "../../utils/accessibility";
 
-// Root/TextSlot 은 `withProvider("view", ...)` / `withContext("text", ...)` 를 쓰지 않는다.
-// intrinsic string 인자는 `React.createElement("view", ...)` 로 컴파일되어 Lynx 컴파일러의
-// 리터럴 JSX 정적 분석을 우회하고 `BackgroundSnapshot not found: view` 런타임 에러를 유발한다.
-// (자세한 내용: `packages/lynx-react/AGENTS.md` 의 "Native tag literal JSX constraint" 섹션)
+// Root/TextSlot do not use `withProvider("view", ...)` / `withContext("text", ...)`.
+// An intrinsic string argument compiles to `React.createElement("view", ...)`, which bypasses the Lynx
+// compiler's static analysis of literal JSX and throws `BackgroundSnapshot not found: view` at runtime.
+// (See "Native tag literal JSX constraint" in `packages/lynx-react/AGENTS.md`.)
 const { ClassNamesProvider, useClassNames, PropsProvider } = createSlotRecipeContext(actionButton);
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -55,12 +55,14 @@ function resolveProgressCircleSize(
   actionButtonSize: ActionButtonVariantProps["size"],
 ): ProgressCircleRootProps["size"] {
   const size = actionButtonSize ?? "medium";
+
   const token = resolveRecipeToken(actionButtonVars, [
     `size${capitalize(size)}`,
     "enabled",
     "progressCircle",
     "size",
   ]);
+
   const normalized = token?.endsWith("px") ? token.slice(0, -2) : token;
 
   return progressCircleVariantMap.size.find((size) => size === normalized) ?? "16";
@@ -72,11 +74,13 @@ const ActionButtonRoot = React.forwardRef<unknown, ActionButtonRootProps>((inner
   const props = { layout: "withText" as const, ...innerProps };
   const [variantProps, otherProps] = actionButton.splitVariantProps(props);
   const classNames = actionButton(variantProps);
+
   const {
     className: userClassName,
     children,
     ...rest
   } = otherProps as ActionButtonRootOwnProps & Record<string, unknown>;
+
   const propsForContext = useMemo(
     () => variantProps,
     [
@@ -88,6 +92,7 @@ const ActionButtonRoot = React.forwardRef<unknown, ActionButtonRootProps>((inner
       variantProps.loading,
     ],
   );
+
   const iconSlotContextValue = useMemo(
     () => ({
       classNames: {
@@ -112,6 +117,7 @@ const ActionButtonRoot = React.forwardRef<unknown, ActionButtonRootProps>((inner
       variantProps.pressed,
     ],
   );
+
   return (
     <ClassNamesProvider value={classNames}>
       <PropsProvider value={propsForContext}>
@@ -131,6 +137,7 @@ const ActionButtonRoot = React.forwardRef<unknown, ActionButtonRootProps>((inner
     </ClassNamesProvider>
   );
 });
+
 ActionButtonRoot.displayName = "ActionButtonRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -141,6 +148,7 @@ const ActionButtonTextSlot = React.forwardRef<unknown, ActionButtonTextSlotProps
   const { children, className: userClassName, ...rest } = props;
   const classNames = useClassNames();
   const labelAccessibilityProps = useLabelTextAccessibilityProps();
+
   return (
     <text
       {...mergeProps(labelAccessibilityProps, ref ? { ref: ref as LynxTextRef } : {}, rest)}
@@ -150,6 +158,7 @@ const ActionButtonTextSlot = React.forwardRef<unknown, ActionButtonTextSlotProps
     </text>
   );
 });
+
 ActionButtonTextSlot.displayName = "ActionButtonTextSlot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -168,10 +177,12 @@ function ActionButtonContent({ children, isIconOnly }: ActionButtonContentProps)
       prefixIconChildren.push(child);
       continue;
     }
+
     if (slotName === "suffixIcon") {
       suffixIconChildren.push(child);
       continue;
     }
+
     if (slotName === "icon") {
       iconChildren.push(child);
       continue;
@@ -226,29 +237,29 @@ function ActionButtonLoadingIndicator({ size }: { size: ActionButtonVariantProps
 /**
  * @platform Lynx
  *
- * 웹 대비 차이:
- * - 아이콘 렌더링: 웹의 SVG `currentColor` 대신 Lynx `<image>` 의 `tint-color` 를
- *   `Icon` / `PrefixIcon` / `SuffixIcon` wrapper 가 동기화한다.
- * - 미지원 prop: `color`, `fontWeight` (CSS variable 동적 주입 제한)
- * - bleed prop: px 길이, `0`, `"safeArea"` 지원. SEED 토큰과 `"asPadding"` 미지원
+ * Differences from web:
+ * - Icon rendering: instead of SVG `currentColor`, the `Icon` / `PrefixIcon` / `SuffixIcon`
+ *   wrappers sync the `tint-color` of the Lynx `<image>`.
+ * - Unsupported props: `color`, `fontWeight` (CSS variables cannot be injected dynamically)
+ * - bleed props: support px lengths, `0`, and `"safeArea"`; SEED tokens and `"asPadding"` are unsupported
  *
  * ```tsx
  * import IconPlusFill from "@karrotmarket/lynx-monochrome-icon/IconPlusFill";
  * import IconChevronDownFill from "@karrotmarket/lynx-monochrome-icon/IconChevronDownFill";
  * import { Icon, PrefixIcon, SuffixIcon } from "@seed-design/lynx-react";
  *
- * // withText (기본)
+ * // withText (default)
  * <ActionButton variant="brandSolid">
  *   <PrefixIcon icon={<IconPlusFill />} />
- *   라벨
+ *   Label
  *   <SuffixIcon icon={<IconChevronDownFill />} />
  * </ActionButton>
  *
- * // iconOnly — `<Icon />` child 와 `accessibility-label` 필수
+ * // iconOnly — requires an `<Icon />` child and `accessibility-label`
  * <ActionButton
  *   layout="iconOnly"
  *   variant="neutralSolid"
- *   accessibility-label="추가"
+ *   accessibility-label="Add"
  * >
  *   <Icon icon={<IconPlusFill />} />
  * </ActionButton>
@@ -265,6 +276,7 @@ export interface ActionButtonProps
 
 export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props, ref) => {
   const { style, restProps } = useStyleProps(props);
+
   const {
     children,
     layout,
@@ -277,7 +289,9 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
     "accessibility-traits": accessibilityTraits,
     ...variantAndRest
   } = restProps;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const api = useActionButton({
     disabled,
     loading,
@@ -286,10 +300,12 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-traits": accessibilityTraits,
   });
+
   // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
   const isIconOnly = layout === "iconOnly";
   const size = variantAndRest.size;
+
   const label =
     accessibilityLabel ??
     (insideAccessibilityElement || isIconOnly
@@ -307,6 +323,7 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
       'ActionButton: `layout="iconOnly"` requires `accessibility-label` for accessibility.',
     );
   }
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -356,4 +373,5 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
     </IconRequired>
   );
 });
+
 ActionButton.displayName = "ActionButton";

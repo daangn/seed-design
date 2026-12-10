@@ -34,15 +34,18 @@ const tablistSeedTagSpec = {
   ...tabsSeedTagSpec,
   defaults: { ...tabsSeedTagSpec.defaults, layout: "fill" },
 };
+
 const tabSeedTagSpec = {
   name: "Tab",
   axes: ["size"],
   defaults: { size: "small" },
 };
+
 type TabsRecipeState = Pick<
   TabsVariantProps,
   "selected" | "disabled" | "inCarousel" | "transitionEnabled" | "indicatorMeasured"
 >;
+
 type TabsPublicVariantProps = Omit<TabsVariantProps, keyof TabsRecipeState>;
 type TabsClassNames = Record<TabsSlotName, string>;
 
@@ -65,10 +68,10 @@ function useTabsStyleContext() {
 /**
  * @platform Lynx
  *
- * 웹 대비 미지원 기능:
- * - `orientation`: Lynx Tabs는 수평 방향만 지원
- * - `lazyMount`, `unmountOnExit`: native viewpager가 모든 page slot을 유지해야 함
- * - 키보드 포커스와 roving tabindex
+ * Unsupported compared to web:
+ * - `orientation`: Lynx Tabs are horizontal only
+ * - `lazyMount`, `unmountOnExit`: the native viewpager must keep every page slot
+ * - Keyboard focus and roving tabindex
  */
 export interface TabsRootProps extends TabsPublicVariantProps, LynxHostProps<"view"> {
   value?: string;
@@ -79,6 +82,7 @@ export interface TabsRootProps extends TabsPublicVariantProps, LynxHostProps<"vi
 export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) => {
   const [variantPropsInput, rootProps] = tabs.splitVariantProps(props);
   const variantProps = useShallowMemo(variantPropsInput);
+
   const getClassNames = React.useCallback(
     (state: TabsRecipeState = {}) =>
       tabs({
@@ -91,17 +95,23 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
       }),
     [variantProps],
   );
+
   const { children, className, style, value, defaultValue, onValueChange, ...nativeProps } =
     rootProps;
+
   const api = useTabs({ value, defaultValue, onValueChange });
   const safeAreaStyle = useSafeAreaStyle();
+
   const safeAreaOverrides = style as
     | (NonNullable<typeof style> & Partial<ReturnType<typeof useSafeAreaStyle>>)
     | undefined;
+
   const safeAreaLeft =
     safeAreaOverrides?.["--seed-safe-area-left"] ?? safeAreaStyle["--seed-safe-area-left"];
+
   const safeAreaRight =
     safeAreaOverrides?.["--seed-safe-area-right"] ?? safeAreaStyle["--seed-safe-area-right"];
+
   const viewportInsets = React.useMemo(
     () =>
       variantProps.extendSafeAreaX
@@ -112,12 +122,16 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
         : undefined,
     [variantProps.extendSafeAreaX, safeAreaLeft, safeAreaRight],
   );
+
   const { transitionsEnabled } = api;
+
   const classNames = React.useMemo(
     () => getClassNames({ transitionEnabled: transitionsEnabled }),
     [getClassNames, transitionsEnabled],
   );
+
   const tabSeedTag = seedTag(tabSeedTagSpec, { size: variantProps.size });
+
   const styleContext = React.useMemo(
     () => ({
       classNames,
@@ -128,6 +142,7 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
     }),
     [classNames, getClassNames, transitionsEnabled, viewportInsets, tabSeedTag],
   );
+
   return (
     <TabsProvider value={api}>
       <TabsStyleContext.Provider value={styleContext}>
@@ -153,15 +168,18 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
     </TabsProvider>
   );
 });
+
 TabsRoot.displayName = "TabsRoot";
+
 export interface TabsListProps extends LynxHostProps<"scroll-view"> {
-  /** 선택한 tab을 목록 안에서 정렬할 방식입니다. @defaultValue "start" */
+  /** How the selected tab is aligned within the list. @defaultValue "start" */
   scrollAlign?: "nearest" | "start" | "center" | "end";
 }
 
 export const TabsList = React.forwardRef<unknown, TabsListProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const { classNames, viewportInsets } = useTabsStyleContext();
+
   return (
     <HeadlessTabs.List
       {...nativeProps}
@@ -174,7 +192,9 @@ export const TabsList = React.forwardRef<unknown, TabsListProps>((props, ref) =>
     </HeadlessTabs.List>
   );
 });
+
 TabsList.displayName = "TabsList";
+
 export interface TabsTriggerProps extends Omit<LynxHostProps<"view">, "children"> {
   children: string | number;
   value: string;
@@ -187,6 +207,7 @@ function TabsTriggerLabel({
   className,
 }: Pick<LynxHostProps<"text">, "children" | "className">) {
   const accessibilityProps = useLabelTextAccessibilityProps();
+
   return (
     <text {...accessibilityProps} className={className}>
       {children}
@@ -211,6 +232,7 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
   const context = useTabsStyleContext();
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const label = accessibilityLabel ?? getAccessibleText(children);
+
   const api = useTabsTrigger({
     value: triggerValue,
     disabled,
@@ -219,14 +241,17 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
     children,
     "accessibility-label": label,
   });
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled,
   });
+
   const triggerClasses = context.getClassNames({
     selected: api.isVisuallySelected,
     disabled: api.isDisabled,
     transitionEnabled: context.transitionsEnabled,
   });
+
   const triggerProps = mergeProps(
     { flatten: false, ...seedTagProps(context.tabSeedTag) },
     api.triggerProps,
@@ -235,6 +260,7 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
     scaleFeedbackTriggerProps,
     nativeProps,
   );
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -243,6 +269,7 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
   ) {
     console.warn("TabsTrigger: `accessibility-label` is required when children have no text.");
   }
+
   return (
     <view {...triggerProps} className={clsx(triggerClasses.trigger, className)} style={style}>
       <AccessibilityElementScope>
@@ -258,6 +285,7 @@ export const TabsTrigger = React.forwardRef<unknown, TabsTriggerProps>((props, r
     </view>
   );
 });
+
 TabsTrigger.displayName = "TabsTrigger";
 export interface TabsIndicatorProps extends LynxHostProps<"view"> {}
 
@@ -265,6 +293,7 @@ export const TabsIndicator = React.forwardRef<unknown, TabsIndicatorProps>((prop
   const { children, className, style, ...nativeProps } = props;
   const { getClassNames } = useTabsStyleContext();
   const api = useTabsIndicator();
+
   return (
     <view
       {...mergeProps(
@@ -286,7 +315,9 @@ export const TabsIndicator = React.forwardRef<unknown, TabsIndicatorProps>((prop
     </view>
   );
 });
+
 TabsIndicator.displayName = "TabsIndicator";
+
 export interface TabsContentProps extends LynxHostProps<"view"> {
   value: string;
 }
@@ -296,10 +327,12 @@ export const TabsContent = React.forwardRef<unknown, TabsContentProps>((props, r
 
   const context = useTabsStyleContext();
   const api = useTabsContent({ value: contentValue });
+
   const contentClasses = context.getClassNames({
     selected: api.isSelected,
     inCarousel: api.inCarousel,
   });
+
   const content = (
     <view
       {...mergeProps(api.contentProps, nativeProps, ref ? { ref: ref as LynxViewRef } : {})}
@@ -309,33 +342,38 @@ export const TabsContent = React.forwardRef<unknown, TabsContentProps>((props, r
       {children}
     </view>
   );
+
   if (api.inCarousel) {
     if (api.isDisabled) return null;
     return <viewpager-item>{content}</viewpager-item>;
   }
+
   return content;
 });
+
 TabsContent.displayName = "TabsContent";
+
 /**
  * @platform Lynx
  *
- * native viewpager를 사용하므로 웹의 `loop`, `autoHeight`, `dragThreshold`,
- * `carouselPreventDrag`는 지원하지 않습니다.
+ * Uses the native viewpager, so the web `loop`, `autoHeight`, `dragThreshold`,
+ * and `carouselPreventDrag` are not supported.
  */
 export interface TabsCarouselProps extends LynxHostProps<"view"> {
   swipeable?: boolean;
-  /** iOS 뒤로가기 제스처를 우선하는 화면 왼쪽 가장자리 너비입니다. */
+  /** Width of the left screen edge where the iOS back gesture takes priority. */
   iosBackGestureEdgeWidth?: number;
   onSettle?: () => void;
-  /** 네이티브 pager가 drag를 감지했을 때 호출합니다. */
+  /** Called when the native pager detects a drag. */
   onSwipeStart?: () => void;
-  /** 시작된 스와이프가 끝나거나 취소되면 호출합니다. */
+  /** Called when a started swipe ends or is cancelled. */
   onSwipeEnd?: () => void;
 }
 
 export const TabsCarousel = React.forwardRef<unknown, TabsCarouselProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const { classNames } = useTabsStyleContext();
+
   return (
     <HeadlessTabs.Carousel
       {...nativeProps}
@@ -346,6 +384,7 @@ export const TabsCarousel = React.forwardRef<unknown, TabsCarouselProps>((props,
     </HeadlessTabs.Carousel>
   );
 });
+
 TabsCarousel.displayName = "TabsCarousel";
 export interface TabsCarouselCameraProps extends LynxHostProps<"viewpager"> {}
 
@@ -353,6 +392,7 @@ export const TabsCarouselCamera = React.forwardRef<unknown, TabsCarouselCameraPr
   (props, ref) => {
     const { children, className, ...nativeProps } = props;
     const { classNames } = useTabsStyleContext();
+
     return (
       <HeadlessTabs.CarouselCamera
         {...nativeProps}
@@ -364,4 +404,5 @@ export const TabsCarouselCamera = React.forwardRef<unknown, TabsCarouselCameraPr
     );
   },
 );
+
 TabsCarouselCamera.displayName = "TabsCarouselCamera";

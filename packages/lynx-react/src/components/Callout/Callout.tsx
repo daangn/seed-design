@@ -28,9 +28,9 @@ const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
 /**
  * @platform Lynx
  *
- * 웹 대비 차이:
- * - `asChild`와 DOM 이벤트 대신 Lynx native `<view>`와 `bindtap`을 사용합니다.
- * - 웹 focus ring은 지원하지 않습니다.
+ * Differences from web:
+ * - Uses Lynx native `<view>` and `bindtap` instead of `asChild` and DOM events.
+ * - The web focus ring is not supported.
  */
 export interface CalloutRootProps
   extends
@@ -49,6 +49,7 @@ export interface CalloutRootProps
 
 export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, ref) => {
   const [variantProps, otherProps] = callout.splitVariantProps(props);
+
   const {
     children,
     className,
@@ -59,6 +60,7 @@ export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, r
     "main-thread:bindtap": mainThreadBindtap,
     ...nativeProps
   } = otherProps;
+
   const api = useCallout({
     defaultOpen,
     open,
@@ -68,13 +70,17 @@ export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, r
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-traits": nativeProps["accessibility-traits"],
   });
+
   const { interactive } = api;
   // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: !interactive,
   });
+
   const classNames = callout({ ...variantProps, pressed, interactive });
+
   const iconSlotContextValue = React.useMemo(
     () => ({
       classNames: {
@@ -113,6 +119,7 @@ export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, r
     </CalloutProvider>
   );
 });
+
 CalloutRoot.displayName = "CalloutRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -132,6 +139,7 @@ export const CalloutContent = React.forwardRef<unknown, CalloutContentProps>((pr
     </text>
   );
 });
+
 CalloutContent.displayName = "CalloutContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -152,6 +160,7 @@ export const CalloutTitle = React.forwardRef<unknown, CalloutTitleProps>((props,
     </text>
   );
 });
+
 CalloutTitle.displayName = "CalloutTitle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -174,6 +183,7 @@ export const CalloutDescription = React.forwardRef<unknown, CalloutDescriptionPr
     );
   },
 );
+
 CalloutDescription.displayName = "CalloutDescription";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -197,6 +207,7 @@ export const CalloutLink = React.forwardRef<unknown, CalloutLinkProps>((props, r
     </text>
   );
 });
+
 CalloutLink.displayName = "CalloutLink";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -208,12 +219,14 @@ export const CalloutCloseButton = React.forwardRef<unknown, CalloutCloseButtonPr
   (props, ref) => {
     const { children, className, bindtap, ...nativeProps } = props;
     const parentVariantProps = useProps() ?? {};
+
     const { closeButtonProps } = useCalloutCloseButton({
       bindtap,
       "accessibility-element": nativeProps["accessibility-element"],
       "accessibility-label": nativeProps["accessibility-label"],
       "accessibility-traits": nativeProps["accessibility-traits"],
     });
+
     const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
     const classNames = callout({ ...parentVariantProps, closeButtonPressed: pressed });
 
@@ -234,4 +247,5 @@ export const CalloutCloseButton = React.forwardRef<unknown, CalloutCloseButtonPr
     );
   },
 );
+
 CalloutCloseButton.displayName = "CalloutCloseButton";

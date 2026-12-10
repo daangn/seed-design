@@ -70,6 +70,7 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
 
   const [variantProps, otherProps] = pageBanner.splitVariantProps(props);
   const safeAreaStyle = useSafeAreaStyle();
+
   const {
     children,
     className,
@@ -81,6 +82,7 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
     ...nativeProps
   } = otherProps;
+
   const api = usePageBanner({
     defaultOpen,
     open,
@@ -90,16 +92,20 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-traits": nativeProps["accessibility-traits"],
   });
+
   const { interactive } = api;
   // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: !interactive,
   });
+
   const childArray = flattenPageBannerChildren(children);
   const closeButtons = childArray.filter(isPageBannerCloseButton);
   const scaleChildren = childArray.filter((child) => !isPageBannerCloseButton(child));
   const classNames = pageBanner({ ...variantProps, pressed, interactive });
+
   const iconSlotContextValue = React.useMemo(
     () => ({
       classNames: {
@@ -155,6 +161,7 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
     </PageBannerProvider>
   );
 });
+
 PageBannerRoot.displayName = "PageBannerRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -174,6 +181,7 @@ export const PageBannerContent = React.forwardRef<unknown, PageBannerContentProp
     </view>
   );
 });
+
 PageBannerContent.displayName = "PageBannerContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -193,6 +201,7 @@ export const PageBannerBody = React.forwardRef<unknown, PageBannerBodyProps>((pr
     </text>
   );
 });
+
 PageBannerBody.displayName = "PageBannerBody";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -213,6 +222,7 @@ export const PageBannerTitle = React.forwardRef<unknown, PageBannerTitleProps>((
     </text>
   );
 });
+
 PageBannerTitle.displayName = "PageBannerTitle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -234,6 +244,7 @@ export const PageBannerDescription = React.forwardRef<unknown, PageBannerDescrip
     );
   },
 );
+
 PageBannerDescription.displayName = "PageBannerDescription";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -243,10 +254,12 @@ export interface PageBannerButtonProps extends LynxHostProps<"text"> {}
 export const PageBannerButton = React.forwardRef<unknown, PageBannerButtonProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const classNames = useClassNames();
+
   const { buttonProps } = usePageBannerButton({
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-traits": nativeProps["accessibility-traits"],
   });
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback();
 
   return (
@@ -267,6 +280,7 @@ export const PageBannerButton = React.forwardRef<unknown, PageBannerButtonProps>
     </text>
   );
 });
+
 PageBannerButton.displayName = "PageBannerButton";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -285,7 +299,9 @@ export const PageBannerCloseButton = React.forwardRef<unknown, PageBannerCloseBu
       "main-thread:bindtap": mainThreadBindtap,
       ...nativeProps
     } = props;
+
     const parentVariantProps = useProps() ?? {};
+
     const { closeButtonProps } = usePageBannerCloseButton({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
@@ -293,13 +309,16 @@ export const PageBannerCloseButton = React.forwardRef<unknown, PageBannerCloseBu
       "accessibility-label": nativeProps["accessibility-label"],
       "accessibility-traits": nativeProps["accessibility-traits"],
     });
+
     // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...closeProps } = closeButtonProps;
     const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
+
     const classNames = pageBanner({
       ...parentVariantProps,
       closeButtonPressed: pressed,
     });
+
     const iconSlotContextValue = React.useMemo(
       () => ({
         classNames: { suffixIcon: classNames.closeButtonIcon },
@@ -329,6 +348,7 @@ export const PageBannerCloseButton = React.forwardRef<unknown, PageBannerCloseBu
     );
   },
 );
+
 PageBannerCloseButton.displayName = "PageBannerCloseButton";
 
 function isPageBannerCloseButton(node: React.ReactNode) {

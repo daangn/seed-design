@@ -47,6 +47,7 @@ type MenuClassNames = {
   groupLabel: string;
   separator: string;
 };
+
 type MenuItemClassNames = {
   root: string;
   scaleContent: string;
@@ -57,9 +58,11 @@ type MenuItemClassNames = {
   prefixIcon: string;
   suffixIcon: string;
 };
+
 type MenuPublicVariantProps = Omit<MenuVariantProps, "open" | "positioned" | "size"> & {
   size?: "small" | "medium" | "responsive";
 };
+
 type MenuItemPublicVariantProps = Omit<MenuItemVariantProps, "size" | "disabled" | "pressed">;
 type NativeTransitionHandler = NonNullable<LynxViewProps["bindtransitionend"]>;
 
@@ -69,7 +72,7 @@ interface MenuStyleContextValue {
 }
 
 const MenuStyleContext = React.createContext<MenuStyleContextValue | null>(null);
-// 항목은 크기만 읽는다. 열림·위치에 따라 바뀌는 `MenuStyleContext`를 구독하면 항목 수만큼 commit이 생긴다.
+// Items read only the size. Subscribing to `MenuStyleContext`, which changes with open state and position, would commit once per item.
 const MenuSizeContext = React.createContext<MenuStyleContextValue["size"] | null>(null);
 const MenuItemClassNamesContext = React.createContext<MenuItemClassNames | null>(null);
 const MenuGroupPositionContext = React.createContext({ isFirst: true });
@@ -88,6 +91,7 @@ function useMenuItemClassNames(consumer: string): MenuItemClassNames {
 
 function hasExitTransition(event: Parameters<NativeTransitionHandler>[0]): boolean {
   if (event.target.uid !== event.currentTarget.uid) return false;
+
   return (
     event.params.animation_type === "transition-opacity" ||
     event.params.animation_name === "opacity"
@@ -104,16 +108,18 @@ export interface MenuRootProps
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-menu`에 menu recipe를 적용합니다. Root는 자식을 native `view`로 감쌉니다.
+ * Applies the menu recipe to `@seed-design/lynx-react-menu`. Root wraps its children in a native `view`.
  * Lynx menu supports native tap and accessibility semantics. It does not expose
  * web DOM focus, keyboard navigation, typeahead, `asChild`, or nested submenus.
  */
 export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) => {
   const { size: sizeProp = "medium", open, ...restProps } = props;
+
   const [variantProps, otherProps] = menu.splitVariantProps({
     ...restProps,
     size: sizeProp === "responsive" ? undefined : sizeProp,
   });
+
   const {
     children,
     className,
@@ -126,6 +132,7 @@ export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) =>
     matchReferenceWidth,
     ...nativeProps
   } = otherProps;
+
   const api = useMenu({
     open,
     defaultOpen,
@@ -136,12 +143,16 @@ export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) =>
     overflowPadding,
     matchReferenceWidth,
   });
+
   const { width: screenWidth } = useViewport();
+
   const resolvedSize =
     sizeProp === "responsive" && screenWidth !== undefined && screenWidth >= 1280
       ? "small"
       : (variantProps.size ?? "medium");
+
   const classes = menu({ size: resolvedSize, open: api.open, positioned: api.positioned });
+
   const styleValue = React.useMemo<MenuStyleContextValue>(
     () => ({ classes, size: resolvedSize }),
     [
@@ -172,6 +183,7 @@ export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) =>
     </MenuProvider>
   );
 });
+
 MenuRoot.displayName = "MenuRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -194,6 +206,7 @@ export const MenuTrigger: React.ForwardRefExoticComponent<
   const { children, "accessibility-label": accessibilityLabel, ...nativeProps } = props;
   const label = accessibilityLabel ?? getAccessibleText(children);
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -218,6 +231,7 @@ export const MenuTrigger: React.ForwardRefExoticComponent<
     </MenuTriggerPrimitive>
   );
 });
+
 MenuTrigger.displayName = "MenuTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -228,9 +242,9 @@ export interface MenuPositionerProps
     Pick<MenuPositionerPrimitiveProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * 화면 전체를 덮는 메뉴 레이어입니다. `container`가 없으면 Lynx view 안의 고정 native `view`로,
- * `container`를 지정하면 Lynx view 밖까지 덮는 native overlay로 렌더링합니다. `container`가 없을 때
- * 같은 화면의 형제 요소와의 순서는 recipe의 z-index `99`가 정합니다.
+ * Menu layer that covers the whole screen. Without `container`, it renders as a fixed native `view` inside the Lynx view;
+ * with `container`, it renders as a native overlay that also covers outside the Lynx view. Without `container`,
+ * the recipe's z-index `99` decides its order among siblings on the same screen.
  */
 export const MenuPositioner = React.forwardRef<unknown, MenuPositionerProps>((props, ref) => {
   const { className, ...positionerProps } = props;
@@ -244,6 +258,7 @@ export const MenuPositioner = React.forwardRef<unknown, MenuPositionerProps>((pr
     />
   );
 });
+
 MenuPositioner.displayName = "MenuPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -251,12 +266,13 @@ MenuPositioner.displayName = "MenuPositioner";
 export interface MenuContentProps extends LynxHostProps<"view"> {}
 
 /**
- * 위치를 계산해 표시하는 메뉴 표면입니다. `MenuPositioner` 안에 두고, 항목은 `MenuScrollArea` 안에 둡니다.
+ * Positioned menu surface. Place it inside `MenuPositioner`, and place items inside `MenuScrollArea`.
  */
 export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, ref) => {
   const { className, ...contentProps } = props;
   const { classes, size } = useMenuStyle("MenuContent");
   const { open, finishClose } = useMenuContext();
+
   const handleTransitionEnd = React.useCallback<NativeTransitionHandler>(
     (event) => {
       "background only";
@@ -279,11 +295,12 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
     />
   );
 });
+
 MenuContent.displayName = "MenuContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** `MenuContent` 안에서 긴 목록을 세로로 스크롤하는 viewport입니다. 그룹 사이에 구분선을 넣습니다. */
+/** Viewport inside `MenuContent` that scrolls long lists vertically. Inserts dividers between groups. */
 export interface MenuScrollAreaProps extends LynxHostProps<"scroll-view"> {}
 
 export const MenuScrollArea = React.forwardRef<unknown, MenuScrollAreaProps>((props, ref) => {
@@ -311,6 +328,7 @@ export const MenuScrollArea = React.forwardRef<unknown, MenuScrollAreaProps>((pr
     </scroll-view>
   );
 });
+
 MenuScrollArea.displayName = "MenuScrollArea";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -321,6 +339,7 @@ export const MenuGroup = React.forwardRef<unknown, MenuGroupProps>((props, ref) 
   const { children, className, ...nativeProps } = props;
   const { classes } = useMenuStyle("MenuGroup");
   const position = React.useContext(MenuGroupPositionContext);
+
   return (
     <MenuGroupPrimitive
       {...(ref ? { ref } : {})}
@@ -334,6 +353,7 @@ export const MenuGroup = React.forwardRef<unknown, MenuGroupProps>((props, ref) 
     </MenuGroupPrimitive>
   );
 });
+
 MenuGroup.displayName = "MenuGroup";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -343,6 +363,7 @@ export interface MenuGroupLabelProps extends LynxHostProps<"text"> {}
 export const MenuGroupLabel = React.forwardRef<unknown, MenuGroupLabelProps>((props, ref) => {
   const { className, ...labelProps } = props;
   const { classes } = useMenuStyle("MenuGroupLabel");
+
   return (
     <MenuGroupLabelPrimitive
       {...(ref ? { ref } : {})}
@@ -351,6 +372,7 @@ export const MenuGroupLabel = React.forwardRef<unknown, MenuGroupLabelProps>((pr
     />
   );
 });
+
 MenuGroupLabel.displayName = "MenuGroupLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -362,6 +384,7 @@ export interface MenuItemProps extends MenuItemPublicVariantProps, LynxHostProps
 export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) => {
   const [variantProps, otherProps] = menuItem.splitVariantProps(props);
   const { disabled, tone = "neutral" } = variantProps;
+
   const {
     children,
     className,
@@ -372,8 +395,10 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = otherProps;
+
   const size = React.useContext(MenuSizeContext);
   if (!size) throw new Error("<MenuItem/> must be rendered inside <MenuRoot/>.");
+
   const api = useMenuItem({
     disabled,
     bindtap,
@@ -382,16 +407,20 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   });
+
   // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: api.disabled,
   });
-  // 하위 Body·Label·Description이 구독하므로 값이 같으면 같은 객체를 유지한다.
+
+  // Body, Label, and Description subscribe to this, so keep the same object while the values are equal.
   const classes = React.useMemo(
     () => menuItem({ size, tone, disabled: api.disabled, pressed }),
     [size, tone, api.disabled, pressed],
   );
+
   const iconSlots = React.useMemo(
     () => ({
       classNames: { prefixIcon: classes.prefixIcon, suffixIcon: classes.suffixIcon },
@@ -422,6 +451,7 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     </MenuItemClassNamesContext.Provider>
   );
 });
+
 MenuItem.displayName = "MenuItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -431,6 +461,7 @@ export interface MenuItemBodyProps extends LynxHostProps<"view"> {}
 export const MenuItemBody = React.forwardRef<unknown, MenuItemBodyProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const classes = useMenuItemClassNames("MenuItemBody");
+
   return (
     <view
       {...(ref ? { ref: ref as LynxViewRef } : {})}
@@ -441,6 +472,7 @@ export const MenuItemBody = React.forwardRef<unknown, MenuItemBodyProps>((props,
     </view>
   );
 });
+
 MenuItemBody.displayName = "MenuItemBody";
 
 export interface MenuItemLabelProps extends LynxHostProps<"text"> {}
@@ -448,6 +480,7 @@ export interface MenuItemLabelProps extends LynxHostProps<"text"> {}
 export const MenuItemLabel = React.forwardRef<unknown, MenuItemLabelProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const classes = useMenuItemClassNames("MenuItemLabel");
+
   return (
     <text
       {...(ref ? { ref: ref as LynxTextRef } : {})}
@@ -458,6 +491,7 @@ export const MenuItemLabel = React.forwardRef<unknown, MenuItemLabelProps>((prop
     </text>
   );
 });
+
 MenuItemLabel.displayName = "MenuItemLabel";
 
 export interface MenuItemDescriptionProps extends LynxHostProps<"text"> {}
@@ -466,6 +500,7 @@ export const MenuItemDescription = React.forwardRef<unknown, MenuItemDescription
   (props, ref) => {
     const { children, className, ...nativeProps } = props;
     const classes = useMenuItemClassNames("MenuItemDescription");
+
     return (
       <text
         {...(ref ? { ref: ref as LynxTextRef } : {})}
@@ -477,6 +512,7 @@ export const MenuItemDescription = React.forwardRef<unknown, MenuItemDescription
     );
   },
 );
+
 MenuItemDescription.displayName = "MenuItemDescription";
 
 export { PrefixIcon as MenuPrefixIcon, SuffixIcon as MenuSuffixIcon };

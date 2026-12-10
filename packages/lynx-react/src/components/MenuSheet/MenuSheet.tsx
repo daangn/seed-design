@@ -133,6 +133,7 @@ export const MenuSheetRoot: LynxForwardRefComponent<BottomSheetRootRef, MenuShee
       </ClassNamesProvider>
     );
   });
+
 MenuSheetRoot.displayName = "MenuSheetRoot";
 
 export interface MenuSheetTriggerProps extends LynxHostProps<"view"> {}
@@ -144,6 +145,7 @@ export const MenuSheetTrigger: LynxForwardRefComponent<unknown, MenuSheetTrigger
   const { children, className, "accessibility-label": accessibilityLabel, ...nativeProps } = props;
   const label = accessibilityLabel ?? getAccessibleText(children);
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -152,6 +154,7 @@ export const MenuSheetTrigger: LynxForwardRefComponent<unknown, MenuSheetTrigger
   ) {
     console.warn("MenuSheetTrigger: `accessibility-label` is required when children have no text.");
   }
+
   const { triggerProps } = useBottomSheetTrigger();
 
   return (
@@ -177,13 +180,14 @@ export const MenuSheetTrigger: LynxForwardRefComponent<unknown, MenuSheetTrigger
     </view>
   );
 });
+
 MenuSheetTrigger.displayName = "MenuSheetTrigger";
 
 export interface MenuSheetPositionerProps extends HeadlessBottomSheetPositionerProps {}
 
 /**
- * Backdrop/Content를 담는 레이어입니다. `container`를 지정하면 native overlay에 렌더링하고,
- * `SeedProvider`의 `windowSafeAreaInsets`가 있으면 하위 트리의 safe area로 그 값을 씁니다.
+ * Layer that holds Backdrop/Content. With `container`, it renders into a native overlay, and
+ * uses `SeedProvider`'s `windowSafeAreaInsets`, when set, as the safe area for its subtree.
  */
 export function MenuSheetPositioner(props: MenuSheetPositionerProps) {
   const classNames = useClassNames();
@@ -197,6 +201,7 @@ export function MenuSheetPositioner(props: MenuSheetPositionerProps) {
     </OverlaySafeAreaProvider>
   );
 }
+
 MenuSheetPositioner.displayName = "MenuSheetPositioner";
 
 export interface MenuSheetBackdropProps extends HeadlessBottomSheetBackdropProps {}
@@ -211,6 +216,7 @@ export function MenuSheetBackdrop(props: MenuSheetBackdropProps) {
     />
   );
 }
+
 MenuSheetBackdrop.displayName = "MenuSheetBackdrop";
 
 export interface MenuSheetContentProps
@@ -234,8 +240,10 @@ export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContent
     exitAnimation,
     ...contentProps
   } = props;
+
   const classNames = useClassNames();
   const { skipAnimation, layerSize } = useBottomSheetContext();
+
   const { safeAreaInsetTop, safeAreaInsetRight, safeAreaInsetBottom, safeAreaInsetLeft } =
     useSafeArea();
 
@@ -283,6 +291,7 @@ export const MenuSheetContent: LynxForwardRefComponent<unknown, MenuSheetContent
     </ContentLabelAlignContext.Provider>
   );
 });
+
 MenuSheetContent.displayName = "MenuSheetContent";
 
 export interface MenuSheetHandleProps extends BottomSheetHandleProps {}
@@ -290,6 +299,7 @@ export interface MenuSheetHandleProps extends BottomSheetHandleProps {}
 export function MenuSheetHandle(props: MenuSheetHandleProps) {
   return <BottomSheetHandle {...props} />;
 }
+
 MenuSheetHandle.displayName = "MenuSheetHandle";
 
 export interface MenuSheetSlotProps extends LynxHostProps<"view"> {}
@@ -370,6 +380,7 @@ export const MenuSheetList: LynxForwardRefComponent<unknown, MenuSheetListProps>
     </scroll-view>
   );
 });
+
 MenuSheetList.displayName = "MenuSheetList";
 
 export type MenuSheetLabelAlign = "left" | "center";
@@ -406,6 +417,7 @@ export const MenuSheetGroup: LynxForwardRefComponent<unknown, MenuSheetGroupProp
     </GroupLabelAlignContext.Provider>
   );
 });
+
 MenuSheetGroup.displayName = "MenuSheetGroup";
 
 export interface MenuSheetFooterProps extends MenuSheetSlotProps {}
@@ -424,8 +436,10 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
       "main-thread:bindtap": userMainThreadBindtap,
       ...nativeProps
     } = props;
+
     const { skipAnimation } = useBottomSheetContext();
     const { closeButtonProps } = useBottomSheetCloseButton({ bindtap });
+
     const {
       pressed: _pressed,
       bindtouchstart,
@@ -437,6 +451,7 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
       onTap: closeButtonProps.bindtap,
       mainThreadOnTap: userMainThreadBindtap,
     });
+
     const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
     const classNames = menuSheet({ skipAnimation, closeButtonPressed: pressed });
 
@@ -461,6 +476,7 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
       </view>
     );
   });
+
 MenuSheetCloseButton.displayName = "MenuSheetCloseButton";
 
 export type MenuSheetItemTone = NonNullable<MenuSheetItemVariantProps["tone"]>;
@@ -479,15 +495,17 @@ const MenuSheetItemContext = React.createContext<MenuSheetItemContextValue | nul
 
 function useMenuSheetItemContext(): MenuSheetItemContextValue {
   const context = React.useContext(MenuSheetItemContext);
+
   if (!context) {
     throw new Error("MenuSheet item slots must be used within MenuSheetItem.");
   }
+
   return context;
 }
 
 /**
- * 사용자 작업만 실행하며 시트를 닫지 않습니다. 작업 뒤 닫으려면 제어 상태에서는 `open`을 바꾸고, 비제어 상태에서는
- * Root ref의 `close()`를 호출하세요.
+ * Runs only the user action and does not close the sheet. To close afterwards, change `open` when controlled, or
+ * call `close()` on the Root ref when uncontrolled.
  */
 export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps> = forwardRef<
   unknown,
@@ -502,10 +520,12 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
     "main-thread:bindtap": userMainThreadBindtap,
     ...nativeProps
   } = props;
+
   const groupLabelAlign = React.useContext(GroupLabelAlignContext);
   const contentLabelAlign = React.useContext(ContentLabelAlignContext);
   const { isLast } = React.useContext(MenuSheetItemPositionContext);
   const resolvedLabelAlign = labelAlign ?? groupLabelAlign ?? contentLabelAlign ?? "left";
+
   const {
     pressed: _pressed,
     bindtouchstart,
@@ -517,8 +537,10 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
     onTap: userBindtap,
     mainThreadOnTap: userMainThreadBindtap,
   });
+
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
   const classNames = menuSheetItem({ tone, labelAlign: resolvedLabelAlign, pressed });
+
   const itemContext = React.useMemo<MenuSheetItemContextValue>(
     () => ({ classNames }),
     [classNames],
@@ -565,6 +587,7 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
     </MenuSheetItemContext.Provider>
   );
 });
+
 MenuSheetItem.displayName = "MenuSheetItem";
 
 export interface MenuSheetItemContentProps extends LynxHostProps<"view"> {}
@@ -583,6 +606,7 @@ export const MenuSheetItemContent: LynxForwardRefComponent<unknown, MenuSheetIte
       </view>
     );
   });
+
 MenuSheetItemContent.displayName = "MenuSheetItemContent";
 
 export interface MenuSheetItemLabelProps extends LynxHostProps<"text"> {}
@@ -601,6 +625,7 @@ export const MenuSheetItemLabel: LynxForwardRefComponent<unknown, MenuSheetItemL
       </text>
     );
   });
+
 MenuSheetItemLabel.displayName = "MenuSheetItemLabel";
 
 export interface MenuSheetItemDescriptionProps extends LynxHostProps<"text"> {}
@@ -621,4 +646,5 @@ export const MenuSheetItemDescription: LynxForwardRefComponent<
     </text>
   );
 });
+
 MenuSheetItemDescription.displayName = "MenuSheetItemDescription";

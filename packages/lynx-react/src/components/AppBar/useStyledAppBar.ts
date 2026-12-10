@@ -26,6 +26,7 @@ export interface StyledAppBarContextValue extends UseAppBarReturn {
 function getDefaultAppBarTheme(): AppBarTheme {
   const globalSystemInfo = (globalThis as typeof globalThis & { SystemInfo?: LynxSystemInfo })
     .SystemInfo;
+
   const systemInfo =
     globalSystemInfo ?? (typeof SystemInfo === "undefined" ? undefined : SystemInfo);
 
@@ -50,17 +51,19 @@ export function getMainLayoutStyle(
   };
 }
 
-/** Headless AppBar 상태에 platform 기본 theme과 theme별 root 배치를 더한다. */
+/** Adds the platform default theme and per-theme root layout to the headless AppBar state. */
 export function useStyledAppBar(variantProps: AppBarVariantProps) {
   const api = useAppBar();
   const theme = variantProps.theme ?? getDefaultAppBarTheme();
   const resolvedVariantProps: AppBarVariantProps = { ...variantProps, theme };
+
   const rootLayoutStyle: AppBarStyleObject = {
     height: `calc(${topNavigationVars.base.enabled.root.height} + ${api.safeAreaInsetTop})`,
     paddingTop: api.safeAreaInsetTop,
     paddingLeft: `calc(${ROOT_PADDING_X}px + ${api.safeAreaInsetLeft})`,
     paddingRight: `calc(${ROOT_PADDING_X}px + ${api.safeAreaInsetRight})`,
   };
+
   const sharedVariantProps = React.useMemo<SharedAppBarVariantProps>(
     () => ({
       theme,
@@ -69,6 +72,7 @@ export function useStyledAppBar(variantProps: AppBarVariantProps) {
     }),
     [theme, variantProps.tone, variantProps.transitionStyle],
   );
+
   const contextValue = React.useMemo<StyledAppBarContextValue>(
     () => ({ ...api, sharedVariantProps }),
     [api, sharedVariantProps],
@@ -83,8 +87,10 @@ export function useStyledAppBar(variantProps: AppBarVariantProps) {
 
 export function useStyledAppBarContext(consumer: string): StyledAppBarContextValue {
   const context = useAppBarContext();
+
   if (!("sharedVariantProps" in context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <AppBarRoot/>.`);
   }
+
   return context as StyledAppBarContextValue;
 }

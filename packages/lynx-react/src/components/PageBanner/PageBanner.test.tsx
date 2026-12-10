@@ -22,6 +22,7 @@ function getPageBannerRoot() {
   if (root.classList.contains("seed-page-banner__root")) return root;
 
   const pageBannerRoot = root.querySelector<HTMLElement>(".seed-page-banner__root");
+
   if (!pageBannerRoot) {
     throw new Error("Expected PageBanner root to exist.");
   }
@@ -39,6 +40,7 @@ describe("PageBanner", () => {
         <PageBanner.CloseButton accessibility-label="Close" />
       </PageBanner.Root>,
     );
+
     const root = getPageBannerRoot();
     const background = root.querySelector(".seed-page-banner__background");
     const scaleContent = root.querySelector(".seed-page-banner__scaleContent");
@@ -48,6 +50,7 @@ describe("PageBanner", () => {
     expect(root.querySelector(".seed-page-banner__closeButton")?.parentElement).toBe(root);
     expect(root).not.toHaveAttribute("extendSafeAreaX");
     fireEvent.touchstart(root, {});
+
     expect(background).toHaveClass(
       "seed-page-banner__background--tone_magic-variant_weak-pressed_true-interactive_true",
     );
@@ -57,6 +60,7 @@ describe("PageBanner", () => {
         <PageBanner.Description>Body</PageBanner.Description>
       </PageBanner.Root>,
     );
+
     expect(getPageBannerRoot().querySelector(".seed-page-banner__background")).toBeNull();
   });
 
@@ -79,6 +83,7 @@ describe("PageBanner", () => {
     const closeButton = root.querySelector(".seed-page-banner__closeButton");
     expect(closeButton?.parentElement).toBe(root);
     expect(closeButton).toHaveAttribute("flatten", "false");
+
     expect(root.querySelector(".seed-page-banner__button")).toHaveAttribute(
       "accessibility-traits",
       "button",
@@ -104,6 +109,7 @@ describe("PageBanner", () => {
     expect(root).toHaveAttribute("accessibility-traits", "button");
 
     fireEvent.touchstart(root, {});
+
     expect(root).toHaveClass(
       "seed-page-banner__root--tone_positive-variant_solid-pressed_true-interactive_true",
     );
@@ -125,6 +131,7 @@ describe("PageBanner", () => {
         </React.Fragment>
       </PageBanner.Root>,
     );
+
     const root = getPageBannerRoot();
     const target = root.querySelector(".seed-page-banner__scaleContent");
     const close = root.querySelector(".seed-page-banner__closeButton");
@@ -139,6 +146,7 @@ describe("PageBanner", () => {
   it("measures the action text itself and prevents action taps from reaching the banner", () => {
     const onBanner = rs.fn();
     const onAction = rs.fn();
+
     render(
       <PageBanner.Root bindtap={onBanner}>
         <PageBanner.Content>
@@ -146,6 +154,7 @@ describe("PageBanner", () => {
         </PageBanner.Content>
       </PageBanner.Root>,
     );
+
     const root = getPageBannerRoot();
     const action = root.querySelector(".seed-page-banner__button") as HTMLElement;
     expect(action).toHaveAttribute("flatten", "false");
@@ -158,6 +167,7 @@ describe("PageBanner", () => {
   it("does not activate the banner when its independent close action is tapped", () => {
     const onBanner = rs.fn();
     const onDismiss = rs.fn();
+
     render(
       <PageBanner.Root open bindtap={onBanner} onDismiss={onDismiss}>
         <PageBanner.Content>
@@ -166,10 +176,13 @@ describe("PageBanner", () => {
         <PageBanner.CloseButton accessibility-label="Close" />
       </PageBanner.Root>,
     );
+
     const root = getPageBannerRoot();
+
     fireEvent.tap(root.querySelector(".seed-page-banner__closeButton") as HTMLElement, {
       eventType: "catchEvent",
     });
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(onBanner).not.toHaveBeenCalled();
   });
@@ -180,6 +193,7 @@ describe("PageBanner", () => {
         "main thread";
         runOnBackground(report)();
       }
+
       return (
         <PageBanner.Root open bindtap={() => {}}>
           <PageBanner.Content>
@@ -192,11 +206,14 @@ describe("PageBanner", () => {
         </PageBanner.Root>
       );
     }
+
     const report = rs.fn();
+
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
     });
+
     await waitSchedule();
     const root = container.querySelector(".seed-page-banner__root");
     const close = container.querySelector(".seed-page-banner__closeButton");
@@ -263,6 +280,7 @@ describe("PageBanner", () => {
         </PageBanner.Content>
       </PageBanner.Root>,
     );
+
     expect(getPageBannerRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:PageBanner;tone=neutral;variant=weak",
@@ -275,6 +293,7 @@ describe("PageBanner", () => {
         </PageBanner.Content>
       </PageBanner.Root>,
     );
+
     expect(getPageBannerRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:PageBanner;tone=critical;variant=solid",
@@ -287,6 +306,7 @@ describe("PageBanner", () => {
         </PageBanner.Content>
       </PageBanner.Root>,
     );
+
     expect(getPageBannerRoot()).toHaveAttribute("ios-platform-accessibility-id", "notice-banner");
   });
 });

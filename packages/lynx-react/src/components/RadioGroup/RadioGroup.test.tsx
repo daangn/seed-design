@@ -13,6 +13,7 @@ function getItems(container: HTMLElement) {
 describe("RadioGroup", () => {
   it("exposes group and item accessibility defaults while preserving selection", () => {
     const onValueChange = rs.fn();
+
     const { container } = render(
       <RadioGroupField.Root
         accessibility-label="과일"
@@ -29,6 +30,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const root = container.firstElementChild;
     const [apple, banana] = getItems(container);
 
@@ -68,6 +70,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const [apple, banana] = getItems(container);
     const appleLabel = apple.querySelector(".seed-radio__label");
     const bananaLabel = banana.querySelector(".seed-radio__label");
@@ -76,6 +79,7 @@ describe("RadioGroup", () => {
       "accessibility-element",
       "false",
     );
+
     expect(apple).toHaveAttribute("accessibility-label", "사과");
     expect(appleLabel).toHaveAttribute("accessibility-element", "false");
     expect(appleLabel).toHaveAttribute("accessibility-elements-hidden", "true");
@@ -87,9 +91,11 @@ describe("RadioGroup", () => {
 
   it("warns only when an exposed item has no accessible name", () => {
     const accessibilityWarnings = rs.fn();
+
     const warn = rs.spyOn(console, "warn").mockImplementation((message) => {
       if (String(message).startsWith("RadioGroupItem:")) accessibilityWarnings();
     });
+
     try {
       const { container, rerender } = render(
         <RadioGroupField.Root>
@@ -98,6 +104,7 @@ describe("RadioGroup", () => {
           </RadioGroup.Item>
         </RadioGroupField.Root>,
       );
+
       expect(getItems(container)[0]).not.toHaveAttribute("accessibility-label");
       expect(accessibilityWarnings).toHaveBeenCalled();
       accessibilityWarnings.mockClear();
@@ -107,6 +114,7 @@ describe("RadioGroup", () => {
           <RadioGroup.Item value="apple" accessibility-element={false} />
         </RadioGroupField.Root>,
       );
+
       expect(accessibilityWarnings).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
@@ -115,6 +123,7 @@ describe("RadioGroup", () => {
 
   it("exposes disabled state and allows accessibility overrides", () => {
     const onValueChange = rs.fn();
+
     const { container, rerender } = render(
       <RadioGroupField.Root disabled onValueChange={onValueChange}>
         <RadioGroup.Root>
@@ -122,6 +131,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const root = container.firstElementChild;
     const [disabledItem] = getItems(container);
 
@@ -150,6 +160,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const overriddenRoot = container.firstElementChild;
     const [overriddenItem] = getItems(container);
 
@@ -182,32 +193,39 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const [apple, banana] = getItems(container);
 
     expect(container.firstElementChild).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Field",
     );
+
     expect(container.querySelector(".seed-field-label__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:FieldLabel;weight=medium",
     );
+
     expect(container.querySelector(".seed-radio-group__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:RadioGroup",
     );
+
     expect(apple).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Radio;weight=regular;size=medium",
     );
+
     expect(apple.querySelector(".seed-radiomark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Radiomark;tone=brand;size=medium",
     );
+
     expect(banana).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Radio;weight=bold;size=large",
     );
+
     expect(banana.querySelector(".seed-radiomark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Radiomark;tone=neutral;size=large",
@@ -228,17 +246,21 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       </RadioGroupField.Root>,
     );
+
     const [apple] = getItems(container);
 
     expect(container.firstElementChild).toHaveAttribute(
       "ios-platform-accessibility-id",
       "fruit-field",
     );
+
     expect(container.querySelector(".seed-radio-group__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "fruit-group",
     );
+
     expect(apple).toHaveAttribute("ios-platform-accessibility-id", "fruit-apple");
+
     expect(apple.querySelector(".seed-radiomark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "fruit-apple-mark",

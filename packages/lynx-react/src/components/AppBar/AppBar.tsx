@@ -40,6 +40,7 @@ const textButtonSeedTagSpec = { name: "TopNavigationTextButton", axes: [], defau
 
 const { ClassNamesProvider: AppBarClassNamesProvider, useClassNames: useAppBarRecipeClassNames } =
   createSlotRecipeContext(appBar);
+
 const {
   ClassNamesProvider: AppBarMainClassNamesProvider,
   useClassNames: useAppBarMainRecipeClassNames,
@@ -64,7 +65,7 @@ function useAppBarMainClassNames(consumer: string): AppBarMainClassNames {
 }
 
 /**
- * 아이콘·텍스트 버튼의 bleed 보정 방향. `leading`은 왼쪽, `trailing`은 오른쪽, `both`는 양쪽.
+ * Side on which icon and text buttons compensate for bleed: `leading` is left, `trailing` is right, `both` is both sides.
  */
 export type AppBarEdge = "leading" | "trailing" | "both";
 
@@ -73,14 +74,17 @@ const AppBarEdgeContext = React.createContext<AppBarEdge | undefined>(undefined)
 /** Fragments and arrays do not create layout boxes; retain their keys and nesting. */
 function countEdgeChildren(children: React.ReactNode): number {
   if (children == null || children === "" || typeof children === "boolean") return 0;
+
   if (Array.isArray(children))
     return children.reduce((count, child) => count + countEdgeChildren(child), 0);
+
   if (
     React.isValidElement<{ children?: React.ReactNode }>(children) &&
     children.type === React.Fragment
   ) {
     return countEdgeChildren(children.props.children);
   }
+
   return 1;
 }
 
@@ -93,6 +97,7 @@ function provideEdgeToChildren(children: React.ReactNode): React.ReactNode {
   function visit(child: React.ReactNode): React.ReactNode {
     if (child == null || child === "" || typeof child === "boolean") return child;
     if (Array.isArray(child)) return child.map(visit);
+
     if (
       React.isValidElement<{ children?: React.ReactNode }>(child) &&
       child.type === React.Fragment
@@ -101,6 +106,7 @@ function provideEdgeToChildren(children: React.ReactNode): React.ReactNode {
     }
 
     const childIndex = index++;
+
     const edge =
       childIndex === 0
         ? childIndex === lastIndex
@@ -109,10 +115,13 @@ function provideEdgeToChildren(children: React.ReactNode): React.ReactNode {
         : childIndex === lastIndex
           ? "trailing"
           : undefined;
+
     if (!React.isValidElement(child)) return child;
+
     // Native boxes and custom slots own their layout; do not pass an automatic edge into them.
     const automaticEdge =
       typeof child.type !== "string" && child.type !== AppBarSlot ? edge : undefined;
+
     return (
       <AppBarEdgeContext.Provider key={child.key} value={automaticEdge}>
         {child}
@@ -165,6 +174,7 @@ export const AppBarRoot = React.forwardRef<unknown, AppBarRootProps>((props, ref
     </AppBarProvider>
   );
 });
+
 AppBarRoot.displayName = "AppBarRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -185,6 +195,7 @@ export const AppBarLeft = React.forwardRef<unknown, AppBarLeftProps>((props, ref
     </view>
   );
 });
+
 AppBarLeft.displayName = "AppBarLeft";
 
 export interface AppBarRightProps extends LynxHostProps<"view"> {}
@@ -203,6 +214,7 @@ export const AppBarRight = React.forwardRef<unknown, AppBarRightProps>((props, r
     </view>
   );
 });
+
 AppBarRight.displayName = "AppBarRight";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -212,10 +224,12 @@ export interface AppBarMainProps extends AppBarMainVariantProps, LynxHostProps<"
 export const AppBarMain = React.forwardRef<unknown, AppBarMainProps>((props, ref) => {
   const context = useStyledAppBarContext("AppBarMain");
   const { sharedVariantProps } = context;
+
   const [variantProps, otherProps] = appBarMain.splitVariantProps({
     ...sharedVariantProps,
     ...props,
   });
+
   const resolvedTheme = variantProps.theme ?? "cupertino";
   const classNames = appBarMain(variantProps);
   const { children, className, ...nativeProps } = otherProps;
@@ -235,6 +249,7 @@ export const AppBarMain = React.forwardRef<unknown, AppBarMainProps>((props, ref
     </AppBarMainClassNamesProvider>
   );
 });
+
 AppBarMain.displayName = "AppBarMain";
 
 export interface AppBarTitleProps extends LynxHostProps<"text"> {}
@@ -252,6 +267,7 @@ export const AppBarTitle = React.forwardRef<unknown, AppBarTitleProps>((props, r
     </text>
   );
 });
+
 AppBarTitle.displayName = "AppBarTitle";
 
 export interface AppBarSubtitleProps extends LynxHostProps<"text"> {}
@@ -269,6 +285,7 @@ export const AppBarSubtitle = React.forwardRef<unknown, AppBarSubtitleProps>((pr
     </text>
   );
 });
+
 AppBarSubtitle.displayName = "AppBarSubtitle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -276,8 +293,8 @@ AppBarSubtitle.displayName = "AppBarSubtitle";
 export interface AppBarIconButtonProps extends LynxHostProps<"view"> {
   icon?: React.ReactElement<LynxIconElementProps>;
   /**
-   * 슬롯의 첫·마지막 자식이 아이콘 버튼이면 해당 방향을, 유일한 자식이면 양쪽을 자동 보정한다.
-   * 명시하면 `AppBarLeft` / `AppBarRight`에서 감지한 자동 보정 방향을 덮어쓴다.
+   * Compensates automatically on the matching side when the button is the first or last child of its slot, and on both sides when it is the only child.
+   * An explicit value overrides the side detected by `AppBarLeft` / `AppBarRight`.
    */
   edge?: AppBarEdge;
 }
@@ -293,12 +310,15 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
+
   const classNames = useAppBarClassNames("AppBarIconButton");
+
   const { iconButtonProps } = useAppBarIconButton({
     "accessibility-element": accessibilityElement,
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   });
+
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
   const automaticEdge = React.useContext(AppBarEdgeContext);
   const resolvedEdge = edge ?? automaticEdge;
@@ -329,18 +349,19 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
     </view>
   );
 });
+
 AppBarIconButton.displayName = "AppBarIconButton";
 
 export interface AppBarTextButtonProps extends LynxHostProps<"view"> {
   /**
-   * tap 핸들러(`bindtap`·`catchtap`과 capture·main-thread 변형)와 눌림 피드백을 막고 비활성 색상을 적용한다.
-   * `accessibility-traits`를 따로 주지 않으면 `"disabled"`로 알린다.
+   * Blocks tap handlers (`bindtap`, `catchtap`, and their capture and main-thread variants) and press feedback, and applies the disabled color.
+   * Announces `"disabled"` unless `accessibility-traits` is given.
    * @default false
    */
   disabled?: boolean;
   /**
-   * 슬롯의 첫·마지막 자식이 텍스트 버튼이면 해당 방향을, 유일한 자식이면 양쪽을 자동 보정한다.
-   * 명시하면 `AppBarLeft` / `AppBarRight`에서 감지한 자동 보정 방향을 덮어쓴다.
+   * Compensates automatically on the matching side when the button is the first or last child of its slot, and on both sides when it is the only child.
+   * An explicit value overrides the side detected by `AppBarLeft` / `AppBarRight`.
    */
   edge?: AppBarEdge;
 }
@@ -364,6 +385,7 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
     "accessibility-traits": accessibilityTraits = disabled ? "disabled" : "button",
     ...nativeProps
   } = props;
+
   const classNames = useAppBarClassNames("AppBarTextButton");
   const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
   const automaticEdge = React.useContext(AppBarEdgeContext);
@@ -405,11 +427,12 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
     </view>
   );
 });
+
 AppBarTextButton.displayName = "AppBarTextButton";
 
 export interface AppBarSlotProps extends LynxHostProps<"view"> {
   /**
-   * @internal 커스텀 슬롯에서는 bleed 보정을 적용하지 않는다. 전달된 값은 native 속성에서 제외한다.
+   * @internal Custom slots do not apply bleed compensation. The value is stripped from native attributes.
    */
   edge?: AppBarEdge;
 }
@@ -429,4 +452,5 @@ export const AppBarSlot = React.forwardRef<unknown, AppBarSlotProps>((props, ref
     </AppBarEdgeContext.Provider>
   );
 });
+
 AppBarSlot.displayName = "AppBarSlot";
