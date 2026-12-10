@@ -59,7 +59,14 @@ describe("primitive builder", () => {
     const instance = lynx.create({ open: false, label: "a" });
 
     instance.setOptions({ open: true });
-    expect(instance.resolve({ open: true })).toEqual({ open: true, mounted: true, openEpoch: 1 });
+
+    expect(instance.resolve({ open: true })).toEqual({
+      open: true,
+      mounted: true,
+      phase: "entering",
+      openEpoch: 1,
+    });
+
     expect(instance.version()).toBe(0);
     instance.syncControlled();
     expect(instance.version()).toBe(1);
