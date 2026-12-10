@@ -125,6 +125,7 @@ function useSliderState({
       if (isDragging || isPointerDown) {
         setActiveThumbIndex(changedIndex);
       }
+
       // Only update openThumbIndex during actual drag — setting it on a
       // track click (isPointerDown && !isDragging) causes hover-mode
       // indicator to flash because openThumbIndex triggers visibility.
@@ -357,11 +358,13 @@ export function useSlider({
 
   const visibleIndicatorIndices = useMemo(() => {
     const indices = new Set<number>();
+
     for (let i = 0; i < api.values.length; i++) {
       if (api.focusVisibleThumbIndex === i) {
         indices.add(i);
         continue;
       }
+
       switch (resolvedTrigger) {
         case "hover":
           if (
@@ -370,14 +373,17 @@ export function useSlider({
           ) {
             indices.add(i);
           }
+
           break;
         case "active":
           if (api.isDragging && api.valueIndexToChangeRef.current === i) {
             indices.add(i);
           }
+
           break;
       }
     }
+
     return indices;
   }, [
     api.values.length,
@@ -392,9 +398,11 @@ export function useSlider({
 
     api.setShownIndicators((prev) => {
       const next = new Set(prev);
+
       for (const index of visibleIndicatorIndices) {
         next.add(index);
       }
+
       return next.size === prev.size ? prev : next;
     });
   }, [visibleIndicatorIndices, api.setShownIndicators]);
@@ -472,6 +480,7 @@ export function useSlider({
           if (readOnly) {
             // focus closest thumb
             const closestIndex = api.getClosestThumbIndex(api.getRatioFromPointer(event.clientX));
+
             api.thumbRefsMap.current
               .get(closestIndex)
               ?.focus({ focusVisible: false } as FocusOptions);
@@ -527,8 +536,10 @@ export function useSlider({
           // This prevents flicker when transitioning from drag to hover
           if (api.isDragging && event.clientX !== undefined && api.activeThumbIndex !== null) {
             const thumbElement = api.thumbRefsMap.current.get(api.activeThumbIndex);
+
             if (thumbElement) {
               const rect = thumbElement.getBoundingClientRect();
+
               const isOverThumb =
                 event.clientX >= rect.left &&
                 event.clientX <= rect.right &&
@@ -728,12 +739,14 @@ export function useSlider({
           // pointer interactions — state updates are batched and may not
           // be flushed when focus fires synchronously from .focus() calls
           if (api.pointerInteractingRef.current) return;
+
           if (isFocusVisibleSupported && event.target.matches(":focus-visible")) {
             api.setFocusVisibleThumbIndex(index);
           }
         },
         onBlur: () => {
           api.pointerInteractingRef.current = false;
+
           if (api.focusVisibleThumbIndex === index) {
             api.setFocusVisibleThumbIndex(null);
           }

@@ -76,6 +76,7 @@ export const SliderRoot = React.forwardRef<HTMLDivElement, SliderRootProps>(
     );
   },
 );
+
 SliderRoot.displayName = "SliderRoot";
 
 export interface SliderRangeProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -85,6 +86,7 @@ export const SliderRange = React.forwardRef<HTMLDivElement, SliderRangeProps>((p
 
   return <Primitive.div ref={ref} {...mergeProps(rangeProps, props)} />;
 });
+
 SliderRange.displayName = "SliderRange";
 
 export interface SliderThumbProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
@@ -101,6 +103,7 @@ export const SliderThumb = React.forwardRef<HTMLDivElement, SliderThumbProps>(
     return <Primitive.div ref={composedRef} {...mergeProps(thumbProps, props)} />;
   },
 );
+
 SliderThumb.displayName = "SliderThumb";
 
 export interface SliderHiddenInputProps
@@ -116,6 +119,7 @@ export const SliderHiddenInput = React.forwardRef<HTMLInputElement, SliderHidden
     return <Primitive.input ref={ref} {...mergeProps(hiddenInputProps, props)} />;
   },
 );
+
 SliderHiddenInput.displayName = "SliderHiddenInput";
 
 export interface SliderTickProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
@@ -130,6 +134,7 @@ export const SliderTick = React.forwardRef<HTMLDivElement, SliderTickProps>(
     return <Primitive.div ref={ref} {...mergeProps(tickProps, props)} />;
   },
 );
+
 SliderTick.displayName = "SliderTick";
 
 export interface SliderMarkerProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
@@ -144,6 +149,7 @@ export const SliderMarker = React.forwardRef<HTMLDivElement, SliderMarkerProps>(
     return <Primitive.div ref={ref} {...mergeProps(markerProps, props)} />;
   },
 );
+
 SliderMarker.displayName = "SliderMarker";
 
 export interface SliderValueIndicatorRootProps
@@ -162,6 +168,7 @@ export const SliderValueIndicatorRoot = React.forwardRef<
 
   return <Primitive.div ref={composedRef} {...mergeProps(rootProps, props)} />;
 });
+
 SliderValueIndicatorRoot.displayName = "SliderValueIndicatorRoot";
 
 export interface SliderValueIndicatorLabelProps
@@ -178,4 +185,5 @@ export const SliderValueIndicatorLabel = React.forwardRef<
 
   return <Primitive.span ref={ref} {...mergeProps(labelProps, props)} />;
 });
+
 SliderValueIndicatorLabel.displayName = "SliderValueIndicatorLabel";

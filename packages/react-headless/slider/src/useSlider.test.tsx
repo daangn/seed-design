@@ -54,6 +54,7 @@ interface ControlledSliderProps extends Omit<UseSliderProps, "values" | "onValue
 
 const ControlledSlider = (props: ControlledSliderProps) => {
   const [values, setValues] = React.useState(props.defaultValues || [0]);
+
   const handleValuesChange = (newValues: number[]) => {
     setValues(newValues);
   };
@@ -81,9 +82,11 @@ describe("useSlider", () => {
   };
 
   window.HTMLElement.prototype.setPointerCapture = mock(() => {});
+
   window.HTMLElement.prototype.hasPointerCapture = mock(
     () => {},
   ) as unknown as typeof window.HTMLElement.prototype.hasPointerCapture;
+
   window.HTMLElement.prototype.releasePointerCapture = mock(() => {});
 
   afterAll(() => {
@@ -250,6 +253,7 @@ describe("useSlider", () => {
 
     it("changes value on click (pointerup before delay)", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[0]} onValuesChange={onValuesChange} />,
       );
@@ -274,6 +278,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -285,6 +290,7 @@ describe("useSlider", () => {
 
     it("calls onValuesCommit on click", async () => {
       const onValuesCommit = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[0]} onValuesCommit={onValuesCommit} />,
       );
@@ -306,6 +312,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -337,6 +344,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 47, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([
         { target: root, coords: { clientX: 47, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -398,11 +406,13 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 75, clientY: 5 }, keys: "[MouseLeft]" },
       ]);
+
       expect(root.querySelector('[aria-valuenow="75"]')).toBeInTheDocument();
 
       await user.pointer([
         { target: root, coords: { clientX: 25, clientY: 5 }, keys: "[MouseLeft]" },
       ]);
+
       expect(root.querySelector('[aria-valuenow="25"]')).toBeInTheDocument();
     });
 
@@ -440,6 +450,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 65, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
+
       expect(thumb0).toHaveAttribute("aria-valuenow", "20");
       expect(thumb1).toHaveAttribute("aria-valuenow", "65");
 
@@ -454,12 +465,14 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 20, clientY: 5 }, keys: "[MouseLeft]" },
       ]);
+
       expect(thumb0).toHaveAttribute("aria-valuenow", "20");
       expect(thumb1).toHaveAttribute("aria-valuenow", "65");
 
       await user.pointer([
         { target: root, coords: { clientX: 20, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
+
       expect(thumb0).toHaveAttribute("aria-valuenow", "20");
       expect(thumb1).toHaveAttribute("aria-valuenow", "65");
     });
@@ -500,6 +513,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       expect(root).toHaveAttribute("data-dragging");
 
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
@@ -508,11 +522,13 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
+
       expect(root).not.toHaveAttribute("data-dragging");
     });
 
     it("updates value continuously during pointermove", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -535,6 +551,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       onValuesChange.mockClear();
 
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
@@ -546,6 +563,7 @@ describe("useSlider", () => {
 
     it("calls onValuesCommit only once on drag end", async () => {
       const onValuesCommit = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesCommit={onValuesCommit} />,
       );
@@ -568,6 +586,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
       await user.pointer([{ target: root, coords: { clientX: 70, clientY: 5 } }]);
 
@@ -616,7 +635,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb0, coords: { clientX: 30, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 80, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 80, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -630,7 +651,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb0New, coords: { clientX: 70, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 10, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 10, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -681,6 +704,7 @@ describe("useSlider", () => {
 
     it("treats as click if pointerup before delay expires", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider
           min={0}
@@ -713,6 +737,7 @@ describe("useSlider", () => {
 
       // Release before 150ms
       jest.advanceTimersByTime(100);
+
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -787,6 +812,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
+
       expect(root).not.toHaveAttribute("data-active");
       expect(root).not.toHaveAttribute("data-dragging");
     });
@@ -832,6 +858,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
+
       expect(root).not.toHaveAttribute("data-active");
       expect(root).not.toHaveAttribute("data-dragging");
     });
@@ -1365,7 +1392,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 0, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 47, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 47, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1396,7 +1425,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 0, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 40, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 40, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1497,7 +1528,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb0, coords: { clientX: 30, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 90, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 90, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1535,7 +1568,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb0, coords: { clientX: 30, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 80, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 80, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1554,6 +1589,7 @@ describe("useSlider", () => {
   describe("Callbacks", () => {
     it("fires onValuesChange during drag", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1576,6 +1612,7 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       onValuesChange.mockClear();
 
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
@@ -1585,6 +1622,7 @@ describe("useSlider", () => {
 
     it("fires onValuesChange during keyboard input", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1599,6 +1637,7 @@ describe("useSlider", () => {
 
     it("fires onValuesCommit on drag end when value changed", async () => {
       const onValuesCommit = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesCommit={onValuesCommit} />,
       );
@@ -1621,7 +1660,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1631,6 +1672,7 @@ describe("useSlider", () => {
 
     it("fires onValuesCommit on keyboard input", async () => {
       const onValuesCommit = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesCommit={onValuesCommit} />,
       );
@@ -1645,6 +1687,7 @@ describe("useSlider", () => {
 
     it("does NOT fire onValuesCommit if value unchanged", async () => {
       const onValuesCommit = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} defaultValues={[50]} onValuesCommit={onValuesCommit} />,
       );
@@ -1667,7 +1710,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 50, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1728,7 +1773,9 @@ describe("useSlider", () => {
         await user.pointer([
           { target: thumb, coords: { clientX: 0, clientY: 5 }, keys: "[MouseLeft>]" },
         ]);
+
         await user.pointer([{ target: root, coords: { clientX: 30, clientY: 5 } }]);
+
         await user.pointer([
           { target: root, coords: { clientX: 30, clientY: 5 }, keys: "[/MouseLeft]" },
         ]);
@@ -1743,6 +1790,7 @@ describe("useSlider", () => {
         await user.pointer([
           { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
         ]);
+
         await user.pointer([
           { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
         ]);
@@ -1833,6 +1881,7 @@ describe("useSlider", () => {
   describe("Disabled State", () => {
     it("does not respond to pointer interactions when disabled", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider disabled min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1855,7 +1904,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1866,6 +1917,7 @@ describe("useSlider", () => {
 
     it("does not respond to keyboard interactions when disabled", () => {
       const onValuesChange = mock(() => {});
+
       const { getByTestId } = setUp(
         <Slider disabled min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1896,6 +1948,7 @@ describe("useSlider", () => {
 
     it("does not change values on pointer interactions in readOnly mode", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider readOnly min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1918,7 +1971,9 @@ describe("useSlider", () => {
       await user.pointer([
         { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
       ]);
+
       await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
+
       await user.pointer([
         { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
       ]);
@@ -1929,6 +1984,7 @@ describe("useSlider", () => {
 
     it("focuses nearest thumb on track click but does not change value", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider readOnly min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -1959,6 +2015,7 @@ describe("useSlider", () => {
 
     it("does not respond to keyboard value changes in readOnly mode", async () => {
       const onValuesChange = mock(() => {});
+
       const { user, getByTestId } = setUp(
         <Slider readOnly min={0} max={100} defaultValues={[50]} onValuesChange={onValuesChange} />,
       );
@@ -2016,6 +2073,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Active Mode (Default)", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2175,6 +2233,7 @@ describe("useSlider", () => {
       act(() => {
         fireEvent.pointerDown(root, { clientX: 75, clientY: 5, pointerId: 1 });
       });
+
       expect(indicator).not.toHaveAttribute("data-value-indicator-shown");
 
       act(() => {
@@ -2217,6 +2276,7 @@ describe("useSlider", () => {
       act(() => {
         fireEvent.pointerDown(root, { clientX: 75, clientY: 5, pointerId: 1 });
       });
+
       expect(indicator).not.toHaveAttribute("data-value-indicator-shown");
 
       act(() => {
@@ -2231,6 +2291,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Hover Mode", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2465,6 +2526,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Multiple Thumbs", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2626,6 +2688,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Disabled State", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2678,6 +2741,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Data Attributes", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2723,6 +2787,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Auto Mode", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2752,6 +2817,7 @@ describe("useSlider", () => {
 
     it("auto mode behaves like hover on hover-capable devices", () => {
       const originalMatchMedia = window.matchMedia;
+
       window.matchMedia = mock((query: string) => ({
         matches: query === "(hover: hover)",
         media: query,
@@ -2795,6 +2861,7 @@ describe("useSlider", () => {
 
     it("auto mode behaves like active on touch-only devices", () => {
       const originalMatchMedia = window.matchMedia;
+
       window.matchMedia = mock((query: string) => ({
         matches: false, // hover: hover → false (touch-only)
         media: query,
@@ -2851,6 +2918,7 @@ describe("useSlider", () => {
 
     it("default trigger is auto", async () => {
       const originalMatchMedia = window.matchMedia;
+
       window.matchMedia = mock((query: string) => ({
         matches: query === "(hover: hover)",
         media: query,
@@ -2887,6 +2955,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Focus Visible", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -2976,6 +3045,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Ever Shown Persistence", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -3052,6 +3122,7 @@ describe("useSlider", () => {
   describe("Value Indicator - Keyboard Transition Contract", () => {
     const SliderWithValueIndicator = (props: SliderProps) => {
       const { "data-testid": testId = "slider", ...restProps } = props;
+
       return (
         <SliderRoot {...restProps} data-testid={`${testId}-root`}>
           <div data-testid={`${testId}-track`}>
@@ -3174,9 +3245,11 @@ describe("useSlider", () => {
     function setRendered(value: boolean) {
       rendered = value;
       const size = value ? 24 : 0;
+
       act(() => {
         for (const [target, callback] of observers) {
           const box = { inlineSize: size, blockSize: size };
+
           const entry: ResizeObserverEntry = {
             target,
             borderBoxSize: [box],
@@ -3184,6 +3257,7 @@ describe("useSlider", () => {
             devicePixelContentBoxSize: [box],
             contentRect: target.getBoundingClientRect(),
           };
+
           callback([entry], {} as ResizeObserver);
         }
       });
@@ -3192,10 +3266,12 @@ describe("useSlider", () => {
     beforeEach(() => {
       rendered = true;
       window.ResizeObserver = RecordingResizeObserver;
+
       Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
         configurable: true,
         get: () => (rendered ? 24 : 0),
       });
+
       Object.defineProperty(Element.prototype, "getClientRects", {
         configurable: true,
         value(this: Element) {
@@ -3207,6 +3283,7 @@ describe("useSlider", () => {
     afterEach(() => {
       window.ResizeObserver = testResizeObserver;
       if (offsetWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", offsetWidth);
+
       if (getClientRects)
         Object.defineProperty(Element.prototype, "getClientRects", getClientRects);
     });
