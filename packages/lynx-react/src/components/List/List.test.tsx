@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
-import { describe, expect, it, rs } from "@rstest/core";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 
 import { RadioGroup as HeadlessRadioGroup } from "@seed-design/lynx-react-radio-group";
 
@@ -459,5 +460,124 @@ describe("List", () => {
       "ios-platform-accessibility-id",
       "seed:ListHeader;variant=boldSolid",
     );
+  });
+});
+
+describe("List.ButtonItem render scenarios", () => {
+  // Matches `LONG_PRESS_DURATION` in `@seed-design/lynx-react-use-press-tap`.
+  const LONG_PRESS_DURATION = 500;
+
+  // The test environment runs Main Thread timer callbacks with Background globals active.
+  beforeEach(() => {
+    const originalSetTimeout = globalThis.setTimeout;
+
+    const mainThreadSetTimeout = ((callback: () => void, ms?: number) => {
+      if (!__MAIN_THREAD__) return originalSetTimeout(callback, ms);
+
+      return originalSetTimeout(() => {
+        const wasMainThread = __MAIN_THREAD__;
+        if (!wasMainThread) lynxTestingEnv.switchToMainThread();
+
+        try {
+          callback();
+        } finally {
+          if (!wasMainThread) lynxTestingEnv.switchToBackgroundThread();
+        }
+      }, ms);
+    }) as typeof setTimeout;
+
+    globalThis.setTimeout = mainThreadSetTimeout;
+    lynxTestingEnv.mainThread.globalThis["setTimeout"] = mainThreadSetTimeout;
+
+    return () => {
+      globalThis.setTimeout = originalSetTimeout;
+
+      lynxTestingEnv.mainThread.globalThis["setTimeout"] =
+        undefined as unknown as typeof setTimeout;
+    };
+  });
+
+  function wait(ms: number) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function isPressed() {
+    return getListItem("button-item")
+      .querySelector(".seed-list-item__pressedOverlay")
+      ?.classList.contains("seed-list-item__pressedOverlay--pressed_true");
+  }
+
+  function ButtonItem(props: { onTap?: () => void; onLongPress?: () => void }) {
+    return (
+      <List.ButtonItem
+        className="button-item"
+        accessibility-label="열기"
+        bindtap={props.onTap}
+        onLongPress={props.onLongPress}
+      >
+        <List.Title>버튼</List.Title>
+      </List.ButtonItem>
+    );
+  }
+
+  function renderDualThread(ui: Parameters<typeof render>[0]) {
+    return render(ui, { enableMainThread: true, enableBackgroundThread: true });
+  }
+
+  it("presses, releases, and taps", async () => {
+    const onTap = rs.fn();
+
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ButtonItem onTap={onTap} />);
+    }, "mount");
+
+    await expectRenderSnapshot(
+      () => fireEvent.touchstart(getListItem("button-item"), {}),
+      "touchstart",
+    );
+
+    expect(isPressed()).toBe(true);
+
+    await expectRenderSnapshot(() => {
+      fireEvent.touchend(getListItem("button-item"), {});
+      fireEvent.tap(getListItem("button-item"), {});
+    }, "touchend and tap");
+
+    expect(isPressed()).toBe(false);
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires a long press once, keeps the press until release, and skips the following tap", async () => {
+    const onTap = rs.fn();
+    const onLongPress = rs.fn();
+
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ButtonItem onTap={onTap} onLongPress={onLongPress} />);
+    }, "mount");
+
+    await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(getListItem("button-item"), { detail: { x: 0, y: 0 } });
+      await wait(LONG_PRESS_DURATION + 50);
+    }, "long press");
+
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(isPressed()).toBe(true);
+
+    await expectRenderSnapshot(() => {
+      fireEvent.touchend(getListItem("button-item"), {});
+      fireEvent.tap(getListItem("button-item"), {});
+    }, "touchend and tap after long press");
+
+    expect(isPressed()).toBe(false);
+    expect(onTap).not.toHaveBeenCalled();
+
+    await expectRenderSnapshot(() => {
+      fireEvent.touchstart(getListItem("button-item"), { detail: { x: 0, y: 0 } });
+      fireEvent.touchend(getListItem("button-item"), {});
+      fireEvent.tap(getListItem("button-item"), {});
+    }, "next tap");
+
+    expect(onTap).toHaveBeenCalledTimes(1);
+    expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 });
