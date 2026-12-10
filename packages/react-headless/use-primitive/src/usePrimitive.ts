@@ -2,6 +2,7 @@ import type { Primitive, PrimitiveInstance, SlotFn } from "@seed-design/headless
 import {
   useCallback,
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -114,12 +115,17 @@ export function usePrimitive<Options, State extends object, Api, Slots, Details,
 
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  // Sync options after commit so discarded renders do not mutate handler options.
+  // Apply options at commit, before any layout effect, so child layout effects in the
+  // same commit read the new controlled values. Discarded renders never reach this.
+  useInsertionEffect(() => {
+    instance.setOptions(options);
+  });
+
+  // `syncControlled` may notify, which must not happen inside an insertion effect.
   useIsomorphicLayoutEffect(() => {
     syncingSnapshotRef.current = { active: true, value: state };
 
     try {
-      instance.setOptions(options);
       instance.syncControlled();
     } finally {
       syncingSnapshotRef.current = { active: false };
