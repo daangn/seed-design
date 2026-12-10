@@ -28,6 +28,7 @@ export const RadioGroupRoot = forwardRef<HTMLDivElement, RadioGroupRootProps>((p
     disabled,
     invalid,
   });
+
   const mergedProps = mergeProps(api.rootProps, otherProps);
 
   return (
@@ -36,6 +37,7 @@ export const RadioGroupRoot = forwardRef<HTMLDivElement, RadioGroupRootProps>((p
     </RadioGroupProvider>
   );
 });
+
 RadioGroupRoot.displayName = "RadioGroupRoot";
 
 export interface RadioGroupLabelProps
@@ -47,6 +49,7 @@ export const RadioGroupLabel = forwardRef<HTMLDivElement, RadioGroupLabelProps>(
 
   return <Primitive.div ref={composeRefs(refs.label, ref)} {...mergedProps} />;
 });
+
 RadioGroupLabel.displayName = "RadioGroupLabel";
 
 export interface RadioGroupItemProps
@@ -67,6 +70,7 @@ export const RadioGroupItem = forwardRef<HTMLLabelElement, RadioGroupItemProps>(
     </RadioGroupItemProvider>
   );
 });
+
 RadioGroupItem.displayName = "RadioGroupItem";
 
 export interface RadioGroupItemControlProps
@@ -80,6 +84,7 @@ export const RadioGroupItemControl = forwardRef<HTMLDivElement, RadioGroupItemCo
     return <Primitive.div ref={ref} {...mergedProps} />;
   },
 );
+
 RadioGroupItemControl.displayName = "RadioGroupItemControl";
 
 export interface RadioGroupItemHiddenInputProps
@@ -94,6 +99,7 @@ export const RadioGroupItemHiddenInput = forwardRef<
 
   return <Primitive.input ref={ref} {...mergedProps} />;
 });
+
 RadioGroupItemHiddenInput.displayName = "RadioGroupItemHiddenInput";
 
 export interface RadioGroupDescriptionProps
@@ -107,6 +113,7 @@ export const RadioGroupDescription = forwardRef<HTMLSpanElement, RadioGroupDescr
     return <Primitive.span ref={composeRefs(refs.description, ref)} {...mergedProps} />;
   },
 );
+
 RadioGroupDescription.displayName = "RadioGroupDescription";
 
 export interface RadioGroupErrorMessageProps
@@ -120,4 +127,5 @@ export const RadioGroupErrorMessage = forwardRef<HTMLDivElement, RadioGroupError
     return <Primitive.div ref={composeRefs(refs.errorMessage, ref)} {...mergedProps} />;
   },
 );
+
 RadioGroupErrorMessage.displayName = "RadioGroupErrorMessage";
