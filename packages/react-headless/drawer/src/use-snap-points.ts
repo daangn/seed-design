@@ -1,12 +1,11 @@
-import { useControllableState } from "@seed-design/react-use-controllable-state";
 import React from "react";
 import { TRANSITIONS, VELOCITY_THRESHOLD } from "./constants";
 import { isVertical, set } from "./helpers";
 import type { DrawerDirection } from "./types";
 
 export function useSnapPoints({
-  activeSnapPointProp,
-  setActiveSnapPointProp,
+  activeSnapPoint,
+  setActiveSnapPoint,
   snapPoints,
   drawerRef,
   overlayRef,
@@ -16,8 +15,8 @@ export function useSnapPoints({
   container,
   snapToSequentialPoint,
 }: {
-  activeSnapPointProp?: number | string | null;
-  setActiveSnapPointProp?(snapPoint: number | null | string): void;
+  activeSnapPoint: number | string | null;
+  setActiveSnapPoint(snapPoint: number | null | string): void;
   snapPoints?: (number | string)[];
   fadeFromIndex?: number;
   drawerRef: React.RefObject<HTMLDivElement | null>;
@@ -27,12 +26,6 @@ export function useSnapPoints({
   container?: HTMLElement | null | undefined;
   snapToSequentialPoint?: boolean;
 }) {
-  const [activeSnapPoint, setActiveSnapPoint] = useControllableState<string | number | null>({
-    prop: activeSnapPointProp,
-    defaultProp: snapPoints?.[0] ?? null,
-    onChange: setActiveSnapPointProp,
-  });
-
   const [windowDimensions, setWindowDimensions] = React.useState(
     typeof window !== "undefined"
       ? {
@@ -49,6 +42,7 @@ export function useSnapPoints({
         innerHeight: window.innerHeight,
       });
     }
+
     window.addEventListener("resize", onResize);
 
     return () => window.removeEventListener("resize", onResize);
@@ -112,6 +106,7 @@ export function useSnapPoints({
 
           return height;
         }
+
         const width = isPx
           ? snapPointAsNumber
           : windowDimensions
@@ -136,6 +131,7 @@ export function useSnapPoints({
     (dimension: number) => {
       const newSnapPointIndex =
         snapPointsOffset?.findIndex((snapPointDim) => snapPointDim === dimension) ?? null;
+
       onSnapPointChange(newSnapPointIndex);
 
       set(drawerRef.current, {
@@ -180,16 +176,14 @@ export function useSnapPoints({
   );
 
   React.useEffect(() => {
-    if (activeSnapPoint || activeSnapPointProp) {
-      const newIndex =
-        snapPoints?.findIndex(
-          (snapPoint) => snapPoint === activeSnapPointProp || snapPoint === activeSnapPoint,
-        ) ?? -1;
+    if (activeSnapPoint) {
+      const newIndex = snapPoints?.findIndex((snapPoint) => snapPoint === activeSnapPoint) ?? -1;
+
       if (snapPointsOffset && newIndex !== -1 && typeof snapPointsOffset[newIndex] === "number") {
         snapToPoint(snapPointsOffset[newIndex] as number);
       }
     }
-  }, [activeSnapPoint, activeSnapPointProp, snapPoints, snapPointsOffset, snapToPoint]);
+  }, [activeSnapPoint, snapPoints, snapPointsOffset, snapToPoint]);
 
   function onRelease({
     draggedDistance,
@@ -210,6 +204,7 @@ export function useSnapPoints({
       direction === "bottom" || direction === "right"
         ? (activeSnapPointOffset ?? 0) - draggedDistance
         : (activeSnapPointOffset ?? 0) + draggedDistance;
+
     const isOverlaySnapPoint = activeSnapPointIndex === fadeFromIndex - 1;
     const isFirst = activeSnapPointIndex === 0;
     const hasDraggedUp = draggedDistance > 0;
@@ -223,6 +218,7 @@ export function useSnapPoints({
     if (!snapToSequentialPoint && velocity > 2 && !hasDraggedUp) {
       if (dismissible) closeDrawer(false, { reason: "drag", event });
       else snapToPoint(snapPointsOffset[0]); // snap to initial point
+
       return;
     }
 
@@ -239,6 +235,7 @@ export function useSnapPoints({
     });
 
     const dim = isVertical(direction) ? window.innerHeight : window.innerWidth;
+
     if (velocity > VELOCITY_THRESHOLD && Math.abs(draggedDistance) < dim * 0.4) {
       const dragDirection = hasDraggedUp ? 1 : -1; // 1 = up, -1 = down
 
@@ -263,6 +260,7 @@ export function useSnapPoints({
 
   function onDrag({ draggedDistance }: { draggedDistance: number }) {
     if (activeSnapPointOffset === null) return;
+
     const newValue =
       direction === "bottom" || direction === "right"
         ? activeSnapPointOffset - draggedDistance
@@ -275,6 +273,7 @@ export function useSnapPoints({
     ) {
       return;
     }
+
     if (
       (direction === "top" || direction === "left") &&
       newValue > snapPointsOffset[snapPointsOffset.length - 1]
@@ -317,9 +316,11 @@ export function useSnapPoints({
 
     if (fadeFromIndex === 0 && activeSnapPointIndex === 0) {
       let firstSnapPoint = snapPoints[0];
+
       if (typeof firstSnapPoint === "string") {
         firstSnapPoint = Number.parseInt(firstSnapPoint, 10);
       }
+
       const snapPointDistance = firstSnapPoint;
       const percentageDragged = absDraggedDistance / Math.abs(snapPointDistance);
       return percentageDragged;
@@ -341,10 +342,8 @@ export function useSnapPoints({
 
   return {
     isLastSnapPoint,
-    activeSnapPoint,
     shouldFade,
     getPercentageDragged,
-    setActiveSnapPoint,
     activeSnapPointIndex,
     onRelease,
     onDrag,
