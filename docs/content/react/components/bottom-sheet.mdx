@@ -122,6 +122,24 @@ Trigger 외의 방식으로 BottomSheet를 열고 닫을 수 있습니다. 이 �
   ```
 </ComponentExample>
 
+### `onAnimationEnd`
+
+`onAnimationEnd`는 열림 애니메이션이 끝나면 `true`, 닫힘 애니메이션이 끝나면 `false`와 함께 호출됩니다. Trigger, CloseButton, `open` prop 등 열림 상태를 바꾼 방법과 관계없이 호출됩니다. 애니메이션이 끝나기 전에 열림 상태가 다시 바뀌면 중단된 애니메이션에는 호출되지 않습니다. controlled 상태에서 `onOpenChange`가 받은 값을 `open`에 반영하지 않으면 애니메이션이 시작되지 않으므로 호출되지 않습니다.
+
+닫힘이 끝난 뒤 폼 상태를 초기화하는 것처럼, 애니메이션 도중에 하면 화면이 바뀌어 보이는 작업은 `onOpenChange` 대신 `onAnimationEnd`에서 합니다.
+
+```tsx
+<BottomSheetRoot
+  open={open}
+  onOpenChange={setOpen}
+  onAnimationEnd={(open) => {
+    if (!open) resetForm();
+  }}
+>
+  {/* ... */}
+</BottomSheetRoot>
+```
+
 ### Header Align
 
 `<BottomSheetRoot>`에 `headerAlign` prop을 설정하여 title과 description의 정렬을 설정할 수 있습니다.
