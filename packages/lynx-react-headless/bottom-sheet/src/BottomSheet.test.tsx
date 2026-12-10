@@ -18,6 +18,7 @@ const sheetMocks = rs.hoisted(() => {
   return {
     contentProps: [] as Array<Record<string, unknown>>,
     viewProps: [] as Array<Record<string, unknown>>,
+    viewInstanceCount: 0,
     calls,
     engine,
     rootRef: {
@@ -96,7 +97,9 @@ rs.mock("./engine", () => {
     SheetRoot,
     SheetContent,
     SheetView: (props: { children?: React.ReactNode }) => {
-      sheetMocks.viewProps.push(props);
+      // 같은 인스턴스는 같은 id를 유지한다. key가 바뀌어 다시 mount되면 새 id를 받는다.
+      const [instance] = useState(() => ++sheetMocks.viewInstanceCount);
+      sheetMocks.viewProps.push({ ...props, instance });
       return <>{props.children}</>;
     },
     SheetBackdrop,
@@ -523,6 +526,15 @@ describe("BottomSheet render scenarios", () => {
       "open",
       "onOpenChange:true:trigger",
     ]);
+  });
+
+  it("forceMount native overlay close request", async () => {
+    const view = await mount(<Example container="window" defaultOpen forceMount />);
+    const instance = sheetMocks.viewProps.at(-1)?.instance;
+    await expectRenderSnapshot(() => act(() => requestClose()), "close request");
+    expect(sheetMocks.viewProps.at(-1)?.instance).not.toBe(instance);
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+    expect(sheetMocks.calls).toEqual(["close", "open"]);
   });
 
   it("controlled by a parent state", async () => {
