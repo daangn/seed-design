@@ -3303,4 +3303,197 @@ describe("useSlider", () => {
       expect(thumb.style.getPropertyValue("--thumb-offset")).toBe("12px");
     });
   });
+
+  describe("Pointer Cancellation & Lost Pointer Capture", () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("clears dragging and active state without committing on pointercancel during thumb drag", () => {
+      const onValuesChange = mock(() => {});
+      const onValuesCommit = mock(() => {});
+
+      const { getByTestId } = setUp(
+        <Slider
+          min={0}
+          max={100}
+          defaultValues={[50]}
+          onValuesChange={onValuesChange}
+          onValuesCommit={onValuesCommit}
+        />,
+      );
+
+      const root = getByTestId("slider-root");
+      const thumb = getByTestId("slider-thumb-0");
+
+      spyOn(root, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 20,
+        height: 20,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      const hasPointerCaptureSpy = spyOn(thumb, "hasPointerCapture").mockReturnValue(true);
+
+      const releasePointerCaptureSpy = spyOn(thumb, "releasePointerCapture").mockImplementation(
+        () => {},
+      );
+
+      fireEvent.pointerDown(thumb, { clientX: 50, pointerId: 1 });
+      fireEvent.pointerMove(thumb, { clientX: 75, pointerId: 1 });
+
+      expect(root).toHaveAttribute("data-active");
+      expect(root).toHaveAttribute("data-dragging");
+      expect(thumb).toHaveAttribute("data-thumb-dragging");
+      expect(onValuesChange).toHaveBeenCalledWith([75]);
+
+      fireEvent.pointerCancel(thumb, { pointerId: 1 });
+
+      expect(root).not.toHaveAttribute("data-active");
+      expect(root).not.toHaveAttribute("data-dragging");
+      expect(thumb).not.toHaveAttribute("data-thumb-dragging");
+      expect(releasePointerCaptureSpy).toHaveBeenCalledWith(1);
+      expect(onValuesCommit).not.toHaveBeenCalled();
+
+      hasPointerCaptureSpy.mockRestore();
+      releasePointerCaptureSpy.mockRestore();
+    });
+
+    it("clears dragging and active state without committing on lostpointercapture during thumb drag", () => {
+      const onValuesChange = mock(() => {});
+      const onValuesCommit = mock(() => {});
+
+      const { getByTestId } = setUp(
+        <Slider
+          min={0}
+          max={100}
+          defaultValues={[50]}
+          onValuesChange={onValuesChange}
+          onValuesCommit={onValuesCommit}
+        />,
+      );
+
+      const root = getByTestId("slider-root");
+      const thumb = getByTestId("slider-thumb-0");
+
+      spyOn(root, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 20,
+        height: 20,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      const hasPointerCaptureSpy = spyOn(thumb, "hasPointerCapture").mockReturnValue(true);
+
+      fireEvent.pointerDown(thumb, { clientX: 50, pointerId: 1 });
+      fireEvent.pointerMove(thumb, { clientX: 80, pointerId: 1 });
+
+      expect(root).toHaveAttribute("data-active");
+      expect(root).toHaveAttribute("data-dragging");
+      expect(onValuesChange).toHaveBeenCalledWith([80]);
+
+      fireEvent(thumb, new Event("lostpointercapture", { bubbles: true }));
+
+      expect(root).not.toHaveAttribute("data-active");
+      expect(root).not.toHaveAttribute("data-dragging");
+      expect(thumb).not.toHaveAttribute("data-thumb-dragging");
+      expect(onValuesCommit).not.toHaveBeenCalled();
+
+      hasPointerCaptureSpy.mockRestore();
+    });
+
+    it("cancels pending drag start timer on pointercancel after track pointerdown", () => {
+      jest.useFakeTimers();
+
+      const onValuesChange = mock(() => {});
+      const onValuesCommit = mock(() => {});
+
+      const { getByTestId } = setUp(
+        <Slider
+          min={0}
+          max={100}
+          defaultValues={[50]}
+          dragStartDelayInMilliseconds={150}
+          onValuesChange={onValuesChange}
+          onValuesCommit={onValuesCommit}
+        />,
+      );
+
+      const root = getByTestId("slider-root");
+      const track = getByTestId("slider-track");
+
+      spyOn(root, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 20,
+        height: 20,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      fireEvent.pointerDown(track, { clientX: 80, pointerId: 1 });
+      expect(root).toHaveAttribute("data-active");
+      expect(root).not.toHaveAttribute("data-dragging");
+
+      fireEvent.pointerCancel(track, { pointerId: 1 });
+      expect(root).not.toHaveAttribute("data-active");
+      expect(root).not.toHaveAttribute("data-dragging");
+
+      act(() => {
+        jest.advanceTimersByTime(200);
+      });
+
+      expect(root).not.toHaveAttribute("data-dragging");
+      expect(onValuesChange).not.toHaveBeenCalled();
+      expect(onValuesCommit).not.toHaveBeenCalled();
+    });
+
+    it("keeps normal commit when lostpointercapture fires after pointerup", () => {
+      const onValuesCommit = mock(() => {});
+
+      const { getByTestId } = setUp(
+        <Slider min={0} max={100} defaultValues={[50]} onValuesCommit={onValuesCommit} />,
+      );
+
+      const root = getByTestId("slider-root");
+      const thumb = getByTestId("slider-thumb-0");
+
+      spyOn(root, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 20,
+        height: 20,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      const hasPointerCaptureSpy = spyOn(thumb, "hasPointerCapture").mockReturnValue(true);
+
+      fireEvent.pointerDown(thumb, { clientX: 50, pointerId: 1 });
+      fireEvent.pointerMove(thumb, { clientX: 70, pointerId: 1 });
+      fireEvent.pointerUp(thumb, { clientX: 70, clientY: 10, pointerId: 1 });
+      fireEvent(thumb, new Event("lostpointercapture", { bubbles: true }));
+
+      expect(onValuesCommit).toHaveBeenCalledTimes(1);
+      expect(onValuesCommit).toHaveBeenCalledWith([70]);
+
+      hasPointerCaptureSpy.mockRestore();
+    });
+  });
 });
