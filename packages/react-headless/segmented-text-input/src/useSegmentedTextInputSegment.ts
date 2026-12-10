@@ -134,7 +134,6 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
       })),
       startIndex,
       text,
-      stopOnDisabled: true,
     });
 
     flushSync(() => ctx.setSegmentValues(plan.updates));

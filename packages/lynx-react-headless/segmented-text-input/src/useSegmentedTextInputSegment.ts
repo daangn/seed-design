@@ -379,7 +379,13 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
     mergedRef,
   );
 
-  ctx.updateSegment(segmentKey, { length, masked, readOnly: api.readOnly, focus: api.focus });
+  ctx.updateSegment(segmentKey, {
+    length,
+    masked,
+    readOnly: api.readOnly,
+    disabled: api.disabled,
+    focus: api.focus,
+  });
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;

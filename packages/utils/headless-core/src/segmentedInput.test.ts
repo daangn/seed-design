@@ -98,34 +98,17 @@ describe("planDistribution", () => {
     });
   });
 
-  it("stops before a disabled segment and stays at the current segment when stopOnDisabled is true", () => {
+  it("stops before a disabled segment and stays at the current segment", () => {
     const plan = planDistribution({
       lengths: [4, 4, 4],
       flags: [{}, { disabled: true }, {}],
       startIndex: 0,
       text: "12345678",
-      stopOnDisabled: true,
     });
 
     expect(plan).toEqual({
       updates: { 0: "1234" },
       focusIndex: 0,
-      focusCaret: "end",
-    });
-  });
-
-  it("continues into a disabled segment when stopOnDisabled is false", () => {
-    const plan = planDistribution({
-      lengths: [4, 4],
-      flags: [{}, { disabled: true }],
-      startIndex: 0,
-      text: "12345678",
-      stopOnDisabled: false,
-    });
-
-    expect(plan).toEqual({
-      updates: { 0: "1234", 1: "5678" },
-      focusIndex: 1,
       focusCaret: "end",
     });
   });
