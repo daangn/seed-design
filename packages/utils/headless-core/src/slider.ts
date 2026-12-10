@@ -115,8 +115,11 @@ function hasMinimumSteps(values: readonly number[], options: SliderValueOptions)
   for (let index = 1; index < values.length; index += 1) {
     const previous = values[index - 1];
     const current = values[index];
+
     // Tolerates floating point error only, so 0.3 - 0.2 meets 0.1 but 99.5 - 90 does not meet 10.
-    const tolerance = 1e-9 * Math.max(1, Math.abs(previous), Math.abs(current), required);
+    const tolerance =
+      8 * Number.EPSILON * Math.max(Math.abs(previous), Math.abs(current), required);
+
     if (current - previous < required - tolerance) return false;
   }
 

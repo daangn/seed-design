@@ -61,6 +61,11 @@ describe("slider values", () => {
     expect(setSliderValueAt([10, 50], 20, 1, twoSteps)).toBeNull();
     const offGrid = { min: 0, max: 99.5, step: 10, minStepsBetweenThumbs: 1 };
     expect(setSliderValueAt([80, 99.5], 90, 0, offGrid)).toBeNull();
+    const tinyStep = { min: 0, max: 1, step: 1e-10, minStepsBetweenThumbs: 1 };
+    expect(setSliderValueAt([0, 2e-10], 0, 1, tinyStep)).toBeNull();
+    expect(setSliderValueAt([0, 2e-10], 1e-10, 1, tinyStep)?.values).toEqual([0, 1e-10]);
+    const fractionalMin = { min: 0.05, max: 0.95, step: 0.1, minStepsBetweenThumbs: 1 };
+    expect(setSliderValueAt([0.05, 0.55], 0.15, 1, fractionalMin)?.values).toEqual([0.05, 0.15]);
 
     const invalidStep = { ...range, step: 0, minStepsBetweenThumbs: 1 };
     expect(setSliderValueAt([10, 50], 10, 1, invalidStep)).toBeNull();
