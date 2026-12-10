@@ -13,24 +13,27 @@ function resolvePreactAliases(lynxReactDir) {
   const preactDir = path.dirname(preactPkgPath);
   const preactPkg = reactRequire(preactPkgPath);
   const aliases = {};
+
   for (const key of Object.keys(preactPkg.exports ?? {})) {
     const name = path.posix.join("preact", key);
+
     try {
       const resolved = reactRequire.resolve(name, { paths: [preactDir, lynxReactDir] });
       aliases[`${name}$`] = resolved.replace(/\.js$/, ".mjs");
     } catch {
-      // package.json 등 모듈이 아닌 export는 건너뛴다.
+      // Skip exports that are not modules, such as package.json.
     }
   }
+
   return aliases;
 }
 
-// `include`: 테스트 파일 glob. 기본은 대상 옆 `src/**/*.test.{ts,tsx}`다.
+// `include`: test file globs. Defaults to `src/**/*.test.{ts,tsx}` next to the code under test.
 export async function createLynxRstestConfig({
   include = ["src/**/*.test.{ts,tsx}"],
   ...overrides
 } = {}) {
-  // 호출 패키지(cwd) 기준으로 @lynx-js/react를 해석해 setupFiles와 테스트가 같은 인스턴스를 쓰게 한다.
+  // Resolve @lynx-js/react from the calling package (cwd) so setupFiles and tests share one instance.
   const cwdRequire = createRequire(path.resolve("package.json"));
   const lynxReactDir = path.dirname(cwdRequire.resolve("@lynx-js/react/package.json"));
   const rstestConfigPath = cwdRequire.resolve("@lynx-js/react/testing-library/rstest-config");
