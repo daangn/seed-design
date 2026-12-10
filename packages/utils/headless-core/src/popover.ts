@@ -1,8 +1,20 @@
 import { createToggle, dismissGuard, type DismissReason } from "./behaviors";
 import { primitive } from "./compose";
+import type {
+  FlipInput,
+  NormalizedFlip,
+  NormalizedPositioning,
+  Placement,
+  PlacementSide,
+  PositioningInput,
+} from "./positioning";
 
-export type PopoverSide = "top" | "right" | "bottom" | "left";
-export type PopoverPlacement = PopoverSide | `${PopoverSide}-${"start" | "end"}`;
+export type PopoverSide = PlacementSide;
+export type PopoverPlacement = Placement;
+export type PopoverFlipInput = FlipInput;
+export type PopoverPositioningInput = PositioningInput;
+export type NormalizedPopoverFlip = NormalizedFlip;
+export type NormalizedPopoverPositioning = NormalizedPositioning;
 
 /** Each platform emits only the subset of reasons it can detect. */
 export type PopoverOpenChangeReason =
@@ -74,45 +86,3 @@ export const popoverPrimitive = primitive<PopoverPrimitiveOptions>("popover")
     }),
     slots: { trigger: slotState, content: slotState },
   });
-
-export interface PopoverFlipInput {
-  fallbackStrategy?: "bestFit" | "initialPlacement";
-  fallbackPlacements?: PopoverPlacement[];
-}
-
-export interface PopoverPositioningInput {
-  placement?: PopoverPlacement;
-  /** Web passes `Placement[]` as fallbacks, Lynx passes an object. Both are accepted. */
-  flip?: boolean | PopoverPlacement[] | PopoverFlipInput;
-}
-
-export interface NormalizedPopoverFlip {
-  fallbackStrategy: "bestFit" | "initialPlacement";
-  /** Flips to the opposite side when omitted. */
-  fallbackPlacements?: PopoverPlacement[];
-}
-
-export interface NormalizedPopoverPositioning {
-  placement: PopoverPlacement;
-  flip: false | NormalizedPopoverFlip;
-}
-
-/** Applies the defaults shared by both platforms: `bottom`, flip on with `bestFit`. */
-export function normalizePositioning({
-  placement = "bottom",
-  flip = true,
-}: PopoverPositioningInput): NormalizedPopoverPositioning {
-  if (flip === false) return { placement, flip: false };
-  if (flip === true) return { placement, flip: { fallbackStrategy: "bestFit" } };
-
-  if (Array.isArray(flip)) {
-    return { placement, flip: { fallbackStrategy: "bestFit", fallbackPlacements: flip } };
-  }
-
-  const { fallbackStrategy = "bestFit", fallbackPlacements } = flip;
-
-  return {
-    placement,
-    flip: fallbackPlacements ? { fallbackStrategy, fallbackPlacements } : { fallbackStrategy },
-  };
-}

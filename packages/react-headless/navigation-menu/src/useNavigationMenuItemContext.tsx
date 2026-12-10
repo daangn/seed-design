@@ -13,6 +13,7 @@ export function useNavigationMenuItemContext<T extends boolean | undefined = tru
   strict?: T;
 } = {}): T extends false ? UseNavigationMenuItemContext | null : UseNavigationMenuItemContext {
   const context = useContext(NavigationMenuItemContext);
+
   if (!context && strict) {
     throw new Error("useNavigationMenuItemContext must be used within a NavigationMenuItem");
   }

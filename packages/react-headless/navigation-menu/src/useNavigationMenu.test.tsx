@@ -186,6 +186,7 @@ function TrappedAncestor({ children }: { children: React.ReactNode }) {
 describe("useNavigationMenu (trapped ancestor)", () => {
   it("moves focus into the flyout opened by keyboard", async () => {
     const user = userEvent.setup();
+
     const { getByText } = render(
       <TrappedAncestor>
         <Harness />
@@ -201,6 +202,7 @@ describe("useNavigationMenu (trapped ancestor)", () => {
 
   it("lets a trapped ancestor resume once closed", async () => {
     const user = userEvent.setup();
+
     const { getByText } = render(
       <>
         <button type="button">Outside</button>
@@ -238,9 +240,11 @@ describe("useNavigationMenu (safe area)", () => {
         </NavigationMenu.Root>
       </NavigationMenu.Provider>,
     );
+
     await act(async () => {});
 
     const { style } = getByTestId("positioner");
+
     for (const side of ["top", "right", "bottom", "left"]) {
       expect(style.getPropertyValue(`--seed-safe-area-${side}`)).toBe(
         `env(safe-area-inset-${side})`,
@@ -273,6 +277,7 @@ class FakeResizeObserver implements ResizeObserver {
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
+
     this.callback(
       this.targets.map((target) => ({
         target,
@@ -295,6 +300,7 @@ function reportSafeAreaSentinel() {
         target.parentElement?.getAttribute("aria-hidden") === "true" &&
         target.parentElement.parentElement === document.body,
     );
+
     if (watchesSentinel) act(() => observer.report());
   }
 }
@@ -309,6 +315,7 @@ describe("useNavigationMenu (safe area re-read)", () => {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -340,6 +347,7 @@ describe("useNavigationMenu (safe area re-read)", () => {
     const { getByTestId, rerender } = render(<Probe open={false} />);
     await act(async () => {});
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
 
@@ -370,6 +378,7 @@ describe("useNavigationMenu (overflowPadding)", () => {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -396,9 +405,11 @@ describe("useNavigationMenu (overflowPadding)", () => {
         </NavigationMenu.Provider>
       );
     }
+
     const { getByTestId, rerender } = render(<Probe overflowPadding={8} />);
     await act(async () => {});
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
     // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.

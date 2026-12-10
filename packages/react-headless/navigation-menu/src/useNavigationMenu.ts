@@ -26,6 +26,7 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -35,18 +36,6 @@ const MIN_HEIGHT = 200;
 export const DEFAULT_OPEN_DELAY = 200;
 /** Default close delay (ms) for the `NavigationMenuProvider` delay group. */
 export const DEFAULT_CLOSE_DELAY = 100;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface UseNavigationMenuStateProps {
   /**
@@ -162,6 +151,7 @@ export function useNavigationMenuRoot(
     overflowPadding = 8,
     strategy = "absolute",
   } = props;
+
   const {
     value: openValue,
     setValue,
@@ -220,6 +210,7 @@ export function useNavigationMenuRoot(
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
+
         focusOutTimeout.current = setTimeout(
           () => setValue((prev) => (prev === itemValue ? null : prev)),
           0,
@@ -235,6 +226,7 @@ export function useNavigationMenuRoot(
       setFocusManaged(
         nextOpen && reason !== "hover" && event instanceof UIEvent && event.detail === 0,
       );
+
       // Only clear the shared value if this item is still the open one. Moving to
       // a sibling opens it instantly (delay group), then this item's delayed
       // hover-close fires; an unconditional setValue(null) would clobber it.
@@ -387,7 +379,9 @@ export function useNavigationMenuRoot(
       id: contentId,
       "aria-labelledby": triggerId,
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...interactions.getFloatingProps(),
     }),
@@ -426,6 +420,7 @@ export function useNavigationMenuGroup() {
   const labelId = `navigation-menu-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);

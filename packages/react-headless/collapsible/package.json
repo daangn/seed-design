@@ -33,9 +33,9 @@
     "@radix-ui/react-compose-refs": "^1.1.2",
     "@radix-ui/react-use-layout-effect": "^1.1.1",
     "@seed-design/dom-utils": "^2.0.1",
-    "@seed-design/headless-core": "0.0.0",
+    "@seed-design/headless-core": "0.0.1",
     "@seed-design/react-primitive": "^2.0.1",
-    "@seed-design/react-use-primitive": "0.0.0"
+    "@seed-design/react-use-primitive": "0.0.1"
   },
   "devDependencies": {
     "@types/react": "^19.1.6",

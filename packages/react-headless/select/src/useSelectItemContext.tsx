@@ -25,6 +25,7 @@ export function useSelectItemContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseSelectItemContext | null : UseSelectItemContext {
   const context = useContext(SelectItemContext);
+
   if (!context && strict) {
     throw new Error("useSelectItemContext must be used within a SelectItem");
   }

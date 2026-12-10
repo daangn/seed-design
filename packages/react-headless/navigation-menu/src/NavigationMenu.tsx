@@ -82,6 +82,7 @@ export const NavigationMenuRoot = ({
   children,
 }: NavigationMenuRootProps) => {
   const provider = useNavigationMenuContext();
+
   const api = useNavigationMenuRoot(provider, {
     value,
     disabled,
@@ -109,6 +110,7 @@ export const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMen
     );
   },
 );
+
 NavigationMenuTrigger.displayName = "NavigationMenuTrigger";
 
 export interface NavigationMenuPositionerProps
@@ -134,6 +136,7 @@ export const NavigationMenuPositioner = forwardRef<HTMLDivElement, NavigationMen
     );
   },
 );
+
 NavigationMenuPositioner.displayName = "NavigationMenuPositioner";
 
 export interface NavigationMenuContentProps
@@ -172,6 +175,7 @@ export const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuCo
     );
   },
 );
+
 NavigationMenuContent.displayName = "NavigationMenuContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -192,6 +196,7 @@ export const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGrou
     );
   },
 );
+
 NavigationMenuGroup.displayName = "NavigationMenuGroup";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -202,6 +207,7 @@ export interface NavigationMenuGroupLabelProps
 export const NavigationMenuGroupLabel = forwardRef<HTMLDivElement, NavigationMenuGroupLabelProps>(
   (props, ref) => {
     const group = useContext(NavigationMenuGroupContext);
+
     if (!group) {
       throw new Error("NavigationMenuGroupLabel must be used within a NavigationMenuGroup");
     }
@@ -214,6 +220,7 @@ export const NavigationMenuGroupLabel = forwardRef<HTMLDivElement, NavigationMen
     );
   },
 );
+
 NavigationMenuGroupLabel.displayName = "NavigationMenuGroupLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -238,4 +245,5 @@ export const NavigationMenuItem = forwardRef<HTMLButtonElement, NavigationMenuIt
     );
   },
 );
+
 NavigationMenuItem.displayName = "NavigationMenuItem";

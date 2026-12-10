@@ -14,6 +14,7 @@ export function findSelectedIndex(elements: ReadonlyArray<HTMLElement | null>, v
     const optionValue = getOptionValue(element);
     return optionValue != null && value.includes(optionValue);
   });
+
   return index === -1 ? null : index;
 }
 
@@ -26,6 +27,7 @@ export function findLastEnabledIndex(elements: ReadonlyArray<HTMLElement | null>
   for (let index = elements.length - 1; index >= 0; index--) {
     if (!isDisabledElement(elements[index] ?? null)) return index;
   }
+
   return null;
 }
 
@@ -43,5 +45,6 @@ export function findEnabledIndex(
     const index = (((from + delta * step) % length) + length) % length;
     if (!isDisabledElement(elements[index] ?? null)) return index;
   }
+
   return null;
 }

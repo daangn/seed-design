@@ -15,24 +15,12 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useCallback, useEffect, useRef } from "react";
 import type * as React from "react";
 import type { SelectOpenChangeDetails } from "./useSelect";
 
 const MIN_HEIGHT = 200;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing =
-    { top: "bottom", bottom: "top", left: "right", right: "left" }[side ?? ""] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align ?? ""] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align ?? ""] ?? "center";
-  return `${x} ${facing}`;
-}
 
 export interface UseSelectPositioningProps {
   /**
@@ -111,6 +99,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
+
         focusOutTimeout.current = setTimeout(
           () => setOpen(nextOpen, { reason: "focusOut", event }),
           0,
@@ -153,6 +142,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
               "--seed-select-available-height",
               `${Math.max(MIN_HEIGHT, availableHeight)}px`,
             );
+
             elements.floating.style.setProperty(
               "--seed-select-reference-width",
               `${rects.reference.width}px`,
@@ -206,7 +196,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   return {
     context,
     status,
-    transformOrigin: getTransformOrigin(context.placement),
+    transformOrigin: getTransformOrigin(context.placement, { format: "keyword" }),
     positionerStyle: { ...safeAreaInsetStyle, ...floatingStyles } as React.CSSProperties,
 
     refs: {

@@ -65,6 +65,7 @@ export function useSelectItem(props: UseSelectItemProps) {
         `SelectItem "${value}": \`label\` is a ReactNode, so \`textValue\` falls back to the option value — and \`textValue\` is what the trigger and the hidden <option> show, since the trigger never renders the \`label\` node. Pass \`textValue\` to set the display string.`,
       );
     }
+
     registerOption(value, { label, textValue: resolvedTextValue, icon });
     return () => unregisterOption(value);
   }, [value, label, textValue, resolvedTextValue, icon, registerOption, unregisterOption]);

@@ -62,6 +62,7 @@ export function useSelectOptions({ value, multiple, formatValue }: UseSelectOpti
   const registerOption = useCallback((optionValue: string, entry: OptionEntry) => {
     setOptionRegistry((prev) => {
       const existing = prev.get(optionValue);
+
       // Re-registering an identical entry must not churn state (render loops).
       if (
         existing &&
@@ -94,6 +95,7 @@ export function useSelectOptions({ value, multiple, formatValue }: UseSelectOpti
     () =>
       value.map((entry): SelectedItem => {
         const option = optionRegistry.get(entry);
+
         return option
           ? { ...option, value: entry, resolved: true }
           : { value: entry, label: null, textValue: "", resolved: false };
