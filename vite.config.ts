@@ -398,6 +398,7 @@ export default defineConfig({
           "packages/lynx-react-headless/floating/**",
           "packages/lynx-react-headless/menu/**",
           "packages/lynx-react-headless/radio-group/**",
+          "packages/lynx-rstest-config/**",
         ],
         rules: {
           "seed/korean-jsdoc": "error",
