@@ -118,7 +118,7 @@ function AnimatedButton() {
 
 `useMainThreadPress`는 눌림 표시를 Main Thread에서 판단하는 훅입니다. 같은 패키지에서 가져옵니다. 터치 이벤트를 Main Thread에서 처리하고, `pressed`가 바뀔 때만 Background Thread로 `onPressedChange`를 넘깁니다. 그래서 터치가 움직일 때마다 Background render가 생기지 않습니다.
 
-`SeedProvider`의 `scaleFeedbackDelay`가 0보다 크면 `scroll-view`·`list` 안에서는 iOS 기본 목록처럼 동작합니다.
+`SeedProvider`의 `pressDelay`가 0보다 크면 `scroll-view`·`list` 안에서는 iOS 기본 목록처럼 동작합니다.
 
 - 그 시간만큼 기다린 뒤 눌림을 표시합니다.
 - 10px 넘게 움직이면 눌림을 취소합니다.

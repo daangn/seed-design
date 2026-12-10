@@ -5,22 +5,23 @@ import type { ColorMode } from "../utils/get-seed-class-name";
 const ColorModeContext = createContext<ColorMode>("system");
 
 export interface ColorModeProviderProps {
-  /** 하위 트리의 색상 모드. 하위 트리 view의 `seed-color-mode-*-only` className과 같은 값을 넘긴다. */
+  /** Subtree color mode; must match the `seed-color-mode-*-only` className on the subtree view. */
   colorMode: ColorMode;
   children?: ReactNode;
 }
 
 /**
- * 하위 트리의 색상 모드만 덮어쓴다. 앱 전체의 색상 모드는 `SeedProvider`의 `colorMode`로 넘긴다.
+ * Overrides color mode for a subtree. Use `SeedProvider`'s `colorMode` for the whole app.
  *
- * CSS 변수는 className으로 테마를 따르지만, Liquid Glass tint처럼 JS에서 테마를 정하는 곳은 이 값을 쓴다.
- * 하위 트리에 `seed-color-mode-light-only`·`seed-color-mode-dark-only` className을 줬다면 같은 값으로 감싼다.
+ * CSS variables follow the className, while JS-resolved themes such as Liquid Glass tint read this
+ * context. Wrap subtrees that use `seed-color-mode-light-only` or `seed-color-mode-dark-only`
+ * className with the matching value.
  *
  * @example
  * ```tsx
  * <ColorModeProvider colorMode="dark-only">
  *   <view className="seed-color-mode-dark-only">
- *     <Chip.Button>칩</Chip.Button>
+ *     <Chip.Button>Chip</Chip.Button>
  *   </view>
  * </ColorModeProvider>
  * ```
@@ -29,7 +30,7 @@ export function ColorModeProvider({ colorMode, children }: ColorModeProviderProp
   return <ColorModeContext.Provider value={colorMode}>{children}</ColorModeContext.Provider>;
 }
 
-/** 가장 가까운 `ColorModeProvider`·`SeedProvider`의 색상 모드. 없으면 `"system"`이다. */
+/** Returns the nearest `ColorModeProvider` or `SeedProvider` color mode, defaulting to `"system"`. */
 export function useColorMode(): ColorMode {
   return useContext(ColorModeContext);
 }
