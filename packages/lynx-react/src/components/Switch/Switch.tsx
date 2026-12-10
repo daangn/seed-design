@@ -57,9 +57,11 @@ function isStyledSwitchContext(context: UseSwitchContext): context is StyledSwit
 
 export function useStyledSwitchContext(consumer: string): StyledSwitchContextValue {
   const context = useSwitchContext();
+
   if (!isStyledSwitchContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <SwitchRoot/>.`);
   }
+
   return context;
 }
 
@@ -72,9 +74,11 @@ const SwitchmarkControlContext = React.createContext<SwitchmarkControlContextVal
 
 function useSwitchmarkControlContext(consumer: string): SwitchmarkControlContextValue {
   const ctx = React.useContext(SwitchmarkControlContext);
+
   if (!ctx) {
     throw new Error(`<${consumer}/> must be rendered inside <SwitchControl/>.`);
   }
+
   return ctx;
 }
 
@@ -100,10 +104,12 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     onCheckedChange,
     ...restProps
   } = props;
+
   const [
     { switch: switchVariantPropsInput, switchmark: switchmarkVariantPropsInput },
     nativeProps,
   ] = splitMultipleVariantsProps(restProps, { switch: switchStyle, switchmark });
+
   const switchVariantProps = useShallowMemo(switchVariantPropsInput);
   const switchmarkVariantProps = useShallowMemo(switchmarkVariantPropsInput);
   const insideAccessibilityElement = useInsideAccessibilityElement();
@@ -117,10 +123,13 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const accessibilityElement =
     nativeProps["accessibility-element"] ?? rootProps["accessibility-element"];
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -129,6 +138,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
   ) {
     console.warn("SwitchRoot: `accessibility-label` is required when children have no text.");
   }
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: api.disabled,
     onTouchStart: bindtouchstart,
@@ -165,6 +175,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     </SwitchProvider>
   );
 });
+
 SwitchRoot.displayName = "SwitchRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -175,17 +186,19 @@ export interface SwitchControlProps
 export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((props, ref) => {
   const [variantProps, restProps] = switchmark.splitVariantProps(props);
   const { children, className, ...nativeProps } = restProps;
-  // Headless Root(예: List.SwitchItem) 아래에서도 상태를 표시한다. styled Root의 variant
-  // 기본값과 scale target은 있을 때만 쓴다.
+  // Show the state under a headless Root (e.g. List.SwitchItem) too. Use the styled Root's variant
+  // defaults and scale target only when present.
   const context = useSwitchContext();
   const styledContext = isStyledSwitchContext(context) ? context : null;
   const hasScaledContent = React.useContext(ScaleFeedbackContentContext);
+
   const switchmarkVariantProps: SwitchmarkVariantProps = {
     ...styledContext?.switchmarkVariantProps,
     ...variantProps,
     checked: context.checked,
     disabled: context.disabled,
   };
+
   const classes = switchmark(switchmarkVariantProps);
 
   return (
@@ -209,6 +222,7 @@ export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((prop
     </SwitchmarkControlContext.Provider>
   );
 });
+
 SwitchControl.displayName = "SwitchControl";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -226,6 +240,7 @@ export const SwitchThumb = React.forwardRef<unknown, SwitchThumbProps>((props, r
     />
   );
 });
+
 SwitchThumb.displayName = "SwitchThumb";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -236,6 +251,7 @@ export const SwitchLabel = React.forwardRef<unknown, SwitchLabelProps>((props, r
   const { children, className, ...nativeProps } = props;
   const context = useStyledSwitchContext("SwitchLabel");
   const labelAccessibilityProps = useLabelTextAccessibilityProps();
+
   const labelClassName = switchStyle({
     ...context.switchVariantProps,
     disabled: context.disabled,
@@ -250,4 +266,5 @@ export const SwitchLabel = React.forwardRef<unknown, SwitchLabelProps>((props, r
     </text>
   );
 });
+
 SwitchLabel.displayName = "SwitchLabel";

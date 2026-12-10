@@ -40,6 +40,7 @@ function getLayoutSize(
     width?: number;
     height?: number;
   };
+
   const size = event.detail?.[key] ?? event.params?.[key] ?? eventWithSize[key];
   if (typeof size !== "number" || !Number.isFinite(size)) return null;
   return Math.max(0, size);
@@ -76,6 +77,7 @@ export function useCollapsible({
     onOpenChange,
     disabled,
   });
+
   const { open } = state;
   const contentHeightRef = React.useRef<number | null>(null);
   const openRef = React.useRef(open);
@@ -99,8 +101,8 @@ export function useCollapsible({
     "background only";
     const height = getLayoutSize(event, "height");
     if (height === null) return;
-    // 조상이 `display: none`이면 0×0으로 보고된다. 이 값을 따르면 다시 보일 때 높이 0에서 펼쳐지므로
-    // 마지막 높이를 유지한다. 빈 내용은 폭이 있어 그대로 반영된다.
+    // An ancestor with `display: none` reports 0×0. Following it would expand from height 0 when shown again,
+    // so keep the last height. Empty content still has a width and is applied as is.
     if (height === 0 && getLayoutSize(event, "width") === 0) return;
 
     const previous = contentHeightRef.current;
@@ -120,6 +122,7 @@ export function useCollapsible({
     }),
     [height, open],
   );
+
   const contentInnerProps = React.useMemo(
     () => ({ bindlayoutchange: handleLayoutChange }),
     [handleLayoutChange],

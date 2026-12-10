@@ -93,6 +93,7 @@ describe("computePosition", () => {
       width: 780,
       height: 516,
     };
+
     const position = await computePosition({
       ...menuOptions,
       reference: { left: 1480, top: 80, right: 1520, bottom: 120, width: 40, height: 40 },
@@ -142,6 +143,7 @@ describe("computePosition", () => {
     } as const;
 
     const menu = await computePosition({ ...options, ...menuOptions });
+
     const select = await computePosition({
       ...options,
       flip: { fallbackStrategy: "initialPlacement" },
@@ -162,15 +164,17 @@ describe("computePosition", () => {
       gutter: 8,
       overflowPadding: 16,
     } as const;
+
     const intrinsic = await computePosition(options);
     expect(intrinsic).toMatchObject({ width: 400, height: 100, availableWidth: 288 });
 
-    // 너비 제한으로 줄바꿈된 후의 측정 높이를 전달합니다.
+    // Pass the measured height after the width limit wrapped the text.
     const remeasured = await computePosition({
       ...options,
       width: intrinsic.availableWidth,
       height: 180,
     });
+
     expect(remeasured).toMatchObject({ left: 16, top: 148, width: 288, height: 180 });
     expect(remeasured.left + remeasured.width).toBe(boundary.right - 16);
   });
@@ -213,6 +217,7 @@ describe("computePosition", () => {
       height: 80,
       arrow: { left: 52, centerOffset: 0 },
     });
+
     expect(position.arrow?.left).toBe(160 - position.left - 8);
   });
 

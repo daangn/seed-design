@@ -32,14 +32,17 @@ describe("Switch", () => {
 
     const root = getSwitchRoot(container);
     expect(root).toHaveAttribute("accessibility-label", "알림 받기");
+
     expect(root.querySelector(".seed-switch__label")).toHaveAttribute(
       "accessibility-element",
       "false",
     );
+
     expect(root.querySelector(".seed-switch__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(root.querySelector(".seed-switchmark__root")).toHaveAttribute("flatten", "false");
   });
 
@@ -51,12 +54,15 @@ describe("Switch", () => {
         </Switch.Label>
       </Switch.Root>,
     );
+
     const root = getSwitchRoot(container);
     expect(root).toHaveAttribute("accessibility-label", "사용자 이름");
+
     expect(root.querySelector(".seed-switch__label")).toHaveAttribute(
       "accessibility-element",
       "true",
     );
+
     expect(root.querySelector(".seed-switch__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "false",
@@ -67,7 +73,9 @@ describe("Switch", () => {
         <Switch.Label>알림</Switch.Label>
       </Switch.Root>,
     );
+
     expect(getSwitchRoot(container)).toHaveAttribute("accessibility-label", "알림");
+
     expect(getSwitchRoot(container).querySelector(".seed-switch__label")).not.toHaveAttribute(
       "accessibility-elements-hidden",
     );
@@ -84,22 +92,26 @@ describe("Switch", () => {
         <text>알림</text>
       </Switch.Root>,
     );
+
     expect(getSwitchRoot(container)).not.toHaveAttribute("accessibility-label");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();
 
     rerender(<Switch.Root accessibility-element={false} />);
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
+
     rerender(
       <Switch.Root accessibility-label="외부 이름">
         <Switch.Root />
       </Switch.Root>,
     );
+
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
   });
 
   it("exposes switch accessibility state and preserves toggling", () => {
     const onCheckedChange = rs.fn();
+
     const { container } = render(
       <Switch.Root accessibility-label="알림" onCheckedChange={onCheckedChange}>
         <Switch.Control>
@@ -123,6 +135,7 @@ describe("Switch", () => {
 
   it("exposes the disabled state and ignores taps", () => {
     const onCheckedChange = rs.fn();
+
     const { container } = render(
       <Switch.Root
         accessibility-label="알림"
@@ -151,10 +164,12 @@ describe("Switch", () => {
         </Switch.Control>
       </Switch.Root>,
     );
+
     expect(getSwitchRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Switch;size=32",
     );
+
     expect(container.querySelector(".seed-switchmark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Switchmark;tone=brand;size=32",
@@ -167,10 +182,12 @@ describe("Switch", () => {
         </Switch.Control>
       </Switch.Root>,
     );
+
     expect(getSwitchRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Switch;size=24",
     );
+
     expect(container.querySelector(".seed-switchmark__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Switchmark;tone=neutral;size=24",

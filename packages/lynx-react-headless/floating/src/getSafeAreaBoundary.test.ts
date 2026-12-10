@@ -16,7 +16,7 @@ describe("getSafeAreaBoundary", () => {
   });
 
   it("does not subtract insets again inside a container already inside the safe area", () => {
-    // 시트처럼 safe area 안쪽에 그려진 레이어입니다.
+    // A layer drawn inside the safe area, like a sheet.
     const container = rect(0, 0, 760, 369);
     expect(getSafeAreaBoundary(root, container, insets)).toEqual(rect(0, 0, 760, 369));
   });
@@ -27,7 +27,7 @@ describe("getSafeAreaBoundary", () => {
   });
 
   it("subtracts insets from container edges outside root", () => {
-    // `container="window"` 레이어가 Lynx view 밖 native 내비게이션 바까지 덮는 경우입니다.
+    // A `container="window"` layer that also covers the native navigation bar outside the Lynx view.
     const window = rect(0, 0, 844, 411);
     expect(getSafeAreaBoundary(root, window, insets)).toEqual(rect(0, 0, 760, 390));
   });

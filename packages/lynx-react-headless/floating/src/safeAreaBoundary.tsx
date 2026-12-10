@@ -3,7 +3,7 @@ import { getRectByRef } from "@lynx-js/lynx-ui-common";
 import type { CSSProperties, IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { useSafeArea } from "@seed-design/lynx-react-use-safe-area";
 
-/** @internal overlay 레이어의 window 기준 inset. floating 레이어 패키지가 이 패키지를 통해 쓴다. */
+/** @internal Window-relative insets of the overlay layer. Floating layer packages use it through this package. */
 export { OverlaySafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 
 import type { Rect } from "./computePosition.js";
@@ -47,19 +47,23 @@ export interface SafeAreaProbeProps {
 export function SafeAreaProbe({ nodesRef, position }: SafeAreaProbeProps): React.ReactElement {
   const { safeAreaInsetTop, safeAreaInsetRight, safeAreaInsetBottom, safeAreaInsetLeft } =
     useSafeArea();
+
   const handleStartRef = React.useCallback(
     (node: NodesRef | null) => {
       nodesRef.current.start = node;
     },
     [nodesRef],
   );
+
   const handleEndRef = React.useCallback(
     (node: NodesRef | null) => {
       nodesRef.current.end = node;
     },
     [nodesRef],
   );
+
   const size: CSSProperties = { position, width: "0px", height: "0px" };
+
   return (
     <>
       <view
@@ -98,9 +102,11 @@ export function measureRootRect(): Promise<Rect> {
   "background only";
   if (pendingRootRect) return pendingRootRect;
   const measurement = getRectByRef({ current: lynx.createSelectorQuery().selectRoot() }, true);
+
   const clear = () => {
     pendingRootRect = null;
   };
+
   measurement.then(clear, clear);
   pendingRootRect = measurement;
   return measurement;
@@ -109,10 +115,12 @@ export function measureRootRect(): Promise<Rect> {
 async function measureSafeArea({ start, end }: SafeAreaProbeNodes): Promise<Rect | null> {
   "background only";
   if (!start || !end) return null;
+
   const [startRect, endRect] = await Promise.all([
     getRectByRef({ current: start }, true),
     getRectByRef({ current: end }, true),
   ]);
+
   return toRect(startRect.left, startRect.top, endRect.left, endRect.top);
 }
 
@@ -132,14 +140,17 @@ export async function measureFloatingBoundary(
 ): Promise<FloatingBoundary> {
   "background only";
   const cached = previous?.safeArea ? previous : null;
+
   const [root, measured] = await Promise.all([
     measureRootRect(),
     cached ? null : measureSafeArea(probes),
   ]);
+
   const safeArea =
     cached && root.width === cached.root.width && root.height === cached.root.height
       ? cached.safeArea
       : (measured ?? (await measureSafeArea(probes)));
+
   if (!safeArea) return { root, boundary: root, safeArea: null };
   const left = Math.max(root.left, safeArea.left);
   const top = Math.max(root.top, safeArea.top);

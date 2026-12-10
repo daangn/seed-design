@@ -42,14 +42,17 @@ export function closestAllowedValue(value: number, allowedValues: readonly numbe
   if (allowedValues.length === 0) return value;
   let closest = allowedValues[0];
   let distance = Math.abs(value - closest);
+
   for (let index = 1; index < allowedValues.length; index += 1) {
     const candidate = allowedValues[index];
     const candidateDistance = Math.abs(value - candidate);
+
     if (candidateDistance < distance) {
       closest = candidate;
       distance = candidateDistance;
     }
   }
+
   return closest;
 }
 
@@ -63,11 +66,14 @@ export function normalizeValue(
   const safeMin = Math.min(min, max);
   const safeMax = Math.max(min, max);
   const candidate = Number.isFinite(value) ? value : safeMin;
+
   if (allowedValues && allowedValues.length > 0) {
     return closestAllowedValue(candidate, allowedValues);
   }
+
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const decimals = Math.max(decimalCount(safeStep), decimalCount(safeMin));
+
   return clamp(
     roundValue(Math.round((candidate - safeMin) / safeStep) * safeStep + safeMin, decimals),
     safeMin,
@@ -83,6 +89,7 @@ export function normalizeValues(
   allowedValues?: readonly number[],
 ): number[] {
   const source = values && values.length > 0 ? values : [(min + max) / 2];
+
   return source
     .map((value) => normalizeValue(value, min, max, step, allowedValues))
     .sort((a, b) => a - b);
@@ -92,13 +99,16 @@ export function nearestValueIndex(values: readonly number[], value: number): num
   if (values.length < 2) return 0;
   let index = 0;
   let distance = Math.abs(values[0] - value);
+
   for (let candidate = 1; candidate < values.length; candidate += 1) {
     const candidateDistance = Math.abs(values[candidate] - value);
+
     if (candidateDistance < distance) {
       index = candidate;
       distance = candidateDistance;
     }
   }
+
   return index;
 }
 
@@ -111,10 +121,12 @@ export function hasMinimumSteps(
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const decimals = decimalCount(safeStep);
   const required = roundValue(minimumSteps * safeStep, decimals);
+
   for (let index = 1; index < values.length; index += 1) {
     const difference = roundValue(values[index] - values[index - 1], decimals);
     if (difference < required) return false;
   }
+
   return true;
 }
 
@@ -156,7 +168,9 @@ export function eventPageX(event: unknown): number {
     clientX?: unknown;
     detail?: { x?: unknown };
   } | null;
+
   const touch = target?.touches?.[0] ?? target?.changedTouches?.[0];
+
   const candidates = [
     touch?.pageX,
     touch?.clientX,
@@ -164,10 +178,12 @@ export function eventPageX(event: unknown): number {
     target?.clientX,
     target?.detail?.x,
   ];
+
   for (const candidate of candidates) {
     const number = Number(candidate);
     if (Number.isFinite(number)) return number;
   }
+
   return Number.NaN;
 }
 
