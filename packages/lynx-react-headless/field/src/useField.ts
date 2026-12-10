@@ -25,8 +25,8 @@ export interface UseFieldProps {
 
 export interface UseFieldReturn {
   /**
-   * Ref to the native `<view>` rendered by `FieldRoot`.
-   * Use it when an input consumer needs to measure the whole Field area, e.g. for keyboard avoidance.
+   * `FieldRoot`가 렌더링한 native `<view>`의 ref입니다.
+   * 입력 consumer가 keyboard 회피처럼 Field 영역 전체를 측정해야 할 때 사용합니다.
    */
   rootRef: RefObject<NodesRef | null>;
   required: boolean;
@@ -34,12 +34,12 @@ export interface UseFieldReturn {
   readOnly: boolean;
   invalid: boolean;
 
-  /** Focus state reported by a descendant input through `setFocused`. Field does not observe focus itself. */
+  /** 하위 입력이 `setFocused`로 알린 focus 상태입니다. Field가 스스로 focus를 관찰하지 않습니다. */
   focused: boolean;
 
   /**
-   * Called by an input consumer on native focus and blur. The function identity is stable.
-   * If a focused input unmounts without a blur, the consumer must reset it to `false`.
+   * 입력 consumer가 native focus·blur 때 호출합니다. 같은 함수가 유지됩니다.
+   * focus된 입력이 blur 없이 unmount되면 consumer가 `false`로 되돌려야 합니다.
    */
   setFocused: (focused: boolean) => void;
 }
@@ -47,13 +47,13 @@ export interface UseFieldReturn {
 /**
  * @platform Lynx
  *
- * Creates Field state and the native root ref. Does not own the input value.
+ * Field의 상태와 native root ref를 만듭니다. 입력 value는 소유하지 않습니다.
  *
- * Differences from React `@seed-design/react-field`:
- * - No `name`, DOM id or `aria-*` linking, and no prop getters such as `inputProps` or `labelProps`.
- *   Lynx has no native form submission model and no id-based accessibility linking.
- * - No pointer states such as hover, active or focus-visible.
- * - `rootRef` is Lynx-only. React `refs` is a different contract that detects whether parts such as Label render.
+ * React `@seed-design/react-field`와의 차이:
+ * - `name`, DOM id·`aria-*` 연결, `inputProps`·`labelProps` 등 prop getter가 없습니다.
+ *   Lynx에는 native form 제출 모델과 id 기반 접근성 연결이 없습니다.
+ * - hover·active·focus-visible 같은 pointer 상태가 없습니다.
+ * - `rootRef`는 Lynx 전용입니다. React의 `refs`는 Label 등의 렌더 여부를 감지하는 다른 계약입니다.
  */
 export function useField(props: UseFieldProps = {}): UseFieldReturn {
   const { required = false, disabled = false, readOnly = false, invalid = false } = props;

@@ -6,16 +6,21 @@ export interface TimePickerValue {
   minute: number;
 }
 
+/** @internal */
 export type MinuteStep = 1 | 5 | 10 | 15 | 30;
 
+/** @internal */
 export type TimePickerPeriod = "am" | "pm";
 
+/** @internal */
 export type TimePickerColumnType = "period" | "hour" | "minute";
 
+/** @internal */
 export interface TimePickerColumnValueChangeDetails {
   stepDelta: number;
 }
 
+/** @internal */
 export interface TimePickerPrimitiveOptions {
   value?: TimePickerValue;
   defaultValue?: TimePickerValue;
@@ -24,10 +29,12 @@ export interface TimePickerPrimitiveOptions {
   disabled?: boolean;
 }
 
+/** @internal */
 export interface TimePickerPrimitiveState {
   value: TimePickerValue;
 }
 
+/** @internal */
 export interface TimePickerSlotState {
   hour: number;
   minute: number;
@@ -41,8 +48,10 @@ export interface TimePickerSlotState {
 const DEFAULT_VALUE: TimePickerValue = { hour: 0, minute: 0 };
 const DEFAULT_MINUTE_STEP: MinuteStep = 5;
 
+/** @internal */
 export const VALID_MINUTE_STEPS: readonly MinuteStep[] = [1, 5, 10, 15, 30];
 
+/** @internal */
 export const TIME_PICKER_HOUR_VALUES: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 const MINUTE_VALUES_BY_STEP: Record<MinuteStep, readonly number[]> = {
@@ -53,10 +62,12 @@ const MINUTE_VALUES_BY_STEP: Record<MinuteStep, readonly number[]> = {
   30: [0, 30],
 };
 
+/** @internal */
 export function getTimePickerMinuteValues(minuteStep: MinuteStep): readonly number[] {
   return MINUTE_VALUES_BY_STEP[minuteStep];
 }
 
+/** @internal */
 export function normalizeTimePickerValue(
   value: TimePickerValue,
   minuteStep: MinuteStep,
@@ -74,10 +85,12 @@ export function normalizeTimePickerValue(
   };
 }
 
+/** @internal */
 export function getTimePickerPeriod(hour: number): TimePickerPeriod {
   return hour < 12 ? "am" : "pm";
 }
 
+/** @internal */
 export function getTimePickerDisplayHour(hour: number): number {
   const hourInPeriod = hour % 12;
   return hourInPeriod === 0 ? 12 : hourInPeriod;
@@ -110,6 +123,7 @@ const timePickerRootSlot = (
   };
 };
 
+/** @internal */
 export const timePickerPrimitive = primitive<TimePickerPrimitiveOptions>("time-picker")
   .use(createValue("value", { fallback: DEFAULT_VALUE }))
   .define({

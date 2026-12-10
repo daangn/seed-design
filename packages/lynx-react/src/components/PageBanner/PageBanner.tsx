@@ -33,12 +33,12 @@ const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
 /**
  * @platform Lynx
  *
- * Differences from React Web:
- * - Uses Lynx native `<view>` and `bindtap` instead of `asChild` and DOM events.
- * - Does not provide a web focus ring.
- * - Actionable banners group their children for Content Scale. Render CloseButton
- *   directly under Root (or in a Fragment) to exclude it from that group.
- *   A CloseButton hidden inside a custom component remains in the content group.
+ * React Web 대비 차이:
+ * - `asChild`와 DOM 이벤트 대신 Lynx native `<view>`와 `bindtap`을 사용합니다.
+ * - 웹 focus ring은 제공하지 않습니다.
+ * - 동작이 있는 배너는 Content Scale을 위해 자식을 묶습니다. CloseButton을 이 묶음에서 빼려면
+ *   Root 바로 아래(또는 Fragment 안)에 렌더링합니다.
+ *   커스텀 컴포넌트 안에 둔 CloseButton은 content 묶음에 남습니다.
  */
 export interface PageBannerRootProps
   extends

@@ -90,7 +90,7 @@ export interface SegmentedTextInputSeparatorProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Decorative separator between segments. Hidden from assistive technologies.
+ * Segment 사이의 장식용 구분자. 보조기기에서 읽지 않는다.
  */
 export const SegmentedTextInputSeparator = forwardRef<
   HTMLSpanElement,
@@ -108,7 +108,7 @@ export interface SegmentedTextInputStaticTextProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Static non-input text such as masked bullets. Hidden from assistive technologies.
+ * 정적 불릿처럼 입력값이 아닌 고정 텍스트. 보조기기에서 읽지 않는다.
  */
 export const SegmentedTextInputStaticText = forwardRef<
   HTMLSpanElement,

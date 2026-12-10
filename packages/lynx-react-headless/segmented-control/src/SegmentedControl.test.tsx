@@ -24,6 +24,7 @@ function tap(value: string) {
 
 function Geometry() {
   const { value, items, segmentCount, segmentIndex } = useSegmentedControlContext();
+
   return (
     <text className="geometry">{`value=${value} items=${items.join(",")} count=${segmentCount} index=${segmentIndex}`}</text>
   );
@@ -41,6 +42,7 @@ function geometry() {
 describe("SegmentedControl", () => {
   it("selects an uncontrolled item before the consumer tap handler", () => {
     const calls: string[] = [];
+
     render(
       <SegmentedControl.Root
         defaultValue="hot"
@@ -68,8 +70,10 @@ describe("SegmentedControl", () => {
 
   it("keeps the controlled value until the parent updates it", () => {
     const onValueChange = rs.fn();
+
     function Parent() {
       const [value, setValue] = useState("hot");
+
       return (
         <SegmentedControl.Root
           value={value}
@@ -85,6 +89,7 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Root>
       );
     }
+
     render(<Parent />);
 
     tap("old");
@@ -99,6 +104,7 @@ describe("SegmentedControl", () => {
   it("blocks selection and tap handlers for disabled items and roots", () => {
     const onValueChange = rs.fn();
     const bindtap = rs.fn();
+
     const { rerender } = render(
       <SegmentedControl.Root defaultValue="hot" onValueChange={onValueChange}>
         <SegmentedControl.Item className="item-hot" value="hot" />
@@ -138,6 +144,7 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Root>
       );
     }
+
     const { rerender } = render(<Parent values={["hot", "new"]} />);
     expect(geometry()).toBe("value=undefined items=hot,new count=2 index=-1");
 
@@ -159,6 +166,7 @@ describe("SegmentedControl", () => {
         <SegmentedControl.Item className="item-c" value="c" />
       </SegmentedControl.Root>,
     );
+
     const root = elementTree.root?.querySelector<HTMLElement>(".root");
     if (!root) throw new Error("Missing root");
 
@@ -176,6 +184,7 @@ describe("SegmentedControl", () => {
         <SegmentedControl.Item className="item-b" value="b" />
       </SegmentedControl.Root>,
     );
+
     const root = elementTree.root?.querySelector<HTMLElement>(".root");
     if (!root) throw new Error("Missing root");
 
@@ -184,24 +193,29 @@ describe("SegmentedControl", () => {
     expect(root).toHaveStyle({ opacity: "0.5" });
   });
 });
+
 it("does not rerender existing items for registry-only changes", () => {
   const rendered = rs.fn();
   let registerItem: ReturnType<typeof useSegmentedControlContext>["registerItem"] | undefined;
+
   function Registry() {
     registerItem = useSegmentedControlContext().registerItem;
     return null;
   }
+
   function Item() {
     const { itemProps } = useSegmentedControlItem({ value: "first" });
     rendered();
     return <view {...itemProps} />;
   }
+
   render(
     <SegmentedControl.Root defaultValue="first">
       <Registry />
       <Item />
     </SegmentedControl.Root>,
   );
+
   if (!registerItem) throw new Error("Expected registry consumer");
   const register = registerItem;
   rendered.mockClear();
@@ -209,20 +223,24 @@ it("does not rerender existing items for registry-only changes", () => {
   act(() => {
     register("second");
   });
+
   expect(rendered).not.toHaveBeenCalled();
 });
 
 it("keeps children mounted when the public SegmentedControlProvider receives a value", () => {
   const mount = rs.fn();
+
   function Child() {
     useEffect(() => {
       mount();
     }, []);
+
     return null;
   }
 
   function Example({ enabled }: { enabled: boolean }) {
     const api = useSegmentedControl({ defaultValue: "first" });
+
     return (
       <SegmentedControlProvider value={enabled ? api : null}>
         <Child />
@@ -271,18 +289,22 @@ describe("SegmentedControl render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled with %i items", async (count) => {
     const view = await mount(<CountedControl count={count} defaultValue="segment0" />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedControl count={count} defaultValue="segment0" />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fireEvent.touchstart(item("segment1"), {}), "press");
     await expectRenderSnapshot(() => fireEvent.touchend(item("segment1"), {}), "release");
     await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "select second");
@@ -294,6 +316,7 @@ describe("SegmentedControl render scenarios", () => {
       const [value, setValue] = useState("segment0");
       return <CountedControl count={3} value={value} onValueChange={setValue} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "select second");
     expect(item("segment1")).toHaveAttribute("accessibility-value", "selected");
@@ -301,19 +324,23 @@ describe("SegmentedControl render scenarios", () => {
 
   it("controlled value prop change", async () => {
     const view = await mount(<CountedControl count={3} value="segment0" />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedControl count={3} value="segment1" />),
       "select second",
     );
+
     expect(item("segment1")).toHaveAttribute("accessibility-value", "selected");
   });
 
   it("adds an item", async () => {
     const view = await mount(<CountedControl count={3} defaultValue="segment0" />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedControl count={4} defaultValue="segment0" />),
       "add item",
     );
+
     expect(geometry()).toContain("count=4");
   });
 
@@ -329,6 +356,7 @@ describe("SegmentedControl render scenarios", () => {
     await expectRenderSnapshot(() => fireEvent.touchstart(item("segment1"), {}), "press disabled");
     await expectRenderSnapshot(() => fireEvent.tap(item("segment1"), {}), "tap disabled");
     expect(item("segment1")).toHaveAttribute("accessibility-value", "not selected");
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedControl count={3} defaultValue="segment0" />),
       "enable",

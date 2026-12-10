@@ -40,13 +40,12 @@ type ViewProps = IntrinsicElements["view"];
 const EMPTY_VALUE: string[] = [];
 
 /**
- * The reason the open state changed.
+ * 열림 상태가 바뀐 원인입니다.
  *
- * - `"trigger"`: The Trigger was tapped.
- * - `"interactOutside"`: The area outside the list (the backdrop) was tapped.
- * - `"itemSelect"`: An item was selected in single selection.
- * - `"dismiss"`: The native overlay with `container` set requested to close, such as on Android
- *   back.
+ * - `"trigger"`: Trigger를 탭했습니다.
+ * - `"interactOutside"`: 목록 바깥(backdrop)을 탭했습니다.
+ * - `"itemSelect"`: 단일 선택에서 항목을 선택했습니다.
+ * - `"dismiss"`: `container`를 지정한 native overlay가 닫힘을 요청했습니다. Android 뒤로 가기가 해당합니다.
  */
 export type SelectOpenChangeReason = "trigger" | "interactOutside" | "itemSelect" | "dismiss";
 
@@ -55,32 +54,26 @@ export interface SelectOpenChangeDetails {
   event: BaseEvent;
 }
 
-/** The selected value and the display info of the item with that value. */
+/** 선택한 값과 그 값을 가진 항목의 표시 정보입니다. */
 export interface SelectSelectedItem {
   value: string;
   label: ReactNode;
   textValue: string;
   icon?: ReactNode;
-  /**
-   * `true` when an item for the value is registered. When `false`, `label` is `null` and
-   * `textValue` is an empty string.
-   */
+  /** 값에 해당하는 항목이 등록되어 있으면 `true`입니다. `false`이면 `label`은 `null`, `textValue`는 빈 문자열입니다. */
   resolved: boolean;
 }
 
-/** Display info and native node ref that an item registers with Root. */
+/** 항목이 Root에 등록하는 표시 정보와 native node ref입니다. */
 export interface SelectItemEntry {
   label: ReactNode;
   textValue: string;
   icon?: ReactNode;
-  /** The item's native node. `current` is `null` until the node attaches. */
+  /** 항목 native node입니다. node가 붙기 전에는 `current`가 `null`입니다. */
   nodeRef: RefObject<NodesRef | null>;
 }
 
-/**
- * Tap handler that the Trigger registers. While open, the Positioner connects it to the tap area at
- * the Trigger's position.
- */
+/** Trigger가 등록하는 tap handler입니다. 열린 동안 Positioner가 Trigger 위치의 탭 영역에 연결합니다. */
 export type SelectTriggerHandlers = Pick<ViewProps, "bindtap" | "main-thread:bindtap">;
 
 export interface UseSelectProps {
@@ -88,48 +81,43 @@ export interface UseSelectProps {
 
   defaultValue?: string[];
 
-  /** Called when the user selects an item and the value changes. Also called when controlled. */
+  /** 사용자가 항목을 선택해 값이 바뀔 때 호출합니다. controlled 상태에서도 호출합니다. */
   onValueChange?: (value: string[]) => void;
 
-  /**
-   * When `true`, each tap adds or removes the item's value and keeps the list open. @default false
-   */
+  /** `true`이면 항목을 탭할 때마다 값을 추가·제거하고 목록을 열어 둡니다. @default false */
   multiple?: boolean;
 
   open?: boolean;
 
   defaultOpen?: boolean;
 
-  /** Called when a user action changes the open state. Also called when controlled. */
+  /** 사용자 동작으로 열림 상태를 바꿀 때 호출합니다. controlled 상태에서도 호출합니다. */
   onOpenChange?: (open: boolean, details: SelectOpenChangeDetails) => void;
 
-  /**
-   * When `true`, the list cannot open and the value cannot change. An already open list can still
-   * close. @default false
-   */
+  /** `true`이면 열 수 없고 값을 바꿀 수 없습니다. 이미 열린 목록은 닫을 수 있습니다. @default false */
   disabled?: boolean;
 
-  /** When `true`, the list cannot open and the value cannot change. @default false */
+  /** `true`이면 열 수 없고 값을 바꿀 수 없습니다. @default false */
   readOnly?: boolean;
 
-  /** Passed through as state only. Does not change behavior. @default false */
+  /** 상태로만 전달합니다. 동작은 바뀌지 않습니다. @default false */
   invalid?: boolean;
 
-  /** Passed through as state only. Does not change behavior. @default false */
+  /** 상태로만 전달합니다. 동작은 바뀌지 않습니다. @default false */
   required?: boolean;
 
   /** @default "bottom" */
   placement?: Placement;
 
-  /** Gap (px) between the reference element and the list. @default 8 */
+  /** 기준 요소와 목록 사이 간격(px)입니다. @default 8 */
   gutter?: number;
 
-  /** Minimum gap (px) to keep from the screen edges. @default 8 */
+  /** 화면 가장자리와 유지할 최소 간격(px)입니다. @default 8 */
   overflowPadding?: number;
 
   /**
-   * Builds the value shown in the Trigger. When omitted, joins the `textValue` of registered items
-   * with `", "`. Also receives unregistered values (`resolved: false`).
+   * Trigger에 표시할 값을 만듭니다. 생략하면 등록된 항목의 `textValue`를 `", "`로 잇습니다.
+   * 등록되지 않은 값(`resolved: false`)도 함께 받습니다.
    */
   formatValue?: (items: SelectSelectedItem[]) => ReactNode;
 }
@@ -137,29 +125,24 @@ export interface UseSelectProps {
 export interface UseSelectReturn {
   value: string[];
   /**
-   * Store for the selected value. Elements that only need selection state, such as items, subscribe
-   * to it with `useSyncExternalStore` so only elements whose selection changed re-render.
+   * 선택 값을 구독하는 store입니다. 항목처럼 선택 여부만 필요한 요소는 `useSyncExternalStore`로
+   * 구독해 선택이 바뀐 요소만 렌더링되게 합니다.
    */
   valueStore: ValueStore<string[]>;
   selectedItems: SelectSelectedItem[];
-  /** The item, when there is exactly one value and it is registered. */
+  /** 값이 하나이고 등록된 항목이면 그 항목입니다. */
   selectedItem: SelectSelectedItem | undefined;
-  /** Native node ref of `selectedItem`. On open, scrolls so this item is visible. */
+  /** `selectedItem`의 native node ref입니다. 열 때 이 항목이 보이도록 스크롤합니다. */
   selectedItemNodeRef: RefObject<NodesRef | null> | null;
-  /** `undefined` when `showPlaceholder`. */
+  /** `showPlaceholder`이면 `undefined`입니다. */
   displayValue: ReactNode;
-  /**
-   * `true` when there is no value, or when every value is still unregistered after items register.
-   */
+  /** 값이 없거나, 항목이 등록된 뒤에도 모든 값이 등록되지 않은 값이면 `true`입니다. */
   showPlaceholder: boolean;
   multiple: boolean;
   open: boolean;
-  /** `true` while the Positioner is shown. Stays `true` until the close transition ends. */
+  /** Positioner를 표시하는 동안 `true`입니다. 닫힘 전환이 끝날 때까지 유지합니다. */
   mounted: boolean;
-  /**
-   * `true` once positioning has finished for the current open. Until then, `SelectContent` hides
-   * the content.
-   */
+  /** 현재 열림에서 위치 계산을 마쳤으면 `true`입니다. 그 전에는 `SelectContent`가 콘텐츠를 숨깁니다. */
   positioned: boolean;
   disabled: boolean;
   readOnly: boolean;
@@ -168,31 +151,22 @@ export interface UseSelectReturn {
   placement: Placement;
   gutter: number;
   overflowPadding: number;
-  /**
-   * Coordinates from `boundingClientRect` with `relativeTo: "screen"`. The rects below use the same
-   * coordinate system.
-   */
+  /** `boundingClientRect`의 `relativeTo: "screen"` 좌표입니다. 아래 rect도 같은 좌표계입니다. */
   position: Position | null;
-  /**
-   * Rect of the Positioner layer. Content is placed in layer coordinates by subtracting this rect.
-   */
+  /** Positioner 레이어의 rect입니다. 콘텐츠는 이 rect를 뺀 레이어 기준 좌표로 배치합니다. */
   layerRect: Rect | null;
   triggerRect: Rect | null;
-  /** Increments by 1 on every open. Used to discard late measurements. */
+  /** 열릴 때마다 1씩 늘어납니다. 늦게 끝난 측정을 버리는 데 씁니다. */
   openEpoch: number;
   setOpen: (open: boolean, details: SelectOpenChangeDetails) => void;
   /**
-   * Call when the close transition ends to hide the Positioner. If it is not called,
-   * `SelectContent` calls it 200ms after closing. With `immediate`, hides immediately regardless of
-   * the open state.
+   * 닫힘 전환이 끝났을 때 호출해 Positioner를 숨깁니다. 호출하지 않으면 `SelectContent`가 닫힌 뒤
+   * 200ms에 호출합니다. `immediate`이면 열림 상태와 관계없이 즉시 숨깁니다.
    */
   finishClose: (immediate?: boolean) => void;
   setPosition: (position: Position, layerRect: Rect, triggerRect: Rect) => void;
   resetPosition: () => void;
-  /**
-   * Selects an item. Ignored when `disabled` or `readOnly`. In single selection, closes with
-   * `"itemSelect"`.
-   */
+  /** 항목을 선택합니다. `disabled`·`readOnly`이면 무시합니다. 단일 선택이면 `"itemSelect"`로 닫습니다. */
   selectValue: (value: string, event: BaseEvent) => void;
   registerItem: (value: string, entry: SelectItemEntry) => void;
   unregisterItem: (value: string) => void;
@@ -201,11 +175,10 @@ export interface UseSelectReturn {
   triggerRef: MutableRefObject<NodesRef | null>;
   layerRef: MutableRefObject<NodesRef | null>;
   /**
-   * The `SafeAreaProbe` node that defines the positioning bounds. Used only when there is no
-   * `SafeAreaProvider` (or `SeedProvider`).
+   * 위치 계산 경계를 정하는 `SafeAreaProbe` node입니다. `SafeAreaProvider`(또는 `SeedProvider`)가 없을 때만
+   * 씁니다.
    *
-   * @deprecated Bounds are computed from the Provider's insets, so this will be removed in the next
-   * major version.
+   * @deprecated Provider의 inset으로 경계를 계산하므로 다음 메이저 버전에서 제거합니다.
    */
   safeAreaRef: MutableRefObject<SafeAreaProbeNodes>;
   isOpenRef: MutableRefObject<boolean>;
@@ -219,11 +192,10 @@ function isSameValue(a: string[], b: string[]) {
 /**
  * @platform Lynx
  *
- * Headless hook that manages the Select's value and open state, single and multiple selection, item
- * registration and display value resolution, visibility during the close transition, the per-open
- * measurement epoch, and the position result. It does not read Field state, so the caller decides
- * and passes `disabled`, `readOnly`, `invalid`, and `required`. `SelectContent` performs native
- * measurement and stores the result with `setPosition`.
+ * Select의 값·열림 상태, 단일·다중 선택, 항목 등록과 표시 값 해석, 닫힘 전환 동안의 표시, 열림마다 바뀌는
+ * 측정 epoch와 위치 결과를 관리하는 headless 훅입니다. Field 상태를 읽지 않으므로 `disabled`·`readOnly`·
+ * `invalid`·`required`는 호출자가 정해 넘깁니다. native 측정은 `SelectContent`가 하고 결과를
+ * `setPosition`으로 저장합니다.
  */
 export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
   const {

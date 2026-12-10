@@ -197,12 +197,14 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     getAccessibilityValueText,
     getValueIndicatorLabel = defaultGetValueIndicatorLabel,
   } = props;
+
   const { disabled, readOnly, invalid } = inheritField(useFieldContext({ strict: false }), props);
 
   const initialValues = useMemo(
     () => normalizeValues(defaultValues ?? valuesProp, min, max, step, allowedValues),
     [defaultValues, valuesProp, min, max, step, allowedValues],
   );
+
   const controlledValues = useMemo(
     () =>
       valuesProp === undefined
@@ -210,11 +212,13 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         : normalizeValues(valuesProp, min, max, step, allowedValues),
     [valuesProp, min, max, step, allowedValues],
   );
+
   const [values, setValues] = useControllableState<number[]>({
     value: controlledValues,
     defaultValue: initialValues,
     onChange: onValuesChange,
   });
+
   const valuesRef = useRef(values);
   valuesRef.current = values;
 
@@ -224,6 +228,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     changed: false,
     pendingX: null,
   });
+
   const pendingEndRef = useRef(false);
   const moveFrameRef = useRef<number | null>(null);
   const [valueIndicatorEverShown, setValueIndicatorEverShown] = useState(false);
@@ -241,15 +246,18 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   const [rootWidth, setRootWidth] = useState(0);
   const [thumbWidth, setThumbWidth] = useState(0);
   const [indicatorWidths, setIndicatorWidths] = useState<Record<number, number>>({});
+
   const updateIndicatorWidth = useCallback((index: number, width: number) => {
     setIndicatorWidths((previous) => {
       if (previous[index] === width) return previous;
       const current = previous[index];
       const pixelRatio = typeof SystemInfo === "undefined" ? undefined : SystemInfo.pixelRatio;
       const devicePixel = typeof pixelRatio === "number" && pixelRatio > 0 ? 1 / pixelRatio : 0;
-      // Android는 위치에 따라 폭을 1 기기 픽셀 다르게 측정한다. 이 축소를 따르면 보정 위치와 폭이 반복해서 바뀐다.
+
+      // Android measures the width one device pixel differently depending on position. Following that shrink makes the corrected position and width keep flipping.
       if (current !== undefined && width < current && current - width <= devicePixel + 1e-3)
         return previous;
+
       return { ...previous, [index]: width };
     });
   }, []);
@@ -266,12 +274,14 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     if (measureInFlight.current || !rootNode) return;
     measureInFlight.current = true;
     const thumbNode = thumbNodes.current.get(0);
+
     const settle = () => {
       measureInFlight.current = false;
       if (!remeasureRef.current) return;
       remeasureRef.current = false;
       measureRef.current?.();
     };
+
     Promise.all([
       getRectByRef({ current: rootNode }),
       thumbNode ? getRectByRef({ current: thumbNode }) : Promise.resolve(null),
@@ -279,44 +289,56 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       .then(([rootRect, thumbRect]) => {
         const root = geometryFromRect(rootRect);
         const thumb = geometryFromRect(thumbRect);
+
         if (root) {
           rootLeftRef.current = root.left;
           rootWidthRef.current = root.width;
           setRootWidth(root.width);
         }
+
         if (thumb) setThumbWidth(thumb.width);
         measureInFlight.current = false;
         const pending = interaction.current.pendingX;
+
         if (pending !== null && root) {
           interaction.current.pendingX = null;
           updateFromRatioRef.current?.(clampRatio((pending - root.left) / root.width));
         }
+
         if (pendingEndRef.current) finalizeRef.current?.();
         settle();
       })
       .catch(() => {
         measureInFlight.current = false;
+
         if (pendingEndRef.current) {
           const pending = interaction.current.pendingX;
+
           if (pending !== null && rootWidthRef.current > 0) {
             interaction.current.pendingX = null;
+
             updateFromRatioRef.current?.(
               clampRatio((pending - rootLeftRef.current) / rootWidthRef.current),
             );
           }
+
           finalizeRef.current?.();
         }
+
         settle();
       });
   }, []);
+
   measureRef.current = measure;
 
   const requestMeasure = useCallback(() => {
     "background only";
+
     if (measureInFlight.current) {
       remeasureRef.current = true;
       return;
     }
+
     measure();
   }, [measure]);
 
@@ -341,6 +363,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     },
     [allowedValues, dir, disabled, max, min, minStepsBetweenThumbs, readOnly, setValues, step],
   );
+
   updateFromRatioRef.current = updateFromRatio;
 
   const cancelPendingMove = useCallback(() => {
@@ -356,10 +379,12 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     const pending = interaction.current.pendingX;
     if (pending === null) return;
     const width = rootWidthRef.current;
+
     if (!width) {
       measure();
       return;
     }
+
     interaction.current.pendingX = null;
     updateFromRatio(clampRatio((pending - rootLeftRef.current) / width));
   }, [disabled, measure, readOnly, updateFromRatio]);
@@ -372,20 +397,25 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     pendingEndRef.current = false;
     setIsDragging(false);
     setActiveThumbIndex(null);
+
     if (interaction.current.changed && !disabled && !readOnly)
       onValuesCommit?.([...valuesRef.current]);
+
     interaction.current.index = null;
     interaction.current.changed = false;
   }, [disabled, onValuesCommit, readOnly]);
+
   finalizeRef.current = finalize;
 
   const begin = useCallback<TouchHandler>(
     (event) => {
       "background only";
+
       if (disabled || readOnly) {
         interaction.current.index = null;
         return;
       }
+
       const x = eventPageX(event);
       if (!Number.isFinite(x)) return;
       pendingEndRef.current = false;
@@ -393,17 +423,21 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       interaction.current.changed = false;
       interaction.current.pendingX = x;
       const current = valuesRef.current;
+
       if (interaction.current.index === null && rootWidthRef.current > 0) {
         const ratio = clampRatio((x - rootLeftRef.current) / rootWidthRef.current);
+
         interaction.current.index = nearestValueIndex(
           current,
           valueForPercentage(ratio * 100, min, max, dir),
         );
       }
+
       setActiveThumbIndex(interaction.current.index);
       setIsDragging(true);
       setValueIndicatorEverShown(true);
       measure();
+
       if (rootWidthRef.current > 0) {
         updateFromRatio(clampRatio((x - rootLeftRef.current) / rootWidthRef.current));
       }
@@ -431,6 +465,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       cancelPendingMove();
       const x = eventPageX(event);
       if (Number.isFinite(x)) interaction.current.pendingX = x;
+
       if (
         interaction.current.pendingX !== null &&
         (measureInFlight.current || rootWidthRef.current <= 0)
@@ -441,11 +476,13 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         measure();
         return;
       }
+
       if (interaction.current.pendingX !== null) {
         const pending = interaction.current.pendingX;
         interaction.current.pendingX = null;
         updateFromRatio(clampRatio((pending - rootLeftRef.current) / rootWidthRef.current));
       }
+
       finalizeRef.current?.();
     },
     [cancelPendingMove, measure, updateFromRatio],
@@ -499,6 +536,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number) =>
       cachedByIndex(thumbRefCallbacks.current, thumbIndex, () => (node: NodesRef | null) => {
         "background only";
+
         if (node) thumbNodes.current.set(thumbIndex, node);
         else thumbNodes.current.delete(thumbIndex);
       }),
@@ -509,6 +547,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number) =>
       cachedByIndex(indicatorRefCallbacks.current, thumbIndex, () => (node: NodesRef | null) => {
         "background only";
+
         if (node) indicatorNodes.current.set(thumbIndex, node);
         else indicatorNodes.current.delete(thumbIndex);
       }),
@@ -533,6 +572,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     const start = values.length > 1 ? Math.min(...percentages) : 0;
     const left = dir === "ltr" ? start : 100 - end;
     const width = Math.max(0, end - start);
+
     return {
       style: {
         "--slider-range-left": `${left}%`,
@@ -553,6 +593,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number): UseSliderThumbProps => {
       const value = values[thumbIndex] ?? min;
       const physicalPercent = physicalPercentFor(value);
+
       return {
         "accessibility-element": true,
         "accessibility-label": getAccessibilityLabel?.(thumbIndex),
@@ -585,6 +626,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   const getTickProps = useCallback(
     (value: number): UseSliderDecorationProps => {
       const physicalPercent = physicalPercentFor(value);
+
       return {
         style: {
           "--slider-tick-left": `${physicalPercent}%`,
@@ -600,6 +642,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (value: number): UseSliderDecorationProps => {
       const percent = percentageForValue(value, min, max);
       const physicalPercent = physicalPercentFor(value);
+
       return {
         style: {
           "--slider-marker-left": `${physicalPercent}%`,
@@ -616,6 +659,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number): UseSliderValueIndicatorProps => {
       const value = values[thumbIndex] ?? min;
       const physicalPercent = physicalPercentFor(value);
+
       const indicatorOffset = getStickyLabelOffset(
         indicatorWidths[thumbIndex] ?? 0,
         physicalPercent,
@@ -623,6 +667,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         rootWidth,
         1,
       );
+
       return {
         isShown: !disabled && !readOnly && isDragging && activeThumbIndex === thumbIndex,
         rootProps: {

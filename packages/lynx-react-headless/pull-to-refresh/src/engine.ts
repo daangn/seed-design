@@ -7,12 +7,14 @@ export interface PullToRefreshContext {
   displacementRatio: number;
 }
 
+/** @internal */
 export interface PullEngine {
   state: PullToRefreshState;
   context: PullToRefreshContext;
   origin: number | null;
 }
 
+/** @internal */
 export interface PullConfig {
   threshold: number;
   displacementMultiplier: number;
@@ -21,6 +23,7 @@ export interface PullConfig {
   hasRefresh: boolean;
 }
 
+/** @internal */
 export type PullEffect =
   | { type: "start" | "move" | "end"; context: PullToRefreshContext }
   | { type: "ready" | "refresh" };
@@ -31,14 +34,17 @@ function context(y0 = 0, y = -1, displacement = 0, threshold = 88): PullToRefres
   return { y0, y, displacement, displacementRatio: Math.min(displacement / threshold, 1) };
 }
 
+/** @internal */
 export function createPullEngine(): PullEngine {
   return { state: "idle", context: context(), origin: null };
 }
 
+/** @internal */
 export function beginPull(engine: PullEngine, y: number): void {
   engine.origin = y;
 }
 
+/** @internal */
 export function movePull(
   engine: PullEngine,
   config: PullConfig,
@@ -79,6 +85,7 @@ export function movePull(
     : [{ type: "move", context: engine.context }];
 }
 
+/** @internal */
 export function endPull(engine: PullEngine, config: PullConfig): PullEffect[] {
   engine.origin = null;
   if (config.disabled || engine.state === "loading" || engine.state === "idle") return [];
@@ -96,6 +103,7 @@ export function endPull(engine: PullEngine, config: PullConfig): PullEffect[] {
   return effects;
 }
 
+/** @internal */
 export function cancelPull(engine: PullEngine): PullEffect[] {
   engine.origin = null;
   if (engine.state !== "pulling" && engine.state !== "ready") return [];
@@ -104,12 +112,14 @@ export function cancelPull(engine: PullEngine): PullEffect[] {
   return [{ type: "end", context: engine.context }];
 }
 
+/** @internal */
 export function settlePull(engine: PullEngine): void {
   if (engine.state !== "loading") return;
   engine.state = "idle";
   engine.context = context();
 }
 
+/** @internal */
 export function ease(time: number): number {
   const x = Math.max(0, Math.min(1, time));
   let low = 0;

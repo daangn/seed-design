@@ -8,8 +8,8 @@ const ToggleContext = createContext<UseToggleContext | null>(null);
 export const ToggleProvider: Provider<UseToggleContext | null> = ToggleContext.Provider;
 
 /**
- * Reads the `useToggle` return value provided by `ToggleRoot`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * ToggleRoot가 내려준 `useToggle` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useToggleContext<T extends boolean | undefined = true>({
   strict = true,

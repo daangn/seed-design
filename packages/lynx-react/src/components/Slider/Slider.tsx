@@ -40,38 +40,48 @@ export interface SliderRootProps
 export interface SliderControlProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderTrackProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderRangeProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderThumbProps extends LynxHostProps<"view"> {
   thumbIndex: number;
   children?: React.ReactNode;
 }
+
 export interface SliderTickProps extends LynxHostProps<"view">, SliderTickVariantProps {
   value: number;
   children?: React.ReactNode;
 }
+
 export interface SliderMarkersProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderMarkerProps
   extends LynxHostProps<"view">, Omit<SliderMarkerVariantProps, "dir" | "disabled"> {
   value: number;
   children?: React.ReactNode;
 }
+
 export interface SliderValueIndicatorRootProps extends LynxHostProps<"view"> {
   thumbIndex: number;
   children?: React.ReactNode;
 }
+
 export interface SliderValueIndicatorArrowProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderValueIndicatorArrowTipProps extends LynxHostProps<"view"> {
   children?: React.ReactNode;
 }
+
 export interface SliderValueIndicatorLabelProps extends LynxHostProps<"text"> {
   thumbIndex: number;
   children?: React.ReactNode;
@@ -95,15 +105,17 @@ interface StyledSliderContextValue extends UseSliderContext {
   classes: SliderClassNames;
 }
 
-// Provider 값이 바뀌면 consumer마다 따로 commit된다. 부품이 그리는 값만 가진 context로 나눠,
-// 측정 결과나 drag 여부가 바뀔 때 그 값을 쓰지 않는 부품이 다시 렌더링되지 않게 한다.
+// Each consumer commits separately when a Provider value changes. Split the contexts by the values each part
+// renders so parts that do not use the measurement or drag state do not rerender when those change.
 type SliderDecorationContextValue = Pick<
   UseSliderContext,
   "disabled" | "dir" | "getTickProps" | "getMarkerProps"
 >;
+
 type SliderDragContextValue = Pick<UseSliderContext, "disabled" | "isDragging"> & {
   controlClassName: string;
 };
+
 type SliderValueContextValue = Pick<
   UseSliderContext,
   | "disabled"
@@ -131,9 +143,11 @@ function isStyledSliderContext(context: UseSliderContext): context is StyledSlid
 
 function useStyledSliderContext(consumer: string): StyledSliderContextValue {
   const context = useSliderContext({ strict: false });
+
   if (!context || !isStyledSliderContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside <Slider.Root/>.`);
   }
+
   return context;
 }
 
@@ -142,6 +156,7 @@ function useStyledSliderContext(consumer: string): StyledSliderContextValue {
  */
 export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, forwardedRef) => {
   const api = useSlider(props);
+
   const {
     children,
     className,
@@ -165,6 +180,7 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
     valueIndicatorTrigger: _valueIndicatorTrigger,
     ...nativeProps
   } = props;
+
   const classes = React.useMemo(
     () =>
       slider({
@@ -174,10 +190,12 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
       }),
     [api.disabled, api.isDragging, api.valueIndicatorEverShown],
   );
+
   const contextValue = React.useMemo<StyledSliderContextValue>(
     () => ({ ...api, classes }),
     [api, classes],
   );
+
   const {
     disabled,
     dir,
@@ -190,15 +208,19 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
     getThumbProps,
     getThumbRef,
   } = api;
+
   const controlClassName = classes.control;
+
   const decorationContext = React.useMemo(
     () => ({ disabled, dir, getTickProps, getMarkerProps }),
     [disabled, dir, getTickProps, getMarkerProps],
   );
+
   const dragContext = React.useMemo(
     () => ({ disabled, isDragging, controlClassName }),
     [disabled, isDragging, controlClassName],
   );
+
   const valueContext = React.useMemo(
     () => ({
       disabled,
@@ -236,11 +258,13 @@ export const SliderRoot = React.forwardRef<NodesRef, SliderRootProps>((props, fo
     </SliderProvider>
   );
 });
+
 SliderRoot.displayName = "SliderRoot";
 
 export const SliderControl = React.forwardRef<NodesRef, SliderControlProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderDragContext, "Slider.Control");
+
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -250,11 +274,13 @@ export const SliderControl = React.forwardRef<NodesRef, SliderControlProps>((pro
     </view>
   );
 });
+
 SliderControl.displayName = "SliderControl";
 
 export const SliderTrack = React.forwardRef<NodesRef, SliderTrackProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderDragContext, "Slider.Track");
+
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -267,11 +293,13 @@ export const SliderTrack = React.forwardRef<NodesRef, SliderTrackProps>((props, 
     </view>
   );
 });
+
 SliderTrack.displayName = "SliderTrack";
 
 export const SliderRange = React.forwardRef<NodesRef, SliderRangeProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderValueContext, "Slider.Range");
+
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, context.rangeProps, nativeProps)}
@@ -284,12 +312,14 @@ export const SliderRange = React.forwardRef<NodesRef, SliderRangeProps>((props, 
     </view>
   );
 });
+
 SliderRange.displayName = "SliderRange";
 
 export const SliderThumb = React.forwardRef<NodesRef, SliderThumbProps>((props, forwardedRef) => {
   const { children, thumbIndex, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderValueContext, "Slider.Thumb");
   if (context.values[thumbIndex] === undefined) return null;
+
   return (
     <view
       {...mergeProps(
@@ -316,12 +346,14 @@ export const SliderThumb = React.forwardRef<NodesRef, SliderThumbProps>((props, 
     </view>
   );
 });
+
 SliderThumb.displayName = "SliderThumb";
 
 export const SliderTick = React.forwardRef<NodesRef, SliderTickProps>((props, ref) => {
   const [variantProps, restProps] = sliderTick.splitVariantProps(props);
   const { children, className, value, ...nativeProps } = restProps;
   const context = useRequiredContext(SliderDecorationContext, "Slider.Tick");
+
   return (
     <view
       {...mergeProps(
@@ -336,11 +368,13 @@ export const SliderTick = React.forwardRef<NodesRef, SliderTickProps>((props, re
     </view>
   );
 });
+
 SliderTick.displayName = "SliderTick";
 
 export const SliderMarkers = React.forwardRef<NodesRef, SliderMarkersProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderDecorationContext, "Slider.Markers");
+
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -350,6 +384,7 @@ export const SliderMarkers = React.forwardRef<NodesRef, SliderMarkersProps>((pro
     </view>
   );
 });
+
 SliderMarkers.displayName = "SliderMarkers";
 
 export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props, ref) => {
@@ -357,6 +392,7 @@ export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props
   const { children, className, value, ...nativeProps } = restProps;
   const context = useRequiredContext(SliderDecorationContext, "Slider.Marker");
   const markerProps = mergeProps(ref ? { ref } : {}, context.getMarkerProps(value), nativeProps);
+
   const markerClassName = clsx(
     sliderMarker({
       ...variantProps,
@@ -365,9 +401,10 @@ export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props
     }),
     className,
   );
-  // Lynx는 `<view>` 바로 아래 문자열을 그리지 않고, 앱의 `text` 전역 색상이 상속을 덮을 수 있다.
-  // 문자열·숫자 label은 Recipe의 위치·타이포그래피를 가진 `<text>`로 직접 렌더링한다.
-  // 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다.
+
+  // Lynx does not draw strings directly under `<view>`, and the app's global `text` color can override inheritance.
+  // Render string and number labels directly as `<text>` with the recipe's position and typography.
+  // Passing the number 0 as is makes the Preact text diff read the previous value as `{}` and send a patch on every rerender.
   if (typeof children === "string" || typeof children === "number") {
     return (
       <text {...markerProps} className={markerClassName}>
@@ -375,12 +412,14 @@ export const SliderMarker = React.forwardRef<NodesRef, SliderMarkerProps>((props
       </text>
     );
   }
+
   return (
     <view {...markerProps} className={markerClassName}>
       {children}
     </view>
   );
 });
+
 SliderMarker.displayName = "SliderMarker";
 
 /**
@@ -391,17 +430,20 @@ export const SliderValueIndicatorRoot = React.forwardRef<NodesRef, SliderValueIn
     const { children, className, style, thumbIndex, ...nativeProps } = props;
     const context = useStyledSliderContext("Slider.ValueIndicatorRoot");
     if (context.values[thumbIndex] === undefined) return null;
+
     const {
       isShown,
       rootProps: { style: positionStyle, ...rootProps },
       rootRef,
     } = context.getValueIndicatorProps(thumbIndex);
+
     const classes = slider({
       disabled: context.disabled,
       dragging: context.isDragging,
       valueIndicatorShown: isShown,
       valueIndicatorEverShown: context.valueIndicatorEverShown,
     });
+
     return (
       <view
         className={classes.valueIndicatorMotion}
@@ -421,12 +463,14 @@ export const SliderValueIndicatorRoot = React.forwardRef<NodesRef, SliderValueIn
     );
   },
 );
+
 SliderValueIndicatorRoot.displayName = "SliderValueIndicatorRoot";
 
 export const SliderValueIndicatorArrow = React.forwardRef<NodesRef, SliderValueIndicatorArrowProps>(
   (props, ref) => {
     const { children, className, ...nativeProps } = props;
     const context = useRequiredContext(SliderDragContext, "Slider.ValueIndicatorArrow");
+
     return (
       <view
         {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -440,6 +484,7 @@ export const SliderValueIndicatorArrow = React.forwardRef<NodesRef, SliderValueI
     );
   },
 );
+
 SliderValueIndicatorArrow.displayName = "SliderValueIndicatorArrow";
 
 export const SliderValueIndicatorArrowTip = React.forwardRef<
@@ -448,6 +493,7 @@ export const SliderValueIndicatorArrowTip = React.forwardRef<
 >((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useRequiredContext(SliderDragContext, "Slider.ValueIndicatorArrowTip");
+
   return (
     <view
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -460,6 +506,7 @@ export const SliderValueIndicatorArrowTip = React.forwardRef<
     </view>
   );
 });
+
 SliderValueIndicatorArrowTip.displayName = "SliderValueIndicatorArrowTip";
 
 export const SliderValueIndicatorLabel = React.forwardRef<NodesRef, SliderValueIndicatorLabelProps>(
@@ -467,6 +514,7 @@ export const SliderValueIndicatorLabel = React.forwardRef<NodesRef, SliderValueI
     const { children, className, style, thumbIndex, ...nativeProps } = props;
     const context = useStyledSliderContext("Slider.ValueIndicatorLabel");
     if (context.values[thumbIndex] === undefined) return null;
+
     return (
       <text
         {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -485,4 +533,5 @@ export const SliderValueIndicatorLabel = React.forwardRef<NodesRef, SliderValueI
     );
   },
 );
+
 SliderValueIndicatorLabel.displayName = "SliderValueIndicatorLabel";

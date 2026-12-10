@@ -1,6 +1,10 @@
-/** Runs `callback` on the next frame and returns a function that cancels it. */
+/**
+ * Runs `callback` on the next frame and returns a function that cancels it.
+ * @internal
+ */
 export type ScheduleFrame = (callback: () => void) => () => void;
 
+/** @internal */
 export interface MeasureSessionOptions {
   requestFrame: ScheduleFrame;
   /** Whether the layer is open. A measurement that ends while closed is discarded. */
@@ -9,6 +13,7 @@ export interface MeasureSessionOptions {
   getEpoch: () => number;
 }
 
+/** @internal */
 export interface MeasureSession {
   /**
    * Runs `task` as the latest measurement, which discards every earlier one. Resolves to the task
@@ -31,6 +36,7 @@ export interface MeasureSession {
 /**
  * Discards async measurement results that a later measurement, a close, or a reopen made stale.
  * The driver keeps the native measuring and the position computation.
+ * @internal
  */
 export function createMeasureSession(options: MeasureSessionOptions): MeasureSession {
   const { requestFrame, isActive, getEpoch } = options;

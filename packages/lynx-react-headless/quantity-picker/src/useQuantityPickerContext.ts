@@ -9,8 +9,8 @@ export const QuantityPickerProvider: Provider<UseQuantityPickerContext | null> =
   QuantityPickerContext.Provider;
 
 /**
- * Reads the `useQuantityPicker` result provided by `QuantityPickerRoot`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * `QuantityPickerRoot`가 내려준 `useQuantityPicker` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useQuantityPickerContext<T extends boolean | undefined = true>({
   strict = true,

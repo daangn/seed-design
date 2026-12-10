@@ -2,8 +2,10 @@ import type { GlobalEventEmitter } from "@lynx-js/types";
 
 import { getKeyboardAvoidingPlatform, type RawKeyboardState } from "./native-driver.js";
 
+/** @internal */
 export type KeyboardEventListener = (state: RawKeyboardState) => void;
 
+/** @internal */
 export interface KeyboardEventSource {
   subscribe(listener: KeyboardEventListener): () => void;
   /**
@@ -22,6 +24,7 @@ type GetGlobalEventEmitter = () => GlobalEventEmitter;
  */
 const ANDROID_INITIAL_STATE_WAIT_MS = 100;
 
+/** @internal */
 export function createKeyboardEventSource(
   getEmitter: GetGlobalEventEmitter,
   getInitialStateWait: () => number = () => 0,
@@ -93,6 +96,7 @@ export function createKeyboardEventSource(
   };
 }
 
+/** @internal */
 export const lynxKeyboardEventSource = createKeyboardEventSource(
   () => {
     "background only";

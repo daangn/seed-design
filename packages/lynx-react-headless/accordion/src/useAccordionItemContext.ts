@@ -9,8 +9,8 @@ export const AccordionItemProvider: Provider<UseAccordionItemContext | null> =
   AccordionItemContext.Provider;
 
 /**
- * Reads the `useAccordionItem` result provided by `AccordionItem`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * AccordionItem이 내려준 `useAccordionItem` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useAccordionItemContext<T extends boolean | undefined = true>({
   strict = true,

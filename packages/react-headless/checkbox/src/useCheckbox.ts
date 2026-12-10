@@ -95,6 +95,7 @@ export interface UseCheckboxProps extends UseCheckboxStateProps {
   required?: boolean;
 }
 
+/** @internal */
 export type UseCheckboxReturn = ReturnType<typeof useCheckbox>;
 
 export function useCheckbox(props: UseCheckboxProps) {

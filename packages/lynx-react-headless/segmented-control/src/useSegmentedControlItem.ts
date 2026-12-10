@@ -5,6 +5,7 @@ import { segmentedControlParts } from "./segmentedControlParts.js";
 import { useSegmentedControlItemDependencies } from "./useSegmentedControlContext.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type ItemAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-role-description" | "accessibility-traits"

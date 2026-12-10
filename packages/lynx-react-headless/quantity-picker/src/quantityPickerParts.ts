@@ -18,6 +18,7 @@ const buttonNative = (state: QuantityPickerButtonSlotState): Partial<ViewProps> 
 
 const blocked = (state: QuantityPickerButtonSlotState) => state.disabled || state.loading;
 
+/** @internal */
 export const quantityPickerParts = createLynxParts(quantityPickerPrimitive, {
   decrement: {
     press: {

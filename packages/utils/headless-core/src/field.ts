@@ -1,3 +1,4 @@
+/** @internal */
 export interface FieldStateInput {
   disabled?: boolean;
   readOnly?: boolean;
@@ -5,6 +6,7 @@ export interface FieldStateInput {
   required?: boolean;
 }
 
+/** @internal */
 export function inheritField(
   field: FieldStateInput | null | undefined,
   props: FieldStateInput,

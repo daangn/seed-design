@@ -182,8 +182,8 @@ function renderActionContent(
 /**
  * @platform Lynx
  *
- * Assembles the SEED recipe, divider, icon and loading presentation, and Scale Feedback on top of the quantity
- * state, Remove, loading blocking, and accessibility of `@seed-design/lynx-react-quantity-picker`.
+ * `@seed-design/lynx-react-quantity-picker`의 수량 상태·Remove·loading 차단·접근성 위에
+ * SEED recipe, divider, 아이콘·loading 표시와 Scale Feedback을 조립한다.
  */
 export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootProps>(
   (props, ref) => {

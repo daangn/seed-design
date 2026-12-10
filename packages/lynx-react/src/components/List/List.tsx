@@ -182,8 +182,8 @@ ListItem.displayName = "ListItem";
 export interface ListButtonItemProps extends PublicListItemVariantProps, LynxHostProps<"view"> {
   disabled?: boolean;
   /**
-   * Runs once when the row stays pressed for 500ms, e.g. to open a menu. The row stays pressed until
-   * release, and the tap after that release does not run `bindtap`. Scrolling first rules it out.
+   * 행을 500ms 동안 누르고 있으면 한 번 실행합니다. 메뉴를 여는 데 쓸 수 있습니다. 손을 뗄 때까지 행은 눌린
+   * 상태를 유지하고, 손을 뗀 뒤의 tap은 `bindtap`을 실행하지 않습니다. 먼저 스크롤하면 실행하지 않습니다.
    */
   onLongPress?: () => void;
 }

@@ -7,8 +7,8 @@ export interface UseAccordionContext extends UseAccordionReturn {}
 export const AccordionProvider: Provider<UseAccordionContext | null> = AccordionContext.Provider;
 
 /**
- * Reads the `useAccordion` result provided by `AccordionRoot`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * AccordionRoot가 내려준 `useAccordion` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useAccordionContext<T extends boolean | undefined = true>({
   strict = true,

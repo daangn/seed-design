@@ -69,6 +69,7 @@ function isStyledCheckboxContext(
   return context !== null && "checkmarkVariantProps" in context;
 }
 
+/** @internal */
 export function useStyledCheckboxContext(consumer: string): StyledCheckboxContextValue {
   const context = useCheckboxContext({ strict: false });
 
@@ -265,15 +266,15 @@ CheckboxControl.displayName = "CheckboxControl";
 ////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * Renders the icon for the current checked state. The indeterminate icon takes precedence over the
- * checked icon. Unlike React `Checkbox.Indicator`, it takes no ref.
+ * 선택 상태에 맞는 아이콘을 렌더링한다. indeterminate 아이콘이 checked 아이콘보다 우선한다.
+ * React `Checkbox.Indicator`와 달리 ref를 받지 않는다.
  */
 export interface CheckboxIndicatorProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** Icon rendered when neither checked nor indeterminate. Optional. */
+  /** checked도 indeterminate도 아닐 때 렌더링할 아이콘. 선택 사항이다. */
   unchecked?: ReactElement<LynxIconElementProps>;
-  /** Icon rendered when `checked=true` and `indeterminate=false`. */
+  /** `checked=true`이고 `indeterminate=false`일 때 렌더링할 아이콘. */
   checked: ReactElement<LynxIconElementProps>;
-  /** Icon rendered when `indeterminate=true`. */
+  /** `indeterminate=true`일 때 렌더링할 아이콘. */
   indeterminate?: ReactElement<LynxIconElementProps>;
 }
 

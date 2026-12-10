@@ -24,31 +24,32 @@ const MIN_HEIGHT = 200;
 
 export interface UseSelectPositioningProps {
   /**
-   * Floating UI placement.
+   * Floating UI의 배치 위치입니다.
    * @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Distance between the trigger and the listbox.
+   * 트리거와 listbox 사이의 거리입니다.
    * @default 8
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges for collision detection. On an edge with a
-   * safe-area inset, it is added to the inset.
+   * 충돌 감지에 쓰는 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는
+   * inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
 }
 
+/** @internal */
 export interface UseSelectFloatingProps extends UseSelectPositioningProps {
   open: boolean;
   setOpen: (open: boolean, details?: SelectOpenChangeDetails) => void;

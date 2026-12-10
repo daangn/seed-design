@@ -9,8 +9,8 @@ export const ProgressCircleProvider: Provider<UseProgressCircleContext | null> =
   ProgressCircleContext.Provider;
 
 /**
- * Reads the `useProgress` result provided by `ProgressCircleRoot`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * `ProgressCircleRoot`가 내려준 `useProgress` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useProgressCircleContext<T extends boolean | undefined = true>({
   strict = true,

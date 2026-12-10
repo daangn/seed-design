@@ -32,13 +32,13 @@ const DIRECTION_SLOP = 10;
 type ContactDecision = "pending" | "accepted" | "rejected";
 
 export interface UsePullToRefreshProps {
-  /** Refresh-ready threshold (px). @default 88 */
+  /** 새로고침 준비 기준(px). @default 88 */
   threshold?: number;
-  /** Displacement multiplier applied to finger movement before resistance. @default 0.75 */
+  /** 저항 적용 전 손가락 이동에 곱할 변위 배율. @default 0.75 */
   displacementMultiplier?: number;
   onPtrPullStart?: (context: PullToRefreshContext) => void;
   onPtrPullMove?: (context: PullToRefreshContext) => void;
-  /** Receives the reset context when aborted by cancel or disabled. */
+  /** 취소·disabled 중단이면 리셋한 context를 받습니다. */
   onPtrPullEnd?: (context: PullToRefreshContext) => void;
   onPtrReady?: () => void;
   onPtrRefresh?: () => Promise<void>;
@@ -72,15 +72,14 @@ export interface UsePullToRefreshContext {
   mainThreadProgress: MainThreadRef<MainThreadProgress>;
   gesture: NativeGesture;
   resetContact: () => void;
-  /** For scroll-view Content. Reverts boundary overscroll with `scrollTo`. */
+  /** scroll-view Content용입니다. 경계 이탈을 `scrollTo`로 되돌립니다. */
   handleScroll: (event: ScrollEvent) => void;
-  /**
-   * For list Content. List has no `scrollTo` (Android), so it reverts with `scrollToPosition`.
-   */
+  /** list Content용입니다. list에는 `scrollTo`가 없어(Android) `scrollToPosition`으로 되돌립니다. */
   handleListScroll: (event: ScrollEvent) => void;
   handleIndicatorLayout: (event: LayoutEvent) => void;
 }
 
+/** @internal */
 export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefreshContext {
   const {
     threshold = 88,

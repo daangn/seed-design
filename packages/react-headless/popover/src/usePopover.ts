@@ -61,30 +61,31 @@ function getFloatingChangeDetails(
 
 export interface UsePopoverProps extends UsePositionedFloatingProps<PopoverChangeDetails> {
   /**
-   * Whether to close the popover when pressing outside of it or moving focus out of it.
+   * Popover 바깥을 누르거나 포커스가 바깥으로 나갔을 때 Popover를 닫을지 정합니다.
    * @default true
    */
   closeOnInteractOutside?: boolean;
 
   /**
-   * Whether to move focus into the content when the popover opens.
+   * Popover가 열릴 때 포커스를 콘텐츠 안으로 옮길지 정합니다.
    * @default true
    */
   autoFocus?: boolean;
 
   /**
-   * Whether to enable lazy mounting
+   * 처음 열릴 때까지 콘텐츠를 mount하지 않을지 정합니다.
    * @default false
    */
   lazyMount?: boolean;
 
   /**
-   * Whether to unmount on exit.
+   * 닫힐 때 콘텐츠를 unmount할지 정합니다.
    * @default false
    */
   unmountOnExit?: boolean;
 }
 
+/** @internal */
 export type UsePopoverReturn = ReturnType<typeof usePopover>;
 
 export function usePopover({

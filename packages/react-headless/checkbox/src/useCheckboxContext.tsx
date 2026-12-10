@@ -5,6 +5,7 @@ export interface UseCheckboxContext extends UseCheckboxReturn {}
 
 const CheckboxContext = createContext<UseCheckboxContext | null>(null);
 
+/** @internal */
 export const CheckboxProvider = CheckboxContext.Provider;
 
 export function useCheckboxContext<T extends boolean | undefined = true>({

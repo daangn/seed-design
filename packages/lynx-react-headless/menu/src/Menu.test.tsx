@@ -13,7 +13,7 @@ const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 rs.mock("@lynx-js/lynx-ui-common", () => ({
   ...actualLynxUiCommon,
   getRectByRef: geometry.getRectByRef,
-  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  // `measureReferenceRect` calls `boundingClientRect` directly for the reference element.
   invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
 }));
 
@@ -40,7 +40,7 @@ function elementForRef(current: unknown) {
   return elementTree.root?.querySelector(`[react-ref-${refAttr[0]}-${refAttr[1]}]`) ?? null;
 }
 
-// 측정은 비동기 native query를 거치므로 frame과 macrotask를 번갈아 진행합니다.
+// Measurement goes through async native queries, so alternate between frames and macrotasks.
 async function flush(rounds = 10) {
   for (let round = 0; round < rounds; round += 1) {
     await act(async () => {
@@ -63,26 +63,27 @@ function fireNativeEvent(element: Element, eventName: string, detail: Record<str
   const event = createEvent(`bindEvent:${eventName}`, element, init);
   Object.assign(event, init);
   lynxTestingEnv.switchToBackgroundThread();
+
   act(() => {
     element.dispatchEvent(event);
   });
 }
 
-// Positioner className은 레이어 요소에 붙고, 측정 기준 레이어 view는 그 첫 자식입니다.
+// The Positioner className lands on the layer element; the layer view used for measurement is its first child.
 function layer() {
   const element = query(".positioner").firstElementChild;
   if (!element) throw new Error("Expected the menu layer to be rendered.");
   return element;
 }
 
-/** 레이어의 첫 자식이 화면 전체를 덮는 backdrop입니다. */
+/** The layer's first child is the backdrop covering the whole screen. */
 function backdrop() {
   const element = layer().firstElementChild;
   if (!element) throw new Error("Expected the menu backdrop to be rendered.");
   return element;
 }
 
-// 직렬화된 inline style의 공백을 지워 `prop:value` 형태로 비교합니다.
+// Strip whitespace from the serialized inline style to compare in `prop:value` form.
 function styleOf(element: Element) {
   return (element.getAttribute("style") ?? "").replace(/\s/g, "");
 }
@@ -102,6 +103,7 @@ beforeEach(() => {
   layerBox = { left: 0, top: 20, width: 390, height: 844 };
   const createSelectorQuery = () => ({ selectRoot: () => ROOT });
   const requestAnimationFrame = (callback: () => void) => frames.push(callback);
+
   for (const target of [
     lynxTestingEnv.backgroundThread.globalThis,
     lynxTestingEnv.mainThread.globalThis,
@@ -109,18 +111,21 @@ beforeEach(() => {
   ] as Array<Record<string, unknown>>) {
     target["requestAnimationFrame"] = requestAnimationFrame;
     target["cancelAnimationFrame"] = () => {};
-    // lynx-ui OverlayView는 overlayLevel을 지정하면 lynx.requestAnimationFrame으로 표시를 늦춥니다.
+    // lynx-ui OverlayView defers showing via lynx.requestAnimationFrame when overlayLevel is set.
     target["lynx"] = { ...(target["lynx"] as object), createSelectorQuery, requestAnimationFrame };
   }
+
   geometry.getRectByRef.mockImplementation(async (ref: { current: unknown }) => {
     if (ref.current === ROOT) return toRect({ left: 0, top: 0, width: 390, height: 844 });
     const element = elementForRef(ref.current);
-    // host safe area 값이 없으므로 SafeAreaProbe의 두 0×0 모서리는 root의 왼쪽 위·오른쪽 아래입니다.
+
+    // With no host safe area, the SafeAreaProbe's two 0×0 corners are the root's top-left and bottom-right.
     if (element && styleOf(element).includes("width:0px;height:0px")) {
       return element.previousElementSibling
         ? toRect({ left: 390, top: 844, width: 0, height: 0 })
         : toRect({ left: 0, top: 0, width: 0, height: 0 });
     }
+
     if (element?.parentElement?.classList.contains("positioner")) return toRect(layerBox);
     return toRect(triggerBox);
   });
@@ -221,7 +226,7 @@ describe("Menu", () => {
 
     const style = contentStyle();
     expect(style).toContain("visibility:visible");
-    // 기준 요소 아래 gutter 8px. 화면 좌표 top 348에서 레이어 top 20을 뺍니다.
+    // 8px gutter below the reference. Screen top 348 minus layer top 20.
     expect(style).toContain("top:328px");
     expect(style).toContain("left:20px");
     expect(style).toContain("width:200px");
@@ -233,7 +238,7 @@ describe("Menu", () => {
     await flush();
     await measureContent({ width: 200, height: 900 });
 
-    // 화면 높이 844 - 기준 요소 아래 348 - overflowPadding 8
+    // Screen height 844 - reference bottom 348 - overflowPadding 8
     expect(contentStyle()).toContain("max-height:488px");
   });
 
@@ -262,10 +267,11 @@ describe("Menu", () => {
     await flush();
     await measureContent({ width: 200, height: 300 });
 
-    // Trigger와 같은 크기(40×40)·위치의 탭 영역입니다.
+    // Tap area with the same size (40×40) and position as the Trigger.
     const proxy = Array.from(layer().querySelectorAll("view")).find((element) =>
       styleOf(element).includes("width:40px;height:40px"),
     );
+
     if (!proxy) throw new Error("Expected the trigger tap area to be rendered.");
     expect(styleOf(proxy)).toContain("top:280px");
     fireEvent.tap(proxy);
@@ -274,6 +280,7 @@ describe("Menu", () => {
 
   it("unmounts after closing even without an exit transition signal", async () => {
     rs.useFakeTimers();
+
     try {
       render(<TestMenu rootProps={{ defaultOpen: true }} />);
       await rs.advanceTimersByTimeAsync(0);
@@ -296,13 +303,14 @@ describe("Menu", () => {
 
     expect(elementTree.root?.querySelector("overlay")).toBeNull();
     expect(styleOf(query(".positioner"))).toContain("position:fixed");
-    // Android에서 레이어를 끌어도 아래의 native 스크롤 영역이 스크롤되지 않도록 플랫폼 터치를 소비합니다.
+    // Consumes platform touches so dragging the layer on Android does not scroll the native scroll area below.
     expect(layer()).toHaveAttribute("native-interaction-enabled", "true");
     expect(layer()).toHaveAttribute("flatten", "false");
   });
 
   it("renders a native overlay with a container and closes on its close request", () => {
     const calls: string[] = [];
+
     render(
       <TestMenu
         calls={calls}
@@ -310,6 +318,7 @@ describe("Menu", () => {
         positionerProps={{ container: "window" }}
       />,
     );
+
     const overlay = query("overlay");
 
     expect(query(".positioner")).toHaveAttribute("event-through", "false");
@@ -332,6 +341,7 @@ describe("Menu", () => {
 
   it("ignores the overlay dismissal sent before an overlayLevel layer is shown", () => {
     const calls: string[] = [];
+
     render(
       <TestMenu
         calls={calls}
@@ -339,6 +349,7 @@ describe("Menu", () => {
         positionerProps={{ container: "window", overlayLevel: 2 }}
       />,
     );
+
     const overlay = query("overlay");
 
     fireNativeEvent(overlay, "dismissoverlay");
@@ -353,6 +364,7 @@ describe("Menu", () => {
 
   it("unmounts a dismissed overlay even when the controlled parent keeps it open", () => {
     const calls: string[] = [];
+
     render(
       <TestMenu
         calls={calls}
@@ -360,6 +372,7 @@ describe("Menu", () => {
         positionerProps={{ container: "window", overlayLevel: 2 }}
       />,
     );
+
     const overlay = query("overlay");
 
     fireNativeEvent(overlay, "showoverlay");
@@ -370,7 +383,7 @@ describe("Menu", () => {
   });
 });
 
-// 테스트의 수동 frame 큐는 측정 정착이 기다리지 않으므로 action 안에서 flush한다.
+// Measurement settling does not wait on the test's manual frame queue, so flush inside act.
 describe("Menu render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -411,44 +424,54 @@ describe("Menu render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(async () => {
       view = render(ui, threads);
       await flush();
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled with %i items", async (count) => {
     const view = await mount(<CountedMenu count={count} />);
     await expectRenderSnapshot(() => view.rerender(<CountedMenu count={count} />), "rerender");
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "open");
+
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
     await expectRenderSnapshot(() => measureContent({ width: 200, height: 300 }), "content layout");
     expect(contentStyle()).toContain("visibility:visible");
+
     await expectRenderSnapshot(
       () => measureContent({ width: 200, height: 300 }),
       "same content layout",
     );
+
     await expectRenderSnapshot(() => fireEvent.tap(query(".item-1")), "tap disabled item");
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".item-0"));
       await flush(2);
       await waitExitFallback();
     }, "select item");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 
   it("closes from the backdrop", async () => {
     await mount(<CountedMenu count={3} rootProps={{ defaultOpen: true }} />);
     await measureContent({ width: 200, height: 300 });
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(backdrop());
       await flush(2);
       await waitExitFallback();
     }, "close");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 
@@ -457,26 +480,33 @@ describe("Menu render scenarios", () => {
       const [open, setOpen] = useState(false);
       return <CountedMenu count={3} rootProps={{ open, onOpenChange: setOpen }} />;
     }
+
     await mount(<Parent />);
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "open");
+
     expect(query(".positioner")).toBeInTheDocument();
   });
 
   it("controlled open prop change", async () => {
     const view = await mount(<CountedMenu count={3} rootProps={{ open: false }} />);
+
     await expectRenderSnapshot(async () => {
       view.rerender(<CountedMenu count={3} rootProps={{ open: true }} />);
       await flush();
     }, "open");
+
     expect(query(".positioner")).toBeInTheDocument();
+
     await expectRenderSnapshot(async () => {
       view.rerender(<CountedMenu count={3} rootProps={{ open: false }} />);
       await flush(2);
       await waitExitFallback();
     }, "close");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 
@@ -485,10 +515,12 @@ describe("Menu render scenarios", () => {
     ["disabled trigger", { triggerDisabled: true }],
   ] as const)("%s", async (_, props) => {
     await mount(<CountedMenu count={3} {...props} />);
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "tap disabled");
+
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "collapsed");
   });
 });

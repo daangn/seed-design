@@ -8,6 +8,7 @@ import {
   type MainThreadPressProps,
 } from "@seed-design/lynx-react-use-press-tap";
 
+/** @internal */
 export interface UsePressFeedbackOptions {
   /** Ignores touches and releases an active press. */
   disabled?: boolean;
@@ -15,6 +16,7 @@ export interface UsePressFeedbackOptions {
   scaleFeedback?: boolean;
 }
 
+/** @internal */
 export interface UsePressFeedbackReturn {
   /** Follows the Main Thread press decision; pass it to the recipe's `pressed` variant. */
   pressed: boolean;
@@ -28,6 +30,7 @@ export interface UsePressFeedbackReturn {
  * Press state and Scale Feedback from one Main Thread decision, for components whose headless hook
  * does not decide the press on the Main Thread yet. Do not also bind the headless hook's
  * `bindtouchstart`·`bindtouchend`·`bindtouchcancel`; they would track a second, undelayed press.
+ * @internal
  */
 export function usePressFeedback(options: UsePressFeedbackOptions = {}): UsePressFeedbackReturn {
   const { disabled = false, scaleFeedback = true } = options;

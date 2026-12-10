@@ -14,11 +14,11 @@ import { useSegmentedTextInputContext } from "./useSegmentedTextInputContext";
 
 export interface UseSegmentedTextInputSegmentProps {
   /**
-   * Character length. Enforced in JS rather than native `maxLength` so autofill values are not truncated.
+   * 자리 수. 자동완성 값이 잘리지 않도록 네이티브 `maxLength` 대신 JS로 제한한다.
    */
   length: number;
   /**
-   * Masks the value. Renders as `type="password"` and keeps the caret at the end.
+   * 값을 가린다. `type="password"`로 렌더링하고, 가린 값 안에서 caret을 옮길 수 없도록 caret을 항상 끝에 둔다.
    * @default false
    */
   masked?: boolean;
@@ -27,12 +27,12 @@ export interface UseSegmentedTextInputSegmentProps {
    */
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   /**
-   * When `"bday"`, normalizes autofilled or pasted dates to `length` (6 -> `yyMMdd`, 8 -> `yyyyMMdd`).
-   * Defaults to `"off"` for masked segments.
+   * `"bday"`면 자동완성·붙여넣기한 날짜를 `length`에 맞춰 정규화한다(6 → `yyMMdd`, 8 → `yyyyMMdd`).
+   * masked Segment의 기본값은 `"off"`다.
    */
   autoComplete?: string;
   /**
-   * Normalizes input values. Defaults to stripping non-digits when `inputMode` is `"numeric"`, otherwise identity.
+   * 입력값을 정규화한다. 기본값은 `inputMode`가 `"numeric"`일 때 숫자 외 문자를 지우고, 그 밖에는 그대로 둔다.
    */
   normalize?: (value: string) => string;
 }

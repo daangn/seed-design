@@ -19,19 +19,26 @@ function shallowEqual<T extends object>(a: T, b: T): boolean {
   return aKeys.every((key) => key in b && Object.is(Reflect.get(a, key), Reflect.get(b, key)));
 }
 
+/** @internal */
 export interface UsePrimitiveReturn<Options, State, Api, Selected = State> {
   instance: PrimitiveInstance<Options, State, Api>;
   api: Api;
   state: Selected;
 }
 
-/** `primitive` is captured once on mount; changing it across renders has no effect. */
+/**
+ * `primitive` is captured once on mount; changing it across renders has no effect.
+ * @internal
+ */
 export function usePrimitive<Options, State extends object, Api, Slots, Details>(
   primitive: Primitive<Options, State, Api, Slots, Details>,
   options: Options,
 ): UsePrimitiveReturn<Options, State, Api, State>;
 
-/** `primitive` is captured once on mount; changing it across renders has no effect. */
+/**
+ * `primitive` is captured once on mount; changing it across renders has no effect.
+ * @internal
+ */
 export function usePrimitive<Options, State extends object, Api, Slots, Details, Selected>(
   primitive: Primitive<Options, State, Api, Slots, Details>,
   options: Options,
@@ -39,6 +46,7 @@ export function usePrimitive<Options, State extends object, Api, Slots, Details,
   isEqual?: (a: Selected, b: Selected) => boolean,
 ): UsePrimitiveReturn<Options, State, Api, Selected>;
 
+/** @internal */
 export function usePrimitive<Options, State extends object, Api, Slots, Details, Selected>(
   primitive: Primitive<Options, State, Api, Slots, Details>,
   options: Options,
@@ -135,6 +143,7 @@ export function usePrimitive<Options, State extends object, Api, Slots, Details,
   return { instance, api: instance.api, state };
 }
 
+/** @internal */
 export function usePrimitiveSelector<Options, State extends object, Api, Selected>(
   instance: PrimitiveInstance<Options, State, Api>,
   selector: (state: State, options: Options) => Selected,
@@ -167,6 +176,7 @@ export function usePrimitiveSelector<Options, State extends object, Api, Selecte
 /**
  * Subscribes to a single slot of a primitive instance using shallow equality.
  * Slot functions must return flat objects with primitive or referentially stable values.
+ * @internal
  */
 export function useSlotState<
   Options,

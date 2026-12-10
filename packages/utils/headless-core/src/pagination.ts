@@ -1,19 +1,24 @@
 import { createValue } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export type PaginationVisibleItemCount = 7 | 9;
 
+/** @internal */
 export type PaginationItem =
   | { type: "page"; page: number }
   | { type: "ellipsis"; side: "start" | "end" };
 
+/** @internal */
 export type PaginationChangeReason = "page-item" | "previous" | "next" | "constraint";
 
+/** @internal */
 export interface PaginationChangeDetails {
   reason: PaginationChangeReason;
   previousPage: number;
 }
 
+/** @internal */
 export interface PaginationPrimitiveOptions {
   page?: number;
   defaultPage?: number;
@@ -23,10 +28,12 @@ export interface PaginationPrimitiveOptions {
   disabled?: boolean;
 }
 
+/** @internal */
 export interface PaginationPrimitiveState {
   page: number;
 }
 
+/** @internal */
 export interface PaginationSlotState {
   page: number;
   rawPage: number;
@@ -51,6 +58,7 @@ function assertPositiveInteger(value: number, prefix: string, name: string) {
   }
 }
 
+/** @internal */
 export function clampPaginationPage(page: number, totalPages: number): number {
   if (totalPages === 0) return 1;
   return Math.min(Math.max(page, 1), totalPages);
@@ -79,6 +87,7 @@ function createCompactItems(page: number, totalPages: number): PaginationItem[] 
   ];
 }
 
+/** @internal */
 export function createPaginationItems(
   page: number,
   totalPages: number,
@@ -136,6 +145,7 @@ const paginationRootSlot = (
   };
 };
 
+/** @internal */
 export const paginationPrimitive = primitive<PaginationPrimitiveOptions>("pagination")
   .use(createValue("page", { fallback: 1 }))
   .define({
@@ -176,11 +186,13 @@ export const paginationPrimitive = primitive<PaginationPrimitiveOptions>("pagina
 
 const DEFAULT_TABLE_PAGINATION_VALUE: TablePaginationValue = { page: 1, pageSize: 10 };
 
+/** @internal */
 export interface TablePaginationValue {
   page: number;
   pageSize: number;
 }
 
+/** @internal */
 export type TablePaginationChangeReason =
   | "previous"
   | "next"
@@ -188,11 +200,13 @@ export type TablePaginationChangeReason =
   | "page-size"
   | "constraint";
 
+/** @internal */
 export interface TablePaginationChangeDetails {
   reason: TablePaginationChangeReason;
   previousValue: TablePaginationValue;
 }
 
+/** @internal */
 export interface TablePaginationPrimitiveOptions {
   value?: TablePaginationValue;
   defaultValue?: TablePaginationValue;
@@ -203,10 +217,12 @@ export interface TablePaginationPrimitiveOptions {
   disabled?: boolean;
 }
 
+/** @internal */
 export interface TablePaginationPrimitiveState {
   value: TablePaginationValue;
 }
 
+/** @internal */
 export interface TablePaginationSlotState {
   value: TablePaginationValue;
   rawValue: TablePaginationValue;
@@ -218,10 +234,12 @@ export interface TablePaginationSlotState {
   disabled: boolean;
 }
 
+/** @internal */
 export function getTablePaginationTotalPages(totalItems: number, pageSize: number): number {
   return Math.ceil(totalItems / pageSize);
 }
 
+/** @internal */
 export function clampTablePaginationPage(page: number, totalPages: number | undefined): number {
   if (totalPages === 0) return 1;
   return totalPages === undefined ? Math.max(page, 1) : Math.min(Math.max(page, 1), totalPages);
@@ -262,6 +280,7 @@ function resolveTablePaginationState(
   };
 }
 
+/** @internal */
 export const tablePaginationPrimitive = primitive<TablePaginationPrimitiveOptions>(
   "table-pagination",
 )

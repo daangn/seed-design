@@ -12,7 +12,7 @@ type CloseButtonAccessibilityProps = Pick<
 >;
 
 export interface UsePopoverCloseButtonProps extends CloseButtonAccessibilityProps {
-  /** Runs before the popover closes. */
+  /** 닫기보다 먼저 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
   "main-thread:bindtouchstart"?: ViewProps["main-thread:bindtouchstart"];
@@ -21,11 +21,11 @@ export interface UsePopoverCloseButtonProps extends CloseButtonAccessibilityProp
 }
 
 export interface UsePopoverCloseButtonReturn {
-  /** `true` while pressed. */
+  /** 누르고 있는 동안 `true`입니다. */
   pressed: boolean;
   /**
-   * Spread onto the CloseButton native view. `bindtap` runs the user handler, then closes the popover.
-   * Defaults to `accessibility-element={true}` and `accessibility-traits="button"`.
+   * CloseButton native view에 펼칩니다. `bindtap`은 사용자 handler를 실행한 뒤 Popover를 닫습니다.
+   * `accessibility-element={true}`, `accessibility-traits="button"`을 기본값으로 둡니다.
    */
   closeButtonProps: Omit<UsePressTapReturn, "pressed"> &
     Required<
@@ -37,8 +37,7 @@ export interface UsePopoverCloseButtonReturn {
 /**
  * @platform Lynx
  *
- * Headless hook providing the tap handling, pressed state, and accessibility defaults of a button that
- * closes the popover inside `PopoverRoot`.
+ * `PopoverRoot` 안에서 Popover를 닫는 버튼의 tap, 눌림 상태, 접근성 기본값을 제공하는 headless 훅입니다.
  */
 export function usePopoverCloseButton(
   props: UsePopoverCloseButtonProps = {},

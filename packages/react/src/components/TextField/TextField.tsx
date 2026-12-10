@@ -152,7 +152,7 @@ TextFieldInput.displayName = "TextFieldInput";
 
 export interface TextFieldTextareaProps extends TextField.TextareaProps {
   /**
-   * If true, the textarea will automatically resize based on its content.
+   * `true`이면 textarea의 높이가 내용에 맞춰 자동으로 조절됩니다.
    * @default true
    */
   autoresize?: boolean;

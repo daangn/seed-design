@@ -17,21 +17,19 @@ export interface UseKeyboardAvoidingScrollViewContentProps extends Pick<
   ScrollViewProps,
   "bindscroll" | "bindtouchend" | "bindtouchcancel"
 > {
-  /** Ref to connect to the `<scroll-view>`. */
+  /** `<scroll-view>`와 함께 연결할 ref입니다. */
   ref?: Ref<NodesRef>;
-  /**
-   * Style of the `<scroll-view>`. User values take precedence over the default flex values that
-   * fill the remaining Root height.
-   */
+  /** `<scroll-view>`의 style입니다. Root의 남은 높이를 채우는 기본 flex 값보다 사용자 값이 우선합니다. */
   style?: ScrollViewProps["style"];
-  /** Calls the user handler and schedules recomputation of the avoidance position. */
+  /** 사용자 handler를 호출하고 회피 위치 재계산을 예약합니다. */
   bindlayoutchange?: ScrollViewProps["bindlayoutchange"];
-  /** Calls the user handler and resumes auto avoidance paused during user scroll. */
+  /** 사용자 handler를 호출하고 사용자 스크롤 중 멈춘 자동 회피를 재개합니다. */
   bindscrollend?: ScrollViewProps["bindscrollend"];
-  /** Calls the user handler and pauses auto avoidance. */
+  /** 사용자 handler를 호출하고 자동 회피를 멈춥니다. */
   bindtouchstart?: ScrollViewProps["bindtouchstart"];
 }
 
+/** @internal */
 export interface UseKeyboardAvoidingScrollViewContentReturn {
   /**
    * Default props of the `<scroll-view>`. Vertical by default, changeable via user native props.
@@ -66,6 +64,7 @@ export interface UseKeyboardAvoidingScrollViewContentReturn {
 /**
  * Connects a vertical `<scroll-view>` to the nearest Root's avoidance engine. Fills the remaining
  * Root height and pauses auto avoidance during user scroll.
+ * @internal
  */
 export function useKeyboardAvoidingScrollViewContent(
   props: UseKeyboardAvoidingScrollViewContentProps = {},

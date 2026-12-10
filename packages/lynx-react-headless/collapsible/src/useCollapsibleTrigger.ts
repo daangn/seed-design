@@ -4,6 +4,7 @@ import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 import { useCollapsibleContext } from "./useCollapsibleContext.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type TriggerAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -11,6 +12,7 @@ type TriggerAccessibilityProps = Pick<
   | "accessibility-traits"
   | "accessibility-value"
 >;
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -63,6 +65,7 @@ export function useCollapsibleTrigger({
   "accessibility-value": accessibilityValue,
 }: UseCollapsibleTriggerProps = {}): UseCollapsibleTriggerReturn {
   const context = useCollapsibleContext();
+
   const handleTap = React.useCallback<NonNullable<ViewProps["bindtap"]>>(
     (event) => {
       "background only";
@@ -71,6 +74,7 @@ export function useCollapsibleTrigger({
     },
     [bindtap, context],
   );
+
   const {
     pressed,
     bindtap: pressTap,

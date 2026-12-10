@@ -37,6 +37,7 @@ function withDividers(children: React.ReactNode, dividerClassName: string) {
 
   return childArray.flatMap((child, index) => {
     const nextChild = childArray[index + 1];
+
     const shouldInsertDivider =
       (isQuantityPickerButton(child) && isQuantityPickerValueDisplay(nextChild)) ||
       (isQuantityPickerValueDisplay(child) && isQuantityPickerButton(nextChild));
@@ -98,6 +99,7 @@ export type QuantityPickerRootProps = Omit<QuantityPickerVariantProps, "size" | 
 export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPickerRootProps>(
   (props, ref) => {
     const [variantProps, otherProps] = quantityPicker.splitVariantProps(props);
+
     const {
       children,
       className,
@@ -108,8 +110,10 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
       invalid,
       ...rest
     } = otherProps;
+
     const rootProps = { ...rest, ...useInheritedFieldState({ disabled, readOnly, invalid }) };
     const classNames = quantityPicker(variantProps);
+
     const quantityPickerRootProps: QuantityPickerPrimitive.RootProps = props.removable
       ? {
           ...rootProps,
@@ -136,6 +140,7 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
     );
   },
 );
+
 QuantityPickerRoot.displayName = "QuantityPickerRoot";
 
 interface QuantityPickerButtonProps
@@ -157,11 +162,13 @@ export const QuantityPickerDecrementButton = React.forwardRef<
 >(({ children, className, icon, loadingIndicator, removeIcon, ...props }, ref) => {
   const classNames = useClassNames();
   const { decrementIconProps, decrementLoading, isRemoveButton } = useQuantityPickerContext();
+
   const content = decrementLoading
     ? loadingIndicator
     : isRemoveButton
       ? (removeIcon ?? icon)
       : icon;
+
   const contentIsIcon = content !== null && content !== undefined;
   const { scaleFeedbackRef, scaleFeedbackClassName } = useScaleFeedback();
 
@@ -175,6 +182,7 @@ export const QuantityPickerDecrementButton = React.forwardRef<
     </QuantityPickerPrimitive.DecrementButton>
   );
 });
+
 QuantityPickerDecrementButton.displayName = "QuantityPickerDecrementButton";
 
 export interface QuantityPickerValueDisplayProps
@@ -204,6 +212,7 @@ export const QuantityPickerValueDisplay = withStateProps(
     },
   ),
 );
+
 QuantityPickerValueDisplay.displayName = "QuantityPickerValueDisplay";
 
 export interface QuantityPickerIncrementButtonProps
@@ -231,6 +240,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
     </QuantityPickerPrimitive.IncrementButton>
   );
 });
+
 QuantityPickerIncrementButton.displayName = "QuantityPickerIncrementButton";
 
 export interface QuantityPickerHiddenInputProps extends QuantityPickerPrimitive.HiddenInputProps {}

@@ -114,9 +114,9 @@ FloatingActionButtonRootView.displayName = "FloatingActionButtonRootView";
 /**
  * @platform Lynx
  *
- * Web DOM button props, `asChild`, `aria-*`, and `onClick` are not supported.
- * Use native `bindtap` / `main-thread:bindtap` and `accessibility-*` props instead.
- * Tap, pressed state, and accessibility defaults come from `@seed-design/lynx-react-action-button`.
+ * 웹 DOM button props, `asChild`, `aria-*`, `onClick`은 지원하지 않습니다.
+ * 대신 native `bindtap` / `main-thread:bindtap`과 `accessibility-*` props를 사용합니다.
+ * tap, 눌림 상태, 접근성 기본값은 `@seed-design/lynx-react-action-button`이 제공합니다.
  */
 export interface FloatingActionButtonRootProps
   extends

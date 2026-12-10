@@ -52,14 +52,14 @@ function useStyledFieldButtonContext(consumer: string): StyledFieldButtonContext
 /**
  * @platform Lynx
  *
- * Assembles the SEED recipe, stroke, Content Scale, and Value/Placeholder/affix presentation on top of
- * the state, press, and accessibility of `@seed-design/lynx-react-field-button`.
+ * `@seed-design/lynx-react-field-button`의 상태·press·접근성 위에 SEED recipe, stroke,
+ * Content Scale과 Value/Placeholder/affix 표현을 조립합니다.
  *
- * Unsupported compared to web:
- * - `size="responsive"`: Lynx has no CSS viewport breakpoints
- * - HTML form submission such as `name` and HiddenInput, and DOM ARIA id references
- * - Content Scale applies only when Button is a direct child of Root or inside a Fragment.
- *   A Button wrapped in a custom component keeps its structure and skips Content Scale.
+ * 웹 대비 미지원 기능:
+ * - `size="responsive"`: Lynx에는 CSS viewport breakpoint가 없음
+ * - `name`·HiddenInput 등 HTML form 제출과 DOM ARIA id 연결
+ * - Content Scale을 적용하려면 Button을 Root의 직접 자식 또는 Fragment 안에 둡니다.
+ *   커스텀 컴포넌트로 감싼 Button은 기존 구조를 보존하며 Content Scale을 생략합니다.
  */
 export interface FieldButtonRootProps
   extends

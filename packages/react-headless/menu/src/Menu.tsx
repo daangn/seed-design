@@ -88,7 +88,7 @@ MenuTrigger.displayName = "MenuTrigger";
 
 export interface MenuPositionerProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
   /**
-   * The container element to render the portal into.
+   * 포털을 렌더링할 컨테이너 요소입니다.
    * @default document.body
    */
   container?: React.RefObject<HTMLElement | null>;

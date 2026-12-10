@@ -5,6 +5,7 @@ export interface UseMenuContext extends UseMenuReturn {}
 
 const MenuContext = createContext<UseMenuContext | null>(null);
 
+/** @internal */
 export const MenuProvider = MenuContext.Provider;
 
 export function useMenuContext<T extends boolean | undefined = true>({

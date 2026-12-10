@@ -5,6 +5,7 @@ export interface UseRadioGroupContext extends UseRadioGroupReturn {}
 
 const RadioGroupContext = createContext<UseRadioGroupContext | null>(null);
 
+/** @internal */
 export const RadioGroupProvider = RadioGroupContext.Provider;
 
 export function useRadioGroupContext<T extends boolean | undefined = true>({

@@ -3,6 +3,7 @@ import type { UsePullToRefreshContext } from "./usePullToRefresh";
 
 export type { UsePullToRefreshContext } from "./usePullToRefresh";
 const Context = createContext<UsePullToRefreshContext | null>(null);
+/** @internal */
 export const PullToRefreshProvider: Provider<UsePullToRefreshContext | null> = Context.Provider;
 
 export function usePullToRefreshContext<T extends boolean | undefined = true>({
@@ -17,9 +18,9 @@ export function usePullToRefreshContext<T extends boolean | undefined = true>({
 
 /**
  * @platform Lynx
- * Call inside Root and spread the returned props onto the native view to protect.
- * Setting a separate main-thread:bindtouchstart on that view overrides the protection handler.
- * Unlike the React preventPull attribute object, this requires a hook call.
+ * Root 내부에서 호출하고 반환 props를 보호할 native view에 펼칩니다.
+ * 해당 view에 별도의 main-thread:bindtouchstart를 함께 지정하면 보호 handler를 덮어씁니다.
+ * React의 preventPull attribute 객체와 다르게 hook 호출이 필요합니다.
  */
 export function usePullToRefreshPreventPull() {
   const { prevented } = usePullToRefreshContext();

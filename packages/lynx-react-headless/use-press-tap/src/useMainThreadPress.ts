@@ -27,26 +27,26 @@ type TapHandler = NonNullable<ViewProps["bindtap"]>;
 type MainThreadTapHandler = NonNullable<ViewProps["main-thread:bindtap"]>;
 
 export interface UseMainThreadPressOptions {
-  /** Ignores touches and releases an active press. User touch handlers still run. */
+  /** 터치를 무시하고 진행 중인 press를 해제합니다. 사용자 터치 handler는 계속 실행됩니다. */
   disabled?: boolean;
-  /** Runs on the Background Thread only when `pressed` changes. */
+  /** `pressed`가 바뀔 때만 Background Thread에서 실행합니다. */
   onPressedChange?: (pressed: boolean) => void;
-  /** Runs on the Main Thread in the same event as the decision, e.g. Scale Feedback. */
+  /** 판정과 같은 이벤트에서 Main Thread로 실행합니다. 예: Scale Feedback. */
   mainThreadOnPressedChange?: (pressed: boolean) => void;
   /**
-   * Runs once on the Background Thread when a press stays shown for `longPressDuration`. The tap
-   * that follows its release does not run `onTap` or `mainThreadOnTap`.
+   * press가 `longPressDuration` 동안 표시되면 Background Thread에서 한 번 실행합니다. 손을 뗀 뒤
+   * 이어지는 tap은 `onTap`·`mainThreadOnTap`을 실행하지 않습니다.
    */
   onLongPress?: () => void;
-  /** Runs on the Main Thread when the long press is decided. */
+  /** long press로 판정될 때 Main Thread에서 실행합니다. */
   mainThreadOnLongPress?: () => void;
   /** @default 500 */
   longPressDuration?: number;
-  /** Returned as `bindtap`. Skipped while disabled and after a long press. */
+  /** `bindtap`으로 반환합니다. disabled인 동안과 long press 뒤에는 건너뜁니다. */
   onTap?: TapHandler;
-  /** Returned as `main-thread:bindtap`. Skipped while disabled and after a long press. */
+  /** `main-thread:bindtap`으로 반환합니다. disabled인 동안과 long press 뒤에는 건너뜁니다. */
   mainThreadOnTap?: MainThreadTapHandler;
-  /** Consumer handlers. Each runs before the press decision for the same event. */
+  /** consumer handler입니다. 각 handler는 같은 이벤트의 press 판정보다 먼저 실행됩니다. */
   mainThreadOnTouchStart?: MainThreadTouchHandler;
   mainThreadOnTouchMove?: MainThreadTouchHandler;
   mainThreadOnTouchEnd?: MainThreadTouchHandler;
@@ -56,8 +56,8 @@ export interface UseMainThreadPressOptions {
 export interface MainThreadPressProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
   /**
-   * Bound only with a press delay, a long press, or a consumer handler, so other movement never
-   * runs a handler.
+   * press 지연, long press, consumer handler 중 하나가 있을 때만 바인딩해, 그 밖의 움직임에서는
+   * handler를 실행하지 않습니다.
    */
   "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
@@ -95,16 +95,16 @@ function toPressDelay(value: number | undefined): number {
 }
 
 /**
- * Decides when an element looks pressed, entirely on the Main Thread.
+ * 요소가 눌린 것처럼 보이는 시점을 모두 Main Thread에서 판정합니다.
  *
- * Outside scroll containers the press starts on touchstart. Inside a `scroll-view` or `list`, with
- * a delay from `PressDelayContext`, it works like iOS `delaysContentTouches`: the press starts after
- * the delay, moving more than 10px cancels it, and a tap released earlier shows a short press.
- * `onPressedChange` crosses to the Background Thread only when `pressed` changes.
+ * scroll container 밖에서는 touchstart에 press가 시작됩니다. `PressDelayContext`의 지연이 있는
+ * `scroll-view`나 `list` 안에서는 iOS `delaysContentTouches`처럼 동작합니다. 지연 뒤에 press가
+ * 시작되고, 10px보다 많이 움직이면 취소되며, 그 전에 뗀 tap은 짧은 press를 표시합니다.
+ * `onPressedChange`는 `pressed`가 바뀔 때만 Background Thread로 넘어갑니다.
  *
- * With `onLongPress` or `mainThreadOnLongPress`, a press shown for `longPressDuration` becomes a
- * long press: the press stays shown until release and the following tap is skipped. Moving more
- * than 10px before that rules the long press out.
+ * `onLongPress`나 `mainThreadOnLongPress`가 있으면 `longPressDuration` 동안 표시된 press가 long
+ * press가 됩니다. 손을 뗄 때까지 press가 표시되고 이어지는 tap은 건너뜁니다. 그 전에 10px보다 많이
+ * 움직이면 long press가 되지 않습니다.
  */
 export function useMainThreadPress(options: UseMainThreadPressOptions = {}): MainThreadPressProps {
   const {

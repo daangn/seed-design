@@ -116,24 +116,29 @@ export async function computePosition({
       height: reference.height,
     },
   };
+
   const floatingElement: FloatingElement = {
     dimensions: {
       width: Math.max(0, width),
       height: Math.max(0, height),
     },
   };
+
   const arrowElement = arrowOptions
     ? { width: arrowOptions.size, height: arrowOptions.size }
     : undefined;
+
   const clippingRect: FloatingRect = {
     x: boundary.left,
     y: boundary.top,
     width: boundary.width,
     height: boundary.height,
   };
+
   const maximumHeight = floatingElement.dimensions.height;
   let availableWidth = 0;
   let availableHeight = 0;
+
   const platform: Platform = {
     getElementRects: () => ({
       reference: referenceElement.rect,
@@ -149,6 +154,7 @@ export async function computePosition({
     isElement: () => true,
     isRTL: () => false,
   };
+
   const heightMiddleware =
     sizeOptions &&
     size({
@@ -186,7 +192,7 @@ export async function computePosition({
           element: arrowElement,
           padding: arrowOptions?.padding,
         }),
-      // flip·shift·arrow 보정 후의 제약을 반환하며, 여기서는 크기를 바꾸지 않습니다.
+      // Returns the constraints after flip, shift, and arrow adjustments; it does not resize here.
       size({
         padding: overflowPadding,
         apply(available) {
@@ -196,6 +202,7 @@ export async function computePosition({
       }),
     ],
   });
+
   const resolvedPlacement = result.placement as Placement;
   const arrow = result.middlewareData.arrow;
 

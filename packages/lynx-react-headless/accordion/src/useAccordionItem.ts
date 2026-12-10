@@ -8,8 +8,8 @@ export interface UseAccordionItemProps {
 }
 
 /**
- * Collapsible state for an Accordion item. Can be passed directly to `CollapsibleProvider`
- * so `useCollapsibleTrigger` and `useCollapsibleContent` stay bound to the Accordion state.
+ * Item의 Collapsible 상태입니다. `CollapsibleProvider`에 그대로 넘길 수 있어
+ * `useCollapsibleTrigger`·`useCollapsibleContent`가 Accordion 값과 연결됩니다.
  */
 export interface UseAccordionItemReturn extends UseCollapsibleReturn {
   value: string;

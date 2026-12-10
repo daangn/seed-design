@@ -2,10 +2,10 @@ import { radiomark as vars } from "../vars/component";
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * Lynx radiomark recipe.
+ * Lynx-전용 radiomark recipe.
  *
- * Takes `checked`, `disabled`, and `pressed` as boolean variants. `pressed` follows the Main
- * Thread press decision of the radio item.
+ * `checked`, `disabled`, `pressed` 상태를 boolean variant로 받아 className 조합으로
+ * 반영한다. `pressed`는 radio item의 Main Thread 눌림 판정을 따른다.
  */
 const radiomarkRecipe = defineSlotRecipe({
   name: "radiomark",

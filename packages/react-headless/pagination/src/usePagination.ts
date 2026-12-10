@@ -23,17 +23,17 @@ export interface PaginationChangeDetails {
 }
 
 export interface UsePaginationProps {
-  /** Controlled current page (1-indexed). */
+  /** 제어할 현재 페이지입니다. 페이지 번호는 1부터 시작합니다. */
   page?: number;
-  /** Initial page when uncontrolled. */
+  /** 비제어 방식으로 사용할 때의 초기 페이지입니다. */
   defaultPage?: number;
-  /** Called when the page changes. */
+  /** 페이지가 바뀔 때 호출됩니다. */
   onPageChange?: (page: number, details: PaginationChangeDetails) => void;
-  /** Total number of pages. */
+  /** 전체 페이지 수입니다. */
   totalPages: number;
-  /** Total slot budget including previous/next buttons, pages, and ellipses. @default 9 */
+  /** 이전·다음 버튼, 페이지, 생략 표시를 합친 전체 슬롯 수입니다. @default 9 */
   visibleItemCount?: PaginationVisibleItemCount;
-  /** Disables all page navigation. @default false */
+  /** 모든 페이지 이동을 비활성화합니다. @default false */
   disabled?: boolean;
 }
 

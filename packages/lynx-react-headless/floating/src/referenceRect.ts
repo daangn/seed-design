@@ -13,6 +13,7 @@ import type { Rect } from "./computePosition.js";
  */
 export function measureReferenceRect(node: NodesRef): Promise<Rect> {
   "background only";
+
   return invokeByRef({ current: node }, "boundingClientRect", {
     relativeTo: "screen",
   }) as Promise<Rect>;

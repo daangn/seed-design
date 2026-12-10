@@ -11,10 +11,7 @@ import type { UseSelectReturn } from "./useSelect.js";
 
 export interface UseSelectContext extends UseSelectReturn {}
 
-/**
- * Values that items read. They stay the same when the open or position state changes, so items do
- * not re-render.
- */
+/** 항목이 읽는 값입니다. 열림·위치 상태가 바뀌어도 그대로라 항목이 다시 렌더링되지 않습니다. */
 export type SelectItemsContextValue = Pick<
   UseSelectReturn,
   "value" | "disabled" | "readOnly" | "selectValue" | "registerItem" | "unregisterItem"
@@ -36,9 +33,8 @@ export interface SelectProviderProps {
 }
 
 /**
- * Passes the `useSelect` result to descendants. Items receive a separate value without the open,
- * position, and selection state. If every item re-rendered on each open or selection, ReactLynx
- * commits (`rLynxChange`) would grow with the item count.
+ * `useSelect` 결과를 하위 요소에 전달합니다. 항목에는 열림·위치·선택 상태를 뺀 값을 따로 전달합니다. 열거나
+ * 선택할 때마다 모든 항목이 다시 렌더링되면 ReactLynx commit(`rLynxChange`)이 항목 수에 비례해 늘어납니다.
  */
 export function SelectProvider({ value, children }: SelectProviderProps): ReactElement {
   const { valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem } = value;
@@ -56,8 +52,8 @@ export function SelectProvider({ value, children }: SelectProviderProps): ReactE
 }
 
 /**
- * Reads the `useSelect` result that SelectRoot passes down from descendants. With `strict: false`,
- * returns `null` outside the Provider.
+ * SelectRoot가 내려준 `useSelect` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useSelectContext<T extends boolean | undefined = true>({
   strict = true,
@@ -73,6 +69,7 @@ export function useSelectContext<T extends boolean | undefined = true>({
   return context as UseSelectContext;
 }
 
+/** @internal */
 export function useSelectItemDependencies(): ItemDependencies {
   const context = useContext(SelectItemsContext);
   if (!context) throw new Error("useSelectItemsContext must be used within a SelectRoot");
@@ -80,8 +77,8 @@ export function useSelectItemDependencies(): ItemDependencies {
 }
 
 /**
- * Values that items read. Throws outside SelectRoot. Re-renders whenever the selected value
- * changes, so subscribe to `useSelectContext().valueStore` when only selection state is needed.
+ * 항목이 읽는 값입니다. SelectRoot 밖에서 쓰면 throw합니다. 선택 값이 바뀔 때마다 렌더링되므로 선택 여부만
+ * 필요하면 `useSelectContext().valueStore`를 구독합니다.
  */
 export function useSelectItemsContext(): SelectItemsContextValue {
   const dependencies = useSelectItemDependencies();

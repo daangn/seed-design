@@ -19,14 +19,14 @@ type MainThreadTouchProps = Pick<
 
 export interface UseToggleProps extends UseToggleStateProps, MainThreadTouchProps {
   /**
-   * Whether the toggle is disabled. When `true`, blocks tap, `main-thread:bindtap`, and pressed state,
-   * and sets `accessibility-traits` to `"disabled"`.
+   * 토글의 비활성화 여부입니다. `true`이면 tap·`main-thread:bindtap`·눌림 상태가 막히고
+   * `accessibility-traits`가 `"disabled"`가 됩니다.
    * @default false
    */
   disabled?: boolean;
-  /** User tap handler. Runs before the pressed state transition when not disabled. */
+  /** 사용자 tap handler입니다. disabled가 아니면 pressed 전이보다 먼저 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
-  /** User Main Thread tap handler. Not invoked while disabled. */
+  /** 사용자 Main Thread tap handler입니다. disabled인 동안에는 연결된 채로 호출되지 않습니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
@@ -52,8 +52,8 @@ const toggleParts = createLynxParts(togglePrimitive, {
 /**
  * @platform Lynx
  *
- * Headless hook combining toggle (`pressed`) state and tap interaction.
- * Visual state is passed as recipe variants by consumers (`lynx-react`) via `pressed` and `active`.
+ * Toggle(`pressed`) 상태와 tap 인터랙션을 묶는 headless 훅입니다.
+ * 시각 상태는 소비 측(`lynx-react`)이 `pressed`·`active`를 recipe variant로 전달합니다.
  */
 export function useToggle(props: UseToggleProps) {
   const { pressed, defaultPressed, onPressedChange, disabled, ...partProps } = props;

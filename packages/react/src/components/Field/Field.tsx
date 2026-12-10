@@ -102,11 +102,11 @@ export const FieldErrorMessage = withContext<HTMLSpanElement, FieldErrorMessageP
 export interface FieldCharacterCountProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
   /**
-   * The current number of characters/graphemes
+   * 현재 문자 또는 grapheme 수
    */
   current: number;
   /**
-   * The maximum allowed characters/graphemes
+   * 허용하는 최대 문자 또는 grapheme 수
    */
   max: number;
 }

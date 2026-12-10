@@ -64,6 +64,7 @@ function isStyledRadioGroupItemContext(
   return "radiomarkVariantProps" in context;
 }
 
+/** @internal */
 export function useStyledRadioGroupItemContext(consumer: string): StyledRadioGroupItemContextValue {
   const context = useRadioGroupItemContext();
 
@@ -96,8 +97,8 @@ function useRadiomarkControlContext(consumer: string): RadiomarkControlContextVa
 export interface RadioGroupRootProps extends LynxHostProps<"view"> {}
 
 /**
- * `radioGroup` recipe view that lays out Items. It owns no selection state, so use it inside
- * `RadioGroupField.Root` or the headless `RadioGroup.Root`.
+ * Item을 배치하는 `radioGroup` recipe view입니다. 선택 상태를 소유하지 않으므로
+ * `RadioGroupField.Root`나 headless `RadioGroup.Root` 안에서 사용합니다.
  */
 export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((props, ref) => {
   const { children, className, ...nativeProps } = props;
@@ -250,9 +251,9 @@ RadioGroupItemControl.displayName = "RadioGroupItemControl";
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface RadioGroupItemIndicatorProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** Icon rendered when not checked. Optional — falls back to default `<view>` dot when omitted. */
+  /** 선택되지 않았을 때 렌더링할 아이콘입니다. 생략하면 기본 `<view>` 점을 렌더링합니다. */
   unchecked?: ReactElement<LynxIconElementProps>;
-  /** Icon rendered when the item is checked. Optional — falls back to default `<view>` dot when omitted. */
+  /** 항목이 선택되었을 때 렌더링할 아이콘입니다. 생략하면 기본 `<view>` 점을 렌더링합니다. */
   checked?: ReactElement<LynxIconElementProps>;
 }
 

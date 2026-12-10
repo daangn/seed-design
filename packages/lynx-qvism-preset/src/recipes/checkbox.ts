@@ -2,14 +2,14 @@ import { checkmark as checkmarkVars, checkbox as vars } from "../vars/component"
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * Lynx checkbox wrapper recipe.
+ * Lynx-전용 checkbox wrapper recipe.
  *
- * Root stays top-aligned, and the mark and label are centered within each size's touch area by
- * margin, so a label that wraps to several lines does not pull the checkmark down to the middle of
- * the whole label.
+ * Root 는 위쪽 정렬을 유지하고, mark 와 label 은 각 size 의 터치 영역 안에서 margin 으로
+ * 수직 보정한다. 긴 label 이 2줄 이상으로 래핑되어도 checkmark 가 전체 label
+ * 높이의 가운데로 내려가지 않도록 하기 위함이다.
  *
- * The checkmark's pressed colors are set here from the root's `pressed` variant, which follows the
- * Main Thread press decision.
+ * checkmark의 눌림 색은 여기서 root의 `pressed` variant로 적용한다. `pressed`는 Main Thread
+ * 눌림 판정을 따른다.
  */
 const checkboxRecipe = defineSlotRecipe({
   name: "checkbox",

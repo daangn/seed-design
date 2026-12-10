@@ -15,6 +15,7 @@ type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type PressProps = Omit<UsePressTapReturn, "pressed">;
 
+/** @internal */
 export interface LynxPartOptions {
   key?: string;
   /**
@@ -35,6 +36,7 @@ type SlotStateOf<Slots, Slot extends keyof Slots> = Slots[Slot] extends (
   ? SlotState
   : never;
 
+/** @internal */
 export interface LynxPartBinding<SlotState, Api> {
   press?: {
     onPress: (context: { api: Api; event: TapEvent; key: string; state: SlotState }) => void;
@@ -48,10 +50,12 @@ export interface LynxPartBinding<SlotState, Api> {
   native?: (state: SlotState) => Partial<ViewProps>;
 }
 
+/** @internal */
 export type LynxPartBindings<Slots, Api> = {
   [Slot in keyof Slots]?: LynxPartBinding<SlotStateOf<Slots, Slot>, Api>;
 };
 
+/** @internal */
 export interface LynxRoot<Options, State, Api> {
   instance: PrimitiveInstance<Options, State, Api>;
   api: Api;
@@ -59,6 +63,7 @@ export interface LynxRoot<Options, State, Api> {
   state: State;
 }
 
+/** @internal */
 export interface LynxPartInteraction {
   /**
    * Decided on the Main Thread: delayed and cancelled by scrolling inside scroll containers, and
@@ -67,12 +72,14 @@ export interface LynxPartInteraction {
   pressed: boolean;
 }
 
+/** @internal */
 export interface LynxPart<SlotState, Props> {
   state: SlotState;
   interaction: LynxPartInteraction;
   props: Props;
 }
 
+/** @internal */
 export type LynxPartRoot<Options, State, Api> = Pick<
   LynxRoot<Options, State, Api>,
   "api" | "options" | "state"

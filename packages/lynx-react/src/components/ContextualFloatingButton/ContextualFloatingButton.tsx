@@ -140,12 +140,11 @@ function ContextualFloatingButtonLoadingIndicator() {
 /**
  * @platform Lynx
  *
- * Web version differences:
- * - Native `<view>` and `bindtap` / `main-thread:bindtap` replace HTML button events,
- *   form props, and `asChild`.
- * - `loading` blocks both native tap callbacks, unlike the React reference which only
- *   exposes pending state to its underlying button.
- * - `accessibility-traits` defaults to `"button"`, or `"disabled"` while disabled or loading.
+ * 웹 대비 차이:
+ * - HTML button 이벤트, form props, `asChild` 대신 native `<view>`와 `bindtap` / `main-thread:bindtap`을
+ *   사용합니다.
+ * - `loading`은 두 native tap callback을 모두 막습니다. React 구현은 하위 button에 pending 상태만 노출합니다.
+ * - `accessibility-traits`의 기본값은 `"button"`이고, disabled나 loading 동안에는 `"disabled"`입니다.
  */
 export interface ContextualFloatingButtonProps
   extends

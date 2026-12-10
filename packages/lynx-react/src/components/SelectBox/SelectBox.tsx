@@ -205,7 +205,7 @@ function renderSelectBoxSurface(options: SelectBoxSurfaceOptions) {
 
 export interface SelectBoxGroupProps extends LynxHostProps<"view"> {
   /**
-   * Number of columns. At 2 or more, child Select Boxes default to the vertical layout.
+   * 열 개수입니다. 2 이상이면 자식 Select Box의 기본 layout이 vertical이 됩니다.
    * @default 1
    */
   columns?: number;
@@ -256,7 +256,7 @@ export interface CheckSelectBoxRootProps
 }
 
 /**
- * Select Box with Checkbox selection state. Descendants read the state with `useCheckboxContext`.
+ * Checkbox 선택 상태를 가진 Select Box입니다. 하위 요소는 `useCheckboxContext`로 선택 상태를 읽습니다.
  */
 export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootProps>(
   (props, ref) => {
@@ -372,9 +372,8 @@ export interface RadioSelectBoxItemProps
 }
 
 /**
- * Select Box with RadioGroup Item selection state. The selected value is owned by
- * `RadioGroupField.Root` or the headless `RadioGroup.Root`, and descendants read the state with
- * `useRadioGroupItemContext`.
+ * RadioGroup Item 선택 상태를 가진 Select Box입니다. 선택 값은 `RadioGroupField.Root`나
+ * headless `RadioGroup.Root`가 소유하고, 하위 요소는 `useRadioGroupItemContext`로 선택 상태를 읽습니다.
  */
 export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemProps>(
   (props, ref) => {

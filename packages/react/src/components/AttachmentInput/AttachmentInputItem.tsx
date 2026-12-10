@@ -39,8 +39,8 @@ export interface AttachmentInputItemProps
   fileEntry: FileEntry;
 
   /**
-   * Shows the item in its dragging state. Pass the drag state from your drag and drop library
-   * while the item is being reordered.
+   * 항목을 드래그 중인 상태로 표시합니다. 항목의 순서를 바꾸는 동안 사용하는 drag and drop 라이브러리의
+   * 드래그 상태를 전달하세요.
    * @default false
    */
   dragging?: boolean;
@@ -294,8 +294,8 @@ export interface AttachmentInputItemReorderHandleProps
   extends PrimitiveProps, React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
 /**
- * A focusable button that covers the item and serves as the keyboard and screen reader handle
- * for reordering. Pass it the handle ref of your drag and drop library and an `aria-label`.
+ * 항목을 덮는 포커스 가능한 버튼으로, 키보드와 스크린 리더에서 순서를 바꾸는 핸들 역할을 합니다.
+ * 사용하는 drag and drop 라이브러리의 handle ref와 `aria-label`을 전달하세요.
  */
 export const AttachmentInputItemReorderHandle = React.forwardRef<
   HTMLButtonElement,

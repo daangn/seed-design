@@ -6,10 +6,9 @@ import {
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * The unselected and selected pressed colors are fixed on the `itemBackground` and
- * `itemSelectedBackground` overlays, and the item's `pressed` variant toggles only the opacity of
- * the one matching the current selection, so a selection change on release does not recolor the
- * fading overlay.
+ * 선택 전·후 눌림 색을 `itemBackground`·`itemSelectedBackground` 두 overlay에 고정하고
+ * item의 `pressed` variant에서 현재 선택 상태에 맞는 overlay의 opacity만 전환한다. 놓는 순간
+ * 선택이 바뀌어도 사라지는 overlay의 색은 바뀌지 않는다.
  */
 const segmentedControl = defineSlotRecipe({
   name: "segmented-control",

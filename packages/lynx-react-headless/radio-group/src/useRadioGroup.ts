@@ -10,10 +10,10 @@ type RootAccessibilityProps = Pick<
 >;
 
 export interface UseRadioGroupStateProps {
-  /** Controlled selected value. When set, selecting an item only invokes `onValueChange`. */
+  /** controlled 선택 값입니다. 지정하면 Item 선택은 `onValueChange`만 호출합니다. */
   value?: string;
 
-  /** Initial selected value for uncontrolled usage. */
+  /** uncontrolled 초기 선택 값입니다. */
   defaultValue?: string;
 
   onValueChange?: (value: string) => void;
@@ -21,15 +21,15 @@ export interface UseRadioGroupStateProps {
 
 export interface UseRadioGroupProps extends UseRadioGroupStateProps, RootAccessibilityProps {
   /**
-   * When `true`, blocks press, user tap handlers, and selection changes on every item, and
-   * defaults the root `accessibility-traits` to `"disabled"`.
+   * `true`이면 모든 Item의 press·사용자 tap handler·선택 변경이 막히고
+   * Root `accessibility-traits` 기본값이 `"disabled"`가 됩니다.
    * @default false
    */
   disabled?: boolean;
 
   /**
-   * Marks the selected value as invalid. Lynx has no matching accessibility attribute, so this is
-   * provided through context only and not as a native prop.
+   * 선택 값이 유효하지 않은 상태입니다. Lynx에는 대응하는 접근성 속성이 없어
+   * native 속성으로 만들지 않고 context로만 제공합니다.
    * @default false
    */
   invalid?: boolean;
@@ -38,18 +38,18 @@ export interface UseRadioGroupProps extends UseRadioGroupStateProps, RootAccessi
 export interface UseRadioGroupReturn {
   value: string | undefined;
   /**
-   * Store of the selected value. Elements that only need to know whether they are selected, such
-   * as items, subscribe with `useSyncExternalStore` so only the affected elements re-render.
+   * 선택 값의 store입니다. Item처럼 자신이 선택됐는지만 알면 되는 요소는 `useSyncExternalStore`로
+   * 구독해 영향받는 요소만 다시 렌더링합니다.
    */
   valueStore: ValueStore<string | undefined>;
-  /** Updates the selected value. When controlled, only invokes `onValueChange`. Ignores `disabled`. */
+  /** 선택 값을 바꿉니다. controlled이면 `onValueChange`만 호출합니다. disabled를 검사하지 않습니다. */
   setValue: (value: string) => void;
   disabled: boolean;
   invalid: boolean;
   /**
-   * Spread onto the root native view. Default accessibility props do not override user-supplied
-   * values. The root is not an accessibility element by default so it does not hide its items.
-   * `accessibility-traits` defaults to `"disabled"` when disabled.
+   * Root native view에 펼칩니다. 접근성 기본값은 사용자가 전달한 값보다 우선하지 않습니다.
+   * Root는 항목을 가리지 않도록 기본적으로 접근성 요소가 아닙니다.
+   * `accessibility-traits` 기본값은 disabled이면 `"disabled"`입니다.
    */
   rootProps: Required<Pick<ViewProps, "accessibility-element" | "accessibility-role-description">> &
     Pick<ViewProps, "accessibility-traits">;
@@ -58,12 +58,11 @@ export interface UseRadioGroupReturn {
 /**
  * @platform Lynx
  *
- * Headless hook providing the single selected value, disabled and invalid state, and default root
- * accessibility props for RadioGroup.
+ * RadioGroup의 단일 선택 값, disabled·invalid 상태, Root 접근성 기본값을 제공하는 headless 훅입니다.
  *
- * Differences from web `@seed-design/react-radio-group`:
- * - There is no form submission model, so there is no `name`, `form`, or hidden input.
- * - There is no DOM id based label and description wiring, and no hover or focus state.
+ * 웹 `@seed-design/react-radio-group`과의 차이:
+ * - native form 제출 모델이 없어 `name`·`form`과 hidden input이 없습니다.
+ * - DOM id 기반 label·description 연결과 hover·focus 상태가 없습니다.
  */
 export function useRadioGroup(props: UseRadioGroupProps = {}): UseRadioGroupReturn {
   return useRadioGroupRoot(props, true);

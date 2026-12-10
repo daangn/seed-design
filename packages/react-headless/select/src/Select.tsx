@@ -45,11 +45,10 @@ SelectTrigger.displayName = "SelectTrigger";
 export interface SelectValueProps extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Renders the selected value. Nothing is rendered while there is nothing to show
- * (see `SelectPlaceholder`). Precedence: `children` > root `formatValue` > default
- * (the selection's `textValue` joined by `", "`, single and multi alike). An
- * option's `label` node never reaches here on its own — the two overrides above
- * are how a node gets into the trigger.
+ * 선택된 값을 렌더링합니다. 표시할 값이 없으면 아무것도 렌더링하지 않습니다(`SelectPlaceholder` 참고).
+ * 우선순위는 `children` > 루트 `formatValue` > 기본값(단일·다중 선택 모두 선택 항목의 `textValue`를
+ * `", "`로 이어 붙인 값)입니다. 옵션의 `label` 노드는 저절로 표시되지 않으며, 트리거에 노드를
+ * 넣으려면 앞의 두 방법을 사용합니다.
  */
 export const SelectValue = forwardRef<HTMLSpanElement, SelectValueProps>(
   ({ children, ...props }, ref) => {
@@ -71,9 +70,8 @@ export interface SelectPlaceholderProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Renders placeholder content while nothing is selected — and also while the
- * selection resolves to no rendered option, which reads the same to the user
- * even though the value itself survives for form submission.
+ * 선택된 항목이 없을 때 placeholder를 렌더링합니다. 선택 값과 일치하는 렌더링된 옵션이 없을 때도
+ * 사용자에게는 같은 상태로 보이므로 렌더링합니다. 이때 값 자체는 폼 제출을 위해 유지됩니다.
  */
 export const SelectPlaceholder = forwardRef<HTMLSpanElement, SelectPlaceholderProps>(
   (props, ref) => {
@@ -90,7 +88,7 @@ SelectPlaceholder.displayName = "SelectPlaceholder";
 export interface SelectPositionerProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
   /**
-   * The container element to render the portal into.
+   * 포털을 렌더링할 컨테이너 요소입니다.
    * @default document.body
    */
   container?: React.RefObject<HTMLElement | null>;
@@ -253,8 +251,8 @@ SelectGroupLabel.displayName = "SelectGroupLabel";
 export interface SelectHiddenSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {}
 
 /**
- * Visually hidden native `<select>` that mirrors the current value so the Select
- * participates in native form submission (name/required/form) and autofill.
+ * 현재 값을 반영하는, 화면에 보이지 않는 네이티브 `<select>`입니다. Select가 네이티브 폼
+ * 제출(name/required/form)과 자동 완성에 참여하게 합니다.
  */
 export const SelectHiddenSelect = forwardRef<HTMLSelectElement, SelectHiddenSelectProps>(
   (props, ref) => {

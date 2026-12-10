@@ -41,7 +41,9 @@ AccordionRoot.displayName = "AccordionRoot";
 export interface AccordionItemProps
   extends UseAccordionItemProps, Omit<ViewProps, keyof UseAccordionItemProps> {}
 
-/** Provides the item's Collapsible state via both `AccordionItemProvider` and `CollapsibleProvider`. */
+/**
+ * Item의 Collapsible 상태를 `AccordionItemProvider`와 `CollapsibleProvider`로 함께 제공합니다.
+ */
 export const AccordionItem = React.forwardRef<unknown, AccordionItemProps>((props, ref) => {
   const { children, value, disabled, ...nativeProps } = props;
   const api = useAccordionItem({ value, disabled });
@@ -80,16 +82,16 @@ AccordionHeader.displayName = "AccordionHeader";
 type AccordionTriggerStateAccessibilityKey = "accessibility-traits" | "accessibility-value";
 
 /**
- * `accessibility-value` and `accessibility-traits` are owned by the component to reflect open and
- * disabled state (mirroring React `aria-expanded` / `aria-disabled`).
- * Customize state labels with `expandedAccessibilityValue` and `collapsedAccessibilityValue`.
+ * 열림·disabled 상태를 나타내는 `accessibility-value`·`accessibility-traits`는 React
+ * `AccordionTrigger`의 `aria-expanded`·`aria-disabled`처럼 컴포넌트 값을 유지한다.
+ * 상태 문구는 `expandedAccessibilityValue`·`collapsedAccessibilityValue`로 바꾼다.
  */
 export interface AccordionTriggerProps extends Omit<
   CollapsibleTriggerProps,
   AccordionTriggerStateAccessibilityKey
 > {}
 
-/** `CollapsibleTrigger` that toggles the item's open state. */
+/** Item의 열림 상태를 전환하는 `CollapsibleTrigger`입니다. */
 export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>((props, ref) => {
   // Hyphenated attributes bypass JSX type checking, so strip them at runtime as well.
   const {
@@ -105,5 +107,5 @@ AccordionTrigger.displayName = "AccordionTrigger";
 
 export interface AccordionContentProps extends CollapsibleContentProps {}
 
-/** `CollapsibleContent` that collapses when the item is closed. */
+/** Item이 닫히면 접히는 `CollapsibleContent`입니다. */
 export const AccordionContent = CollapsibleContent;

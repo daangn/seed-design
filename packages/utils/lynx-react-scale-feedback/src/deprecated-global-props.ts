@@ -2,6 +2,7 @@ let warned = false;
 
 // TODO(next major): Stop reading the `motion` global prop. Apps pass `preferredMotion` to
 // `SeedProvider`.
+/** @internal */
 export function warnDeprecatedMotionGlobalProp(): void {
   if (process.env.NODE_ENV === "production" || warned) return;
 

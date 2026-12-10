@@ -1,6 +1,7 @@
 import { createValue } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export type QuantityPickerPrimitiveLoading =
   | boolean
   | {
@@ -8,6 +9,7 @@ export type QuantityPickerPrimitiveLoading =
       increment?: boolean;
     };
 
+/** @internal */
 export interface QuantityPickerPrimitiveOptions {
   value?: number;
   /** Falls back to `min`. */
@@ -25,10 +27,12 @@ export interface QuantityPickerPrimitiveOptions {
   onRemove?: () => void;
 }
 
+/** @internal */
 export interface QuantityPickerPrimitiveState {
   value: number;
 }
 
+/** @internal */
 export interface QuantityPickerRootSlotState {
   value: number;
   isAtMin: boolean;
@@ -45,6 +49,7 @@ export interface QuantityPickerRootSlotState {
   incrementLoading: boolean;
 }
 
+/** @internal */
 export interface QuantityPickerButtonSlotState {
   /** Excludes loading. */
   disabled: boolean;
@@ -58,7 +63,10 @@ function assertSafeInteger(value: number | undefined, name: string): asserts val
   }
 }
 
-/** Throws when the range, step, or value options are invalid. */
+/**
+ * Throws when the range, step, or value options are invalid.
+ * @internal
+ */
 export function assertQuantityPickerOptions(options: QuantityPickerPrimitiveOptions): void {
   const { defaultValue, max, min, step = 1, value } = options;
 
@@ -114,6 +122,7 @@ const rootSlot = (
   };
 };
 
+/** @internal */
 export const quantityPickerPrimitive = primitive<QuantityPickerPrimitiveOptions>("quantity-picker")
   .use(
     createValue("value", {

@@ -35,25 +35,25 @@ interface ScaleFeedbackElement extends MainThread.Element {
 }
 
 export interface UseScaleFeedbackOptions {
-  /** Disables Scale Feedback while the target is not interactive. */
+  /** 대상이 상호작용할 수 없는 동안 Scale Feedback을 끈다. */
   disabled?: boolean;
-  /** Runs on the Background Thread immediately after Main Thread touchstart. */
+  /** Main Thread touchstart 직후 Background Thread에서 실행한다. */
   onTouchStart?: () => void;
-  /** Runs on the Background Thread immediately after Main Thread touchend. */
+  /** Main Thread touchend 직후 Background Thread에서 실행한다. */
   onTouchEnd?: () => void;
-  /** Runs on the Background Thread immediately after Main Thread touchcancel. */
+  /** Main Thread touchcancel 직후 Background Thread에서 실행한다. */
   onTouchCancel?: () => void;
 }
 
 export interface ScaleFeedbackTriggerProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
-  /** Present only while `SeedProvider` sets `pressDelay`; cancels the delayed press on movement. */
+  /** `SeedProvider`가 `pressDelay`를 설정한 동안에만 있다. 움직이면 지연된 press를 취소한다. */
   "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
   "main-thread:bindtouchcancel": MainThreadTouchHandler;
 }
 
-/** The target's transform is owned by Scale Feedback; use a separate layer for other transforms. */
+/** 대상의 transform은 Scale Feedback이 관리한다. 다른 transform에는 별도 레이어를 쓴다. */
 export interface ScaleFeedbackTargetProps {
   flatten: false;
   style: { transformOrigin: string };
@@ -62,9 +62,9 @@ export interface ScaleFeedbackTargetProps {
 }
 
 export interface UseScaleFeedbackReturn {
-  /** Spread onto the element that receives touch events. */
+  /** 터치 이벤트를 받는 요소에 펼친다. */
   scaleFeedbackTriggerProps: ScaleFeedbackTriggerProps;
-  /** Spread onto the element that is measured and scaled. */
+  /** 크기를 측정하고 scale을 적용할 요소에 펼친다. */
   scaleFeedbackTargetProps: ScaleFeedbackTargetProps;
 }
 
@@ -131,23 +131,23 @@ function readDeprecatedReducedMotion(motion: unknown): boolean {
 }
 
 export interface UseScaleFeedbackTargetOptions {
-  /** Restores the scale immediately and ignores press changes while the target is not interactive. */
+  /** 대상이 상호작용할 수 없는 동안 scale을 즉시 되돌리고 press 변화를 무시한다. */
   disabled?: boolean;
 }
 
 export interface UseScaleFeedbackTargetReturn {
-  /** Spread onto the element that is measured and scaled. */
+  /** 크기를 측정하고 scale을 적용할 요소에 펼친다. */
   scaleFeedbackTargetProps: ScaleFeedbackTargetProps;
   /**
-   * Main Thread reaction to a press decision. Pass it as `mainThreadOnPressedChange` to the hook that
-   * decides the press, so Scale Feedback and the pressed state follow the same decision.
+   * press 판정에 반응하는 Main Thread 콜백이다. press를 판정하는 hook에 `mainThreadOnPressedChange`로
+   * 넘겨 Scale Feedback과 pressed 상태가 같은 판정을 따르게 한다.
    */
   mainThreadOnPressedChange: (pressed: boolean) => void;
 }
 
 /**
- * Scale Feedback target without its own touch handling. The hook that decides the press drives it
- * through `mainThreadOnPressedChange`; omit the target props to render without Scale Feedback.
+ * 자체 터치 처리가 없는 Scale Feedback 대상이다. press를 판정하는 hook이
+ * `mainThreadOnPressedChange`로 구동한다. Scale Feedback 없이 렌더링하려면 대상 props를 생략한다.
  */
 export function useScaleFeedbackTarget(
   options: UseScaleFeedbackTargetOptions = {},
@@ -257,25 +257,22 @@ function useMainThreadCallback(callback: (() => void) | undefined) {
 }
 
 /**
- * Applies SEED Scale Feedback on the Lynx Main Thread.
+ * Lynx Main Thread에서 SEED Scale Feedback을 적용한다.
  *
- * Spread `scaleFeedbackTriggerProps` onto the element that receives touch
- * events and `scaleFeedbackTargetProps` onto the element that should scale.
- * Applying both objects to one element creates Self Scale; applying them to
- * separate elements creates Content Scale.
+ * `scaleFeedbackTriggerProps`는 터치 이벤트를 받는 요소에, `scaleFeedbackTargetProps`는
+ * scale을 적용할 요소에 펼친다. 두 객체를 한 요소에 적용하면 Self Scale, 서로 다른 요소에
+ * 적용하면 Content Scale이 된다.
  *
- * The target's transform is owned by this hook. Use a separate content layer
- * when the element already uses translate, rotate, or another transform.
+ * 대상의 transform은 이 hook이 관리한다. 요소가 이미 translate, rotate 등 다른 transform을
+ * 쓰면 별도 콘텐츠 레이어를 둔다.
  *
- * Supported on Lynx Engine 3.6 and later. `preferredMotion: "reduced"` on
- * `SeedProvider` disables scaling. Without it, the deprecated
- * `GlobalProps.motion` fallback is used; only the exact `"reduced"` value
- * disables scaling.
+ * Lynx Engine 3.6 이상에서 지원한다. `SeedProvider`의 `preferredMotion: "reduced"`이면 scale을
+ * 끈다. 이 값이 없으면 deprecated된 `GlobalProps.motion`을 대신 읽으며, 정확히 `"reduced"`일
+ * 때만 scale을 끈다.
  *
- * The press follows `useMainThreadPress` from `@seed-design/lynx-react-use-press-tap`:
- * with `pressDelay` on `SeedProvider`, a press inside a `scroll-view` or
- * `list` starts after the delay, movement cancels it, and a tap released earlier
- * plays a short press. Touch callbacks always run immediately.
+ * press는 `@seed-design/lynx-react-use-press-tap`의 `useMainThreadPress`를 따른다.
+ * `SeedProvider`에 `pressDelay`가 있으면 `scroll-view`나 `list` 안의 press는 지연 뒤에 시작하고,
+ * 움직이면 취소되며, 지연 전에 손을 떼면 짧은 press를 재생한다. 터치 콜백은 항상 즉시 실행한다.
  */
 export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScaleFeedbackReturn {
   const { disabled = false, onTouchStart, onTouchEnd, onTouchCancel } = options;

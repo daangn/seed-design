@@ -1,9 +1,11 @@
+/** @internal */
 export interface SegmentFlags {
   masked?: boolean;
   readOnly?: boolean;
   disabled?: boolean;
 }
 
+/** @internal */
 export interface PlanDistributionOptions {
   lengths: readonly number[];
   flags: readonly SegmentFlags[];
@@ -11,12 +13,14 @@ export interface PlanDistributionOptions {
   text: string;
 }
 
+/** @internal */
 export interface DistributionPlan {
   updates: Record<number, string>;
   focusIndex: number;
   focusCaret: 0 | "end";
 }
 
+/** @internal */
 export function planDistribution({
   lengths,
   flags,
@@ -63,15 +67,18 @@ export function planDistribution({
   return { updates, focusIndex, focusCaret };
 }
 
+/** @internal */
 export const digitsOnly = (value: string) => value.replace(/\D/g, "");
 
 const SEPARATED_DATE = /^\s*(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/;
 const COMPACT_DATE = /^\s*(\d{4})(\d{2})(\d{2})\s*$/;
 
+/** @internal */
 export interface NormalizeBirthDateOptions {
   allowCompact?: boolean;
 }
 
+/** @internal */
 export function normalizeBirthDate(
   value: string,
   length: number,
@@ -92,6 +99,7 @@ export function normalizeBirthDate(
   return length === 6 ? date.slice(2) : date;
 }
 
+/** @internal */
 export interface MaskedSelectionCheck {
   start: number | null;
   end: number | null;
@@ -100,6 +108,7 @@ export interface MaskedSelectionCheck {
   allowPastEnd?: boolean;
 }
 
+/** @internal */
 export function shouldClampMaskedCaret({
   start,
   end,

@@ -13,7 +13,10 @@ import { useFieldContext } from "@seed-design/lynx-react-field";
 import { useKeyboardAvoidingScrollViewContext } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
 import { useTextFieldContext } from "./useTextFieldContext.js";
 
-/** Unlimited sentinel for iOS and Android 32-bit `maxlength` setters. */
+/**
+ * Unlimited sentinel for iOS and Android 32-bit `maxlength` setters.
+ * @internal
+ */
 export const NATIVE_TEXT_MAX_LENGTH_UNLIMITED = 2_147_483_647;
 
 type NativeInputProps = IntrinsicElements["input"];
@@ -38,32 +41,33 @@ export type TextFieldBlurEvent =
 export type AndroidSetSoftInputMode = "unspecified" | "nothing" | "pan" | "resize";
 
 export interface UseTextFieldInputProps {
-  /** Inherits Root's `disabled` via `inheritField` when omitted. */
+  /** 생략하면 Root의 `disabled`를 따릅니다. */
   disabled?: boolean;
-  /** Inherits Root's `readOnly` via `inheritField` when omitted. Renders `<text>` when `true`. */
+  /** 생략하면 Root의 `readOnly`를 따릅니다. `true`이면 native 입력 대신 `<text>`를 렌더링합니다. */
   readonly?: boolean;
-  /** Falls back to Root's `name` when omitted. */
+  /** 생략하면 Root의 `name`을 따릅니다. */
   name?: string;
-  /** Native UTF-16 `maxlength`. Takes precedence over Root's `nativeInsertionMaxLength` when set. */
+  /** native UTF-16 `maxlength`입니다. 명시하면 Root의 `nativeInsertionMaxLength`보다 우선합니다. */
   maxlength?: number;
   /**
-   * Shows the system keyboard on focus.
-   * Explicitly set to `true` so `undefined` is not forwarded as a native attribute.
+   * 포커스할 때 시스템 키보드를 표시합니다.
+   * `undefined`가 native attribute로 전달되지 않도록 `true`를 명시적으로 적용합니다.
    * @default true
    */
   "show-soft-input-on-focus"?: boolean;
   /**
-   * Soft input mode for the Android host window.
-   * Defaults to `"nothing"` inside `KeyboardAvoidingScrollView` and `"unspecified"` outside.
-   * @default "nothing" inside KeyboardAvoidingScrollView, "unspecified" outside
+   * Android host window의 soft input mode를 지정합니다.
+   * 생략하면 `KeyboardAvoidingScrollView` 안에서는 컴포넌트가 키보드 회피를 맡도록 `"nothing"`을,
+   * 그 밖에서는 `"unspecified"`를 명시적으로 적용합니다.
+   * @default KeyboardAvoidingScrollView 안에서 "nothing", 그 밖에서 "unspecified"
    */
   "android-set-soft-input-mode"?: AndroidSetSoftInputMode;
   /**
-   * Explicitly set to `false` so inheriting Root's `ignore-focus={true}` does not block Android focus.
+   * Root의 `ignore-focus={true}`가 상속되면 Android가 입력에 focus를 주지 않으므로 `false`를 명시적으로 적용합니다.
    * @default false
    */
   "ignore-focus"?: boolean;
-  /** Called after value updates when not disabled or readOnly. */
+  /** disabled·readOnly가 아닐 때 값 갱신 뒤 호출됩니다. */
   bindinput?: (event: TextFieldInputEvent) => void;
   bindselection?: (event: TextFieldSelectionEvent) => void;
   bindfocus?: (event: TextFieldFocusEvent) => void;
@@ -116,25 +120,25 @@ export interface TextFieldManagedInputProps {
   bindblur: (event: TextFieldBlurEvent) => void;
 }
 
-/** Props that keep the same meaning on readOnly `<text>`; excludes input-only events and UI methods. */
+/** readOnly `<text>`로 옮겨도 의미가 같은 props만 담습니다. input 전용 이벤트·UI method는 없습니다. */
 export interface TextFieldReadOnlyTextProps extends Omit<IntrinsicElements["text"], "ref"> {
   ref: Ref<NodesRef>;
 }
 
 export interface UseTextFieldInputReturn<P extends UseTextFieldInputProps> {
-  /** Current value from Root, displayed in readOnly `<text>`. */
+  /** Root의 현재 값입니다. readOnly `<text>`에 표시합니다. */
   value: string;
   disabled: boolean;
   readOnly: boolean;
-  /** Spread onto native `<input>` / `<textarea>` when `readOnly` is `false`. */
+  /** `readOnly`가 `false`일 때 native `<input>`·`<textarea>`에 펼칩니다. */
   inputProps: Omit<P, ManagedInputKey> & TextFieldManagedInputProps;
-  /** Spread onto `<text>` when `readOnly` is `true`; forwarded ref points to `<text>`. */
+  /** `readOnly`가 `true`일 때 `<text>`에 펼칩니다. 전달한 ref가 `<text>`를 가리킵니다. */
   readOnlyTextProps: TextFieldReadOnlyTextProps;
-  /** Invokes the native `focus` UI method; used by wrapper tap handlers. */
+  /** native 입력의 `focus` UI method를 호출합니다. 입력을 감싼 영역의 tap에서 사용합니다. */
   focus: () => void;
-  /** Invokes the native `blur` UI method; used to dismiss the keyboard after submit. */
+  /** native 입력의 `blur` UI method를 호출합니다. 제출 뒤 키보드를 내릴 때 사용합니다. */
   blur: () => void;
-  /** Call when a focused input resizes (e.g. autoresize) to recompute keyboard avoidance. */
+  /** autoresize처럼 focus된 입력의 크기가 바뀌면 호출해 키보드 회피 위치를 다시 계산합니다. */
   notifyLayoutChanged: () => void;
 }
 
@@ -215,16 +219,16 @@ function getReadOnlyTextProps(props: object, ref: Ref<NodesRef>): TextFieldReadO
 /**
  * @platform Lynx
  *
- * Connects a native `<input>` or `<textarea>` inside `TextFieldRoot` to Root value, Field, and keyboard avoidance.
+ * `TextFieldRoot` 안의 native `<input>`·`<textarea>` 하나를 Root 값·Field·키보드 회피에 연결합니다.
  *
- * - In controlled mode, reverts native value to the parent's committed value via `setValue` UI method.
- *   Late blur events or stale input microtasks do not overwrite newer commits.
- * - Ignores value changes, reverts native value, and skips keyboard avoidance when disabled or readOnly.
- * - Suspends Root's `nativeInsertionMaxLength` during range replacement or composition.
- * - Reports focus/blur to Root and Field, and registers Root/Field bounds with KeyboardAvoidingScrollView.
- * - Registers `focus` on Root so tapping Root focuses the input when not disabled or readOnly.
+ * - controlled 입력은 native 이벤트 뒤 부모가 commit한 값을 `setValue` UI method로 되돌립니다.
+ *   늦게 도착한 blur나 이전 입력의 microtask는 최신 commit을 덮어쓰지 않습니다.
+ * - disabled·readOnly이면 값 변경을 무시하고 native 값을 되돌리며, 키보드 회피에 등록하지 않습니다.
+ * - Root의 `nativeInsertionMaxLength`는 범위 선택 교체·composition 중에는 해제합니다.
+ * - focus·blur를 Root와 Field에 알리고, 가장 가까운 KeyboardAvoidingScrollView에 Root·Field 영역을 등록합니다.
+ * - disabled·readOnly가 아니면 Root 탭이 이 입력을 focus하도록 Root에 `focus`를 등록합니다.
  *
- * Style props pass through unchanged so unstyled and SEED-styled parts share identical behavior.
+ * 스타일 props는 그대로 통과시키므로 무스타일 파트와 SEED 스타일 파트가 같은 동작을 씁니다.
  */
 export function useTextFieldInput<P extends UseTextFieldInputProps>(
   props: P,

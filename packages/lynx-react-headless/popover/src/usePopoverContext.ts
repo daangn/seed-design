@@ -45,8 +45,8 @@ export const PopoverProvider = function PopoverProvider({
 } as unknown as Provider<UsePopoverContext | null>;
 
 /**
- * Reads the `usePopover` result provided by PopoverRoot.
- * With `strict: false`, returns `null` outside the Provider.
+ * PopoverRoot가 내려준 `usePopover` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function usePopoverContext<T extends boolean | undefined = true>({
   strict = true,
@@ -63,9 +63,8 @@ export function usePopoverContext<T extends boolean | undefined = true>({
 }
 
 /**
- * Subscribes to the nearest popover's position and measured rects. These can change every frame while
- * open, so read them only in elements that render the position. Re-renders only when `selector` returns a
- * different value, so select only what you need.
+ * 가까운 Popover의 위치와 측정 rect를 구독합니다. 열린 동안 매 frame 바뀔 수 있으므로 위치를 그리는
+ * 요소에서만 읽습니다. `selector`가 같은 값을 반환하면 다시 렌더링하지 않으므로 필요한 값만 고르세요.
  */
 export function usePopoverPosition(): PopoverPositionSnapshot;
 export function usePopoverPosition<T>(selector: (snapshot: PopoverPositionSnapshot) => T): T;

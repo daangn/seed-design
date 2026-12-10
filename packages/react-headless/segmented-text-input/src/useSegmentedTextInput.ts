@@ -6,7 +6,7 @@ import { getRootId, getSegmentElements } from "./dom";
 
 export interface UseSegmentedTextInputProps {
   /**
-   * Values in input segment order. Excludes static segments.
+   * 입력 Segment 순서대로 나열한 값. 정적 Segment는 포함하지 않는다.
    */
   value?: string[];
   defaultValue?: string[];

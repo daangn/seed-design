@@ -1,6 +1,7 @@
 import { createToggle } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export interface CollapsiblePrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
@@ -8,10 +9,12 @@ export interface CollapsiblePrimitiveOptions {
   disabled?: boolean;
 }
 
+/** @internal */
 export interface CollapsiblePrimitiveState {
   open: boolean;
 }
 
+/** @internal */
 export interface CollapsibleSlotState {
   open: boolean;
   disabled: boolean;
@@ -25,6 +28,7 @@ const slotState = (
   disabled: options.disabled ?? false,
 });
 
+/** @internal */
 export const collapsiblePrimitive = primitive<CollapsiblePrimitiveOptions>("collapsible")
   .use(createToggle("open", { locked: (options) => options.disabled ?? false }))
   .define({

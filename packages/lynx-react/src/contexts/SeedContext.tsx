@@ -24,54 +24,51 @@ import { useHostGlobalProps } from "../utils/use-host-global-props";
 import { ColorModeProvider, useColorMode } from "./ColorModeContext";
 
 /**
- * iOS Liquid Glass styling for Chip and FloatingActionButton.
- * Shape and default tint (current root background color) are determined by each component.
+ * Chip·FloatingActionButton에 적용할 iOS Liquid Glass 표현.
+ * 모양과 기본 tint(현재 상태의 root 배경색)는 컴포넌트가 정한다.
  */
 export interface SeedGlassEffect {
   /** @default "regular" */
   style?: "regular" | "clear";
   /**
-   * When `true`, the glass layer renders touch feedback directly and disables the component's
-   * pressed background.
+   * glass가 터치 반응을 직접 그린다. `true`이면 컴포넌트의 눌림 배경을 끈다.
    * @default false
    */
   interactive?: boolean;
 }
 
-/** Host-provided values for SEED. All fields are optional and in logical px. */
+/** 호스트 앱이 SEED에 넘기는 값. 모든 필드는 선택이며 논리 px 단위다. */
 export interface SeedContextValue {
   /**
-   * Host-preferred color scheme used when root `colorMode` is `"system"`.
-   * Represents the host preference itself rather than the resolved color mode.
+   * 호스트가 선호하는 색상 스킴. root `colorMode`가 `"system"`일 때 적용할 테마를 정한다.
+   * root `colorMode`를 적용한 결과가 아니라 호스트 설정값이다.
    */
   preferredColorScheme?: "light" | "dark";
-  /** Host-preferred motion level. `"reduced"` disables decorative motion such as Scale Feedback. */
+  /** 호스트가 선호하는 모션 강도. `"reduced"`이면 Scale Feedback 등 장식용 모션을 끈다. */
   preferredMotion?: PreferredMotion;
   /**
-   * Delays press activation inside `scroll-view` and `list` by this duration (ms), similar to iOS
-   * `delaysContentTouches`. Releasing earlier plays a short press; moving more than 10px cancels
-   * the press. Presses outside scroll containers start immediately. Recommended value is `150`.
-   * Inherits from an outer `SeedProvider` when omitted; `0` or unset starts immediately.
+   * `scroll-view`·`list` 안에서 눌림 시작을 이 시간(ms)만큼 늦춘다. iOS `delaysContentTouches`와 비슷하다.
+   * 그 전에 손을 떼면 짧은 눌림을 보여 주고, 10px 넘게 움직이면 눌림을 취소한다.
+   * 스크롤 컨테이너 밖의 눌림은 바로 시작한다. 권장 값은 `150`이다.
+   * 생략하면 바깥 `SeedProvider`의 값을 이어받고, `0`이거나 값이 없으면 바로 시작한다.
    */
   pressDelay?: number;
-  /** Safe area insets for the subtree. When omitted, `useSafeArea` uses its fallback path. */
+  /** 하위 트리의 safe area inset. 생략하면 `useSafeArea`가 기존 fallback 경로를 쓴다. */
   safeAreaInsets?: SafeAreaInsets;
   /**
-   * Window-level safe area insets independent of LynxView position, used by layers rendered into a
-   * native overlay `container`. Inherits from an outer provider when omitted, falling back to the
-   * nearest `safeAreaInsets`.
+   * LynxView 위치와 무관한 화면 전체(window) 기준 inset. `container`를 지정해 native overlay에 그리는 레이어가
+   * 이 값을 쓴다. 생략하면 바깥 값을 이어받고, 없으면 그런 레이어도 가장 가까운 `safeAreaInsets`를 쓴다.
    */
   windowSafeAreaInsets?: SafeAreaInsets;
   /**
-   * `true` when the host can render Liquid Glass. SEED follows this flag and only renders glass
-   * when both `supportsLiquidGlass` and `glassEffect` are enabled. Inherits when omitted; defaults
-   * to `false`.
+   * 호스트가 Liquid Glass를 그릴 수 있으면 `true`. 판단은 호스트가 하고 SEED는 이 값만 따른다.
+   * `glassEffect`를 켠 트리나 컴포넌트도 이 값이 `true`일 때만 glass로 그린다. 생략하면 바깥 값을 이어받고, 없으면 `false`다.
    */
   supportsLiquidGlass?: boolean;
   /**
-   * Enables Liquid Glass for Chip and FloatingActionButton in the subtree. Component-level
-   * `glassEffect` overrides this value. `true` is equivalent to `{}` and `false` disables an
-   * inherited effect. `useSeedContext()` returns `{ style, interactive }` or `undefined`.
+   * 하위 트리의 Chip·FloatingActionButton에 Liquid Glass를 적용한다. 컴포넌트의 `glassEffect`가 이 값을 덮어쓴다.
+   * `true`는 `{}`와 같고, `false`는 바깥에서 이어받은 효과를 끈다. 생략하면 바깥 값을 이어받는다.
+   * `useSeedContext()`는 이어받은 결과를 `{ style, interactive }` 또는 `undefined`로 돌려준다.
    */
   glassEffect?: boolean | SeedGlassEffect;
 }
@@ -88,16 +85,18 @@ const SeedContext = createContext<SeedHostValue>({});
 
 export interface SeedProviderProps extends SeedContextValue {
   /**
-   * App color mode used by `useSeedClassName()` on `<page>` and Liquid Glass tint.
-   * Use `ColorModeProvider` to override a subtree only. Inherits when omitted; defaults to `"system"`.
+   * 앱의 색상 모드. root `<page>`의 `useSeedClassName()`과 Liquid Glass tint가 이 값으로 적용할 테마를 정한다.
+   * 하위 트리만 덮어쓰려면 `ColorModeProvider`를 쓴다. 생략하면 바깥 값을 이어받고, 없으면 `"system"`이다.
    */
   colorMode?: ColorMode;
   children?: ReactNode;
 }
 
 /**
- * Provides host-level values to SEED components at the app root.
- * Omitted fields inherit from an outer `SeedProvider`.
+ * 호스트 앱의 값을 SEED 컴포넌트에 전달한다. 앱 root에 하나 둔다.
+ *
+ * 어떤 global props 키를 읽을지는 앱이 정하고, SEED는 여기 넘긴 값만 쓴다.
+ * 생략한 필드는 바깥 `SeedProvider`의 값을 이어받는다.
  *
  * @example
  * ```tsx
@@ -196,10 +195,10 @@ function toMotion(value: unknown): PreferredMotion | undefined {
 }
 
 /**
- * Returns the values provided to `SeedProvider` without derived computation.
+ * `SeedProvider`가 받은 값을 그대로 돌려준다. 파생 계산은 하지 않는다.
  *
- * When a provider or field is omitted, `preferredColorScheme` and `preferredMotion` fall back to
- * deprecated global props (`theme`, `motion`). Safe area insets do not fall back to global props.
+ * Provider가 없거나 필드를 생략하면, 다음 메이저 전까지 기존 global props(`theme`, `motion`)로
+ * 그 필드를 채운다(deprecated). `safeAreaInsets`·`windowSafeAreaInsets`는 global props로 채우지 않는다.
  */
 export function useSeedContext(): SeedContextValue {
   const host = useContext(SeedContext);

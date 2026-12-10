@@ -31,13 +31,17 @@ describe("QuantityPicker", () => {
     expect(valueDisplay.nextElementSibling).toHaveClass("seed-quantity-picker__divider");
     expect(valueDisplay.previousElementSibling?.previousElementSibling).toBe(decrementButton);
     expect(valueDisplay.nextElementSibling?.nextElementSibling).toBe(incrementButton);
+
     expect(getByLabelText("줄이기").firstElementChild).toHaveClass(
       "seed-quantity-picker__decrementIcon",
     );
+
     expect(getByLabelText("줄이기").firstElementChild).toHaveAttribute("aria-hidden", "true");
+
     expect(getByLabelText("늘리기").firstElementChild).toHaveClass(
       "seed-quantity-picker__incrementIcon",
     );
+
     expect(container.querySelectorAll(".seed-quantity-picker__divider")).toHaveLength(2);
   });
 

@@ -1,16 +1,20 @@
+/** @internal */
 export const KEYBOARD_AVOIDANCE_EPSILON_PX = 1;
 
+/** @internal */
 export interface VerticalRect {
   top: number;
   bottom: number;
 }
 
+/** @internal */
 export interface SafeArea {
   safeTop: number;
   safeBottom: number;
   spacerHeight: number;
 }
 
+/** @internal */
 export interface CalculateSafeAreaOptions {
   viewport: VerticalRect;
   keyboardOcclusionTop: number;
@@ -18,6 +22,7 @@ export interface CalculateSafeAreaOptions {
   keyboardGap: number;
 }
 
+/** @internal */
 export type AvoidanceTargetKind =
   | "field"
   | "fieldBody"
@@ -26,11 +31,13 @@ export type AvoidanceTargetKind =
   | "anchor"
   | "fieldBottom";
 
+/** @internal */
 export interface AvoidanceTarget {
   kind: AvoidanceTargetKind;
   rect: VerticalRect;
 }
 
+/** @internal */
 export interface AvoidanceTargetCandidates {
   field?: VerticalRect | null;
   fieldBody?: VerticalRect | null;
@@ -45,6 +52,7 @@ function normalizeNonNegativeFinite(value: number): number {
 
 /**
  * Computes the vertical region in screen coordinates not covered by the keyboard and toolbar.
+ * @internal
  */
 export function calculateSafeArea({
   viewport,
@@ -70,6 +78,7 @@ export function calculateSafeArea({
 
 /**
  * Builds the region from the control to the footer, excluding the Field header.
+ * @internal
  */
 export function createFieldBodyRect(
   field: VerticalRect | null,
@@ -99,6 +108,7 @@ export function createFieldBodyRect(
  * Field bottom, control, native control, then the precise anchor. If the Field body is too large,
  * the Field body's bottom point is used before the control so the footer of an autoresize Field can
  * be tracked.
+ * @internal
  */
 export function selectLargestFittingTarget(
   candidates: AvoidanceTargetCandidates,
@@ -169,6 +179,7 @@ export function selectLargestFittingTarget(
 
 /**
  * Scroll offset delta to apply: positive moves down, negative moves up.
+ * @internal
  */
 export function calculateSignedScrollDelta(
   target: VerticalRect,
@@ -188,10 +199,12 @@ export function calculateSignedScrollDelta(
   return 0;
 }
 
+/** @internal */
 export function clampScrollOffset(offset: number, maxOffset: number): number {
   return Math.min(Math.max(0, offset), Math.max(0, maxOffset));
 }
 
+/** @internal */
 export function hasMeaningfulGeometryChange(
   previous: number,
   next: number,

@@ -132,10 +132,12 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     overflowPadding = 8,
     matchReferenceWidth = false,
   } = props;
+
   const [open, setOpenState] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
   });
+
   const [mounted, setMounted] = useState(open);
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
   const [forceClosedEpoch, setForceClosedEpoch] = useState<number | null>(null);
@@ -157,30 +159,34 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
 
   useEffect(() => {
     "background only";
+
     if (open) {
       setMounted(true);
       return;
     }
+
     if (!positioned) setMounted(false);
   }, [open, positioned]);
 
-  // 항목·Trigger가 구독하는 `setOpen`이 열릴 때마다 바뀌지 않도록 열림 상태와 콜백은 ref로 읽는다.
+  // Read the open state and callback through refs so the `setOpen` that items and Trigger subscribe to stays stable across opens.
   const isControlled = openProp !== undefined;
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
+
   const setOpen = useCallback(
     (nextOpen: boolean, details: MenuOpenChangeDetails) => {
       "background only";
       if (disabled && nextOpen) return;
       if (nextOpen === isOpenRef.current) return;
-      // 열림과 mount를 같은 렌더에 반영한다. effect에서 mount하면 Root와 구독 부품이 한 번 더 렌더된다.
-      // controlled이면 부모가 열지 않을 수 있으므로 `open`을 따라 effect가 mount한다.
+      // Apply open and mount in the same render. Mounting from an effect would render Root and its subscribers once more.
+      // When controlled, the parent may not open, so the effect mounts by following `open`.
       if (nextOpen && !isControlled) setMounted(true);
       setOpenState(nextOpen);
       onOpenChangeRef.current?.(nextOpen, details);
     },
     [disabled, isControlled, setOpenState],
   );
+
   const finishClose = useCallback((immediate = false) => {
     "background only";
     if (!immediate && isOpenRef.current) return;
@@ -188,6 +194,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     setMounted(false);
     setPositionedEpoch(null);
   }, []);
+
   const setPosition = useCallback(
     (nextPosition: Position, nextLayerRect: Rect, nextTriggerRect: Rect | null) => {
       setPositionState((previous) =>
@@ -199,14 +206,18 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
           ? previous
           : nextPosition,
       );
+
       setLayerRect((previous) => (isSameRect(previous, nextLayerRect) ? previous : nextLayerRect));
+
       setTriggerRect((previous) =>
         isSameRect(previous, nextTriggerRect) ? previous : nextTriggerRect,
       );
+
       setPositionedEpoch(openEpochRef.current);
     },
     [],
   );
+
   const resetPosition = useCallback(() => {
     setPositionState(null);
     setLayerRect(null);
@@ -214,8 +225,8 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     setPositionedEpoch(null);
   }, []);
 
-  // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
-  // 단, `finishClose(true)`로 닫은 열림은 `open`이 남아 있어도 unmount한다.
+  // Mount right away in the render where controlled `open` changes. The effect syncs the state afterwards.
+  // An open closed with `finishClose(true)` unmounts even while `open` stays set.
   const isMounted = mounted || (open && forceClosedEpoch !== openEpoch);
 
   return useMemo(

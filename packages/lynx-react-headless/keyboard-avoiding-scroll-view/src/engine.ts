@@ -13,6 +13,7 @@ import type { KeyboardOcclusion, RawKeyboardState, ScrollMetrics } from "./nativ
 
 const BLUR_HANDOFF_DELAY_MS = 30;
 
+/** @internal */
 export interface RefLike<Node> {
   current: Node | null;
 }
@@ -20,9 +21,11 @@ export interface RefLike<Node> {
 /**
  * `"footer"` is an input inside the Footer. The Footer rises above the keyboard, so Content does
  * not scroll.
+ * @internal
  */
 export type KeyboardAvoidancePlacement = "content" | "footer";
 
+/** @internal */
 export interface KeyboardAvoidanceRegistration<Node> {
   owner: object;
   nativeRef: RefLike<Node>;
@@ -34,6 +37,7 @@ export interface KeyboardAvoidanceRegistration<Node> {
   placement?: KeyboardAvoidancePlacement;
 }
 
+/** @internal */
 export interface KeyboardAvoidingNativeDriver<Node> {
   measure(node: Node): Promise<VerticalRect | null>;
   resolveKeyboardOcclusion(state: RawKeyboardState): Promise<KeyboardOcclusion | null>;
@@ -50,11 +54,13 @@ export interface KeyboardAvoidingNativeDriver<Node> {
 type ScheduledCallback = () => void | Promise<void>;
 type CancelScheduledCallback = () => void;
 
+/** @internal */
 export interface KeyboardAvoidingScheduler {
   scheduleFrame(callback: ScheduledCallback): CancelScheduledCallback;
   scheduleTimer(callback: ScheduledCallback, delayMs: number): CancelScheduledCallback;
 }
 
+/** @internal */
 export interface KeyboardAvoidingEngineOptions<Node> {
   driver: KeyboardAvoidingNativeDriver<Node>;
   scheduler: KeyboardAvoidingScheduler;
@@ -78,6 +84,7 @@ export interface KeyboardAvoidingEngineOptions<Node> {
   getSmooth(): boolean;
 }
 
+/** @internal */
 export interface KeyboardAvoidingEngine<Node> {
   focus(registration: KeyboardAvoidanceRegistration<Node>): void;
   blur(owner: object): void;
@@ -599,6 +606,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
   }
 }
 
+/** @internal */
 export function createKeyboardAvoidingEngine<Node>(
   options: KeyboardAvoidingEngineOptions<Node>,
 ): KeyboardAvoidingEngine<Node> {

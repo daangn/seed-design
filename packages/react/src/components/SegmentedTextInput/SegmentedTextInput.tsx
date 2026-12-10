@@ -80,17 +80,16 @@ interface SegmentLayoutProps {
 export interface SegmentedTextInputInputSegmentProps
   extends SegmentLayoutProps, Omit<SegmentedTextInputPrimitive.SegmentProps, "placeholder"> {
   /**
-   * Content shown in an empty segment. Non-string nodes (e.g. `<SegmentedTextInput.Dots count={1} />`)
-   * are overlaid on top of the input. Not used for masked segments, which render dots for empty slots.
+   * 빈 Segment에 표시하는 내용. 문자열이 아니면(예: `<SegmentedTextInput.Dots count={1} />`) 입력 위에 겹쳐 그린다.
+   * masked Segment는 빈 자리를 점으로 그리므로 쓰지 않는다.
    */
   placeholder?: React.ReactNode;
   /**
-   * Static content shown before the input. Hidden from assistive technologies.
+   * 입력 앞에 고정으로 표시하는 내용. 보조기기에서 읽지 않는다.
    */
   staticPrefix?: React.ReactNode;
   /**
-   * Static content shown after the input (e.g. `<SegmentedTextInput.Dots count={6} />`).
-   * Hidden from assistive technologies.
+   * 입력 뒤에 고정으로 표시하는 내용(예: 주민등록번호 뒷자리 `<SegmentedTextInput.Dots count={6} />`). 보조기기에서 읽지 않는다.
    */
   staticSuffix?: React.ReactNode;
   staticText?: never;
@@ -99,8 +98,7 @@ export interface SegmentedTextInputInputSegmentProps
 export interface SegmentedTextInputStaticSegmentProps
   extends SegmentLayoutProps, PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * Renders the entire segment as static content without an input. Excluded from the value array
-   * and hidden from assistive technologies.
+   * Segment 전체를 입력 없이 정적 내용으로 표시한다. 값 배열에 포함하지 않으며 보조기기에서 읽지 않는다.
    */
   staticText: React.ReactNode;
 }
@@ -292,14 +290,14 @@ SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 export interface SegmentedTextInputDotsProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * Number of dots to render.
+   * 점 개수.
    */
   count: number;
 }
 
 /**
- * Renders masked slots as dots. Pass to `staticText`, `staticPrefix`, `staticSuffix`, or `placeholder`.
- * Hidden from assistive technologies.
+ * 주민등록번호 뒷자리처럼 가린 자리를 점으로 표시한다. `staticText`·`staticPrefix`·`staticSuffix`·`placeholder`에 넣는다.
+ * 보조기기에서 읽지 않는다.
  */
 export const SegmentedTextInputDots = forwardRef<HTMLSpanElement, SegmentedTextInputDotsProps>(
   ({ count, className, ...otherProps }, ref) => {
@@ -335,7 +333,7 @@ export interface SegmentedTextInputSuffixProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
 
 /**
- * Trailing element attached to the end of the input (e.g. a card issuer logo), vertically centered.
+ * 카드사 로고처럼 입력 끝에 붙는 부가 요소. 세로 가운데에 두고 오른쪽 끝에 붙인다. 크기는 내용이 정한다.
  */
 export const SegmentedTextInputSuffix = withContext<HTMLDivElement, SegmentedTextInputSuffixProps>(
   withStateProps(Primitive.div),

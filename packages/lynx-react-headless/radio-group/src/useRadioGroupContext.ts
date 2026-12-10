@@ -54,6 +54,7 @@ export const RadioGroupProvider: Provider<UseRadioGroupContext | null> = memo(
   },
 );
 
+/** @internal */
 export function useRadioGroupItemDependencies(): ItemDependencies {
   const context = useContext(ItemDependenciesContext);
   if (!context) throw new Error("useRadioGroupContext must be used within a RadioGroupRoot");
@@ -61,10 +62,9 @@ export function useRadioGroupItemDependencies(): ItemDependencies {
 }
 
 /**
- * Reads the `useRadioGroup` result provided by `RadioGroupRoot`.
- * Re-renders whenever the selected value changes; subscribe to `valueStore` when only whether an
- * element is selected matters.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * `RadioGroupRoot`가 내려준 `useRadioGroup` 결과를 하위 요소에서 읽습니다.
+ * 선택 값이 바뀔 때마다 다시 렌더링하므로, 선택 여부만 필요하면 `valueStore`를 구독합니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useRadioGroupContext<T extends boolean | undefined = true>({
   strict = true,

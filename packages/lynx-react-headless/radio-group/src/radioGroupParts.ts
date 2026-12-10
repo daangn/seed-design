@@ -6,6 +6,7 @@ import type { UseRadioGroupProps, UseRadioGroupReturn } from "./useRadioGroup.js
 
 // Internal module; not exported from the package entry point.
 
+/** @internal */
 export const radioGroupParts = createLynxParts(radioGroupPrimitive, {
   item: {
     press: {
@@ -18,6 +19,7 @@ export const radioGroupParts = createLynxParts(radioGroupPrimitive, {
 
 // Key instance lookup on the stable `setValue` callback instead of attaching the instance to the
 // public return object, so spreading the result into a new Provider value still resolves it.
+/** @internal */
 export function getRadioGroupInstance(value: Pick<UseRadioGroupReturn, "setValue">) {
   return radioGroupParts.getInstance(value.setValue);
 }
@@ -25,6 +27,7 @@ export function getRadioGroupInstance(value: Pick<UseRadioGroupReturn, "setValue
 /**
  * Shared by `useRadioGroup` and `RadioGroupRoot`. With `subscribe: false`, uncontrolled selection
  * changes do not re-render the root and items subscribe only to their own keyed `item` slot.
+ * @internal
  */
 export function useRadioGroupRoot(
   props: UseRadioGroupProps,
@@ -101,6 +104,7 @@ export function useRadioGroupRoot(
  * Subscribes to the selected value so public `useRadioGroupContext` returns the current `value`
  * even when `RadioGroupRoot` runs with `subscribe: false`. Values not created by `useRadioGroup`
  * are returned as is.
+ * @internal
  */
 export function useCurrentRadioGroupContext<Value extends UseRadioGroupReturn | null>(
   value: Value,

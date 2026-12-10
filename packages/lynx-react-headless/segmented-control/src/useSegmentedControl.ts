@@ -3,6 +3,7 @@ import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state"
 import { useSegmentedControlRoot } from "./segmentedControlParts.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type RootAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-role-description"

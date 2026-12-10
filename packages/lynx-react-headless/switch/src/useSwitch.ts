@@ -8,11 +8,11 @@ import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 type ViewProps = IntrinsicElements["view"];
 
 export interface UseSwitchStateProps {
-  /** Controlled checked state. When set, pressing only invokes `onCheckedChange`. */
+  /** controlled 선택 상태입니다. 지정하면 press는 `onCheckedChange`만 호출합니다. */
   checked?: boolean;
 
   /**
-   * Initial checked state when uncontrolled.
+   * uncontrolled 초기 선택 상태입니다.
    * @default false
    */
   defaultChecked?: boolean;
@@ -28,17 +28,17 @@ export interface UseSwitchProps
       "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
     > {
   /**
-   * When `true`, blocks press, user tap handlers, and `onCheckedChange`,
-   * and sets the default `accessibility-traits` to `"disabled"`.
-   * Inherits from the enclosing `FieldRoot` via `inheritField`.
+   * `true`이면 press, 사용자 tap handler, `onCheckedChange`가 막히고
+   * `accessibility-traits` 기본값이 `"disabled"`가 됩니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   disabled?: boolean;
 
-  /** User tap handler. Runs before the checked state transition when not disabled. */
+  /** 사용자 tap handler입니다. disabled가 아니면 선택 상태 전이보다 먼저 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
 
-  /** Included in `rootProps` only when not disabled. */
+  /** disabled가 아닐 때만 `rootProps`에 포함됩니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
@@ -54,13 +54,13 @@ export type SwitchRootNativeProps = Pick<
 export interface UseSwitchReturn {
   checked: boolean;
   disabled: boolean;
-  /** `true` while pressed. Always `false` when `disabled`. */
+  /** 누르고 있는 동안 `true`입니다. `disabled`이면 항상 `false`입니다. */
   pressed: boolean;
-  /** Updates the checked state. When controlled, only invokes `onCheckedChange`. */
+  /** 선택 상태를 바꿉니다. controlled이면 `onCheckedChange`만 호출합니다. */
   setChecked: (checked: boolean) => void;
   /**
-   * Spread onto the root native view. Later accessibility props override defaults.
-   * Consumer `main-thread:bindtouch*` handlers are composed with pressed state updates.
+   * Root native view에 펼칩니다. 뒤에 펼친 접근성 props가 기본값을 덮어씁니다.
+   * 소비자의 `main-thread:bindtouch*`는 눌림 상태 갱신과 합성된 handler로 포함됩니다.
    */
   rootProps: SwitchRootNativeProps;
 }
@@ -85,8 +85,8 @@ const switchParts = createLynxParts(switchPrimitive, {
 /**
  * @platform Lynx
  *
- * Headless hook providing checked/disabled state, press feedback, and accessibility defaults for Switch.
- * Unlike web `@seed-design/react-switch`, Lynx has no form submission model so no hidden input is rendered.
+ * Switch의 선택·disabled 상태, press, 접근성 기본값을 제공하는 headless 훅입니다.
+ * 웹 `@seed-design/react-switch`와 달리 form 제출 모델이 없어 hidden input을 만들지 않습니다.
  */
 export function useSwitch(props: UseSwitchProps = {}): UseSwitchReturn {
   const { checked, defaultChecked, onCheckedChange, disabled, ...partProps } = props;

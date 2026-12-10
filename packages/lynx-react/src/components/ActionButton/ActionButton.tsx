@@ -237,29 +237,29 @@ function ActionButtonLoadingIndicator({ size }: { size: ActionButtonVariantProps
 /**
  * @platform Lynx
  *
- * Differences from web:
- * - Icon rendering: instead of SVG `currentColor`, the `Icon` / `PrefixIcon` / `SuffixIcon`
- *   wrappers sync the `tint-color` of the Lynx `<image>`.
- * - Unsupported props: `color`, `fontWeight` (CSS variables cannot be injected dynamically)
- * - bleed props: support px lengths, `0`, and `"safeArea"`; SEED tokens and `"asPadding"` are unsupported
+ * 웹 대비 차이:
+ * - 아이콘 렌더링: 웹의 SVG `currentColor` 대신 Lynx `<image>` 의 `tint-color` 를
+ *   `Icon` / `PrefixIcon` / `SuffixIcon` wrapper 가 동기화한다.
+ * - 미지원 prop: `color`, `fontWeight` (CSS variable 동적 주입 제한)
+ * - bleed prop: px 길이, `0`, `"safeArea"` 지원. SEED 토큰과 `"asPadding"` 미지원
  *
  * ```tsx
  * import IconPlusFill from "@karrotmarket/lynx-monochrome-icon/IconPlusFill";
  * import IconChevronDownFill from "@karrotmarket/lynx-monochrome-icon/IconChevronDownFill";
  * import { Icon, PrefixIcon, SuffixIcon } from "@seed-design/lynx-react";
  *
- * // withText (default)
+ * // withText (기본)
  * <ActionButton variant="brandSolid">
  *   <PrefixIcon icon={<IconPlusFill />} />
- *   Label
+ *   라벨
  *   <SuffixIcon icon={<IconChevronDownFill />} />
  * </ActionButton>
  *
- * // iconOnly — requires an `<Icon />` child and `accessibility-label`
+ * // iconOnly — `<Icon />` child 와 `accessibility-label` 필수
  * <ActionButton
  *   layout="iconOnly"
  *   variant="neutralSolid"
- *   accessibility-label="Add"
+ *   accessibility-label="추가"
  * >
  *   <Icon icon={<IconPlusFill />} />
  * </ActionButton>

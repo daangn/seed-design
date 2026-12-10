@@ -1,4 +1,7 @@
-/** Calculates SEED's fixed-distance scale ratio directly on the Main Thread. */
+/**
+ * Calculates SEED's fixed-distance scale ratio directly on the Main Thread.
+ * @internal
+ */
 export function calculateScaleFeedback(width: number, height: number): number {
   "main thread";
 
@@ -9,7 +12,10 @@ export function calculateScaleFeedback(width: number, height: number): number {
   return basis > 0 ? (basis - 2) / basis : 1;
 }
 
-/** Treats unknown values as default motion and matches only the exact reduced value. */
+/**
+ * Treats unknown values as default motion and matches only the exact reduced value.
+ * @internal
+ */
 export function isReducedMotion(value: unknown): boolean {
   return value === "reduced";
 }

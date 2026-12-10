@@ -72,6 +72,7 @@ export interface UseFieldProps {
   name?: string;
 }
 
+/** @internal */
 export type UseFieldReturn = ReturnType<typeof useField>;
 
 export function useField(props: UseFieldProps) {

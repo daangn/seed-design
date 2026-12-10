@@ -1,6 +1,7 @@
 import { createToggle } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export interface CheckboxPrimitiveOptions {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -11,10 +12,12 @@ export interface CheckboxPrimitiveOptions {
   required?: boolean;
 }
 
+/** @internal */
 export interface CheckboxPrimitiveState {
   checked: boolean;
 }
 
+/** @internal */
 export interface CheckboxSlotState {
   checked: boolean;
   indeterminate: boolean;
@@ -34,6 +37,7 @@ const slotState = (
   required: options.required ?? false,
 });
 
+/** @internal */
 export const checkboxPrimitive = primitive<CheckboxPrimitiveOptions>("checkbox")
   // Toggling moves to `!checked` regardless of `indeterminate`; the parent clears `indeterminate`.
   .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))

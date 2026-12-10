@@ -7,6 +7,7 @@ import {
   type OptionAccessors,
 } from "./cell";
 
+/** @internal */
 export interface ChoiceApi<Details = undefined> {
   get: () => string | undefined;
   has: (item: string) => boolean;
@@ -15,6 +16,7 @@ export interface ChoiceApi<Details = undefined> {
   toggle: (item: string, details?: Details) => boolean;
 }
 
+/** @internal */
 export interface ChoiceSpec<Options, Details> extends OptionAccessors<
   Options,
   string | undefined,
@@ -24,12 +26,14 @@ export interface ChoiceSpec<Options, Details> extends OptionAccessors<
   locked?: (options: NoInfer<Options>) => boolean;
 }
 
+/** @internal */
 export function createChoice<Key extends string, Options, Details = undefined>(
   key: Key,
   spec: ChoiceSpec<Options, Details> &
     Required<OptionAccessors<Options, string | undefined, Details>>,
 ): CellBehavior<Options, Key, string | undefined, ChoiceApi<Details>, Details>;
 
+/** @internal */
 export function createChoice<
   Key extends string,
   Options extends Conventional<Options, Key, string>,
@@ -44,6 +48,7 @@ export function createChoice<
   ChangeDetailsOf<Options, Key>
 >;
 
+/** @internal */
 export function createChoice<Key extends string, Options, Details>(
   key: Key,
   spec: ChoiceSpec<Options, Details> = {},

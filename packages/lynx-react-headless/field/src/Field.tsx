@@ -9,8 +9,8 @@ type TextProps = IntrinsicElements["text"];
 export interface FieldRootProps extends UseFieldProps, Omit<ViewProps, keyof UseFieldProps> {}
 
 /**
- * Unstyled native `<view>` that provides Field state to its descendants.
- * The forwarded ref and `useFieldContext().rootRef` point to the same node.
+ * 스타일 없이 Field 상태를 하위 요소에 제공하는 native `<view>`입니다.
+ * 전달한 ref와 `useFieldContext().rootRef`가 같은 node를 가리킵니다.
  */
 export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, forwardedRef) => {
   const { children, required, disabled, readOnly, invalid, ...nativeProps } = props;
@@ -43,8 +43,8 @@ FieldRoot.displayName = "FieldRoot";
 export interface FieldLabelProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` that shows the Field name. Render it only inside `FieldRoot`.
- * Lynx has no id linking between a label and an input, so set `accessibility-label` on the input separately.
+ * Field 이름을 표시하는 무스타일 native `<text>`입니다. `FieldRoot` 안에서만 렌더링합니다.
+ * Lynx에는 label과 입력의 id 연결이 없으므로 입력에 `accessibility-label`을 따로 지정합니다.
  */
 export const FieldLabel = React.forwardRef<unknown, FieldLabelProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -62,7 +62,7 @@ FieldLabel.displayName = "FieldLabel";
 export interface FieldDescriptionProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` that shows a helper description. Render it only inside `FieldRoot`.
+ * 보조 설명을 표시하는 무스타일 native `<text>`입니다. `FieldRoot` 안에서만 렌더링합니다.
  */
 export const FieldDescription = React.forwardRef<unknown, FieldDescriptionProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -80,8 +80,8 @@ FieldDescription.displayName = "FieldDescription";
 export interface FieldErrorMessageProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` that shows an error message. Render it only inside `FieldRoot`.
- * The consumer decides whether to show it, e.g. from `invalid`.
+ * 오류 메시지를 표시하는 무스타일 native `<text>`입니다. `FieldRoot` 안에서만 렌더링합니다.
+ * 표시 여부는 consumer가 `invalid` 등으로 결정합니다.
  */
 export const FieldErrorMessage = React.forwardRef<unknown, FieldErrorMessageProps>((props, ref) => {
   const { children, ...nativeProps } = props;

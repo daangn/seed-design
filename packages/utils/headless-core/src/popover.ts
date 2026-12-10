@@ -9,14 +9,23 @@ import type {
   PositioningInput,
 } from "./positioning";
 
+/** @internal */
 export type PopoverSide = PlacementSide;
+/** @internal */
 export type PopoverPlacement = Placement;
+/** @internal */
 export type PopoverFlipInput = FlipInput;
+/** @internal */
 export type PopoverPositioningInput = PositioningInput;
+/** @internal */
 export type NormalizedPopoverFlip = NormalizedFlip;
+/** @internal */
 export type NormalizedPopoverPositioning = NormalizedPositioning;
 
-/** Each platform emits only the subset of reasons it can detect. */
+/**
+ * Each platform emits only the subset of reasons it can detect.
+ * @internal
+ */
 export type PopoverOpenChangeReason =
   | "trigger"
   | "closeButton"
@@ -25,7 +34,10 @@ export type PopoverOpenChangeReason =
   | "focusOut"
   | "cascadeDismiss";
 
-/** Maps the public Popover reasons of both platforms onto core reasons. */
+/**
+ * Maps the public Popover reasons of both platforms onto core reasons.
+ * @internal
+ */
 export const popoverDismissReasons = {
   trigger: "trigger",
   closeButton: "close-button",
@@ -35,10 +47,12 @@ export const popoverDismissReasons = {
   cascadeDismiss: "cascade",
 } as const satisfies Record<PopoverOpenChangeReason, DismissReason>;
 
+/** @internal */
 export interface PopoverOpenChangeDetails {
   reason?: PopoverOpenChangeReason;
 }
 
+/** @internal */
 export interface PopoverPrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
@@ -47,10 +61,12 @@ export interface PopoverPrimitiveOptions {
   closeOnInteractOutside?: boolean;
 }
 
+/** @internal */
 export interface PopoverPrimitiveState {
   open: boolean;
 }
 
+/** @internal */
 export interface PopoverSlotState {
   open: boolean;
   closeOnInteractOutside: boolean;
@@ -67,6 +83,7 @@ const slotState = (
   closeOnInteractOutside: closeOnInteractOutside(options),
 });
 
+/** @internal */
 export const popoverPrimitive = primitive<PopoverPrimitiveOptions>("popover")
   .use(
     createToggle("open", {

@@ -62,8 +62,8 @@ export interface UseSelectProps
   onOpenChange?: (open: boolean, details?: SelectOpenChangeDetails) => void;
 
   /**
-   * Selected option values. An empty array means nothing is selected;
-   * single-select carries at most one entry.
+   * 선택된 옵션 값 목록입니다. 빈 배열은 선택된 항목이 없음을 뜻하며, 단일 선택에서는
+   * 최대 한 개만 담깁니다.
    */
   value?: string[];
   defaultValue?: string[];
@@ -73,15 +73,15 @@ export interface UseSelectProps
   invalid?: boolean;
   readOnly?: boolean;
 
-  /** Name of the hidden native `<select>` for form submission. */
+  /** 폼 제출에 쓰는 숨겨진 네이티브 `<select>`의 이름입니다. */
   name?: string;
-  /** Form association of the hidden native `<select>`. */
+  /** 숨겨진 네이티브 `<select>`가 연결될 폼입니다. */
   form?: string;
-  /** Marks the hidden native `<select>` as required. */
+  /** 숨겨진 네이티브 `<select>`를 필수 입력으로 표시합니다. */
   required?: boolean;
 
   /**
-   * Whether multiple options can be selected.
+   * 여러 옵션을 선택할 수 있는지 여부입니다.
    * @default false
    */
   multiple?: boolean;
@@ -89,6 +89,7 @@ export interface UseSelectProps
 
 export type UseSelectReturn = ReturnType<typeof useSelect>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseSelectReturn["getItemProps"]>;
 
 export function useSelect(props: UseSelectProps) {

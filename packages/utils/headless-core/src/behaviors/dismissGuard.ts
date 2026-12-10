@@ -2,6 +2,7 @@
  * Why an overlay closes, shared by every component on both platforms. Internal only: public
  * callbacks keep reporting each component's own reason values, which map onto these.
  * `programmatic` is a close without a public reason.
+ * @internal
  */
 export type DismissReason =
   | "trigger"
@@ -15,6 +16,7 @@ export type DismissReason =
   | "drag"
   | "programmatic";
 
+/** @internal */
 export interface DismissDetails<PublicReason extends string = string> {
   reason?: PublicReason;
 }
@@ -22,6 +24,7 @@ export interface DismissDetails<PublicReason extends string = string> {
 /**
  * Whether a close with each reason is allowed. Reasons left out are allowed, and `programmatic`
  * closes cannot be blocked.
+ * @internal
  */
 export type DismissPolicy<Options, Reason extends string = DismissReason> = {
   [R in Exclude<Reason, "programmatic">]?: (options: Options) => boolean;
@@ -33,6 +36,7 @@ export type DismissPolicy<Options, Reason extends string = DismissReason> = {
  *
  * A reason only one component reports widens `Reason` instead of joining `DismissReason`, e.g.
  * `dismissGuard<Options, SelectReason, DismissReason | "keyboard-close">(...)`.
+ * @internal
  */
 export function dismissGuard<
   Options,

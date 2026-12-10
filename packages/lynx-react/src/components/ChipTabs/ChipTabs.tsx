@@ -58,9 +58,9 @@ function useChipTabsVariantProps(consumer: string): ChipTabsVariantProps {
 /**
  * @platform Lynx
  *
- * Unsupported compared to web:
- * - `lazyMount`, `unmountOnExit`: the native viewpager must keep every page slot
- * - Keyboard focus and roving tabindex
+ * 웹 대비 미지원 기능:
+ * - `lazyMount`, `unmountOnExit`: native viewpager가 모든 page slot을 유지해야 함
+ * - 키보드 포커스와 roving tabindex
  */
 export interface ChipTabsRootProps
   extends
@@ -69,7 +69,7 @@ export interface ChipTabsRootProps
     Pick<UseTabsProps, "value" | "defaultValue" | "onValueChange"> {}
 
 /**
- * Combines the chip recipe with Tabs' controlled state, horizontal scrolling, and native pager behavior.
+ * Chip recipe를 Tabs의 controlled state, 가로 스크롤, native pager 동작과 결합합니다.
  */
 export const ChipTabsRoot = React.forwardRef<unknown, ChipTabsRootProps>((props, ref) => {
   const [variantProps, rootProps] = chipTabs.splitVariantProps(props);
@@ -130,12 +130,12 @@ ChipTabsRoot.displayName = "ChipTabsRoot";
 
 export interface ChipTabsListProps
   extends LynxHostProps<"scroll-view">, Pick<HeadlessTabsListProps, "scrollAlign"> {
-  /** How the selected chip is aligned within the list. @defaultValue "nearest" */
+  /** 선택한 chip을 목록 안에서 정렬할 방식입니다. @defaultValue "nearest" */
   scrollAlign?: HeadlessTabsListProps["scrollAlign"];
 }
 
 /**
- * ChipTabs defaults to `"nearest"` so an already visible selected chip does not move.
+ * ChipTabs는 이미 보이는 선택 chip을 움직이지 않도록 기본적으로 `"nearest"`를 사용합니다.
  */
 export const ChipTabsList = React.forwardRef<unknown, ChipTabsListProps>((props, ref) => {
   const { children, className, scrollAlign = "nearest", ...nativeProps } = props;
@@ -160,7 +160,7 @@ ChipTabsList.displayName = "ChipTabsList";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** Chip trigger with a native text label and an optional inline notification slot. */
+/** native text label과 선택적인 inline notification slot을 갖는 chip trigger입니다. */
 export interface ChipTabsTriggerProps
   extends Omit<LynxHostProps<"view">, "children">, Pick<UseTabsTriggerProps, "value" | "disabled"> {
   children: string | number;
@@ -297,8 +297,8 @@ ChipTabsContent.displayName = "ChipTabsContent";
 /**
  * @platform Lynx
  *
- * Uses the native viewpager, so the web `loop`, `autoHeight`, `dragThreshold`,
- * and `carouselPreventDrag` are not supported.
+ * native viewpager를 사용하므로 웹의 `loop`, `autoHeight`, `dragThreshold`,
+ * `carouselPreventDrag`는 지원하지 않습니다.
  */
 export interface ChipTabsCarouselProps extends LynxHostProps<"view">, UseTabsCarouselProps {}
 
