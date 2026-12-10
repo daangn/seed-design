@@ -4,6 +4,7 @@ import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library"
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { PressDelayContext, ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { describe, expect, it, rs } from "@rstest/core";
+import { FieldRoot, type FieldRootProps } from "@seed-design/lynx-react-field";
 import {
   QuantityPicker,
   useQuantityPickerContext,
@@ -582,5 +583,72 @@ describe("QuantityPicker render scenarios", () => {
     );
 
     expect(increment()).toHaveAttribute("accessibility-traits", "button");
+  });
+});
+
+describe("QuantityPicker Field inheritance", () => {
+  function State() {
+    const { disabled, readOnly, invalid } = useQuantityPickerContext();
+
+    return (
+      <text className="state">{`disabled=${disabled} readOnly=${readOnly} invalid=${invalid}`}</text>
+    );
+  }
+
+  function renderInField(
+    props: Partial<
+      Pick<UseQuantityPickerProps, "disabled" | "readOnly" | "invalid" | "onValueChange">
+    >,
+    field?: FieldRootProps,
+  ) {
+    const picker = (
+      <QuantityPicker.Root className="root" min={0} max={5} defaultValue={2} {...props}>
+        <QuantityPicker.DecrementButton className="decrement" />
+        <QuantityPicker.ValueDisplay className="value" />
+        <QuantityPicker.IncrementButton className="increment" />
+        <State />
+      </QuantityPicker.Root>
+    );
+
+    render(field ? <FieldRoot {...field}>{picker}</FieldRoot> : picker);
+  }
+
+  it("inherits disabled, readOnly and invalid from Field", () => {
+    renderInField({}, { disabled: true, readOnly: true, invalid: true });
+
+    expect(element(".state")).toHaveTextContent("disabled=true readOnly=true invalid=true");
+    expect(increment()).toHaveAttribute("accessibility-traits", "disabled");
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    renderInField({ disabled: true, readOnly: true, invalid: true }, {});
+
+    expect(element(".state")).toHaveTextContent("disabled=true readOnly=true invalid=true");
+  });
+
+  it("combines disabled and readOnly with OR and lets explicit invalid win", () => {
+    renderInField(
+      { disabled: false, readOnly: false, invalid: false },
+      { disabled: true, readOnly: true, invalid: true },
+    );
+
+    expect(element(".state")).toHaveTextContent("disabled=true readOnly=true invalid=false");
+  });
+
+  it("keeps its own states outside a Field", () => {
+    renderInField({});
+
+    expect(element(".state")).toHaveTextContent("disabled=false readOnly=false invalid=false");
+  });
+
+  it("does not change the value when Field is readOnly", () => {
+    const onValueChange = rs.fn();
+    renderInField({ onValueChange }, { readOnly: true });
+
+    fireEvent.tap(increment());
+    fireEvent.tap(decrement());
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
   });
 });
