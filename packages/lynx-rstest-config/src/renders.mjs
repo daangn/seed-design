@@ -15,19 +15,23 @@ function sortKeys(record) {
 async function measureRenders(action) {
   const { options } = await import("@lynx-js/react/internal");
   const renders = new Map();
-  // Preact의 mangled `options._render`. 컴포넌트를 렌더하기 직전마다 불린다.
+  // Preact's mangled `options._render`, called right before each component renders.
   const previousRender = options.__r;
+
   options.__r = (vnode) => {
     const name = componentName(vnode.type);
     if (name !== undefined && !__MAIN_THREAD__) renders.set(name, (renders.get(name) ?? 0) + 1);
     previousRender?.(vnode);
   };
+
   let commits;
+
   try {
     commits = await collectCommits(action);
   } finally {
     options.__r = previousRender;
   }
+
   return {
     renders: sortKeys(Object.fromEntries(renders)),
     commits: { total: commits.length, nonEmpty: commits.filter(isNonEmpty).length },
@@ -36,9 +40,11 @@ async function measureRenders(action) {
 
 function add(total, metrics) {
   const renders = { ...total.renders };
+
   for (const [name, count] of Object.entries(metrics.renders)) {
     renders[name] = (renders[name] ?? 0) + count;
   }
+
   return {
     renders: sortKeys(renders),
     commits: {
@@ -48,7 +54,7 @@ function add(total, metrics) {
   };
 }
 
-// 테스트마다 앞선 측정의 합. 테스트가 끝나면 지워 다음 테스트나 retry로 넘기지 않는다.
+// Running totals per test. Deleted when the test finishes so they do not carry over to the next test or a retry.
 const totalsByTest = new Map();
 
 function accumulate(metrics) {
