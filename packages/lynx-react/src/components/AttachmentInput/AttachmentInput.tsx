@@ -41,6 +41,7 @@ import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context"
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
 import { toArray } from "../../utils/children";
@@ -227,18 +228,16 @@ export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInput
       "accessibility-traits": accessibilityTraits,
     });
 
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...triggerProps } = trigger.triggerProps;
 
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: trigger.disabled,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
     });
 
     const classes = attachmentInputTrigger({
       ...variantProps,
-      pressed: trigger.pressed,
+      pressed,
       disabled: trigger.disabled,
     });
 
@@ -249,7 +248,7 @@ export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInput
             forwardedRef ? { ref: forwardedRef } : {},
             seedTagProps(seedTag(attachmentInputTriggerSeedTagSpec, variantProps)),
             triggerProps,
-            scaleFeedbackTriggerProps,
+            pressTriggerProps,
             nativeProps,
             scaleFeedbackTargetProps,
           )}
@@ -635,15 +634,8 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
   const classes = itemRecipe.useClassNames();
   const { readOnly } = useFileUploadDependencies();
 
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel } = usePressTap({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: readOnly,
-  });
-
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: readOnly,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
   const feedbackClasses = attachmentInputItem({ readOnly, removePressed: pressed });
@@ -653,7 +645,7 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
       {...mergeProps(
         forwardedRef ? { ref: forwardedRef } : {},
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
+        pressTriggerProps,
         props,
       )}
       flatten={false}

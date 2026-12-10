@@ -25,7 +25,8 @@ import {
 import { SwitchProvider, useSwitch, type UseSwitchProps } from "@seed-design/lynx-react-switch";
 
 import { ScaleFeedbackContentContext } from "../../contexts";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
+import type { ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 import { mergeProps } from "../../utils/merge-props";
@@ -322,25 +323,24 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
     "main-thread:bindtap": mainThreadBindtap,
   });
 
-  // Press state follows the Scale Feedback touch handlers, as in RadioGroupItem.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
+  const itemContext = React.useMemo(() => ({ ...api, pressed }), [api, pressed]);
+
   return (
-    <RadioGroupItemProvider value={api}>
+    <RadioGroupItemProvider value={itemContext}>
       <ListItemSurface
         ref={ref}
         disabled={api.disabled}
-        pressed={api.pressed}
+        pressed={pressed}
         accessibilityComponentName="ListRadioItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, itemProps, restProps)}
+        {...mergeProps(pressTriggerProps, itemProps, restProps)}
       />
     </RadioGroupItemProvider>
   );
@@ -376,25 +376,20 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
   });
 
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
 
   return (
     <SwitchProvider value={api}>
       <ListItemSurface
         ref={ref}
         disabled={disabled}
-        pressed={api.pressed}
+        pressed={pressed}
         accessibilityComponentName="ListSwitchItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, rootProps, restProps)}
+        {...mergeProps(pressTriggerProps, rootProps, restProps)}
       />
     </SwitchProvider>
   );

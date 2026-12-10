@@ -140,21 +140,6 @@ const listItem = defineSlotRecipe({
       false: {},
     },
   },
-  compoundVariants: [
-    {
-      interactive: true,
-      disabled: false,
-      css: {
-        root: {
-          "&:active .seed-list-item__pressedOverlay": {
-            right: vars.base.pressed.root.marginX,
-            left: vars.base.pressed.root.marginX,
-            opacity: 1,
-          },
-        },
-      },
-    },
-  ],
   defaultVariants: {
     interactive: false,
     highlighted: false,

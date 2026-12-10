@@ -49,9 +49,6 @@
 .seed-attachment-input-trigger__maxItemCount--disabled_true {
     color: var(--seed-color-fg-disabled)
 }
-.seed-attachment-input-trigger__root--disabled_false:active {
-    background-color: var(--seed-color-bg-transparent-pressed)
-}
 .seed-attachment-input-trigger__root--disabled_false-pressed_true {
     background-color: var(--seed-color-bg-transparent-pressed)
 }

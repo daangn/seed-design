@@ -286,24 +286,6 @@ const quantityPicker = defineSlotRecipe({
       false: {},
     },
   },
-  compoundVariants: [
-    {
-      disabled: false,
-      loading: false,
-      css: {
-        decrementButton: {
-          "&:active": {
-            backgroundColor: buttonVars.base.pressed.root.color,
-          },
-        },
-        incrementButton: {
-          "&:active": {
-            backgroundColor: buttonVars.base.pressed.root.color,
-          },
-        },
-      },
-    },
-  ],
   defaultVariants: {
     layout: "hug",
     size: "medium",

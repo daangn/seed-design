@@ -11,6 +11,10 @@ declare interface CalloutVariant {
   * @default false
   */
   interactive: boolean;
+/**
+  * @default false
+  */
+  closeButtonPressed: boolean;
 }
 
 declare type CalloutVariantMap = {

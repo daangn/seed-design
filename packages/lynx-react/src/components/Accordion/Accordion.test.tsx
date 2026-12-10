@@ -66,18 +66,22 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     const root = getRenderedRoot();
     const trigger = root.querySelector(".first-trigger");
     expect(trigger).toHaveAttribute("accessibility-element", "true");
     expect(trigger).toHaveAttribute("accessibility-label", "알림 설정");
     expect(trigger).toHaveAttribute("flatten", "false");
+
     for (const slot of [".seed-accordion__title", ".seed-accordion__description"]) {
       expect(trigger?.querySelector(slot)).toHaveAttribute("accessibility-element", "false");
       expect(trigger?.querySelector(slot)).toHaveAttribute("accessibility-elements-hidden", "true");
     }
+
     expect(root.querySelector(".content-title")).not.toHaveAttribute(
       "accessibility-elements-hidden",
     );
+
     expect(root.querySelector(".content-description")).not.toHaveAttribute(
       "accessibility-elements-hidden",
     );
@@ -98,11 +102,14 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     const trigger = getRenderedRoot().querySelector(".first-trigger");
     expect(trigger).toHaveAttribute("accessibility-label", "사용자 이름");
     expect(trigger).toHaveAttribute("flatten", "true");
+
     for (const slot of [".seed-accordion__title", ".seed-accordion__description"]) {
       expect(trigger?.querySelector(slot)).toHaveAttribute("accessibility-element", "true");
+
       expect(trigger?.querySelector(slot)).toHaveAttribute(
         "accessibility-elements-hidden",
         "false",
@@ -118,8 +125,10 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     const nonElementTrigger = getRenderedRoot().querySelector(".first-trigger");
     expect(nonElementTrigger).toHaveAttribute("accessibility-label", "알림");
+
     expect(nonElementTrigger?.querySelector(".seed-accordion__title")).not.toHaveAttribute(
       "accessibility-elements-hidden",
     );
@@ -127,6 +136,7 @@ describe("Accordion", () => {
 
   it("warns only for an unnamed standalone trigger accessibility element", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     const { rerender } = render(
       <Accordion.Root>
         <Accordion.Item value="first">
@@ -134,6 +144,7 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();
 
@@ -146,9 +157,11 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     expect(getRenderedRoot().querySelector(".first-trigger")).not.toHaveAttribute(
       "accessibility-label",
     );
+
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();
 
@@ -159,7 +172,9 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
+
     rerender(
       <Accordion.Root>
         <Accordion.Item value="first">
@@ -169,6 +184,7 @@ describe("Accordion", () => {
         </Accordion.Item>
       </Accordion.Root>,
     );
+
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
   });
 
@@ -191,9 +207,11 @@ describe("Accordion", () => {
 
     expect(trigger).toHaveAttribute("accessibility-value", "접힘");
     expect(content).toHaveStyle({ height: "0px" });
+
     act(() => {
       fireEvent.layoutchange(contentInner as HTMLElement, { height: 84 });
     });
+
     fireEvent.tap(trigger as HTMLElement);
     expect(trigger).toHaveAttribute("accessibility-value", "펼쳐짐");
     expect(content).toHaveStyle({ height: "84px" });
@@ -229,15 +247,18 @@ describe("Accordion", () => {
 
     const items = getRenderedRoot().querySelectorAll(".seed-accordion__item");
     expect(items).toHaveLength(2);
+
     expect(items[0].querySelector(".seed-accordion__divider")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(items[1].querySelector(".seed-accordion__divider")).toBeNull();
   });
 
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<TestAccordion />);
+
     expect(getRenderedRoot().querySelector(".seed-accordion__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Accordion;variant=inline;size=medium",

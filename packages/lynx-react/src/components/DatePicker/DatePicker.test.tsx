@@ -10,6 +10,7 @@ import { DatePicker } from "./index";
 
 const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => {
   const { className, style, ...rest } = props;
+
   return (
     <image
       {...rest}
@@ -19,9 +20,10 @@ const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((pro
     />
   );
 });
+
 MockIcon.displayName = "MockIcon";
 
-// 탭 뒤 다시 렌더된 ActionButton의 Scale Feedback이 Main Thread 함수를 부르지 않게 합니다.
+// Keeps the Scale Feedback of ActionButtons re-rendered after a tap from calling main thread functions.
 rs.mock("@lynx-js/react", () => ({
   ...actualReactLynx,
   runOnMainThread: () => () => undefined,
@@ -76,9 +78,11 @@ describe("DatePicker", () => {
       "ios-platform-accessibility-id",
       "seed:DatePicker",
     );
+
     expect(container.querySelectorAll(".seed-date-picker__weekday")).toHaveLength(7);
     expect(getCells(container)).toHaveLength(31);
     expect(container.querySelectorAll(".seed-date-picker__weekRow")).toHaveLength(5);
+
     expect(getByLabel(container, "2026년 7월 30일 목요일, 오늘")).toHaveClass(
       "seed-date-picker-cell__root",
     );
@@ -93,6 +97,7 @@ describe("DatePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith({ year: 2026, month: 7, day: 15 });
     const cell = getByLabel(container, "2026년 7월 15일 수요일");
     expect(cell).toHaveAttribute("accessibility-traits", "selected");
+
     expect(cell.querySelector(".seed-date-picker-cell__visual")).toHaveClass(
       "seed-date-picker-cell__visual--visual_selected",
     );
@@ -112,9 +117,11 @@ describe("DatePicker", () => {
     const bands = [10, 11, 12].map((day) =>
       getCells(container)[day - 1]?.querySelector(".seed-date-picker-cell__rangeBackground"),
     );
+
     expect(bands[0]).toHaveClass("seed-date-picker-cell__rangeBackground--rangeBackground_start");
     expect(bands[1]).toHaveClass("seed-date-picker-cell__rangeBackground--rangeBackground_full");
     expect(bands[2]).toHaveClass("seed-date-picker-cell__rangeBackground--rangeBackground_end");
+
     expect(getCells(container)[12]?.querySelector(".seed-date-picker-cell__rangeBackground")).toBe(
       null,
     );
@@ -126,10 +133,12 @@ describe("DatePicker", () => {
     expect(container.querySelector(".seed-date-picker__weekRow")).toHaveClass(
       "seed-date-picker__weekRow--viewEnter_none",
     );
+
     fireEvent.tap(getByLabel(container, "다음 달"));
 
     expect(getByLabel(container, "2026년 8월")).toHaveClass("seed-date-picker__headerLabel");
     expect(container.querySelectorAll(".seed-date-picker__weekRow")).toHaveLength(6);
+
     expect(container.querySelector(".seed-date-picker__weekRow")).toHaveClass(
       "seed-date-picker__weekRow--viewEnter_next",
     );
@@ -144,8 +153,10 @@ describe("DatePicker", () => {
     expect(
       container.querySelector(".seed-date-picker__wheelContainer .test-wheel"),
     ).toHaveAttribute("data-size", "medium");
+
     expect(getByLabel(container, "2026년 7월")).toHaveAttribute("accessibility-value", "expanded");
     expect(getByLabel(container, "다음 달")).toHaveAttribute("accessibility-traits", "disabled");
+
     expect(container.querySelector(".seed-date-picker__calendar")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",

@@ -107,9 +107,6 @@
 .seed-menu-item__suffixIcon--disabled_true {
     color: var(--seed-color-fg-disabled)
 }
-.seed-menu-item__root--disabled_false:active .seed-menu-item__pressedOverlay {
-    opacity: 1
-}
 .seed-menu-item__label--tone_neutral-disabled_false {
     color: var(--seed-color-fg-neutral)
 }

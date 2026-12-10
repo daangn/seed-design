@@ -20,6 +20,7 @@ function getContextualFloatingButtonRoot() {
   if (root.classList.contains("seed-contextual-floating-button__root")) return root;
 
   const button = root.querySelector<HTMLElement>(".seed-contextual-floating-button__root");
+
   if (!button) {
     throw new Error("Expected ContextualFloatingButton root to exist.");
   }
@@ -30,6 +31,7 @@ function getContextualFloatingButtonRoot() {
 describe("ContextualFloatingButton", () => {
   it("preserves its label under the loading indicator while blocking taps", () => {
     const onTap = rs.fn();
+
     render(
       <ContextualFloatingButton loading bindtap={onTap}>
         저장하기
@@ -48,6 +50,7 @@ describe("ContextualFloatingButton", () => {
 
   it("taps normally again after loading ends", () => {
     const onTap = rs.fn();
+
     const { rerender } = render(
       <ContextualFloatingButton loading bindtap={onTap}>
         저장하기
@@ -69,6 +72,7 @@ describe("ContextualFloatingButton", () => {
 
   it("blocks taps and exposes disabled accessibility state when disabled", () => {
     const onTap = rs.fn();
+
     render(
       <ContextualFloatingButton disabled bindtap={onTap}>
         저장하기
@@ -84,6 +88,7 @@ describe("ContextualFloatingButton", () => {
 
   it("tags the root with the drawn variant axes and lets a consumer tag win", () => {
     const { rerender } = render(<ContextualFloatingButton>저장하기</ContextualFloatingButton>);
+
     expect(getContextualFloatingButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ContextualFloatingButton;variant=solid;layout=withText",
@@ -94,6 +99,7 @@ describe("ContextualFloatingButton", () => {
         저장하기
       </ContextualFloatingButton>,
     );
+
     expect(getContextualFloatingButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "save-draft",

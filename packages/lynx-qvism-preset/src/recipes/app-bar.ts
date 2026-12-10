@@ -179,7 +179,8 @@ export const appBar = defineSlotRecipe({
       backgroundColor: iconButtonVars.base.enabled.root.color,
       transition: `background-color ${iconButtonVars.base.enabled.root.colorDuration} ${iconButtonVars.base.enabled.root.colorTimingFunction}`,
       // Scale Feedback owns the root transform on the main thread; the recipe only adds the pressed color.
-      "&:active": {
+      // The component adds the pressed class from the Main Thread press decision.
+      "&.seed-app-bar__icon-button-pressed": {
         backgroundColor: iconButtonVars.base.pressed.root.color,
       },
       // Keep per-button edge compensation in the recipe so caller styles remain intact.
@@ -209,12 +210,9 @@ export const appBar = defineSlotRecipe({
       backgroundColor: textButtonVars.base.enabled.root.color,
       transition: `background-color ${textButtonVars.base.enabled.root.colorDuration} ${textButtonVars.base.enabled.root.colorTimingFunction}`,
       // Scale Feedback owns the root transform on the main thread; the recipe only adds the pressed color.
-      "&:active": {
+      // The component adds the pressed class from the Main Thread press decision, never while disabled.
+      "&.seed-app-bar__text-button-pressed": {
         backgroundColor: textButtonVars.base.pressed.root.color,
-      },
-      // Lynx has no `:disabled`; the component adds this class and drops the tap handlers.
-      "&.seed-app-bar__text-button-disabled:active": {
-        backgroundColor: textButtonVars.base.enabled.root.color,
       },
       "&.seed-app-bar__text-button-edge-leading": {
         marginLeft: TEXT_BUTTON_EDGE_OFFSET,

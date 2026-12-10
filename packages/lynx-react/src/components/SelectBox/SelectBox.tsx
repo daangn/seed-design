@@ -31,7 +31,8 @@ import {
   useRadioGroupItem,
   type UseRadioGroupItemProps,
 } from "@seed-design/lynx-react-radio-group";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
+import type { ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { ScaleFeedbackContentContext } from "../../contexts";
 
@@ -433,16 +434,15 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
       ...tapProps
     } = api.itemProps;
 
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: api.disabled,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
     });
 
+    const itemContext = React.useMemo(() => ({ ...api, pressed }), [api, pressed]);
+
     const state = React.useMemo(
-      () => ({ selected: api.checked, pressed: api.pressed, disabled: api.disabled }),
-      [api.checked, api.pressed, api.disabled],
+      () => ({ selected: api.checked, pressed, disabled: api.disabled }),
+      [api.checked, pressed, api.disabled],
     );
 
     const resolvedVariantProps = useResolvedVariantProps(variantProps);
@@ -456,7 +456,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
     };
 
     return (
-      <RadioGroupItemProvider value={api}>
+      <RadioGroupItemProvider value={itemContext}>
         {renderSelectBoxSurface({
           ref,
           children,
@@ -464,7 +464,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
           style,
           variantProps: resolvedVariantProps,
           state,
-          interactionProps: mergeProps(scaleFeedbackTriggerProps, tapProps),
+          interactionProps: mergeProps(pressTriggerProps, tapProps),
           accessibilityProps: stateAccessibilityProps,
           ...nativeProps,
           "accessibility-label": accessibilityLabel,

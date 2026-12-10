@@ -108,9 +108,6 @@ const pageBanner = defineSlotRecipe({
       borderRadius: closeButtonVars.base.enabled.root.cornerRadius,
       backgroundColor: closeButtonVars.base.enabled.root.color,
       transition: `background-color ${closeButtonVars.base.enabled.root.colorDuration} ${closeButtonVars.base.enabled.root.colorTimingFunction}`,
-      "&:active": {
-        backgroundColor: closeButtonVars.base.pressed.root.color,
-      },
     },
     prefixIcon: {
       flexShrink: 0,
@@ -167,171 +164,6 @@ const pageBanner = defineSlotRecipe({
     },
   },
   compoundVariants: [
-    {
-      tone: "neutral",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneNeutralVariantWeak.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneNeutralVariantWeak.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "neutral",
-      variant: "solid",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneNeutralVariantSolid.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneNeutralVariantSolid.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "informative",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneInformativeVariantWeak.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneInformativeVariantWeak.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "informative",
-      variant: "solid",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneInformativeVariantSolid.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneInformativeVariantSolid.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "positive",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.tonePositiveVariantWeak.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.tonePositiveVariantWeak.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "positive",
-      variant: "solid",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.tonePositiveVariantSolid.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.tonePositiveVariantSolid.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "warning",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneWarningVariantWeak.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneWarningVariantWeak.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "warning",
-      variant: "solid",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneWarningVariantSolid.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneWarningVariantSolid.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "critical",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneCriticalVariantWeak.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneCriticalVariantWeak.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "critical",
-      variant: "solid",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.toneCriticalVariantSolid.pressed.root.color,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundColor: vars.toneCriticalVariantSolid.pressed.root.color,
-          },
-        },
-      },
-    },
-    {
-      tone: "magic",
-      variant: "weak",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundImage: `linear-gradient(88deg, ${vars.toneMagicVariantWeak.pressed.root.gradient.serialized})`,
-          },
-          "&:active .seed-page-banner__background": {
-            backgroundImage: `linear-gradient(88deg, ${vars.toneMagicVariantWeak.pressed.root.gradient.serialized})`,
-          },
-        },
-      },
-    },
     {
       tone: "neutral",
       variant: "weak",
@@ -534,6 +366,7 @@ const pageBanner = defineSlotRecipe({
       tone: "neutral",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneNeutralVariantWeak.pressed.root.color },
         background: { backgroundColor: vars.toneNeutralVariantWeak.pressed.root.color },
@@ -543,6 +376,7 @@ const pageBanner = defineSlotRecipe({
       tone: "neutral",
       variant: "solid",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneNeutralVariantSolid.pressed.root.color },
         background: { backgroundColor: vars.toneNeutralVariantSolid.pressed.root.color },
@@ -552,6 +386,7 @@ const pageBanner = defineSlotRecipe({
       tone: "informative",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneInformativeVariantWeak.pressed.root.color },
         background: { backgroundColor: vars.toneInformativeVariantWeak.pressed.root.color },
@@ -561,6 +396,7 @@ const pageBanner = defineSlotRecipe({
       tone: "informative",
       variant: "solid",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneInformativeVariantSolid.pressed.root.color },
         background: { backgroundColor: vars.toneInformativeVariantSolid.pressed.root.color },
@@ -570,6 +406,7 @@ const pageBanner = defineSlotRecipe({
       tone: "positive",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.tonePositiveVariantWeak.pressed.root.color },
         background: { backgroundColor: vars.tonePositiveVariantWeak.pressed.root.color },
@@ -579,6 +416,7 @@ const pageBanner = defineSlotRecipe({
       tone: "positive",
       variant: "solid",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.tonePositiveVariantSolid.pressed.root.color },
         background: { backgroundColor: vars.tonePositiveVariantSolid.pressed.root.color },
@@ -588,6 +426,7 @@ const pageBanner = defineSlotRecipe({
       tone: "warning",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneWarningVariantWeak.pressed.root.color },
         background: { backgroundColor: vars.toneWarningVariantWeak.pressed.root.color },
@@ -597,6 +436,7 @@ const pageBanner = defineSlotRecipe({
       tone: "warning",
       variant: "solid",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneWarningVariantSolid.pressed.root.color },
         background: { backgroundColor: vars.toneWarningVariantSolid.pressed.root.color },
@@ -606,6 +446,7 @@ const pageBanner = defineSlotRecipe({
       tone: "critical",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneCriticalVariantWeak.pressed.root.color },
         background: { backgroundColor: vars.toneCriticalVariantWeak.pressed.root.color },
@@ -615,6 +456,7 @@ const pageBanner = defineSlotRecipe({
       tone: "critical",
       variant: "solid",
       pressed: true,
+      interactive: true,
       css: {
         root: { backgroundColor: vars.toneCriticalVariantSolid.pressed.root.color },
         background: { backgroundColor: vars.toneCriticalVariantSolid.pressed.root.color },
@@ -624,6 +466,7 @@ const pageBanner = defineSlotRecipe({
       tone: "magic",
       variant: "weak",
       pressed: true,
+      interactive: true,
       css: {
         root: {
           backgroundImage: `linear-gradient(88deg, ${vars.toneMagicVariantWeak.pressed.root.gradient.serialized})`,
@@ -633,24 +476,14 @@ const pageBanner = defineSlotRecipe({
         },
       },
     },
+    // Keep after the pressed compounds: each compound is one class, so source order keeps the root
+    // transparent while the background slot draws the pressed color.
     {
       extendSafeAreaX: true,
       css: {
         root: {
           backgroundColor: "transparent",
           backgroundImage: "none",
-        },
-      },
-    },
-    {
-      extendSafeAreaX: true,
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundColor: "transparent",
-            backgroundImage: "none",
-          },
         },
       },
     },

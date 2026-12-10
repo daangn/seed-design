@@ -20,6 +20,7 @@ describe("Menu item feedback", () => {
         </MenuTrigger>
       </MenuRoot>,
     );
+
     const trigger = container.querySelector("#menu-trigger");
     const button = trigger?.querySelector(".seed-action-button__root");
 
@@ -45,11 +46,13 @@ describe("Menu item feedback", () => {
       "accessibility-label",
       "작업 메뉴",
     );
+
     expect(container.querySelector("#menu-trigger")).toHaveAttribute("flatten", "true");
   });
 
   it("scales the inner content while preserving item callbacks and disabled gating", () => {
     const onTap = rs.fn();
+
     const { getByText, rerender } = render(
       <MenuRoot>
         <MenuItem bindtap={onTap}>
@@ -57,6 +60,7 @@ describe("Menu item feedback", () => {
         </MenuItem>
       </MenuRoot>,
     );
+
     const label = getByText("Choose") as HTMLElement;
     const target = label.parentElement!;
     const root = target.parentElement!;
@@ -67,6 +71,7 @@ describe("Menu item feedback", () => {
     expect(target).not.toContainElement(root.querySelector(".seed-menu-item__pressedOverlay"));
     fireEvent.tap(root);
     expect(onTap).toHaveBeenCalledTimes(1);
+
     rerender(
       <MenuRoot>
         <MenuItem disabled bindtap={onTap}>
@@ -74,6 +79,7 @@ describe("Menu item feedback", () => {
         </MenuItem>
       </MenuRoot>,
     );
+
     fireEvent.tap((getByText("Choose") as HTMLElement).parentElement!.parentElement!);
     expect(onTap).toHaveBeenCalledTimes(1);
   });
@@ -90,10 +96,12 @@ describe("Menu item feedback", () => {
         </MenuPositioner>
       </MenuRoot>,
     );
+
     expect(container.querySelector(".seed-menu__content")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Menu;size=medium",
     );
+
     expect(container.querySelector(".seed-menu-item__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:MenuItem;size=medium;tone=neutral",
@@ -110,10 +118,12 @@ describe("Menu item feedback", () => {
         </MenuPositioner>
       </MenuRoot>,
     );
+
     expect(container.querySelector(".seed-menu__content")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "listing-menu",
     );
+
     expect(container.querySelector(".seed-menu-item__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:MenuItem;size=small;tone=critical",

@@ -14,8 +14,8 @@ import {
   type UseRadioGroupProps,
 } from "@seed-design/lynx-react-radio-group";
 
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { usePressTap } from "../../hooks/usePressTap";
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import {
@@ -164,19 +164,25 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
 
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
+  // usePressFeedback owns the press; the usePressTap touch handlers would track an undelayed one.
+  const {
+    pressed: _tapPressed,
+    bindtouchstart,
+    bindtouchend,
+    bindtouchcancel,
+    ...tapHandlers
+  } = usePressTap({
     disabled,
+    trackPressed: false,
     onTap: bindtap,
     mainThreadOnTap: mainThreadBindtap,
   });
 
   const liquidGlass = useLiquidGlass(glassEffect);
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
+    disabled,
+    scaleFeedback: liquidGlass === null,
   });
 
   if (
@@ -203,8 +209,8 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
           "accessibility-traits": disabled ? ("disabled" as const) : undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
-        pressHandlers,
+        pressTriggerProps,
+        tapHandlers,
         restProps,
         ref ? { ref } : {},
       )}
@@ -400,15 +406,13 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     "accessibility-value": accessibilityValue,
   });
 
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
   const liquidGlass = useLiquidGlass(glassEffect);
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: api.disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
+    disabled: api.disabled,
+    scaleFeedback: liquidGlass === null,
   });
 
   if (
@@ -427,12 +431,12 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
         {
           disabled: api.disabled,
           selected: api.checked,
-          pressed: api.pressed,
+          pressed,
           flatten: false,
           "accessibility-label": accessibilityLabel || undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
+        pressTriggerProps,
         itemProps,
         restProps,
         ref ? { ref } : {},

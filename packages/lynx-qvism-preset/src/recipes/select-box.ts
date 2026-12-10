@@ -223,13 +223,7 @@ export const selectBox = defineSlotRecipe({
           color: vars.base.disabled.description.color,
         },
       },
-      false: {
-        root: {
-          "&:active": {
-            backgroundColor: vars.base.enabledPressed.root.color,
-          },
-        },
-      },
+      false: {},
     },
     footerOpen: {
       true: {

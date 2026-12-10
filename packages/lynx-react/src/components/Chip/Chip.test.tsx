@@ -56,6 +56,33 @@ describe("Chip", () => {
     );
   });
 
+  it("shows the pressed variant while every chip kind is pressed", () => {
+    const kinds = [
+      <Chip.Button key="button">
+        <Chip.Label>버튼</Chip.Label>
+      </Chip.Button>,
+      <Chip.Toggle key="toggle">
+        <Chip.Label>토글</Chip.Label>
+      </Chip.Toggle>,
+      <Chip.RadioRoot key="radio">
+        <Chip.RadioItem value="a">
+          <Chip.Label>라디오</Chip.Label>
+        </Chip.RadioItem>
+      </Chip.RadioRoot>,
+    ];
+
+    for (const kind of kinds) {
+      const { unmount } = render(kind);
+      const root = getChipRoot();
+
+      fireEvent(root, new Event("bindEvent:touchstart"));
+      expect(root).toHaveClass("seed-chip__root--pressed_true");
+      fireEvent(root, new Event("bindEvent:touchcancel"));
+      expect(root).toHaveClass("seed-chip__root--pressed_false");
+      unmount();
+    }
+  });
+
   it("tags toggle and radio chips without selection state, letting a consumer tag win", () => {
     const { rerender } = render(
       <Chip.Toggle defaultChecked>

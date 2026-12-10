@@ -57,6 +57,7 @@ const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((pro
     />
   );
 });
+
 MockIcon.displayName = "MockIcon";
 
 describe("ActionButton", () => {
@@ -111,6 +112,7 @@ describe("ActionButton", () => {
     expect(root.querySelector(".seed-prefix-icon-slot")).toHaveClass(
       "seed-action-button__prefixIcon",
     );
+
     expect(root.querySelector(".seed-prefix-icon-slot image")).toHaveStyle({
       width: "100%",
       height: "100%",
@@ -160,6 +162,7 @@ describe("ActionButton", () => {
 
   it("leaves accessibility ownership to an enclosing element", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     const { getByText } = render(
       <AccessibilityElementScope>
         <ActionButton>Open</ActionButton>
@@ -176,40 +179,49 @@ describe("ActionButton", () => {
     expect(root).toHaveAttribute("accessibility-element", "false");
     expect(root).not.toHaveAttribute("accessibility-label");
     expect(getByText("Open")).toHaveAttribute("accessibility-elements-hidden", "true");
+
     expect((getByText("Named") as HTMLElement).parentElement).toHaveAttribute(
       "accessibility-element",
       "true",
     );
+
     expect(
       warn.mock.calls.filter(([message]) => String(message).startsWith("ActionButton:")),
     ).toHaveLength(0);
+
     warn.mockRestore();
   });
 
   it("warns when an accessible text button has no name", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
     render(<ActionButton />);
+
     expect(
       warn.mock.calls.filter(([message]) => String(message).startsWith("ActionButton:")),
     ).toHaveLength(1);
+
     warn.mockRestore();
   });
 
   it("keeps the icon-only accessibility warning", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     render(
       <ActionButton layout="iconOnly">
         <Icon icon={<MockIcon />} />
       </ActionButton>,
     );
+
     expect(
       warn.mock.calls.filter(([message]) => String(message).startsWith("ActionButton:")),
     ).toHaveLength(1);
+
     warn.mockRestore();
   });
 
   it("honors native overrides while keeping disabled tap callbacks blocked", () => {
     const onTap = rs.fn();
+
     render(
       <ActionButton disabled flatten={true} accessibility-traits="link" bindtap={onTap}>
         Submit
@@ -246,6 +258,7 @@ describe("ActionButton", () => {
 
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<ActionButton>Submit</ActionButton>);
+
     expect(getActionButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ActionButton;variant=brandSolid;size=medium;layout=withText",
@@ -258,6 +271,7 @@ describe("ActionButton", () => {
         Submit
       </ActionButton>,
     );
+
     expect(getActionButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ActionButton;variant=neutralWeak;size=small;layout=withText",
@@ -266,12 +280,14 @@ describe("ActionButton", () => {
 
   it("lets a consumer ios-platform-accessibility-id win and keeps the default for undefined", () => {
     render(<ActionButton ios-platform-accessibility-id="checkout-submit">Submit</ActionButton>);
+
     expect(getActionButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "checkout-submit",
     );
 
     render(<ActionButton ios-platform-accessibility-id={undefined}>Submit</ActionButton>);
+
     expect(getActionButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ActionButton;variant=brandSolid;size=medium;layout=withText",

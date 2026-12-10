@@ -17,7 +17,7 @@ import {
 import clsx from "clsx";
 import * as React from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxIconElementProps, LynxHostProps, LynxViewRef } from "../../types";
 import { useInsideAccessibilityElement } from "../../utils/accessibility";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
@@ -62,9 +62,11 @@ function isStyledQuantityPickerContext(
 
 function useStyledQuantityPickerContext(consumer: string): StyledQuantityPickerContextValue {
   const context = useQuantityPickerContext();
+
   if (!isStyledQuantityPickerContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <QuantityPickerRoot/>.`);
   }
+
   return context;
 }
 
@@ -98,26 +100,33 @@ function isQuantityPickerButton(child: React.ReactNode) {
 function isQuantityPickerValueDisplay(child: React.ReactNode) {
   return React.isValidElement(child) && child.type === QuantityPickerValueDisplay;
 }
+
 function flattenQuantityPickerChildren(children: React.ReactNode): React.ReactNode[] {
   if (children == null || typeof children === "boolean") return [];
   if (Array.isArray(children)) return children.flatMap(flattenQuantityPickerChildren);
+
   if (
     React.isValidElement<{ children?: React.ReactNode }>(children) &&
     children.type === React.Fragment
   ) {
     return flattenQuantityPickerChildren(children.props.children);
   }
+
   return [children];
 }
 
 function withDividers(children: React.ReactNode, dividerClassName: string) {
   const childArray = flattenQuantityPickerChildren(children);
+
   return childArray.flatMap((child, index) => {
     const nextChild = childArray[index + 1];
+
     const shouldInsertDivider =
       (isQuantityPickerButton(child) && isQuantityPickerValueDisplay(nextChild)) ||
       (isQuantityPickerValueDisplay(child) && isQuantityPickerButton(nextChild));
+
     if (!shouldInsertDivider) return [child];
+
     return [
       child,
       <view
@@ -142,6 +151,7 @@ function renderActionContent(
 ) {
   if (loading) {
     const content = loadingIndicator ?? children;
+
     return (
       <view className={className} accessibility-elements-hidden={true}>
         {typeof content === "string" || typeof content === "number" ? (
@@ -172,8 +182,8 @@ function renderActionContent(
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-quantity-picker`의 수량 상태·Remove·loading 차단·접근성 위에
- * SEED recipe, divider, 아이콘·loading 표시와 Scale Feedback을 조립한다.
+ * Assembles the SEED recipe, divider, icon and loading presentation, and Scale Feedback on top of the quantity
+ * state, Remove, loading blocking, and accessibility of `@seed-design/lynx-react-quantity-picker`.
  */
 export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootProps>(
   (props, ref) => {
@@ -181,6 +191,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
     const { loading: _loading, ...propsWithoutLoading } = props;
     const [variantProps, otherProps] = quantityPicker.splitVariantProps(propsWithoutLoading);
     const { layout = "hug", size = "medium" } = variantProps;
+
     const {
       children,
       className,
@@ -196,7 +207,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
       dir: _dir,
       removable: _removable,
       removeAccessibilityLabel: _removeAccessibilityLabel,
-      // Root 이름은 ValueDisplay가 현재 수량과 함께 노출한다.
+      // ValueDisplay exposes the Root's name together with the current quantity.
       "accessibility-label": _accessibilityLabel,
       ...nativeProps
     } = otherProps;
@@ -209,6 +220,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
         ),
       ),
     );
+
     const contextValue = React.useMemo<StyledQuantityPickerContextValue>(
       () => ({ ...api, layout, size, classes }),
       [api, layout, size, classes],
@@ -216,6 +228,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
 
     const orderedChildren = flattenQuantityPickerChildren(children);
     if (api.dir === "rtl") orderedChildren.reverse();
+
     return (
       <QuantityPickerProvider value={contextValue}>
         <view
@@ -241,6 +254,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
     );
   },
 );
+
 QuantityPickerRoot.displayName = "QuantityPickerRoot";
 
 export const QuantityPickerDecrementButton = React.forwardRef<
@@ -249,6 +263,7 @@ export const QuantityPickerDecrementButton = React.forwardRef<
 >((props, ref) => {
   const context = useStyledQuantityPickerContext("QuantityPickerDecrementButton");
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const {
     children,
     className,
@@ -263,15 +278,16 @@ export const QuantityPickerDecrementButton = React.forwardRef<
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const { interactive, loading, pressed, isRemoveButton, buttonProps } =
-    useQuantityPickerDecrementButton({
-      bindtap,
-      "main-thread:bindtap": mainThreadBindtap,
-      "accessibility-element": accessibilityElement,
-      "accessibility-label": accessibilityLabel,
-      "accessibility-role-description": accessibilityRoleDescription,
-      "accessibility-traits": accessibilityTraits,
-    });
+
+  const { interactive, loading, isRemoveButton, buttonProps } = useQuantityPickerDecrementButton({
+    bindtap,
+    "main-thread:bindtap": mainThreadBindtap,
+    "accessibility-element": accessibilityElement,
+    "accessibility-label": accessibilityLabel,
+    "accessibility-role-description": accessibilityRoleDescription,
+    "accessibility-traits": accessibilityTraits,
+  });
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -282,23 +298,21 @@ export const QuantityPickerDecrementButton = React.forwardRef<
       "QuantityPickerDecrementButton: `accessibility-label` is required when children have no text.",
     );
   }
-  // Press state follows the Scale Feedback Main Thread touch handlers.
+
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...actionProps } = buttonProps;
+  const press = usePressFeedback({ disabled: !interactive });
+
   const classes = quantityPicker(
-    recipeProps({ ...context, disabled: !interactive }, loading, pressed),
+    recipeProps({ ...context, disabled: !interactive }, loading, press.pressed),
   );
-  const scaleFeedback = useScaleFeedback({
-    disabled: !interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+
   return (
     <view
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        scaleFeedback.scaleFeedbackTargetProps,
-        scaleFeedback.scaleFeedbackTriggerProps,
+        press.scaleFeedbackTargetProps,
+        press.pressTriggerProps,
         actionProps,
         nativeProps,
       )}
@@ -314,6 +328,7 @@ export const QuantityPickerDecrementButton = React.forwardRef<
     </view>
   );
 });
+
 QuantityPickerDecrementButton.displayName = "QuantityPickerDecrementButton";
 
 export const QuantityPickerValueDisplay = React.forwardRef<
@@ -323,6 +338,7 @@ export const QuantityPickerValueDisplay = React.forwardRef<
   const context = useStyledQuantityPickerContext("QuantityPickerValueDisplay");
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const { className, ...nativeProps } = props;
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -334,10 +350,13 @@ export const QuantityPickerValueDisplay = React.forwardRef<
       "QuantityPickerValueDisplay: `accessibility-label` is required when children have no text.",
     );
   }
+
   const classes = quantityPicker(
     recipeProps(context, context.decrementLoading || context.incrementLoading),
   );
+
   const placeholderText = getValueDisplayPlaceholder(context.min, context.max);
+
   return (
     <HeadlessQuantityPickerValueDisplay
       {...mergeProps(ref ? { ref } : {}, nativeProps)}
@@ -360,6 +379,7 @@ export const QuantityPickerValueDisplay = React.forwardRef<
     </HeadlessQuantityPickerValueDisplay>
   );
 });
+
 QuantityPickerValueDisplay.displayName = "QuantityPickerValueDisplay";
 
 export const QuantityPickerIncrementButton = React.forwardRef<
@@ -368,6 +388,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
 >((props, ref) => {
   const context = useStyledQuantityPickerContext("QuantityPickerIncrementButton");
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const {
     children,
     className,
@@ -381,7 +402,8 @@ export const QuantityPickerIncrementButton = React.forwardRef<
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const { interactive, loading, pressed, buttonProps } = useQuantityPickerIncrementButton({
+
+  const { interactive, loading, buttonProps } = useQuantityPickerIncrementButton({
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
     "accessibility-element": accessibilityElement,
@@ -389,6 +411,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
   });
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -399,23 +422,21 @@ export const QuantityPickerIncrementButton = React.forwardRef<
       "QuantityPickerIncrementButton: `accessibility-label` is required when children have no text.",
     );
   }
-  // Press state follows the Scale Feedback Main Thread touch handlers.
+
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...actionProps } = buttonProps;
+  const press = usePressFeedback({ disabled: !interactive });
+
   const classes = quantityPicker(
-    recipeProps({ ...context, disabled: !interactive }, loading, pressed),
+    recipeProps({ ...context, disabled: !interactive }, loading, press.pressed),
   );
-  const scaleFeedback = useScaleFeedback({
-    disabled: !interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+
   return (
     <view
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        scaleFeedback.scaleFeedbackTargetProps,
-        scaleFeedback.scaleFeedbackTriggerProps,
+        press.scaleFeedbackTargetProps,
+        press.pressTriggerProps,
         actionProps,
         nativeProps,
       )}
@@ -425,4 +446,5 @@ export const QuantityPickerIncrementButton = React.forwardRef<
     </view>
   );
 });
+
 QuantityPickerIncrementButton.displayName = "QuantityPickerIncrementButton";

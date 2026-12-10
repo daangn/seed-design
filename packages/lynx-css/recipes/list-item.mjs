@@ -55,12 +55,7 @@ const defaultVariant = {
   "disabled": false
 };
 
-const compoundVariants = [
-  {
-    "interactive": true,
-    "disabled": false
-  }
-];
+const compoundVariants = [];
 
 export const listItemVariantMap = {
   "interactive": [

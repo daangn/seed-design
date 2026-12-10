@@ -39,7 +39,7 @@
     background-color: var(--seed-color-bg-transparent);
     transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing);
 }
-.seed-app-bar__iconButton:active {
+.seed-app-bar__iconButton.seed-app-bar__icon-button-pressed {
     background-color: var(--seed-color-bg-transparent-pressed);
 }
 .seed-app-bar__iconButton.seed-app-bar__icon-button-edge-leading {
@@ -67,11 +67,8 @@
     background-color: var(--seed-color-bg-transparent);
     transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing);
 }
-.seed-app-bar__textButton:active {
+.seed-app-bar__textButton.seed-app-bar__text-button-pressed {
     background-color: var(--seed-color-bg-transparent-pressed);
-}
-.seed-app-bar__textButton.seed-app-bar__text-button-disabled:active {
-    background-color: var(--seed-color-bg-transparent);
 }
 .seed-app-bar__textButton.seed-app-bar__text-button-edge-leading {
     margin-left: calc(var(--seed-dimension-x1_5) - var(--seed-dimension-x4));
