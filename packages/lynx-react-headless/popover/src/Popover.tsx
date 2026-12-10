@@ -29,9 +29,6 @@ type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type LayoutHandler = NonNullable<ViewProps["bindlayoutchange"]>;
 type GlobalTouchHandler = NonNullable<ViewProps["global-bindtouchstart"]>;
 
-/** How long to wait before unmounting the Positioner when no exit-transition end signal arrives. */
-const EXIT_FALLBACK_MS = 200;
-
 /**
  * 위치가 이 횟수만큼 연속으로 같게 측정되면 추적을 멈춥니다. 탭 직후 시작하는 애니메이션처럼 조금 늦게 움직이는
  * 기준 요소도 따라가도록 여유를 둡니다.
@@ -413,7 +410,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     flip,
     setPosition,
     resetPosition,
-    finishClose: finishPopoverClose,
   } = api;
 
   const measurementVersionRef = React.useRef(0);
@@ -432,14 +428,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   } | null>(null);
 
   const [widthConstraint, setWidthConstraint] = React.useState<number | null>(null);
-  const closeFinishedRef = React.useRef(false);
-
-  const finishClose = React.useCallback(() => {
-    "background only";
-    if (closeFinishedRef.current) return;
-    closeFinishedRef.current = true;
-    finishPopoverClose();
-  }, [finishPopoverClose]);
 
   const measureIntrinsicSize = React.useCallback(async () => {
     "background only";
@@ -661,23 +649,14 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [isOpenRef, open, openEpoch, measurePosition, positionTrackerRef]);
+
+  const popover = getPopoverInstance(api);
+
   React.useEffect(() => {
     "background only";
-
-    if (open) {
-      closeFinishedRef.current = false;
-      return;
-    }
-
-    if (!mounted) return;
-
-    const timer = setTimeout(() => {
-      "background only";
-      finishClose();
-    }, EXIT_FALLBACK_MS);
-
-    return () => clearTimeout(timer);
-  }, [mounted, open, finishClose]);
+    if (open || !mounted) return;
+    return popover.api.scheduleExitFallback();
+  }, [mounted, open, popover]);
 
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
