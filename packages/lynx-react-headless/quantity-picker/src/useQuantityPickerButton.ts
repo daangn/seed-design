@@ -17,7 +17,10 @@ type ButtonAccessibilityProps = Pick<
 
 type MainThreadTouchProps = Pick<
   ViewProps,
-  "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
+  | "main-thread:bindtouchstart"
+  | "main-thread:bindtouchmove"
+  | "main-thread:bindtouchend"
+  | "main-thread:bindtouchcancel"
 >;
 
 export interface UseQuantityPickerButtonProps

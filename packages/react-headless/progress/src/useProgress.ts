@@ -23,10 +23,7 @@ export type UseProgressReturn = ReturnType<typeof useProgress>;
 export function useProgress(props: UseProgressProps) {
   const { value, minValue = 0, maxValue = 100 } = props;
 
-  const { indeterminate, percent } = progressPercent(
-    { value, minValue, maxValue },
-    { clamp: false },
-  );
+  const { indeterminate, percent } = progressPercent({ value, minValue, maxValue });
 
   const stateProps = elementProps({
     "data-progress-state":
@@ -84,7 +81,7 @@ export function useProgressCircle(progress: UseProgressReturn) {
         strokeDasharray: progress.indeterminate ? undefined : "var(--circumference)",
         transformOrigin: "center",
         transform: "rotate(-90deg)",
-        opacity: progress.value === 0 ? 0 : undefined,
+        opacity: progress.percent === 0 ? 0 : undefined,
       } as React.CSSProperties,
     }),
   };

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
+import { PressDelayContext, ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { describe, expect, it, rs } from "@rstest/core";
 import {
   QuantityPicker,
@@ -399,6 +400,49 @@ describe("QuantityPicker", () => {
     expect(increment()).toHaveTextContent("pressed=false");
     expect(reports.start).toHaveBeenCalledTimes(1);
     expect(reports.end).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the move cancel when a hook-only button binds a Main Thread touchmove", async () => {
+    const onTouchMove = rs.fn();
+    const touchAt = (x: number, y: number) => ({ detail: { x, y } });
+
+    function Button() {
+      function handleTouchMove() {
+        "main thread";
+        runOnBackground(onTouchMove)();
+      }
+
+      const { pressed, buttonProps } = useQuantityPickerIncrementButton({
+        "main-thread:bindtouchmove": handleTouchMove,
+      });
+
+      return (
+        <view className="increment" {...buttonProps}>
+          <text>{`pressed=${pressed}`}</text>
+        </view>
+      );
+    }
+
+    render(
+      <PressDelayContext.Provider value={30}>
+        <ScrollContainerContext.Provider value={true}>
+          <QuantityPicker.Root min={0} max={5}>
+            <Button />
+          </QuantityPicker.Root>
+        </ScrollContainerContext.Provider>
+      </PressDelayContext.Provider>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+
+    await waitSchedule();
+    fireEvent.touchstart(increment(), touchAt(10, 10));
+    fireEvent.touchmove(increment(), touchAt(10, 30));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await waitSchedule();
+
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expect(increment()).toHaveTextContent("pressed=false");
+    fireEvent.touchend(increment(), touchAt(10, 30));
   });
 
   it("forwards Root and part refs to native views", () => {

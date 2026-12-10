@@ -61,6 +61,17 @@ describe("ProgressCircle", () => {
     expect(document.querySelector("[data-testid='range']")).toHaveStyle({ "--percent": percent });
   });
 
+  it.each([
+    [{ value: 0, minValue: -10, maxValue: 10 }, undefined],
+    [{ value: 10, minValue: 10, maxValue: 20 }, "0"],
+  ])("hides the range only at 0 percent for %o", (props, opacity) => {
+    renderProgress(props);
+
+    expect(
+      (document.querySelector("[data-testid='range']") as HTMLElement).style.opacity || undefined,
+    ).toBe(opacity);
+  });
+
   it("is indeterminate without a value", () => {
     const root = renderProgress({ minValue: 10, maxValue: 20 });
 
