@@ -367,9 +367,11 @@ describe("useSelect open/close", () => {
   it("does not clear the value when closed via Escape", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole } = render(
       <BasicSelect defaultValue={["apple"]} onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -380,12 +382,14 @@ describe("useSelect open/close", () => {
 
   it("closes on outside press", async () => {
     const user = userEvent.setup();
+
     const { getByRole, getByText } = render(
       <div>
         <BasicSelect />
         <button type="button">Outside</button>
       </div>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -395,12 +399,14 @@ describe("useSelect open/close", () => {
 
   it("closes when focus moves outside (Tab away)", async () => {
     const user = userEvent.setup();
+
     const { getByRole } = render(
       <div>
         <BasicSelect />
         <button type="button">After</button>
       </div>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -429,6 +435,7 @@ describe("useSelect open/close", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     trigger.focus();
+
     for (const key of ["{ArrowDown}", "{ArrowUp}", "{Enter}", " ", "{Alt>}{ArrowDown}{/Alt}"]) {
       await user.keyboard(key);
       expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -447,6 +454,7 @@ describe("useSelect open/close", () => {
 
     function Wrapper() {
       const [outerEnabled, setOuterEnabled] = React.useState(true);
+
       return (
         <div>
           <button type="button" onClick={() => setOuterEnabled(false)}>
@@ -479,6 +487,7 @@ describe("useSelect open/close", () => {
     await act(async () => {
       fireEvent.click(getByText("Remove parent"));
     });
+
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -486,6 +495,7 @@ describe("useSelect open/close", () => {
     const user = userEvent.setup();
     const onSubmit = jest.fn();
     const onInvalid = jest.fn();
+
     const { getByRole, container } = render(
       <form
         onSubmit={(event) => {
@@ -508,6 +518,7 @@ describe("useSelect open/close", () => {
         </SelectRoot>
       </form>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -541,6 +552,7 @@ describe("useSelect onOpenChange details", () => {
     await waitForPositioning();
 
     await user.click(getByRole("combobox"));
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "trigger" }),
@@ -567,10 +579,12 @@ describe("useSelect onOpenChange details", () => {
     await waitForPositioning();
 
     await user.click(getAllByRole("option")[1]);
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "itemSelect" }),
     );
+
     expect(onOpenChange.mock.calls[0][1].event.type).toBe("click");
   });
 
@@ -590,6 +604,7 @@ describe("useSelect onOpenChange details", () => {
       false,
       expect.objectContaining({ reason: "itemSelect" }),
     );
+
     expect(onOpenChange.mock.calls[0][1].event.type).toBe("keydown");
   });
 
@@ -630,12 +645,14 @@ describe("useSelect onOpenChange details", () => {
   it("reports reason 'interactOutside' when closed by outside press", async () => {
     const user = userEvent.setup();
     const onOpenChange = jest.fn();
+
     const { getByRole, getByText } = render(
       <div>
         <BasicSelect onOpenChange={onOpenChange} />
         <button type="button">Outside</button>
       </div>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -651,12 +668,14 @@ describe("useSelect onOpenChange details", () => {
   it("reports reason 'focusOut' when closed by tabbing away", async () => {
     const user = userEvent.setup();
     const onOpenChange = jest.fn();
+
     const { getByRole } = render(
       <div>
         <BasicSelect onOpenChange={onOpenChange} />
         <button type="button">After</button>
       </div>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -690,9 +709,11 @@ describe("useSelect selection (single)", () => {
   it("keeps a controlled value pinned while still firing onValueChange", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect value={["apple"]} onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -706,9 +727,11 @@ describe("useSelect selection (single)", () => {
   it("does nothing when a disabled option is clicked", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <SelectWithDisabledItem onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -725,9 +748,11 @@ describe("useSelect selection (single)", () => {
   it("does not commit an item click while readOnly, even when forced open", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect readOnly defaultOpen onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     await user.click(getAllByRole("option")[1]);
@@ -740,9 +765,11 @@ describe("useSelect selection (single)", () => {
   it("does not commit an item click while disabled, even when forced open", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getAllByRole } = render(
       <BasicSelect disabled defaultOpen onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     await user.click(getAllByRole("option")[1]);
@@ -755,9 +782,11 @@ describe("useSelect selection (single)", () => {
   it("does not commit via keyboard while readOnly, even when forced open", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole } = render(
       <BasicSelect readOnly defaultOpen onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     const content = getByRole("listbox");
@@ -773,6 +802,7 @@ describe("useSelect selection (single)", () => {
     const user = userEvent.setup();
     const onClick = jest.fn();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <SelectRoot onValueChange={onValueChange}>
         <SelectTrigger aria-label="Fruit">
@@ -787,6 +817,7 @@ describe("useSelect selection (single)", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -799,6 +830,7 @@ describe("useSelect selection (single)", () => {
   it("does not commit an item click whose default was prevented", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <SelectRoot onValueChange={onValueChange}>
         <SelectTrigger aria-label="Fruit">
@@ -818,6 +850,7 @@ describe("useSelect selection (single)", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -828,9 +861,11 @@ describe("useSelect selection (single)", () => {
   it("does not fire onValueChange when re-committing the already selected value", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect defaultValue={["apple"]} onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -844,12 +879,14 @@ describe("useSelect selection (single)", () => {
   it("does not commit the highlighted option on outside click", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getByText } = render(
       <div>
         <BasicSelect onValueChange={onValueChange} />
         <button type="button">Outside</button>
       </div>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -866,9 +903,11 @@ describe("useSelect selection (multiple)", () => {
   it("toggles membership preserving insertion order and keeps the listbox open", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect multiple onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -907,6 +946,7 @@ describe("useSelect selection (multiple)", () => {
     const { getByRole } = render(
       <BasicSelect multiple defaultValue={["apple", "ghost", "cherry"]} />,
     );
+
     await waitForPositioning();
 
     expect(getByRole("combobox")).toHaveTextContent("Apple, Cherry");
@@ -918,9 +958,11 @@ describe("useSelect selection (multiple)", () => {
   it("keeps a controlled multiple value pinned while still firing onValueChange", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect multiple value={["apple"]} onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -948,12 +990,14 @@ describe("useSelect value display", () => {
     await waitForPositioning();
 
     expect(apiRef.current?.selectedItems).toHaveLength(2);
+
     expect(apiRef.current?.selectedItems[0]).toMatchObject({
       value: "banana",
       label: "Banana",
       textValue: "Banana",
       resolved: true,
     });
+
     expect(apiRef.current?.selectedItems[1]).toMatchObject({
       value: "ghost",
       label: null,
@@ -1022,6 +1066,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(getByRole("combobox").textContent).toBe("Apple");
@@ -1043,6 +1088,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(getByRole("combobox")).toHaveTextContent("Green apple");
@@ -1098,6 +1144,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(queryByText("Choose a fruit")).not.toBeInTheDocument();
@@ -1112,6 +1159,7 @@ describe("useSelect value display", () => {
         formatValue={(items) => `${items.length} selected`}
       />,
     );
+
     await waitForPositioning();
 
     expect(getByRole("combobox")).toHaveTextContent("2 selected");
@@ -1132,6 +1180,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(getByRole("combobox")).toHaveTextContent("from children");
@@ -1142,6 +1191,7 @@ describe("useSelect value display", () => {
     // the rich label without textValue below intentionally triggers the dev warning
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const apiRef = createApiRef();
+
     render(
       <SelectRoot>
         <ApiProbe apiRef={apiRef} />
@@ -1154,6 +1204,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(apiRef.current?.optionRegistry.get("a")?.textValue).toBe("Text A");
@@ -1164,6 +1215,7 @@ describe("useSelect value display", () => {
 
   it("warns in dev when label is a ReactNode and textValue is omitted", async () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
     render(
       <SelectRoot>
         <SelectPositioner>
@@ -1173,6 +1225,7 @@ describe("useSelect value display", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('SelectItem "rich"'));
@@ -1309,6 +1362,7 @@ describe("useSelect keyboard open & highlight seeding", () => {
   it("seeds no highlight and keeps navigation inert when every option is disabled", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole } = render(
       <SelectRoot onValueChange={onValueChange}>
         <SelectTrigger aria-label="Fruit">
@@ -1326,6 +1380,7 @@ describe("useSelect keyboard open & highlight seeding", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -1379,6 +1434,7 @@ describe("useSelect arrow navigation", () => {
 
   it("jumps to the first/last enabled option on Home/End", async () => {
     const user = userEvent.setup();
+
     const { getByRole } = render(
       <SelectRoot>
         <SelectTrigger aria-label="Fruit">
@@ -1402,6 +1458,7 @@ describe("useSelect arrow navigation", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -1633,6 +1690,7 @@ describe("useSelect typeahead (open)", () => {
 
   it("never matches disabled options", async () => {
     const user = userEvent.setup();
+
     const { getByRole } = render(
       <SelectRoot>
         <SelectTrigger aria-label="Fruit">
@@ -1650,6 +1708,7 @@ describe("useSelect typeahead (open)", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -1709,6 +1768,7 @@ describe("useSelect typeahead (open)", () => {
 
   it("keeps narrowing across prefix-adjacent options", async () => {
     const user = userEvent.setup();
+
     const { getByRole } = render(
       <SelectRoot>
         <SelectTrigger aria-label="Word">
@@ -1726,6 +1786,7 @@ describe("useSelect typeahead (open)", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -1996,9 +2057,11 @@ describe("useSelect option registry", () => {
 
   it("never rewrites a defaultValue whose option has not registered", async () => {
     const onValueChange = jest.fn();
+
     const { getByRole } = render(
       <BasicSelect defaultValue={["cherry"]} onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     expect(onValueChange).not.toHaveBeenCalled();
@@ -2016,6 +2079,7 @@ describe("useSelect hidden select", () => {
         defaultValue={["banana"]}
       />,
     );
+
     await waitForPositioning();
 
     const hidden = container.querySelector("select");
@@ -2047,6 +2111,7 @@ describe("useSelect hidden select", () => {
     const { container } = render(
       <BasicSelectWithHiddenSelect name="fruit" defaultValue={["ghost"]} />,
     );
+
     await waitForPositioning();
 
     const hidden = container.querySelector("select");
@@ -2054,6 +2119,7 @@ describe("useSelect hidden select", () => {
 
     expect(hidden.value).toBe("ghost");
     const options = Array.from(hidden.querySelectorAll("option"));
+
     expect(options.map((option) => option.value)).toEqual([
       "",
       "apple",
@@ -2065,9 +2131,11 @@ describe("useSelect hidden select", () => {
 
   it("carries every selected value on the multiple hidden select", async () => {
     const user = userEvent.setup();
+
     const { container, getByRole, getAllByRole } = render(
       <BasicSelectWithHiddenSelect name="fruits" multiple />,
     );
+
     await waitForPositioning();
 
     await openWithClick(user, getByRole("combobox"));
@@ -2081,6 +2149,7 @@ describe("useSelect hidden select", () => {
     // no leading empty option in multiple mode
     const options = Array.from(hidden.querySelectorAll("option"));
     expect(options.map((option) => option.value)).toEqual(["apple", "banana", "cherry"]);
+
     expect(Array.from(hidden.selectedOptions).map((option) => option.value)).toEqual([
       "apple",
       "cherry",
@@ -2138,6 +2207,7 @@ describe("useSelect hidden select", () => {
         <BasicSelectWithHiddenSelect name="fruit" required />
       </form>,
     );
+
     await waitForPositioning();
 
     const hidden = container.querySelector("select");
@@ -2160,6 +2230,7 @@ describe("useSelect hidden select", () => {
         <BasicSelectWithHiddenSelect name="fruit" required />
       </form>,
     );
+
     await waitForPositioning();
 
     const hidden = container.querySelector("select");
@@ -2175,9 +2246,11 @@ describe("useSelect hidden select", () => {
   // an onChange of the caller's own must not sever the native -> component sync.
   it("chains a consumer onChange onto the internal value sync", async () => {
     const onChange = jest.fn();
+
     const { container, getByRole } = render(
       <BasicSelectWithHiddenSelect name="fruit" hiddenSelectProps={{ onChange }} />,
     );
+
     await waitForPositioning();
 
     const hidden = container.querySelector("select");
@@ -2227,9 +2300,11 @@ describe("useSelect open reveal", () => {
   async function withScrollReceivers(run: (received: HTMLElement[]) => Promise<void>) {
     const received: HTMLElement[] = [];
     const original = HTMLElement.prototype.scrollIntoView;
+
     HTMLElement.prototype.scrollIntoView = function () {
       received.push(this);
     };
+
     try {
       await run(received);
     } finally {
@@ -2303,6 +2378,7 @@ describe("useSelect close transition", () => {
     await openWithClick(user, trigger);
 
     const options = Array.from(getListbox(trigger).querySelectorAll("[role='option']"));
+
     options.forEach((option, index) => {
       option.setAttribute("data-probe", String(index));
     });
@@ -2313,6 +2389,7 @@ describe("useSelect close transition", () => {
     const probes = Array.from(getListbox(trigger).querySelectorAll("[role='option']")).map(
       (option) => option.getAttribute("data-probe"),
     );
+
     expect(probes).toEqual(["0", "1", "2"]);
   });
 });
@@ -2323,11 +2400,13 @@ describe("useSelect focus scope participation", () => {
   // otherwise the ancestor pulls focus straight back out of the listbox.
   it("pauses a trapped ancestor while open", async () => {
     const user = userEvent.setup();
+
     const { getByRole } = render(
       <TrappedAncestor>
         <BasicSelect />
       </TrappedAncestor>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
@@ -2340,6 +2419,7 @@ describe("useSelect focus scope participation", () => {
   // listbox closes, or the ancestor stays paused forever and its trap never comes back.
   it("lets a trapped ancestor resume once closed", async () => {
     const user = userEvent.setup();
+
     const { getByRole, getByText } = render(
       <>
         <button type="button">Outside</button>
@@ -2348,11 +2428,13 @@ describe("useSelect focus scope participation", () => {
         </TrappedAncestor>
       </>,
     );
+
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
     await openWithClick(user, trigger);
     await user.click(trigger);
+
     // Radix drops the scope from the stack in a timeout after unmount.
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -2389,6 +2471,7 @@ describe("useSelectGroup", () => {
         </SelectPositioner>
       </SelectRoot>,
     );
+
     await waitForPositioning();
 
     const groups = getAllByRole("group");
@@ -2575,6 +2658,7 @@ describe("useSelect positioning", () => {
       await waitForPositioning();
 
       await openWithClick(user, getByRole("combobox"));
+
       expect(getByRole("listbox").style.getPropertyValue("--seed-select-transform-origin")).toBe(
         expected,
       );
@@ -2586,6 +2670,7 @@ describe("useSelect positioning", () => {
 
     function Wrapper() {
       const containerRef = React.useRef<HTMLDivElement>(null);
+
       return (
         <div>
           <div ref={containerRef} data-testid="portal-root" />
@@ -2619,6 +2704,7 @@ describe("useSelect positioning", () => {
     await waitForPositioning();
 
     const { style } = getByTestId("positioner");
+
     for (const side of ["top", "right", "bottom", "left"]) {
       expect(style.getPropertyValue(`--seed-safe-area-${side}`)).toBe(
         `env(safe-area-inset-${side})`,
@@ -2631,9 +2717,11 @@ describe("useSelect edges", () => {
   it("supports selecting from a defaultOpen listbox", async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
+
     const { getByRole, getAllByRole } = render(
       <BasicSelect defaultOpen onValueChange={onValueChange} />,
     );
+
     await waitForPositioning();
 
     await user.click(getAllByRole("option")[2]);
@@ -2691,11 +2779,13 @@ describe("useSelect edges", () => {
     await act(async () => {
       apiRef.current?.setValue(["apple"]);
     });
+
     expect(onValueChange).not.toHaveBeenCalled();
 
     await act(async () => {
       apiRef.current?.setValue(["banana"]);
     });
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith(["banana"]);
   });
@@ -2729,6 +2819,7 @@ describe("useSelect virtual click", () => {
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
+
     // fireEvent.click dispatches a MouseEvent with detail 0, like a screen
     // reader virtual click or a programmatic element.click()
     await act(async () => {
@@ -2746,6 +2837,7 @@ describe("useSelect virtual click", () => {
     await waitForPositioning();
 
     const trigger = getByRole("combobox");
+
     await act(async () => {
       fireEvent.click(trigger);
     });
@@ -2775,10 +2867,11 @@ class FakeResizeObserver implements ResizeObserver {
     safeAreaObservers.delete(this);
   }
 
-  // 보고할 때마다 크기를 바꿔서, sentinel이 inset 변화로 받아들이게 해요.
+  // Change the reported size on each report so the sentinel treats it as an inset change.
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
+
     this.callback(
       this.targets.map((target) => ({
         target,
@@ -2792,8 +2885,8 @@ class FakeResizeObserver implements ResizeObserver {
   }
 }
 
-// autoUpdate도 ResizeObserver를 쓰므로, safe area sentinel(body 바로 아래 aria-hidden 요소의
-// 자식)을 관찰하는 observer에게만 보고해요.
+// autoUpdate also uses ResizeObserver, so only report to observers watching
+// the safe-area sentinel (the child of an aria-hidden element directly under body).
 function reportSafeAreaSentinel() {
   for (const observer of safeAreaObservers) {
     const watchesSentinel = observer.targets.some(
@@ -2801,6 +2894,7 @@ function reportSafeAreaSentinel() {
         target.parentElement?.getAttribute("aria-hidden") === "true" &&
         target.parentElement.parentElement === document.body,
     );
+
     if (watchesSentinel) act(() => observer.report());
   }
 }
@@ -2810,11 +2904,13 @@ describe("useSelect (safe area re-read)", () => {
 
   beforeAll(() => {
     window.ResizeObserver = FakeResizeObserver;
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+
+    // happy-dom has no layout (0x0 viewport), so provide a size to measure available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -2830,10 +2926,11 @@ describe("useSelect (safe area re-read)", () => {
   it("reads the current inset when it opens and when an inset changes while open", async () => {
     const Probe = ({ open }: { open: boolean }) => <BasicSelect open={open} />;
 
-    // happy-dom에서는 닫힘 전환이 끝나지 않아, 한 번만 열고 열린 채로 inset을 바꿔요.
+    // Close transitions do not finish in happy-dom, so open once and update insets while open.
     const { getByTestId, rerender } = render(<Probe open={false} />);
     await waitForPositioning();
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-select-available-height"));
 
@@ -2857,11 +2954,12 @@ describe("useSelect (safe area re-read)", () => {
 
 describe("useSelect (overflowPadding)", () => {
   beforeAll(() => {
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+    // happy-dom has no layout (0x0 viewport), so provide a size to measure available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -2877,12 +2975,15 @@ describe("useSelect (overflowPadding)", () => {
     const Probe = ({ overflowPadding }: { overflowPadding: number }) => (
       <BasicSelect open overflowPadding={overflowPadding} />
     );
+
     const { getByTestId, rerender } = render(<Probe overflowPadding={8} />);
     await waitForPositioning();
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-select-available-height"));
-    // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.
+
+    // Available height is viewport height 768 minus top and bottom padding.
     expect(getAvailableHeight()).toBe(768 - 8 * 2);
 
     rerender(<Probe overflowPadding={40} />);

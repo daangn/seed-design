@@ -151,6 +151,7 @@ export function useNavigationMenuRoot(
     overflowPadding = 8,
     strategy = "absolute",
   } = props;
+
   const {
     value: openValue,
     setValue,
@@ -183,8 +184,8 @@ export function useNavigationMenuRoot(
   // the notch, home indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // positioner는 `safeAreaInsetStyle`로 inset을 다시 선언해요. host는 resize 없이 inset을
-  // 바꿀 수 있어서, 위치를 계산할 때마다 그 값을 새로 읽어요.
+  // The positioner re-declares insets via `safeAreaInsetStyle`. The host can update
+  // insets without a resize, so re-read them on each positioning pass.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -209,6 +210,7 @@ export function useNavigationMenuRoot(
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
+
         focusOutTimeout.current = setTimeout(
           () => setValue((prev) => (prev === itemValue ? null : prev)),
           0,
@@ -224,6 +226,7 @@ export function useNavigationMenuRoot(
       setFocusManaged(
         nextOpen && reason !== "hover" && event instanceof UIEvent && event.detail === 0,
       );
+
       // Only clear the shared value if this item is still the open one. Moving to
       // a sibling opens it instantly (delay group), then this item's delayed
       // hover-close fires; an unconditional setValue(null) would clobber it.
@@ -241,8 +244,8 @@ export function useNavigationMenuRoot(
     onOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options via `toString()`, so values read from
+    // closures must be passed in `deps` to replace the middleware when they change.
     middleware: [
       offset(gutter),
       size(
@@ -417,6 +420,7 @@ export function useNavigationMenuGroup() {
   const labelId = `navigation-menu-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);
