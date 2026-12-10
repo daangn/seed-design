@@ -349,6 +349,10 @@ export default defineConfig({
           "packages/react-headless/toggle/**",
           "packages/lynx-react-headless/switch/**",
           "packages/lynx-react-headless/toggle/**",
+          "packages/react-headless/field/**",
+          "packages/lynx-react-headless/field/**",
+          "packages/react/src/components/Field/**",
+          "packages/lynx-react/src/components/Field/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

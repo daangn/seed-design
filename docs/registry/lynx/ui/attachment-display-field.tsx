@@ -8,6 +8,7 @@ import {
   Field as SeedField,
   Icon,
   HStack,
+  resolveFieldSlots,
 } from "@seed-design/lynx-react";
 import { ProgressCircle } from "./progress-circle";
 import { formatDuration, formatDurationLabel } from "../lib/format-duration";
@@ -77,10 +78,7 @@ export const AttachmentDisplayField = React.forwardRef<FieldRootRef, AttachmentD
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = errorMessage != null && invalid;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({ label, indicator, description, errorMessage, invalid });
 
     return (
       <SeedField.Root
@@ -93,7 +91,7 @@ export const AttachmentDisplayField = React.forwardRef<FieldRootRef, AttachmentD
         invalid={invalid}
         readOnly={readOnly}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -118,12 +116,12 @@ export const AttachmentDisplayField = React.forwardRef<FieldRootRef, AttachmentD
             {children}
           </SeedAttachmentDisplay.Control>
         </SeedAttachmentDisplay.Root>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <HStack gap="x1_5" align="flex-start" width="100%">
                 <HStack height="var(--seed-line-height-t4)" align="center" shrink={0}>
                   <Icon icon={<IconExclamationmarkCircleFill />} size="x4" color="fg.critical" />

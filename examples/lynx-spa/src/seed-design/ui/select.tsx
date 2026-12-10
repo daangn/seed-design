@@ -1,7 +1,12 @@
 import IconCheckmarkFatFill from "@karrotmarket/lynx-monochrome-icon/IconCheckmarkFatFill";
 import IconChevronDownSmallLine from "@karrotmarket/lynx-monochrome-icon/IconChevronDownSmallLine";
 import * as React from "@lynx-js/react";
-import { Field as SeedField, Select as SeedSelect, mergeProps } from "@seed-design/lynx-react";
+import {
+  Field as SeedField,
+  Select as SeedSelect,
+  mergeProps,
+  resolveFieldSlots,
+} from "@seed-design/lynx-react";
 import type { LynxAccessibilityProps, LynxIconElementProps } from "@seed-design/lynx-react";
 
 type FieldRootRef = React.ComponentRef<typeof SeedField.Root>;
@@ -63,10 +68,7 @@ export const SelectRoot = React.forwardRef<FieldRootRef, SelectRootProps>(
       () => mergeProps({ ref }, { ref: fieldRef }),
       [ref, fieldRef],
     );
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = invalid && errorMessage != null;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({ label, indicator, description, errorMessage, invalid });
     const defaultAccessibilityLabel = typeof label === "string" ? label : undefined;
     const resolvedAccessibilityLabel = accessibilityLabel ?? defaultAccessibilityLabel;
 
@@ -79,7 +81,7 @@ export const SelectRoot = React.forwardRef<FieldRootRef, SelectRootProps>(
         readOnly={readOnly}
         {...fieldProps}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -112,12 +114,12 @@ export const SelectRoot = React.forwardRef<FieldRootRef, SelectRootProps>(
             {children}
           </SelectAccessibilityLabelContext.Provider>
         </SeedSelect.Root>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedField.ErrorMessage>{errorMessage}</SeedField.ErrorMessage>
             ) : null}
           </SeedField.Footer>

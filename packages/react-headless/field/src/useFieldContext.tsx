@@ -13,6 +13,7 @@ export function useFieldContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseFieldContext | null : UseFieldContext {
   const context = useContext(FieldContext);
+
   if (!context && strict) {
     throw new Error("useFieldContext must be used within a Field");
   }

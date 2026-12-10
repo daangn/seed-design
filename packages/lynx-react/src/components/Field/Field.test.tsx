@@ -83,10 +83,12 @@ describe("Field", () => {
       "ios-platform-accessibility-id",
       "seed:Field",
     );
+
     expect(getByText("제목")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:FieldLabel;weight=medium",
     );
+
     expect(getByText("강조")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:FieldLabel;weight=bold",

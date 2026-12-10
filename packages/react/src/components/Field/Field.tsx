@@ -10,11 +10,13 @@ import { InternalIcon } from "../private/Icon";
 import clsx from "clsx";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(field);
+
 const {
   withContext: withLabelContext,
   withProvider: withLabelProvider,
   useClassNames: useLabelClassNames,
 } = createSlotRecipeContext(fieldLabel);
+
 const withStateProps = createWithStateProps([useFieldContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////

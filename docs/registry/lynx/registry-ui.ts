@@ -29,17 +29,22 @@ const appBarPackageRanges = {
   "@seed-design/lynx-css": "^1.1.0",
 };
 
-// attachment-field snippet은 @seed-design/lynx-react 1.6.1의 `AttachmentInput.Context`가 주는 `dependencies`를 읽는다.
-const attachmentFieldPackageRanges = {
-  ...lynxSeedIconPackageRanges,
-  "@seed-design/lynx-react": "^1.6.1",
-};
-
 // reorderable snippet은 @seed-design/lynx-react 1.2.0의 `useSeedContext().preferredMotion`을 읽는다.
 const attachmentReorderablePackageRanges = {
   ...lynxSeedIconPackageRanges,
   "@seed-design/lynx-react": "^1.2.0",
   "@seed-design/lynx-react-sortable": "^1.0.0",
+};
+
+// `resolveFieldSlots` ships in @seed-design/lynx-react 1.7.0.
+const fieldSlotsPackageRanges = {
+  ...lynxSeedPackageRanges,
+  "@seed-design/lynx-react": "^1.7.0",
+};
+
+const fieldSlotsIconPackageRanges = {
+  ...lynxSeedIconPackageRanges,
+  "@seed-design/lynx-react": "^1.7.0",
 };
 
 // Lynx UI registry. Each item must have a matching snippet file under
@@ -126,7 +131,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "checkbox.tsx",
-          dependencies: lynxSeedPackageRanges,
+          dependencies: fieldSlotsPackageRanges,
         },
       ],
     },
@@ -144,7 +149,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "field-button.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: fieldSlotsIconPackageRanges,
         },
       ],
     },
@@ -162,7 +167,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-display-field.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: fieldSlotsIconPackageRanges,
         },
       ],
     },
@@ -184,7 +189,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-field.tsx",
-          dependencies: attachmentFieldPackageRanges,
+          dependencies: fieldSlotsIconPackageRanges,
         },
       ],
     },
@@ -305,7 +310,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "radio-group.tsx",
-          dependencies: lynxSeedPackageRanges,
+          dependencies: fieldSlotsPackageRanges,
         },
       ],
     },
@@ -366,7 +371,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "select.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: fieldSlotsIconPackageRanges,
         },
       ],
     },
@@ -375,7 +380,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "select-box.tsx",
-          dependencies: lynxSeedIconPackageRanges,
+          dependencies: fieldSlotsIconPackageRanges,
         },
       ],
     },
@@ -384,7 +389,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "slider.tsx",
-          dependencies: lynxSeedPackageRanges,
+          dependencies: fieldSlotsPackageRanges,
         },
       ],
     },
@@ -420,7 +425,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "text-field.tsx",
-          dependencies: lynxSeedPackageRanges,
+          dependencies: fieldSlotsPackageRanges,
         },
       ],
     },
@@ -430,7 +435,7 @@ export const registryUI: Registry = {
         {
           path: "resident-number-field.tsx",
           dependencies: {
-            "@seed-design/lynx-react": "^1.1.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.1.0",
           },
         },
@@ -442,7 +447,7 @@ export const registryUI: Registry = {
         {
           path: "card-number-field.tsx",
           dependencies: {
-            "@seed-design/lynx-react": "^1.1.0",
+            "@seed-design/lynx-react": "^1.7.0",
             "@seed-design/lynx-css": "^1.1.0",
           },
         },

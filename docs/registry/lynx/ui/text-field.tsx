@@ -4,6 +4,7 @@ import {
   TextField as SeedTextField,
   type UseTextFieldWithGraphemesParams,
   useTextFieldWithGraphemes,
+  resolveFieldSlots,
 } from "@seed-design/lynx-react";
 
 type TextFieldRootRef = React.ComponentRef<typeof SeedTextField.Root>;
@@ -68,11 +69,14 @@ export const TextField = React.forwardRef<TextFieldRootRef, TextFieldProps>(
       onValueChange,
       maxGraphemeCount,
     });
-    const renderHeader = label != null || indicator != null;
-    const renderDescription = description != null && !(invalid && errorMessage != null);
-    const renderErrorMessage = invalid && errorMessage != null;
-    const renderCharacterCount = !hideCharacterCount && maxGraphemeCount !== undefined;
-    const renderFooter = renderDescription || renderErrorMessage || renderCharacterCount;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid,
+      characterCount: !hideCharacterCount && maxGraphemeCount !== undefined,
+    });
 
     return (
       <SeedField.Root
@@ -82,7 +86,7 @@ export const TextField = React.forwardRef<TextFieldRootRef, TextFieldProps>(
         invalid={invalid}
         readOnly={readOnly}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -100,15 +104,15 @@ export const TextField = React.forwardRef<TextFieldRootRef, TextFieldProps>(
           {suffix != null ? <SeedTextField.SuffixText>{suffix}</SeedTextField.SuffixText> : null}
           {suffixIcon ? <SeedTextField.SuffixIcon icon={suffixIcon} /> : null}
         </SeedTextField.Root>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedField.ErrorMessage>{errorMessage}</SeedField.ErrorMessage>
             ) : null}
-            {renderCharacterCount ? <SeedField.CharacterCount {...counterProps} /> : null}
+            {slots.characterCount ? <SeedField.CharacterCount {...counterProps} /> : null}
           </SeedField.Footer>
         ) : null}
       </SeedField.Root>

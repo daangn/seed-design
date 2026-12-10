@@ -3,6 +3,7 @@ import {
   PrefixIcon,
   Select as SeedSelect,
   VisuallyHidden,
+  resolveFieldSlots,
 } from "@seed-design/react";
 import {
   IconCheckmarkFatFill,
@@ -44,10 +45,13 @@ export const SelectRoot = ({
   children,
   ...props
 }: SelectRootProps) => {
-  const renderHeader = label || indicator;
-  const renderDescription = !!description;
-  const renderErrorMessage = errorMessage && props.invalid;
-  const renderFooter = renderDescription || renderErrorMessage;
+  const slots = resolveFieldSlots({
+    label,
+    indicator,
+    description,
+    errorMessage,
+    invalid: props.invalid,
+  });
 
   if (process.env.NODE_ENV !== "production" && !label) {
     console.warn(
@@ -64,7 +68,7 @@ export const SelectRoot = ({
       name={props.name}
       ref={fieldRef}
     >
-      {renderHeader && (
+      {slots.header && (
         <SeedField.Header>
           <SeedField.Label weight={labelWeight}>
             {label}
@@ -78,17 +82,17 @@ export const SelectRoot = ({
         {children}
         <SeedSelect.HiddenSelect {...hiddenSelectProps} />
       </SeedSelect.Root>
-      {renderFooter && (
+      {slots.footer && (
         <SeedField.Footer>
-          {renderDescription &&
-            (renderErrorMessage ? (
-              <VisuallyHidden asChild>
-                <SeedField.Description>{description}</SeedField.Description>
-              </VisuallyHidden>
-            ) : (
+          {slots.description === "visible" && (
+            <SeedField.Description>{description}</SeedField.Description>
+          )}
+          {slots.description === "assistive" && (
+            <VisuallyHidden asChild>
               <SeedField.Description>{description}</SeedField.Description>
-            ))}
-          {renderErrorMessage && (
+            </VisuallyHidden>
+          )}
+          {slots.errorMessage && (
             <SeedField.ErrorMessage>
               <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
               {errorMessage}

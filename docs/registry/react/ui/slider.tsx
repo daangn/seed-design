@@ -5,6 +5,7 @@ import {
   Slider as SeedSlider,
   Field as SeedField,
   VisuallyHidden,
+  resolveFieldSlots,
   PrefixIcon,
 } from "@seed-design/react";
 import * as React from "react";
@@ -76,10 +77,13 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
   ) => {
     const values = props.values ?? props.defaultValues;
 
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && props.invalid;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: props.invalid,
+    });
 
     if (
       process.env.NODE_ENV !== "production" &&
@@ -100,7 +104,7 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         readOnly={props.readOnly}
         ref={fieldRef}
       >
-        {renderHeader && (
+        {slots.header && (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -164,17 +168,17 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
             </SeedSlider.Markers>
           )}
         </SeedSlider.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedField.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedField.Description>{description}</SeedField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedField.Description>{description}</SeedField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedField.Description>{description}</SeedField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

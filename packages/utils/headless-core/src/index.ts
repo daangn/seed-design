@@ -101,6 +101,13 @@ export {
 } from "./toggle";
 
 export {
+  resolveFieldSlots,
+  type FieldDescriptionSlot,
+  type FieldSlots,
+  type FieldSlotsInput,
+} from "./fieldSlots";
+
+export {
   createChoice,
   createPresence,
   createSelection,

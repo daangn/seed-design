@@ -2,6 +2,7 @@ import * as React from "@lynx-js/react";
 import {
   Field as SeedField,
   SegmentedTextInput as SeedSegmentedTextInput,
+  resolveFieldSlots,
 } from "@seed-design/lynx-react";
 
 type SegmentedTextInputRootRef = React.ComponentRef<typeof SeedSegmentedTextInput.Root>;
@@ -103,10 +104,7 @@ export const ResidentNumberField = React.forwardRef<
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderDescription = description != null && !(invalid && errorMessage != null);
-    const renderErrorMessage = invalid && errorMessage != null;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({ label, indicator, description, errorMessage, invalid });
 
     return (
       <SeedField.Root
@@ -116,7 +114,7 @@ export const ResidentNumberField = React.forwardRef<
         invalid={invalid}
         readOnly={readOnly}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -128,12 +126,12 @@ export const ResidentNumberField = React.forwardRef<
           </SeedField.Header>
         ) : null}
         <ResidentNumberInput ref={ref} {...otherProps} />
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedField.ErrorMessage>{errorMessage}</SeedField.ErrorMessage>
             ) : null}
           </SeedField.Footer>

@@ -1,5 +1,9 @@
 import * as React from "@lynx-js/react";
-import { Field as SeedField, Slider as SeedSlider } from "@seed-design/lynx-react";
+import {
+  Field as SeedField,
+  Slider as SeedSlider,
+  resolveFieldSlots,
+} from "@seed-design/lynx-react";
 
 type SliderRootRef = React.ComponentRef<typeof SeedSlider.Root>;
 type FieldRootRef = React.ComponentRef<typeof SeedField.Root>;
@@ -81,10 +85,7 @@ export const Slider = React.forwardRef<SliderRootRef, SliderProps>(
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = invalid === true && errorMessage != null;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({ label, indicator, description, errorMessage, invalid });
     const thumbCount = Math.max(values?.length ?? defaultValues?.length ?? 1, 1);
     const defaultAccessibilityLabel = typeof label === "string" ? () => label : undefined;
 
@@ -106,7 +107,7 @@ export const Slider = React.forwardRef<SliderRootRef, SliderProps>(
         invalid={invalid}
         readOnly={readOnly}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -177,12 +178,12 @@ export const Slider = React.forwardRef<SliderRootRef, SliderProps>(
             </SeedSlider.Markers>
           ) : null}
         </SeedSlider.Root>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedField.ErrorMessage>{errorMessage}</SeedField.ErrorMessage>
             ) : null}
           </SeedField.Footer>

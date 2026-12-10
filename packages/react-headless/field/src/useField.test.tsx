@@ -43,6 +43,7 @@ const FieldInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputEle
     );
   },
 );
+
 FieldInput.displayName = "FieldInput";
 
 const _FieldTextarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
@@ -62,6 +63,7 @@ const _FieldTextarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HT
     );
   },
 );
+
 _FieldTextarea.displayName = "FieldTextarea";
 
 interface TestFieldProps extends FieldRootProps {
@@ -86,6 +88,7 @@ const Field = forwardRef<HTMLDivElement, TestFieldProps>(
     );
   },
 );
+
 Field.displayName = "Field";
 
 describe("Field components", () => {
@@ -137,6 +140,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       expect(input).toHaveAttribute("aria-invalid", "true");
@@ -148,6 +152,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       expect(input).toHaveAttribute("aria-required", "true");
@@ -159,6 +164,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       // this is intentional
@@ -171,6 +177,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const label = getByTestId("field-label");
       const input = getByTestId("field-input");
 
@@ -185,6 +192,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const label = getByTestId("field-label");
       const input = getByTestId("field-input");
 
@@ -198,6 +206,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const description = getByTestId("field-description");
       const input = getByTestId("field-input");
 
@@ -227,6 +236,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const description = getByTestId("field-description");
       const errorMessage = getByTestId("field-error-message");
       const input = getByTestId("field-input");
@@ -342,11 +352,13 @@ describe("Field components", () => {
       });
 
       await user.hover(input);
+
       [root, input, label, description, errorMessage].forEach((element) => {
         expect(element).toHaveAttribute("data-hover", "");
       });
 
       await user.unhover(input);
+
       [root, input, label, description, errorMessage].forEach((element) => {
         expect(element).not.toHaveAttribute("data-hover");
       });
@@ -370,11 +382,13 @@ describe("Field components", () => {
       });
 
       fireEvent.pointerDown(input);
+
       [root, input, label, description, errorMessage].forEach((element) => {
         expect(element).toHaveAttribute("data-active", "");
       });
 
       fireEvent.pointerUp(input);
+
       [root, input, label, description, errorMessage].forEach((element) => {
         expect(element).not.toHaveAttribute("data-active");
       });
@@ -401,12 +415,14 @@ describe("Field components", () => {
 
       await user.hover(input);
       fireEvent.pointerDown(input);
+
       allElements.forEach((element) => {
         expect(element).toHaveAttribute("data-hover", "");
         expect(element).toHaveAttribute("data-active", "");
       });
 
       fireEvent.pointerLeave(input);
+
       allElements.forEach((element) => {
         expect(element).not.toHaveAttribute("data-hover");
         expect(element).not.toHaveAttribute("data-active");
@@ -432,11 +448,13 @@ describe("Field components", () => {
       });
 
       await user.click(input);
+
       allElements.forEach((element) => {
         expect(element).toHaveAttribute("data-focus", "");
       });
 
       await user.tab();
+
       allElements.forEach((element) => {
         expect(element).not.toHaveAttribute("data-focus");
       });
@@ -450,6 +468,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       expect(input).toBeDisabled();
@@ -462,6 +481,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input") as HTMLInputElement;
 
       await user.type(input, "test");
@@ -474,6 +494,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const root = getByTestId("field-root");
       const input = getByTestId("field-input");
 
@@ -493,6 +514,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       expect(input).toHaveAttribute("readonly");
@@ -504,6 +526,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input") as HTMLInputElement;
 
       await user.type(input, "test");
@@ -516,6 +539,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       await user.click(input);
@@ -530,6 +554,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
 
       expect(input).toHaveAttribute("name", "custom-name");
@@ -546,6 +571,7 @@ describe("Field components", () => {
           </Field>
         </>,
       );
+
       const inputs = getAllByTestId("field-input");
 
       expect(inputs[0]).toHaveAttribute("name");
@@ -561,6 +587,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const root = getByTestId("field-root");
       const input = getByTestId("field-input");
 
@@ -582,6 +609,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const input = getByTestId("field-input");
       const root = getByTestId("field-root");
 
@@ -604,6 +632,7 @@ describe("Field components", () => {
           <FieldInput />
         </Field>,
       );
+
       const root = getByTestId("field-root");
       const input = getByTestId("field-input");
 

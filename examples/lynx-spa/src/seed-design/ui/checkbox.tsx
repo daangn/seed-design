@@ -1,7 +1,11 @@
 import * as React from "@lynx-js/react";
 import IconCheckmarkFatFill from "@karrotmarket/lynx-monochrome-icon/IconCheckmarkFatFill";
 import IconMinusFatFill from "@karrotmarket/lynx-monochrome-icon/IconMinusFatFill";
-import { Checkbox as SeedCheckbox, Field as SeedField } from "@seed-design/lynx-react";
+import {
+  Checkbox as SeedCheckbox,
+  Field as SeedField,
+  resolveFieldSlots,
+} from "@seed-design/lynx-react";
 
 type FieldRootRef = React.ComponentRef<typeof SeedField.Root>;
 
@@ -86,14 +90,17 @@ export const CheckboxGroup = React.forwardRef<FieldRootRef, CheckboxGroupProps>(
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = errorMessage != null;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: errorMessage != null,
+    });
 
     return (
       <SeedField.Root ref={ref} {...fieldProps}>
-        {renderHeader ? (
+        {slots.header ? (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -105,12 +112,12 @@ export const CheckboxGroup = React.forwardRef<FieldRootRef, CheckboxGroupProps>(
           </SeedField.Header>
         ) : null}
         <SeedCheckbox.Group>{children}</SeedCheckbox.Group>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedField.Description>{description}</SeedField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedField.ErrorMessage>{errorMessage}</SeedField.ErrorMessage>
             ) : null}
           </SeedField.Footer>
