@@ -11,8 +11,11 @@ export type Schedule = (callback: () => void, ms: number) => () => void;
 
 /** @internal */
 export interface PresenceConfig {
-  /** Settles the exit this long after `scheduleExitFallback` when no exit end signal arrives. */
-  exitFallbackMs: number;
+  /**
+   * Settles the exit this long after `scheduleExitFallback` when no exit end signal arrives. Without
+   * it, `scheduleExitFallback` needs an explicit `ms`.
+   */
+  exitFallbackMs?: number;
   schedule: Schedule;
 }
 
@@ -35,10 +38,11 @@ export interface PresenceApi {
   /** Unmounts without waiting for the exit animation. Returns `false` while open. */
   unmount: () => boolean;
   /**
-   * Settles the current exit after `exitFallbackMs` unless it settles first. Call after commit while
-   * `leaving` and call the returned function on cleanup. Does nothing without a config.
+   * Settles the current exit after `ms` (default `exitFallbackMs`) unless it settles first. Call after
+   * commit while `leaving` and call the returned function on cleanup. Does nothing without a config
+   * or a wait time.
    */
-  scheduleExitFallback: () => () => void;
+  scheduleExitFallback: (ms?: number) => () => void;
 }
 
 const NOOP = () => {};
@@ -91,13 +95,13 @@ export function createPresence<Of extends string>(
           set({ phase: "left", mounted: false });
           return true;
         },
-        scheduleExitFallback: () => {
+        scheduleExitFallback: (ms = config?.exitFallbackMs) => {
           const { phase, openEpoch } = context.get();
-          if (!config || phase !== "leaving") return NOOP;
+          if (!config || ms === undefined || phase !== "leaving") return NOOP;
 
           return config.schedule(() => {
             settle(openEpoch);
-          }, config.exitFallbackMs);
+          }, ms);
         },
       };
     },

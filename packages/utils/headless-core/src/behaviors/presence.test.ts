@@ -102,6 +102,14 @@ describe("createPresence", () => {
     expect(snapshot()).toEqual({ mounted: false, phase: "left", openEpoch: 0 });
   });
 
+  it("waits the given ms instead of exitFallbackMs", () => {
+    const { api, scheduler } = setup({ defaultOpen: true });
+
+    api.setOpen(false);
+    api.scheduleExitFallback(350);
+    expect(scheduler.tasks.map((task) => task.ms)).toEqual([350]);
+  });
+
   it("schedules no fallback unless leaving and stops a cancelled one", () => {
     const { api, scheduler, snapshot } = setup({ defaultOpen: true });
 
