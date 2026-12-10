@@ -6,9 +6,7 @@ export interface SwitchPrimitiveOptions {
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
-  /** Web only. */
   invalid?: boolean;
-  /** Web only. */
   required?: boolean;
 }
 

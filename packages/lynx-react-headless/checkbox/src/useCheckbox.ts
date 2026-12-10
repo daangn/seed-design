@@ -1,6 +1,7 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { checkboxPrimitive } from "@seed-design/headless-core";
+import { checkboxPrimitive, inheritField } from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
@@ -43,7 +44,7 @@ export interface UseCheckboxProps
     > {
   /**
    * When `true`, blocks press, user tap handlers, and `onCheckedChange`, and defaults
-   * `accessibility-traits` to `"disabled"`.
+   * `accessibility-traits` to `"disabled"`. Inherits from the enclosing `FieldRoot` via `inheritField`.
    * @default false
    */
   disabled?: boolean;
@@ -118,12 +119,16 @@ export function useCheckbox(props: UseCheckboxProps = {}): UseCheckboxReturn {
     ...partProps
   } = props;
 
+  const fieldState = inheritField(useFieldContext({ strict: false }), { disabled });
+
   const root = checkboxParts.useRoot({
     checked,
     defaultChecked,
     onCheckedChange,
     indeterminate,
-    disabled,
+    disabled: fieldState.disabled,
+    invalid: fieldState.invalid,
+    required: fieldState.required,
   });
 
   const {

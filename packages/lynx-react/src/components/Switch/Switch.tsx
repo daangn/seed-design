@@ -130,13 +130,13 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     console.warn("SwitchRoot: `accessibility-label` is required when children have no text.");
   }
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
+    disabled: api.disabled,
     onTouchStart: bindtouchstart,
     onTouchEnd: bindtouchend,
     onTouchCancel: bindtouchcancel,
   });
 
-  const rootClassName = switchStyle({ ...switchVariantProps, disabled }).root;
+  const rootClassName = switchStyle({ ...switchVariantProps, disabled: api.disabled }).root;
 
   const contextValue = React.useMemo<StyledSwitchContextValue>(
     () => ({ ...api, switchVariantProps, switchmarkVariantProps, scaleFeedbackTargetProps }),

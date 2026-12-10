@@ -66,6 +66,7 @@ describe("Select", () => {
       const { queryByTestId } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("static-icon")).toBeInTheDocument();
     });
@@ -80,6 +81,7 @@ describe("Select", () => {
       const { queryByTestId } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} defaultValue={["apple"]} />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("apple-icon")).toBeInTheDocument();
       expect(queryByTestId("static-icon")).not.toBeInTheDocument();
@@ -95,6 +97,7 @@ describe("Select", () => {
       const { queryByTestId } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} defaultValue={["banana"]} />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("static-icon")).toBeInTheDocument();
     });
@@ -109,6 +112,7 @@ describe("Select", () => {
       const { queryByTestId } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} defaultValue={["ghost"]} />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("static-icon")).toBeInTheDocument();
     });
@@ -121,6 +125,7 @@ describe("Select", () => {
           defaultValue={["apple", "cherry"]}
         />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("static-icon")).toBeInTheDocument();
       expect(queryByTestId("apple-icon")).not.toBeInTheDocument();
@@ -135,6 +140,7 @@ describe("Select", () => {
           defaultValue={["cherry"]}
         />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("cherry-icon")).toBeInTheDocument();
       expect(queryByTestId("static-icon")).not.toBeInTheDocument();
@@ -144,6 +150,7 @@ describe("Select", () => {
       const { getByRole, getByTestId } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} defaultValue={["apple"]} />,
       );
+
       await waitForPositioning();
       expect(getByTestId("apple-icon")).toHaveAttribute("aria-hidden", "true");
       expect(getByRole("combobox", { name: "Fruit" })).toBeInTheDocument();
@@ -153,6 +160,7 @@ describe("Select", () => {
       const { queryByTestId, rerender } = render(
         <TestSelect staticIcon={<svg data-testid="static-icon" />} value={["apple"]} />,
       );
+
       await waitForPositioning();
       expect(queryByTestId("apple-icon")).toBeInTheDocument();
       expect(queryByTestId("static-icon")).not.toBeInTheDocument();
@@ -174,6 +182,7 @@ describe("Select", () => {
       const { getByTestId } = render(
         <TestSelect disabled staticIcon={<svg data-testid="static-icon" />} />,
       );
+
       await waitForPositioning();
       expect(getByTestId("static-icon")).toHaveAttribute("data-disabled");
     });
@@ -262,6 +271,7 @@ describe("Select", () => {
           </SelectPositioner>
         </SelectRoot>,
       );
+
       await waitForPositioning();
       expect(getByTestId("override-icon")).toBeInTheDocument();
       expect(queryByTestId("ctx-icon")).not.toBeInTheDocument();
@@ -294,6 +304,7 @@ describe("Select", () => {
           </SelectPositioner>
         </SelectRoot>,
       );
+
       await waitForPositioning();
       expect(getByTestId("apple-row-icon")).toHaveAttribute("data-disabled");
       expect(getByTestId("apple-body")).toHaveAttribute("data-disabled");
@@ -421,6 +432,7 @@ describe("Select", () => {
   describe("SelectTrigger accessibility warning", () => {
     it("warns when there is no Field and no aria-label", async () => {
       const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
       render(
         <SelectRoot>
           <SelectTrigger>
@@ -433,6 +445,7 @@ describe("Select", () => {
           </SelectPositioner>
         </SelectRoot>,
       );
+
       await waitForPositioning();
 
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("SelectTrigger"));
@@ -446,6 +459,86 @@ describe("Select", () => {
 
       expect(warn).not.toHaveBeenCalled();
       warn.mockRestore();
+    });
+  });
+
+  describe("Field inheritance", () => {
+    function renderFieldSelect(
+      props: SelectRootProps,
+      field?: React.ComponentProps<typeof FieldRoot>,
+    ) {
+      const { getByRole } = render(
+        field ? (
+          <FieldRoot {...field}>
+            <TestSelect {...props} />
+          </FieldRoot>
+        ) : (
+          <TestSelect {...props} />
+        ),
+      );
+
+      return { trigger: getByRole("combobox") };
+    }
+
+    function expectState(
+      { trigger }: ReturnType<typeof renderFieldSelect>,
+      state: { disabled: boolean; readOnly: boolean; invalid: boolean; required: boolean },
+    ) {
+      expect((trigger as HTMLButtonElement).disabled).toBe(state.disabled);
+      expect(trigger.getAttribute("aria-readonly")).toBe(state.readOnly ? "true" : null);
+      expect(trigger).toHaveAttribute("aria-invalid", String(state.invalid));
+      expect(trigger).toHaveAttribute("aria-required", String(state.required));
+    }
+
+    it("inherits disabled, readOnly, invalid, and required from Field", async () => {
+      const rendered = renderFieldSelect(
+        {},
+        { disabled: true, readOnly: true, invalid: true, required: true },
+      );
+
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: true, required: true });
+    });
+
+    it("applies control-only states inside a default Field", async () => {
+      const rendered = renderFieldSelect(
+        { disabled: true, readOnly: true, invalid: true, required: true },
+        {},
+      );
+
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: true, required: true });
+    });
+
+    it("combines disabled and readOnly with OR and lets explicit invalid and required win", async () => {
+      const rendered = renderFieldSelect(
+        { disabled: false, readOnly: false, invalid: false, required: false },
+        { disabled: true, readOnly: true, invalid: true, required: true },
+      );
+
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: false, required: false });
+    });
+
+    it("keeps its own states outside a Field", async () => {
+      const rendered = renderFieldSelect({});
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: false, readOnly: false, invalid: false, required: false });
+    });
+
+    it("does not open from a readOnly Field", async () => {
+      const { trigger } = renderFieldSelect({}, { readOnly: true });
+      await waitForPositioning();
+
+      await act(async () => {
+        trigger.click();
+      });
+
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
   });
 });

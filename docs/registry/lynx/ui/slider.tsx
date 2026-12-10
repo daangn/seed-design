@@ -124,9 +124,6 @@ export const Slider = React.forwardRef<SliderRootRef, SliderProps>(
           max={max}
           values={values}
           defaultValues={defaultValues}
-          disabled={disabled}
-          invalid={invalid}
-          readOnly={readOnly}
           getAccessibilityLabel={getAccessibilityLabel ?? defaultAccessibilityLabel}
           {...rootProps}
         >

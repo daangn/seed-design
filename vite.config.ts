@@ -380,6 +380,11 @@ export default defineConfig({
           "packages/react-headless/progress/**",
           "packages/lynx-react-headless/quantity-picker/**",
           "packages/lynx-react-headless/progress/**",
+          "packages/react/src/utils/useInheritedFieldState.ts",
+          "packages/react/src/components/Checkbox/**",
+          "packages/react/src/components/Switch/**",
+          "packages/react/src/components/Select/**",
+          "packages/react/src/components/Slider/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

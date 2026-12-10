@@ -8,13 +8,16 @@ import { withScaleFeedback } from "../../utils/withScaleFeedback";
 import React from "react";
 import clsx from "clsx";
 import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsProps";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 
 const { withContext, ClassNamesProvider } = createSlotRecipeContext(switchStyle);
+
 const {
   withContext: withControlContext,
   PropsProvider: ControlPropsProvider,
   withProvider: withControlProvider,
 } = createSlotRecipeContext(switchmark);
+
 const withStateProps = createWithStateProps([useSwitchContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -25,26 +28,34 @@ export interface SwitchRootProps
 export interface SwitchRootPrimitiveProps extends SwitchPrimitive.RootProps {}
 
 export const SwitchRoot = Object.assign(
-  React.forwardRef<HTMLLabelElement, SwitchRootProps>(({ className, ...props }, ref) => {
-    const [{ switch: switchVariantProps, switchmark: switchmarkVariantProps }, otherProps] =
-      splitMultipleVariantsProps(props, { switchmark, switch: switchStyle });
+  React.forwardRef<HTMLLabelElement, SwitchRootProps>(
+    ({ className, disabled, invalid, required, ...props }, ref) => {
+      const [{ switch: switchVariantProps, switchmark: switchmarkVariantProps }, otherProps] =
+        splitMultipleVariantsProps(props, { switchmark, switch: switchStyle });
 
-    const classNames = switchStyle(switchVariantProps);
+      const fieldState = useInheritedFieldState({ disabled, invalid, required });
 
-    return (
-      <ControlPropsProvider value={switchmarkVariantProps}>
-        <ClassNamesProvider value={classNames}>
-          <SwitchPrimitive.Root
-            ref={ref}
-            className={clsx(classNames.root, className)}
-            {...otherProps}
-          />
-        </ClassNamesProvider>
-      </ControlPropsProvider>
-    );
-  }),
+      const classNames = switchStyle(switchVariantProps);
+
+      return (
+        <ControlPropsProvider value={switchmarkVariantProps}>
+          <ClassNamesProvider value={classNames}>
+            <SwitchPrimitive.Root
+              ref={ref}
+              className={clsx(classNames.root, className)}
+              disabled={fieldState.disabled}
+              invalid={fieldState.invalid}
+              required={fieldState.required}
+              {...otherProps}
+            />
+          </ClassNamesProvider>
+        </ControlPropsProvider>
+      );
+    },
+  ),
   { Primitive: SwitchPrimitive.Root },
 );
+
 SwitchRoot.displayName = "SwitchRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////

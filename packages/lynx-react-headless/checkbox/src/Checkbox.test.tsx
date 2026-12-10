@@ -5,6 +5,7 @@ import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library"
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
 import { Checkbox, useCheckboxContext } from "./index.js";
+import { FieldRoot, type FieldRootProps } from "@seed-design/lynx-react-field";
 
 function root() {
   const node = elementTree.root?.querySelector<HTMLElement>(".checkbox");
@@ -314,5 +315,62 @@ describe("Checkbox render scenarios", () => {
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap disabled");
     expect(root()).toHaveTextContent("checked=false");
     await expectRenderSnapshot(() => view.rerender(<Example />), "enable");
+  });
+});
+
+describe("Checkbox Field inheritance", () => {
+  function renderInField(props: Checkbox.RootProps, field?: FieldRootProps) {
+    const checkbox = (
+      <Checkbox.Root className="checkbox" {...props}>
+        <State />
+      </Checkbox.Root>
+    );
+
+    render(field ? <FieldRoot {...field}>{checkbox}</FieldRoot> : checkbox, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+  }
+
+  it("inherits disabled from Field and blocks taps", async () => {
+    const onCheckedChange = rs.fn();
+    renderInField({ onCheckedChange }, { disabled: true });
+    await waitSchedule();
+
+    expect(root()).toHaveTextContent("disabled=true");
+    expect(root()).toHaveAttribute("accessibility-traits", "disabled");
+
+    fireEvent.tap(root(), {});
+    await waitSchedule();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it("applies control-only disabled inside a default Field", () => {
+    renderInField({ disabled: true }, {});
+
+    expect(root()).toHaveTextContent("disabled=true");
+  });
+
+  it("stays disabled when the control passes disabled={false} inside a disabled Field", () => {
+    renderInField({ disabled: false }, { disabled: true });
+
+    expect(root()).toHaveTextContent("disabled=true");
+  });
+
+  it("ignores Field readOnly, invalid and required, which have no Checkbox surface", async () => {
+    const onCheckedChange = rs.fn();
+    renderInField({ onCheckedChange }, { readOnly: true, invalid: true, required: true });
+    await waitSchedule();
+
+    expect(root()).toHaveTextContent("disabled=false");
+    fireEvent.tap(root(), {});
+    await waitSchedule();
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+  });
+
+  it("keeps its own disabled outside a Field", () => {
+    renderInField({});
+
+    expect(root()).toHaveTextContent("disabled=false");
   });
 });
