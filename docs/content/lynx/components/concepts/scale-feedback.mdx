@@ -141,13 +141,13 @@ Scale은 `Element.animate()`로 실행하므로 target에 선언된 색상 trans
 
 기본적으로 Scale Feedback은 손가락이 닿는 즉시 시작합니다. 그래서 스크롤을 시작하려고 카드를 짚거나 목록 항목을 빠르게 탭할 때도 축소가 보입니다. iOS 네이티브 스크롤 뷰는 콘텐츠 터치를 잠시 늦춰(`delaysContentTouches`) 이런 경우를 거르지만, Lynx는 터치를 즉시 전달하므로 이 동작이 없습니다.
 
-`SeedProvider`의 `scaleFeedbackDelay`(ms)를 넘기면 `scroll-view`나 `list` 안에 있는 Scale Feedback만 그 시간만큼 늦게 시작합니다. 스크롤 영역 밖의 버튼은 값이 있어도 즉시 시작하므로, 앱 루트의 `SeedProvider`에 한 번 넘기면 됩니다. 권장 값은 `150`입니다.
+`SeedProvider`의 `pressDelay`(ms)를 넘기면 `scroll-view`나 `list` 안에 있는 Scale Feedback만 그 시간만큼 늦게 시작합니다. 스크롤 영역 밖의 버튼은 값이 있어도 즉시 시작하므로, 앱 루트의 `SeedProvider`에 한 번 넘기면 됩니다. 권장 값은 `150`입니다.
 
 ```tsx
 import { SeedProvider } from "@seed-design/lynx-react";
 
 function App() {
-  return <SeedProvider scaleFeedbackDelay={150}>{/* ... */}</SeedProvider>;
+  return <SeedProvider pressDelay={150}>{/* ... */}</SeedProvider>;
 }
 ```
 
@@ -166,7 +166,7 @@ function App() {
 - `useScaleFeedback`의 `onTouchStart`·`onTouchEnd`·`onTouchCancel`은 지연과 관계없이 바로 실행됩니다.
 - `useScaleFeedback`과 `ScaleFeedback`을 직접 쓴 요소도 같은 값을 따릅니다.
 - 스크롤 영역은 Scale Feedback target의 조상 중 `scroll-view`·`list`가 있는지로 판단합니다.
-- 생략하면 바깥 `SeedProvider`의 값을 이어받고, 없거나 `0`이면 즉시 시작합니다. 특정 스크롤 영역만 즉시 시작하게 하려면 그 영역을 `scaleFeedbackDelay={0}`인 `SeedProvider`로 감싸세요.
+- 생략하면 바깥 `SeedProvider`의 값을 이어받고, 없거나 `0`이면 즉시 시작합니다. 특정 스크롤 영역만 즉시 시작하게 하려면 그 영역을 `pressDelay={0}`인 `SeedProvider`로 감싸세요.
 
 ## disabled, loading, 중첩 target
 

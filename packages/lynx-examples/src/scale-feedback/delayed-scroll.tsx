@@ -25,7 +25,7 @@ export default function Example() {
 
   // 지연은 scroll-view 안에서만 걸린다. 스크롤 밖의 SegmentedControl은 같은 값 아래에서도 즉시 축소된다.
   return (
-    <SeedProvider scaleFeedbackDelay={Number(delay)}>
+    <SeedProvider pressDelay={Number(delay)}>
       <view className="scale-feedback-example scale-feedback-example--fill-width">
         <SegmentedControl
           value={delay}

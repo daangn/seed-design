@@ -4,8 +4,7 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { PreferredMotionContext, type PreferredMotion } from "./PreferredMotionContext";
 import { ScaleFeedback } from "./ScaleFeedback";
-import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext";
-import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
+import { PressDelayContext, ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 
 beforeEach(() => {
   const mainThread = lynxTestingEnv.mainThread.globalThis;
@@ -50,7 +49,7 @@ function Example({
 
   return (
     <PreferredMotionContext.Provider value={preferredMotion}>
-      <ScaleFeedbackDelayContext.Provider value={delay}>
+      <PressDelayContext.Provider value={delay}>
         {inScrollView ? (
           <ScrollContainerContext.Provider value={true}>
             <scroll-view>{feedback}</scroll-view>
@@ -58,7 +57,7 @@ function Example({
         ) : (
           feedback
         )}
-      </ScaleFeedbackDelayContext.Provider>
+      </PressDelayContext.Provider>
     </PreferredMotionContext.Provider>
   );
 }

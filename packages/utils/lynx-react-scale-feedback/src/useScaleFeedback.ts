@@ -47,7 +47,7 @@ export interface UseScaleFeedbackOptions {
 
 export interface ScaleFeedbackTriggerProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
-  /** Present only while `SeedProvider` sets `scaleFeedbackDelay`; cancels the delayed press on movement. */
+  /** Present only while `SeedProvider` sets `pressDelay`; cancels the delayed press on movement. */
   "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
   "main-thread:bindtouchcancel": MainThreadTouchHandler;
@@ -273,7 +273,7 @@ function useMainThreadCallback(callback: (() => void) | undefined) {
  * disables scaling.
  *
  * The press follows `useMainThreadPress` from `@seed-design/lynx-react-use-press-tap`:
- * with `scaleFeedbackDelay` on `SeedProvider`, a press inside a `scroll-view` or
+ * with `pressDelay` on `SeedProvider`, a press inside a `scroll-view` or
  * `list` starts after the delay, movement cancels it, and a tap released earlier
  * plays a short press. Touch callbacks always run immediately.
  */

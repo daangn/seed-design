@@ -3,7 +3,7 @@
 "@seed-design/lynx-react-scale-feedback": minor
 ---
 
-`SeedProvider`에 `scaleFeedbackDelay` prop을 추가합니다. iOS `delaysContentTouches`처럼, `scroll-view`나 `list` 안에 있는 Scale Feedback을 지정한 시간(ms)만큼 누른 뒤에 시작합니다. 스크롤 영역 밖의 Scale Feedback은 값이 있어도 즉시 시작합니다.
+`SeedProvider`에 `pressDelay` prop을 추가합니다. iOS `delaysContentTouches`처럼, `scroll-view`나 `list` 안에 있는 Scale Feedback을 지정한 시간(ms)만큼 누른 뒤에 시작합니다. 스크롤 영역 밖의 Scale Feedback은 값이 있어도 즉시 시작합니다.
 
 - 지연 시간 전에 손을 떼면 짧게 축소했다가 돌아옵니다.
 - 지연 시간 전에 10px 넘게 움직이면 축소하지 않고, 축소가 시작된 뒤 10px 넘게 움직이면 `scale(1)`로 돌아갑니다.

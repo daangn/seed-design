@@ -7,9 +7,9 @@ import {
 } from "@lynx-js/react";
 import {
   PreferredMotionContext,
-  ScaleFeedbackDelayContext,
   type PreferredMotion,
 } from "@seed-design/lynx-react-scale-feedback";
+import { PressDelayContext } from "@seed-design/lynx-react-use-press-tap";
 import {
   SafeAreaContext,
   useStableSafeAreaInsets,
@@ -52,7 +52,7 @@ export interface SeedContextValue {
    * 움직이면 되돌린다. 스크롤 영역 밖은 즉시 시작한다. 권장 값은 `150`이다. 눌림 색(`:active`)은 늦추지 않는다.
    * 생략하면 바깥 값을 이어받고, 없거나 `0`이면 즉시 시작한다.
    */
-  scaleFeedbackDelay?: number;
+  pressDelay?: number;
   /** 하위 트리의 safe area inset. 생략하면 `useSafeArea`가 기존 fallback 경로를 쓴다. */
   safeAreaInsets?: SafeAreaInsets;
   /**
@@ -76,7 +76,7 @@ export interface SeedContextValue {
 interface SeedHostValue {
   preferredColorScheme?: SeedContextValue["preferredColorScheme"];
   preferredMotion?: SeedContextValue["preferredMotion"];
-  scaleFeedbackDelay?: number;
+  pressDelay?: number;
   supportsLiquidGlass?: boolean;
   glassEffect?: ResolvedGlassEffect;
 }
@@ -121,7 +121,7 @@ export function SeedProvider({
   colorMode,
   preferredColorScheme,
   preferredMotion,
-  scaleFeedbackDelay,
+  pressDelay,
   safeAreaInsets,
   windowSafeAreaInsets,
   supportsLiquidGlass,
@@ -137,7 +137,7 @@ export function SeedProvider({
 
   const resolvedColorScheme = preferredColorScheme ?? parent.preferredColorScheme;
   const resolvedMotion = preferredMotion ?? parent.preferredMotion;
-  const resolvedScaleFeedbackDelay = scaleFeedbackDelay ?? parent.scaleFeedbackDelay;
+  const resolvedPressDelay = pressDelay ?? parent.pressDelay;
   const resolvedSupportsLiquidGlass = supportsLiquidGlass ?? parent.supportsLiquidGlass;
   // 객체 literal이 렌더마다 새로 와도 context 값이 바뀌지 않도록 정규화한 primitive를 deps로 쓴다.
   const glass = resolveGlassEffect(glassEffect, parent.glassEffect);
@@ -147,7 +147,7 @@ export function SeedProvider({
     () => ({
       preferredColorScheme: resolvedColorScheme,
       preferredMotion: resolvedMotion,
-      scaleFeedbackDelay: resolvedScaleFeedbackDelay,
+      pressDelay: resolvedPressDelay,
       supportsLiquidGlass: resolvedSupportsLiquidGlass,
       glassEffect:
         glassStyle === undefined
@@ -157,7 +157,7 @@ export function SeedProvider({
     [
       resolvedColorScheme,
       resolvedMotion,
-      resolvedScaleFeedbackDelay,
+      resolvedPressDelay,
       resolvedSupportsLiquidGlass,
       glassStyle,
       glassInteractive,
@@ -168,7 +168,7 @@ export function SeedProvider({
   return (
     <SeedContext.Provider value={value}>
       <PreferredMotionContext.Provider value={resolvedMotion}>
-        <ScaleFeedbackDelayContext.Provider value={resolvedScaleFeedbackDelay}>
+        <PressDelayContext.Provider value={resolvedPressDelay}>
           <SafeAreaContext.Provider value={stableSafeAreaInsets ?? parentSafeAreaInsets}>
             <WindowSafeAreaContext.Provider
               value={stableWindowSafeAreaInsets ?? parentWindowSafeAreaInsets}
@@ -178,7 +178,7 @@ export function SeedProvider({
               </ColorModeProvider>
             </WindowSafeAreaContext.Provider>
           </SafeAreaContext.Provider>
-        </ScaleFeedbackDelayContext.Provider>
+        </PressDelayContext.Provider>
       </PreferredMotionContext.Provider>
     </SeedContext.Provider>
   );
@@ -216,7 +216,7 @@ export function useSeedContext(): SeedContextValue {
     () => ({
       preferredColorScheme,
       preferredMotion,
-      scaleFeedbackDelay: host.scaleFeedbackDelay,
+      pressDelay: host.pressDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       supportsLiquidGlass: host.supportsLiquidGlass,
@@ -225,7 +225,7 @@ export function useSeedContext(): SeedContextValue {
     [
       preferredColorScheme,
       preferredMotion,
-      host.scaleFeedbackDelay,
+      host.pressDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       host.supportsLiquidGlass,
