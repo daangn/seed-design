@@ -26,6 +26,7 @@ export function useBottomSheetTrigger(
 ): UseBottomSheetTriggerReturn {
   const { bindtap } = props;
   const { setOpen } = useBottomSheetContext();
+
   const handleTap = useMemoizedFn<TapHandler>((event, instance) => {
     "background only";
     setOpen(true, { reason: "trigger" });

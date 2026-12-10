@@ -2,7 +2,7 @@ import { useMainThreadRef } from "@lynx-js/react";
 import type { MainThread } from "@lynx-js/types";
 import { useSheetDragContext } from "./engine";
 
-// 시트는 목록이 주인을 정할 때까지 claim하지 않으므로, 이 거리는 목록의 판정에만 쓰인다.
+// The sheet does not claim a gesture until the list picks its owner, so only the list's decision uses this distance.
 const SCROLL_DECISION_DISTANCE = 4;
 
 export interface UseBottomSheetScrollHandoffOptions {
@@ -26,7 +26,8 @@ export function useBottomSheetScrollHandoff(
   const { scrollEnabled = true, topThreshold = 0 } = options;
   const { gestureOwnerMTRef: ownerRef } = useSheetDragContext();
   const scrollTopMTRef = useMainThreadRef(0);
-  // 이 목록이 `pending`으로 둔 제스처의 시작 위치다. 다른 자식이 먼저 정한 제스처는 판정하지 않는다.
+
+  // Start position of the gesture this list left `pending`. Gestures another child decided first are not judged.
   const decisionMTRef = useMainThreadRef<{ deciding: boolean; startY: number }>({
     deciding: false,
     startY: 0,
@@ -42,8 +43,9 @@ export function useBottomSheetScrollHandoff(
   function handleTouchStartMT(event: MainThread.TouchEvent) {
     "main thread";
     decisionMTRef.current = { deciding: false, startY: event.detail.y };
-    // 안쪽 자식(드래그 금지 영역)이 이미 정했으면 그대로 둔다.
+    // Keep the owner an inner child (a no-drag area) already picked.
     if (ownerRef!.current !== "none") return;
+
     if (!scrollEnabled) {
       ownerRef!.current = "sheet";
     } else if (scrollTopMTRef.current > topThreshold) {
@@ -57,14 +59,17 @@ export function useBottomSheetScrollHandoff(
   function handleTouchMoveMT(event: MainThread.TouchEvent) {
     "main thread";
     const decision = decisionMTRef.current;
+
     if (decision.deciding && ownerRef!.current === "pending") {
       const deltaY = event.detail.y - decision.startY;
+
       if (Math.abs(deltaY) >= SCROLL_DECISION_DISTANCE) {
         decision.deciding = false;
         ownerRef!.current = deltaY > 0 ? "sheet" : "child";
       }
     }
-    // 바깥 시트는 owner ref가 달라 이 판정을 모른다. 목록이 받은 이동은 바깥 시트로 올려 보내지 않는다.
+
+    // An outer sheet has its own owner ref and does not see this decision, so moves the list took do not bubble to it.
     if (ownerRef!.current === "child") event.stopPropagation();
   }
 
@@ -99,7 +104,7 @@ export function useBottomSheetNoDrag(): Record<string, unknown> {
 
   function handleTouchMoveMT(event: MainThread.TouchEvent) {
     "main thread";
-    // 시트를 중첩하면 바깥 시트가 이 이동으로 끌리지 않게 한다.
+    // Keep an outer sheet from being dragged by this move when sheets are nested.
     if (ownerRef!.current === "child") event.stopPropagation();
   }
 
