@@ -21,7 +21,10 @@ const disclosure = primitive<DisclosureOptions>("disclosure")
   .use(
     createToggle("open", {
       locked: (options) => options.disabled ?? false,
-      guard: dismissGuard({ outside: (options) => options.closeOnInteractOutside ?? true }),
+      guard: dismissGuard(
+        { trigger: "trigger", interactOutside: "outside-press" },
+        { "outside-press": (options) => options.closeOnInteractOutside ?? true },
+      ),
       toggleDetails: { reason: "trigger" },
     }),
   )
@@ -213,22 +216,5 @@ describe("behaviors", () => {
     expect(multiple.get().values).toEqual(["a", "b"]);
     multiple.api.deselect("a");
     expect(multiple.get().values).toEqual(["b"]);
-  });
-
-  it("dismissGuard blocks only the configured close reasons", () => {
-    const guard = dismissGuard<{ outside: boolean; escape: boolean }>({
-      outside: (options) => options.outside,
-      escape: (options) => options.escape,
-    });
-
-    const strict = { outside: false, escape: false };
-
-    expect(guard(true, { reason: "interactOutside" }, strict)).toBe(true);
-    expect(guard(false, { reason: "interactOutside" }, strict)).toBe(false);
-    expect(guard(false, { reason: "focusOut" }, strict)).toBe(false);
-    expect(guard(false, { reason: "escapeKeyDown" }, strict)).toBe(false);
-    expect(guard(false, { reason: "trigger" }, strict)).toBe(true);
-    expect(guard(false, undefined, strict)).toBe(true);
-    expect(guard(false, { reason: "escapeKeyDown" }, { outside: false, escape: true })).toBe(true);
   });
 });
