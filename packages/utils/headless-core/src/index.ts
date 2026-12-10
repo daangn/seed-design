@@ -125,6 +125,18 @@ export {
 } from "./menu";
 
 export {
+  selectDismissReasons,
+  selectPrimitive,
+  type SelectContentSlotState,
+  type SelectItemSlotState,
+  type SelectOpenChangeDetails,
+  type SelectOpenChangeReason,
+  type SelectPrimitiveOptions,
+  type SelectPrimitiveState,
+  type SelectTriggerSlotState,
+} from "./select";
+
+export {
   popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,
