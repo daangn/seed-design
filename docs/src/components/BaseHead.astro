@@ -21,7 +21,7 @@ interface Props {
 const { head, viewport = "width=device-width, initial-scale=1" } = Astro.props;
 ---
 
-<style is:inline>@layer theme, base, seed-base, components, seed-components, utilities;</style>
+<style is:inline>@layer properties, theme, base, seed-base, components, seed-components, utilities;</style>
 <script is:inline set:html={rootAttributesBootstrap()} />
 <meta name="viewport" content={viewport} />
 <meta name="color-scheme" content="light dark" />
