@@ -20,7 +20,9 @@ export interface PresenceState {
 export interface PresenceApi {
   /**
    * Reports that the enter or exit animation of `epoch` ended: `entering` becomes `entered`, and
-   * `leaving` becomes `left` and unmounts. Ignored when `epoch` is not the current `openEpoch`.
+   * `leaving` becomes `left` and unmounts. Ignored when `epoch` is not the current `openEpoch`. Call
+   * only for a phase that has been rendered: a settle for an unrendered pending change is kept even if
+   * the controlled owner rejects that change.
    */
   settle: (epoch: number) => boolean;
   /** Unmounts without waiting for the exit animation. Returns `false` while open. */
