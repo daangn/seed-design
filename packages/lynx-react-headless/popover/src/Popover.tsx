@@ -28,9 +28,6 @@ type TapHandler = NonNullable<ViewProps["bindtap"]>;
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type LayoutHandler = NonNullable<ViewProps["bindlayoutchange"]>;
 
-/** How long to wait before unmounting the Positioner when no exit-transition end signal arrives. */
-const EXIT_FALLBACK_MS = 200;
-
 function toPixel(value: number) {
   return `${value}px`;
 }
@@ -391,7 +388,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     flip,
     setPosition,
     resetPosition,
-    finishClose: finishPopoverClose,
   } = api;
 
   const measurementVersionRef = React.useRef(0);
@@ -411,14 +407,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   } | null>(null);
 
   const [widthConstraint, setWidthConstraint] = React.useState<number | null>(null);
-  const closeFinishedRef = React.useRef(false);
-
-  const finishClose = React.useCallback(() => {
-    "background only";
-    if (closeFinishedRef.current) return;
-    closeFinishedRef.current = true;
-    finishPopoverClose();
-  }, [finishPopoverClose]);
 
   const measureIntrinsicSize = React.useCallback(async () => {
     "background only";
@@ -620,23 +608,13 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     };
   }, [isOpenRef, open, openEpoch, measurePosition]);
 
+  const popover = getPopoverInstance(api);
+
   React.useEffect(() => {
     "background only";
-
-    if (open) {
-      closeFinishedRef.current = false;
-      return;
-    }
-
-    if (!mounted) return;
-
-    const timer = setTimeout(() => {
-      "background only";
-      finishClose();
-    }, EXIT_FALLBACK_MS);
-
-    return () => clearTimeout(timer);
-  }, [mounted, open, finishClose]);
+    if (open || !mounted) return;
+    return popover.api.scheduleExitFallback();
+  }, [mounted, open, popover]);
 
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {

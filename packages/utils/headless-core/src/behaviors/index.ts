@@ -2,7 +2,16 @@ export type { ChangeDetailsOf, ControllableOptions, Conventional, OptionAccessor
 
 export { createChoice, type ChoiceApi, type ChoiceSpec } from "./choice";
 export { dismissGuard, type DismissDetails } from "./dismissGuard";
-export { createPresence, type PresenceApi, type PresenceState } from "./presence";
+
+export {
+  createPresence,
+  type PresenceApi,
+  type PresenceConfig,
+  type PresencePhase,
+  type PresenceState,
+  type Schedule,
+} from "./presence";
+
 export { createSelection, selectedKeys, type SelectionApi, type SelectionSpec } from "./selection";
 
 export { createToggle, type ToggleApi, type ToggleSpec } from "./toggle";

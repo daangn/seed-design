@@ -262,11 +262,21 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     setPositionedEpoch(null);
   }, [setPositionSnapshot]);
 
+  // Resets in the same notification as the unmount so both land in one commit, whichever of
+  // `finishClose`, the exit fallback, or an early close unmounts.
+  useEffect(() => {
+    "background only";
+
+    return instance.subscribe(() => {
+      if (!instance.get().mounted) resetPosition();
+    });
+  }, [instance, resetPosition]);
+
   const finishClose = useCallback(() => {
     "background only";
-    if (!api.unmount()) return;
-    resetPosition();
-  }, [api, resetPosition]);
+    if (instance.get().open) return;
+    api.settle(openEpochRef.current);
+  }, [api, instance]);
 
   const setPosition = useCallback(
     (
