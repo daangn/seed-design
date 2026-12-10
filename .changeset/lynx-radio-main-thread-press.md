@@ -12,6 +12,6 @@ The headless `pressed` state of `RadioGroup` items and `SegmentedControl` items 
 - Outside a scroll container, or without a positive `pressDelay`, `pressed` turns on immediately and movement does not cancel it.
 - The Background Thread renders only when `pressed` changes.
 
-`useRadioGroupItem`, `useSegmentedControlItem`, `RadioGroup.Item`, and `SegmentedControl.Item` accept `mainThreadOnPressedChange`, a Main Thread function that follows the same press decision, such as Scale Feedback's `mainThreadOnPressedChange`.
+`useRadioGroupItem`, `useSegmentedControlItem`, `RadioGroup.Item`, and `SegmentedControl.Item` accept `mainThreadOnPressedChange`, a Main Thread function that follows the same press decision, such as Scale Feedback's `mainThreadOnPressedChange`. They also accept `main-thread:bindtouchmove` and run it together with the move cancel.
 
 The styled `RadioGroup.Item`, `Chip.RadioItem`, `List.RadioItem`, `RadioSelectBox.Item`, and `SegmentedControl.Item` already followed the Main Thread decision. They now take `pressed` and Scale Feedback from the headless item hook instead of a second press handler, with no visible change.
