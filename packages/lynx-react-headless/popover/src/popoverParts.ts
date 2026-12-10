@@ -1,18 +1,23 @@
 import { createContext, useContext, type Context } from "@lynx-js/react";
 import { createPresence, popoverPrimitive } from "@seed-design/headless-core";
-import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import { createLynxParts, scheduleTimeout } from "@seed-design/lynx-react-create-parts";
 import type { UsePopoverReturn } from "./usePopover.js";
 
 // Internal module; not exported from the package entry point.
 
+/** How long to wait before unmounting the Positioner when no exit-transition end signal arrives. */
+const EXIT_FALLBACK_MS = 200;
+
 /** Keeps the Positioner mounted until the exit transition ends and counts opens for measurement. */
 export const lynxPopoverPrimitive = popoverPrimitive
   .extend("lynx-popover")
-  .use(createPresence("open"))
+  .use(createPresence("open", { exitFallbackMs: EXIT_FALLBACK_MS, schedule: scheduleTimeout }))
   .define({
     api: ({ presence }) => ({
+      settle: presence.settle,
       /** Returns `false` while open. */
       unmount: presence.unmount,
+      scheduleExitFallback: presence.scheduleExitFallback,
     }),
   });
 
