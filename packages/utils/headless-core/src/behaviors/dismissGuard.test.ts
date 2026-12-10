@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { menuDismissReasons } from "../menu";
 import { popoverDismissReasons } from "../popover";
 import { dismissGuard, type DismissReason } from "./dismissGuard";
 
@@ -209,5 +210,12 @@ describe("public dismiss reason mapping", () => {
     expect(popoverDismissReasons).toEqual(
       PUBLIC_DISMISS_REASONS["React Popover"]!.reasons as typeof popoverDismissReasons,
     );
+  });
+
+  it("matches the table menuPrimitive judges with on both platforms", () => {
+    expect(menuDismissReasons).toEqual({
+      ...PUBLIC_DISMISS_REASONS["React Menu"]!.reasons,
+      ...PUBLIC_DISMISS_REASONS["Lynx Menu"]!.reasons,
+    } as typeof menuDismissReasons);
   });
 });

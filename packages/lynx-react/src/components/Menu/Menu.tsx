@@ -27,9 +27,10 @@ import {
 
 import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useViewport } from "../../hooks/useViewport";
+import { hasExitTransition, type TransitionEndHandler } from "../../utils/exit-transition";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
-import type { LynxHostProps, LynxTextRef, LynxViewProps, LynxViewRef } from "../../types";
+import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { IconSlotProvider, PrefixIcon, SuffixIcon } from "../Icon/Icon";
 import {
@@ -64,7 +65,6 @@ type MenuPublicVariantProps = Omit<MenuVariantProps, "open" | "positioned" | "si
 };
 
 type MenuItemPublicVariantProps = Omit<MenuItemVariantProps, "size" | "disabled" | "pressed">;
-type NativeTransitionHandler = NonNullable<LynxViewProps["bindtransitionend"]>;
 
 interface MenuStyleContextValue {
   classes: MenuClassNames;
@@ -87,15 +87,6 @@ function useMenuItemClassNames(consumer: string): MenuItemClassNames {
   const context = React.useContext(MenuItemClassNamesContext);
   if (!context) throw new Error(`<${consumer}/> must be rendered inside <MenuItem/>.`);
   return context;
-}
-
-function hasExitTransition(event: Parameters<NativeTransitionHandler>[0]): boolean {
-  if (event.target.uid !== event.currentTarget.uid) return false;
-
-  return (
-    event.params.animation_type === "transition-opacity" ||
-    event.params.animation_name === "opacity"
-  );
 }
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -273,7 +264,7 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
   const { classes, size } = useMenuStyle("MenuContent");
   const { open, finishClose } = useMenuContext();
 
-  const handleTransitionEnd = React.useCallback<NativeTransitionHandler>(
+  const handleTransitionEnd = React.useCallback<TransitionEndHandler>(
     (event) => {
       "background only";
       if (!open && hasExitTransition(event)) finishClose();

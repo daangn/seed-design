@@ -8,6 +8,7 @@ describe("HelpBubble close feedback", () => {
     const mainThread = lynxTestingEnv.mainThread.globalThis;
     const systemInfo = mainThread["SystemInfo"];
     mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
+
     return () => {
       mainThread["SystemInfo"] = systemInfo;
     };
@@ -30,10 +31,12 @@ describe("HelpBubble close feedback", () => {
         onTap: () => void;
       }) {
         const userRef = useMainThreadRef(null);
+
         function handleTouch() {
           "main thread";
           runOnBackground(report)(userRef.current !== null);
         }
+
         return (
           <HelpBubbleRoot defaultOpen onOpenChange={onOpenChange}>
             <HelpBubbleCloseButton
@@ -46,13 +49,16 @@ describe("HelpBubble close feedback", () => {
           </HelpBubbleRoot>
         );
       }
+
       const report = rs.fn();
       const onOpenChange = rs.fn();
       const onTap = rs.fn();
+
       const { container } = render(
         <Example report={report} onOpenChange={onOpenChange} onTap={onTap} />,
         { enableMainThread: true, enableBackgroundThread: true },
       );
+
       await waitSchedule();
       const button = container.querySelector<HTMLElement>(".seed-help-bubble__closeButton")!;
       const content = button.querySelector<HTMLElement>(".seed-help-bubble__closeButtonContent")!;
@@ -62,15 +68,18 @@ describe("HelpBubble close feedback", () => {
       fireEvent.touchstart(button, {});
       await waitSchedule();
       expect(report.mock.calls).toEqual([[true]]);
+
       expect([...elementTree.animationMap.values()]).toMatchObject([
         { element: content, keyframes: [expect.anything(), { transform: "scale(0.95)" }] },
       ]);
 
       fireEvent[finish](button, {});
       await waitSchedule();
+
       expect([...elementTree.animationMap.values()]).toMatchObject([
         { element: content, keyframes: [expect.anything(), { transform: "scale(1)" }] },
       ]);
+
       expect(button.style.transform).toBe(transform ?? "");
 
       fireEvent(content, new Event("bindEvent:tap", { bubbles: true }));
