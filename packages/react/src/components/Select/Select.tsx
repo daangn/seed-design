@@ -21,6 +21,7 @@ import { createWithStateProps } from "../../utils/createWithStateProps";
 import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsProps";
 import { withContentScale } from "../../utils/withContentScale";
 import { InternalIcon, type InternalIconProps } from "../private/Icon";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 
 // A select-only combobox spans three specs — the trigger, the floating listbox
 // container, and the option rows — each with its own independent states and its own
@@ -69,7 +70,15 @@ export interface SelectRootProps
 // design-system-agnostic on purpose — this layer is the one that owns the
 // Rootage binding, so seed the spec values from here when they need to win,
 // the way `HelpBubbleRoot` passes `gutter` through `defaultProps`.
-export const SelectRoot = (props: SelectRootProps) => {
+export const SelectRoot = ({
+  disabled,
+  readOnly,
+  invalid,
+  required,
+  ...props
+}: SelectRootProps) => {
+  const fieldState = useInheritedFieldState({ disabled, readOnly, invalid, required });
+
   const [
     {
       select: contentVariantProps,
@@ -85,7 +94,7 @@ export const SelectRoot = (props: SelectRootProps) => {
     <ContentClassNamesProvider value={contentClassNames}>
       <TriggerPropsProvider value={triggerVariantProps}>
         <ItemPropsProvider value={itemVariantProps}>
-          <SelectPrimitive.Root {...otherProps} />
+          <SelectPrimitive.Root {...fieldState} {...otherProps} />
         </ItemPropsProvider>
       </TriggerPropsProvider>
     </ContentClassNamesProvider>
@@ -141,6 +150,7 @@ export const SelectTrigger = withContentScale(
     );
   }),
 );
+
 SelectTrigger.displayName = "SelectTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -193,6 +203,7 @@ export const SelectPrefixIcon = React.forwardRef<SVGSVGElement, SelectPrefixIcon
     );
   },
 );
+
 SelectPrefixIcon.displayName = "SelectPrefixIcon";
 
 export interface SelectSuffixIconProps extends InternalIconProps {}
@@ -219,6 +230,7 @@ export const SelectPositioner = React.forwardRef<HTMLDivElement, SelectPositione
     );
   },
 );
+
 SelectPositioner.displayName = "SelectPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -247,6 +259,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
     );
   },
 );
+
 SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -308,6 +321,7 @@ export const SelectItem = withContentScale(
     );
   }),
 );
+
 SelectItem.displayName = "SelectItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -339,6 +353,7 @@ export const SelectItemPrefixIcon = React.forwardRef<SVGSVGElement, SelectItemPr
     );
   },
 );
+
 SelectItemPrefixIcon.displayName = "SelectItemPrefixIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -374,6 +389,7 @@ export const SelectItemLabel = React.forwardRef<HTMLSpanElement, SelectItemLabel
     );
   },
 );
+
 SelectItemLabel.displayName = "SelectItemLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -419,6 +435,7 @@ export const SelectItemIndicator = React.forwardRef<SVGSVGElement, SelectItemInd
     );
   },
 );
+
 SelectItemIndicator.displayName = "SelectItemIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -437,4 +454,5 @@ export const SelectHiddenSelect = React.forwardRef<HTMLSelectElement, SelectHidd
     return <SelectPrimitive.HiddenSelect ref={ref} id={fieldContext?.inputProps.id} {...props} />;
   },
 );
+
 SelectHiddenSelect.displayName = "SelectHiddenSelect";

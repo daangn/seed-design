@@ -22,6 +22,8 @@ import {
 import { ScaleFeedbackContentContext } from "../../contexts";
 import { type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
+import { inheritField } from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -131,8 +133,11 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const resolvedAccessibilityLabel = accessibilityLabel ?? getAccessibleText(children);
 
+  // `useCheckbox` resolves the same value, but Scale Feedback must exist before the press hook.
+  const fieldDisabled = inheritField(useFieldContext({ strict: false }), { disabled }).disabled;
+
   const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
-    disabled,
+    disabled: fieldDisabled,
   });
 
   const api = useCheckbox({
@@ -162,8 +167,8 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
 
   const rootClassName = checkbox({
     ...checkboxVariantProps,
-    disabled,
-    pressed: api.pressed && !disabled,
+    disabled: api.disabled,
+    pressed: api.pressed && !api.disabled,
   }).root;
 
   const contextValue = React.useMemo<StyledCheckboxContextValue>(

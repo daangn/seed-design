@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import * as Slider from "./Slider.namespace.js";
 import { useSliderContext } from "./useSliderContext.js";
+import { FieldRoot, type FieldRootProps } from "@seed-design/lynx-react-field";
 import { hasMinimumSteps, normalizeValue, normalizeValues, valueForPercentage } from "./utils.js";
 
 interface Rect {
@@ -507,5 +508,68 @@ describe("Slider render scenarios", () => {
       touch("touchend", 110);
     }, "tap after resize");
     expect(current()).toBe("minimum 0, maximum 100, current 50");
+  });
+});
+
+describe("Slider Field inheritance", () => {
+  function State() {
+    const { disabled, readOnly, invalid } = useSliderContext();
+
+    return (
+      <text className="state">{`disabled=${disabled} readOnly=${readOnly} invalid=${invalid}`}</text>
+    );
+  }
+
+  function renderInField(props: Slider.RootProps, field?: FieldRootProps) {
+    const slider = (
+      <Slider.Root className="root" defaultValues={[20]} {...props}>
+        <Slider.Thumb className="thumb" thumbIndex={0} />
+        <State />
+      </Slider.Root>
+    );
+
+    render(field ? <FieldRoot {...field}>{slider}</FieldRoot> : slider);
+  }
+
+  it("inherits disabled, readOnly and invalid from Field", () => {
+    renderInField({}, { disabled: true, readOnly: true, invalid: true });
+
+    expect(query(".state")).toHaveTextContent("disabled=true readOnly=true invalid=true");
+    expect(query(".thumb")).toHaveAttribute("accessibility-traits", "disabled");
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    renderInField({ disabled: true, readOnly: true, invalid: true }, {});
+
+    expect(query(".state")).toHaveTextContent("disabled=true readOnly=true invalid=true");
+  });
+
+  it("combines disabled and readOnly with OR and lets explicit invalid win", () => {
+    renderInField(
+      { disabled: false, readOnly: false, invalid: false },
+      { disabled: true, readOnly: true, invalid: true },
+    );
+
+    expect(query(".state")).toHaveTextContent("disabled=true readOnly=true invalid=false");
+  });
+
+  it("keeps its own states outside a Field", () => {
+    renderInField({});
+
+    expect(query(".state")).toHaveTextContent("disabled=false readOnly=false invalid=false");
+  });
+
+  it("does not update or commit when Field is disabled", async () => {
+    const onValuesChange = rs.fn();
+    const onValuesCommit = rs.fn();
+    renderInField({ onValuesChange, onValuesCommit }, { disabled: true });
+    await waitSchedule();
+
+    touch("touchstart", 80);
+    touch("touchend", 80);
+    await waitSchedule();
+
+    expect(onValuesChange).not.toHaveBeenCalled();
+    expect(onValuesCommit).not.toHaveBeenCalled();
   });
 });
