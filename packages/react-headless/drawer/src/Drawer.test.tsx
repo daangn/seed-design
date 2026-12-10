@@ -37,6 +37,7 @@ function firePointer(type: string, element: HTMLElement, x: number, y: number) {
     clientX: x,
     clientY: y,
   });
+
   Object.defineProperty(event, "pageX", { value: x });
   Object.defineProperty(event, "pageY", { value: y });
   fireEvent(element, event);
@@ -54,6 +55,7 @@ function setup(onItemClick: () => void) {
       </DrawerContent>
     </DrawerRoot>,
   );
+
   const content = utils.container.ownerDocument.querySelector("[data-drawer]") as HTMLElement;
 
   // getTranslate() reads getComputedStyle().transform, which happy-dom leaves
@@ -80,7 +82,7 @@ describe("DrawerContent trailing-click suppression", () => {
     const { content, item } = setup(onItemClick);
 
     firePointer("pointerdown", content, 50, 50);
-    firePointer("pointermove", content, 50, 85); // +35px > touch 임계값 10px
+    firePointer("pointermove", content, 50, 85); // +35px exceeds the 10px touch threshold
     firePointer("pointerup", content, 50, 85);
     fireEvent.click(item, { clientX: 50, clientY: 85 });
 
@@ -92,7 +94,7 @@ describe("DrawerContent trailing-click suppression", () => {
     const { content, item } = setup(onItemClick);
 
     firePointer("pointerdown", content, 50, 50);
-    firePointer("pointermove", content, 52, 53); // 임계값 이내
+    firePointer("pointermove", content, 52, 53); // within the threshold
     firePointer("pointerup", content, 52, 53);
     fireEvent.click(item, { clientX: 52, clientY: 53 });
 
@@ -103,12 +105,12 @@ describe("DrawerContent trailing-click suppression", () => {
     const onItemClick = mock(() => {});
     const { content, item } = setup(onItemClick);
 
-    // 큰 드래그는 iOS가 click을 합성하지 않아 click 없이 끝난다.
+    // iOS does not synthesize a click after a long drag, so the gesture ends without one.
     firePointer("pointerdown", content, 50, 50);
     firePointer("pointermove", content, 50, 85);
     firePointer("pointerup", content, 50, 85);
 
-    // 다음 제스처의 pointerdown이 드래그 상태를 리셋하므로 tap은 정상 동작해야 한다.
+    // The next pointerdown resets the drag state, so the tap must click normally.
     firePointer("pointerdown", content, 50, 50);
     firePointer("pointermove", content, 51, 51);
     firePointer("pointerup", content, 51, 51);
@@ -136,6 +138,7 @@ describe("DrawerHandle 탭", () => {
     );
 
     fireEvent.click(utils.getByTestId("handle"));
+
     act(() => {
       jest.advanceTimersByTime(120);
     });
@@ -149,6 +152,7 @@ describe("DrawerHandle 탭", () => {
     tapHandle({ onOpenChange });
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "handleClickOnLastSnapPoint" }),
@@ -223,21 +227,26 @@ describe("DrawerCloseButton", () => {
     );
 
     fireEvent.click(getByTestId("handle"));
+
     act(() => {
       jest.advanceTimersByTime(120);
     });
+
     expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
 
     fireEvent.click(getByTestId("close"));
+
     act(() => {
       jest.advanceTimersByTime(1000);
     });
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "closeButton" }),
     );
+
     expect(onClose).not.toHaveBeenCalled();
     expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
   });

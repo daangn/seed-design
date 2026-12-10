@@ -42,6 +42,7 @@ export function useSnapPoints({
         innerHeight: window.innerHeight,
       });
     }
+
     window.addEventListener("resize", onResize);
 
     return () => window.removeEventListener("resize", onResize);
@@ -105,6 +106,7 @@ export function useSnapPoints({
 
           return height;
         }
+
         const width = isPx
           ? snapPointAsNumber
           : windowDimensions
@@ -129,6 +131,7 @@ export function useSnapPoints({
     (dimension: number) => {
       const newSnapPointIndex =
         snapPointsOffset?.findIndex((snapPointDim) => snapPointDim === dimension) ?? null;
+
       onSnapPointChange(newSnapPointIndex);
 
       set(drawerRef.current, {
@@ -175,6 +178,7 @@ export function useSnapPoints({
   React.useEffect(() => {
     if (activeSnapPoint) {
       const newIndex = snapPoints?.findIndex((snapPoint) => snapPoint === activeSnapPoint) ?? -1;
+
       if (snapPointsOffset && newIndex !== -1 && typeof snapPointsOffset[newIndex] === "number") {
         snapToPoint(snapPointsOffset[newIndex] as number);
       }
@@ -200,6 +204,7 @@ export function useSnapPoints({
       direction === "bottom" || direction === "right"
         ? (activeSnapPointOffset ?? 0) - draggedDistance
         : (activeSnapPointOffset ?? 0) + draggedDistance;
+
     const isOverlaySnapPoint = activeSnapPointIndex === fadeFromIndex - 1;
     const isFirst = activeSnapPointIndex === 0;
     const hasDraggedUp = draggedDistance > 0;
@@ -213,6 +218,7 @@ export function useSnapPoints({
     if (!snapToSequentialPoint && velocity > 2 && !hasDraggedUp) {
       if (dismissible) closeDrawer(false, { reason: "drag", event });
       else snapToPoint(snapPointsOffset[0]); // snap to initial point
+
       return;
     }
 
@@ -229,6 +235,7 @@ export function useSnapPoints({
     });
 
     const dim = isVertical(direction) ? window.innerHeight : window.innerWidth;
+
     if (velocity > VELOCITY_THRESHOLD && Math.abs(draggedDistance) < dim * 0.4) {
       const dragDirection = hasDraggedUp ? 1 : -1; // 1 = up, -1 = down
 
@@ -253,6 +260,7 @@ export function useSnapPoints({
 
   function onDrag({ draggedDistance }: { draggedDistance: number }) {
     if (activeSnapPointOffset === null) return;
+
     const newValue =
       direction === "bottom" || direction === "right"
         ? activeSnapPointOffset - draggedDistance
@@ -265,6 +273,7 @@ export function useSnapPoints({
     ) {
       return;
     }
+
     if (
       (direction === "top" || direction === "left") &&
       newValue > snapPointsOffset[snapPointsOffset.length - 1]
@@ -307,9 +316,11 @@ export function useSnapPoints({
 
     if (fadeFromIndex === 0 && activeSnapPointIndex === 0) {
       let firstSnapPoint = snapPoints[0];
+
       if (typeof firstSnapPoint === "string") {
         firstSnapPoint = Number.parseInt(firstSnapPoint, 10);
       }
+
       const snapPointDistance = firstSnapPoint;
       const percentageDragged = absDraggedDistance / Math.abs(snapPointDistance);
       return percentageDragged;

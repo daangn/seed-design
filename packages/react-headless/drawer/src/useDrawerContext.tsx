@@ -8,8 +8,10 @@ export const DrawerProvider = DrawerContext.Provider;
 
 export function useDrawerContext() {
   const context = useContext(DrawerContext);
+
   if (context === null) {
     throw new Error("useDrawerContext must be used within DrawerProvider");
   }
+
   return context;
 }
