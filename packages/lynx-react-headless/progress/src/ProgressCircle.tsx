@@ -9,8 +9,8 @@ export interface ProgressCircleRootProps
   extends UseProgressProps, Omit<ViewProps, keyof UseProgressProps> {}
 
 /**
- * 스타일 없이 progressbar 접근성을 연결하는 native `<view>`입니다.
- * 하위 요소는 `useProgressCircleContext`로 `indeterminate`·`percent`를 읽어 표현을 그립니다.
+ * Unstyled native `<view>` wiring progressbar accessibility.
+ * Descendants read `indeterminate` and `percent` via `useProgressCircleContext` to draw the progress.
  */
 export const ProgressCircleRoot = React.forwardRef<unknown, ProgressCircleRootProps>(
   (props, ref) => {
@@ -30,11 +30,12 @@ export const ProgressCircleRoot = React.forwardRef<unknown, ProgressCircleRootPr
     );
   },
 );
+
 ProgressCircleRoot.displayName = "ProgressCircleRoot";
 
 export interface ProgressCircleTrackProps extends ViewProps {}
 
-/** 진행률과 관계없이 전체 원을 그리는 무스타일 native `<view>`입니다. */
+/** Unstyled native `<view>` drawing the full circle regardless of progress. */
 export const ProgressCircleTrack = React.forwardRef<unknown, ProgressCircleTrackProps>(
   (props, ref) => {
     const { children, ...nativeProps } = props;
@@ -47,11 +48,12 @@ export const ProgressCircleTrack = React.forwardRef<unknown, ProgressCircleTrack
     );
   },
 );
+
 ProgressCircleTrack.displayName = "ProgressCircleTrack";
 
 export interface ProgressCircleRangeProps extends ViewProps {}
 
-/** 진행된 부분을 그리는 무스타일 native `<view>`입니다. */
+/** Unstyled native `<view>` drawing the completed portion. */
 export const ProgressCircleRange = React.forwardRef<unknown, ProgressCircleRangeProps>(
   (props, ref) => {
     const { children, ...nativeProps } = props;
@@ -64,4 +66,5 @@ export const ProgressCircleRange = React.forwardRef<unknown, ProgressCircleRange
     );
   },
 );
+
 ProgressCircleRange.displayName = "ProgressCircleRange";

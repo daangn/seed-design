@@ -1,20 +1,21 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
+import { progressPercent } from "@seed-design/headless-core";
 
 type ViewProps = IntrinsicElements["view"];
 
 export interface UseProgressProps {
-  /** 현재 값입니다. 숫자가 아니면 indeterminate입니다. */
+  /** Current value. Indeterminate when not a number. */
   value?: number;
 
   /**
-   * 최솟값입니다.
+   * Minimum value.
    * @default 0
    */
   minValue?: number;
 
   /**
-   * 최댓값입니다.
+   * Maximum value.
    * @default 100
    */
   maxValue?: number;
@@ -31,36 +32,30 @@ export interface UseProgressReturn {
   value: number | undefined;
   minValue: number;
   maxValue: number;
-  /** `value`가 숫자가 아니면 `true`입니다. */
+  /** `true` when `value` is not a number. */
   indeterminate: boolean;
   /**
-   * `minValue`부터 `maxValue`까지에서 `value`의 위치를 0–100으로 나타냅니다.
-   * 범위 밖의 값은 0이나 100으로 맞추고, `minValue`와 `maxValue`가 같으면 0입니다.
-   * indeterminate이면 -1입니다.
+   * Position of `value` between `minValue` and `maxValue` on a 0–100 scale.
+   * Values outside the range become 0 or 100, and it is 0 when `minValue` equals `maxValue`.
+   * -1 when indeterminate.
    */
   percent: number;
-  /** Root native view에 펼칩니다. 뒤에 펼친 접근성 props가 기본값을 덮어씁니다. */
+  /** Spread onto the Root native view. Accessibility props spread later override the defaults. */
   rootProps: ProgressRootNativeProps;
 }
 
 /**
  * @platform Lynx
  *
- * 진행률의 determinate 여부, 0–100 진행률, progressbar 접근성 기본값을 제공하는 headless 훅입니다.
- * 웹 `@seed-design/react-progress`와 달리 `aria-*` 대신 `accessibility-value`로
- * `"minimum 0, maximum 100, current 40"` 또는 `"indeterminate"`를 알립니다.
+ * Headless hook providing whether progress is determinate, the 0–100 progress, and progressbar accessibility defaults.
+ * Unlike web `@seed-design/react-progress`, it announces `accessibility-value`
+ * such as `"minimum 0, maximum 100, current 40"` or `"indeterminate"` instead of `aria-*`.
  */
 export function useProgress(props: UseProgressProps = {}): UseProgressReturn {
   const { value, minValue = 0, maxValue = 100 } = props;
 
   return useMemo<UseProgressReturn>(() => {
-    const indeterminate = typeof value !== "number";
-    const range = maxValue - minValue;
-    const percent = indeterminate
-      ? -1
-      : range === 0
-        ? 0
-        : Math.min(100, Math.max(0, ((value - minValue) / range) * 100));
+    const { indeterminate, percent } = progressPercent({ value, minValue, maxValue });
 
     return {
       value,

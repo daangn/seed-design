@@ -28,6 +28,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint:publish": "bun publint"
   },
+  "dependencies": {
+    "@seed-design/headless-core": "0.0.0"
+  },
   "peerDependencies": {
     "@lynx-js/react": ">=0.117.0",
     "@lynx-js/types": ">=3.7.0"
