@@ -44,7 +44,7 @@ function normalizeNonNegativeFinite(value: number): number {
 }
 
 /**
- * screen 좌표계에서 키보드와 툴바가 가리지 않는 세로 영역을 계산한다.
+ * Computes the vertical region in screen coordinates not covered by the keyboard and toolbar.
  */
 export function calculateSafeArea({
   viewport,
@@ -55,6 +55,7 @@ export function calculateSafeArea({
   const normalizedToolbarHeight = normalizeNonNegativeFinite(toolbarHeight);
   const normalizedKeyboardGap = normalizeNonNegativeFinite(keyboardGap);
   const normalizedViewportBottom = Math.max(viewport.top, viewport.bottom);
+
   const safeBottom = Math.min(
     normalizedViewportBottom,
     Math.max(viewport.top, keyboardOcclusionTop - normalizedToolbarHeight - normalizedKeyboardGap),
@@ -68,7 +69,7 @@ export function calculateSafeArea({
 }
 
 /**
- * Field의 header를 제외하고 control부터 footer까지 포함하는 영역을 만든다.
+ * Builds the region from the control to the footer, excluding the Field header.
  */
 export function createFieldBodyRect(
   field: VerticalRect | null,
@@ -80,6 +81,7 @@ export function createFieldBodyRect(
   const normalizedEpsilon = Math.max(0, epsilon);
   const fieldHeight = field.bottom - field.top;
   const controlHeight = control.bottom - control.top;
+
   if (
     fieldHeight < 0 ||
     controlHeight < 0 ||
@@ -93,10 +95,10 @@ export function createFieldBodyRect(
 }
 
 /**
- * 화면에 온전히 들어오는 가장 큰 의미 단위를 선택한다.
- * 우선순위는 Field, Field body, Field bottom, control, native control, 정밀 anchor 순이다.
- * Field body가 너무 크면 autoresize Field의 footer를 추적할 수 있도록
- * control보다 먼저 Field body의 하단점을 사용한다.
+ * Selects the largest semantic unit that fits entirely on screen. Priority is Field, Field body,
+ * Field bottom, control, native control, then the precise anchor. If the Field body is too large,
+ * the Field body's bottom point is used before the control so the footer of an autoresize Field can
+ * be tracked.
  */
 export function selectLargestFittingTarget(
   candidates: AvoidanceTargetCandidates,
@@ -105,6 +107,7 @@ export function selectLargestFittingTarget(
 ): AvoidanceTarget | null {
   const availableHeight = Math.max(0, safeArea.safeBottom - safeArea.safeTop);
   const normalizedEpsilon = Math.max(0, epsilon);
+
   const fieldCandidates: readonly (readonly [
     AvoidanceTargetKind,
     VerticalRect | null | undefined,
@@ -112,6 +115,7 @@ export function selectLargestFittingTarget(
     ["field", candidates.field],
     ["fieldBody", candidates.fieldBody],
   ];
+
   const fallbackCandidates: readonly (readonly [
     AvoidanceTargetKind,
     VerticalRect | null | undefined,
@@ -127,6 +131,7 @@ export function selectLargestFittingTarget(
     }
 
     const targetHeight = rect.bottom - rect.top;
+
     if (targetHeight >= 0 && targetHeight <= availableHeight + normalizedEpsilon) {
       return { kind, rect };
     }
@@ -134,6 +139,7 @@ export function selectLargestFittingTarget(
 
   const fieldBody = candidates.fieldBody;
   const fieldBodyHeight = fieldBody ? fieldBody.bottom - fieldBody.top : -1;
+
   if (
     fieldBody &&
     Number.isFinite(fieldBody.top) &&
@@ -152,6 +158,7 @@ export function selectLargestFittingTarget(
     }
 
     const targetHeight = rect.bottom - rect.top;
+
     if (targetHeight >= 0 && targetHeight <= availableHeight + normalizedEpsilon) {
       return { kind, rect };
     }
@@ -161,7 +168,7 @@ export function selectLargestFittingTarget(
 }
 
 /**
- * 양수는 아래로, 음수는 위로 이동해야 하는 scroll offset 변화량이다.
+ * Scroll offset delta to apply: positive moves down, negative moves up.
  */
 export function calculateSignedScrollDelta(
   target: VerticalRect,

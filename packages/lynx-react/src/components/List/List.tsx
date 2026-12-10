@@ -65,6 +65,7 @@ export const ListRoot = React.forwardRef<unknown, ListRootProps>((props, ref) =>
     </view>
   );
 });
+
 ListRoot.displayName = "ListRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -89,17 +90,22 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
     "accessibility-label": accessibilityLabel,
     ...restProps
   } = props;
+
   const [variantProps, nativeProps] = listItem.splitVariantProps(restProps);
+
   const classes = listItem({
     ...variantProps,
     disabled,
     pressed,
     interactive: !!scaleFeedbackTargetProps,
   });
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const label =
     accessibilityLabel ??
     (accessibilityElement ? getAccessibleText(getListTitle(children) ?? children) : undefined);
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -110,6 +116,7 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
       `${accessibilityComponentName}: \`accessibility-label\` is required when children have no text.`,
     );
   }
+
   const content = (
     <ScaleFeedbackContentContext.Provider value={!!scaleFeedbackTargetProps}>
       {children}
@@ -155,6 +162,7 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
     </ClassNamesProvider>
   );
 });
+
 ListItemSurface.displayName = "ListItemSurface";
 
 export interface ListItemProps extends PublicListItemVariantProps, LynxHostProps<"view"> {
@@ -164,6 +172,7 @@ export interface ListItemProps extends PublicListItemVariantProps, LynxHostProps
 export const ListItem = React.forwardRef<unknown, ListItemProps>((props, ref) => {
   return <ListItemSurface ref={ref} {...props} />;
 });
+
 ListItem.displayName = "ListItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -182,11 +191,13 @@ export const ListButtonItem = React.forwardRef<unknown, ListButtonItemProps>((pr
     "accessibility-traits": accessibilityTraits,
     ...restProps
   } = props;
+
   const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
     disabled,
     onTap: bindtap,
     mainThreadOnTap,
   });
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled,
     onTouchStart: bindtouchstart,
@@ -208,13 +219,15 @@ export const ListButtonItem = React.forwardRef<unknown, ListButtonItemProps>((pr
     />
   );
 });
+
 ListButtonItem.displayName = "ListButtonItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-// Checkbox·Radio·Switch 행은 각 control의 Headless hook 결과를 행 root 하나에 연결하고 Provider로
-// 내려준다. 행 자체가 control이므로 접근성 요소도 하나이며 값은 control 계약을 따른다.
-// suffix의 Checkbox.Control 등은 이 Provider에서 상태를 읽는다.
+// Checkbox, Radio, and Switch rows attach each control's headless hook result to a single row root
+// and pass it down through a Provider. The row itself is the control, so there is one accessibility
+// element and its value follows the control contract.
+// Suffix parts such as Checkbox.Control read state from this Provider.
 
 export interface ListCheckboxItemProps
   extends
@@ -236,6 +249,7 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -245,8 +259,10 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled,
     onTouchStart: bindtouchstart,
@@ -267,6 +283,7 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     </CheckboxProvider>
   );
 });
+
 ListCheckboxItem.displayName = "ListCheckboxItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -285,14 +302,17 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   // Press state follows the Scale Feedback touch handlers, as in RadioGroupItem.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: api.disabled,
     onTouchStart: bindtouchstart,
@@ -313,6 +333,7 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
     </RadioGroupItemProvider>
   );
 });
+
 ListRadioItem.displayName = "ListRadioItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -333,6 +354,7 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
   const api = useSwitch({
     checked,
     defaultChecked,
@@ -341,8 +363,10 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled,
     onTouchStart: bindtouchstart,
@@ -363,6 +387,7 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     </SwitchProvider>
   );
 });
+
 ListSwitchItem.displayName = "ListSwitchItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -384,6 +409,7 @@ export const ListContent = React.forwardRef<unknown, ListContentProps>((props, r
     </view>
   );
 });
+
 ListContent.displayName = "ListContent";
 
 export interface ListPrefixProps extends LynxHostProps<"view"> {}
@@ -403,6 +429,7 @@ export const ListPrefix = React.forwardRef<unknown, ListPrefixProps>((props, ref
     </view>
   );
 });
+
 ListPrefix.displayName = "ListPrefix";
 
 export interface ListSuffixProps extends LynxHostProps<"view"> {}
@@ -422,6 +449,7 @@ export const ListSuffix = React.forwardRef<unknown, ListSuffixProps>((props, ref
     </view>
   );
 });
+
 ListSuffix.displayName = "ListSuffix";
 
 export interface ListTitleProps extends LynxHostProps<"text"> {}
@@ -442,6 +470,7 @@ export const ListTitle = React.forwardRef<unknown, ListTitleProps>((props, ref) 
     </text>
   );
 });
+
 ListTitle.displayName = "ListTitle";
 
 export interface ListDetailProps extends LynxHostProps<"text"> {}
@@ -462,6 +491,7 @@ export const ListDetail = React.forwardRef<unknown, ListDetailProps>((props, ref
     </text>
   );
 });
+
 ListDetail.displayName = "ListDetail";
 
 function getListTitle(node: React.ReactNode): React.ReactNode {
@@ -470,8 +500,10 @@ function getListTitle(node: React.ReactNode): React.ReactNode {
       const title = getListTitle(child);
       if (title !== undefined) return title;
     }
+
     return undefined;
   }
+
   if (!React.isValidElement<{ children?: React.ReactNode }>(node)) return undefined;
   if (node.type === ListTitle) return node;
   return getListTitle(node.props.children);
@@ -496,4 +528,5 @@ export const ListHeader = React.forwardRef<unknown, ListHeaderProps>((props, ref
     </text>
   );
 });
+
 ListHeader.displayName = "ListHeader";

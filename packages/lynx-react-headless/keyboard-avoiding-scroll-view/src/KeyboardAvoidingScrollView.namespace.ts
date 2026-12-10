@@ -3,6 +3,7 @@ export {
   KeyboardAvoidingScrollViewContent as Content,
   KeyboardAvoidingScrollViewFooter as Footer,
 } from "./KeyboardAvoidingScrollView.jsx";
+
 export type {
   KeyboardAvoidingScrollViewRootProps as RootProps,
   KeyboardAvoidingScrollViewContentProps as ContentProps,

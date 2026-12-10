@@ -45,6 +45,7 @@ import { useDialogSafeAreaStyle } from "../private/DialogSafeArea";
 type AlertDialogComponent<Props> = ((props: Props) => ReactElement) & {
   displayName?: string;
 };
+
 type LynxForwardRefComponent<T, Props> = ForwardRefExoticComponent<
   PropsWithoutRef<Props> & RefAttributes<T>
 >;
@@ -64,7 +65,7 @@ export interface AlertDialogRootProps
   extends AlertDialogVariantProps, Omit<HeadlessDialogRootProps, keyof AlertDialogVariantProps> {}
 
 /**
- * @platform Lynx — `@seed-design/lynx-react-dialog` 위에 alert dialog recipe를 조립한다.
+ * @platform Lynx — Composes the alert dialog recipe on top of `@seed-design/lynx-react-dialog`.
  * Refs, `asChild`, focus management, Escape-key dismissal, and close reasons are
  * not supported by the Lynx primitive.
  */
@@ -83,6 +84,7 @@ export const AlertDialogRoot = forwardRef<never, AlertDialogRootProps>((props, _
     </ClassNamesProvider>
   );
 }) as AlertDialogComponent<AlertDialogRootProps>;
+
 AlertDialogRoot.displayName = "AlertDialogRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -100,6 +102,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
     "accessibility-label": accessibilityLabel,
     ...triggerProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
 
   return (
@@ -107,13 +110,15 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
       {(status) => {
         const content = typeof children === "function" ? children(status) : children;
         const label = accessibilityLabel ?? getAccessibleText(content);
+
         if (process.env.NODE_ENV !== "production" && !insideAccessibilityElement && !label) {
           console.warn(
             "AlertDialogTrigger: `accessibility-label` is required when children have no text.",
           );
         }
 
-        // lynx-ui DialogButton은 native 접근성 props를 전달하지 않아 안쪽 view가 의미를 소유한다.
+        // lynx-ui DialogButton does not forward native accessibility props, so the inner view owns
+        // the semantics.
         const viewProps = {
           flatten: false,
           "accessibility-element": true,
@@ -121,6 +126,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
           "accessibility-traits": triggerProps.disabled ? "disabled" : "button",
           "accessibility-label": label || undefined,
         } as const;
+
         return (
           <view {...viewProps}>
             <AccessibilityElementScope>{content}</AccessibilityElementScope>
@@ -130,6 +136,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
     </HeadlessDialogTrigger>
   );
 }) as AlertDialogComponent<AlertDialogTriggerProps>;
+
 AlertDialogTrigger.displayName = "AlertDialogTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -156,16 +163,19 @@ function AlertDialogPositionerLayer(props: AlertDialogPositionerProps) {
 /**
  * @platform Lynx — maps to `DialogView`; refs are unsupported.
  *
- * `container`를 지정하면 `SeedProvider`의 `windowSafeAreaInsets`가 있을 때 그 값으로 padding을 정한다.
+ * When `container` is set and `SeedProvider` has `windowSafeAreaInsets`, padding is derived from
+ * those insets.
  */
 export const AlertDialogPositioner = forwardRef<never, AlertDialogPositionerProps>(
   (props, _ref) => (
-    // padding을 계산하는 Layer보다 바깥에서 safe area를 정해야 window 기준 값이 padding에 반영된다.
+    // The safe area must be set outside the Layer that computes padding so window-based values
+    // reach the padding.
     <OverlaySafeAreaProvider container={props.container}>
       <AlertDialogPositionerLayer {...props} />
     </OverlaySafeAreaProvider>
   ),
 ) as AlertDialogComponent<AlertDialogPositionerProps>;
+
 AlertDialogPositioner.displayName = "AlertDialogPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -198,6 +208,7 @@ export const AlertDialogBackdrop = forwardRef<never, AlertDialogBackdropProps>((
     />
   );
 }) as AlertDialogComponent<AlertDialogBackdropProps>;
+
 AlertDialogBackdrop.displayName = "AlertDialogBackdrop";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -224,6 +235,7 @@ export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((pr
     dialogContentProps,
     ...accessibilityProps
   } = props;
+
   const classNames = useClassNames();
 
   return (
@@ -243,6 +255,7 @@ export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((pr
     </HeadlessDialogContent>
   );
 }) as AlertDialogComponent<AlertDialogContentProps>;
+
 AlertDialogContent.displayName = "AlertDialogContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -271,6 +284,7 @@ export const AlertDialogHeader: LynxForwardRefComponent<unknown, AlertDialogHead
       </view>
     );
   });
+
 AlertDialogHeader.displayName = "AlertDialogHeader";
 
 export interface AlertDialogTitleProps
@@ -296,6 +310,7 @@ export const AlertDialogTitle: LynxForwardRefComponent<unknown, AlertDialogTitle
     />
   );
 });
+
 AlertDialogTitle.displayName = "AlertDialogTitle";
 
 export interface AlertDialogDescriptionProps
@@ -314,6 +329,7 @@ export const AlertDialogDescription: LynxForwardRefComponent<unknown, AlertDialo
       />
     );
   });
+
 AlertDialogDescription.displayName = "AlertDialogDescription";
 
 export interface AlertDialogFooterProps
@@ -338,6 +354,7 @@ export const AlertDialogFooter: LynxForwardRefComponent<unknown, AlertDialogFoot
       </view>
     );
   });
+
 AlertDialogFooter.displayName = "AlertDialogFooter";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -359,4 +376,5 @@ export const AlertDialogAction = forwardRef<never, AlertDialogActionProps>((prop
     />
   );
 }) as AlertDialogComponent<AlertDialogActionProps>;
+
 AlertDialogAction.displayName = "AlertDialogAction";

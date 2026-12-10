@@ -30,6 +30,7 @@ const mocks = rs.hoisted(() => {
     userScrollEnded: rs.fn(),
     dispose: rs.fn(),
   };
+
   const unsubscribe = rs.fn();
 
   return {
@@ -84,9 +85,11 @@ function ContextConsumer({ registration }: { registration: KeyboardAvoidanceRegi
 
 function getElement(container: HTMLElement, selector: string): Element {
   const element = container.querySelector(selector);
+
   if (!element) {
     throw new Error(`${selector}가 렌더되어야 합니다.`);
   }
+
   return element;
 }
 
@@ -94,14 +97,17 @@ function getEventTargetRef(ref: { current: NodesRef | null }): HTMLElement {
   if (!ref.current) {
     throw new Error("scroll-view NodesRef가 연결되어야 합니다.");
   }
+
   return ref.current as unknown as HTMLElement;
 }
 
 function getEngineOptions(): MockEngineOptions {
   const options = mocks.createEngine.mock.calls[0]?.[0];
+
   if (!options) {
     throw new Error("엔진이 생성되어야 합니다.");
   }
+
   return options;
 }
 
@@ -110,6 +116,7 @@ describe("KeyboardAvoidingScrollView", () => {
     rs.clearAllMocks();
     mocks.keyboardSource.listener = null;
     mocks.keyboardSource.initialStateDelay = 0;
+
     mocks.keyboardSource.subscribe.mockImplementation((listener) => {
       mocks.keyboardSource.listener = listener;
       return mocks.keyboardSource.unsubscribe;
@@ -124,6 +131,7 @@ describe("KeyboardAvoidingScrollView", () => {
     const bindscroll = rs.fn();
     const bindscrollend = rs.fn();
     const scrollRef = { current: null as NodesRef | null };
+
     render(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content
@@ -137,6 +145,7 @@ describe("KeyboardAvoidingScrollView", () => {
         />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const scrollView = getEventTargetRef(scrollRef);
 
     act(() => {
@@ -168,11 +177,13 @@ describe("KeyboardAvoidingScrollView", () => {
 
   it("ends a touch that did not scroll without waiting for scrollend", () => {
     const scrollRef = { current: null as NodesRef | null };
+
     render(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content ref={scrollRef} />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const scrollView = getEventTargetRef(scrollRef);
 
     act(() => {
@@ -188,6 +199,7 @@ describe("KeyboardAvoidingScrollView", () => {
     const { rerender } = render(
       <KeyboardAvoidingScrollView.Root keyboardGap={32} scrollBehavior="smooth" />,
     );
+
     const options = getEngineOptions();
 
     expect(options.driver).toBe(mocks.nativeDriver);
@@ -208,6 +220,7 @@ describe("KeyboardAvoidingScrollView", () => {
       owner: {},
       nativeRef: { current: null },
     };
+
     const { rerender, unmount } = render(
       <KeyboardAvoidingScrollView.Root keyboardGap={24}>
         <KeyboardAvoidingScrollView.Content>
@@ -226,6 +239,7 @@ describe("KeyboardAvoidingScrollView", () => {
         </KeyboardAvoidingScrollView.Content>
       </KeyboardAvoidingScrollView.Root>,
     );
+
     expect(mocks.engine.focus).toHaveBeenCalledTimes(1);
 
     unmount();
@@ -238,6 +252,7 @@ describe("KeyboardAvoidingScrollView", () => {
       owner: {},
       nativeRef: { current: null },
     };
+
     render(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content />
@@ -257,9 +272,11 @@ describe("KeyboardAvoidingScrollView", () => {
         <KeyboardAvoidingScrollView.Footer id="footer" style={{ paddingBottom: "8px" }} />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const options = getEngineOptions();
 
     expect(options.hasFooter()).toBe(true);
+
     expect(getElement(container, "#footer")).toHaveStyle({
       paddingBottom: "8px",
       transform: "translateY(0px)",
@@ -283,6 +300,7 @@ describe("KeyboardAvoidingScrollView", () => {
   it("keeps the Footer hidden and unplaced until Android's initial keyboard state can arrive", () => {
     const registration: KeyboardAvoidanceRegistration = { owner: {}, nativeRef: { current: null } };
     mocks.keyboardSource.initialStateDelay = 100;
+
     const { container } = render(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content>
@@ -291,19 +309,22 @@ describe("KeyboardAvoidingScrollView", () => {
         <KeyboardAvoidingScrollView.Footer id="footer" />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const options = getEngineOptions();
 
     act(() => {
       options.onEvaluated?.();
     });
 
-    // 입력이 focus됐어도 초기 상태를 기다리는 동안에는 숨긴 채 transition 없이 둔다.
+    // Even with an input focused, keep it hidden without a transition while waiting for the initial
+    // state.
     expect(getElement(container, "#footer")).toHaveStyle({
       opacity: "0",
       transition: "transform 0s",
     });
 
     mocks.keyboardSource.initialStateDelay = 0;
+
     act(() => {
       options.setFooterOffset(48);
       options.onEvaluated?.();
@@ -316,15 +337,18 @@ describe("KeyboardAvoidingScrollView", () => {
 
   it("places the Footer without a transition until an input focuses after the first evaluation", () => {
     const registration: KeyboardAvoidanceRegistration = { owner: {}, nativeRef: { current: null } };
+
     const { container, rerender } = render(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content />
         <KeyboardAvoidingScrollView.Footer id="footer" />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const options = getEngineOptions();
 
-    // Lynx Go처럼 입력 focus 없이 첫 평가 뒤에 온 내비게이션 바 높이도 첫 위치로 놓는다.
+    // Like Lynx Go, a navigation bar height that arrives after the first evaluation without input
+    // focus is also placed as the first position.
     act(() => {
       options.onEvaluated?.();
       options.setFooterOffset(48);
@@ -355,15 +379,17 @@ describe("KeyboardAvoidingScrollView", () => {
       </KeyboardAvoidingScrollView.Root>,
     );
 
-    // 키보드가 열려 올라갈 때와 닫혀 내려갈 때는 각자 키보드에 맞춘 곡선을 쓴다.
+    // Opening (rising) and closing (falling) each use a curve matched to the keyboard.
     act(() => {
       getEngineOptions().setFooterOffset(300);
     });
+
     expect(getElement(container, "#footer").style.transition).toMatch(/^transform 0\.4s/);
 
     act(() => {
       getEngineOptions().setFooterOffset(0);
     });
+
     expect(getElement(container, "#footer").style.transition).toMatch(/^transform 0\.3s/);
   });
 
@@ -375,6 +401,7 @@ describe("KeyboardAvoidingScrollView", () => {
     act(() => {
       mocks.keyboardSource.listener?.({ visible: true, height: 320 });
     });
+
     expect(mocks.engine.keyboardChanged).toHaveBeenCalledWith({ visible: true, height: 320 });
 
     unmount();
@@ -383,7 +410,8 @@ describe("KeyboardAvoidingScrollView", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Record render·commit counts as a snapshot. Render on two threads like a device, and measure mount
+// through hydration.
 describe("KeyboardAvoidingScrollView render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -391,6 +419,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
     rs.clearAllMocks();
     mocks.keyboardSource.listener = null;
     mocks.keyboardSource.initialStateDelay = 0;
+
     mocks.keyboardSource.subscribe.mockImplementation((listener) => {
       mocks.keyboardSource.listener = listener;
       return mocks.keyboardSource.unsubscribe;
@@ -399,9 +428,11 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
 
   function getBackgroundEngineOptions(): MockEngineOptions {
     const options = mocks.createEngine.mock.calls.at(-1)?.[0];
+
     if (!options) {
       throw new Error("엔진이 생성되어야 합니다.");
     }
+
     return options;
   }
 
@@ -417,9 +448,11 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -430,19 +463,23 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
         <KeyboardAvoidingScrollView.Footer id="footer" />
       </KeyboardAvoidingScrollView.Root>
     );
+
     const view = await mount(ui);
     await expectRenderSnapshot(() => view.rerender(ui), "rerender");
 
     const scrollView = getElement(view.container, "scroll-view");
     mocks.engine.viewportChanged.mockClear();
+
     await expectRenderSnapshot(
       () => fireScrollViewEvent(scrollView, "layoutchange"),
       "layoutchange",
     );
+
     await expectRenderSnapshot(
       () => fireScrollViewEvent(scrollView, "layoutchange"),
       "same layoutchange",
     );
+
     expect(mocks.engine.viewportChanged).toHaveBeenCalledTimes(2);
 
     await expectRenderSnapshot(() => {
@@ -451,6 +488,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
       fireScrollViewEvent(scrollView, "touchend");
       fireScrollViewEvent(scrollView, "scrollend");
     }, "user scroll");
+
     expect(mocks.engine.userScrollStarted).toHaveBeenCalledTimes(1);
     expect(mocks.engine.userScrollEnded).toHaveBeenCalledTimes(1);
   });
@@ -460,6 +498,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
       owner: {},
       nativeRef: { current: null },
     };
+
     const view = await mount(
       <KeyboardAvoidingScrollView.Root>
         <KeyboardAvoidingScrollView.Content>
@@ -468,6 +507,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
         <KeyboardAvoidingScrollView.Footer id="footer" />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     const options = getBackgroundEngineOptions();
 
     await expectRenderSnapshot(() => {
@@ -477,6 +517,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
     await expectRenderSnapshot(() => {
       options.setFooterOffset(300);
     }, "footer offset up");
+
     expect(getElement(view.container, "#footer")).toHaveStyle({
       transform: "translateY(-300px)",
     });
@@ -488,6 +529,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
     await expectRenderSnapshot(() => {
       options.setFooterOffset(0);
     }, "footer offset down");
+
     expect(getElement(view.container, "#footer")).toHaveStyle({
       transform: "translateY(0px)",
     });
@@ -495,6 +537,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
     await expectRenderSnapshot(() => {
       mocks.keyboardSource.listener?.({ visible: true, height: 320 });
     }, "keyboard show event");
+
     expect(mocks.engine.keyboardChanged).toHaveBeenCalledWith({ visible: true, height: 320 });
   });
 
@@ -504,6 +547,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
         <KeyboardAvoidingScrollView.Content />
       </KeyboardAvoidingScrollView.Root>,
     );
+
     await expectRenderSnapshot(
       () =>
         view.rerender(
@@ -513,6 +557,7 @@ describe("KeyboardAvoidingScrollView render scenarios", () => {
         ),
       "update options",
     );
+
     expect(getBackgroundEngineOptions().getKeyboardGap()).toBe(48);
     expect(getBackgroundEngineOptions().getSmooth()).toBe(false);
   });

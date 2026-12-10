@@ -66,6 +66,7 @@ const ChipRootView = React.forwardRef<unknown, ChipRootViewProps>((props, ref) =
   const classes = chip(variantProps);
   const { children, className, ...nativeProps } = otherProps;
   const tagProps = seedTagProps(seedTag(chipSeedTagSpec, variantProps));
+
   const iconSlotContextValue = React.useMemo(
     () => ({
       classNames: {
@@ -122,6 +123,7 @@ const ChipRootView = React.forwardRef<unknown, ChipRootViewProps>((props, ref) =
     </ClassNamesProvider>
   );
 });
+
 ChipRootView.displayName = "ChipRootView";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -129,9 +131,9 @@ ChipRootView.displayName = "ChipRootView";
 /**
  * @platform Lynx
  *
- * 웹 대비 미지원 기능:
- * - HTML button 속성 및 native form 제출
- * - 키보드 focus / focusVisible
+ * Unsupported compared to web:
+ * - HTML button attributes and native form submission
+ * - keyboard focus / focusVisible
  * - `asChild`
  */
 export interface ChipButtonProps
@@ -153,17 +155,22 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const accessibilityElement = accessibilityElementProp ?? !insideAccessibilityElement;
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
+
   const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
     disabled,
     onTap: bindtap,
     mainThreadOnTap: mainThreadBindtap,
   });
+
   const liquidGlass = useLiquidGlass(glassEffect);
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: disabled || liquidGlass !== null,
     onTouchStart: bindtouchstart,
@@ -209,6 +216,7 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     </ChipRootView>
   );
 });
+
 ChipButton.displayName = "ChipButton";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -216,12 +224,13 @@ ChipButton.displayName = "ChipButton";
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-checkbox`의 선택 상태·press·접근성 위에 chip recipe를 조립한다.
+ * Composes the chip recipe on top of the checked state, press, and accessibility from
+ * `@seed-design/lynx-react-checkbox`.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / inputProps / name / value: Lynx에 HTML form 제출 모델이 없음
- * - raw DOM `onChange`: `onCheckedChange`로 대체
- * - `indeterminate`: chip recipe에 일부 선택 외형이 없음
+ * Unsupported compared to web:
+ * - HiddenInput / inputProps / name / value: Lynx has no HTML form submission model
+ * - raw DOM `onChange`: replaced by `onCheckedChange`
+ * - `indeterminate`: the chip recipe has no partially checked appearance
  */
 export interface ChipToggleProps
   extends
@@ -245,10 +254,13 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -261,9 +273,11 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
   const liquidGlass = useLiquidGlass(glassEffect);
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: disabled || liquidGlass !== null,
     onTouchStart: bindtouchstart,
@@ -306,6 +320,7 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     </ChipRootView>
   );
 });
+
 ChipToggle.displayName = "ChipToggle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -313,12 +328,12 @@ ChipToggle.displayName = "ChipToggle";
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-radio-group`의 Root입니다. 단일 선택 값과 `radiogroup` 접근성 의미를
- * 제공하고 스타일은 갖지 않습니다.
+ * Root from `@seed-design/lynx-react-radio-group`. Provides the single selected value and
+ * `radiogroup` accessibility semantics, with no styles.
  *
- * 웹 대비 미지원 기능:
- * - name / form / required: Lynx에 HTML form 제출 모델이 없음
- * - `invalid`: chip recipe에 오류 외형이 없음
+ * Unsupported compared to web:
+ * - name / form / required: Lynx has no HTML form submission model
+ * - `invalid`: the chip recipe has no error appearance
  */
 export interface ChipRadioRootProps
   extends
@@ -337,17 +352,18 @@ export const ChipRadioRoot = React.forwardRef<unknown, ChipRadioRootProps>((prop
     </HeadlessRadioGroupRoot>
   );
 });
+
 ChipRadioRoot.displayName = "ChipRadioRoot";
 
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-radio-group`의 Item 선택·press·접근성 위에 chip recipe를 조립한다.
- * `Chip.RadioRoot` 안에서만 렌더링합니다.
+ * Composes the chip recipe on top of the Item selection, press, and accessibility from
+ * `@seed-design/lynx-react-radio-group`. Render only inside `Chip.RadioRoot`.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / inputProps: Lynx에 HTML form 제출 모델이 없음
- * - raw DOM `onChange`: `Chip.RadioRoot`의 `onValueChange`로 대체
+ * Unsupported compared to web:
+ * - HiddenInput / inputProps: Lynx has no HTML form submission model
+ * - raw DOM `onChange`: replaced by `onValueChange` on `Chip.RadioRoot`
  */
 export interface ChipRadioItemProps extends ChipButtonProps {
   value: string;
@@ -368,10 +384,13 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
+
   const api = useRadioGroupItem({
     value,
     disabled,
@@ -382,9 +401,11 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
   const liquidGlass = useLiquidGlass(glassEffect);
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled: api.disabled || liquidGlass !== null,
     onTouchStart: bindtouchstart,
@@ -427,6 +448,7 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     </ChipRootView>
   );
 });
+
 ChipRadioItem.displayName = "ChipRadioItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -447,6 +469,7 @@ export const ChipLabel = React.forwardRef<unknown, ChipLabelProps>((props, ref) 
     </text>
   );
 });
+
 ChipLabel.displayName = "ChipLabel";
 
 export interface ChipPrefixIconProps extends PrefixIconProps {}
@@ -454,6 +477,7 @@ export interface ChipPrefixIconProps extends PrefixIconProps {}
 export const ChipPrefixIcon = React.forwardRef<unknown, ChipPrefixIconProps>((props, ref) => (
   <PrefixIcon {...mergeProps(props, ref ? { ref } : {})} />
 ));
+
 ChipPrefixIcon.displayName = "ChipPrefixIcon";
 
 export interface ChipPrefixAvatarProps extends LynxHostProps<"view"> {}
@@ -471,6 +495,7 @@ export const ChipPrefixAvatar = React.forwardRef<unknown, ChipPrefixAvatarProps>
     </view>
   );
 });
+
 ChipPrefixAvatar.displayName = "ChipPrefixAvatar";
 
 export interface ChipSuffixIconProps extends SuffixIconProps {}
@@ -478,4 +503,5 @@ export interface ChipSuffixIconProps extends SuffixIconProps {}
 export const ChipSuffixIcon = React.forwardRef<unknown, ChipSuffixIconProps>((props, ref) => (
   <SuffixIcon {...mergeProps(props, ref ? { ref } : {})} />
 ));
+
 ChipSuffixIcon.displayName = "ChipSuffixIcon";

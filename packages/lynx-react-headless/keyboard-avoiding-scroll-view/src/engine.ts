@@ -18,7 +18,8 @@ export interface RefLike<Node> {
 }
 
 /**
- * `"footer"`는 Footer 안의 입력이다. Footer가 키보드 위로 올라가므로 Content를 스크롤하지 않는다.
+ * `"footer"` is an input inside the Footer. The Footer rises above the keyboard, so Content does
+ * not scroll.
  */
 export type KeyboardAvoidancePlacement = "content" | "footer";
 
@@ -36,7 +37,10 @@ export interface KeyboardAvoidanceRegistration<Node> {
 export interface KeyboardAvoidingNativeDriver<Node> {
   measure(node: Node): Promise<VerticalRect | null>;
   resolveKeyboardOcclusion(state: RawKeyboardState): Promise<KeyboardOcclusion | null>;
-  /** `animated`이면 높이를 바로 바꾸지 않고 전환한다. 키보드가 닫힌 뒤 Content가 한 번에 내려앉지 않게 한다. */
+  /**
+   * When `animated`, the height transitions instead of changing at once, so Content does not drop
+   * all at once after the keyboard closes.
+   */
   setSpacerHeight(node: Node, height: number, animated: boolean): void;
   waitForLayout(): Promise<void>;
   getScrollMetrics(node: Node, viewportHeight: number): Promise<ScrollMetrics | null>;
@@ -54,14 +58,20 @@ export interface KeyboardAvoidingScheduler {
 export interface KeyboardAvoidingEngineOptions<Node> {
   driver: KeyboardAvoidingNativeDriver<Node>;
   scheduler: KeyboardAvoidingScheduler;
-  /** 변형되지 않는 Root 노드다. Footer가 있으면 이 노드가 키보드에 가려진 높이로 Footer 위치를 정한다. */
+  /**
+   * The Root node, which is not transformed. When a Footer exists, the height of this node covered
+   * by the keyboard sets the Footer position.
+   */
   getRootNode(): Node | null;
   getScrollNode(): Node | null;
   getSpacerNode(): Node | null;
   hasFooter(): boolean;
-  /** Footer를 위로 옮길 거리(px)다. 키보드가 닫히면 0이다. */
+  /** Distance (px) to move the Footer up. 0 when the keyboard is closed. */
   setFooterOffset(offset: number): void;
-  /** 예약된 평가를 한 번 마칠 때마다 호출한다. Footer의 첫 위치가 정해졌는지 판단하는 데 쓴다. */
+  /**
+   * Called each time a scheduled evaluation finishes. Used to decide whether the Footer's first
+   * position is settled.
+   */
   onEvaluated?(): void;
   getKeyboardGap(): number;
   getToolbarHeight(): number;
@@ -135,6 +145,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     if (this.#disposed) return;
 
     this.#cancelPendingBlur();
+
     if (registration.enabled === false) {
       if (this.#activeRegistration === null) return;
 
@@ -152,6 +163,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
 
     this.#cancelPendingBlur();
     this.#blurOwner = owner;
+
     this.#cancelBlur = this.#options.scheduler.scheduleTimer(() => {
       this.#cancelBlur = null;
       const blurOwner = this.#blurOwner;
@@ -183,6 +195,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     if (this.#disposed) return;
 
     const next = normalizeKeyboardState(state);
+
     if (
       next.visible === this.#keyboard.visible &&
       !hasMeaningfulGeometryChange(this.#keyboard.height, next.height)
@@ -194,14 +207,17 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
       this.#session += 1;
       this.#ownerStates.clear();
     }
-    // 다시 열리면 이전 닫힘의 spacer는 #open이 즉시 덮어쓴다. 남은 정리 timer가 다음 닫힘을 막지 않게 취소한다.
+
+    // On reopen, #open immediately overwrites the spacer from the previous close. Cancel the
+    // pending cleanup timer so it does not block the next close.
     if (next.visible) {
       this.#cancelCloseCleanup?.();
       this.#cancelCloseCleanup = null;
     }
+
     this.#keyboard = next;
-    // iOS는 입력 밖 touchstart에서 키보드를 닫는다. 측정이 필요 없는 Footer 복귀는
-    // 사용자 스크롤이 끝날 때까지 미루지 않고 키보드와 함께 시작한다.
+    // iOS closes the keyboard on a touchstart outside the input. Returning the Footer needs no
+    // measurement, so it starts with the keyboard instead of waiting for the user scroll to end.
     if (!next.visible) this.#applyFooterOffset(0);
     this.#invalidate("keyboard");
   }
@@ -260,6 +276,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
 
       const reasons = new Set(this.#pendingReasons);
       this.#pendingReasons.clear();
+
       const transaction: Transaction<Node> = {
         revision: this.#revision,
         session: this.#session,
@@ -298,6 +315,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
       const hasContent = scrollNode !== null && spacerNode !== null;
 
       if (rootNode === null) this.#applyFooterOffset(0);
+
       if (rootNode === null && (registration === null || !hasContent)) {
         await this.#close(transaction);
         return;
@@ -308,19 +326,23 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
         rootNode === null ? null : this.#options.driver.measure(rootNode),
         hasContent ? this.#options.driver.measure(scrollNode) : null,
       ]);
+
       if (!this.#isCurrent(transaction) || occlusion === null) return;
 
-      // Root는 변형되지 않으므로 Root 아래쪽이 키보드에 가려진 높이만큼 Footer를 올린다.
-      // 측정에 실패하면 현재 위치를 유지하고 다음 invalidation에서 다시 계산한다.
+      // Root is not transformed, so raise the Footer by the height of the Root bottom covered by
+      // the keyboard. If measurement fails, keep the current position and recompute on the next
+      // invalidation.
       if (root !== null) {
         this.#applyFooterOffset(Math.max(0, root.bottom - occlusion.topInScreenPx));
       }
 
-      // 등록된 입력이 없어도 Footer를 올렸으면 Content 끝이 Footer에 가리지 않도록 spacer를 둔다.
+      // Even with no registered input, if the Footer is raised, keep a spacer so the Footer does
+      // not cover the end of Content.
       if (!hasContent || (registration === null && this.#appliedFooterOffset === 0)) {
         await this.#close(transaction);
         return;
       }
+
       if (viewport === null) return;
 
       await this.#open(
@@ -332,7 +354,8 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
         occlusion.topInScreenPx,
       );
     } catch {
-      // Native 측정 실패는 현재 transaction만 중단하고 다음 invalidation에서 재시도한다.
+      // A native measurement failure aborts only the current transaction and retries on the next
+      // invalidation.
     }
   }
 
@@ -346,30 +369,36 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
   async #close(transaction: Transaction<Node>): Promise<void> {
     if (this.#appliedSpacerHeight === 0 && !this.#needsCloseClamp) return;
 
-    // 전환 중에는 적용한 높이와 화면의 높이가 달라 다시 재면 남은 spacer 전체를 전환하게 된다.
-    // 정리 timer가 전환이 끝난 뒤 다시 평가한다.
+    // During a transition the applied height differs from the on-screen height, so re-measuring
+    // would transition the whole remaining spacer. The cleanup timer re-evaluates after the
+    // transition ends.
     if (this.#cancelCloseCleanup !== null) return;
 
     const scrollNode = this.#options.getScrollNode();
+
     if (this.#appliedSpacerHeight !== 0) {
       const spacerNode = this.#options.getSpacerNode();
       if (spacerNode === null) return;
 
       const travel = scrollNode === null ? null : await this.#measureCloseTravel(scrollNode);
       if (!this.#isCurrent(transaction)) return;
+
       if (travel !== null) {
         await this.#collapseSpacer(transaction, spacerNode, travel);
         if (!this.#isCurrent(transaction)) return;
-        // 전환 중이면 정리 timer가 다시 평가할 때 범위를 벗어난 offset을 확인한다.
+        // During a transition, the cleanup timer checks for an out-of-range offset when it
+        // re-evaluates.
         this.#needsCloseClamp = true;
         if (this.#cancelCloseCleanup !== null) return;
       } else {
-        // 위치를 재지 못하면 spacer 전체를 전환하고 아래에서 범위를 벗어난 offset을 되돌린다.
+        // If the position cannot be measured, transition the whole spacer and restore an
+        // out-of-range offset below.
         this.#options.driver.setSpacerHeight(spacerNode, 0, true);
         this.#appliedSpacerHeight = 0;
         this.#needsCloseClamp = true;
       }
     }
+
     if (scrollNode === null) return;
 
     await this.#options.driver.waitForLayout();
@@ -383,6 +412,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     if (!this.#isCurrent(transaction) || metrics === null) return;
 
     const clampedOffset = clampScrollOffset(metrics.offsetY, metrics.maxOffsetY);
+
     if (clampedOffset === metrics.offsetY) {
       this.#needsCloseClamp = false;
       return;
@@ -393,8 +423,9 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
   }
 
   /**
-   * spacer가 줄어도 최대 offset이 현재 offset보다 작아질 때까지 Content는 움직이지 않고, offset이 0에 닿으면 멈춘다.
-   * 곡선 전체가 Content 이동에 쓰이도록 화면 밖 spacer(`hidden`)와 Content가 내려갈 거리(`distance`)를 나눈다.
+   * As the spacer shrinks, Content does not move until the max offset falls below the current
+   * offset, and it stops when the offset reaches 0. To spend the whole curve on Content movement,
+   * this splits the off-screen spacer (`hidden`) from the distance Content moves down (`distance`).
    */
   async #measureCloseTravel(
     scrollNode: Node,
@@ -417,15 +448,16 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     spacerNode: Node,
     { hidden, distance }: { hidden: number; distance: number },
   ): Promise<void> {
-    // Content가 움직이지 않으면 spacer는 보이지 않으므로 바로 없앤다.
+    // If Content does not move, the spacer is invisible, so remove it immediately.
     if (!hasMeaningfulGeometryChange(0, distance)) {
       this.#options.driver.setSpacerHeight(spacerNode, 0, false);
       this.#appliedSpacerHeight = 0;
       return;
     }
 
-    // 화면 밖 spacer를 먼저 없애야 전환을 시작하자마자 Content가 내려간다.
+    // Remove the off-screen spacer first so Content moves down as soon as the transition starts.
     const start = this.#appliedSpacerHeight - hidden;
+
     if (hasMeaningfulGeometryChange(0, hidden)) {
       this.#options.driver.setSpacerHeight(spacerNode, start, false);
       this.#appliedSpacerHeight = start;
@@ -437,7 +469,8 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     this.#options.driver.setSpacerHeight(spacerNode, end, true);
     this.#appliedSpacerHeight = end;
 
-    // 전환이 끝나면 다시 평가한다. Content가 맨 위에 닿은 뒤 남은 spacer는 보이지 않으므로 그때 없앤다.
+    // Re-evaluate when the transition ends. Once Content reaches the top, the remaining spacer is
+    // invisible, so remove it then.
     this.#cancelCloseCleanup = this.#options.scheduler.scheduleTimer(() => {
       this.#cancelCloseCleanup = null;
       this.#invalidate("layout");
@@ -452,8 +485,9 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     viewport: VerticalRect,
     keyboardOcclusionTop: number,
   ): Promise<void> {
-    // Footer는 Content 바로 아래에서 올라간 거리만큼 Content 아래쪽을 가린다.
+    // The Footer sits right below Content and covers the bottom of Content by the distance it rose.
     const footerOffset = this.#appliedFooterOffset;
+
     const safeArea = calculateSafeArea({
       viewport,
       keyboardOcclusionTop:
@@ -461,42 +495,50 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
       toolbarHeight: this.#options.getToolbarHeight(),
       keyboardGap: this.#options.getKeyboardGap(),
     });
+
     this.#needsCloseClamp = false;
 
     if (hasMeaningfulGeometryChange(this.#appliedSpacerHeight, safeArea.spacerHeight)) {
-      // 바로 이어서 대상 위치를 재므로 키보드가 열린 동안에는 전환하지 않는다.
+      // The target position is measured right after, so do not transition while the keyboard is
+      // open.
       this.#options.driver.setSpacerHeight(spacerNode, safeArea.spacerHeight, false);
       this.#appliedSpacerHeight = safeArea.spacerHeight;
     }
 
-    // 등록된 입력이 없거나 Footer 안의 입력이면 Content를 스크롤하지 않는다.
-    // spacer는 유지해 가려진 Content 끝까지 사용자가 스크롤할 수 있게 한다.
+    // With no registered input, or an input inside the Footer, do not scroll Content. Keep the
+    // spacer so the user can scroll to the covered end of Content.
     if (registration === null || registration.placement === "footer") return;
 
     await this.#options.driver.waitForLayout();
     if (!this.#isCurrent(transaction)) return;
 
     const state = this.#getOwnerState(registration.owner, transaction.session);
+
     const measure = (ref: RefLike<Node> | undefined): Promise<VerticalRect | null> => {
       const node = ref?.current;
       if (node === null || node === undefined) return Promise.resolve(null);
+
       return Promise.resolve()
         .then(() => this.#options.driver.measure(node))
         .catch(() => null);
     };
+
     const [field, control, native, anchor] = await Promise.all([
       state.fieldDowngraded ? Promise.resolve(null) : measure(registration.fieldRef),
       measure(registration.controlRef),
       measure(registration.nativeRef),
       measure(registration.anchorRef),
     ]);
+
     if (!this.#isCurrent(transaction)) return;
 
     const fieldBody = createFieldBodyRect(field, control);
+
     const selected = selectLargestFittingTarget(
       { field, fieldBody, control, native, anchor },
       safeArea,
     );
+
     const nextState: OwnerSessionState = {
       ...state,
       fieldDowngraded:
@@ -523,6 +565,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     }
 
     const delta = calculateSignedScrollDelta(selected.rect, safeArea);
+
     if (delta === 0) {
       this.#ownerStates.set(registration.owner, nextState);
       return;
@@ -533,6 +576,7 @@ class KeyboardAvoidingEngineImpl<Node> implements KeyboardAvoidingEngine<Node> {
     if (!this.#isCurrent(transaction) || metrics === null) return;
 
     const nextOffset = clampScrollOffset(metrics.offsetY + delta, metrics.maxOffsetY);
+
     if (!hasMeaningfulGeometryChange(metrics.offsetY, nextOffset)) {
       this.#ownerStates.set(registration.owner, nextState);
       return;

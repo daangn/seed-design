@@ -17,20 +17,25 @@ export interface UseKeyboardAvoidingScrollViewContentProps extends Pick<
   ScrollViewProps,
   "bindscroll" | "bindtouchend" | "bindtouchcancel"
 > {
-  /** `<scroll-view>`와 함께 연결할 ref입니다. */
+  /** Ref to connect to the `<scroll-view>`. */
   ref?: Ref<NodesRef>;
-  /** `<scroll-view>`의 style입니다. Root의 남은 높이를 채우는 기본 flex 값보다 사용자 값이 우선합니다. */
+  /**
+   * Style of the `<scroll-view>`. User values take precedence over the default flex values that
+   * fill the remaining Root height.
+   */
   style?: ScrollViewProps["style"];
-  /** 사용자 handler를 호출하고 회피 위치 재계산을 예약합니다. */
+  /** Calls the user handler and schedules recomputation of the avoidance position. */
   bindlayoutchange?: ScrollViewProps["bindlayoutchange"];
-  /** 사용자 handler를 호출하고 사용자 스크롤 중 멈춘 자동 회피를 재개합니다. */
+  /** Calls the user handler and resumes auto avoidance paused during user scroll. */
   bindscrollend?: ScrollViewProps["bindscrollend"];
-  /** 사용자 handler를 호출하고 자동 회피를 멈춥니다. */
+  /** Calls the user handler and pauses auto avoidance. */
   bindtouchstart?: ScrollViewProps["bindtouchstart"];
 }
 
 export interface UseKeyboardAvoidingScrollViewContentReturn {
-  /** `<scroll-view>`의 기본 props입니다. 기본 방향은 세로이며 사용자 native props로 변경할 수 있습니다. */
+  /**
+   * Default props of the `<scroll-view>`. Vertical by default, changeable via user native props.
+   */
   scrollViewProps: Required<
     Pick<
       ScrollViewProps,
@@ -47,7 +52,10 @@ export interface UseKeyboardAvoidingScrollViewContentReturn {
     "scroll-orientation": "vertical";
     flatten: false;
   };
-  /** scroll-view의 마지막 자식 `<view>`에 펼칩니다. 키보드가 열린 동안 이 view의 높이를 늘립니다. */
+  /**
+   * Spread onto the last child `<view>` of the scroll-view. Its height grows while the keyboard is
+   * open.
+   */
   spacerProps: {
     ref: Ref<NodesRef>;
     "accessibility-elements-hidden": true;
@@ -56,8 +64,8 @@ export interface UseKeyboardAvoidingScrollViewContentReturn {
 }
 
 /**
- * 가까운 Root의 회피 엔진에 세로 `<scroll-view>`를 연결합니다.
- * Root의 남은 높이를 채우고, 사용자 스크롤 중에는 자동 회피를 멈춥니다.
+ * Connects a vertical `<scroll-view>` to the nearest Root's avoidance engine. Fills the remaining
+ * Root height and pauses auto avoidance during user scroll.
  */
 export function useKeyboardAvoidingScrollViewContent(
   props: UseKeyboardAvoidingScrollViewContentProps = {},
@@ -72,9 +80,11 @@ export function useKeyboardAvoidingScrollViewContent(
     bindtouchend: userBindTouchEnd,
     bindtouchcancel: userBindTouchCancel,
   } = props;
+
   const { engine, scrollRef, spacerRef } = useKeyboardAvoidingScrollViewRootContext(
     "KeyboardAvoidingScrollViewContent",
   );
+
   const touchActiveRef = useRef(false);
   const didScrollDuringTouchRef = useRef(false);
   const ref = useComposedNodeRef(scrollRef, forwardedRef);
@@ -119,6 +129,7 @@ export function useKeyboardAvoidingScrollViewContent(
 
       userBindTouchEnd?.(...args);
       touchActiveRef.current = false;
+
       if (!didScrollDuringTouchRef.current) {
         engine.userScrollEnded();
       }

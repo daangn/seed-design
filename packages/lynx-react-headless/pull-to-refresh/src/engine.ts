@@ -47,27 +47,33 @@ export function movePull(
   prevented: boolean,
 ): PullEffect[] {
   if (config.disabled || prevented || engine.state === "loading") return [];
+
   if (engine.state === "idle") {
     if (engine.origin === null || scrollTop > 0 || y <= engine.origin) return [];
     engine.context = context(y, y, 0, config.threshold);
     engine.state = "pulling";
     return [{ type: "start", context: engine.context }];
   }
+
   const raw = (y - engine.context.y0) * config.displacementMultiplier;
   const limit = Math.max(config.indicatorSize, config.threshold);
   const excess = raw - limit;
+
   const displacement =
     raw <= limit
       ? raw
       : limit +
         (excess * limit * RUBBER_BAND_COEFFICIENT) / (limit + RUBBER_BAND_COEFFICIENT * excess);
+
   engine.context = context(
     displacement <= 0 ? y : engine.context.y0,
     y,
     Math.max(0, displacement),
     config.threshold,
   );
+
   engine.state = displacement > config.threshold ? "ready" : "pulling";
+
   return engine.state === "ready"
     ? [{ type: "move", context: engine.context }, { type: "ready" }]
     : [{ type: "move", context: engine.context }];
@@ -77,6 +83,7 @@ export function endPull(engine: PullEngine, config: PullConfig): PullEffect[] {
   engine.origin = null;
   if (config.disabled || engine.state === "loading" || engine.state === "idle") return [];
   const effects: PullEffect[] = [{ type: "end", context: engine.context }];
+
   if (engine.state === "ready" && config.hasRefresh) {
     engine.state = "loading";
     engine.context = context(0, -1, config.threshold, config.threshold);
@@ -85,6 +92,7 @@ export function endPull(engine: PullEngine, config: PullConfig): PullEffect[] {
     engine.state = "idle";
     engine.context = context();
   }
+
   return effects;
 }
 
@@ -107,12 +115,16 @@ export function ease(time: number): number {
   let low = 0;
   let high = 1;
   let t = x;
+
   for (let i = 0; i < 20; i++) {
     const sample = ((t - 0.75) * t + 0.75) * t;
     if (Math.abs(sample - x) < 0.000001) break;
+
     if (sample < x) low = t;
     else high = t;
+
     t = (low + high) / 2;
   }
+
   return ((-1.7 * t + 2.4) * t + 0.3) * t;
 }

@@ -29,22 +29,31 @@ export interface UseSelectItemProps extends Pick<
 > {
   value: string;
 
-  /** 항목 행에 표시할 label입니다. Trigger에는 `textValue`를 표시합니다. */
+  /** Label shown in the item row. The Trigger shows `textValue`. */
   label?: ReactNode;
 
-  /** Trigger 표시와 접근성 label에 쓰는 문자열입니다. 생략하면 문자열 `label`, 그것도 없으면 `value`입니다. */
+  /**
+   * String used for the Trigger display and the accessibility label. Defaults to `label` if it is a
+   * string, otherwise `value`.
+   */
   textValue?: string;
 
-  /** 항목의 아이콘입니다. 이 훅은 렌더링하지 않고 등록만 합니다. 단일 선택이면 `selectedItem.icon`이 됩니다. */
+  /**
+   * The item's icon. This hook only registers it and does not render it. In single selection, it
+   * becomes `selectedItem.icon`.
+   */
   icon?: ReactNode;
 
-  /** `true`이거나 Root가 `disabled`·`readOnly`이면 탭해도 값과 callback이 바뀌지 않습니다. @default false */
+  /**
+   * When `true`, or when Root is `disabled` or `readOnly`, tapping does not change the value or
+   * call callbacks. @default false
+   */
   disabled?: boolean;
 
-  /** `disabled`와 같이 선택을 막습니다. @default false */
+  /** Blocks selection like `disabled`. @default false */
   readOnly?: boolean;
 
-  /** 항목 native node를 함께 받을 ref입니다. */
+  /** Ref that also receives the item's native node. */
   ref?: ForwardedRef<unknown>;
 }
 
@@ -66,18 +75,22 @@ export interface UseSelectItemReturn {
   selected: boolean;
   disabled: boolean;
   pressed: boolean;
-  /** 항목 native `<view>`의 `ref`에 넘깁니다. 선택 항목 스크롤에 쓸 node를 등록하고 `ref` prop에도 전달합니다. */
+  /**
+   * Pass to the `ref` of the item's native `<view>`. Registers the node used to scroll to the
+   * selected item and forwards it to the `ref` prop.
+   */
   rootRef: (node: NodesRef | null) => void;
-  /** 항목 native `<view>`에 펼칠 tap·눌림·접근성 props입니다. */
+  /** Tap, press, and accessibility props to spread onto the item's native `<view>`. */
   rootProps: SelectItemRootProps;
 }
 
 /**
  * @platform Lynx
  *
- * 항목을 Root에 등록하고 tap·눌림 상태·접근성을 연결합니다. 활성 항목을 탭하면 값을 바꾼 뒤 사용자
- * `bindtap`을 실행합니다. 단일 선택이면 `"itemSelect"` reason으로 닫고, 다중 선택이면 열어 둡니다.
- * `accessibility-label`은 `textValue`, `accessibility-value`는 `"selected"`·`"not selected"`가 기본값입니다.
+ * Registers the item with Root and connects tap, pressed state, and accessibility. Tapping an
+ * enabled item changes the value, then runs the user `bindtap`. Single selection closes with the
+ * `"itemSelect"` reason, and multiple selection keeps the list open. `accessibility-label` defaults
+ * to `textValue`, and `accessibility-value` to `"selected"` or `"not selected"`.
  */
 export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
   const {
@@ -98,14 +111,18 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
+
   const context = useSelectItemDependencies();
   const { valueStore, registerItem, unregisterItem, selectValue } = context;
   const nodeRef = useRef<NodesRef | null>(null);
   const disabled = context.disabled || context.readOnly || disabledProp || readOnly;
+
   const selected = useSyncExternalStore(valueStore.subscribe, () =>
     valueStore.getSnapshot().includes(value),
   );
+
   const textValue = textValueProp ?? (typeof label === "string" ? label : value);
+
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
       "background only";
@@ -114,6 +131,7 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     },
     [bindtap, selectValue, value],
   );
+
   const { pressed, ...pressHandlers } = usePressTap({
     disabled,
     onTap: handleTap,
@@ -122,6 +140,7 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     mainThreadOnTouchEnd,
     mainThreadOnTouchCancel,
   });
+
   const {
     bindtap: pressBindtap,
     bindtouchstart,
@@ -132,22 +151,27 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   } = pressHandlers;
+
   const rootRef = useCallback(
     (node: NodesRef | null) => {
       nodeRef.current = node;
+
       if (typeof ref === "function") ref(node);
       else if (ref) ref.current = node;
     },
     [ref],
   );
+
   useEffect(() => {
     "background only";
     registerItem(value, { label, textValue, icon, nodeRef });
     return () => unregisterItem(value);
   }, [registerItem, unregisterItem, label, icon, textValue, value]);
+
   const resolvedLabel = accessibilityLabel ?? textValue;
   const resolvedValue = accessibilityValue ?? (selected ? "selected" : "not selected");
   const traits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
+
   const rootProps = useMemo<SelectItemRootProps>(
     () => ({
       "accessibility-element": accessibilityElement,

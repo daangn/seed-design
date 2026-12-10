@@ -37,19 +37,21 @@ import { seedTag, seedTagProps } from "../../utils/seed-tag";
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-checkbox`의 상태·press·접근성 위에 SEED recipe, scale feedback,
- * 아이콘과 Label 표현을 조립한다. 눌림 색은 recipe의 `:active` selector가 Main Thread에서 적용한다.
+ * Composes the SEED recipe, scale feedback, icon, and Label presentation on top of the state,
+ * press, and accessibility from `@seed-design/lynx-react-checkbox`. The pressed color is applied on
+ * the Main Thread by the recipe's `:active` selector.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / name / value / required / invalid: Lynx에 native form 제출 모델이 없음
- * - focus / focusVisible: Lynx에 키보드 포커스 개념이 없음
- * - onChange (raw DOM event): 의미 없음. 토글 이벤트는 onCheckedChange로만 노출
- * - weight="default" | "stronger" 호환 매핑: Lynx 신규 컴포넌트이므로 처음부터 "regular" | "bold" 만 노출
- * - Indicator ref: `<image>` 아이콘을 렌더링하는 함수 컴포넌트라 ref를 받지 않음
+ * Unsupported compared to web:
+ * - HiddenInput / name / value / required / invalid: Lynx has no native form submission model
+ * - focus / focusVisible: Lynx has no keyboard focus concept
+ * - onChange (raw DOM event): not meaningful; toggles are exposed only via onCheckedChange
+ * - weight="default" | "stronger" compatibility mapping: new Lynx component, so only
+ *   "regular" | "bold" are exposed from the start
+ * - Indicator ref: a function component that renders an `<image>` icon, so it takes no ref
  *
- * Indicator 는 `@karrotmarket/lynx-monochrome-icon` 의 monochrome icon 컴포넌트를
- * 받는다. 내부에서 `<image tint-color=...>` 로 렌더되므로 `useIconColor` 훅이
- * recipe 의 `color` 토큰을 `tint-color` 로 동기화한다. raw SVG 주입은 Lynx 범위 밖.
+ * Indicator takes a monochrome icon component from `@karrotmarket/lynx-monochrome-icon`.
+ * It renders as `<image tint-color=...>`, so the `useIconColor` hook syncs the recipe's `color`
+ * token to `tint-color`. Raw SVG injection is out of scope for Lynx.
  */
 
 interface StyledCheckboxContextValue extends UseCheckboxReturn {
@@ -66,9 +68,11 @@ function isStyledCheckboxContext(
 
 export function useStyledCheckboxContext(consumer: string): StyledCheckboxContextValue {
   const context = useCheckboxContext({ strict: false });
+
   if (!isStyledCheckboxContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <CheckboxRoot/>.`);
   }
+
   return context;
 }
 
@@ -81,9 +85,11 @@ const CheckmarkControlContext = React.createContext<CheckmarkControlContextValue
 
 function useCheckmarkControlContext(consumer: string): CheckmarkControlContextValue {
   const ctx = React.useContext(CheckmarkControlContext);
+
   if (!ctx) {
     throw new Error(`<${consumer}/> must be rendered inside <CheckboxControl/>.`);
   }
+
   return ctx;
 }
 
@@ -113,10 +119,12 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     onCheckedChange,
     ...restProps
   } = props;
+
   const [
     { checkbox: checkboxVariantPropsInput, checkmark: checkmarkVariantPropsInput },
     nativeProps,
   ] = splitMultipleVariantsProps(restProps, { checkbox, checkmark });
+
   const checkboxVariantProps = useShallowMemo(checkboxVariantPropsInput);
   const checkmarkVariantProps = useShallowMemo(checkmarkVariantPropsInput);
   const insideAccessibilityElement = useInsideAccessibilityElement();
@@ -131,10 +139,13 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+
   const accessibilityElement =
     nativeProps["accessibility-element"] ?? rootProps["accessibility-element"];
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -143,6 +154,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
   ) {
     console.warn("CheckboxRoot: `accessibility-label` is required when children have no text.");
   }
+
   const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
     disabled,
     onTouchStart: bindtouchstart,
@@ -182,6 +194,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     </CheckboxProvider>
   );
 });
+
 CheckboxRoot.displayName = "CheckboxRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -192,11 +205,12 @@ export interface CheckboxControlProps
 export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((props, ref) => {
   const [variantProps, restProps] = checkmark.splitVariantProps(props);
   const { children, className, ...nativeProps } = restProps;
-  // Headless Root(예: List.CheckboxItem) 아래에서도 상태를 표시한다. styled Root의 variant
-  // 기본값과 scale target은 있을 때만 쓴다.
+  // Shows state under a headless Root as well (e.g. List.CheckboxItem). The styled Root's variant
+  // defaults and scale target are used only when present.
   const context = useCheckboxContext();
   const styledContext = isStyledCheckboxContext(context) ? context : null;
   const hasScaledContent = React.useContext(ScaleFeedbackContentContext);
+
   const checkmarkVariantProps: CheckmarkVariantProps = {
     ...styledContext?.checkmarkVariantProps,
     ...variantProps,
@@ -204,16 +218,20 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
     disabled: context.disabled,
     indeterminate: context.indeterminate,
   };
+
   const classes = checkmark(checkmarkVariantProps);
+
   const checkboxControlClassName = styledContext
     ? checkbox({
         ...styledContext.checkboxVariantProps,
         disabled: context.disabled,
       }).control
     : undefined;
-  // Lynx는 opaque color와 transparent black 사이의 background-color를 보간할 때
-  // 중간 RGB가 검게 탁해진다. ghost는 선택 전·후 눌림 색을 고정한 두 overlay의
-  // opacity만 전환한다(`:active` selector는 checkbox recipe에 있다).
+
+  // When Lynx interpolates background-color between an opaque color and transparent black, the
+  // intermediate RGB turns muddy dark. ghost transitions only the opacity of two overlays with
+  // fixed unchecked and checked pressed colors (the `:active` selector lives in the checkbox
+  // recipe).
   const isGhost = checkmarkVariantProps.variant === "ghost";
 
   return (
@@ -236,13 +254,14 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
     </CheckmarkControlContext.Provider>
   );
 });
+
 CheckboxControl.displayName = "CheckboxControl";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * 선택 상태에 맞는 아이콘을 렌더링한다. indeterminate 아이콘이 checked 아이콘보다 우선한다.
- * React `Checkbox.Indicator`와 달리 ref를 받지 않는다.
+ * Renders the icon for the current checked state. The indeterminate icon takes precedence over the
+ * checked icon. Unlike React `Checkbox.Indicator`, it takes no ref.
  */
 export interface CheckboxIndicatorProps extends Omit<LynxHostProps<"view">, "children"> {
   /** Icon rendered when neither checked nor indeterminate. Optional. */
@@ -261,6 +280,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps) {
     className,
     ...nativeProps
   } = props;
+
   const context = useCheckboxContext();
   const { iconClassName, checkmarkVariantProps } = useCheckmarkControlContext("CheckboxIndicator");
 
@@ -275,6 +295,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps) {
     : context.checked
       ? checkedIcon
       : unchecked;
+
   if (!icon || !isValidElement<LynxIconElementProps>(icon)) return null;
 
   return (
@@ -293,6 +314,7 @@ export function CheckboxIndicator(props: CheckboxIndicatorProps) {
     />
   );
 }
+
 CheckboxIndicator.displayName = "CheckboxIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -303,6 +325,7 @@ export const CheckboxLabel = React.forwardRef<unknown, CheckboxLabelProps>((prop
   const { children, className, ...nativeProps } = props;
   const context = useStyledCheckboxContext("CheckboxLabel");
   const labelAccessibilityProps = useLabelTextAccessibilityProps();
+
   const labelClassName = checkbox({
     ...context.checkboxVariantProps,
     disabled: context.disabled,
@@ -317,6 +340,7 @@ export const CheckboxLabel = React.forwardRef<unknown, CheckboxLabelProps>((prop
     </text>
   );
 });
+
 CheckboxLabel.displayName = "CheckboxLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -343,4 +367,5 @@ export const CheckboxGroup = React.forwardRef<unknown, CheckboxGroupProps>((prop
     </view>
   );
 });
+
 CheckboxGroup.displayName = "CheckboxGroup";
