@@ -37,10 +37,22 @@ const defaultVariant = {
   "visual": "none",
   "tone": "default",
   "strikethrough": false,
-  "interactive": false
+  "interactive": false,
+  "pressed": false
 };
 
-const compoundVariants = [];
+const compoundVariants = [
+  {
+    "interactive": true,
+    "pressed": true,
+    "visual": "none"
+  },
+  {
+    "interactive": true,
+    "pressed": true,
+    "visual": "today"
+  }
+];
 
 export const datePickerCellVariantMap = {
   "rangeBackground": [
@@ -65,6 +77,10 @@ export const datePickerCellVariantMap = {
     false
   ],
   "interactive": [
+    true,
+    false
+  ],
+  "pressed": [
     true,
     false
   ]

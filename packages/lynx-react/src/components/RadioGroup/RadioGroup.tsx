@@ -17,7 +17,8 @@ import {
 } from "@seed-design/lynx-react-radio-group";
 
 import { ScaleFeedbackContentContext } from "../../contexts";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
+import { type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import { splitMultipleVariantsProps } from "../../utils/split-multiple-variants-props";
 import { InternalIcon } from "../Icon/Icon";
@@ -151,20 +152,17 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
   ) {
     console.warn("RadioGroupItem: `accessibility-label` is required when children have no text.");
   }
-  // Press state follows the Scale Feedback touch handlers, as before the split.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
   const rootClassName = radio({ ...radioVariantProps, disabled: api.disabled }).root;
 
   const contextValue = React.useMemo<StyledRadioGroupItemContextValue>(
-    () => ({ ...api, radioVariantProps, radiomarkVariantProps, scaleFeedbackTargetProps }),
-    [api, radioVariantProps, radiomarkVariantProps, scaleFeedbackTargetProps],
+    () => ({ ...api, pressed, radioVariantProps, radiomarkVariantProps, scaleFeedbackTargetProps }),
+    [api, pressed, radioVariantProps, radiomarkVariantProps, scaleFeedbackTargetProps],
   );
 
   return (
@@ -173,7 +171,7 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
           seedTagProps(seedTag(radioSeedTagSpec, radioVariantProps)),
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           itemProps,
           { "accessibility-label": accessibilityLabel },
           nativeProps,

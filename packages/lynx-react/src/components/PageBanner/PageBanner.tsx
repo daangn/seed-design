@@ -15,6 +15,7 @@ import {
 import * as React from "@lynx-js/react";
 import clsx from "clsx";
 
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
@@ -89,12 +90,11 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-traits": nativeProps["accessibility-traits"],
   });
-  const { interactive, pressed, rootProps } = api;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { interactive } = api;
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
+  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: !interactive,
-    onTouchStart: rootProps.bindtouchstart,
-    onTouchEnd: rootProps.bindtouchend,
-    onTouchCancel: rootProps.bindtouchcancel,
   });
   const childArray = flattenPageBannerChildren(children);
   const closeButtons = childArray.filter(isPageBannerCloseButton);
@@ -128,7 +128,7 @@ export const PageBannerRoot = React.forwardRef<unknown, PageBannerRootProps>((pr
               {...mergeProps(
                 seedTagProps(seedTag(pageBannerSeedTagSpec, variantProps)),
                 rootProps,
-                interactive ? scaleFeedbackTriggerProps : {},
+                interactive ? pressTriggerProps : {},
                 nativeProps,
                 ref ? { ref: ref as LynxViewRef } : {},
               )}
@@ -286,20 +286,16 @@ export const PageBannerCloseButton = React.forwardRef<unknown, PageBannerCloseBu
       ...nativeProps
     } = props;
     const parentVariantProps = useProps() ?? {};
-    const { pressed, closeButtonProps } = usePageBannerCloseButton({
+    const { closeButtonProps } = usePageBannerCloseButton({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
       "accessibility-element": nativeProps["accessibility-element"],
       "accessibility-label": nativeProps["accessibility-label"],
       "accessibility-traits": nativeProps["accessibility-traits"],
     });
-    // Press state follows the Scale Feedback Main Thread touch handlers, as before the split.
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...closeProps } = closeButtonProps;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
-    });
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
     const classNames = pageBanner({
       ...parentVariantProps,
       closeButtonPressed: pressed,
@@ -319,7 +315,7 @@ export const PageBannerCloseButton = React.forwardRef<unknown, PageBannerCloseBu
             mergeProps(
               { flatten: false },
               closeProps,
-              scaleFeedbackTriggerProps,
+              pressTriggerProps,
               scaleFeedbackTargetProps,
               nativeProps,
               ref ? { ref: ref as LynxViewRef } : {},

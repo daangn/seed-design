@@ -25,7 +25,7 @@ import {
   type UseMenuProps,
 } from "@seed-design/lynx-react-menu";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useViewport } from "../../hooks/useViewport";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
@@ -382,18 +382,15 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   });
-  // 눌림 상태는 Scale Feedback의 touch handler를 따라갑니다.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
   // 하위 Body·Label·Description이 구독하므로 값이 같으면 같은 객체를 유지한다.
   const classes = React.useMemo(
-    () => menuItem({ size, tone, disabled: api.disabled, pressed: api.pressed }),
-    [size, tone, api.disabled, api.pressed],
+    () => menuItem({ size, tone, disabled: api.disabled, pressed }),
+    [size, tone, api.disabled, pressed],
   );
   const iconSlots = React.useMemo(
     () => ({
@@ -411,7 +408,7 @@ export const MenuItem = React.forwardRef<unknown, MenuItemProps>((props, ref) =>
           className={clsx(classes.root, className)}
           {...mergeProps(
             { flatten: false, ...seedTagProps(seedTag(menuItemSeedTagSpec, { size, tone })) },
-            scaleFeedbackTriggerProps,
+            pressTriggerProps,
             rootProps,
             nativeProps,
           )}

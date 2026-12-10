@@ -102,9 +102,9 @@
 .seed-date-picker-cell__dayText--strikethrough_true {
     text-decoration: line-through;
 }
-.seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_none {
+.seed-date-picker-cell__pressedOverlay--interactive_true-pressed_true-visual_none {
     opacity: 1;
 }
-.seed-date-picker-cell__root--interactive_true:active .seed-date-picker-cell__pressedOverlay--visual_today {
+.seed-date-picker-cell__pressedOverlay--interactive_true-pressed_true-visual_today {
     opacity: 1;
 }

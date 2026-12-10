@@ -225,9 +225,3 @@
 .seed-quantity-picker__incrementButton--loading_true {
     background-color: var(--seed-color-bg-transparent-pressed)
 }
-.seed-quantity-picker__decrementButton--disabled_false-loading_false:active {
-    background-color: var(--seed-color-bg-transparent-pressed)
-}
-.seed-quantity-picker__incrementButton--disabled_false-loading_false:active {
-    background-color: var(--seed-color-bg-transparent-pressed)
-}

@@ -20,7 +20,7 @@ import {
   type ChipTabsVariantProps,
 } from "@seed-design/lynx-css/recipes/chip-tabs";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import {
@@ -194,17 +194,12 @@ export const ChipTabsTrigger = React.forwardRef<unknown, ChipTabsTriggerProps>((
     children,
     "accessibility-label": accessibilityName,
   });
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: api.bindtouchstart,
-    onTouchEnd: api.bindtouchend,
-    onTouchCancel: api.bindtouchcancel,
-  });
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
   const classNames = chipTabs({
     ...variantProps,
     selected: api.isVisuallySelected,
     disabled: api.isDisabled,
-    pressed: api.isPressed,
+    pressed,
   });
   const label = (
     <ChipTabsTriggerLabel className={classNames.triggerLabel}>{children}</ChipTabsTriggerLabel>
@@ -214,7 +209,7 @@ export const ChipTabsTrigger = React.forwardRef<unknown, ChipTabsTriggerProps>((
     api.triggerProps,
     ref ? { ref: ref as LynxViewRef } : {},
     scaleFeedbackTargetProps,
-    scaleFeedbackTriggerProps,
+    pressTriggerProps,
     nativeProps,
   );
   if (

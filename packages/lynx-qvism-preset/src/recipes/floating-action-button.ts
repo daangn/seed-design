@@ -5,7 +5,7 @@ import { defineSlotRecipe } from "../utils/define";
 /**
  * Lynx FloatingActionButton recipe.
  *
- * Enabled :active feedback starts on the Main Thread with a pressed fallback.
+ * The component sets `pressed` from the Main Thread press decision, and only while enabled.
  * Scale Feedback owns the root transform on the Main Thread.
  *
  * The label stays mounted while collapsed. The root clips it and it fades out
@@ -97,9 +97,7 @@ const floatingActionButton = defineSlotRecipe({
     },
     disabled: {
       true: {},
-      false: {
-        root: { "&:active": { backgroundColor: vars.base.pressed.root.color } },
-      },
+      false: {},
     },
     transitionEnabled: {
       true: {},

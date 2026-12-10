@@ -2,15 +2,15 @@ import { checkmark as vars } from "../vars/component";
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * Lynx-전용 checkmark recipe.
+ * Lynx checkmark recipe.
  *
- * `checked`, `disabled`, `indeterminate` 상태를 boolean variant로 받아 className 조합으로
- * 반영한다. square는 박스와 아이콘을 함께 그리고, ghost는 아이콘 색상만 상태에 맞게 바꾼다.
+ * Takes `checked`, `disabled`, and `indeterminate` as boolean variants. square draws the box and
+ * the icon; ghost only recolors the icon by state.
  *
- * 눌림 색상은 variant가 아니라 checkbox root의 `:active` selector가 Main Thread에서 적용한다.
- * ghost는 선택 전·후 눌림 색을 `background`·`selectedBackground` 두 overlay에 고정하고
- * 현재 상태에 맞는 overlay의 opacity만 전환한다. 놓는 순간 선택 상태가 바뀌어도
- * 사라지는 overlay의 색은 바뀌지 않는다.
+ * Pressed colors come from the checkbox recipe's `pressed` selectors on the trigger, not from a
+ * variant here. ghost fixes the unselected and selected pressed colors on the `background` and
+ * `selectedBackground` overlays and toggles only the opacity of the one matching the current
+ * state, so a selection change on release does not recolor the fading overlay.
  */
 const checkmarkRecipe = defineSlotRecipe({
   name: "checkmark",
@@ -111,7 +111,7 @@ const checkmarkRecipe = defineSlotRecipe({
     },
   },
   compoundVariants: [
-    // ── 아이콘 사이즈: variant × size ────────────────────────────────────────
+    // ── icon size: variant × size ───────────────────────────────────────────
     {
       variant: "square",
       size: "medium",
@@ -153,7 +153,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square: unchecked 시 아이콘 숨김 (ghost 는 항상 보임) ─────────────────
+    // ── square: hide the icon when unchecked (ghost always shows it) ────────
     {
       variant: "square",
       checked: false,
@@ -163,7 +163,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square: enabled,selected 시 테두리 제거 ─────────────────────────────
+    // ── square: no border when enabled and selected ─────────────────────────
     {
       variant: "square",
       checked: true,
@@ -187,7 +187,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square + tone: enabled,selected 색상 ────────────────────────────────
+    // ── square + tone: enabled, selected colors ─────────────────────────────
     {
       variant: "square",
       tone: "brand",
@@ -272,7 +272,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── ghost + tone: selected 누름 배경 ────────────────────────────────────
+    // ── ghost + tone: selected pressed background ───────────────────────────
     {
       variant: "ghost",
       tone: "brand",
@@ -292,7 +292,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── ghost + tone: enabled,selected 아이콘 ───────────────────────────────
+    // ── ghost + tone: enabled, selected icon ────────────────────────────────
     {
       variant: "ghost",
       tone: "brand",

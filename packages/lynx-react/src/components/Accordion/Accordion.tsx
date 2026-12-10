@@ -25,7 +25,7 @@ import {
   accordionSeedTagSpec,
   type AccordionVariantProps,
 } from "@seed-design/lynx-css/recipes/accordion";
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
@@ -227,14 +227,15 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
     Partial<Pick<LynxHostProps<"view">, AccordionTriggerStateAccessibilityKey>>;
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const resolvedAccessibilityLabel = accessibilityLabel ?? getAccessibleText(children);
-  const { open, disabled, pressed, triggerProps } = useCollapsibleTrigger({
+  const { open, disabled, triggerProps } = useCollapsibleTrigger({
     bindtap,
     expandedAccessibilityValue,
     collapsedAccessibilityValue,
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-role-description": nativeProps["accessibility-role-description"],
   });
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = triggerProps;
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
+  const { bindtouchstart, bindtouchend, bindtouchcancel, ...tapHandlers } = triggerProps;
   const accessibilityElement =
     nativeProps["accessibility-element"] ?? triggerProps["accessibility-element"];
   if (
@@ -245,13 +246,7 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
   ) {
     console.warn("AccordionTrigger: `accessibility-label` is required when children have no text.");
   }
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    // The headless hook exposes native event types; its press handlers also accept zero arguments.
-    onTouchStart: bindtouchstart as () => void,
-    onTouchEnd: bindtouchend as () => void,
-    onTouchCancel: bindtouchcancel as () => void,
-  });
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
   const { variantProps } = useStyledAccordionItemContext("AccordionTrigger");
   const classes = accordion({
     ...variantProps,
@@ -264,8 +259,8 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
     <ClassNamesProvider value={classes}>
       <view
         {...mergeProps(
-          pressHandlers,
-          scaleFeedbackTriggerProps,
+          tapHandlers,
+          pressTriggerProps,
           { flatten: false, "accessibility-label": resolvedAccessibilityLabel },
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},

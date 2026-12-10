@@ -49,7 +49,7 @@ describe("PageBanner", () => {
     expect(root).not.toHaveAttribute("extendSafeAreaX");
     fireEvent.touchstart(root, {});
     expect(background).toHaveClass(
-      "seed-page-banner__background--tone_magic-variant_weak-pressed_true",
+      "seed-page-banner__background--tone_magic-variant_weak-pressed_true-interactive_true",
     );
 
     rerender(
@@ -104,7 +104,9 @@ describe("PageBanner", () => {
     expect(root).toHaveAttribute("accessibility-traits", "button");
 
     fireEvent.touchstart(root, {});
-    expect(root).toHaveClass("seed-page-banner__root--tone_positive-variant_solid-pressed_true");
+    expect(root).toHaveClass(
+      "seed-page-banner__root--tone_positive-variant_solid-pressed_true-interactive_true",
+    );
 
     fireEvent.tap(root);
     expect(onTap).toHaveBeenCalledTimes(1);

@@ -7,6 +7,7 @@ import type { uiMethodOptions } from "@lynx-js/types";
 
 import * as Tabs from "./Tabs.namespace";
 import * as ChipTabs from "../ChipTabs/ChipTabs.namespace";
+import * as actualPressFeedback from "../../hooks/usePressFeedback" with { rstest: "importActual" };
 import * as actualScaleFeedback from "../../hooks/useScaleFeedback" with { rstest: "importActual" };
 import { AccessibilityElementScope } from "../../utils/accessibility";
 
@@ -25,6 +26,15 @@ rs.mock("../../hooks/useScaleFeedback", () => ({
   ...actualScaleFeedback,
   useScaleFeedback: (options: Parameters<typeof actualScaleFeedback.useScaleFeedback>[0]) => {
     const api = actualScaleFeedback.useScaleFeedback(options);
+    const { "main-thread:bindlayoutchange": _layoutChange, ...targetProps } =
+      api.scaleFeedbackTargetProps;
+    return { ...api, scaleFeedbackTargetProps: targetProps };
+  },
+}));
+rs.mock("../../hooks/usePressFeedback", () => ({
+  ...actualPressFeedback,
+  usePressFeedback: (options: Parameters<typeof actualPressFeedback.usePressFeedback>[0]) => {
+    const api = actualPressFeedback.usePressFeedback(options);
     const { "main-thread:bindlayoutchange": _layoutChange, ...targetProps } =
       api.scaleFeedbackTargetProps;
     return { ...api, scaleFeedbackTargetProps: targetProps };

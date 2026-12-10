@@ -31,6 +31,7 @@ const reactionButtonSlotNames = [
 const defaultVariant = {
   "size": "small",
   "selected": false,
+  "pressed": false,
   "disabled": false,
   "loading": false
 };
@@ -38,11 +39,13 @@ const defaultVariant = {
 const compoundVariants = [
   {
     "selected": false,
+    "pressed": true,
     "disabled": false,
     "loading": false
   },
   {
     "selected": true,
+    "pressed": true,
     "disabled": false,
     "loading": false
   },
@@ -58,6 +61,10 @@ export const reactionButtonVariantMap = {
     "small"
   ],
   "selected": [
+    true,
+    false
+  ],
+  "pressed": [
     true,
     false
   ],

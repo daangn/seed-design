@@ -108,8 +108,3 @@
 .seed-list-item__suffixIcon--disabled_true {
     color: var(--seed-color-fg-disabled)
 }
-.seed-list-item__root--interactive_true-disabled_false:active .seed-list-item__pressedOverlay {
-    right: var(--seed-dimension-x1_5);
-    left: var(--seed-dimension-x1_5);
-    opacity: 1
-}

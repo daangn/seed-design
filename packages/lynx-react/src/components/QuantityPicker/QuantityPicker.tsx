@@ -17,7 +17,7 @@ import {
 import clsx from "clsx";
 import * as React from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxIconElementProps, LynxHostProps, LynxViewRef } from "../../types";
 import { useInsideAccessibilityElement } from "../../utils/accessibility";
 import { useShallowMemo } from "../../utils/use-shallow-memo";
@@ -263,15 +263,14 @@ export const QuantityPickerDecrementButton = React.forwardRef<
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const { interactive, loading, pressed, isRemoveButton, buttonProps } =
-    useQuantityPickerDecrementButton({
-      bindtap,
-      "main-thread:bindtap": mainThreadBindtap,
-      "accessibility-element": accessibilityElement,
-      "accessibility-label": accessibilityLabel,
-      "accessibility-role-description": accessibilityRoleDescription,
-      "accessibility-traits": accessibilityTraits,
-    });
+  const { interactive, loading, isRemoveButton, buttonProps } = useQuantityPickerDecrementButton({
+    bindtap,
+    "main-thread:bindtap": mainThreadBindtap,
+    "accessibility-element": accessibilityElement,
+    "accessibility-label": accessibilityLabel,
+    "accessibility-role-description": accessibilityRoleDescription,
+    "accessibility-traits": accessibilityTraits,
+  });
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -282,23 +281,18 @@ export const QuantityPickerDecrementButton = React.forwardRef<
       "QuantityPickerDecrementButton: `accessibility-label` is required when children have no text.",
     );
   }
-  // Press state follows the Scale Feedback Main Thread touch handlers.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...actionProps } = buttonProps;
+  const press = usePressFeedback({ disabled: !interactive });
   const classes = quantityPicker(
-    recipeProps({ ...context, disabled: !interactive }, loading, pressed),
+    recipeProps({ ...context, disabled: !interactive }, loading, press.pressed),
   );
-  const scaleFeedback = useScaleFeedback({
-    disabled: !interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
   return (
     <view
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        scaleFeedback.scaleFeedbackTargetProps,
-        scaleFeedback.scaleFeedbackTriggerProps,
+        press.scaleFeedbackTargetProps,
+        press.pressTriggerProps,
         actionProps,
         nativeProps,
       )}
@@ -381,7 +375,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const { interactive, loading, pressed, buttonProps } = useQuantityPickerIncrementButton({
+  const { interactive, loading, buttonProps } = useQuantityPickerIncrementButton({
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
     "accessibility-element": accessibilityElement,
@@ -399,23 +393,18 @@ export const QuantityPickerIncrementButton = React.forwardRef<
       "QuantityPickerIncrementButton: `accessibility-label` is required when children have no text.",
     );
   }
-  // Press state follows the Scale Feedback Main Thread touch handlers.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...actionProps } = buttonProps;
+  const press = usePressFeedback({ disabled: !interactive });
   const classes = quantityPicker(
-    recipeProps({ ...context, disabled: !interactive }, loading, pressed),
+    recipeProps({ ...context, disabled: !interactive }, loading, press.pressed),
   );
-  const scaleFeedback = useScaleFeedback({
-    disabled: !interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
   return (
     <view
       {...mergeProps(
         ref ? { ref: ref as LynxViewRef } : {},
-        scaleFeedback.scaleFeedbackTargetProps,
-        scaleFeedback.scaleFeedbackTriggerProps,
+        press.scaleFeedbackTargetProps,
+        press.pressTriggerProps,
         actionProps,
         nativeProps,
       )}

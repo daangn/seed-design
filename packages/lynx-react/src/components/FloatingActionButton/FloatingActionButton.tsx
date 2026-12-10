@@ -9,7 +9,7 @@ import {
 } from "@seed-design/lynx-css/recipes/floating-action-button";
 import { useActionButton, type UseActionButtonProps } from "@seed-design/lynx-react-action-button";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type {
   LynxHostProps,
   LynxPressableProps,
@@ -143,7 +143,7 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
       "accessibility-element": accessibilityElementProp,
       "accessibility-traits": accessibilityTraitsProp,
     });
-    // Press state follows the Scale Feedback Main Thread touch handlers.
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const {
       bindtouchstart,
       bindtouchend,
@@ -153,11 +153,9 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
       ...tapHandlers
     } = api.rootProps;
     const liquidGlass = useLiquidGlass(glassEffect);
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      disabled: !api.interactive || liquidGlass !== null,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
+      disabled: !api.interactive,
+      scaleFeedback: liquidGlass === null,
     });
 
     return (
@@ -172,12 +170,12 @@ export const FloatingActionButtonRoot = React.forwardRef<unknown, FloatingAction
           },
           ref ? { ref } : {},
           scaleFeedbackTargetProps,
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           tapHandlers,
           otherProps,
         )}
         disabled={api.disabled}
-        pressed={api.pressed}
+        pressed={pressed}
       />
     );
   },

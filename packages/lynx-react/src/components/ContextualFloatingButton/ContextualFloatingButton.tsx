@@ -7,7 +7,7 @@ import { useActionButton, type UseActionButtonProps } from "@seed-design/lynx-re
 import clsx from "clsx";
 import * as React from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxElementProps, LynxHostProps, LynxPressableProps, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
@@ -173,7 +173,7 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       "accessibility-element": accessibilityElement,
       "accessibility-traits": accessibilityTraits,
     });
-    // Press state follows the Scale Feedback Main Thread touch handlers.
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
 
     if (
@@ -187,11 +187,8 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       );
     }
 
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: !api.interactive,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
     });
 
     return (
@@ -206,12 +203,12 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
             },
             ref ? { ref } : {},
             scaleFeedbackTargetProps,
-            scaleFeedbackTriggerProps,
+            pressTriggerProps,
             rootProps,
             nativeProps,
           )}
           {...variantProps}
-          pressed={api.pressed}
+          pressed={pressed}
         >
           {api.loading ? <ContextualFloatingButtonLoadingIndicator /> : null}
           <ContextualFloatingButtonContent isIconOnly={layout === "iconOnly"}>

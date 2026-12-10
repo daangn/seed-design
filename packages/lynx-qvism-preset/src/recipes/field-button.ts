@@ -232,15 +232,6 @@ const fieldButton = defineSlotRecipe({
       false: {},
     },
   },
-  compoundVariants: [
-    {
-      disabled: false,
-      readOnly: false,
-      css: {
-        button: { "&:active": { backgroundColor: vars.base.pressed.root.color } },
-      },
-    },
-  ],
   defaultVariants: {
     size: "large",
     pressed: false,

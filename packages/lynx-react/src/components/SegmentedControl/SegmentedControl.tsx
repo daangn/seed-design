@@ -12,7 +12,7 @@ import {
   type UseSegmentedControlProps,
 } from "@seed-design/lynx-react-segmented-control";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -132,12 +132,12 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
     });
-    // The pressed overlays use the `:active` selector, so the Background press state is not wired.
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: api.disabled,
     });
-    const classes = segmentedControl({ selected: api.checked, disabled: api.disabled });
+    const classes = segmentedControl({ selected: api.checked, disabled: api.disabled, pressed });
     const label = accessibilityLabel ?? getAccessibleText(children);
     if (
       process.env.NODE_ENV !== "production" &&
@@ -156,7 +156,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
           { flatten: false, ...seedTagProps(seedTag(segmentedControlItemSeedTagSpec)) },
           itemProps,
           ref ? { ref: ref as LynxViewRef } : {},
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           nativeProps,
         )}
         accessibility-label={label}

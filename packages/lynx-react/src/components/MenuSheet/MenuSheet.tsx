@@ -28,7 +28,7 @@ import { forwardRef, isValidElement } from "@lynx-js/react";
 import type { ForwardRefExoticComponent, PropsWithoutRef, RefAttributes } from "@lynx-js/react";
 import clsx from "clsx";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
@@ -426,16 +426,18 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
     } = props;
     const { skipAnimation } = useBottomSheetContext();
     const { closeButtonProps } = useBottomSheetCloseButton({ bindtap });
-    const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } =
-      usePressTap({
-        onTap: closeButtonProps.bindtap,
-        mainThreadOnTap: userMainThreadBindtap,
-      });
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
+    const {
+      pressed: _pressed,
+      bindtouchstart,
+      bindtouchend,
+      bindtouchcancel,
+      ...tapHandlers
+    } = usePressTap({
+      trackPressed: false,
+      onTap: closeButtonProps.bindtap,
+      mainThreadOnTap: userMainThreadBindtap,
     });
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
     const classNames = menuSheet({ skipAnimation, closeButtonPressed: pressed });
 
     return (
@@ -446,9 +448,9 @@ export const MenuSheetCloseButton: LynxForwardRefComponent<unknown, MenuSheetClo
             "accessibility-label": "Close",
             "accessibility-role-description": "button",
           },
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           scaleFeedbackTargetProps,
-          pressHandlers,
+          tapHandlers,
           seedTagProps(seedTag(closeButtonSeedTagSpec)),
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},
@@ -504,15 +506,18 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
   const contentLabelAlign = React.useContext(ContentLabelAlignContext);
   const { isLast } = React.useContext(MenuSheetItemPositionContext);
   const resolvedLabelAlign = labelAlign ?? groupLabelAlign ?? contentLabelAlign ?? "left";
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
+  const {
+    pressed: _pressed,
+    bindtouchstart,
+    bindtouchend,
+    bindtouchcancel,
+    ...tapHandlers
+  } = usePressTap({
+    trackPressed: false,
     onTap: userBindtap,
     mainThreadOnTap: userMainThreadBindtap,
   });
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
   const classNames = menuSheetItem({ tone, labelAlign: resolvedLabelAlign, pressed });
   const itemContext = React.useMemo<MenuSheetItemContextValue>(
     () => ({ classNames }),
@@ -534,8 +539,8 @@ export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps>
               "accessibility-element": true,
               "accessibility-role-description": "button",
             },
-            scaleFeedbackTriggerProps,
-            pressHandlers,
+            pressTriggerProps,
+            tapHandlers,
             {
               ...seedTagProps(
                 seedTag(menuSheetItemSeedTagSpec, {

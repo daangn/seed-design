@@ -33,6 +33,7 @@ import clsx from "clsx";
 import type { LynxHostProps, LynxIconElementProps } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { ActionButton } from "../ActionButton/ActionButton";
 import { Icon } from "../Icon/Icon";
 
@@ -404,6 +405,10 @@ const DateCellView = React.memo(
   }: DateCellViewProps) {
     const { cellProps, key: _key, interactive: _interactive, ...renderProps } = cell;
     const solid = cell.isSelected && !cell.isInRange;
+    const { pressed, pressTriggerProps } = usePressFeedback({
+      disabled: !cell.interactive,
+      scaleFeedback: false,
+    });
     const classNames = datePickerCell({
       rangeBackground,
       visual: cell.isRangeStartReadOnly
@@ -418,10 +423,11 @@ const DateCellView = React.memo(
       tone: disabled || cell.isUnavailable ? "disabled" : solid ? "inverse" : "default",
       strikethrough,
       interactive: cell.interactive,
+      pressed,
     });
 
     return (
-      <view {...cellProps} flatten={false} className={classNames.root}>
+      <view {...cellProps} {...pressTriggerProps} flatten={false} className={classNames.root}>
         {rangeBackground === "none" ? null : <view className={classNames.rangeBackground} />}
         <view className={classNames.visual} />
         <view className={classNames.pressedOverlay} />

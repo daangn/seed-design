@@ -14,9 +14,11 @@ import {
   type UseFieldButtonContext,
   type UseFieldButtonProps,
 } from "@seed-design/lynx-react-field-button";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 import clsx from "clsx";
 
-import { useScaleFeedback, type ScaleFeedbackTriggerProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { toArray } from "../../utils/children";
@@ -25,7 +27,8 @@ import { InternalIcon, type InternalIconProps } from "../Icon/Icon";
 
 interface StyledFieldButtonContextValue extends UseFieldButtonContext {
   variantProps: FieldButtonVariantProps;
-  scaleFeedbackTriggerProps: ScaleFeedbackTriggerProps;
+  /** Drives the Root's Content Scale from the Button's press decision. */
+  mainThreadOnPressedChange: (pressed: boolean) => void;
 }
 
 function isStyledFieldButtonContext(
@@ -74,16 +77,15 @@ export const FieldButtonRoot = React.forwardRef<NodesRef, FieldButtonRootProps>(
       readOnly: variantProps.readOnly,
     });
     const classes = fieldButton(variantProps);
-    // Button이 이 Main Thread touch handler를 눌림 상태 갱신과 합성해 Background로 넘긴다.
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
       disabled: !api.interactive,
     });
     const childArray = flattenFieldButtonChildren(children);
     const buttonChildren = childArray.filter(isFieldButtonButton);
     const contentChildren = childArray.filter((child) => !isFieldButtonButton(child));
     const contextValue = React.useMemo<StyledFieldButtonContextValue>(
-      () => ({ ...api, variantProps, scaleFeedbackTriggerProps }),
-      [api, variantProps, scaleFeedbackTriggerProps],
+      () => ({ ...api, variantProps, mainThreadOnPressedChange }),
+      [api, variantProps, mainThreadOnPressedChange],
     );
 
     return (
@@ -126,10 +128,15 @@ export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProp
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  // Scale Feedback의 Main Thread touch handler가 눌림 상태를 Background로 넘기므로
-  // Background touch handler는 바인딩하지 않는다.
+  // The Main Thread press decision owns the press; the headless touch handlers would track an
+  // undelayed one.
+  const [pressed, setPressed] = React.useState(false);
+  const pressTriggerProps = useMainThreadPress({
+    disabled: !context.interactive,
+    onPressedChange: setPressed,
+    mainThreadOnPressedChange: context.mainThreadOnPressedChange,
+  });
   const {
-    pressed,
     buttonProps: {
       bindtouchstart: _bindtouchstart,
       bindtouchend: _bindtouchend,
@@ -141,15 +148,17 @@ export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProp
     "main-thread:bindtap": mainThreadBindtap,
     "accessibility-element": accessibilityElement,
     "accessibility-traits": accessibilityTraits,
-    ...context.scaleFeedbackTriggerProps,
   });
-  const classes = fieldButton({ ...context.variantProps, pressed });
+  const classes = fieldButton({
+    ...context.variantProps,
+    pressed: pressed && context.interactive,
+  });
 
   return (
     <view
       {...(ref ? { ref: ref as LynxViewRef } : {})}
       className={clsx(classes.button, className)}
-      {...mergeProps(buttonProps, nativeProps)}
+      {...mergeProps(pressTriggerProps, buttonProps, nativeProps)}
     >
       <view className={classes.baseStroke} accessibility-elements-hidden={true} />
       <view className={classes.stroke} accessibility-elements-hidden={true} />
@@ -317,10 +326,19 @@ export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClear
       "accessibility-traits": accessibilityTraits,
       ...otherProps
     } = props;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: !context.interactive,
     });
-    const { pressed, rendered, clearButtonProps } = useFieldButtonClearButton({
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
+    const {
+      rendered,
+      clearButtonProps: {
+        bindtouchstart: _bindtouchstart,
+        bindtouchend: _bindtouchend,
+        bindtouchcancel: _bindtouchcancel,
+        ...clearButtonProps
+      },
+    } = useFieldButtonClearButton({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
       "accessibility-element": accessibilityElement,
@@ -342,7 +360,7 @@ export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClear
         {...mergeProps(
           { flatten: false },
           clearButtonProps,
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           scaleFeedbackTargetProps,
           otherProps,
         )}

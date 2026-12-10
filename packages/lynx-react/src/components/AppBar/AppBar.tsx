@@ -28,7 +28,7 @@ import { IconSlotProvider } from "../Icon/Icon";
 import { getMainLayoutStyle, useStyledAppBar, useStyledAppBarContext } from "./useStyledAppBar";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { getAccessibleText } from "../../utils/accessibility";
 
 type AppBarClassNames = ReturnType<typeof appBar>;
@@ -299,7 +299,7 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   });
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback();
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
   const automaticEdge = React.useContext(AppBarEdgeContext);
   const resolvedEdge = edge ?? automaticEdge;
 
@@ -307,7 +307,7 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
     <view
       {...mergeProps(
         iconButtonProps,
-        scaleFeedbackTriggerProps,
+        pressTriggerProps,
         scaleFeedbackTargetProps,
         seedTagProps(seedTag(iconButtonSeedTagSpec)),
         nativeProps,
@@ -315,6 +315,7 @@ export const AppBarIconButton = React.forwardRef<unknown, AppBarIconButtonProps>
       )}
       className={clsx(
         classNames.iconButton,
+        pressed && "seed-app-bar__icon-button-pressed",
         (resolvedEdge === "leading" || resolvedEdge === "both") &&
           "seed-app-bar__icon-button-edge-leading",
         (resolvedEdge === "trailing" || resolvedEdge === "both") &&
@@ -364,7 +365,7 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
     ...nativeProps
   } = props;
   const classNames = useAppBarClassNames("AppBarTextButton");
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({ disabled });
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
   const automaticEdge = React.useContext(AppBarEdgeContext);
   const resolvedEdge = edge ?? automaticEdge;
 
@@ -376,7 +377,7 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
           "accessibility-label": accessibilityLabel ?? getAccessibleText(children),
           "accessibility-traits": accessibilityTraits,
         },
-        scaleFeedbackTriggerProps,
+        pressTriggerProps,
         scaleFeedbackTargetProps,
         seedTagProps(seedTag(textButtonSeedTagSpec)),
         disabled ? omitTapHandlers(nativeProps) : nativeProps,
@@ -385,6 +386,7 @@ export const AppBarTextButton = React.forwardRef<unknown, AppBarTextButtonProps>
       className={clsx(
         classNames.textButton,
         disabled && "seed-app-bar__text-button-disabled",
+        pressed && "seed-app-bar__text-button-pressed",
         (resolvedEdge === "leading" || resolvedEdge === "both") &&
           "seed-app-bar__text-button-edge-leading",
         (resolvedEdge === "trailing" || resolvedEdge === "both") &&

@@ -223,6 +223,3 @@
 .seed-field-button__placeholder--readOnly_true {
     color: var(--seed-color-fg-placeholder)
 }
-.seed-field-button__button--disabled_false-readOnly_false:active {
-    background-color: var(--seed-color-bg-transparent-pressed)
-}

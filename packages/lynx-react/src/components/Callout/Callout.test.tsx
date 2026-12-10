@@ -73,13 +73,13 @@ describe("Callout", () => {
     expect(root).toHaveAttribute("accessibility-traits", "button");
 
     fireEvent.touchstart(root, {});
-    expect(root).toHaveClass("seed-callout__root--tone_positive-pressed_true");
+    expect(root).toHaveClass("seed-callout__root--tone_positive-pressed_true-interactive_true");
 
     fireEvent.tap(root);
     expect(onTap).toHaveBeenCalledTimes(1);
 
     fireEvent.touchend(root, {});
-    expect(root).not.toHaveClass("seed-callout__root--tone_positive-pressed_true");
+    expect(root).not.toHaveClass("seed-callout__root--tone_positive-pressed_true-interactive_true");
   });
 
   it("does not render when defaultOpen is false", () => {

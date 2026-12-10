@@ -7,7 +7,7 @@ import { defineSlotRecipe } from "../utils/define";
  * Group clipping supplies corner geometry and an explicit divider slot replaces
  * web-only sibling selectors. The divider overlays the bottom edge inside the item
  * like the web inset box-shadow, so the translucent stroke blends with the item
- * background instead of the group's. Native :active starts press feedback immediately.
+ * background instead of the group's.
  */
 const menuSheetItem = defineSlotRecipe({
   name: "menu-sheet-item",
@@ -27,7 +27,6 @@ const menuSheetItem = defineSlotRecipe({
       paddingLeft: vars.base.enabled.root.paddingX,
 
       backgroundColor: vars.base.enabled.root.color,
-      "&:active": { backgroundColor: vars.base.pressed.root.color },
     },
     scaleContent: {
       display: "flex",

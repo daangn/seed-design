@@ -268,9 +268,7 @@ export const menuItem = defineSlotRecipe({
         prefixIcon: { color: menuItemVars.base.disabled.prefixIcon.color },
         suffixIcon: { color: menuItemVars.base.disabled.suffixIcon.color },
       },
-      false: {
-        root: { "&:active .seed-menu-item__pressedOverlay": { opacity: 1 } },
-      },
+      false: {},
     },
     pressed: {
       true: {},

@@ -13,14 +13,15 @@ import {
 import * as React from "@lynx-js/react";
 import clsx from "clsx";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import { IconSlotProvider } from "../Icon/Icon";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
-const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(callout);
+const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
+  createSlotRecipeContext(callout);
 
 ////////////////////////////////////////////////////////////////////////////////////
 
@@ -33,7 +34,7 @@ const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(callout);
  */
 export interface CalloutRootProps
   extends
-    Omit<CalloutVariantProps, "pressed" | "interactive">,
+    Omit<CalloutVariantProps, "pressed" | "interactive" | "closeButtonPressed">,
     Pick<UseCalloutProps, "defaultOpen" | "open" | "onDismiss">,
     Omit<
       LynxHostProps<"view">,
@@ -67,14 +68,11 @@ export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, r
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-traits": nativeProps["accessibility-traits"],
   });
-  const { interactive, pressed } = api;
-  // Press state follows the Scale Feedback Main Thread touch handlers, as before the split.
+  const { interactive } = api;
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: !interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
   const classNames = callout({ ...variantProps, pressed, interactive });
   const iconSlotContextValue = React.useMemo(
@@ -93,22 +91,24 @@ export const CalloutRoot = React.forwardRef<unknown, CalloutRootProps>((props, r
   return (
     <CalloutProvider value={api}>
       <ClassNamesProvider value={classNames}>
-        <IconSlotProvider value={iconSlotContextValue}>
-          <view
-            {...mergeProps(
-              interactive ? { flatten: false } : {},
-              seedTagProps(seedTag(calloutSeedTagSpec, variantProps)),
-              rootProps,
-              interactive ? scaleFeedbackTargetProps : {},
-              interactive ? scaleFeedbackTriggerProps : {},
-              nativeProps,
-              ref ? { ref: ref as LynxViewRef } : {},
-            )}
-            className={clsx(classNames.root, className)}
-          >
-            {children}
-          </view>
-        </IconSlotProvider>
+        <PropsProvider value={variantProps}>
+          <IconSlotProvider value={iconSlotContextValue}>
+            <view
+              {...mergeProps(
+                interactive ? { flatten: false } : {},
+                seedTagProps(seedTag(calloutSeedTagSpec, variantProps)),
+                rootProps,
+                interactive ? scaleFeedbackTargetProps : {},
+                interactive ? pressTriggerProps : {},
+                nativeProps,
+                ref ? { ref: ref as LynxViewRef } : {},
+              )}
+              className={clsx(classNames.root, className)}
+            >
+              {children}
+            </view>
+          </IconSlotProvider>
+        </PropsProvider>
       </ClassNamesProvider>
     </CalloutProvider>
   );
@@ -207,14 +207,15 @@ export interface CalloutCloseButtonProps
 export const CalloutCloseButton = React.forwardRef<unknown, CalloutCloseButtonProps>(
   (props, ref) => {
     const { children, className, bindtap, ...nativeProps } = props;
-    const classNames = useClassNames();
+    const parentVariantProps = useProps() ?? {};
     const { closeButtonProps } = useCalloutCloseButton({
       bindtap,
       "accessibility-element": nativeProps["accessibility-element"],
       "accessibility-label": nativeProps["accessibility-label"],
       "accessibility-traits": nativeProps["accessibility-traits"],
     });
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback();
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback();
+    const classNames = callout({ ...parentVariantProps, closeButtonPressed: pressed });
 
     return (
       <view
@@ -222,7 +223,7 @@ export const CalloutCloseButton = React.forwardRef<unknown, CalloutCloseButtonPr
           { flatten: false },
           closeButtonProps,
           scaleFeedbackTargetProps,
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},
         )}

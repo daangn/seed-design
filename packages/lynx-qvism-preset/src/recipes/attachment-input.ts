@@ -9,8 +9,9 @@ import { defineSlotRecipe } from "../utils/define";
 
 const PRESS_TRANSITION = `transform ${duration.pressedScale} ${timingFunction.pressedScale}`;
 
-// 끌리는 item은 touch 밖에서 상태로 줄어 Scale Feedback 훅이 그릴 수 없다. item은 높이 80px로 고정이라
-// calculateScaleFeedback(packages/utils/lynx-react-scale-feedback)의 결과가 항상 (80 - 2) / 80이다.
+// A dragged item shrinks from state outside a touch, so the Scale Feedback hook cannot draw it. Items
+// are fixed at 80px tall, so calculateScaleFeedback (packages/utils/lynx-react-scale-feedback)
+// always yields (80 - 2) / 80.
 const DRAGGING_SCALE = 0.975;
 
 /**
@@ -95,7 +96,7 @@ const attachmentInputTrigger = defineSlotRecipe({
       gap: triggerVars.base.enabled.root.gap,
       flexShrink: 0,
       borderRadius: triggerVars.base.enabled.root.cornerRadius,
-      // iOS Lynx는 inset box-shadow를 흐리게 그린다. 고정 크기와 가운데 정렬이라 border를 직접 쓴다.
+      // iOS Lynx blurs inset box-shadow. The size is fixed and centered, so draw a border instead.
       borderStyle: "solid",
       borderWidth: triggerVars.base.enabled.root.strokeWidth,
       borderColor: triggerVars.base.enabled.root.strokeColor,
@@ -140,9 +141,7 @@ const attachmentInputTrigger = defineSlotRecipe({
         itemCount: { color: triggerVars.base.disabled.itemCount.color },
         maxItemCount: { color: triggerVars.base.disabled.maxItemCount.color },
       },
-      false: {
-        root: { "&:active": { backgroundColor: triggerVars.base.pressed.root.color } },
-      },
+      false: {},
     },
   },
   compoundVariants: [
@@ -204,8 +203,8 @@ const attachmentInputItem = defineSlotRecipe({
       justifyContent: "center",
       gap: itemVars.base.enabled.root.gap,
       borderRadius: itemVars.base.enabled.root.cornerRadius,
-      // iOS Lynx는 inset box-shadow를 흐리게 그린다. border로 그리면 이미지도 border 안쪽에 놓여
-      // 웹처럼 stroke가 이미지 가장자리 위에 보인다.
+      // iOS Lynx blurs inset box-shadow. With a border the image sits inside it, so the stroke
+      // shows over the image edge as on the web.
       borderStyle: "solid",
       borderWidth: itemVars.base.enabled.root.strokeWidth,
       backgroundColor: itemVars.base.enabled.root.color,
@@ -469,14 +468,6 @@ const attachmentInputItem = defineSlotRecipe({
     },
   },
   compoundVariants: [
-    {
-      readOnly: false,
-      css: {
-        removeButton: {
-          "&:active": { backgroundColor: itemRemoveButtonVars.base.pressed.root.color },
-        },
-      },
-    },
     {
       readOnly: false,
       removePressed: true,

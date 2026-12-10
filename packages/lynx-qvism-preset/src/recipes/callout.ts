@@ -64,9 +64,6 @@ const callout = defineSlotRecipe({
       borderRadius: closeButtonVars.base.enabled.root.cornerRadius,
       backgroundColor: closeButtonVars.base.enabled.root.color,
       transition: `background-color ${closeButtonVars.base.enabled.root.colorDuration} ${closeButtonVars.base.enabled.root.colorTimingFunction}`,
-      "&:active": {
-        backgroundColor: closeButtonVars.base.pressed.root.color,
-      },
     },
     prefixIcon: {
       flexShrink: 0,
@@ -152,77 +149,51 @@ const callout = defineSlotRecipe({
       true: {},
       false: {},
     },
+    closeButtonPressed: {
+      true: {
+        closeButton: { backgroundColor: closeButtonVars.base.pressed.root.color },
+      },
+      false: {},
+    },
   },
   compoundVariants: [
     {
       tone: "neutral",
       pressed: true,
+      interactive: true,
       css: { root: { backgroundColor: vars.toneNeutral.pressed.root.color } },
     },
     {
-      tone: "neutral",
-      interactive: true,
-      css: { root: { "&:active": { backgroundColor: vars.toneNeutral.pressed.root.color } } },
-    },
-    {
       tone: "informative",
       pressed: true,
+      interactive: true,
       css: { root: { backgroundColor: vars.toneInformative.pressed.root.color } },
     },
     {
-      tone: "informative",
-      interactive: true,
-      css: {
-        root: { "&:active": { backgroundColor: vars.toneInformative.pressed.root.color } },
-      },
-    },
-    {
       tone: "positive",
       pressed: true,
+      interactive: true,
       css: { root: { backgroundColor: vars.tonePositive.pressed.root.color } },
     },
     {
-      tone: "positive",
-      interactive: true,
-      css: { root: { "&:active": { backgroundColor: vars.tonePositive.pressed.root.color } } },
-    },
-    {
       tone: "warning",
       pressed: true,
+      interactive: true,
       css: { root: { backgroundColor: vars.toneWarning.pressed.root.color } },
     },
     {
-      tone: "warning",
-      interactive: true,
-      css: { root: { "&:active": { backgroundColor: vars.toneWarning.pressed.root.color } } },
-    },
-    {
       tone: "critical",
       pressed: true,
+      interactive: true,
       css: { root: { backgroundColor: vars.toneCritical.pressed.root.color } },
     },
     {
-      tone: "critical",
-      interactive: true,
-      css: { root: { "&:active": { backgroundColor: vars.toneCritical.pressed.root.color } } },
-    },
-    {
       tone: "magic",
       pressed: true,
+      interactive: true,
       css: {
         root: {
           backgroundImage: `linear-gradient(88deg, ${vars.toneMagic.pressed.root.gradient.serialized})`,
-        },
-      },
-    },
-    {
-      tone: "magic",
-      interactive: true,
-      css: {
-        root: {
-          "&:active": {
-            backgroundImage: `linear-gradient(88deg, ${vars.toneMagic.pressed.root.gradient.serialized})`,
-          },
         },
       },
     },
@@ -231,6 +202,7 @@ const callout = defineSlotRecipe({
     tone: "neutral",
     pressed: false,
     interactive: false,
+    closeButtonPressed: false,
   },
 });
 

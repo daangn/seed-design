@@ -7,7 +7,7 @@ import clsx from "clsx";
 import * as React from "@lynx-js/react";
 import { useMemo } from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type {
   LynxElementProps,
   LynxHostProps,
@@ -286,7 +286,7 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-traits": accessibilityTraits,
   });
-  // Press state follows the Scale Feedback Main Thread touch handlers, as before the split.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
   const isIconOnly = layout === "iconOnly";
   const size = variantAndRest.size;
@@ -317,11 +317,8 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
     console.warn("ActionButton: `accessibility-label` is required when children have no text.");
   }
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: !api.interactive,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
   return (
@@ -335,7 +332,7 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
           },
           ref ? { ref } : {},
           scaleFeedbackTargetProps,
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           rootProps,
           variantAndRest,
           { "accessibility-label": label || undefined },
@@ -343,7 +340,7 @@ export const ActionButton = React.forwardRef<unknown, ActionButtonProps>((props,
         layout={layout}
         disabled={api.disabled}
         loading={api.loading}
-        pressed={api.pressed}
+        pressed={pressed}
       >
         {api.loading ? (
           <>

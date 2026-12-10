@@ -87,9 +87,6 @@ const defaultVariant = {
 
 const compoundVariants = [
   {
-    "readOnly": false
-  },
-  {
     "readOnly": false,
     "removePressed": true
   },

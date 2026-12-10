@@ -103,17 +103,17 @@
 .seed-segmented-control__label--disabled_true {
     color: var(--seed-color-fg-disabled)
 }
-.seed-segmented-control__item--disabled_false:active .seed-segmented-control__itemBackground--selected_false {
-    opacity: 1
-}
-.seed-segmented-control__item--disabled_false:active .seed-segmented-control__itemSelectedBackground--selected_true {
-    opacity: 1
-}
 .seed-segmented-control__indicator--hasSelection_false {
     opacity: 0
 }
 .seed-segmented-control__indicator--transitionEnabled_false {
     transition-duration: 0s
+}
+.seed-segmented-control__item--disabled_false-pressed_true .seed-segmented-control__itemBackground--selected_false {
+    opacity: 1
+}
+.seed-segmented-control__item--disabled_false-pressed_true .seed-segmented-control__itemSelectedBackground--selected_true {
+    opacity: 1
 }
 .seed-segmented-control__itemSelectedBackground--selected_true-disabled_true {
     background-color: var(--seed-color-bg-disabled);
