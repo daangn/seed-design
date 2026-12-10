@@ -166,6 +166,9 @@ export function definePrimitive<
     ): boolean => {
       if (Object.is(get()[key], next)) return false;
       const isControlled = controlled ? key in controlled(options) : false;
+      const heldBefore = held;
+      const pendingBefore = pending;
+      const hasPendingBefore = hasPending;
 
       if (isControlled) {
         pending = { ...pending, [key]: next };
@@ -183,6 +186,18 @@ export function definePrimitive<
         // Omit `details` when undefined to preserve callback argument arity.
         if (details === undefined) callback?.(next);
         else callback?.(next, details);
+      } catch (error) {
+        // A throwing callback cancels the change, including changes made inside it, so the
+        // platform code that never ran after the callback stays in step with the primitive.
+        pending = pendingBefore;
+        hasPending = hasPendingBefore;
+
+        if (held !== heldBefore) {
+          held = heldBefore;
+          notify();
+        }
+
+        throw error;
       } finally {
         // Schedule after the callback so parent microtasks queued inside it run before pending flushes.
         if (isControlled) scheduleFlushPending();

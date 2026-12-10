@@ -271,4 +271,73 @@ describe("definePrimitive", () => {
     instance.syncControlled();
     expect(notified).toBe(1);
   });
+
+  describe("when the change callback throws", () => {
+    const boom = new Error("boom");
+
+    it("uncontrolled: rethrows, restores the previous state with a notify, and lets a retry call back again", () => {
+      let shouldThrow = true;
+
+      const onOpenChange = mock(() => {
+        if (shouldThrow) throw boom;
+      });
+
+      const instance = disclosure.create({ defaultOpen: false, onOpenChange });
+      const listener = mock(() => {});
+      instance.subscribe(listener);
+
+      expect(() => instance.api.setOpen(true)).toThrow(boom);
+      expect(instance.get()).toEqual({ open: false, epoch: 0 });
+      expect(listener).toHaveBeenCalledTimes(2);
+
+      shouldThrow = false;
+      expect(instance.api.setOpen(true)).toBe(true);
+      expect(onOpenChange).toHaveBeenCalledTimes(2);
+      expect(instance.get()).toEqual({ open: true, epoch: 1 });
+    });
+
+    it("controlled: rethrows, drops the pending value at once, and lets a retry call back again", async () => {
+      let shouldThrow = true;
+
+      const onOpenChange = mock(() => {
+        if (shouldThrow) throw boom;
+      });
+
+      const instance = disclosure.create({ open: false, onOpenChange });
+      const listener = mock(() => {});
+      instance.subscribe(listener);
+
+      expect(() => instance.api.setOpen(true)).toThrow(boom);
+      expect(instance.get().open).toBe(false);
+
+      await Promise.resolve();
+      expect(instance.get().open).toBe(false);
+      expect(listener).not.toHaveBeenCalled();
+
+      shouldThrow = false;
+      expect(instance.api.setOpen(true)).toBe(true);
+      expect(onOpenChange).toHaveBeenCalledTimes(2);
+    });
+
+    it("cancels a change made inside the callback before it throws", () => {
+      const calls: boolean[] = [];
+      let api: { setOpen: (open: boolean) => boolean } | undefined;
+
+      const instance = disclosure.create({
+        defaultOpen: false,
+        onOpenChange: (next) => {
+          calls.push(next);
+          if (!next) return;
+          api?.setOpen(false);
+          throw boom;
+        },
+      });
+
+      api = instance.api;
+
+      expect(() => instance.api.setOpen(true)).toThrow(boom);
+      expect(calls).toEqual([true, false]);
+      expect(instance.get()).toEqual({ open: false, epoch: 0 });
+    });
+  });
 });
