@@ -236,6 +236,7 @@ export function createLynxParts<
       bindtouchcancel,
       "main-thread:bindtap": mainThreadOnTap,
       "main-thread:bindtouchstart": mainThreadOnTouchStart,
+      "main-thread:bindtouchmove": mainThreadOnTouchMove,
       "main-thread:bindtouchend": mainThreadOnTouchEnd,
       "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
       ...rest
@@ -262,6 +263,7 @@ export function createLynxParts<
       onPressedChange: press && trackPressed ? setPressed : undefined,
       mainThreadOnPressedChange: press ? mainThreadOnPressedChange : undefined,
       mainThreadOnTouchStart,
+      mainThreadOnTouchMove,
       mainThreadOnTouchEnd,
       mainThreadOnTouchCancel,
     });

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "@lynx-js/react";
+import { createContext, runOnBackground, useContext, useState } from "@lynx-js/react";
 import { act, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { createChoice, createToggle, primitive } from "@seed-design/headless-core";
@@ -450,6 +450,42 @@ describe("createLynxParts render scenarios", () => {
       fireEvent.touchcancel(query(".trigger"), touchAt(10, 30));
     }, "scroll before delay");
 
+    expect(active()).toBe("false");
+  });
+
+  it("keeps the move cancel when the consumer binds a main-thread touchmove", async () => {
+    const onTouchMove = rs.fn();
+
+    function ConsumerMoveExample() {
+      const root = toggleParts.useRoot({ defaultPressed: false });
+
+      function handleTouchMove() {
+        "main thread";
+        runOnBackground(onTouchMove)();
+      }
+
+      const trigger = toggleParts.usePart("trigger", root, {
+        className: "trigger",
+        "main-thread:bindtouchmove": handleTouchMove,
+      });
+
+      return <view {...trigger.props} data-active={String(trigger.interaction.pressed)} />;
+    }
+
+    renderDualThread(
+      <PressDelayContext.Provider value={PRESS_DELAY}>
+        <ScrollContainerContext.Provider value={true}>
+          <ConsumerMoveExample />
+        </ScrollContainerContext.Provider>
+      </PressDelayContext.Provider>,
+    );
+
+    fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
+    fireEvent.touchmove(query(".trigger"), touchAt(10, 30));
+    fireEvent.touchend(query(".trigger"), touchAt(10, 30));
+    await wait(PRESS_DELAY * 2);
+
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
     expect(active()).toBe("false");
   });
 

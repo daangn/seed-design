@@ -164,6 +164,12 @@ export function useScaleFeedbackTarget(
   const targetRef = useMainThreadRef<ScaleFeedbackElement | null>(null);
   const animationRef = useMainThreadRef<MainThread.Animation>(null);
   const scaleRef = useMainThreadRef<number | null>(null);
+  const suppressed = disabled || reducedMotion;
+  const generationCounterRef = useRef(0);
+  const generation = useMemo(() => ++generationCounterRef.current, [suppressed]);
+  // A pending press timer keeps the callback from its touchstart. Callbacks created before the
+  // latest suppression must stay silent even after suppression ends.
+  const suppressedGenerationRef = useMainThreadRef(0);
   const hasMountedRef = useRef(false);
 
   const handleLayoutChange = useCallback(
@@ -187,7 +193,7 @@ export function useScaleFeedbackTarget(
     (pressed: boolean) => {
       "main thread";
 
-      if (disabled || reducedMotion) return;
+      if (suppressed || generation < suppressedGenerationRef.current) return;
 
       if (!pressed) {
         runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
@@ -199,7 +205,17 @@ export function useScaleFeedbackTarget(
       scaleRef.current = scale;
       runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
     },
-    [disabled, reducedMotion, targetRef, animationRef, scaleRef],
+    [suppressed, generation, suppressedGenerationRef, targetRef, animationRef, scaleRef],
+  );
+
+  const suppress = useCallback(
+    (suppressedGeneration: number) => {
+      "main thread";
+
+      suppressedGenerationRef.current = suppressedGeneration;
+      runScaleFeedback(targetRef, animationRef, 1, 0);
+    },
+    [suppressedGenerationRef, targetRef, animationRef],
   );
 
   useEffect(() => {
@@ -208,10 +224,8 @@ export function useScaleFeedbackTarget(
       return;
     }
 
-    if (!disabled && !reducedMotion) return;
-
-    runOnMainThread(runScaleFeedback)(targetRef, animationRef, 1, 0);
-  }, [disabled, reducedMotion]);
+    if (suppressed) runOnMainThread(suppress)(generation);
+  }, [suppressed]);
 
   const scaleFeedbackTargetProps = useMemo<ScaleFeedbackTargetProps>(
     () => ({

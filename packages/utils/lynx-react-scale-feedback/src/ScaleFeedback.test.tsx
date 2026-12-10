@@ -210,6 +210,23 @@ describe("ScaleFeedback with a delay", () => {
     expect(lastScale()).toBeUndefined();
   });
 
+  it("does not scale when reduced motion turns on while the press waits", async () => {
+    const { target, rerender } = await renderTarget({ delay: DELAY, inScrollView: true });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await waitSchedule();
+    rerender(<Example delay={DELAY} inScrollView preferredMotion="reduced" />);
+    await wait(DELAY * 2);
+    expect(lastScale()).not.toBe("scale(0.95)");
+
+    fireEvent.touchend(target, touchAt(10, 10));
+    rerender(<Example delay={DELAY} inScrollView />);
+    await waitSchedule();
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await wait(DELAY * 2);
+    expect(lastScale()).toBe("scale(0.95)");
+  });
+
   it("restores a started scale when the touch moves past the threshold", async () => {
     const { target } = await renderTarget({ delay: DELAY, inScrollView: true });
 

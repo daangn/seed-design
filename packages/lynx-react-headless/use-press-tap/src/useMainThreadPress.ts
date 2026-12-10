@@ -31,13 +31,14 @@ export interface UseMainThreadPressOptions {
   mainThreadOnPressedChange?: (pressed: boolean) => void;
   /** Consumer handlers. Each runs before the press decision for the same event. */
   mainThreadOnTouchStart?: MainThreadTouchHandler;
+  mainThreadOnTouchMove?: MainThreadTouchHandler;
   mainThreadOnTouchEnd?: MainThreadTouchHandler;
   mainThreadOnTouchCancel?: MainThreadTouchHandler;
 }
 
 export interface MainThreadPressProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
-  /** Bound only while a press delay is set, so movement outside it never runs a handler. */
+  /** Bound only with a press delay or a consumer handler, so other movement never runs a handler. */
   "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
   "main-thread:bindtouchcancel": MainThreadTouchHandler;
@@ -85,6 +86,7 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
     onPressedChange,
     mainThreadOnPressedChange,
     mainThreadOnTouchStart,
+    mainThreadOnTouchMove,
     mainThreadOnTouchEnd,
     mainThreadOnTouchCancel,
   } = options;
@@ -147,9 +149,10 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
     (event: MainThread.TouchEvent) => {
       "main thread";
 
+      mainThreadOnTouchMove?.(event);
       movePress(getDecision(), createEnvironment(), event.detail.x, event.detail.y);
     },
-    [getDecision, createEnvironment],
+    [mainThreadOnTouchMove, getDecision, createEnvironment],
   );
 
   const handleTouchEnd = useCallback(
@@ -192,10 +195,19 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
   return useMemo<MainThreadPressProps>(
     () => ({
       "main-thread:bindtouchstart": handleTouchStart,
-      ...(delay > 0 ? { "main-thread:bindtouchmove": handleTouchMove } : {}),
+      ...(delay > 0 || mainThreadOnTouchMove
+        ? { "main-thread:bindtouchmove": handleTouchMove }
+        : {}),
       "main-thread:bindtouchend": handleTouchEnd,
       "main-thread:bindtouchcancel": handleTouchCancel,
     }),
-    [delay, handleTouchStart, handleTouchMove, handleTouchEnd, handleTouchCancel],
+    [
+      delay,
+      mainThreadOnTouchMove,
+      handleTouchStart,
+      handleTouchMove,
+      handleTouchEnd,
+      handleTouchCancel,
+    ],
   );
 }

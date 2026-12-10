@@ -9,11 +9,11 @@
 "@seed-design/lynx-react": patch
 ---
 
-The pressed state of Lynx components is now decided on the Main Thread, and Scale Feedback and `pressed` follow the same decision.
+Scale Feedback and the pressed state of checkbox-based components (`Checkbox`, `List.CheckboxItem`, `CheckSelectBox`, `Chip.Toggle`) are now decided on the Main Thread, and both follow the same decision. Other components keep deciding `pressed` on the Background Thread with `usePressTap`; only their Scale Feedback follows the rules below.
 
 - Inside a scroll container, `pressed` turns on after the `SeedProvider` `scaleFeedbackDelay`. A touch that starts scrolling before the delay never shows `pressed`, and moving more than 10px cancels it.
 - A tap shorter than the delay shows `pressed` briefly on release.
 - Outside a scroll container, `pressed` turns on immediately.
 - The Background Thread renders only when `pressed` changes.
 
-`@seed-design/lynx-react-use-press-tap` adds `useMainThreadPress`. `@seed-design/lynx-react-scale-feedback` adds `useScaleFeedbackTarget`. `useCheckbox` accepts `mainThreadOnPressedChange`. `KeyboardAvoidingScrollView`, `PullToRefresh`, and `Select` mark their content as a scroll container.
+`@seed-design/lynx-react-use-press-tap` adds `useMainThreadPress`. `@seed-design/lynx-react-scale-feedback` adds `useScaleFeedbackTarget`. `useCheckbox` accepts `mainThreadOnPressedChange`. `KeyboardAvoidingScrollView`, `PullToRefresh`, and `Select` mark their content as a scroll container for these decisions. `Select` items still use `usePressTap`.
