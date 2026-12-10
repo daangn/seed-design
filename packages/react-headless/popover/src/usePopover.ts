@@ -20,6 +20,8 @@ import {
   usePositionedFloating,
   type UsePositionedFloatingProps,
 } from "@seed-design/react-floating";
+import { popoverPrimitive, type PopoverPrimitiveOptions } from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import { getDescriptionId, getTitleId } from "./dom";
 
 interface PopoverReasonToDetailMap {
@@ -95,24 +97,42 @@ function getTransformOrigin(placement: string) {
 export type UsePopoverReturn = ReturnType<typeof usePopover>;
 
 export function usePopover({
-  closeOnInteractOutside = true,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
+  closeOnInteractOutside: closeOnInteractOutsideProp,
   autoFocus = true,
   lazyMount = false,
   unmountOnExit = false,
-  ...props
+  ...positioning
 }: UsePopoverProps = {}) {
-  const {
-    open,
-    onOpenChange,
-    refs,
-    isPositioned,
-    side,
-    alignment,
-    context,
-    floatingStyles,
-    arrowStyles,
-    rects,
-  } = usePositionedFloating<ReferenceType, PopoverChangeDetails>(props, getFloatingChangeDetails);
+  const primitiveOptions: PopoverPrimitiveOptions = {
+    open: openProp,
+    defaultOpen,
+    // The primitive forwards `details` untouched, so web callers still receive the event.
+    onOpenChange: onOpenChange as PopoverPrimitiveOptions["onOpenChange"],
+    closeOnInteractOutside: closeOnInteractOutsideProp,
+  };
+  const { state, api } = usePrimitive(popoverPrimitive, primitiveOptions);
+  const { open, closeOnInteractOutside } = popoverPrimitive.definition.slots.content(
+    state,
+    primitiveOptions,
+  );
+
+  // The single write path for open state: floating-ui interactions, the close button, and the
+  // layer-stack callbacks in Popover.tsx all pass through the primitive's dismiss guard.
+  const setOpen = useCallback(
+    (nextOpen: boolean, details?: PopoverChangeDetails) => {
+      api.setOpen(nextOpen, details);
+    },
+    [api],
+  );
+
+  const { refs, isPositioned, side, alignment, context, floatingStyles, arrowStyles, rects } =
+    usePositionedFloating<ReferenceType, PopoverChangeDetails>(
+      { ...positioning, open, onOpenChange: setOpen },
+      getFloatingChangeDetails,
+    );
 
   const focusOutTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -132,15 +152,6 @@ export function usePopover({
       },
     }),
     [context],
-  );
-
-  // The single write path for open state, so every caller — the close button here and the
-  // layer-stack callbacks in Popover.tsx — funnels through one place.
-  const setOpen = useCallback(
-    (nextOpen: boolean, details?: PopoverChangeDetails) => {
-      onOpenChange(nextOpen, details);
-    },
-    [onOpenChange],
   );
 
   const id = useId();

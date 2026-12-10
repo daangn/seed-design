@@ -62,7 +62,7 @@ PopoverTrigger.displayName = "PopoverTrigger";
  * finger landing mid-scroll does not read as a dismiss.
  */
 const PopoverDismissibleLayer = ({ children }: { children: React.ReactNode }) => {
-  const { open, setOpen, closeOnInteractOutside, floatingContext } = usePopoverContext();
+  const { open, setOpen, floatingContext } = usePopoverContext();
 
   return (
     <DismissibleLayer
@@ -72,8 +72,7 @@ const PopoverDismissibleLayer = ({ children }: { children: React.ReactNode }) =>
         setOpen(false, { reason: "escapeKeyDown", event });
       }}
       onPressOutside={(event) => {
-        if (!closeOnInteractOutside) return;
-
+        // The primitive rejects this close while `closeOnInteractOutside` is off.
         setOpen(false, { reason: "interactOutside", event });
       }}
       onFocusOutside={() => {
