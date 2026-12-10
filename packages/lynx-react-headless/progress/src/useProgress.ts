@@ -1,5 +1,6 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
+import { progressPercent } from "@seed-design/headless-core";
 
 type ViewProps = IntrinsicElements["view"];
 
@@ -54,13 +55,7 @@ export function useProgress(props: UseProgressProps = {}): UseProgressReturn {
   const { value, minValue = 0, maxValue = 100 } = props;
 
   return useMemo<UseProgressReturn>(() => {
-    const indeterminate = typeof value !== "number";
-    const range = maxValue - minValue;
-    const percent = indeterminate
-      ? -1
-      : range === 0
-        ? 0
-        : Math.min(100, Math.max(0, ((value - minValue) / range) * 100));
+    const { indeterminate, percent } = progressPercent({ value, minValue, maxValue });
 
     return {
       value,

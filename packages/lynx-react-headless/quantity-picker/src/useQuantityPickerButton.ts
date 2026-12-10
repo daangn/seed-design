@@ -1,10 +1,10 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { quantityPickerParts } from "./quantityPickerParts.js";
 import { useQuantityPickerContext } from "./useQuantityPickerContext.js";
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type ButtonAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -64,106 +64,39 @@ export interface UseQuantityPickerDecrementButtonReturn extends UseQuantityPicke
 }
 
 function useQuantityPickerButton(
+  slot: "decrement" | "increment",
   props: UseQuantityPickerButtonProps,
-  {
-    action,
-    disabled,
-    loading,
-    accessibilityLabel,
-    isRemoveButton,
-  }: {
-    action: () => void;
-    disabled: boolean;
-    loading: boolean;
-    accessibilityLabel: string | undefined;
-    isRemoveButton: boolean;
-  },
+  accessibilityLabel: string | undefined,
 ): UseQuantityPickerDecrementButtonReturn {
+  const context = useQuantityPickerContext();
+  const instance = quantityPickerParts.getInstance(context.increment);
+
+  if (!instance) {
+    throw new Error("QuantityPicker buttons require a context value returned by useQuantityPicker");
+  }
+
   const {
-    bindtap,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-    "accessibility-element": accessibilityElement = true,
-    "accessibility-role-description": accessibilityRoleDescription = "button",
-    "accessibility-traits": accessibilityTraitsProp,
-    flatten = false,
-  } = props;
-  const interactive = !disabled && !loading;
-  const accessibilityTraits = accessibilityTraitsProp ?? (interactive ? "button" : "disabled");
-  const {
-    pressed,
-    bindtap: handleTap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": handleMainThreadTap,
-    "main-thread:bindtouchstart": handleMainThreadTouchStart,
-    "main-thread:bindtouchend": handleMainThreadTouchEnd,
-    "main-thread:bindtouchcancel": handleMainThreadTouchCancel,
-  } = usePressTap({
-    disabled: !interactive,
-    onTap: (event: TapEvent) => {
-      "background only";
-      action();
-      bindtap?.(event);
-    },
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
-  });
+    state,
+    interaction: { pressed },
+    props: buttonProps,
+  } = quantityPickerParts.usePart(
+    slot,
+    { instance, api: instance.api, options: instance.options(), state: instance.get() },
+    { ...props, "accessibility-label": accessibilityLabel },
+  );
+
+  const { disabled, loading, isRemoveButton } = state;
 
   return useMemo<UseQuantityPickerDecrementButtonReturn>(
     () => ({
       disabled,
       loading,
-      interactive,
+      interactive: !disabled && !loading,
       pressed,
       isRemoveButton,
-      buttonProps: {
-        bindtap: handleTap,
-        bindtouchstart,
-        bindtouchend,
-        bindtouchcancel,
-        ...(handleMainThreadTap ? { "main-thread:bindtap": handleMainThreadTap } : {}),
-        ...(handleMainThreadTouchStart
-          ? { "main-thread:bindtouchstart": handleMainThreadTouchStart }
-          : {}),
-        ...(handleMainThreadTouchEnd
-          ? { "main-thread:bindtouchend": handleMainThreadTouchEnd }
-          : {}),
-        ...(handleMainThreadTouchCancel
-          ? { "main-thread:bindtouchcancel": handleMainThreadTouchCancel }
-          : {}),
-        "accessibility-element": accessibilityElement,
-        "accessibility-label": accessibilityLabel,
-        "accessibility-role-description": accessibilityRoleDescription,
-        "accessibility-traits": accessibilityTraits,
-        flatten,
-      },
+      buttonProps: buttonProps as UseQuantityPickerButtonReturn["buttonProps"],
     }),
-    [
-      disabled,
-      loading,
-      interactive,
-      pressed,
-      isRemoveButton,
-      handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      handleMainThreadTap,
-      handleMainThreadTouchStart,
-      handleMainThreadTouchEnd,
-      handleMainThreadTouchCancel,
-      accessibilityElement,
-      accessibilityLabel,
-      accessibilityRoleDescription,
-      accessibilityTraits,
-      flatten,
-    ],
+    [disabled, loading, pressed, isRemoveButton, buttonProps],
   );
 }
 
@@ -177,16 +110,13 @@ export function useQuantityPickerDecrementButton(
   props: UseQuantityPickerButtonProps = {},
 ): UseQuantityPickerDecrementButtonReturn {
   const context = useQuantityPickerContext();
-  return useQuantityPickerButton(props, {
-    action: context.decrement,
-    disabled: context.decrementDisabled,
-    loading: context.decrementLoading,
-    // React QuantityPicker처럼 Remove 상태의 이름은 사용자 label보다 우선한다.
-    accessibilityLabel: context.isRemoveButton
-      ? context.removeAccessibilityLabel
-      : props["accessibility-label"],
-    isRemoveButton: context.isRemoveButton,
-  });
+
+  // React QuantityPicker처럼 Remove 상태의 이름은 사용자 label보다 우선한다.
+  return useQuantityPickerButton(
+    "decrement",
+    props,
+    context.isRemoveButton ? context.removeAccessibilityLabel : props["accessibility-label"],
+  );
 }
 
 /**
@@ -197,12 +127,5 @@ export function useQuantityPickerDecrementButton(
 export function useQuantityPickerIncrementButton(
   props: UseQuantityPickerButtonProps = {},
 ): UseQuantityPickerButtonReturn {
-  const context = useQuantityPickerContext();
-  return useQuantityPickerButton(props, {
-    action: context.increment,
-    disabled: context.incrementDisabled,
-    loading: context.incrementLoading,
-    accessibilityLabel: props["accessibility-label"],
-    isRemoveButton: false,
-  });
+  return useQuantityPickerButton("increment", props, props["accessibility-label"]);
 }

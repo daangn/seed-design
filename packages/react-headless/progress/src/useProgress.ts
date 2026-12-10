@@ -1,4 +1,5 @@
 import { elementProps } from "@seed-design/dom-utils";
+import { progressPercent } from "@seed-design/headless-core";
 
 export interface UseProgressProps {
   /**
@@ -21,13 +22,15 @@ export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
   const { value, minValue = 0, maxValue = 100 } = props;
-  const indeterminate = typeof value !== "number";
+  const { indeterminate, percent } = progressPercent(
+    { value, minValue, maxValue },
+    { clamp: false },
+  );
 
   const stateProps = elementProps({
     "data-progress-state":
       value === maxValue ? "complete" : indeterminate ? "indeterminate" : "loading",
   });
-  const percent = indeterminate ? -1 : ((value - minValue) / (maxValue - minValue)) * 100;
 
   return {
     value,
@@ -49,9 +52,7 @@ export function useProgress(props: UseProgressProps) {
 export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>;
 
 // referenced from zag-js/progress
-export function useProgressCircle(props: UseProgressReturn) {
-  const progress = useProgress(props);
-
+export function useProgressCircle(progress: UseProgressReturn) {
   const circleStyle = {
     "--radius": "calc(var(--size) / 2 - var(--thickness) / 2)",
     cx: "calc(var(--size) / 2)",
