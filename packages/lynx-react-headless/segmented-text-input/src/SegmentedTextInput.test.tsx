@@ -51,7 +51,11 @@ function fireInput(ref: { current: NodesRef | null }, value: string) {
 
 function renderSegments(
   lengths: number[],
-  { masked = [] as number[], autoComplete }: { masked?: number[]; autoComplete?: string } = {},
+  {
+    masked = [] as number[],
+    disabled = [] as number[],
+    autoComplete,
+  }: { masked?: number[]; disabled?: number[]; autoComplete?: string } = {},
 ) {
   const onValueChange = rs.fn();
   const refs = lengths.map(() => createRef<NodesRef>());
@@ -65,6 +69,7 @@ function renderSegments(
           accessibility-label={`segment ${i + 1}`}
           length={length}
           masked={masked.includes(i)}
+          disabled={disabled.includes(i)}
           autoComplete={autoComplete}
         />
       ))}
@@ -100,6 +105,18 @@ describe("SegmentedTextInput", () => {
     );
 
     expect(calls[2]).toEqual([{ method: "focus" }]);
+  });
+
+  it("stops paste distribution before a disabled segment without focusing it", async () => {
+    const { refs, calls, onValueChange } = renderSegments([2, 2, 2], { disabled: [1] });
+
+    fireInput(refs[0]!, "123456");
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(onValueChange).toHaveBeenLastCalledWith(["12", "", ""]);
+    expect(calls[1]).toEqual([]);
+    expect(calls[2]).toEqual([]);
   });
 
   it("renders read-only segments as text and masks their value", () => {

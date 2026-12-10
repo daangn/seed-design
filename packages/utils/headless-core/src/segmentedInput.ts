@@ -9,7 +9,6 @@ export interface PlanDistributionOptions {
   flags: readonly SegmentFlags[];
   startIndex: number;
   text: string;
-  stopOnDisabled?: boolean;
 }
 
 export interface DistributionPlan {
@@ -23,7 +22,6 @@ export function planDistribution({
   flags,
   startIndex,
   text,
-  stopOnDisabled = true,
 }: PlanDistributionOptions): DistributionPlan {
   const updates: Record<number, string> = {};
 
@@ -46,7 +44,7 @@ export function planDistribution({
     const hasNext = i + 1 < lengths.length;
     const nextFlags = flags[i + 1];
     const isFull = chunk.length === segmentLength;
-    const canFocusNext = hasNext && (!stopOnDisabled || !nextFlags?.disabled);
+    const canFocusNext = hasNext && !nextFlags?.disabled;
 
     if (isFull && canFocusNext) {
       focusIndex = i + 1;
@@ -57,10 +55,7 @@ export function planDistribution({
     }
 
     const canFillNext =
-      hasNext &&
-      !nextFlags?.masked &&
-      !nextFlags?.readOnly &&
-      (!stopOnDisabled || !nextFlags?.disabled);
+      hasNext && !nextFlags?.masked && !nextFlags?.readOnly && !nextFlags?.disabled;
 
     if (!isFull || rest === "" || !canFillNext) break;
   }

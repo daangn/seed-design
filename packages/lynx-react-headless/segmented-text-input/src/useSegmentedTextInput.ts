@@ -45,6 +45,7 @@ export interface SegmentedTextInputSegmentEntry {
   length: number;
   masked: boolean;
   readOnly: boolean;
+  disabled?: boolean;
   focus: () => void;
 }
 
@@ -166,13 +167,13 @@ export function useSegmentedTextInput(
 
       const order = orderRef.current;
       const lengths: number[] = [];
-      const flags: { masked: boolean; readOnly: boolean }[] = [];
+      const flags: { masked: boolean; readOnly: boolean; disabled?: boolean }[] = [];
 
       for (let i = 0; i < order.length; i++) {
         const entry = entriesRef.current.get(order[i] as object);
         if (!entry) break;
         lengths.push(entry.length);
-        flags.push({ masked: entry.masked, readOnly: entry.readOnly });
+        flags.push({ masked: entry.masked, readOnly: entry.readOnly, disabled: entry.disabled });
       }
 
       const plan = planDistribution({
@@ -180,7 +181,6 @@ export function useSegmentedTextInput(
         flags,
         startIndex,
         text,
-        stopOnDisabled: false,
       });
 
       setSegmentValues(plan.updates);
