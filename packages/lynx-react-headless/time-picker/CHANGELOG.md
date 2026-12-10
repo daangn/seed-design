@@ -1,5 +1,13 @@
 # @seed-design/lynx-react-time-picker
 
+## 1.0.1
+
+### Patch Changes
+
+- 2c85259: `useTimePicker`가 반환하는 컬럼의 `onValueChange`가 값이 바뀌어도 같은 함수를 유지합니다. 한 컬럼의 값이 바뀌어도 다른 컬럼은 다시 렌더링하지 않습니다.
+- Updated dependencies [7264615]
+  - @seed-design/lynx-react-use-controllable-state@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

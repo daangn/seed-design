@@ -1,5 +1,51 @@
 # @seed-design/lynx-react
 
+## 1.7.0
+
+### Minor Changes
+
+- cc301e0: Lynx에서 달력으로 날짜를 선택하는 Date Picker를 추가합니다. `npx @seed-design/cli@latest add ui:date-picker`로 설치하는 Registry snippet이 한 달(`DatePicker`), 한 주(`WeekDatePicker`), 두 주(`TwoWeekDatePicker`) 레이아웃과 월·연도 Wheel Picker를 조립합니다.
+  
+  - `@seed-design/lynx-react`는 `DatePicker.Root`, `DatePicker.Header`, `DatePicker.Calendar`, `DatePicker.Wheel`과 `useDatePicker`, `DatePickerDate` 등 관련 타입, `dateOnOrAfter`·`excludeDates`·`rangeDayCountAtMost` 같은 제약 조건 helper를 공개합니다. `single`·`range`·`multiple` 선택, `rangeStartReadOnly`, `constraints`, 날짜 셀 렌더 함수를 React와 같게 지원합니다.
+  - Lynx에는 `Intl`이 없어 `locale`은 언어 하위 태그 `ko`, `ja`, `en`만 구분합니다. 주 시작일의 기본값은 일요일이고 `weekStartsOn`으로 바꿉니다.
+  - 날짜 셀마다 전체 날짜를 읽는 접근성 이름을 두고, iOS는 trait로, Android는 접근성 이름에 덧붙인 문구로 선택·선택 불가 상태를 알립니다. 표시 구간이 바뀌면 새 제목을 스크린 리더로 알립니다.
+  - `@seed-design/lynx-css`에 `date-picker`, `date-picker-cell` Recipe를 추가합니다.
+  - 키보드 조작, `focusDate`, RTL, 두 달·연속 레이아웃은 지원하지 않습니다.
+- 2c85259: 첨부 항목 하나의 상태가 바뀌면 그 항목만 다시 렌더링합니다. `useFileUpload`가 Root 상태와 동작을 담은 `dependencies`를 반환하고, 하위 요소는 `useFileUploadDependencies`로 읽습니다. 항목·Trigger·삭제 버튼과 `AttachmentInput`의 Trigger·Item 파트가 첨부 목록 대신 `dependencies`를 읽으므로, 업로드 상태가 바뀌어도 항목 수만큼 렌더링과 commit이 늘지 않습니다. 목록의 항목 컴포넌트를 `memo`로 감싸고 `fileEntry`와 `dependencies`를 props로 넘기면 상태가 바뀐 항목만 렌더링됩니다. `useFileUploadContext`·`useAttachmentInputContext`는 계속 `acceptedFileEntries`를 반환합니다.
+
+### Patch Changes
+
+- a6d9a86: 이미지의 `load`·`error` 이벤트가 화면에서 바뀌는 부분만 다시 렌더링합니다.
+  
+  - `Image.Root`가 로딩 상태를 바뀔 때마다 하위 트리 전체를 다시 렌더링하지 않습니다. `Image.Fallback`처럼 상태를 읽는 slot만 다시 렌더링합니다.
+  - 로딩 완료 여부만 구독하는 `useImageLoaded()`를 추가합니다. `loading`과 `error` 사이의 전환에는 다시 렌더링하지 않습니다.
+  - `ImageFrame`, `Avatar`는 `useImageLoaded()`를 사용해 실패한 이미지의 `error` 이벤트로 commit을 만들지 않습니다.
+- 2c85259: WheelPicker에서 한 컬럼의 값이 바뀌면 그 컬럼에서 선택 상태가 바뀐 항목만 다시 렌더링합니다. `WheelPicker.Column`은 props가 같으면 다시 렌더링하지 않으므로 `onValueChange`·`renderLabel`처럼 함수 prop은 `useCallback` 등으로 안정된 함수를 전달하는 것을 권장합니다. `renderLabel`이 바뀌면 모든 항목을 새 내용으로 다시 렌더링합니다.
+- Updated dependencies [7264615]
+- Updated dependencies [cc301e0]
+- Updated dependencies [2c85259]
+- Updated dependencies [a6d9a86]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [2c85259]
+- Updated dependencies [c3f1920]
+  - @seed-design/lynx-react-use-controllable-state@1.1.0
+  - @seed-design/lynx-react-date-picker@1.0.0
+  - @seed-design/lynx-css@1.7.0
+  - @seed-design/lynx-react-file-upload@1.1.0
+  - @seed-design/lynx-react-image@1.1.0
+  - @seed-design/lynx-react-loop-scroll@1.0.4
+  - @seed-design/lynx-react-radio-group@1.1.0
+  - @seed-design/lynx-react-segmented-control@1.1.0
+  - @seed-design/lynx-react-segmented-text-input@1.1.0
+  - @seed-design/lynx-react-select@1.2.0
+  - @seed-design/lynx-react-tabs@1.2.0
+  - @seed-design/lynx-react-time-picker@1.0.1
+
 ## 1.6.1
 
 ### Patch Changes
