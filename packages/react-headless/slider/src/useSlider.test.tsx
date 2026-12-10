@@ -1676,6 +1676,119 @@ describe("useSlider", () => {
     });
   });
 
+  describe("Callback order", () => {
+    const OrderedSlider = ({
+      mode,
+      calls,
+    }: {
+      mode: "controlled" | "uncontrolled";
+      calls: string[];
+    }) => {
+      const [values, setValues] = React.useState([0]);
+
+      return (
+        <Slider
+          min={0}
+          max={100}
+          {...(mode === "controlled" ? { values } : { defaultValues: [0] })}
+          onValuesChange={(next) => {
+            calls.push(`change ${next}`);
+            if (mode === "controlled") setValues(next);
+          }}
+          onValuesCommit={(next) => calls.push(`commit ${next}`)}
+        />
+      );
+    };
+
+    function setUpOrder(mode: "controlled" | "uncontrolled") {
+      const calls: string[] = [];
+      const result = setUp(<OrderedSlider mode={mode} calls={calls} />);
+
+      spyOn(result.getByTestId("slider-root"), "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 10,
+        height: 10,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      return { ...result, calls };
+    }
+
+    for (const mode of ["controlled", "uncontrolled"] as const) {
+      it(`calls change before commit on a thumb drag (${mode})`, async () => {
+        const { user, getByTestId, calls } = setUpOrder(mode);
+        const root = getByTestId("slider-root");
+        const thumb = getByTestId("slider-thumb-0");
+
+        await user.pointer([
+          { target: thumb, coords: { clientX: 0, clientY: 5 }, keys: "[MouseLeft>]" },
+        ]);
+        await user.pointer([{ target: root, coords: { clientX: 30, clientY: 5 } }]);
+        await user.pointer([
+          { target: root, coords: { clientX: 30, clientY: 5 }, keys: "[/MouseLeft]" },
+        ]);
+
+        expect(calls).toEqual(["change 30", "commit 30"]);
+      });
+
+      it(`calls change before commit on a track click (${mode})`, async () => {
+        const { user, getByTestId, calls } = setUpOrder(mode);
+        const root = getByTestId("slider-root");
+
+        await user.pointer([
+          { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
+        ]);
+        await user.pointer([
+          { target: root, coords: { clientX: 50, clientY: 5 }, keys: "[/MouseLeft]" },
+        ]);
+
+        expect(calls).toEqual(["change 50", "commit 50"]);
+      });
+
+      it(`calls change before commit on a key press (${mode})`, async () => {
+        const { user, getByTestId, calls } = setUpOrder(mode);
+        act(() => getByTestId("slider-thumb-0").focus());
+
+        await user.keyboard("{ArrowRight}");
+        await user.keyboard("{End}");
+
+        expect(calls).toEqual(["change 1", "commit 1", "change 100", "commit 100"]);
+      });
+    }
+
+    it("keeps a fractional min on the step grid", async () => {
+      const onValuesChange = mock(() => {});
+      const onValuesCommit = mock(() => {});
+
+      const { user, getByTestId } = setUp(
+        <Slider
+          min={0.05}
+          max={0.95}
+          step={0.1}
+          defaultValues={[0.05]}
+          onValuesChange={onValuesChange}
+          onValuesCommit={onValuesCommit}
+        />,
+      );
+
+      const thumb = getByTestId("slider-thumb-0");
+      act(() => thumb.focus());
+
+      await user.keyboard("{ArrowRight}");
+      expect(thumb).toHaveAttribute("aria-valuenow", "0.15");
+      expect(onValuesCommit).toHaveBeenLastCalledWith([0.15]);
+
+      await user.keyboard("{ArrowLeft}");
+      expect(thumb).toHaveAttribute("aria-valuenow", "0.05");
+      expect(onValuesChange).toHaveBeenLastCalledWith([0.05]);
+    });
+  });
+
   describe("Controlled vs Uncontrolled", () => {
     it("works as uncontrolled with defaultValues", async () => {
       const { user, getByTestId } = setUp(<Slider min={0} max={100} defaultValues={[50]} />);
