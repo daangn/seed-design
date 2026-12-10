@@ -1,5 +1,5 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type * as React from "react";
 
 import {
   dataAttr,
@@ -8,7 +8,11 @@ import {
   labelProps,
   visuallyHidden,
 } from "@seed-design/dom-utils";
+import { switchPrimitive } from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
+import { usePrimitive } from "@seed-design/react-use-primitive";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface UseSwitchStateProps {
   checked?: boolean;
@@ -18,12 +22,23 @@ interface UseSwitchStateProps {
   onCheckedChange?: (checked: boolean) => void;
 }
 
-function useSwitchState(props: UseSwitchStateProps) {
-  const [isChecked, setIsChecked] = useControllableState({
-    prop: props.checked,
-    defaultProp: props.defaultChecked ?? false,
-    onChange: props.onCheckedChange,
+function useSwitchState(props: UseSwitchStateProps & { disabled?: boolean }) {
+  const { state, api, instance } = usePrimitive(switchPrimitive, {
+    checked: props.checked,
+    defaultChecked: props.defaultChecked,
+    onCheckedChange: props.onCheckedChange,
+    disabled: props.disabled,
   });
+
+  const isChecked = state.checked;
+
+  const setIsChecked = useCallback<SetStateFn<boolean>>(
+    (next) => {
+      api.setChecked(typeof next === "function" ? next(instance.get().checked) : next);
+    },
+    [api, instance],
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -130,18 +145,21 @@ export function useSwitch(props: UseSwitchProps) {
       ...stateProps,
       onChange(event) {
         setIsChecked(event.currentTarget.checked);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onBlur() {
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }

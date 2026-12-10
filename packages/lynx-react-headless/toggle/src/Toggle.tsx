@@ -23,6 +23,7 @@ export const ToggleRoot = React.forwardRef<unknown, ToggleRootProps>((props, ref
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     ...nativeProps
   } = props;
+
   const api = useToggle({
     pressed,
     defaultPressed,
@@ -34,6 +35,7 @@ export const ToggleRoot = React.forwardRef<unknown, ToggleRootProps>((props, ref
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   });
+
   const {
     bindtouchstart: pressStart,
     bindtouchend: pressEnd,
@@ -65,4 +67,5 @@ export const ToggleRoot = React.forwardRef<unknown, ToggleRootProps>((props, ref
     </ToggleProvider>
   );
 });
+
 ToggleRoot.displayName = "ToggleRoot";

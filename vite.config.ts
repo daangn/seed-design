@@ -343,6 +343,10 @@ export default defineConfig({
           "packages/lynx-react/src/components/Chip/**",
           "packages/lynx-react/src/components/List/**",
           "packages/lynx-react/src/components/SelectBox/**",
+          "packages/react-headless/switch/**",
+          "packages/react-headless/toggle/**",
+          "packages/lynx-react-headless/switch/**",
+          "packages/lynx-react-headless/toggle/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

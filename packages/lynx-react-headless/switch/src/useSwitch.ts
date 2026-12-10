@@ -1,17 +1,17 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { switchPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 
 export interface UseSwitchStateProps {
-  /** controlled 선택 상태입니다. 지정하면 press는 `onCheckedChange`만 호출합니다. */
+  /** Controlled checked state. When set, pressing only invokes `onCheckedChange`. */
   checked?: boolean;
 
   /**
-   * uncontrolled 초기 선택 상태입니다.
+   * Initial checked state when uncontrolled.
    * @default false
    */
   defaultChecked?: boolean;
@@ -27,16 +27,16 @@ export interface UseSwitchProps
       "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
     > {
   /**
-   * `true`이면 press, 사용자 tap handler, `onCheckedChange`가 막히고
-   * `accessibility-traits` 기본값이 `"disabled"`가 됩니다.
+   * When `true`, blocks press, user tap handlers, and `onCheckedChange`,
+   * and sets the default `accessibility-traits` to `"disabled"`.
    * @default false
    */
   disabled?: boolean;
 
-  /** 사용자 tap handler입니다. disabled가 아니면 선택 상태 전이보다 먼저 실행됩니다. */
+  /** User tap handler. Runs before the checked state transition when not disabled. */
   bindtap?: ViewProps["bindtap"];
 
-  /** disabled가 아닐 때만 `rootProps`에 포함됩니다. */
+  /** Included in `rootProps` only when not disabled. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
@@ -52,104 +52,66 @@ export type SwitchRootNativeProps = Pick<
 export interface UseSwitchReturn {
   checked: boolean;
   disabled: boolean;
-  /** 누르고 있는 동안 `true`입니다. `disabled`이면 항상 `false`입니다. */
+  /** `true` while pressed. Always `false` when `disabled`. */
   pressed: boolean;
-  /** 선택 상태를 바꿉니다. controlled이면 `onCheckedChange`만 호출합니다. */
+  /** Updates the checked state. When controlled, only invokes `onCheckedChange`. */
   setChecked: (checked: boolean) => void;
   /**
-   * Root native view에 펼칩니다. 뒤에 펼친 접근성 props가 기본값을 덮어씁니다.
-   * 소비자의 `main-thread:bindtouch*`는 눌림 상태 갱신과 합성된 handler로 포함됩니다.
+   * Spread onto the root native view. Later accessibility props override defaults.
+   * Consumer `main-thread:bindtouch*` handlers are composed with pressed state updates.
    */
   rootProps: SwitchRootNativeProps;
 }
 
+const switchParts = createLynxParts(switchPrimitive, {
+  root: {
+    press: {
+      onPress: ({ api }) => {
+        api.toggle();
+      },
+      disabled: (state) => state.disabled,
+    },
+    native: (state) => ({
+      "accessibility-element": true,
+      "accessibility-role-description": "switch",
+      "accessibility-traits": state.disabled ? "disabled" : undefined,
+      "accessibility-value": state.checked ? "checked" : "not checked",
+    }),
+  },
+});
+
 /**
  * @platform Lynx
  *
- * Switch의 선택·disabled 상태, press, 접근성 기본값을 제공하는 headless 훅입니다.
- * 웹 `@seed-design/react-switch`와 달리 form 제출 모델이 없어 hidden input을 만들지 않습니다.
+ * Headless hook providing checked/disabled state, press feedback, and accessibility defaults for Switch.
+ * Unlike web `@seed-design/react-switch`, Lynx has no form submission model so no hidden input is rendered.
  */
 export function useSwitch(props: UseSwitchProps = {}): UseSwitchReturn {
-  const {
-    checked: checkedProp,
-    defaultChecked = false,
+  const { checked, defaultChecked, onCheckedChange, disabled, ...partProps } = props;
+
+  const root = switchParts.useRoot({
+    checked,
+    defaultChecked,
     onCheckedChange,
-    disabled = false,
-    bindtap,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-  } = props;
-
-  const [checked, setChecked] = useControllableState({
-    value: checkedProp,
-    defaultValue: defaultChecked,
-    onChange: onCheckedChange,
-  });
-
-  const { pressed, ...pressHandlers } = usePressTap({
     disabled,
-    onTap: (event: TapEvent) => {
-      "background only";
-      bindtap?.(event);
-      setChecked(!checked);
-    },
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
   });
 
   const {
-    bindtap: handleTap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": mainThreadBindtap,
-    "main-thread:bindtouchstart": mainThreadBindtouchstart,
-    "main-thread:bindtouchend": mainThreadBindtouchend,
-    "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
-  } = pressHandlers;
+    state,
+    interaction: { pressed },
+    props: rootProps,
+  } = switchParts.usePart("root", root, partProps);
+
+  const { setChecked } = root.api;
 
   return useMemo<UseSwitchReturn>(
     () => ({
-      checked,
-      disabled,
+      checked: state.checked,
+      disabled: state.disabled,
       pressed,
       setChecked,
-      rootProps: {
-        bindtap: handleTap,
-        bindtouchstart,
-        bindtouchend,
-        bindtouchcancel,
-        ...(mainThreadBindtap ? { "main-thread:bindtap": mainThreadBindtap } : {}),
-        ...(mainThreadBindtouchstart
-          ? { "main-thread:bindtouchstart": mainThreadBindtouchstart }
-          : {}),
-        ...(mainThreadBindtouchend ? { "main-thread:bindtouchend": mainThreadBindtouchend } : {}),
-        ...(mainThreadBindtouchcancel
-          ? { "main-thread:bindtouchcancel": mainThreadBindtouchcancel }
-          : {}),
-        "accessibility-element": true,
-        "accessibility-role-description": "switch",
-        "accessibility-traits": disabled ? "disabled" : undefined,
-        "accessibility-value": checked ? "checked" : "not checked",
-      },
+      rootProps,
     }),
-    [
-      checked,
-      disabled,
-      pressed,
-      setChecked,
-      handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      mainThreadBindtap,
-      mainThreadBindtouchstart,
-      mainThreadBindtouchend,
-      mainThreadBindtouchcancel,
-    ],
+    [state.checked, state.disabled, pressed, setChecked, rootProps],
   );
 }
