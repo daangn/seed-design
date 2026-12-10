@@ -1,12 +1,11 @@
-import { useControllableState } from "@seed-design/react-use-controllable-state";
 import React from "react";
 import { TRANSITIONS, VELOCITY_THRESHOLD } from "./constants";
 import { isVertical, set } from "./helpers";
 import type { DrawerDirection } from "./types";
 
 export function useSnapPoints({
-  activeSnapPointProp,
-  setActiveSnapPointProp,
+  activeSnapPoint,
+  setActiveSnapPoint,
   snapPoints,
   drawerRef,
   overlayRef,
@@ -16,8 +15,8 @@ export function useSnapPoints({
   container,
   snapToSequentialPoint,
 }: {
-  activeSnapPointProp?: number | string | null;
-  setActiveSnapPointProp?(snapPoint: number | null | string): void;
+  activeSnapPoint: number | string | null;
+  setActiveSnapPoint(snapPoint: number | null | string): void;
   snapPoints?: (number | string)[];
   fadeFromIndex?: number;
   drawerRef: React.RefObject<HTMLDivElement | null>;
@@ -27,12 +26,6 @@ export function useSnapPoints({
   container?: HTMLElement | null | undefined;
   snapToSequentialPoint?: boolean;
 }) {
-  const [activeSnapPoint, setActiveSnapPoint] = useControllableState<string | number | null>({
-    prop: activeSnapPointProp,
-    defaultProp: snapPoints?.[0] ?? null,
-    onChange: setActiveSnapPointProp,
-  });
-
   const [windowDimensions, setWindowDimensions] = React.useState(
     typeof window !== "undefined"
       ? {
@@ -180,16 +173,13 @@ export function useSnapPoints({
   );
 
   React.useEffect(() => {
-    if (activeSnapPoint || activeSnapPointProp) {
-      const newIndex =
-        snapPoints?.findIndex(
-          (snapPoint) => snapPoint === activeSnapPointProp || snapPoint === activeSnapPoint,
-        ) ?? -1;
+    if (activeSnapPoint) {
+      const newIndex = snapPoints?.findIndex((snapPoint) => snapPoint === activeSnapPoint) ?? -1;
       if (snapPointsOffset && newIndex !== -1 && typeof snapPointsOffset[newIndex] === "number") {
         snapToPoint(snapPointsOffset[newIndex] as number);
       }
     }
-  }, [activeSnapPoint, activeSnapPointProp, snapPoints, snapPointsOffset, snapToPoint]);
+  }, [activeSnapPoint, snapPoints, snapPointsOffset, snapToPoint]);
 
   function onRelease({
     draggedDistance,
@@ -341,10 +331,8 @@ export function useSnapPoints({
 
   return {
     isLastSnapPoint,
-    activeSnapPoint,
     shouldFade,
     getPercentageDragged,
-    setActiveSnapPoint,
     activeSnapPointIndex,
     onRelease,
     onDrag,

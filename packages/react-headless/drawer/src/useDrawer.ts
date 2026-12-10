@@ -1,4 +1,11 @@
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  createSheetPrimitive,
+  sheetDismissPolicy,
+  sheetDismissReasons,
+  type DismissReason,
+  type SheetPrimitiveOptions,
+} from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import { buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
 import type React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -34,6 +41,30 @@ type DrawerChangeDetails = {
     reason?: R;
   } & DrawerReasonToDetailMap[R];
 }[keyof DrawerReasonToDetailMap];
+
+type DrawerOpenChangeReason = keyof DrawerReasonToDetailMap;
+
+type SetStateFn<T, M = undefined> = (value: T | ((prev: T) => T), details?: M) => void;
+
+function toSnapIndex(
+  snapPoints: (number | string)[] | undefined,
+  snapPoint: number | string | null,
+) {
+  const index = snapPoint === null ? -1 : (snapPoints?.indexOf(snapPoint) ?? -1);
+  return index === -1 ? null : index;
+}
+
+function toSnapPoint(snapPoints: (number | string)[] | undefined, snapIndex: number | null) {
+  return snapIndex === null ? null : (snapPoints?.[snapIndex] ?? null);
+}
+
+const drawerPrimitive = createSheetPrimitive<
+  DrawerOpenChangeReason,
+  DismissReason | "handle-press"
+>(
+  { ...sheetDismissReasons, handleClickOnLastSnapPoint: "handle-press" },
+  { ...sheetDismissPolicy, "handle-press": (options) => options.dismissible ?? true },
+);
 
 export interface UseDrawerProps {
   activeSnapPoint?: number | string | null;
@@ -179,17 +210,51 @@ export function useDrawer(props: UseDrawerProps) {
   const titleId = `${drawerId}-title`;
   const descriptionId = `${drawerId}-description`;
 
-  const [isOpen = false, setIsOpen] = useControllableState<boolean, DrawerChangeDetails>({
-    defaultProp: defaultOpen,
-    prop: openProp,
-    onChange: (o: boolean, details?: DrawerChangeDetails) => {
-      onOpenChange?.(o, details);
+  const handleOpenChange = (open: boolean, details?: DrawerChangeDetails) => {
+    onOpenChange?.(open, details);
 
-      setTimeout(() => {
-        onAnimationEnd?.(o);
-      }, TRANSITIONS.EXIT_DURATION * 1000);
+    setTimeout(() => {
+      onAnimationEnd?.(open);
+    }, TRANSITIONS.EXIT_DURATION * 1000);
+  };
+
+  const primitiveOptions: SheetPrimitiveOptions<DrawerOpenChangeReason> = {
+    open: openProp,
+    defaultOpen,
+    // The primitive forwards `details` untouched, so callers still receive the event.
+    onOpenChange: handleOpenChange as SheetPrimitiveOptions<DrawerOpenChangeReason>["onOpenChange"],
+    snapIndex:
+      activeSnapPointProp === undefined ? undefined : toSnapIndex(snapPoints, activeSnapPointProp),
+    defaultSnapIndex: snapPoints?.length ? 0 : null,
+    onSnapIndexChange: (snapIndex) => setActiveSnapPointProp?.(toSnapPoint(snapPoints, snapIndex)),
+    dismissible,
+    closeOnEscape,
+    closeOnInteractOutside,
+  };
+
+  const { instance, api, state } = usePrimitive(drawerPrimitive, primitiveOptions);
+  const isOpen = state.open;
+
+  // A controlled snap point outside `snapPoints` has no index, so report the prop itself.
+  const activeSnapPoint =
+    activeSnapPointProp === undefined
+      ? toSnapPoint(snapPoints, state.snapIndex)
+      : activeSnapPointProp;
+
+  const setIsOpen = useCallback<SetStateFn<boolean, DrawerChangeDetails>>(
+    (next, details) => {
+      api.setOpen(typeof next === "function" ? next(instance.get().open) : next, details);
     },
-  });
+    [api, instance],
+  );
+
+  const setActiveSnapPoint = useCallback<SetStateFn<number | string | null>>(
+    (next) => {
+      const snapPoint = typeof next === "function" ? next(activeSnapPoint) : next;
+      api.setSnapIndex(toSnapIndex(snapPoints, snapPoint));
+    },
+    [api, activeSnapPoint, snapPoints],
+  );
 
   const [hasBeenOpened, setHasBeenOpened] = useState<boolean>(false);
   const [hasAnimationDone, setHasAnimationDone] = useState<boolean>(false);
@@ -246,9 +311,7 @@ export function useDrawer(props: UseDrawerProps) {
   );
 
   const {
-    activeSnapPoint,
     activeSnapPointIndex,
-    setActiveSnapPoint,
     onRelease: onReleaseSnapPoints,
     snapPointsOffset,
     onDrag: onDragSnapPoints,
@@ -256,8 +319,8 @@ export function useDrawer(props: UseDrawerProps) {
     getPercentageDragged: getSnapPointsPercentageDragged,
   } = useSnapPoints({
     snapPoints,
-    activeSnapPointProp,
-    setActiveSnapPointProp,
+    activeSnapPoint,
+    setActiveSnapPoint,
     drawerRef,
     fadeFromIndex,
     overlayRef,

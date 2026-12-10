@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, jest, mock, spyOn } from "bun:test";
 import {
+  DrawerCloseButton,
   DrawerContent,
   DrawerDescription,
   DrawerHandle,
@@ -190,5 +191,54 @@ describe("DrawerHandle 탭", () => {
 
     expect(setActiveSnapPoint).toHaveBeenCalledTimes(1);
     expect(setActiveSnapPoint.mock.calls[0]?.[0]).toBe("300px");
+  });
+});
+
+describe("DrawerCloseButton", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("closeDrawer를 거치지 않아 onClose를 부르지 않고 snap point를 되돌리지 않는다", () => {
+    jest.useFakeTimers();
+
+    const onOpenChange = mock(() => {});
+    const onClose = mock(() => {});
+    const setActiveSnapPoint = mock((_snapPoint: number | string | null) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot
+        defaultOpen
+        snapPoints={["100px", "300px"]}
+        onOpenChange={onOpenChange}
+        onClose={onClose}
+        setActiveSnapPoint={setActiveSnapPoint}
+      >
+        <DrawerContent>
+          <DrawerHandle data-testid="handle" />
+          <DrawerTitle>Sheet</DrawerTitle>
+          <DrawerCloseButton data-testid="close" />
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(getByTestId("handle"));
+    act(() => {
+      jest.advanceTimersByTime(120);
+    });
+    expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
+
+    fireEvent.click(getByTestId("close"));
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "closeButton" }),
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
   });
 });
