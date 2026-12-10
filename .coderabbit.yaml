@@ -5,6 +5,7 @@ reviews:
       - dev
       - minor
       - major
+      - refactor/headless-core
 
   path_filters:
     - "!**/package.json"
