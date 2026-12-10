@@ -66,10 +66,6 @@ const DELAY = 30;
 // Matches the short-tap pulse in `@seed-design/lynx-react-use-press-tap`.
 const PRESS_PULSE_DURATION = 150;
 
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function touchAt(x: number, y: number) {
   return { detail: { x, y } };
 }
@@ -80,13 +76,22 @@ async function renderTarget(props: Parameters<typeof Example>[0] = {}) {
     enableBackgroundThread: true,
   });
 
-  await waitSchedule();
+  await flushSchedule();
   const root = view.container.children[0] as HTMLElement;
   const target = (props.inScrollView ? root.children[0] : root) as HTMLElement;
   // Without a layout measurement at touchstart, scale comes from the computed width and height.
   target.style.width = "40px";
   target.style.height = "40px";
   return { ...view, target };
+}
+
+async function flushSchedule() {
+  if (rs.isFakeTimers()) {
+    await rs.advanceTimersByTimeAsync(0);
+    return;
+  }
+
+  await waitSchedule();
 }
 
 function lastScale() {
@@ -159,20 +164,29 @@ describe("ScaleFeedback", () => {
 });
 
 describe("ScaleFeedback with a delay", () => {
+  beforeEach(() => {
+    rs.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    return () => {
+      rs.useRealTimers();
+    };
+  });
+
   it("starts the scale only after the touch is held for the delay", async () => {
     const onTouchStart = rs.fn();
     const { target } = await renderTarget({ delay: DELAY, inScrollView: true, onTouchStart });
 
     fireEvent.touchstart(target, touchAt(10, 10));
-    await waitSchedule();
+    await flushSchedule();
     expect(lastScale()).toBeUndefined();
     expect(onTouchStart).toHaveBeenCalledTimes(1);
 
-    await wait(DELAY * 2);
+    await rs.advanceTimersByTimeAsync(DELAY);
+    await flushSchedule();
     expect(lastScale()).toBe("scale(0.95)");
 
     fireEvent.touchend(target, touchAt(10, 10));
-    await waitSchedule();
+    await flushSchedule();
     expect(lastScale()).toBe("scale(1)");
   });
 
@@ -181,10 +195,11 @@ describe("ScaleFeedback with a delay", () => {
 
     fireEvent.touchstart(target, touchAt(10, 10));
     fireEvent.touchend(target, touchAt(10, 10));
-    await waitSchedule();
+    await flushSchedule();
     expect(lastScale()).toBe("scale(0.95)");
 
-    await wait(PRESS_PULSE_DURATION + DELAY);
+    await rs.advanceTimersByTimeAsync(PRESS_PULSE_DURATION);
+    await flushSchedule();
     expect(lastScale()).toBe("scale(1)");
   });
 
@@ -192,7 +207,7 @@ describe("ScaleFeedback with a delay", () => {
     const { target } = await renderTarget({ delay: DELAY });
 
     fireEvent.touchstart(target, touchAt(10, 10));
-    await waitSchedule();
+    await flushSchedule();
 
     expect(lastScale()).toBe("scale(0.95)");
   });
@@ -202,9 +217,10 @@ describe("ScaleFeedback with a delay", () => {
 
     fireEvent.touchstart(target, touchAt(10, 10));
     fireEvent.touchmove(target, touchAt(10, 18));
-    await waitSchedule();
+    await flushSchedule();
     fireEvent.touchmove(target, touchAt(10, 25));
-    await wait(DELAY * 2);
+    await rs.advanceTimersByTimeAsync(DELAY * 2);
+    await flushSchedule();
 
     expect(lastScale()).toBeUndefined();
   });
@@ -213,16 +229,19 @@ describe("ScaleFeedback with a delay", () => {
     const { target, rerender } = await renderTarget({ delay: DELAY, inScrollView: true });
 
     fireEvent.touchstart(target, touchAt(10, 10));
-    await waitSchedule();
+    await flushSchedule();
     rerender(<Example delay={DELAY} inScrollView preferredMotion="reduced" />);
-    await wait(DELAY * 2);
+    await flushSchedule();
+    await rs.advanceTimersByTimeAsync(DELAY * 2);
+    await flushSchedule();
     expect(lastScale()).not.toBe("scale(0.95)");
 
     fireEvent.touchend(target, touchAt(10, 10));
     rerender(<Example delay={DELAY} inScrollView />);
-    await waitSchedule();
+    await flushSchedule();
     fireEvent.touchstart(target, touchAt(10, 10));
-    await wait(DELAY * 2);
+    await rs.advanceTimersByTimeAsync(DELAY);
+    await flushSchedule();
     expect(lastScale()).toBe("scale(0.95)");
   });
 
@@ -230,11 +249,12 @@ describe("ScaleFeedback with a delay", () => {
     const { target } = await renderTarget({ delay: DELAY, inScrollView: true });
 
     fireEvent.touchstart(target, touchAt(10, 10));
-    await wait(DELAY * 2);
+    await rs.advanceTimersByTimeAsync(DELAY);
+    await flushSchedule();
     expect(lastScale()).toBe("scale(0.95)");
 
     fireEvent.touchmove(target, touchAt(25, 10));
-    await waitSchedule();
+    await flushSchedule();
     expect(lastScale()).toBe("scale(1)");
   });
 });
