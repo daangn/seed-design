@@ -48,11 +48,13 @@ const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((pro
     />
   );
 });
+
 MockIcon.displayName = "MockIcon";
 
 describe("ReactionButton", () => {
   it("composes slots and toggles uncontrolled selected state after the user bindtap", () => {
     const calls: string[] = [];
+
     render(
       <ReactionButton
         bindtap={() => calls.push("bindtap")}
@@ -68,9 +70,11 @@ describe("ReactionButton", () => {
     const queries = getQueriesForElement(getRenderedRoot());
 
     expect(root).toHaveClass("seed-reaction-button__root--size_small");
+
     expect(root.querySelector(".seed-prefix-icon-slot")).toHaveClass(
       "seed-reaction-button__prefixIcon",
     );
+
     expect(queries.getByText("좋아요")).toHaveClass("seed-reaction-button__label");
     expect(queries.getByText("12")).toHaveClass("seed-count", "seed-reaction-button__count");
     expect(root).toHaveAttribute("accessibility-role-description", "toggle button");
@@ -93,6 +97,7 @@ describe("ReactionButton", () => {
     const calls: string[] = [];
     const bindtap = () => calls.push("bindtap");
     const onPressedChange = (pressed: boolean) => calls.push(`pressed:${pressed}`);
+
     const { rerender } = render(
       <ReactionButton pressed={false} bindtap={bindtap} onPressedChange={onPressedChange}>
         좋아요
@@ -115,6 +120,7 @@ describe("ReactionButton", () => {
 
   it("does not toggle when disabled", () => {
     const onPressedChange = rs.fn();
+
     render(
       <ReactionButton disabled onPressedChange={onPressedChange}>
         좋아요
@@ -132,6 +138,7 @@ describe("ReactionButton", () => {
   it("keeps content mounted but ignores taps while loading", () => {
     const onPressedChange = rs.fn();
     const onTap = rs.fn();
+
     render(
       <ReactionButton loading onPressedChange={onPressedChange} bindtap={onTap}>
         좋아요
@@ -229,6 +236,7 @@ describe("ReactionButton", () => {
 
   it("tags the root with the drawn Rootage variant axes", () => {
     render(<ReactionButton>좋아요</ReactionButton>);
+
     expect(getReactionButtonRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ReactionButton;size=small",

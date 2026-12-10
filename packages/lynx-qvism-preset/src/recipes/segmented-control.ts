@@ -6,9 +6,10 @@ import {
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * 선택 전·후 눌림 색을 `itemBackground`·`itemSelectedBackground` 두 overlay에 고정하고
- * item의 `:active`에서 현재 선택 상태에 맞는 overlay의 opacity만 전환한다. 놓는 순간 선택이
- * 바뀌어도 사라지는 overlay의 색은 바뀌지 않는다.
+ * The unselected and selected pressed colors are fixed on the `itemBackground` and
+ * `itemSelectedBackground` overlays, and the item's `pressed` variant toggles only the opacity of
+ * the one matching the current selection, so a selection change on release does not recolor the
+ * fading overlay.
  */
 const segmentedControl = defineSlotRecipe({
   name: "segmented-control",
@@ -34,7 +35,8 @@ const segmentedControl = defineSlotRecipe({
       padding: vars.base.enabled.root.padding,
       borderRadius: vars.base.enabled.root.cornerRadius,
       backgroundColor: vars.base.enabled.root.color,
-      // Item과 Indicator가 같은 최소 폭을 쓴다. 좁은 항목이 필요하면 Root style에서 이 변수를 바꾼다.
+      // Item and Indicator share this minimum width. Override it in the Root style for narrower
+      // items.
       "--segment-min-width": itemVars.base.enabled.root.minWidth,
     },
     indicator: {
@@ -44,11 +46,13 @@ const segmentedControl = defineSlotRecipe({
       left: vars.base.enabled.root.padding,
       zIndex: 0,
       width: `calc((100% - ${vars.base.enabled.root.padding} * 2) / var(--segment-count, 1))`,
-      // 좁은 root에서 grid track이 최소 폭을 유지할 때 Indicator도 같은 폭으로 이동한다.
+      // Moves the Indicator by the same width when grid tracks keep their minimum width in a
+      // narrow root.
       minWidth: "var(--segment-min-width)",
       borderRadius: indicatorVars.base.enabled.root.cornerRadius,
       backgroundColor: indicatorVars.base.enabled.root.color,
-      // iOS Lynx는 inset box-shadow를 흐리게 그린다. 크기가 위치로 정해지므로 border를 직접 쓴다.
+      // iOS Lynx blurs inset box-shadow. The size comes from the position, so draw a border
+      // instead.
       borderStyle: "solid",
       borderWidth: indicatorVars.base.enabled.root.strokeWidth,
       borderColor: indicatorVars.base.enabled.root.strokeColor,
@@ -140,16 +144,11 @@ const segmentedControl = defineSlotRecipe({
           color: itemVars.base.disabled.label.color,
         },
       },
-      false: {
-        item: {
-          "&:active .seed-segmented-control__itemBackground--selected_false": {
-            opacity: 1,
-          },
-          "&:active .seed-segmented-control__itemSelectedBackground--selected_true": {
-            opacity: 1,
-          },
-        },
-      },
+      false: {},
+    },
+    pressed: {
+      true: {},
+      false: {},
     },
     hasSelection: {
       true: {},
@@ -170,10 +169,25 @@ const segmentedControl = defineSlotRecipe({
   },
   compoundVariants: [
     {
+      disabled: false,
+      pressed: true,
+      css: {
+        item: {
+          "& .seed-segmented-control__itemBackground--selected_false": {
+            opacity: 1,
+          },
+          "& .seed-segmented-control__itemSelectedBackground--selected_true": {
+            opacity: 1,
+          },
+        },
+      },
+    },
+    {
       selected: true,
       disabled: true,
       css: {
-        // 선택된 disabled item은 같은 stroke를 가진 itemSelectedBackground overlay를 disabled 색으로 켠다.
+        // A selected disabled item shows the itemSelectedBackground overlay, which has the same
+        // stroke, in the disabled color.
         itemSelectedBackground: {
           backgroundColor: indicatorVars.base.disabled.root.color,
           opacity: 1,
@@ -184,6 +198,7 @@ const segmentedControl = defineSlotRecipe({
   defaultVariants: {
     selected: false,
     disabled: false,
+    pressed: false,
     hasSelection: true,
     transitionEnabled: true,
   },

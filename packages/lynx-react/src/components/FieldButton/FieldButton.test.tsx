@@ -16,6 +16,7 @@ import type { MainThread } from "@lynx-js/types";
 const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => (
   <image {...props} {...(ref ? { "main-thread:ref": ref as React.Ref<MainThread.Element> } : {})} />
 ));
+
 MockIcon.displayName = "MockIcon";
 
 function getRenderedRoot() {
@@ -48,9 +49,11 @@ describe("FieldButton", () => {
     expect(fieldButtonRoot).toHaveClass("seed-field-button__root--size_medium");
     expect(button).toHaveAttribute("accessibility-label", "지역 선택");
     expect(button).toHaveAttribute("accessibility-traits", "button");
+
     expect(root.querySelector(".seed-field-button__stroke")).toHaveClass(
       "seed-field-button__stroke--invalid_true",
     );
+
     expect(queries.getByText("판교동")).toHaveClass("seed-field-button__value");
     expect(queries.getByText("지역")).toHaveClass("seed-field-button__prefixText");
     expect(queries.getByText("선택됨")).toHaveClass("seed-field-button__suffixText");
@@ -58,6 +61,7 @@ describe("FieldButton", () => {
 
   it("tracks pressed state and blocks taps when disabled", () => {
     const onTap = rs.fn();
+
     const { rerender } = render(
       <FieldButton.Root>
         <FieldButton.Button accessibility-label="지역 선택" bindtap={onTap} />
@@ -85,6 +89,7 @@ describe("FieldButton", () => {
 
     expect(onTap).toHaveBeenCalledTimes(1);
     expect(button).toHaveAttribute("accessibility-traits", "disabled");
+
     expect(getQueriesForElement(getRenderedRoot()).getByText("지역을 선택하세요")).toHaveClass(
       "seed-field-button__placeholder--disabled_true",
     );
@@ -109,6 +114,7 @@ describe("FieldButton", () => {
     expect(content?.contains(button)).toBe(false);
     expect(button?.querySelector(".seed-field-button__baseStroke")).toBeTruthy();
     expect(button?.querySelector(".seed-field-button__stroke")).toBeTruthy();
+
     expect(Array.from(content?.children ?? []).map((child) => child.textContent)).toEqual([
       "Prefix",
       "Value",
@@ -118,6 +124,7 @@ describe("FieldButton", () => {
 
   it("preserves custom wrapped Button composition without moving or dropping children", () => {
     const CustomButton = () => <FieldButton.Button accessibility-label="Custom" />;
+
     render(
       <FieldButton.Root>
         <CustomButton />
@@ -126,10 +133,12 @@ describe("FieldButton", () => {
     );
 
     const root = getRenderedRoot();
+
     expect(root.querySelector(".seed-field-button__button")).toHaveAttribute(
       "accessibility-label",
       "Custom",
     );
+
     expect(root.querySelector(".seed-field-button__content")).toBeNull();
   });
 
@@ -137,6 +146,7 @@ describe("FieldButton", () => {
     const onOpen = rs.fn();
     const onClear = rs.fn();
     const onValuesChange = rs.fn();
+
     const { rerender } = render(
       <FieldButton.Root values={["Value"]} onValuesChange={onValuesChange}>
         <FieldButton.Button accessibility-label="Select" bindtap={onOpen} />
@@ -148,6 +158,7 @@ describe("FieldButton", () => {
         />
       </FieldButton.Root>,
     );
+
     const root = getRenderedRoot();
     const clear = root.querySelector(".seed-field-button__clearButton") as HTMLElement;
     expect(clear).toHaveAttribute("flatten", "false");
@@ -156,6 +167,7 @@ describe("FieldButton", () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onValuesChange).toHaveBeenCalledExactlyOnceWith([]);
     expect(onOpen).not.toHaveBeenCalled();
+
     expect(root.querySelector(".seed-field-button__button")).not.toHaveClass(
       "seed-field-button__button--pressed_true",
     );
@@ -170,6 +182,7 @@ describe("FieldButton", () => {
         />
       </FieldButton.Root>,
     );
+
     expect(getRenderedRoot().querySelector(".seed-field-button__clearButton")).toBeNull();
   });
 
@@ -179,6 +192,7 @@ describe("FieldButton", () => {
         "main thread";
         runOnBackground(report)();
       }
+
       return (
         <FieldButton.Root>
           <FieldButton.Button
@@ -189,11 +203,14 @@ describe("FieldButton", () => {
         </FieldButton.Root>
       );
     }
+
     const report = rs.fn();
+
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
     });
+
     await waitSchedule();
     const button = container.querySelector(".seed-field-button__button");
     if (!button) throw new Error("Expected button");
@@ -212,18 +229,21 @@ describe("FieldButton", () => {
 
   it("tags the root as the Rootage InputButton without states", () => {
     render(<FieldButton.Root />);
+
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:InputButton;size=large",
     );
 
     render(<FieldButton.Root size="medium" invalid disabled />);
+
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:InputButton;size=medium",
     );
 
     render(<FieldButton.Root ios-platform-accessibility-id="region-picker" />);
+
     expect(getRenderedRoot().querySelector(".seed-field-button__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "region-picker",

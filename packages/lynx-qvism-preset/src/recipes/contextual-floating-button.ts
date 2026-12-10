@@ -8,7 +8,7 @@ const ROOT_COLOR_TRANSITION = `background-color ${vars.base.enabled.root.colorDu
  *
  * Scale Feedback owns the root transform on the main thread, so this recipe
  * intentionally transitions color only. The component supplies `pressed` from
- * usePressTap and makes disabled/loading interactions inert.
+ * the Main Thread press decision and makes disabled/loading interactions inert.
  */
 const contextualFloatingButton = defineSlotRecipe({
   name: "contextual-floating-button",
@@ -120,18 +120,6 @@ const contextualFloatingButton = defineSlotRecipe({
     },
   },
   compoundVariants: [
-    {
-      variant: "solid",
-      disabled: false,
-      loading: false,
-      css: { root: { "&:active": { background: vars.variantSolid.pressed.root.color } } },
-    },
-    {
-      variant: "layer",
-      disabled: false,
-      loading: false,
-      css: { root: { "&:active": { background: vars.variantLayer.pressed.root.color } } },
-    },
     // Source order establishes the ActionButton state priority: loading > disabled > pressed.
     {
       variant: "solid",

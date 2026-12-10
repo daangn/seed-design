@@ -27,6 +27,7 @@ function getItem(container: HTMLElement, label: string) {
   const item = Array.from(
     container.querySelectorAll<HTMLElement>(".seed-segmented-control__item"),
   ).find((element) => element.textContent === label);
+
   if (!item) throw new Error(`Expected item for ${label} to exist.`);
   return item;
 }
@@ -34,6 +35,7 @@ function getItem(container: HTMLElement, label: string) {
 describe("SegmentedControl", () => {
   it("keeps item defaults inside a scope without warning", () => {
     const warn = rs.spyOn(console, "warn");
+
     const { container } = render(
       <AccessibilityElementScope>
         <SegmentedControl.Root defaultValue="hot">
@@ -44,9 +46,11 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Root>
       </AccessibilityElementScope>,
     );
+
     const items = container.querySelectorAll(".seed-segmented-control__item");
     expect(items[0]).toHaveAttribute("accessibility-element", "true");
     expect(items[1]).toHaveAttribute("accessibility-element", "true");
+
     expect(
       warn.mock.calls.filter(
         ([message]) => typeof message === "string" && message.startsWith("SegmentedControlItem:"),
@@ -80,6 +84,7 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Item>
       </SegmentedControl.Root>,
     );
+
     const hot = getItem(container, "인기순");
     expect(hot).toHaveAttribute("flatten", "true");
     expect(hot).toHaveAttribute("accessibility-label", "다른 이름");
@@ -89,6 +94,7 @@ describe("SegmentedControl", () => {
 
   it("warns only for unnamed item accessibility elements", () => {
     const warn = rs.spyOn(console, "warn");
+
     function Subject({ accessible }: { accessible: boolean }) {
       return (
         <SegmentedControl.Root defaultValue="hot">
@@ -98,13 +104,17 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Root>
       );
     }
+
     const { rerender } = render(<Subject accessible={false} />);
+
     expect(
       warn.mock.calls.filter(
         ([message]) => typeof message === "string" && message.startsWith("SegmentedControlItem:"),
       ),
     ).toHaveLength(0);
+
     rerender(<Subject accessible />);
+
     expect(
       warn.mock.calls.filter(
         ([message]) => typeof message === "string" && message.startsWith("SegmentedControlItem:"),
@@ -114,9 +124,11 @@ describe("SegmentedControl", () => {
 
   it("changes an uncontrolled value when an item is tapped", () => {
     const onValueChange = rs.fn();
+
     const { container } = render(
       <BasicSegmentedControl defaultValue="hot" onValueChange={onValueChange} />,
     );
+
     const hot = getItem(container, "인기순");
     const latest = getItem(container, "최신순");
 
@@ -131,6 +143,7 @@ describe("SegmentedControl", () => {
 
   it("does not select a disabled item", () => {
     const onValueChange = rs.fn();
+
     const { container } = render(
       <SegmentedControl.Root defaultValue="hot" onValueChange={onValueChange}>
         <SegmentedControl.Item value="hot">인기순</SegmentedControl.Item>
@@ -139,6 +152,7 @@ describe("SegmentedControl", () => {
         </SegmentedControl.Item>
       </SegmentedControl.Root>,
     );
+
     const disabledItem = getItem(container, "최신순");
 
     fireEvent.tap(disabledItem);
@@ -149,10 +163,12 @@ describe("SegmentedControl", () => {
 
   it("tags the root and each item with their Rootage names", () => {
     const { container } = render(<BasicSegmentedControl defaultValue="hot" />);
+
     expect(container.querySelector(".seed-segmented-control__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SegmentedControl",
     );
+
     expect(getItem(container, "인기순")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:SegmentedControlItem",

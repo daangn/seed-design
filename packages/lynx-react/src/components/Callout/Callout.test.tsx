@@ -20,6 +20,7 @@ function getCalloutRoot() {
   if (root.classList.contains("seed-callout__root")) return root;
 
   const calloutRoot = root.querySelector<HTMLElement>(".seed-callout__root");
+
   if (!calloutRoot) {
     throw new Error("Expected Callout root to exist.");
   }
@@ -50,6 +51,7 @@ describe("Callout", () => {
         `seed-callout__${slot}--tone_critical`,
       );
     }
+
     expect(root.querySelector(".seed-callout__link")).toHaveAttribute(
       "accessibility-traits",
       "link",
@@ -73,13 +75,13 @@ describe("Callout", () => {
     expect(root).toHaveAttribute("accessibility-traits", "button");
 
     fireEvent.touchstart(root, {});
-    expect(root).toHaveClass("seed-callout__root--tone_positive-pressed_true");
+    expect(root).toHaveClass("seed-callout__root--tone_positive-pressed_true-interactive_true");
 
     fireEvent.tap(root);
     expect(onTap).toHaveBeenCalledTimes(1);
 
     fireEvent.touchend(root, {});
-    expect(root).not.toHaveClass("seed-callout__root--tone_positive-pressed_true");
+    expect(root).not.toHaveClass("seed-callout__root--tone_positive-pressed_true-interactive_true");
   });
 
   it("does not render when defaultOpen is false", () => {
@@ -155,6 +157,7 @@ describe("Callout", () => {
 
   it("tags the root with the drawn tone", () => {
     render(<Callout.Root />);
+
     expect(getCalloutRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Callout;tone=neutral",

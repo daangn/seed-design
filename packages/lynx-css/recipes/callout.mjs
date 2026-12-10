@@ -39,56 +39,39 @@ const calloutSlotNames = [
 const defaultVariant = {
   "tone": "neutral",
   "pressed": false,
-  "interactive": false
+  "interactive": false,
+  "closeButtonPressed": false
 };
 
 const compoundVariants = [
   {
     "tone": "neutral",
-    "pressed": true
-  },
-  {
-    "tone": "neutral",
+    "pressed": true,
     "interactive": true
   },
   {
     "tone": "informative",
-    "pressed": true
-  },
-  {
-    "tone": "informative",
+    "pressed": true,
     "interactive": true
   },
   {
     "tone": "positive",
-    "pressed": true
-  },
-  {
-    "tone": "positive",
+    "pressed": true,
     "interactive": true
   },
   {
     "tone": "warning",
-    "pressed": true
-  },
-  {
-    "tone": "warning",
+    "pressed": true,
     "interactive": true
   },
   {
     "tone": "critical",
-    "pressed": true
-  },
-  {
-    "tone": "critical",
+    "pressed": true,
     "interactive": true
   },
   {
     "tone": "magic",
-    "pressed": true
-  },
-  {
-    "tone": "magic",
+    "pressed": true,
     "interactive": true
   }
 ];
@@ -107,6 +90,10 @@ export const calloutVariantMap = {
     false
   ],
   "interactive": [
+    true,
+    false
+  ],
+  "closeButtonPressed": [
     true,
     false
   ]

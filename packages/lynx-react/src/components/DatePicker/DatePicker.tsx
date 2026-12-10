@@ -33,11 +33,12 @@ import clsx from "clsx";
 import type { LynxHostProps, LynxIconElementProps } from "../../types";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { ActionButton } from "../ActionButton/ActionButton";
 import { Icon } from "../Icon/Icon";
 
-// Month는 44px × 7개 항목으로 308px viewport를 만들고, 달력 자리 안에 세로 중앙 정렬합니다.
-// Week·Two Weeks는 Wheel Picker small 크기(36px × 5개 항목)를 popover 안에 그대로 사용합니다.
+// Month builds a 308px viewport from 7 items × 44px and centers it vertically in the calendar area.
+// Week and Two Weeks use the small Wheel Picker size (5 items × 36px) as-is inside the popover.
 const MONTH_WHEEL_ITEM_SIZE = 44;
 const MONTH_WHEEL_VISIBLE_ITEM_COUNT = 7;
 const MONTH_WHEEL_SCROLL_FOG_SIZE = 102;
@@ -65,18 +66,18 @@ type DatePickerBehaviorProps = UseDatePickerProps extends infer Props
 type DatePickerCellCustomization =
   | {
       /**
-       * 기본 날짜 숫자 아래에 부가 콘텐츠를 추가합니다.
-       * 날짜 숫자를 유지하는 대부분의 사례에서는 이 prop을 우선 사용하세요.
-       * 렌더 중에 호출되어 첫 화면에서는 Main Thread에서도 실행되므로 순수 함수여야 합니다.
+       * Adds supplementary content below the default date number.
+       * Prefer this prop whenever the date number should stay.
+       * Called during render, and on the main thread for the first screen, so it must be a pure function.
        */
       renderDateCellSupplement?: (props: DatePickerCellContentRenderProps) => React.ReactNode;
       renderDateCellContent?: never;
     }
   | {
       /**
-       * `renderDateCellSupplement`로 표현할 수 없을 때 내부 콘텐츠 전체를 교체하는
-       * 저수준 이스케이프 해치입니다. 날짜 셀의 탭·접근성 구조는 유지됩니다.
-       * 렌더 중에 호출되어 첫 화면에서는 Main Thread에서도 실행되므로 순수 함수여야 합니다.
+       * Low-level escape hatch that replaces the entire cell content when `renderDateCellSupplement`
+       * is not enough. The date cell keeps its tap and accessibility structure.
+       * Called during render, and on the main thread for the first screen, so it must be a pure function.
        */
       renderDateCellContent?: (props: DatePickerCellContentRenderProps) => React.ReactNode;
       renderDateCellSupplement?: never;
@@ -85,19 +86,19 @@ type DatePickerCellCustomization =
 /**
  * @platform Lynx
  *
- * 웹 대비 미지원 기능:
- * - keyboard·roving focus·`actionsRef.focusDate`: Lynx에 DOM 키보드 포커스 모델이 없습니다.
- * - RTL: Lynx에 `Intl`이 없어 locale은 `ko`, `ja`, `en`만 구분합니다.
- * - `twoMonths`·`continuous` 레이아웃은 아직 제공하지 않습니다.
- * - `ariaLabels` 대신 `accessibilityLabels`로 접근성 이름을 재정의합니다.
+ * Unsupported compared to web:
+ * - keyboard, roving focus, `actionsRef.focusDate`: Lynx has no DOM keyboard focus model.
+ * - RTL: Lynx has no `Intl`, so only the `ko`, `ja`, and `en` locales are distinguished.
+ * - The `twoMonths` and `continuous` layouts are not available yet.
+ * - Override accessibility names with `accessibilityLabels` instead of `ariaLabels`.
  */
 export type DatePickerRootProps = DatePickerBehaviorProps &
   Omit<LynxHostProps<"view">, "children"> &
   DatePickerCellCustomization & {
-    /** Date Picker가 표시할 달력 레이아웃입니다. */
+    /** Calendar layout the Date Picker displays. */
     visibleRange: DatePickerVisibleRange;
 
-    /** 날짜 이동 action을 받는 ref입니다. */
+    /** Ref that receives the date navigation actions. */
     actionsRef?: React.Ref<DatePickerActions>;
 
     children?: React.ReactNode;
@@ -114,9 +115,11 @@ const DatePickerContext = React.createContext<DatePickerContextValue | null>(nul
 
 function useDatePickerContext() {
   const context = React.useContext(DatePickerContext);
+
   if (!context) {
     throw new Error("DatePicker compound components must be used within DatePicker.Root");
   }
+
   return context;
 }
 
@@ -147,19 +150,23 @@ export const DatePickerRoot = React.forwardRef<NodesRef, DatePickerRootProps>(
       accessibilityLabels: _accessibilityLabels,
       ...nativeProps
     } = props;
+
     const api = useDatePicker(props);
     const weekLayout = isWeekLayout(api.visibleRange);
+
     const popover = usePopover({
       open: weekLayout && api.isWheelOpen,
-      // 바깥을 탭해 닫아도 제목 버튼으로 닫을 때처럼 고른 월을 반영합니다.
+      // Closing by an outside tap commits the chosen month, just like closing with the title button.
       onOpenChange: (open) => {
         if (!open) api.closeWheel();
       },
       placement: "bottom-start",
       gutter: WEEK_WHEEL_POPOVER_GUTTER,
     });
+
     const preferredMotion = React.useContext(PreferredMotionContext);
     const viewEnter = useViewEnter(api.viewDate, preferredMotion === "reduced");
+
     const classNames = React.useMemo(
       () =>
         datePicker({
@@ -193,35 +200,39 @@ export const DatePickerRoot = React.forwardRef<NodesRef, DatePickerRootProps>(
     );
   },
 );
+
 DatePickerRoot.displayName = "DatePickerRoot";
 
 /**
- * 표시 구간이 바뀌면 이동 방향을 기억합니다. 날짜 줄은 표시 구간마다 새로 mount되어
- * 방향 class의 진입 애니메이션을 처음부터 재생합니다. 첫 렌더에서는 재생하지 않습니다.
+ * Remembers the navigation direction when the visible range changes. Date rows remount per visible range,
+ * so the directional class replays its enter animation from the start. Nothing plays on the first render.
  */
 function useViewEnter(viewDate: { year: number; month: number; day: number }, reduced: boolean) {
   const viewOrder = getDateOrder(viewDate);
+
   const stateRef = React.useRef<{ order: number; enter: ViewEnter }>({
     order: viewOrder,
     enter: "none",
   });
+
   if (stateRef.current.order !== viewOrder) {
     stateRef.current = {
       order: viewOrder,
       enter: reduced ? "fade" : viewOrder > stateRef.current.order ? "next" : "previous",
     };
   }
+
   return stateRef.current.enter;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface DatePickerHeaderProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** 이전 버튼 아이콘입니다. */
+  /** Icon for the previous button. */
   leftIcon: IconElement;
-  /** 다음 버튼 아이콘입니다. */
+  /** Icon for the next button. */
   rightIcon: IconElement;
-  /** 연·월 제목 옆에 표시하는 아이콘입니다. Wheel이 열리면 180도 회전합니다. */
+  /** Icon next to the year-month title. Rotates 180 degrees while the Wheel is open. */
   headerIcon: IconElement;
 }
 
@@ -235,8 +246,8 @@ export const DatePickerHeader = React.forwardRef<NodesRef, DatePickerHeaderProps
         {...(ref ? { ref } : {})}
         className={clsx(classNames.header, className)}
       >
-        {/* Week·Two Weeks의 연·월 Wheel popover는 제목 버튼에 붙습니다.
-            Android는 flatten된 view를 접근성 트리에 넣지 않으므로 flatten을 끕니다. */}
+        {/* In Week and Two Weeks, the year-month Wheel popover anchors to the title button.
+            Android leaves flattened views out of the accessibility tree, so flatten is off. */}
         <PopoverAnchor
           {...api.monthYearButtonProps}
           flatten={false}
@@ -268,6 +279,7 @@ export const DatePickerHeader = React.forwardRef<NodesRef, DatePickerHeaderProps
     );
   },
 );
+
 DatePickerHeader.displayName = "DatePickerHeader";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -283,7 +295,7 @@ export interface DatePickerWheelColumn {
 
 export interface DatePickerWheelRenderProps {
   rootProps: {
-    /** Month는 `medium`, Week·Two Weeks popover는 `small` 크기를 사용합니다. */
+    /** Month uses the `medium` size; the Week and Two Weeks popover uses `small`. */
     size: "small" | "medium";
     itemSize?: number;
     visibleItemCount?: number;
@@ -301,8 +313,8 @@ export interface DatePickerWheelProps extends Pick<
 }
 
 /**
- * 연·월 Wheel Picker 자리입니다. Month에서는 달력 자리를 덮고, Week·Two Weeks에서는 제목 아래 popover로
- * 엽니다. `container`·`overlayLevel`·`overlayViewProps`는 Week·Two Weeks popover 레이어에만 적용합니다.
+ * Slot for the year-month Wheel Picker. In Month it covers the calendar area; in Week and Two Weeks it opens
+ * as a popover below the title. `container`, `overlayLevel`, and `overlayViewProps` apply only to that popover layer.
  */
 export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
   ({ children, container, overlayLevel, overlayViewProps }, ref) => {
@@ -310,7 +322,7 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
     const popover = usePopoverContext();
     const weekLayout = isWeekLayout(api.visibleRange);
 
-    // 닫힘 애니메이션이 없으므로 닫히면 바로 레이어를 정리합니다.
+    // There is no close animation, so tear down the layer as soon as it closes.
     React.useEffect(() => {
       "background only";
       if (!popover.open && popover.mounted) popover.finishClose();
@@ -336,7 +348,8 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
         loop: true,
       },
     ];
-    // readOnly는 값만 막고 달력 이동은 허용하므로 Wheel에는 넘기지 않습니다.
+
+    // readOnly blocks only value changes and still allows navigation, so it is not passed to the Wheel.
     const sharedRootProps = { disabled: api.disabled };
 
     if (weekLayout) {
@@ -370,6 +383,7 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
     );
   },
 );
+
 DatePickerWheel.displayName = "DatePickerWheel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -404,6 +418,12 @@ const DateCellView = React.memo(
   }: DateCellViewProps) {
     const { cellProps, key: _key, interactive: _interactive, ...renderProps } = cell;
     const solid = cell.isSelected && !cell.isInRange;
+
+    const { pressed, pressTriggerProps } = usePressFeedback({
+      disabled: !cell.interactive,
+      scaleFeedback: false,
+    });
+
     const classNames = datePickerCell({
       rangeBackground,
       visual: cell.isRangeStartReadOnly
@@ -418,10 +438,11 @@ const DateCellView = React.memo(
       tone: disabled || cell.isUnavailable ? "disabled" : solid ? "inverse" : "default",
       strikethrough,
       interactive: cell.interactive,
+      pressed,
     });
 
     return (
-      <view {...cellProps} flatten={false} className={classNames.root}>
+      <view {...cellProps} {...pressTriggerProps} flatten={false} className={classNames.root}>
         {rangeBackground === "none" ? null : <view className={classNames.rangeBackground} />}
         <view className={classNames.visual} />
         <view className={classNames.pressedOverlay} />
@@ -449,7 +470,7 @@ const DateCellView = React.memo(
     isSameCell(previous.cell, next.cell),
 );
 
-// 탭 handler는 날짜마다 고정되어 있어 표시 상태와 접근성 값만 비교합니다.
+// Tap handlers are stable per date, so only display state and accessibility values are compared.
 function isSameCell(a: DatePickerCell, b: DatePickerCell) {
   return (
     a.key === b.key &&
@@ -474,8 +495,10 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
   ({ className, ...nativeProps }, ref) => {
     const { api, classNames, renderDateCellContent, renderDateCellSupplement } =
       useDatePickerContext();
+
     const range =
       api.selectionMode === "range" ? (api.value as DatePickerRangeValue | undefined) : undefined;
+
     const rangeComplete = range?.end !== undefined;
     const month = api.months[0];
     const wheelCoversCalendar = api.isWheelOpen && api.visibleRange === "month";
@@ -500,7 +523,7 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
             </view>
           ))}
         </view>
-        {/* 표시 구간마다 key를 바꿔 날짜 줄을 새로 mount하고 진입 애니메이션을 재생합니다. */}
+        {/* A new key per visible range remounts the date rows and replays the enter animation. */}
         <view key={month?.key}>
           {month?.weeks.map((week) => (
             <view key={week.key} className={classNames.weekRow}>
@@ -511,9 +534,9 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
                   <DateCellView
                     key={cell.key}
                     cell={cell}
-                    // Range 완료 여부는 띠와 취소선으로만 전달해 결과가 같은 셀은 다시 렌더하지 않습니다.
+                    // Range completion reaches cells only through the band and strikethrough, so cells with the same result do not re-render.
                     rangeBackground={getRangeBackground(cell, rangeComplete)}
-                    // 종료일을 고르는 동안의 시작일은 선택할 수 없어도 취소선을 긋지 않습니다.
+                    // While the end date is being chosen, the start date gets no strikethrough even if it is unavailable.
                     strikethrough={cell.isUnavailable && !(cell.isRangeStart && !rangeComplete)}
                     disabled={api.disabled}
                     renderDateCellContent={renderDateCellContent}
@@ -528,6 +551,7 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
     );
   },
 );
+
 DatePickerCalendar.displayName = "DatePickerCalendar";
 
 export type { DatePickerActions } from "@seed-design/lynx-react-date-picker";

@@ -21,6 +21,7 @@ rs.mock("@seed-design/lynx-react-bottom-sheet", () => {
 
   const BottomSheetRoot = (props: Record<string, unknown> & { children?: React.ReactNode }) => {
     sheetMocks.rootProps.push(props);
+
     return (
       <Context.Provider
         value={{ skipAnimation: props["skipAnimation"] === true, layerSize: sheetMocks.layerSize }}
@@ -53,7 +54,7 @@ rs.mock("@seed-design/lynx-react-bottom-sheet", () => {
     BottomSheetBackdrop,
     BottomSheetPositioner: (props: { children?: React.ReactNode }) => <>{props.children}</>,
     useBottomSheetContext: () => React.useContext(Context),
-    // 실제 훅은 시트 엔진 밖에서 `enable-scroll`만 준다.
+    // The real hook only sets `enable-scroll`, independent of the sheet engine.
     useBottomSheetScrollHandoff: actualBottomSheet.useBottomSheetScrollHandoff,
     useBottomSheetTrigger: () => ({ triggerProps: { bindtap: sheetMocks.triggerTap } }),
     useBottomSheetCloseButton: (props: Pick<LynxPressableProps, "bindtap"> = {}) => ({
@@ -112,6 +113,7 @@ describe("MenuSheet", () => {
         </MenuSheet.Title>
       </MenuSheet.Root>,
     );
+
     const title = container.querySelector("#menu-title");
 
     expect(title?.getAttribute("accessibility-label")).toBe("Menu heading");
@@ -144,9 +146,11 @@ describe("MenuSheet", () => {
         </MenuSheet.Trigger>
       </MenuSheet.Root>,
     );
+
     const trigger = container.querySelector("#sheet-trigger");
     expect(trigger?.getAttribute("accessibility-label")).toBe("열기");
     expect(trigger?.getAttribute("flatten")).toBe("false");
+
     expect(
       trigger?.querySelector(".seed-action-button__root")?.getAttribute("accessibility-element"),
     ).toBe("false");
@@ -158,9 +162,11 @@ describe("MenuSheet", () => {
         </MenuSheet.Trigger>
       </MenuSheet.Root>,
     );
+
     expect(container.querySelector("#sheet-trigger")?.getAttribute("accessibility-label")).toBe(
       "작업 메뉴",
     );
+
     expect(container.querySelector("#sheet-trigger")?.getAttribute("flatten")).toBe("true");
   });
 
@@ -216,6 +222,7 @@ describe("MenuSheet", () => {
 
   it("sizes Content from the measured layer instead of the LynxView viewport", () => {
     sheetMocks.layerSize = { width: 757, height: 844 };
+
     render(
       <MenuSheet.Root>
         <MenuSheet.Content />
@@ -247,6 +254,7 @@ describe("MenuSheet", () => {
     const group = (getByText("Choice") as HTMLElement).closest<HTMLElement>(
       ".seed-menu-sheet__group",
     );
+
     const listContent = group?.parentElement;
     const list = listContent?.parentElement;
     if (!listContent || !list) throw new Error("Expected menu sheet list.");
@@ -264,6 +272,7 @@ describe("MenuSheet", () => {
     const onTriggerTap = rs.fn();
     const onCloseTap = rs.fn();
     const onBackdropClick = rs.fn();
+
     const { getByText } = render(
       <MenuSheet.Root onOpenChange={onOpenChange}>
         <MenuSheet.Trigger bindtap={onTriggerTap}>
@@ -280,6 +289,7 @@ describe("MenuSheet", () => {
     const backdrop = (getByText("Dismiss") as HTMLElement).parentElement;
     const closeButtonLabel = getByText("Close") as HTMLElement;
     const closeButton = closeButtonLabel.parentElement;
+
     if (
       !trigger ||
       !backdrop ||
@@ -306,6 +316,7 @@ describe("MenuSheet", () => {
 
   it("inherits label alignment, supports wrapped items, draws the divider inside every item but the last, and leaves item taps open", () => {
     const onItemTap = rs.fn();
+
     function WrappedItem() {
       return (
         <MenuSheet.Item bindtap={onItemTap}>
@@ -335,9 +346,11 @@ describe("MenuSheet", () => {
 
     const dividers = container.querySelectorAll(".seed-menu-sheet-item__divider");
     expect(dividers).toHaveLength(1);
+
     expect(
       (getByText("First item") as HTMLElement).parentElement?.parentElement?.className,
     ).toContain("labelAlign_left");
+
     expect(
       (getByText("Second item") as HTMLElement).parentElement?.parentElement?.className,
     ).toContain("labelAlign_center");
@@ -345,8 +358,9 @@ describe("MenuSheet", () => {
     const item = (getByText("First item") as HTMLElement).closest<HTMLElement>(
       ".seed-menu-sheet-item__root",
     );
+
     if (!item) throw new Error("Expected menu sheet item.");
-    // 반투명 stroke가 Group 배경이 아니라 Item 배경 위에 겹치도록 Item 안에 둔다.
+    // The divider sits inside the Item so its translucent stroke overlays the Item background, not the Group background.
     expect(dividers[0] && item.contains(dividers[0])).toBe(true);
     fireEvent.tap(item);
 
@@ -376,11 +390,15 @@ describe("MenuSheet", () => {
     expect(sheetMocks.contentProps.at(-1)?.["ios-platform-accessibility-id"]).toBe(
       "seed:MenuSheet",
     );
+
     const items = container.querySelectorAll(".seed-menu-sheet-item__root");
+
     expect(items[0]?.getAttribute("ios-platform-accessibility-id")).toBe(
       "seed:MenuSheetItem;tone=critical;labelAlign=center",
     );
+
     expect(items[1]?.getAttribute("ios-platform-accessibility-id")).toBe("report-item");
+
     expect(
       container
         .querySelector(".seed-menu-sheet__closeButton")
@@ -392,6 +410,7 @@ describe("MenuSheet", () => {
         <MenuSheet.Content ios-platform-accessibility-id="share-sheet" />
       </MenuSheet.Root>,
     );
+
     expect(sheetMocks.contentProps.at(-1)?.["ios-platform-accessibility-id"]).toBe("share-sheet");
   });
 
@@ -411,6 +430,7 @@ describe("MenuSheet", () => {
 
     expect(sheetMocks.triggerTap).toHaveBeenCalledOnce();
     expect(sheetMocks.rootProps.at(-1)).toMatchObject({ skipAnimation: true });
+
     expect(sheetMocks.contentProps.at(-1)).toMatchObject({
       innerStyle: {
         paddingBottom: "calc(16px + 34px)",
@@ -430,6 +450,7 @@ describe("MenuSheet", () => {
         <MenuSheet.CloseButton>Close feedback</MenuSheet.CloseButton>
       </MenuSheet.Root>,
     );
+
     const target = (getByText("Choice") as HTMLElement).parentElement!;
     expect(target.classList.contains("seed-menu-sheet-item__scaleContent")).toBe(true);
     expect(target.getAttribute("flatten")).toBe("false");

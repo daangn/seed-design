@@ -19,10 +19,16 @@ const checkboxSlotNames = [
 const defaultVariant = {
   "weight": "regular",
   "size": "medium",
-  "disabled": false
+  "disabled": false,
+  "pressed": false
 };
 
-const compoundVariants = [];
+const compoundVariants = [
+  {
+    "disabled": false,
+    "pressed": true
+  }
+];
 
 export const checkboxVariantMap = {
   "weight": [
@@ -34,6 +40,10 @@ export const checkboxVariantMap = {
     "large"
   ],
   "disabled": [
+    true,
+    false
+  ],
+  "pressed": [
     true,
     false
   ]

@@ -39,8 +39,8 @@ import { seedTag, seedTagProps } from "../../utils/seed-tag";
  * @platform Lynx
  *
  * Composes the SEED recipe, scale feedback, icon, and Label presentation on top of the state,
- * press, and accessibility from `@seed-design/lynx-react-checkbox`. The pressed color is applied on
- * the Main Thread by the recipe's `:active` selector.
+ * press, and accessibility from `@seed-design/lynx-react-checkbox`. The pressed color follows the
+ * Main Thread press decision through the recipe's `pressed` variant.
  *
  * Unsupported compared to web:
  * - HiddenInput / name / value / required / invalid: Lynx has no native form submission model
@@ -98,7 +98,7 @@ function useCheckmarkControlContext(consumer: string): CheckmarkControlContextVa
 
 export interface CheckboxRootProps
   extends
-    CheckboxVariantProps,
+    Omit<CheckboxVariantProps, "pressed">,
     Omit<CheckmarkVariantProps, "size" | "checked" | "disabled" | "indeterminate">,
     Pick<
       UseCheckboxProps,
@@ -160,7 +160,11 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     console.warn("CheckboxRoot: `accessibility-label` is required when children have no text.");
   }
 
-  const rootClassName = checkbox({ ...checkboxVariantProps, disabled }).root;
+  const rootClassName = checkbox({
+    ...checkboxVariantProps,
+    disabled,
+    pressed: api.pressed && !disabled,
+  }).root;
 
   const contextValue = React.useMemo<StyledCheckboxContextValue>(
     () => ({ ...api, checkboxVariantProps, checkmarkVariantProps, scaleFeedbackTargetProps }),
@@ -227,8 +231,7 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
 
   // When Lynx interpolates background-color between an opaque color and transparent black, the
   // intermediate RGB turns muddy dark. ghost transitions only the opacity of two overlays with
-  // fixed unchecked and checked pressed colors (the `:active` selector lives in the checkbox
-  // recipe).
+  // fixed unchecked and checked pressed colors (the pressed selectors live in the checkbox recipe).
   const isGhost = checkmarkVariantProps.variant === "ghost";
 
   return (

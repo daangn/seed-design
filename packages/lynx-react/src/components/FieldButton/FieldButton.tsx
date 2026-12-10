@@ -14,9 +14,11 @@ import {
   type UseFieldButtonContext,
   type UseFieldButtonProps,
 } from "@seed-design/lynx-react-field-button";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 import clsx from "clsx";
 
-import { useScaleFeedback, type ScaleFeedbackTriggerProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { toArray } from "../../utils/children";
@@ -25,7 +27,8 @@ import { InternalIcon, type InternalIconProps } from "../Icon/Icon";
 
 interface StyledFieldButtonContextValue extends UseFieldButtonContext {
   variantProps: FieldButtonVariantProps;
-  scaleFeedbackTriggerProps: ScaleFeedbackTriggerProps;
+  /** Drives the Root's Content Scale from the Button's press decision. */
+  mainThreadOnPressedChange: (pressed: boolean) => void;
 }
 
 function isStyledFieldButtonContext(
@@ -36,9 +39,11 @@ function isStyledFieldButtonContext(
 
 function useStyledFieldButtonContext(consumer: string): StyledFieldButtonContextValue {
   const context = useFieldButtonContext();
+
   if (!isStyledFieldButtonContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <FieldButton.Root/>.`);
   }
+
   return context;
 }
 
@@ -47,14 +52,14 @@ function useStyledFieldButtonContext(consumer: string): StyledFieldButtonContext
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-field-button`의 상태·press·접근성 위에 SEED recipe, stroke,
- * Content Scale과 Value/Placeholder/affix 표현을 조립합니다.
+ * Assembles the SEED recipe, stroke, Content Scale, and Value/Placeholder/affix presentation on top of
+ * the state, press, and accessibility of `@seed-design/lynx-react-field-button`.
  *
- * 웹 대비 미지원 기능:
- * - `size="responsive"`: Lynx에는 CSS viewport breakpoint가 없음
- * - `name`·HiddenInput 등 HTML form 제출과 DOM ARIA id 연결
- * - Content Scale을 적용하려면 Button을 Root의 직접 자식 또는 Fragment 안에 둡니다.
- *   커스텀 컴포넌트로 감싼 Button은 기존 구조를 보존하며 Content Scale을 생략합니다.
+ * Unsupported compared to web:
+ * - `size="responsive"`: Lynx has no CSS viewport breakpoints
+ * - HTML form submission such as `name` and HiddenInput, and DOM ARIA id references
+ * - Content Scale applies only when Button is a direct child of Root or inside a Fragment.
+ *   A Button wrapped in a custom component keeps its structure and skips Content Scale.
  */
 export interface FieldButtonRootProps
   extends
@@ -66,6 +71,7 @@ export const FieldButtonRoot = React.forwardRef<NodesRef, FieldButtonRootProps>(
   (props, forwardedRef) => {
     const [variantProps, otherProps] = fieldButton.splitVariantProps(props);
     const { children, className, values, onValuesChange, ...nativeProps } = otherProps;
+
     const api = useFieldButton({
       values,
       onValuesChange,
@@ -73,17 +79,20 @@ export const FieldButtonRoot = React.forwardRef<NodesRef, FieldButtonRootProps>(
       invalid: variantProps.invalid,
       readOnly: variantProps.readOnly,
     });
+
     const classes = fieldButton(variantProps);
-    // Button이 이 Main Thread touch handler를 눌림 상태 갱신과 합성해 Background로 넘긴다.
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
       disabled: !api.interactive,
     });
+
     const childArray = flattenFieldButtonChildren(children);
     const buttonChildren = childArray.filter(isFieldButtonButton);
     const contentChildren = childArray.filter((child) => !isFieldButtonButton(child));
+
     const contextValue = React.useMemo<StyledFieldButtonContextValue>(
-      () => ({ ...api, variantProps, scaleFeedbackTriggerProps }),
-      [api, variantProps, scaleFeedbackTriggerProps],
+      () => ({ ...api, variantProps, mainThreadOnPressedChange }),
+      [api, variantProps, mainThreadOnPressedChange],
     );
 
     return (
@@ -108,6 +117,7 @@ export const FieldButtonRoot = React.forwardRef<NodesRef, FieldButtonRootProps>(
     );
   },
 );
+
 FieldButtonRoot.displayName = "FieldButtonRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -117,6 +127,7 @@ export interface FieldButtonButtonProps
 
 export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProps>((props, ref) => {
   const context = useStyledFieldButtonContext("FieldButton.Button");
+
   const {
     children,
     className,
@@ -126,10 +137,18 @@ export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProp
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  // Scale Feedback의 Main Thread touch handler가 눌림 상태를 Background로 넘기므로
-  // Background touch handler는 바인딩하지 않는다.
+
+  // The Main Thread press decision owns the press; the headless touch handlers would track an
+  // undelayed one.
+  const [pressed, setPressed] = React.useState(false);
+
+  const pressTriggerProps = useMainThreadPress({
+    disabled: !context.interactive,
+    onPressedChange: setPressed,
+    mainThreadOnPressedChange: context.mainThreadOnPressedChange,
+  });
+
   const {
-    pressed,
     buttonProps: {
       bindtouchstart: _bindtouchstart,
       bindtouchend: _bindtouchend,
@@ -141,15 +160,18 @@ export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProp
     "main-thread:bindtap": mainThreadBindtap,
     "accessibility-element": accessibilityElement,
     "accessibility-traits": accessibilityTraits,
-    ...context.scaleFeedbackTriggerProps,
   });
-  const classes = fieldButton({ ...context.variantProps, pressed });
+
+  const classes = fieldButton({
+    ...context.variantProps,
+    pressed: pressed && context.interactive,
+  });
 
   return (
     <view
       {...(ref ? { ref: ref as LynxViewRef } : {})}
       className={clsx(classes.button, className)}
-      {...mergeProps(buttonProps, nativeProps)}
+      {...mergeProps(pressTriggerProps, buttonProps, nativeProps)}
     >
       <view className={classes.baseStroke} accessibility-elements-hidden={true} />
       <view className={classes.stroke} accessibility-elements-hidden={true} />
@@ -157,6 +179,7 @@ export const FieldButtonButton = React.forwardRef<unknown, FieldButtonButtonProp
     </view>
   );
 });
+
 FieldButtonButton.displayName = "FieldButtonButton";
 
 function isFieldButtonButton(node: React.ReactNode) {
@@ -191,6 +214,7 @@ export const FieldButtonValue = React.forwardRef<unknown, FieldButtonValueProps>
     </text>
   );
 });
+
 FieldButtonValue.displayName = "FieldButtonValue";
 
 export interface FieldButtonPlaceholderProps extends LynxHostProps<"text"> {}
@@ -213,6 +237,7 @@ export const FieldButtonPlaceholder = React.forwardRef<unknown, FieldButtonPlace
     );
   },
 );
+
 FieldButtonPlaceholder.displayName = "FieldButtonPlaceholder";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -237,6 +262,7 @@ export const FieldButtonPrefixText = React.forwardRef<unknown, FieldButtonPrefix
     );
   },
 );
+
 FieldButtonPrefixText.displayName = "FieldButtonPrefixText";
 
 export interface FieldButtonPrefixIconProps extends InternalIconProps {}
@@ -257,6 +283,7 @@ export const FieldButtonPrefixIcon = React.forwardRef<unknown, FieldButtonPrefix
     );
   },
 );
+
 FieldButtonPrefixIcon.displayName = "FieldButtonPrefixIcon";
 
 export interface FieldButtonSuffixTextProps extends LynxHostProps<"text"> {}
@@ -279,6 +306,7 @@ export const FieldButtonSuffixText = React.forwardRef<unknown, FieldButtonSuffix
     );
   },
 );
+
 FieldButtonSuffixText.displayName = "FieldButtonSuffixText";
 
 export interface FieldButtonSuffixIconProps extends InternalIconProps {}
@@ -299,6 +327,7 @@ export const FieldButtonSuffixIcon = React.forwardRef<unknown, FieldButtonSuffix
     );
   },
 );
+
 FieldButtonSuffixIcon.displayName = "FieldButtonSuffixIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -308,6 +337,7 @@ export interface FieldButtonClearButtonProps extends InternalIconProps, LynxPres
 export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClearButtonProps>(
   (props, ref) => {
     const context = useStyledFieldButtonContext("FieldButton.ClearButton");
+
     const {
       className,
       bindtap,
@@ -317,15 +347,27 @@ export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClear
       "accessibility-traits": accessibilityTraits,
       ...otherProps
     } = props;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: !context.interactive,
     });
-    const { pressed, rendered, clearButtonProps } = useFieldButtonClearButton({
+
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
+    const {
+      rendered,
+      clearButtonProps: {
+        bindtouchstart: _bindtouchstart,
+        bindtouchend: _bindtouchend,
+        bindtouchcancel: _bindtouchcancel,
+        ...clearButtonProps
+      },
+    } = useFieldButtonClearButton({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
       "accessibility-element": accessibilityElement,
       "accessibility-traits": accessibilityTraits,
     });
+
     const classes = fieldButton({ ...context.variantProps, pressed });
 
     if (!rendered) return null;
@@ -342,7 +384,7 @@ export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClear
         {...mergeProps(
           { flatten: false },
           clearButtonProps,
-          scaleFeedbackTriggerProps,
+          pressTriggerProps,
           scaleFeedbackTargetProps,
           otherProps,
         )}
@@ -350,4 +392,5 @@ export const FieldButtonClearButton = React.forwardRef<unknown, FieldButtonClear
     );
   },
 );
+
 FieldButtonClearButton.displayName = "FieldButtonClearButton";

@@ -39,7 +39,7 @@ import {
   type UseSelectProps,
 } from "@seed-design/lynx-react-select";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useViewport } from "../../hooks/useViewport";
 import type {
   LynxHostProps,
@@ -304,20 +304,17 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     "accessibility-traits": accessibilityTraits,
   });
 
-  // Pressed state follows Scale Feedback's Main Thread touch handler.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = trigger.rootProps;
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: trigger.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
   const classes = selectTrigger({
     size,
     open,
-    pressed: trigger.pressed,
+    pressed,
     disabled,
     readOnly,
     invalid,
@@ -329,7 +326,7 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
       className={clsx(classes.root, className)}
       {...mergeProps(
         { flatten: false, ...seedTagProps(seedTag(selectTriggerSeedTagSpec, { size })) },
-        scaleFeedbackTriggerProps,
+        pressTriggerProps,
         rootProps,
         nativeProps,
       )}
@@ -632,14 +629,11 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     "accessibility-value": accessibilityValue,
   });
 
-  // Pressed state follows Scale Feedback's Main Thread touch handler.
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
     disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
   });
 
   const classes = selectItem({
@@ -647,7 +641,7 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     size,
     disabled: api.disabled,
     selected: api.selected,
-    pressed: api.pressed,
+    pressed,
   });
 
   return (
@@ -658,7 +652,7 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
           className={clsx(classes.root, className)}
           {...mergeProps(
             { flatten: false, ...seedTagProps(seedTag(selectItemSeedTagSpec, { size })) },
-            scaleFeedbackTriggerProps,
+            pressTriggerProps,
             rootProps,
             nativeProps,
           )}
@@ -693,7 +687,7 @@ export const SelectItemPrefixIcon = React.forwardRef<unknown, SelectItemPrefixIc
         icon={icon}
         className={clsx(classes.prefixIcon, className)}
         accessibility-elements-hidden={true}
-        deps={[item.selected, item.disabled, item.pressed, icon]}
+        deps={[item.selected, item.disabled, icon]}
         {...nativeProps}
       />
     );
@@ -777,7 +771,7 @@ export const SelectItemIndicator = React.forwardRef<unknown, SelectItemIndicator
         icon={icon}
         className={clsx(classes.indicator, className)}
         accessibility-elements-hidden={true}
-        deps={[item.selected, item.disabled, item.pressed, icon]}
+        deps={[item.selected, item.disabled, icon]}
         {...nativeProps}
       />
     );

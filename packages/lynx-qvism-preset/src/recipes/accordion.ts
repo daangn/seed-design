@@ -230,13 +230,7 @@ const accordion = defineSlotRecipe({
           color: itemVars.base.disabled.suffixIcon.color,
         },
       },
-      false: {
-        trigger: {
-          "&:active .seed-accordion__pressedOverlay": {
-            backgroundColor: itemVars.base.pressed.trigger.color,
-          },
-        },
-      },
+      false: {},
     },
   },
   compoundVariants: [

@@ -64,61 +64,6 @@ const defaultVariant = {
 const compoundVariants = [
   {
     "tone": "neutral",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "neutral",
-    "variant": "solid",
-    "interactive": true
-  },
-  {
-    "tone": "informative",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "informative",
-    "variant": "solid",
-    "interactive": true
-  },
-  {
-    "tone": "positive",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "positive",
-    "variant": "solid",
-    "interactive": true
-  },
-  {
-    "tone": "warning",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "warning",
-    "variant": "solid",
-    "interactive": true
-  },
-  {
-    "tone": "critical",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "critical",
-    "variant": "solid",
-    "interactive": true
-  },
-  {
-    "tone": "magic",
-    "variant": "weak",
-    "interactive": true
-  },
-  {
-    "tone": "neutral",
     "variant": "weak"
   },
   {
@@ -164,64 +109,71 @@ const compoundVariants = [
   {
     "tone": "neutral",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "neutral",
     "variant": "solid",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "informative",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "informative",
     "variant": "solid",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "positive",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "positive",
     "variant": "solid",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "warning",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "warning",
     "variant": "solid",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "critical",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "critical",
     "variant": "solid",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "tone": "magic",
     "variant": "weak",
-    "pressed": true
+    "pressed": true,
+    "interactive": true
   },
   {
     "extendSafeAreaX": true
-  },
-  {
-    "extendSafeAreaX": true,
-    "interactive": true
   }
 ];
 

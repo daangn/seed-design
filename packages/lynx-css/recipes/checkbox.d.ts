@@ -11,6 +11,10 @@ declare interface CheckboxVariant {
   * @default false
   */
   disabled: boolean;
+/**
+  * @default false
+  */
+  pressed: boolean;
 }
 
 declare type CheckboxVariantMap = {

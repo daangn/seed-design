@@ -60,12 +60,7 @@ const defaultVariant = {
   "readOnly": false
 };
 
-const compoundVariants = [
-  {
-    "disabled": false,
-    "readOnly": false
-  }
-];
+const compoundVariants = [];
 
 export const fieldButtonVariantMap = {
   "size": [

@@ -7,21 +7,26 @@ describe("ReactionButton feedback integration", () => {
   it("preserves the user's Main Thread ref and touch handler", async () => {
     function Example({ report }: { report: (attached: boolean) => void }) {
       const userRef = useMainThreadRef(null);
+
       function handleTouch() {
         "main thread";
         runOnBackground(report)(userRef.current !== null);
       }
+
       return (
         <ReactionButton main-thread:ref={userRef} main-thread:bindtouchstart={handleTouch}>
           좋아요
         </ReactionButton>
       );
     }
+
     const report = rs.fn();
+
     const { container } = render(<Example report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
     });
+
     await waitSchedule();
     const target = container.querySelector(".seed-reaction-button__root")!;
     fireEvent.touchstart(target, {});
@@ -35,17 +40,21 @@ describe("ReactionButton feedback integration", () => {
         "main thread";
         runOnBackground(report)();
       }
+
       return (
         <ReactionButton loading={loading} main-thread:bindtap={handleTap}>
           좋아요
         </ReactionButton>
       );
     }
+
     const report = rs.fn();
+
     const { container, rerender } = render(<Example loading={false} report={report} />, {
       enableMainThread: true,
       enableBackgroundThread: true,
     });
+
     await waitSchedule();
     const target = container.querySelector(".seed-reaction-button__root")!;
     fireEvent.tap(target, {});

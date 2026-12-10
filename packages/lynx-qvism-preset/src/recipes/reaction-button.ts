@@ -121,6 +121,10 @@ const reactionButton = defineSlotRecipe({
       },
       false: {},
     },
+    pressed: {
+      true: {},
+      false: {},
+    },
     disabled: {
       true: {
         root: {
@@ -147,19 +151,17 @@ const reactionButton = defineSlotRecipe({
   compoundVariants: [
     {
       selected: false,
+      pressed: true,
       disabled: false,
       loading: false,
-      css: {
-        root: { "&:active": { background: vars.base.pressed.root.color } },
-      },
+      css: { root: { background: vars.base.pressed.root.color } },
     },
     {
       selected: true,
+      pressed: true,
       disabled: false,
       loading: false,
-      css: {
-        root: { "&:active": { background: vars.base.selectedPressed.root.color } },
-      },
+      css: { root: { background: vars.base.selectedPressed.root.color } },
     },
     {
       selected: true,
@@ -178,6 +180,7 @@ const reactionButton = defineSlotRecipe({
   defaultVariants: {
     size: "small",
     selected: false,
+    pressed: false,
     disabled: false,
     loading: false,
   },
