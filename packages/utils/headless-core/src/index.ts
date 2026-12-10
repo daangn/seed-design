@@ -93,6 +93,7 @@ export {
 
 export {
   normalizePositioning,
+  popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,
   type NormalizedPopoverPositioning,
@@ -172,6 +173,8 @@ export {
   type Conventional,
   type ControllableOptions,
   type DismissDetails,
+  type DismissPolicy,
+  type DismissReason,
   type OptionAccessors,
   type PresenceApi,
   type PresenceConfig,
