@@ -18,6 +18,7 @@ interface TestLynxGlobal {
 
 function setGlobalProps(globalProps: Record<string, unknown>) {
   const env = (globalThis as unknown as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as unknown as TestLynxGlobal,
     env?.backgroundThread.globalThis,
@@ -50,6 +51,7 @@ describe("useSeedContext", () => {
       preferredMotion: undefined,
       safeAreaInsets: undefined,
     });
+
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -70,6 +72,7 @@ describe("useSeedContext", () => {
       preferredMotion: "reduced",
       safeAreaInsets: insets,
     });
+
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -83,6 +86,7 @@ describe("useSeedContext", () => {
     const { result, rerender } = renderHook(() => useSeedContext(), {
       wrapper: ({ children }: { children: ReactNode }) => <SeedProvider>{children}</SeedProvider>,
     });
+
     rerender();
 
     expect(result.current).toEqual({
@@ -90,7 +94,9 @@ describe("useSeedContext", () => {
       preferredMotion: "reduced",
       safeAreaInsets: undefined,
     });
+
     expect(warn).toHaveBeenCalledTimes(2);
+
     expect(warn.mock.calls.map(([message]) => message)).toEqual([
       expect.stringContaining("lynx.__globalProps.theme"),
       expect.stringContaining("lynx.__globalProps.motion"),
@@ -144,6 +150,7 @@ describe("useSeedContext", () => {
 
   it("keeps the same value when the provider receives equal inset literals", () => {
     let top = 47;
+
     const { result, rerender } = renderHook(() => useSeedContext(), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <SeedProvider safeAreaInsets={{ top, right: 0, bottom: 34, left: 0 }}>
@@ -151,6 +158,7 @@ describe("useSeedContext", () => {
         </SeedProvider>
       ),
     });
+
     const first = result.current;
 
     rerender();
@@ -175,6 +183,7 @@ describe("useSeedClassName", () => {
 
   it("uses the provider color scheme and follows changes", () => {
     let scheme: "light" | "dark" = "dark";
+
     const { result, rerender } = renderHook(() => useSeedClassName(), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <SeedProvider preferredColorScheme={scheme}>{children}</SeedProvider>
@@ -196,6 +205,7 @@ describe("useSeedClassName", () => {
     expect(
       renderHook(() => useSeedClassName({ colorScheme: "light" }), { wrapper }).result.current,
     ).toBe("seed-user-color-scheme-light");
+
     expect(
       renderHook(() => useSeedClassName({ colorMode: "light-only" }), { wrapper }).result.current,
     ).toBe("seed-user-color-scheme-light");
@@ -211,6 +221,7 @@ describe("useSeedClassName", () => {
     expect(renderHook(() => useSeedClassName(), { wrapper }).result.current).toBe(
       "seed-user-color-scheme-dark",
     );
+
     expect(
       renderHook(() => useSeedClassName({ colorMode: "system" }), { wrapper }).result.current,
     ).toBe("seed-user-color-scheme-light");
@@ -221,6 +232,7 @@ describe("useSeedClassName", () => {
     expect(renderHook(() => useSeedClassName()).result.current).toBe("seed-user-color-scheme-dark");
 
     setGlobalProps({});
+
     expect(renderHook(() => useSeedClassName()).result.current).toBe(
       "seed-user-color-scheme-light",
     );
