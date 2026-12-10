@@ -32,6 +32,7 @@ function groupValue() {
 
 function ItemState() {
   const { checked, disabled, pressed } = useRadioGroupItemContext();
+
   return (
     <RadioGroup.ItemControl>
       <text>{`checked=${checked} disabled=${disabled} pressed=${pressed}`}</text>
@@ -42,6 +43,7 @@ function ItemState() {
 describe("RadioGroup", () => {
   it("selects one uncontrolled item after the consumer tap handler and never deselects", () => {
     const calls: string[] = [];
+
     render(
       <RadioGroup.Root
         className="root"
@@ -62,6 +64,7 @@ describe("RadioGroup", () => {
         />
       </RadioGroup.Root>,
     );
+
     const root = elementTree.root?.querySelector(".root");
 
     expect(root).toHaveAttribute("accessibility-element", "false");
@@ -88,8 +91,10 @@ describe("RadioGroup", () => {
 
   it("keeps the controlled value until the parent applies its own value", () => {
     const onValueChange = rs.fn();
+
     function Example() {
       const [value, setValue] = useState("apple");
+
       return (
         <RadioGroup.Root
           value={value}
@@ -105,6 +110,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       );
     }
+
     render(<Example />);
 
     tap("banana");
@@ -118,6 +124,7 @@ describe("RadioGroup", () => {
   it("blocks selection and consumer handlers for disabled items and roots", () => {
     const onValueChange = rs.fn();
     const userTap = rs.fn();
+
     const view = render(
       <RadioGroup.Root defaultValue="apple" onValueChange={onValueChange}>
         <GroupValue />
@@ -149,6 +156,7 @@ describe("RadioGroup", () => {
       "accessibility-traits",
       "disabled",
     );
+
     expect(item("banana")).toHaveAttribute("accessibility-traits", "disabled");
 
     tap("banana");
@@ -178,6 +186,7 @@ describe("RadioGroup", () => {
         />
       </RadioGroup.Root>,
     );
+
     const root = elementTree.root?.querySelector(".root");
 
     expect(root).toHaveAttribute("accessibility-element", "true");
@@ -191,15 +200,18 @@ describe("RadioGroup", () => {
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function Example() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       return (
         <RadioGroup.Root defaultValue="apple">
           <RadioGroup.Item
@@ -213,6 +225,7 @@ describe("RadioGroup", () => {
         </RadioGroup.Root>
       );
     }
+
     render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
 
@@ -251,6 +264,7 @@ describe("RadioGroup", () => {
         </RadioGroupProvider>
       );
     }
+
     render(<Example />);
 
     tap("banana");
@@ -266,6 +280,7 @@ describe("RadioGroup", () => {
       const radio = useRadioGroupItemContext({ strict: false });
       return <text className="probe">{`${group === null} ${radio === null}`}</text>;
     }
+
     render(<Probe />);
 
     expect(elementTree.root?.querySelector(".probe")).toHaveTextContent("true true");
@@ -303,18 +318,22 @@ describe("RadioGroup render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled with %i items", async (count) => {
     const view = await mount(<CountedGroup count={count} defaultValue="option0" />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedGroup count={count} defaultValue="option0" />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fireEvent.touchstart(item("option1"), {}), "press");
     await expectRenderSnapshot(() => fireEvent.touchend(item("option1"), {}), "release");
     await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "select second");
@@ -327,6 +346,7 @@ describe("RadioGroup render scenarios", () => {
       const [value, setValue] = useState("option0");
       return <CountedGroup count={3} value={value} onValueChange={setValue} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "select second");
     expect(groupValue()).toBe("value=option1");
@@ -334,10 +354,12 @@ describe("RadioGroup render scenarios", () => {
 
   it("controlled value prop change", async () => {
     const view = await mount(<CountedGroup count={3} value="option0" />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedGroup count={3} value="option1" />),
       "select second",
     );
+
     expect(item("option1")).toHaveAttribute("accessibility-value", "selected");
   });
 
@@ -353,6 +375,7 @@ describe("RadioGroup render scenarios", () => {
     await expectRenderSnapshot(() => fireEvent.touchstart(item("option1"), {}), "press disabled");
     await expectRenderSnapshot(() => fireEvent.tap(item("option1"), {}), "tap disabled");
     expect(groupValue()).toBe("value=option0");
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedGroup count={3} defaultValue="option0" />),
       "enable",

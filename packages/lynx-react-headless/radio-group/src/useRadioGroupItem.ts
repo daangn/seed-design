@@ -6,6 +6,7 @@ import { useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
+
 type ItemAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -26,15 +27,16 @@ export interface UseRadioGroupItemProps
   value: string;
 
   /**
-   * `true`이면 이 Item의 press, 사용자 tap handler, 선택 변경이 막힙니다. Root가 disabled여도 막힙니다.
+   * When `true`, blocks press, user tap handlers, and selection changes for this item. A disabled
+   * root blocks them as well.
    * @default false
    */
   disabled?: boolean;
 
-  /** 사용자 tap handler입니다. disabled가 아니면 선택 변경 전에 실행됩니다. */
+  /** User tap handler. Runs before the selection changes unless disabled. */
   bindtap?: ViewProps["bindtap"];
 
-  /** disabled가 아닐 때만 `itemProps`에 포함됩니다. */
+  /** Included in `itemProps` only when not disabled. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
@@ -51,14 +53,14 @@ export type RadioGroupItemNativeProps = Required<
 export interface UseRadioGroupItemReturn {
   value: string;
   checked: boolean;
-  /** Root 또는 Item이 disabled이면 `true`입니다. */
+  /** `true` when the root or the item is disabled. */
   disabled: boolean;
-  /** 누르고 있는 동안 `true`입니다. `disabled`이면 항상 `false`입니다. */
+  /** `true` while pressed. Always `false` when `disabled`. */
   pressed: boolean;
   /**
-   * Item native view에 펼칩니다. 접근성 기본값은 사용자가 전달한 값보다 우선하지 않습니다.
-   * `accessibility-traits` 기본값은 disabled이면 `"disabled"`, `accessibility-value` 기본값은
-   * `"selected"`·`"not selected"`입니다.
+   * Spread onto the item native view. Default accessibility props do not override user-supplied
+   * values. `accessibility-traits` defaults to `"disabled"` when disabled, and `accessibility-value`
+   * defaults to `"selected"` or `"not selected"`.
    */
   itemProps: RadioGroupItemNativeProps;
 }
@@ -66,10 +68,11 @@ export interface UseRadioGroupItemReturn {
 /**
  * @platform Lynx
  *
- * `RadioGroupRoot` 안에서 Item의 선택·disabled·press·접근성 기본값을 제공하는 headless 훅입니다.
- * 이미 선택된 Item을 다시 눌러도 선택을 해제하지 않습니다.
+ * Headless hook providing item selection, disabled, press, and default accessibility props inside
+ * `RadioGroupRoot`. Pressing an already selected item does not deselect it.
  *
- * 웹 `@seed-design/react-radio-group`의 `getItemProps`와 달리 press 상태를 위해 훅으로 제공합니다.
+ * Unlike `getItemProps` in web `@seed-design/react-radio-group`, this is a hook because it holds
+ * press state.
  */
 export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupItemReturn {
   const {
@@ -85,6 +88,7 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
+
   const { valueStore, disabled: rootDisabled, instance, select } = useRadioGroupItemDependencies();
   const disabled = rootDisabled || itemDisabled;
   const slot = radioGroupParts.useSlotState("item", instance, value);
@@ -119,6 +123,7 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   } = pressHandlers;
+
   const resolvedAccessibilityTraits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
   const resolvedAccessibilityValue = accessibilityValue ?? (checked ? "selected" : "not selected");
 

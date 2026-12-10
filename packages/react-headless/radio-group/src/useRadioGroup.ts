@@ -30,14 +30,17 @@ function useRadioGroupState(props: UseRadioGroupStateProps & { disabled?: boolea
     onValueChange: props.onValueChange,
     disabled: props.disabled,
   });
+
   // The public type stays `string` even before any value is selected.
   const value = state.value as string;
+
   const setValue = useCallback<SetStateFn<string>>(
     (next) => {
       api.setValue(typeof next === "function" ? next(instance.get().value as string) : next);
     },
     [api, instance],
   );
+
   const { select } = api;
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
@@ -195,11 +198,13 @@ export function useRadioGroup(props: UseRadioGroupProps) {
           },
           onPointerDown(event) {
             if (itemState.disabled) return;
+
             // On pointerdown, the input blurs and returns focus to the `body`,
             // we need to prevent this.
             if (itemState.focused && event.pointerType === "mouse") {
               event.preventDefault();
             }
+
             setActiveValue(itemProps.value);
           },
           onPointerUp() {
@@ -224,18 +229,21 @@ export function useRadioGroup(props: UseRadioGroupProps) {
             if (event.target.checked) {
               select(itemProps.value);
             }
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
           },
           onBlur() {
             setFocusedValue(null);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(false);
             }
           },
           onFocus(event) {
             setFocusedValue(itemProps.value);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
