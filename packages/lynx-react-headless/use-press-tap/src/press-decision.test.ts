@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@rstest/core";
 import {
+  LONG_PRESS_DURATION,
   PRESS_PULSE_DURATION,
   cancelPress,
   createPressDecision,
@@ -9,11 +10,12 @@ import {
   type PressEnvironment,
 } from "./press-decision";
 
-function setup() {
+function setup({ longPress = false } = {}) {
   let now = 0;
   let nextId = 0;
   const timers = new Map<number, { at: number; callback: () => void }>();
   const changes: boolean[] = [];
+  const longPresses: number[] = [];
 
   const env: PressEnvironment = {
     scheduler: {
@@ -27,6 +29,9 @@ function setup() {
       },
     },
     onPressedChange: (pressed) => changes.push(pressed),
+    longPress: longPress
+      ? { duration: LONG_PRESS_DURATION, onLongPress: () => longPresses.push(now) }
+      : undefined,
   };
 
   function advance(ms: number) {
@@ -46,7 +51,7 @@ function setup() {
     now = until;
   }
 
-  return { decision: createPressDecision(), env, changes, advance, timers };
+  return { decision: createPressDecision(), env, changes, longPresses, advance, timers };
 }
 
 const DELAY = 150;
@@ -141,5 +146,100 @@ describe("press decision", () => {
     endPress(decision, env);
 
     expect(changes).toEqual([true, false]);
+  });
+});
+
+describe("long press decision", () => {
+  it("fires once after the press stays shown for the duration and keeps it shown until release", () => {
+    const { decision, env, changes, longPresses, advance } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, DELAY);
+    advance(DELAY + LONG_PRESS_DURATION - 1);
+    expect(longPresses).toEqual([]);
+
+    advance(1);
+    expect(longPresses).toEqual([DELAY + LONG_PRESS_DURATION]);
+    expect(decision.longPressed).toBe(true);
+
+    movePress(decision, env, 0, 40);
+    advance(LONG_PRESS_DURATION * 2);
+    expect(changes).toEqual([true]);
+    expect(longPresses).toHaveLength(1);
+
+    endPress(decision, env);
+    expect(changes).toEqual([true, false]);
+  });
+
+  it("marks a release before the duration as a tap", () => {
+    const { decision, env, changes, longPresses, advance, timers } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, 0);
+    advance(LONG_PRESS_DURATION - 1);
+    endPress(decision, env);
+
+    expect(longPresses).toEqual([]);
+    expect(decision.longPressed).toBe(false);
+    expect(changes).toEqual([true, false]);
+    expect(timers.size).toBe(0);
+  });
+
+  it("keeps the long press marked after release until the next touch starts", () => {
+    const { decision, env, advance } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, 0);
+    advance(LONG_PRESS_DURATION);
+    endPress(decision, env);
+    expect(decision.longPressed).toBe(true);
+
+    startPress(decision, env, 0, 0, 0);
+    expect(decision.longPressed).toBe(false);
+  });
+
+  it("never fires when scrolling starts before the duration", () => {
+    const { decision, env, changes, longPresses, advance, timers } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, DELAY);
+    advance(DELAY + 100);
+    movePress(decision, env, 0, 11);
+    advance(LONG_PRESS_DURATION);
+    endPress(decision, env);
+
+    expect(changes).toEqual([true, false]);
+    expect(longPresses).toEqual([]);
+    expect(decision.longPressed).toBe(false);
+    expect(timers.size).toBe(0);
+  });
+
+  it("does not start for a short tap pulse", () => {
+    const { decision, env, longPresses, advance } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, DELAY);
+    advance(40);
+    endPress(decision, env);
+    advance(LONG_PRESS_DURATION);
+
+    expect(longPresses).toEqual([]);
+  });
+
+  it("keeps the press but rules out the long press when moving outside scroll containers", () => {
+    const { decision, env, changes, longPresses, advance } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, 0);
+    movePress(decision, env, 11, 0);
+    advance(LONG_PRESS_DURATION);
+
+    expect(changes).toEqual([true]);
+    expect(longPresses).toEqual([]);
+  });
+
+  it("never fires after the touch is cancelled", () => {
+    const { decision, env, longPresses, advance } = setup({ longPress: true });
+
+    startPress(decision, env, 0, 0, 0);
+    advance(100);
+    cancelPress(decision, env);
+    advance(LONG_PRESS_DURATION);
+
+    expect(longPresses).toEqual([]);
   });
 });

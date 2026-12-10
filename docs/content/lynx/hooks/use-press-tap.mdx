@@ -114,6 +114,73 @@ function AnimatedButton() {
 
 사용자 handler를 같은 `bindtap` 등에 추가할 때 뒤에서 덮어쓰면 훅의 처리가 사라집니다. 하나의 handler에서 훅의 handler와 사용자 동작을 함께 호출하거나, tap 부가 동작은 `onTap`으로 전달하세요.
 
+## `useMainThreadPress`
+
+`useMainThreadPress`는 눌림 표시를 Main Thread에서 판단하는 훅입니다. 같은 패키지에서 가져옵니다. 터치 이벤트를 Main Thread에서 처리하고, `pressed`가 바뀔 때만 Background Thread로 `onPressedChange`를 넘깁니다. 그래서 터치가 움직일 때마다 Background render가 생기지 않습니다.
+
+`SeedProvider`의 `scaleFeedbackDelay`가 0보다 크면 `scroll-view`·`list` 안에서는 iOS 기본 목록처럼 동작합니다.
+
+- 그 시간만큼 기다린 뒤 눌림을 표시합니다.
+- 10px 넘게 움직이면 눌림을 취소합니다.
+- 그 전에 손을 떼면 눌림을 잠깐 표시합니다.
+
+### 길게 누르기
+
+`onLongPress`를 주면 눌림이 `longPressDuration`(기본 500ms) 동안 이어질 때 한 번 실행합니다.
+
+- 길게 누른 뒤 손을 떼도 `onTap`·`mainThreadOnTap`은 실행되지 않습니다.
+- 눌림 표시는 손을 뗄 때까지 유지됩니다.
+- 그 전에 스크롤하거나 10px 넘게 움직이면 길게 누르기도 tap도 실행되지 않습니다.
+
+```tsx
+import { useState } from "@lynx-js/react";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
+
+function MenuRow() {
+  const [pressed, setPressed] = useState(false);
+
+  const pressProps = useMainThreadPress({
+    onPressedChange: setPressed,
+    onTap: () => {
+      "background only";
+      console.log("tapped");
+    },
+    onLongPress: () => {
+      "background only";
+      console.log("open menu");
+    },
+  });
+
+  return (
+    <view {...pressProps}>
+      <text>{pressed ? "Pressing..." : "Long press me"}</text>
+    </view>
+  );
+}
+```
+
+길게 누르기와 tap을 함께 쓸 때는 tap도 `onTap`·`mainThreadOnTap`으로 이 훅에 넘깁니다. 요소의 `bindtap`에 직접 넣으면 길게 누른 뒤의 tap을 거를 수 없습니다. SEED 컴포넌트 가운데 `ListButtonItem`이 `onLongPress`를 제공합니다.
+
+### `useMainThreadPress` Options
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `disabled` | `boolean` | `false` | 터치를 무시하고 진행 중인 눌림을 해제합니다. 사용자 touch handler는 계속 실행됩니다. |
+| `onPressedChange` | `(pressed: boolean) => void` | - | `pressed`가 바뀔 때만 Background Thread에서 실행됩니다. |
+| `mainThreadOnPressedChange` | `(pressed: boolean) => void` | - | 같은 이벤트 안에서 Main Thread에서 실행됩니다. Scale Feedback 같은 즉각적인 시각 피드백에 씁니다. |
+| `onLongPress` | `() => void` | - | 길게 누르면 Background Thread에서 한 번 실행됩니다. |
+| `mainThreadOnLongPress` | `() => void` | - | 길게 누르기가 정해질 때 Main Thread에서 실행됩니다. |
+| `longPressDuration` | `number` | `500` | 길게 누르기로 판단할 때까지 눌림이 이어져야 하는 시간(ms)입니다. |
+| `onTap` | `EventHandler<BaseTouchEvent<Target>>` | - | 반환값의 `bindtap`으로 실행됩니다. `disabled`일 때와 길게 누른 뒤에는 건너뜁니다. |
+| `mainThreadOnTap` | `IntrinsicElements["view"]["main-thread:bindtap"]` | - | 반환값의 `main-thread:bindtap`으로 실행됩니다. 건너뛰는 조건은 `onTap`과 같습니다. |
+| `mainThreadOnTouchStart` 등 | Main Thread touch handler | - | 사용자 `main-thread:bindtouchstart`·`touchmove`·`touchend`·`touchcancel`입니다. 같은 이벤트에서 눌림 판단보다 먼저 실행됩니다. |
+
+반환값은 native 요소에 그대로 펼치는 props입니다.
+
+- `main-thread:bindtouchstart`·`touchend`·`touchcancel`은 항상 포함합니다.
+- `main-thread:bindtouchmove`는 눌림 지연, 길게 누르기, 사용자 touchmove handler 가운데 하나가 있을 때만 포함합니다.
+- `bindtap`·`main-thread:bindtap`은 `onTap`·`mainThreadOnTap`을 줄 때만 포함합니다.
+
 ## 웹과의 차이
 
 - DOM의 `onClick`·포인터 이벤트 대신 Lynx의 `bindtap`·`bindtouchstart/end/cancel`을 사용합니다.

@@ -1,0 +1,209 @@
+// Rstest Snapshot v1
+
+exports[`List.ButtonItem render scenarios > fires a long press once, keeps the press until release, and skips the following tap > long press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ButtonItem": 1,
+      "ClassNamesProvider": 2,
+      "Context": 8,
+      "IconSlotProvider": 2,
+      "ListButtonItem": 2,
+      "ListItemSurface": 2,
+      "ListTitle": 2,
+    },
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > fires a long press once, keeps the press until release, and skips the following tap > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ButtonItem": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > fires a long press once, keeps the press until release, and skips the following tap > next tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 4,
+    "total": 4,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "ClassNamesProvider": 2,
+    "Context": 8,
+    "IconSlotProvider": 2,
+    "ListButtonItem": 2,
+    "ListItemSurface": 2,
+    "ListTitle": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 9,
+      "total": 9,
+    },
+    "renders": {
+      "AccessibilityElementScope": 5,
+      "ButtonItem": 1,
+      "ClassNamesProvider": 5,
+      "Context": 20,
+      "IconSlotProvider": 5,
+      "ListButtonItem": 5,
+      "ListItemSurface": 5,
+      "ListTitle": 5,
+    },
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > fires a long press once, keeps the press until release, and skips the following tap > touchend and tap after long press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ButtonItem": 1,
+      "ClassNamesProvider": 3,
+      "Context": 12,
+      "IconSlotProvider": 3,
+      "ListButtonItem": 3,
+      "ListItemSurface": 3,
+      "ListTitle": 3,
+    },
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > presses, releases, and taps > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ButtonItem": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > presses, releases, and taps > touchend and tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 5,
+      "total": 5,
+    },
+    "renders": {
+      "AccessibilityElementScope": 3,
+      "ButtonItem": 1,
+      "ClassNamesProvider": 3,
+      "Context": 12,
+      "IconSlotProvider": 3,
+      "ListButtonItem": 3,
+      "ListItemSurface": 3,
+      "ListTitle": 3,
+    },
+  },
+}
+`;
+
+exports[`List.ButtonItem render scenarios > presses, releases, and taps > touchstart 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "AccessibilityElementScope": 1,
+    "ClassNamesProvider": 1,
+    "Context": 4,
+    "IconSlotProvider": 1,
+    "ListButtonItem": 1,
+    "ListItemSurface": 1,
+    "ListTitle": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 2,
+      "ButtonItem": 1,
+      "ClassNamesProvider": 2,
+      "Context": 8,
+      "IconSlotProvider": 2,
+      "ListButtonItem": 2,
+      "ListItemSurface": 2,
+      "ListTitle": 2,
+    },
+  },
+}
+`;

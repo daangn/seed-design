@@ -27,9 +27,9 @@ import { SwitchProvider, useSwitch, type UseSwitchProps } from "@seed-design/lyn
 import { ScaleFeedbackContentContext } from "../../contexts";
 import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
-import { usePressTap } from "../../hooks/usePressTap";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import {
@@ -180,43 +180,59 @@ ListItem.displayName = "ListItem";
 
 export interface ListButtonItemProps extends PublicListItemVariantProps, LynxHostProps<"view"> {
   disabled?: boolean;
+  /**
+   * Runs once when the row stays pressed for 500ms, e.g. to open a menu. The row stays pressed until
+   * release, and the tap after that release does not run `bindtap`. Scrolling first rules it out.
+   */
+  onLongPress?: () => void;
 }
 
 export const ListButtonItem = React.forwardRef<unknown, ListButtonItemProps>((props, ref) => {
   const {
     disabled = false,
+    onLongPress,
     bindtap,
     "main-thread:bindtap": mainThreadOnTap,
+    "main-thread:bindtouchstart": mainThreadOnTouchStart,
+    "main-thread:bindtouchmove": mainThreadOnTouchMove,
+    "main-thread:bindtouchend": mainThreadOnTouchEnd,
+    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
     "accessibility-element": accessibilityElement = true,
     "accessibility-role-description": accessibilityRoleDescription = "button",
     "accessibility-traits": accessibilityTraits,
     ...restProps
   } = props;
 
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
+  const [pressed, setPressed] = React.useState(false);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
     disabled,
-    onTap: bindtap,
-    mainThreadOnTap,
   });
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+  const pressProps = useMainThreadPress({
     disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+    onPressedChange: setPressed,
+    mainThreadOnPressedChange,
+    onLongPress,
+    onTap: bindtap,
+    mainThreadOnTap,
+    mainThreadOnTouchStart,
+    mainThreadOnTouchMove,
+    mainThreadOnTouchEnd,
+    mainThreadOnTouchCancel,
   });
 
   return (
     <ListItemSurface
       ref={ref}
       disabled={disabled}
-      pressed={pressed}
+      pressed={pressed && !disabled}
       accessibility-element={accessibilityElement}
       accessibility-role-description={accessibilityRoleDescription}
       accessibility-traits={accessibilityTraits ?? (disabled ? "disabled" : "button")}
       accessibilityComponentName="ListButtonItem"
       scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-      {...mergeProps(scaleFeedbackTriggerProps, pressHandlers, restProps)}
+      {...mergeProps(pressProps, restProps)}
     />
   );
 });
