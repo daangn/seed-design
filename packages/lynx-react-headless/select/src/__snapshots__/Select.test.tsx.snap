@@ -7,7 +7,7 @@ exports[`Select render scenarios > controlled by a parent state > mount 1`] = `
     "total": 10,
   },
   "renders": {
-    "Context": 12,
+    "Context": 14,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -34,7 +34,7 @@ exports[`Select render scenarios > controlled by a parent state > open 1`] = `
     "total": 15,
   },
   "renders": {
-    "Context": 16,
+    "Context": 18,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -57,7 +57,7 @@ exports[`Select render scenarios > controlled by a parent state > open 1`] = `
       "total": 25,
     },
     "renders": {
-      "Context": 28,
+      "Context": 32,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 5,
       "OverlayView": 5,
@@ -85,7 +85,7 @@ exports[`Select render scenarios > controlled by a parent state > select second 
     "total": 7,
   },
   "renders": {
-    "Context": 11,
+    "Context": 12,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -108,7 +108,7 @@ exports[`Select render scenarios > controlled by a parent state > select second 
       "total": 32,
     },
     "renders": {
-      "Context": 39,
+      "Context": 44,
       "CountedSelect": 3,
       "OverlaySafeAreaProvider": 7,
       "OverlayView": 7,
@@ -136,7 +136,7 @@ exports[`Select render scenarios > controlled prop change > change value 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 8,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 1,
     "OverlayView": 1,
@@ -158,7 +158,7 @@ exports[`Select render scenarios > controlled prop change > change value 1`] = `
       "total": 11,
     },
     "renders": {
-      "Context": 19,
+      "Context": 22,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 3,
       "OverlayView": 3,
@@ -185,7 +185,7 @@ exports[`Select render scenarios > controlled prop change > mount 1`] = `
     "total": 10,
   },
   "renders": {
-    "Context": 12,
+    "Context": 14,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -211,7 +211,7 @@ exports[`Select render scenarios > controlled prop change > open 1`] = `
     "total": 15,
   },
   "renders": {
-    "Context": 16,
+    "Context": 18,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -233,7 +233,7 @@ exports[`Select render scenarios > controlled prop change > open 1`] = `
       "total": 26,
     },
     "renders": {
-      "Context": 35,
+      "Context": 40,
       "CountedSelect": 3,
       "OverlaySafeAreaProvider": 6,
       "OverlayView": 6,
@@ -260,7 +260,7 @@ exports[`Select render scenarios > disabled > enable 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 8,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 1,
     "OverlayView": 1,
@@ -282,7 +282,7 @@ exports[`Select render scenarios > disabled > enable 1`] = `
       "total": 11,
     },
     "renders": {
-      "Context": 19,
+      "Context": 22,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 3,
       "OverlayView": 3,
@@ -309,7 +309,7 @@ exports[`Select render scenarios > disabled > mount 1`] = `
     "total": 10,
   },
   "renders": {
-    "Context": 12,
+    "Context": 14,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -341,7 +341,7 @@ exports[`Select render scenarios > disabled > tap trigger 1`] = `
       "total": 10,
     },
     "renders": {
-      "Context": 12,
+      "Context": 14,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 2,
       "OverlayView": 2,
@@ -368,7 +368,7 @@ exports[`Select render scenarios > disabled item > mount 1`] = `
     "total": 18,
   },
   "renders": {
-    "Context": 17,
+    "Context": 20,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -400,7 +400,7 @@ exports[`Select render scenarios > disabled item > tap item 1`] = `
       "total": 18,
     },
     "renders": {
-      "Context": 17,
+      "Context": 20,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 3,
       "OverlayView": 3,
@@ -446,7 +446,7 @@ exports[`Select render scenarios > dismiss from the backdrop > dismiss 1`] = `
       "total": 30,
     },
     "renders": {
-      "Context": 25,
+      "Context": 28,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 5,
       "OverlayView": 5,
@@ -473,7 +473,7 @@ exports[`Select render scenarios > dismiss from the backdrop > mount 1`] = `
     "total": 18,
   },
   "renders": {
-    "Context": 17,
+    "Context": 20,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -499,7 +499,7 @@ exports[`Select render scenarios > uncontrolled multiple with 3 items > mount 1`
     "total": 18,
   },
   "renders": {
-    "Context": 17,
+    "Context": 20,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -545,7 +545,7 @@ exports[`Select render scenarios > uncontrolled multiple with 3 items > toggle o
       "total": 32,
     },
     "renders": {
-      "Context": 27,
+      "Context": 30,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 5,
       "OverlayView": 5,
@@ -592,7 +592,7 @@ exports[`Select render scenarios > uncontrolled multiple with 3 items > toggle o
       "total": 25,
     },
     "renders": {
-      "Context": 22,
+      "Context": 25,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 4,
       "OverlayView": 4,
@@ -619,7 +619,7 @@ exports[`Select render scenarios > uncontrolled multiple with 6 items > mount 1`
     "total": 18,
   },
   "renders": {
-    "Context": 20,
+    "Context": 23,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
@@ -665,7 +665,7 @@ exports[`Select render scenarios > uncontrolled multiple with 6 items > toggle o
       "total": 32,
     },
     "renders": {
-      "Context": 30,
+      "Context": 33,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 5,
       "OverlayView": 5,
@@ -712,7 +712,7 @@ exports[`Select render scenarios > uncontrolled multiple with 6 items > toggle o
       "total": 25,
     },
     "renders": {
-      "Context": 25,
+      "Context": 28,
       "CountedSelect": 1,
       "OverlaySafeAreaProvider": 4,
       "OverlayView": 4,
@@ -739,7 +739,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > mount 1`] 
     "total": 10,
   },
   "renders": {
-    "Context": 12,
+    "Context": 14,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -765,7 +765,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > open 1`] =
     "total": 20,
   },
   "renders": {
-    "Context": 13,
+    "Context": 14,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
     "SafeAreaProbe": 3,
@@ -785,7 +785,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > open 1`] =
       "total": 31,
     },
     "renders": {
-      "Context": 32,
+      "Context": 36,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 6,
       "OverlayView": 6,
@@ -812,7 +812,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > rerender 1
     "total": 1,
   },
   "renders": {
-    "Context": 7,
+    "Context": 8,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 1,
     "OverlayView": 1,
@@ -834,7 +834,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > rerender 1
       "total": 11,
     },
     "renders": {
-      "Context": 19,
+      "Context": 22,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 3,
       "OverlayView": 3,
@@ -881,7 +881,7 @@ exports[`Select render scenarios > uncontrolled single with 3 items > select sec
       "total": 45,
     },
     "renders": {
-      "Context": 42,
+      "Context": 46,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 8,
       "OverlayView": 8,
@@ -908,7 +908,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > mount 1`] 
     "total": 10,
   },
   "renders": {
-    "Context": 15,
+    "Context": 17,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 2,
     "OverlayView": 2,
@@ -934,7 +934,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > open 1`] =
     "total": 20,
   },
   "renders": {
-    "Context": 13,
+    "Context": 14,
     "OverlaySafeAreaProvider": 3,
     "OverlayView": 3,
     "SafeAreaProbe": 3,
@@ -954,7 +954,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > open 1`] =
       "total": 31,
     },
     "renders": {
-      "Context": 38,
+      "Context": 42,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 6,
       "OverlayView": 6,
@@ -981,7 +981,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > rerender 1
     "total": 1,
   },
   "renders": {
-    "Context": 10,
+    "Context": 11,
     "CountedSelect": 1,
     "OverlaySafeAreaProvider": 1,
     "OverlayView": 1,
@@ -1003,7 +1003,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > rerender 1
       "total": 11,
     },
     "renders": {
-      "Context": 25,
+      "Context": 28,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 3,
       "OverlayView": 3,
@@ -1050,7 +1050,7 @@ exports[`Select render scenarios > uncontrolled single with 6 items > select sec
       "total": 45,
     },
     "renders": {
-      "Context": 48,
+      "Context": 52,
       "CountedSelect": 2,
       "OverlaySafeAreaProvider": 8,
       "OverlayView": 8,

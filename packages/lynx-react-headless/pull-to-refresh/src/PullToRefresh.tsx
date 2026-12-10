@@ -12,6 +12,7 @@ import {
   type PullToRefreshIndicatorRenderProps,
   type UsePullToRefreshProps,
 } from "./usePullToRefresh";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { PullToRefreshProvider, usePullToRefreshContext } from "./usePullToRefreshContext";
 
 type ViewProps = IntrinsicElements["view"];
@@ -256,7 +257,11 @@ export const PullToRefreshContent: ForwardRefExoticComponent<
     "main-thread:bindscroll": composeMainThreadHandlers(handleScroll, userScroll),
   };
 
-  return <scroll-view {...contentProps}>{children}</scroll-view>;
+  return (
+    <scroll-view {...contentProps}>
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+    </scroll-view>
+  );
 });
 
 PullToRefreshContent.displayName = "PullToRefreshContent";
@@ -293,7 +298,11 @@ export const PullToRefreshListContent: ForwardRefExoticComponent<
     "main-thread:bindscrolltoupper": composeMainThreadHandlers(handleListScroll, userScrollToUpper),
   };
 
-  return <list {...contentProps}>{children}</list>;
+  return (
+    <list {...contentProps}>
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+    </list>
+  );
 });
 
 PullToRefreshListContent.displayName = "PullToRefreshListContent";

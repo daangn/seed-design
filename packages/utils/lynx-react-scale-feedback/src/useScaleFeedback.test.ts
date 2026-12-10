@@ -49,7 +49,7 @@ describe("useScaleFeedback", () => {
       first.scaleFeedbackTriggerProps["main-thread:bindtouchstart"],
     );
 
-    expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchend"]).toBe(
+    expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchend"]).not.toBe(
       first.scaleFeedbackTriggerProps["main-thread:bindtouchend"],
     );
 

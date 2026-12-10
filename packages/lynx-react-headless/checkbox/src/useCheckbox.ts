@@ -53,13 +53,22 @@ export interface UseCheckboxProps
 
   /** Included in `rootProps` only when not disabled. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
+
+  /**
+   * Main Thread reaction to the press decision behind `pressed`, such as Scale Feedback's
+   * `mainThreadOnPressedChange`.
+   */
+  mainThreadOnPressedChange?: (pressed: boolean) => void;
 }
 
 export interface UseCheckboxReturn {
   checked: boolean;
   indeterminate: boolean;
   disabled: boolean;
-  /** `true` while pressed. Always `false` when `disabled`. */
+  /**
+   * `true` while pressed. Inside scroll containers it waits for the press delay, turns off when
+   * scrolling starts, and shows briefly for a short tap. Always `false` when `disabled`.
+   */
   pressed: boolean;
   /** Updates the checked state. When controlled, only invokes `onCheckedChange`. */
   setChecked: (checked: boolean) => void;
@@ -99,7 +108,15 @@ const checkboxParts = createLynxParts(checkboxPrimitive, {
  * model, so no hidden input is created.
  */
 export function useCheckbox(props: UseCheckboxProps = {}): UseCheckboxReturn {
-  const { checked, defaultChecked, onCheckedChange, indeterminate, disabled, ...partProps } = props;
+  const {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    indeterminate,
+    disabled,
+    mainThreadOnPressedChange,
+    ...partProps
+  } = props;
 
   const root = checkboxParts.useRoot({
     checked,
@@ -113,7 +130,7 @@ export function useCheckbox(props: UseCheckboxProps = {}): UseCheckboxReturn {
     state,
     interaction: { pressed },
     props: rootProps,
-  } = checkboxParts.usePart("root", root, partProps);
+  } = checkboxParts.usePart("root", root, partProps, { mainThreadOnPressedChange });
 
   const { setChecked } = root.api;
 

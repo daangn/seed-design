@@ -16,6 +16,7 @@ import {
 
 import { usePressTap } from "../../hooks/usePressTap";
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -261,6 +262,12 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
 
+  const liquidGlass = useLiquidGlass(glassEffect);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled: disabled || liquidGlass !== null,
+  });
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -268,22 +275,14 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
 
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const liquidGlass = useLiquidGlass(glassEffect);
-
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+  const { rootProps } = api;
 
   if (
     process.env.NODE_ENV !== "production" &&
@@ -306,7 +305,6 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
           "accessibility-label": accessibilityLabel || undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
         rootProps,
         restProps,
         ref ? { ref } : {},

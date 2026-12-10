@@ -938,6 +938,9 @@
     "packages/lynx-react-headless/keyboard-avoiding-scroll-view": {
       "name": "@seed-design/lynx-react-keyboard-avoiding-scroll-view",
       "version": "1.0.2",
+      "dependencies": {
+        "@seed-design/lynx-react-use-press-tap": "^1.0.2",
+      },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
@@ -1060,6 +1063,7 @@
       "version": "1.1.4",
       "dependencies": {
         "@lynx-js/gesture-runtime": "2.1.3",
+        "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
@@ -1279,7 +1283,7 @@
     },
     "packages/lynx-react-headless/time-picker": {
       "name": "@seed-design/lynx-react-time-picker",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@seed-design/headless-core": "0.0.1",
         "@seed-design/lynx-react-create-parts": "0.0.1",
@@ -2480,6 +2484,9 @@
     "packages/utils/lynx-react-scale-feedback": {
       "name": "@seed-design/lynx-react-scale-feedback",
       "version": "1.1.3",
+      "dependencies": {
+        "@seed-design/lynx-react-use-press-tap": "^1.0.2",
+      },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.9.0",
@@ -7883,8 +7890,6 @@
     "@seed-design/lynx-qvism-preset/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
 
     "@seed-design/lynx-react/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
-
-    "@seed-design/lynx-react/@seed-design/lynx-react-time-picker": ["@seed-design/lynx-react-time-picker@1.0.1", "", { "dependencies": { "@seed-design/lynx-react-use-controllable-state": "^1.1.0" }, "peerDependencies": { "@lynx-js/react": ">=0.117.0" } }, "sha512-PJ6Q/FnN/hDVeKzmXZ2uH+f2rTaWwO6L7FQrCtJKZ8Y4nSvxzploSpPCuVjbP7iCYA2jH0sgGzzFtbBpaPLcwg=="],
 
     "@seed-design/lynx-react-accordion/@lynx-js/types": ["@lynx-js/types@3.9.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-mwODjqahwrGwNUsmpG/GZ5ztccB2aZ3Do8o9KwJpH5XsaXXynaRVEzmOeq2/BsLWzs4rWj6zEwsK+CaX3DCKyA=="],
 

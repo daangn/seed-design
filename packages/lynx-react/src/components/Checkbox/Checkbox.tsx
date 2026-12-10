@@ -20,7 +20,8 @@ import {
 } from "@seed-design/lynx-react-checkbox";
 
 import { ScaleFeedbackContentContext } from "../../contexts";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -130,6 +131,10 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const resolvedAccessibilityLabel = accessibilityLabel ?? getAccessibleText(children);
 
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -138,10 +143,10 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
   });
 
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
+  const { rootProps } = api;
 
   const accessibilityElement =
     nativeProps["accessibility-element"] ?? rootProps["accessibility-element"];
@@ -155,13 +160,6 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     console.warn("CheckboxRoot: `accessibility-label` is required when children have no text.");
   }
 
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
-
   const rootClassName = checkbox({ ...checkboxVariantProps, disabled }).root;
 
   const contextValue = React.useMemo<StyledCheckboxContextValue>(
@@ -174,7 +172,6 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
       <view
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
-          scaleFeedbackTriggerProps,
           rootProps,
           {
             flatten: false,

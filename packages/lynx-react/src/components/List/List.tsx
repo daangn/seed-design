@@ -26,6 +26,7 @@ import { SwitchProvider, useSwitch, type UseSwitchProps } from "@seed-design/lyn
 
 import { ScaleFeedbackContentContext } from "../../contexts";
 import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { usePressTap } from "../../hooks/usePressTap";
@@ -250,6 +251,10 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     ...restProps
   } = props;
 
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -258,16 +263,7 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
-  });
-
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+    mainThreadOnPressedChange,
   });
 
   return (
@@ -278,7 +274,7 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
         pressed={api.pressed}
         accessibilityComponentName="ListCheckboxItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, rootProps, restProps)}
+        {...mergeProps(api.rootProps, restProps)}
       />
     </CheckboxProvider>
   );

@@ -14,11 +14,11 @@ import {
   feedbackScaleDuration,
   feedbackScaleTimingFunction,
 } from "@seed-design/lynx-css/scale-feedback";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 
 import { calculateScaleFeedback, isReducedMotion } from "./calculate-scale-feedback.js";
 import { warnDeprecatedMotionGlobalProp } from "./deprecated-global-props.js";
 import { PreferredMotionContext } from "./PreferredMotionContext.js";
-import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext.js";
 import { useHostGlobalProps } from "./use-host-global-props.js";
 
 type LynxViewProps = IntrinsicElements["view"] & ViewProps;
@@ -125,128 +125,35 @@ function readScaleFeedbackScale(target: ScaleFeedbackElement | null): number | n
 // on the same page at its min-height until the user types.
 const targetStyle = { transformOrigin: "center center" };
 
-// Matches the distance at which Lynx iOS recognizes a pan gesture (LynxTouchHandler's 10px swipe threshold).
-const DELAYED_PRESS_CANCEL_DISTANCE = 10;
-
-interface ElementPAPI {
-  __GetParent?: (element: unknown) => unknown;
-  __GetTag: (element: unknown) => string;
-}
-
-/** Whether the element sits inside a `scroll-view` or `list`, like iOS `delaysContentTouches`. */
-function isInScrollContainer(element: MainThread.Element | null): boolean {
-  "main thread";
-
-  if (!element) return false;
-  // The MainThread.Element wrapper does not expose its parent, so walk the raw element's ancestors
-  // with Element PAPI. Read them from globalThis so the worklet transform does not capture them
-  // as free identifiers in the closure.
-  const { __GetParent, __GetTag } = globalThis as unknown as ElementPAPI;
-  if (typeof __GetParent !== "function") return false;
-  let node = __GetParent((element as MainThread.Element & { element?: unknown }).element);
-
-  while (node) {
-    const tag = __GetTag(node);
-    if (tag === "scroll-view" || tag === "list") return true;
-    node = __GetParent(node);
-  }
-
-  return false;
-}
-
-/** A press delayed inside a scroll container. `timer` is null once the scale has started. */
-interface DelayedPress {
-  x: number;
-  y: number;
-  scale: number;
-  timer: ReturnType<typeof setTimeout> | null;
-}
-
-/** Scales down and back for a tap released before the delay, as iOS delivers it on release. */
-function runScaleFeedbackPulse(
-  targetRef: RefObject<ScaleFeedbackElement | null>,
-  animationRef: RefObject<MainThread.Animation | null>,
-  scale: number,
-) {
-  "main thread";
-
-  const target = targetRef.current;
-  if (!target) return;
-
-  animationRef.current?.cancel();
-
-  animationRef.current = target.animate(
-    [
-      { transform: "scale(1)", offset: 0 },
-      { transform: `scale(${scale})`, offset: 0.5 },
-      { transform: "scale(1)", offset: 1 },
-    ],
-    {
-      duration: feedbackScaleDuration * 2,
-      easing: feedbackScaleTimingFunction,
-      fill: "forwards",
-    },
-  );
-}
-
-/** Clears the delayed press. Returns true when its scale had not started yet. */
-function clearDelayedPress(pressRef: RefObject<DelayedPress | null>): boolean {
-  "main thread";
-
-  const press = pressRef.current;
-  pressRef.current = null;
-  if (press?.timer == null) return false;
-  clearTimeout(press.timer);
-  return true;
-}
-
-function resetScaleFeedback(
-  pressRef: RefObject<DelayedPress | null>,
-  targetRef: RefObject<ScaleFeedbackElement | null>,
-  animationRef: RefObject<MainThread.Animation | null>,
-) {
-  "main thread";
-
-  clearDelayedPress(pressRef);
-  runScaleFeedback(targetRef, animationRef, 1, 0);
-}
-
-function toScaleFeedbackDelay(value: number | undefined): number {
-  return value !== undefined && Number.isFinite(value) && value > 0 ? value : 0;
-}
-
 function readDeprecatedReducedMotion(motion: unknown): boolean {
   if (motion !== undefined) warnDeprecatedMotionGlobalProp();
   return isReducedMotion(motion);
 }
 
+export interface UseScaleFeedbackTargetOptions {
+  /** Restores the scale immediately and ignores press changes while the target is not interactive. */
+  disabled?: boolean;
+}
+
+export interface UseScaleFeedbackTargetReturn {
+  /** Spread onto the element that is measured and scaled. */
+  scaleFeedbackTargetProps: ScaleFeedbackTargetProps;
+  /**
+   * Main Thread reaction to a press decision. Pass it as `mainThreadOnPressedChange` to the hook that
+   * decides the press, so Scale Feedback and the pressed state follow the same decision.
+   */
+  mainThreadOnPressedChange: (pressed: boolean) => void;
+}
+
 /**
- * Applies SEED Scale Feedback on the Lynx Main Thread.
- *
- * Spread `scaleFeedbackTriggerProps` onto the element that receives touch
- * events and `scaleFeedbackTargetProps` onto the element that should scale.
- * Applying both objects to one element creates Self Scale; applying them to
- * separate elements creates Content Scale.
- *
- * The target's transform is owned by this hook. Use a separate content layer
- * when the element already uses translate, rotate, or another transform.
- *
- * Supported on Lynx Engine 3.6 and later. `preferredMotion: "reduced"` on
- * `SeedProvider` disables scaling. Without it, the deprecated
- * `GlobalProps.motion` fallback is used; only the exact `"reduced"` value
- * disables scaling.
- *
- * `scaleFeedbackDelay` on `SeedProvider` works like iOS `delaysContentTouches`:
- * inside a `scroll-view` or `list`, the scale starts only after the touch is
- * held for that many milliseconds and is cancelled when the touch moves, so a
- * scroll does not flash the feedback. A tap released before the delay plays a
- * short press instead. Outside scroll containers the scale starts immediately.
- * Touch callbacks always run immediately.
+ * Scale Feedback target without its own touch handling. The hook that decides the press drives it
+ * through `mainThreadOnPressedChange`; omit the target props to render without Scale Feedback.
  */
-export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScaleFeedbackReturn {
-  const { disabled = false, onTouchStart, onTouchEnd, onTouchCancel } = options;
+export function useScaleFeedbackTarget(
+  options: UseScaleFeedbackTargetOptions = {},
+): UseScaleFeedbackTargetReturn {
+  const { disabled = false } = options;
   const preferredMotion = useContext(PreferredMotionContext);
-  const delay = toScaleFeedbackDelay(useContext(ScaleFeedbackDelayContext));
   const globalProps = useHostGlobalProps() as SeedMotionGlobalProps | undefined;
 
   const reducedMotion =
@@ -257,7 +164,12 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
   const targetRef = useMainThreadRef<ScaleFeedbackElement | null>(null);
   const animationRef = useMainThreadRef<MainThread.Animation>(null);
   const scaleRef = useMainThreadRef<number | null>(null);
-  const delayedPressRef = useMainThreadRef<DelayedPress | null>(null);
+  const suppressed = disabled || reducedMotion;
+  const generationCounterRef = useRef(0);
+  const generation = useMemo(() => ++generationCounterRef.current, [suppressed]);
+  // A pending press timer keeps the callback from its touchstart. Callbacks created before the
+  // latest suppression must stay silent even after suppression ends.
+  const suppressedGenerationRef = useMainThreadRef(0);
   const hasMountedRef = useRef(false);
 
   const handleLayoutChange = useCallback(
@@ -277,96 +189,34 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
     [targetRef, scaleRef],
   );
 
-  const handleTouchStart = useCallback(
-    (event: MainThread.TouchEvent) => {
+  const mainThreadOnPressedChange = useCallback(
+    (pressed: boolean) => {
       "main thread";
 
-      clearDelayedPress(delayedPressRef);
+      if (suppressed || generation < suppressedGenerationRef.current) return;
 
-      if (!disabled && !reducedMotion) {
-        const scale = scaleRef.current ?? readScaleFeedbackScale(targetRef.current);
-
-        if (scale !== null) {
-          scaleRef.current = scale;
-
-          // The target is the trigger itself or inside it, so both belong to the same scroll area.
-          if (delay > 0 && isInScrollContainer(targetRef.current)) {
-            const press: DelayedPress = {
-              x: event.detail.x,
-              y: event.detail.y,
-              scale,
-              timer: null,
-            };
-
-            press.timer = setTimeout(() => {
-              press.timer = null;
-              runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
-            }, delay);
-
-            delayedPressRef.current = press;
-          } else {
-            runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
-          }
-        }
-      }
-
-      if (onTouchStart) runOnBackground(onTouchStart)();
-    },
-    [
-      disabled,
-      reducedMotion,
-      delay,
-      scaleRef,
-      targetRef,
-      animationRef,
-      delayedPressRef,
-      onTouchStart,
-    ],
-  );
-
-  const handleTouchMove = useCallback(
-    (event: MainThread.TouchEvent) => {
-      "main thread";
-
-      const press = delayedPressRef.current;
-      if (!press) return;
-      const dx = event.detail.x - press.x;
-      const dy = event.detail.y - press.y;
-
-      if (dx * dx + dy * dy <= DELAYED_PRESS_CANCEL_DISTANCE * DELAYED_PRESS_CANCEL_DISTANCE) {
+      if (!pressed) {
+        runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
         return;
       }
 
-      if (!clearDelayedPress(delayedPressRef)) {
-        runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
-      }
+      const scale = scaleRef.current ?? readScaleFeedbackScale(targetRef.current);
+      if (scale === null) return;
+      scaleRef.current = scale;
+      runScaleFeedback(targetRef, animationRef, scale, feedbackScaleDuration);
     },
-    [delayedPressRef, targetRef, animationRef],
+    [suppressed, generation, suppressedGenerationRef, targetRef, animationRef, scaleRef],
   );
 
-  const handleTouchEnd = useCallback(() => {
-    "main thread";
+  const suppress = useCallback(
+    (suppressedGeneration: number) => {
+      "main thread";
 
-    const press = delayedPressRef.current;
-
-    if (clearDelayedPress(delayedPressRef)) {
-      runScaleFeedbackPulse(targetRef, animationRef, press!.scale);
-    } else {
-      runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
-    }
-
-    if (onTouchEnd) runOnBackground(onTouchEnd)();
-  }, [delayedPressRef, targetRef, animationRef, onTouchEnd]);
-
-  const handleTouchCancel = useCallback(() => {
-    "main thread";
-
-    if (!clearDelayedPress(delayedPressRef)) {
-      runScaleFeedback(targetRef, animationRef, 1, feedbackScaleDuration);
-    }
-
-    if (onTouchCancel) runOnBackground(onTouchCancel)();
-  }, [delayedPressRef, targetRef, animationRef, onTouchCancel]);
+      suppressedGenerationRef.current = suppressedGeneration;
+      runScaleFeedback(targetRef, animationRef, 1, 0);
+    },
+    [suppressedGenerationRef, targetRef, animationRef],
+  );
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -374,21 +224,8 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
       return;
     }
 
-    if (!disabled && !reducedMotion) return;
-
-    runOnMainThread(resetScaleFeedback)(delayedPressRef, targetRef, animationRef);
-  }, [disabled, reducedMotion]);
-
-  const scaleFeedbackTriggerProps = useMemo<ScaleFeedbackTriggerProps>(
-    () => ({
-      "main-thread:bindtouchstart": handleTouchStart,
-      // Without a delay, skip binding touchmove so the main-thread handler does not run on every move.
-      ...(delay > 0 ? { "main-thread:bindtouchmove": handleTouchMove } : {}),
-      "main-thread:bindtouchend": handleTouchEnd,
-      "main-thread:bindtouchcancel": handleTouchCancel,
-    }),
-    [delay, handleTouchStart, handleTouchMove, handleTouchEnd, handleTouchCancel],
-  );
+    if (suppressed) runOnMainThread(suppress)(generation);
+  }, [suppressed]);
 
   const scaleFeedbackTargetProps = useMemo<ScaleFeedbackTargetProps>(
     () => ({
@@ -399,6 +236,61 @@ export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScal
     }),
     [targetRef, handleLayoutChange],
   );
+
+  return useMemo(
+    () => ({ scaleFeedbackTargetProps, mainThreadOnPressedChange }),
+    [scaleFeedbackTargetProps, mainThreadOnPressedChange],
+  );
+}
+
+function useMainThreadCallback(callback: (() => void) | undefined) {
+  return useMemo<MainThreadTouchHandler | undefined>(
+    () =>
+      callback
+        ? () => {
+            "main thread";
+            runOnBackground(callback)();
+          }
+        : undefined,
+    [callback],
+  );
+}
+
+/**
+ * Applies SEED Scale Feedback on the Lynx Main Thread.
+ *
+ * Spread `scaleFeedbackTriggerProps` onto the element that receives touch
+ * events and `scaleFeedbackTargetProps` onto the element that should scale.
+ * Applying both objects to one element creates Self Scale; applying them to
+ * separate elements creates Content Scale.
+ *
+ * The target's transform is owned by this hook. Use a separate content layer
+ * when the element already uses translate, rotate, or another transform.
+ *
+ * Supported on Lynx Engine 3.6 and later. `preferredMotion: "reduced"` on
+ * `SeedProvider` disables scaling. Without it, the deprecated
+ * `GlobalProps.motion` fallback is used; only the exact `"reduced"` value
+ * disables scaling.
+ *
+ * The press follows `useMainThreadPress` from `@seed-design/lynx-react-use-press-tap`:
+ * with `scaleFeedbackDelay` on `SeedProvider`, a press inside a `scroll-view` or
+ * `list` starts after the delay, movement cancels it, and a tap released earlier
+ * plays a short press. Touch callbacks always run immediately.
+ */
+export function useScaleFeedback(options: UseScaleFeedbackOptions = {}): UseScaleFeedbackReturn {
+  const { disabled = false, onTouchStart, onTouchEnd, onTouchCancel } = options;
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
+  const scaleFeedbackTriggerProps = useMainThreadPress({
+    disabled,
+    mainThreadOnPressedChange,
+    mainThreadOnTouchStart: useMainThreadCallback(onTouchStart),
+    mainThreadOnTouchEnd: useMainThreadCallback(onTouchEnd),
+    mainThreadOnTouchCancel: useMainThreadCallback(onTouchCancel),
+  });
 
   return useMemo(
     () => ({ scaleFeedbackTriggerProps, scaleFeedbackTargetProps }),

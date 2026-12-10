@@ -7,7 +7,7 @@ exports[`PullToRefresh render scenarios > ListContent > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "PullToRefreshIndicator": 1,
     "PullToRefreshListContent": 1,
     "PullToRefreshRoot": 1,
@@ -24,7 +24,7 @@ exports[`PullToRefresh render scenarios > ListContent > pull start 1`] = `
     "total": 4,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "PullToRefreshIndicator": 1,
     "PullToRefreshListContent": 1,
     "PullToRefreshRoot": 1,
@@ -36,7 +36,7 @@ exports[`PullToRefresh render scenarios > ListContent > pull start 1`] = `
       "total": 6,
     },
     "renders": {
-      "Context": 3,
+      "Context": 6,
       "PullToRefreshIndicator": 3,
       "PullToRefreshListContent": 3,
       "PullToRefreshRoot": 3,
@@ -54,7 +54,7 @@ exports[`PullToRefresh render scenarios > ListContent > rerender 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "PullToRefreshIndicator": 1,
     "PullToRefreshListContent": 1,
     "PullToRefreshRoot": 1,
@@ -67,7 +67,7 @@ exports[`PullToRefresh render scenarios > ListContent > rerender 1`] = `
       "total": 2,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "PullToRefreshIndicator": 2,
       "PullToRefreshListContent": 2,
       "PullToRefreshRoot": 2,
@@ -85,7 +85,7 @@ exports[`PullToRefresh render scenarios > disabled > enable 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -99,7 +99,7 @@ exports[`PullToRefresh render scenarios > disabled > enable 1`] = `
       "total": 2,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "Protected": 2,
       "PullToRefreshContent": 2,
       "PullToRefreshIndicator": 2,
@@ -118,7 +118,7 @@ exports[`PullToRefresh render scenarios > disabled > mount 1`] = `
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -142,7 +142,7 @@ exports[`PullToRefresh render scenarios > disabled > pull disabled 1`] = `
       "total": 1,
     },
     "renders": {
-      "Context": 1,
+      "Context": 2,
       "Protected": 1,
       "PullToRefreshContent": 1,
       "PullToRefreshIndicator": 1,
@@ -161,7 +161,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > m
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -179,7 +179,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > p
     "total": 5,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -192,7 +192,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > p
       "total": 6,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "Protected": 2,
       "PullToRefreshContent": 2,
       "PullToRefreshIndicator": 2,
@@ -211,7 +211,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > r
     "total": 5,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -224,7 +224,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > r
       "total": 11,
     },
     "renders": {
-      "Context": 3,
+      "Context": 6,
       "Protected": 3,
       "PullToRefreshContent": 3,
       "PullToRefreshIndicator": 3,
@@ -243,7 +243,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > s
     "total": 5,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -256,7 +256,7 @@ exports[`PullToRefresh render scenarios > pull to ready, refresh, and settle > s
       "total": 16,
     },
     "renders": {
-      "Context": 4,
+      "Context": 8,
       "Protected": 4,
       "PullToRefreshContent": 4,
       "PullToRefreshIndicator": 4,
@@ -281,7 +281,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 2,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "Protected": 2,
       "PullToRefreshContent": 2,
       "PullToRefreshIndicator": 2,
@@ -300,7 +300,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -324,7 +324,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 7,
     },
     "renders": {
-      "Context": 3,
+      "Context": 6,
       "Protected": 3,
       "PullToRefreshContent": 3,
       "PullToRefreshIndicator": 3,
@@ -343,7 +343,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
     "total": 5,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -356,7 +356,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 7,
     },
     "renders": {
-      "Context": 3,
+      "Context": 6,
       "Protected": 3,
       "PullToRefreshContent": 3,
       "PullToRefreshIndicator": 3,
@@ -375,7 +375,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
     "total": 5,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -388,7 +388,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 12,
     },
     "renders": {
-      "Context": 4,
+      "Context": 8,
       "Protected": 4,
       "PullToRefreshContent": 4,
       "PullToRefreshIndicator": 4,
@@ -407,7 +407,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
     "total": 1,
   },
   "renders": {
-    "Context": 1,
+    "Context": 2,
     "Protected": 1,
     "PullToRefreshContent": 1,
     "PullToRefreshIndicator": 1,
@@ -421,7 +421,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 2,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "Protected": 2,
       "PullToRefreshContent": 2,
       "PullToRefreshIndicator": 2,
@@ -446,7 +446,7 @@ exports[`PullToRefresh render scenarios > uncontrolled pull, move, release, and 
       "total": 2,
     },
     "renders": {
-      "Context": 2,
+      "Context": 4,
       "Protected": 2,
       "PullToRefreshContent": 2,
       "PullToRefreshIndicator": 2,
