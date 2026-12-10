@@ -243,3 +243,20 @@ export {
   type ValueApi,
   type ValueSpec,
 } from "./behaviors";
+
+export {
+  createSliderDrag,
+  getStickyLabelOffset,
+  getThumbInBoundsOffset,
+  nearestSliderValueIndex,
+  normalizeSliderValues,
+  setSliderValueAt,
+  sliderPercent,
+  sliderValueAtRatio,
+  snapSliderValue,
+  stepSliderValue,
+  type SliderDrag,
+  type SliderDragContext,
+  type SliderValueOptions,
+  type SliderValuesChange,
+} from "./slider";

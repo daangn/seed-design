@@ -325,6 +325,8 @@ export default defineConfig({
           "packages/react-headless/popover/**",
           "packages/react-headless/radio-group/**",
           "packages/react-headless/segmented-control/**",
+          "packages/react-headless/slider/**",
+          "packages/lynx-react-headless/slider/**",
           "packages/lynx-react-headless/create-parts/**",
           "packages/lynx-react-headless/checkbox/**",
           "packages/lynx-react-headless/accordion/**",

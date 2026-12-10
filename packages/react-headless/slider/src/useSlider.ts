@@ -13,25 +13,21 @@ import {
   type RefCallback,
 } from "react";
 import { dataAttr, elementProps, inputProps } from "@seed-design/dom-utils";
+import {
+  createSliderDrag,
+  getStickyLabelOffset,
+  getThumbInBoundsOffset,
+  nearestSliderValueIndex,
+  setSliderValueAt,
+  sliderPercent,
+  sliderValueAtRatio,
+  stepSliderValue,
+  type SliderValueOptions,
+} from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
 import { useRenderedSize } from "./useRenderedSize";
 import { useIsSSR } from "./useIsSSR";
 import { useElementSizesMap } from "./useElementSizesMap";
-
-import {
-  getClosestValueIndex,
-  convertValueToPercentage,
-  getDecimalCount,
-  getNextSortedValues,
-  getThumbInBoundsOffset,
-  getStickyLabelOffset,
-  hasMinStepsBetweenValues,
-  linearScale,
-  roundValue,
-  getClosestAllowedValue,
-  getNextAllowedValue,
-  clamp,
-} from "./utils";
 
 interface UseSliderStateProps {
   min: number;
@@ -95,14 +91,19 @@ function useSliderState({
     prop: propValues,
     defaultProp:
       propDefaultValues && propDefaultValues.length > 0 ? propDefaultValues : [(min + max) / 2],
-    onChange: onValuesChange,
   });
+
+  // Holds values set in this tick until the next render, so a commit or a second update in the same
+  // tick reads them even when a controlled parent has not applied them yet.
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
 
   const valuesBeforeSlideStartRef = useRef(values);
 
-  // Track uncommitted values to handle quick touch events on Android Chrome,
-  // where onPointerMove fires (updating values) immediately before onPointerUp (ending slide)
-  const uncommittedValuesRef = useRef<number[] | null>(null);
+  const valueOptions = useMemo<SliderValueOptions>(
+    () => ({ min, max, step, allowedValues, minStepsBetweenThumbs, dir }),
+    [min, max, step, allowedValues, minStepsBetweenThumbs, dir],
+  );
 
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false); // actual active state regardless of disabled/readOnly
@@ -114,123 +115,85 @@ function useSliderState({
   const [focusVisibleThumbIndex, setFocusVisibleThumbIndex] = useState<number | null>(null);
   const pointerInteractingRef = useRef(false);
 
-  const updateValues = useCallback(
-    (value: number, atIndex: number, options?: { commit?: boolean }) => {
-      const nextValue = (() => {
-        if (allowedValues && allowedValues.length > 0)
-          return getClosestAllowedValue(value, allowedValues);
+  const applyValues = useCallback(
+    (nextValues: number[], changedIndex: number) => {
+      valuesRef.current = nextValues;
+      valueIndexToChangeRef.current = changedIndex;
 
-        const decimalCount = getDecimalCount(step);
-        const snapToStep = roundValue(Math.round((value - min) / step) * step + min, decimalCount);
+      // Update activeThumbIndex when thumbs cross over during drag
+      // This ensures only one value indicator is shown
+      if (isDragging || isPointerDown) {
+        setActiveThumbIndex(changedIndex);
+      }
 
-        return clamp(snapToStep, [min, max]);
-      })();
+      // Only update openThumbIndex during actual drag — setting it on a
+      // track click (isPointerDown && !isDragging) causes hover-mode
+      // indicator to flash because openThumbIndex triggers visibility.
+      if (isDragging) {
+        setOpenThumbIndex(changedIndex);
+      }
 
-      setValues((prevValues) => {
-        const nextValues = getNextSortedValues(prevValues, nextValue, atIndex);
+      setValues(nextValues);
+      onValuesChange?.(nextValues);
 
-        if (
-          (!allowedValues || allowedValues.length === 0) &&
-          hasMinStepsBetweenValues(nextValues, minStepsBetweenThumbs * step) === false
-        ) {
-          return prevValues;
-        }
-
-        const hasChanged = nextValues.some((val, index) => val !== prevValues[index]);
-
-        if (!hasChanged) return prevValues;
-
-        const newIndex = nextValues.indexOf(nextValue);
-        valueIndexToChangeRef.current = newIndex;
-
-        // Update activeThumbIndex when thumbs cross over during drag
-        // This ensures only one value indicator is shown
-        if (isDragging || isPointerDown) {
-          setActiveThumbIndex(newIndex);
-        }
-        // Only update openThumbIndex during actual drag — setting it on a
-        // track click (isPointerDown && !isDragging) causes hover-mode
-        // indicator to flash because openThumbIndex triggers visibility.
-        if (isDragging) {
-          setOpenThumbIndex(newIndex);
-        }
-
-        if (options?.commit) {
-          uncommittedValuesRef.current = null;
-          onValuesCommit?.(nextValues);
-        } else {
-          uncommittedValuesRef.current = nextValues;
-        }
-
-        thumbRefsMap.current.get(valueIndexToChangeRef.current)?.focus({
-          focusVisible: !pointerInteractingRef.current,
-        } as FocusOptions);
-
-        return nextValues;
-      });
+      thumbRefsMap.current.get(changedIndex)?.focus({
+        focusVisible: !pointerInteractingRef.current,
+      } as FocusOptions);
     },
-    [
-      min,
-      max,
-      step,
-      allowedValues,
-      minStepsBetweenThumbs,
-      setValues,
-      onValuesCommit,
-      isDragging,
-      isPointerDown,
-    ],
+    [setValues, onValuesChange, isDragging, isPointerDown],
   );
 
-  const getValueFromPointer = useCallback(
+  const latestRef = useRef({ valueOptions, applyValues, onValuesCommit });
+  latestRef.current = { valueOptions, applyValues, onValuesCommit };
+
+  const [drag] = useState(() =>
+    createSliderDrag(
+      {
+        values: () => valuesRef.current,
+        setValues: (nextValues, changedIndex) =>
+          latestRef.current.applyValues(nextValues, changedIndex),
+        commit: (nextValues) => latestRef.current.onValuesCommit?.(nextValues),
+      },
+      () => latestRef.current.valueOptions,
+    ),
+  );
+
+  const updateValues = useCallback(
+    (value: number, atIndex: number, options?: { commit?: boolean }) => {
+      const change = setSliderValueAt(valuesRef.current, value, atIndex, valueOptions);
+      if (!change) return;
+
+      applyValues(change.values, change.index);
+      if (!options?.commit) return;
+
+      drag.markCommitted();
+      onValuesCommit?.(change.values);
+    },
+    [valueOptions, applyValues, onValuesCommit, drag],
+  );
+
+  const getRatioFromPointer = useCallback(
     (pointerPosition: number) => {
       const rect = rectRef.current ?? rootEl?.getBoundingClientRect();
-      if (!rect) return min;
+      if (!rect) return dir === "rtl" ? 1 : 0;
 
       rectRef.current = rect;
 
-      return linearScale(
-        [0, rect.width],
-        dir === "ltr" ? [min, max] : [max, min],
-      )(pointerPosition - rect.left);
+      return rect.width ? (pointerPosition - rect.left) / rect.width : 0;
     },
-    [min, max, dir, rootEl],
+    [dir, rootEl],
   );
 
-  /**
-   * finds the closest thumb to 'value' and updates that thumb
-   */
-  const handleSlideStart = useCallback(
-    (value: number) => {
-      updateValues(value, getClosestValueIndex(values, value));
-    },
-    [values, updateValues],
+  const getClosestThumbIndex = useCallback(
+    (ratio: number) =>
+      nearestSliderValueIndex(valuesRef.current, sliderValueAtRatio(ratio, valueOptions)),
+    [valueOptions],
   );
 
-  /**
-   * updates the thumb that has been being moved
-   */
-  const handleSlideMove = useCallback(
-    (value: number) => {
-      updateValues(value, valueIndexToChangeRef.current);
-    },
-    [updateValues],
-  );
-
-  /**
-   * when sliding ends, call onValuesCommit if there are uncommitted changes
-   */
   const handleSlideEnd = useCallback(() => {
-    if (uncommittedValuesRef.current) {
-      const valuesToCommit = uncommittedValuesRef.current;
-
-      uncommittedValuesRef.current = null;
-
-      onValuesCommit?.(valuesToCommit);
-    }
-
+    drag.end();
     rectRef.current = undefined;
-  }, [onValuesCommit]);
+  }, [drag]);
 
   /**
    * Sets the first thumb to the start position (min or first allowedValue)
@@ -245,8 +208,8 @@ function useSliderState({
    */
   const setToEnd = useCallback(() => {
     const targetValue = allowedValues?.[allowedValues.length - 1] ?? max;
-    updateValues(targetValue, values.length - 1, { commit: true });
-  }, [allowedValues, max, values.length, updateValues]);
+    updateValues(targetValue, valuesRef.current.length - 1, { commit: true });
+  }, [allowedValues, max, updateValues]);
 
   /**
    * Adjusts the value at the given index by step * multiplier * direction
@@ -256,24 +219,13 @@ function useSliderState({
    */
   const adjustValueByStep = useCallback(
     (atIndex: number, direction: 1 | -1, multiplier = 1) => {
-      const currentValue = values[atIndex] ?? min;
+      const currentValue = valuesRef.current[atIndex] ?? min;
 
-      if (allowedValues && allowedValues.length > 0) {
-        let nextValue = currentValue;
-
-        for (let i = 0; i < Math.abs(multiplier); i++) {
-          const next = getNextAllowedValue(nextValue, direction, allowedValues);
-          if (next === null) break;
-
-          nextValue = next;
-        }
-
-        updateValues(nextValue, atIndex, { commit: true });
-      } else {
-        updateValues(currentValue + step * multiplier * direction, atIndex, { commit: true });
-      }
+      updateValues(stepSliderValue(currentValue, direction, multiplier, valueOptions), atIndex, {
+        commit: true,
+      });
     },
-    [values, allowedValues, min, step, updateValues],
+    [min, valueOptions, updateValues],
   );
 
   useEffect(() => {
@@ -297,8 +249,8 @@ function useSliderState({
     step,
     allowedValues,
     values,
-    setValues,
     updateValues,
+    drag,
     valueIndexToChangeRef,
     valuesBeforeSlideStartRef,
     dragTimerRef,
@@ -324,10 +276,9 @@ function useSliderState({
     setFocusVisibleThumbIndex,
     pointerInteractingRef,
 
-    getValueFromPointer,
+    getRatioFromPointer,
+    getClosestThumbIndex,
 
-    handleSlideStart,
-    handleSlideMove,
     handleSlideEnd,
 
     setToStart,
@@ -410,11 +361,13 @@ export function useSlider({
 
   const visibleIndicatorIndices = useMemo(() => {
     const indices = new Set<number>();
+
     for (let i = 0; i < api.values.length; i++) {
       if (api.focusVisibleThumbIndex === i) {
         indices.add(i);
         continue;
       }
+
       switch (resolvedTrigger) {
         case "hover":
           if (
@@ -423,14 +376,17 @@ export function useSlider({
           ) {
             indices.add(i);
           }
+
           break;
         case "active":
           if (api.isDragging && api.valueIndexToChangeRef.current === i) {
             indices.add(i);
           }
+
           break;
       }
     }
+
     return indices;
   }, [
     api.values.length,
@@ -445,9 +401,11 @@ export function useSlider({
 
     api.setShownIndicators((prev) => {
       const next = new Set(prev);
+
       for (const index of visibleIndicatorIndices) {
         next.add(index);
       }
+
       return next.size === prev.size ? prev : next;
     });
   }, [visibleIndicatorIndices, api.setShownIndicators]);
@@ -508,14 +466,13 @@ export function useSlider({
             // target is thumb
             event.target.focus({ focusVisible: false } as FocusOptions);
 
-            const thumbIndex = getClosestValueIndex(
-              api.values,
-              api.getValueFromPointer(event.clientX),
-            );
+            const ratio = api.getRatioFromPointer(event.clientX);
+            const thumbIndex = api.getClosestThumbIndex(ratio);
             api.valueIndexToChangeRef.current = thumbIndex;
 
             if (readOnly) return;
 
+            api.drag.begin(ratio, thumbIndex);
             api.setIsDragging(true);
             api.setActiveThumbIndex(thumbIndex);
             return;
@@ -525,10 +482,8 @@ export function useSlider({
 
           if (readOnly) {
             // focus closest thumb
-            const closestIndex = getClosestValueIndex(
-              api.values,
-              api.getValueFromPointer(event.clientX),
-            );
+            const closestIndex = api.getClosestThumbIndex(api.getRatioFromPointer(event.clientX));
+
             api.thumbRefsMap.current
               .get(closestIndex)
               ?.focus({ focusVisible: false } as FocusOptions);
@@ -540,15 +495,16 @@ export function useSlider({
           api.pointerDownPosition.current = event.clientX;
 
           // Immediately determine which thumb will be affected
-          const valueAtPointer = api.getValueFromPointer(event.clientX);
-          const closestIndex = getClosestValueIndex(api.values, valueAtPointer);
+          const ratioAtPointer = api.getRatioFromPointer(event.clientX);
+          const closestIndex = api.drag.begin(ratioAtPointer) ?? 0;
           api.valueIndexToChangeRef.current = closestIndex;
           api.setActiveThumbIndex(closestIndex);
 
           // defer drag start to see if it's a slide or a click
           api.dragTimerRef.current = setTimeout(() => {
+            api.dragTimerRef.current = null;
             api.setIsDragging(true);
-            api.handleSlideStart(valueAtPointer);
+            api.drag.update(ratioAtPointer);
           }, dragStartDelayInMilliseconds);
         },
         onPointerMove: (event) => {
@@ -565,16 +521,10 @@ export function useSlider({
             // if we had a drag timer running, clear it and start dragging immediately
             clearTimeout(api.dragTimerRef.current);
             api.dragTimerRef.current = null;
-
-            // The activeThumbIndex was already set in pointerDown
-            // Just verify valueIndexToChangeRef matches
-            if (api.activeThumbIndex !== null) {
-              api.valueIndexToChangeRef.current = api.activeThumbIndex;
-            }
           }
 
           // moves the thumb being dragged
-          api.handleSlideMove(api.getValueFromPointer(event.clientX));
+          api.drag.update(api.getRatioFromPointer(event.clientX));
         },
         onPointerUp: (event) => {
           api.setIsActive(false);
@@ -589,8 +539,10 @@ export function useSlider({
           // This prevents flicker when transitioning from drag to hover
           if (api.isDragging && event.clientX !== undefined && api.activeThumbIndex !== null) {
             const thumbElement = api.thumbRefsMap.current.get(api.activeThumbIndex);
+
             if (thumbElement) {
               const rect = thumbElement.getBoundingClientRect();
+
               const isOverThumb =
                 event.clientX >= rect.left &&
                 event.clientX <= rect.right &&
@@ -614,10 +566,7 @@ export function useSlider({
             api.dragTimerRef.current = null;
 
             // update immediately to where pointer was down since slide didn't start
-            const valueAtPointer = api.getValueFromPointer(api.pointerDownPosition.current);
-            const closestIndex = getClosestValueIndex(api.values, valueAtPointer);
-
-            api.updateValues(valueAtPointer, closestIndex, { commit: true });
+            api.drag.update(api.getRatioFromPointer(api.pointerDownPosition.current));
           }
 
           api.handleSlideEnd();
@@ -704,10 +653,10 @@ export function useSlider({
       api.activeThumbIndex,
       api.adjustValueByStep,
       api.dir,
-      api.getValueFromPointer,
+      api.drag,
+      api.getClosestThumbIndex,
+      api.getRatioFromPointer,
       api.handleSlideEnd,
-      api.handleSlideMove,
-      api.handleSlideStart,
       api.isDragging,
       api.setActiveThumbIndex,
       api.setFocusVisibleThumbIndex,
@@ -719,7 +668,6 @@ export function useSlider({
       api.setToEnd,
       api.setToStart,
       api.thumbRefsMap,
-      api.updateValues,
       api.values,
       disabled,
       dragStartDelayInMilliseconds,
@@ -731,9 +679,7 @@ export function useSlider({
   );
 
   const rangeProps = useMemo(() => {
-    const percentages = api.values.map((value) =>
-      convertValueToPercentage(value, api.min, api.max),
-    );
+    const percentages = api.values.map((value) => sliderPercent(value, api.min, api.max));
 
     const offsetStart = api.values.length > 1 ? Math.min(...percentages) : 0;
     const offsetEnd = 100 - Math.max(...percentages);
@@ -752,7 +698,7 @@ export function useSlider({
       const value = api.values[index];
       if (value === undefined) return elementProps({});
 
-      const percent = convertValueToPercentage(value, api.min, api.max);
+      const percent = sliderPercent(value, api.min, api.max);
 
       const thumbInBoundsOffset = getThumbInBoundsOffset(
         api.firstThumbSize?.width ?? 0,
@@ -796,12 +742,14 @@ export function useSlider({
           // pointer interactions — state updates are batched and may not
           // be flushed when focus fires synchronously from .focus() calls
           if (api.pointerInteractingRef.current) return;
+
           if (isFocusVisibleSupported && event.target.matches(":focus-visible")) {
             api.setFocusVisibleThumbIndex(index);
           }
         },
         onBlur: () => {
           api.pointerInteractingRef.current = false;
+
           if (api.focusVisibleThumbIndex === index) {
             api.setFocusVisibleThumbIndex(null);
           }
@@ -874,7 +822,7 @@ export function useSlider({
 
   const getTickProps = useCallback(
     (value: number) => {
-      const percent = convertValueToPercentage(value, api.min, api.max);
+      const percent = sliderPercent(value, api.min, api.max);
 
       const thumbInBoundsOffset = getThumbInBoundsOffset(
         api.firstThumbSize?.width ?? 0,
@@ -895,7 +843,7 @@ export function useSlider({
 
   const getMarkerProps = useCallback(
     (value: number) => {
-      const percent = convertValueToPercentage(value, api.min, api.max);
+      const percent = sliderPercent(value, api.min, api.max);
 
       const isEnd = value === api.min ? "start" : value === api.max ? "end" : false;
 
@@ -928,7 +876,7 @@ export function useSlider({
           rootRef: () => {},
         };
 
-      const percent = convertValueToPercentage(value, api.min, api.max);
+      const percent = sliderPercent(value, api.min, api.max);
 
       const indicatorWidth = api.valueIndicatorRootSizes.get(index)?.width ?? 0;
       const trackWidth = api.rootSize?.width ?? 0;
