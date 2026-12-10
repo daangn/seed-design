@@ -432,6 +432,33 @@ describe("Select", () => {
     expect(calls).toEqual(["open:true:trigger", "trigger", "open:false:dismiss"]);
   });
 
+  it("remounts the native overlay closed by a close request so it shows again on reopen", async () => {
+    const calls: string[] = [];
+    render(<TestSelect calls={calls} positionerProps={{ container: "window" }} />);
+    const overlay = query("overlay");
+
+    fireEvent.tap(query(".trigger"));
+    await flush();
+    fireNativeEvent(overlay, "requestclose");
+    await flush();
+
+    const remounted = query("overlay");
+    expect(remounted).not.toBe(overlay);
+    expect(remounted).toHaveAttribute("visible", "false");
+
+    fireEvent.tap(query(".trigger"));
+    await flush();
+    expect(query("overlay")).toBe(remounted);
+    expect(remounted).toHaveAttribute("visible", "true");
+    expect(calls).toEqual([
+      "open:true:trigger",
+      "trigger",
+      "open:false:dismiss",
+      "open:true:trigger",
+      "trigger",
+    ]);
+  });
+
   it("ignores the overlay dismissal sent before an overlayLevel layer is shown", () => {
     const calls: string[] = [];
     render(

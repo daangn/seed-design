@@ -270,6 +270,9 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
   // iOS는 overlayLevel을 지정해 mount하면 표시 전에 binddismissoverlay를 한 번 보냅니다. 표시된 뒤의
   // 닫힘만 "dismiss"로 처리합니다. OverlayView처럼 mount 때의 overlayLevel을 기준으로 삼습니다.
   const shownRef = React.useRef(overlayLevel === undefined);
+  // Android dismisses the native overlay itself on back press, and the same `<overlay>` element is
+  // not shown again when `visible` turns true. Remount it after that close.
+  const [overlayKey, setOverlayKey] = React.useState(0);
   const handleLayerRef = React.useCallback(
     (node: NodesRef | null) => {
       layerRef.current = node;
@@ -308,8 +311,10 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
       "background only";
       overlayEvents?.bindrequestclose?.(event);
       setOpen(false, { reason: "dismiss", event });
+      finishClose(true);
+      setOverlayKey((key) => key + 1);
     },
-    [setOpen, overlayEvents?.bindrequestclose],
+    [finishClose, setOpen, overlayEvents?.bindrequestclose],
   );
 
   const triggerProxyStyle: CSSProperties | null =
@@ -337,6 +342,7 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
   return (
     <OverlaySafeAreaProvider container={container}>
       <OverlayView
+        key={overlayKey}
         container={container}
         overlayLevel={overlayLevel}
         overlayViewProps={container ? overlayLayerProps : overlayViewProps}
