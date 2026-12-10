@@ -15,7 +15,7 @@ import {
   type SheetViewProps,
   useSheetContext,
 } from "./engine";
-import type { IntrinsicElements } from "@lynx-js/types";
+import type { BaseEvent, IntrinsicElements, OverlayProps } from "@lynx-js/types";
 import { useBottomSheetCloseButton } from "./useBottomSheetCloseButton.js";
 import {
   BottomSheetProvider,
@@ -92,6 +92,7 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
       onAnimationEnd,
       onOpen,
       skipAnimation = false,
+      forceMount = false,
       children,
       ...sheetProps
     } = props;
@@ -153,13 +154,14 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
       onAnimationEnd?.(false);
     });
     const context = React.useMemo<Omit<UseBottomSheetContext, "layerSize">>(
-      () => ({ rootRef, skipAnimation, setOpen }),
-      [rootRef, skipAnimation, setOpen],
+      () => ({ rootRef, skipAnimation, forceMount, setOpen }),
+      [rootRef, skipAnimation, forceMount, setOpen],
     );
 
     return (
       <SheetRoot
         {...sheetProps}
+        forceMount={forceMount}
         ref={engineRef}
         show={open}
         defaultShow={defaultOpen}
@@ -257,12 +259,37 @@ export interface BottomSheetPositionerProps extends SheetViewProps {}
 /**
  * lynx-ui `SheetView`입니다. `container`를 지정하면 `SheetView`가 레이어를 `position: relative`로
  * 바꾸므로, overlay 레이어를 채우도록 너비와 높이를 `100%`로 맞춥니다.
+ * native overlay가 닫힘을 요청하면(Android 뒤로 가기) Backdrop의 `clickToClose`와 관계없이 `"dismiss"`
+ * reason으로 닫습니다. native가 overlay를 이미 닫았기 때문입니다.
  */
 export function BottomSheetPositioner(props: BottomSheetPositionerProps): React.ReactElement {
-  const { container, style, ...viewProps } = props;
+  const { container, style, nativeProps, ...viewProps } = props;
+  const { forceMount, setOpen } = useBottomSheetContext();
+  // Android dismisses the native overlay itself on back press and only sends `requestclose`. That
+  // `<overlay>` does not show again, so a layer kept mounted by `forceMount` gets a new one.
+  const [overlayKey, setOverlayKey] = React.useState(0);
+  const bindrequestclose = (nativeProps as OverlayProps | undefined)?.bindrequestclose;
+  const handleRequestClose = useMemoizedFn((event: BaseEvent) => {
+    "background only";
+    bindrequestclose?.(event);
+    setOpen(false, { reason: "dismiss" });
+    if (forceMount) setOverlayKey((key) => key + 1);
+  });
   const positionerStyle = container ? { width: "100%", height: "100%", ...style } : style;
+  const overlayProps: ViewProps & Pick<OverlayProps, "bindrequestclose"> = {
+    ...(nativeProps as ViewProps | undefined),
+    bindrequestclose: handleRequestClose,
+  };
 
-  return <SheetView {...viewProps} container={container} style={positionerStyle} />;
+  return (
+    <SheetView
+      {...viewProps}
+      key={overlayKey}
+      container={container}
+      style={positionerStyle}
+      nativeProps={container ? overlayProps : nativeProps}
+    />
+  );
 }
 BottomSheetPositioner.displayName = "BottomSheetPositioner";
 

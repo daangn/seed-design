@@ -39,7 +39,9 @@ const sheetMocks = rs.hoisted(() => {
 rs.mock("./engine", () => {
   const { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState } =
     actualReactLynx;
-  const MockSheetContext = createContext({ layerSize: {}, mounted: false });
+  // 엔진처럼 측정 전 레이어 크기는 같은 객체로 유지한다.
+  const layerSize = {};
+  const MockSheetContext = createContext({ layerSize, mounted: false });
 
   const SheetRoot = forwardRef<
     unknown,
@@ -68,7 +70,7 @@ rs.mock("./engine", () => {
     };
     useImperativeHandle(ref, () => sheetMocks.rootRef);
     return (
-      <MockSheetContext.Provider value={{ layerSize: {}, mounted }}>
+      <MockSheetContext.Provider value={{ layerSize, mounted }}>
         {props.children}
       </MockSheetContext.Provider>
     );
@@ -109,6 +111,14 @@ function tap(label: HTMLElement) {
   const target = label.parentElement;
   if (!target) throw new Error("Expected a tappable parent element.");
   fireEvent.tap(target);
+}
+
+function requestClose() {
+  const nativeProps = sheetMocks.viewProps.at(-1)?.nativeProps as
+    | { bindrequestclose?: (event: unknown) => void }
+    | undefined;
+  if (!nativeProps?.bindrequestclose) throw new Error("Expected a close request handler.");
+  nativeProps.bindrequestclose({});
 }
 
 function recordOpenChange() {
@@ -386,6 +396,34 @@ describe("BottomSheet", () => {
       style: { width: "80%", height: "100%" },
     });
     expect(viewLayer?.style).toEqual({ top: "0px" });
+  });
+  it("closes with the dismiss reason on a native overlay close request without clickToClose", () => {
+    const onOpenChange = recordOpenChange();
+    const bindrequestclose = rs.fn(() => sheetMocks.calls.push("bindrequestclose"));
+    render(
+      <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
+        <BottomSheet.Positioner container="window" nativeProps={{ bindrequestclose }}>
+          <BottomSheet.Backdrop clickToClose={false} />
+        </BottomSheet.Positioner>
+      </BottomSheet.Root>,
+    );
+
+    act(() => requestClose());
+
+    expect(sheetMocks.calls).toEqual(["bindrequestclose", "close", "onOpenChange:false:dismiss"]);
+  });
+
+  it("only reports a native overlay close request when open is controlled", () => {
+    const onOpenChange = recordOpenChange();
+    render(
+      <BottomSheet.Root open onOpenChange={onOpenChange}>
+        <BottomSheet.Positioner container="window" />
+      </BottomSheet.Root>,
+    );
+
+    act(() => requestClose());
+
+    expect(sheetMocks.calls).toEqual(["onOpenChange:false:dismiss"]);
   });
 });
 
