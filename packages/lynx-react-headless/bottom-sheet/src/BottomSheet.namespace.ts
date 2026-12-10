@@ -7,6 +7,7 @@ export {
   BottomSheetHandle as Handle,
   BottomSheetCloseButton as CloseButton,
 } from "./BottomSheet.jsx";
+
 export type {
   BottomSheetRootProps as RootProps,
   BottomSheetRootRef as RootRef,

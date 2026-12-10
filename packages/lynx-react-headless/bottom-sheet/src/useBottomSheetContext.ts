@@ -46,8 +46,10 @@ export function useBottomSheetContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseBottomSheetContext | null : UseBottomSheetContext {
   const context = useContext(BottomSheetContext);
+
   if (!context && strict) {
     throw new Error("useBottomSheetContext must be used within a BottomSheetRoot");
   }
+
   return context as UseBottomSheetContext;
 }
