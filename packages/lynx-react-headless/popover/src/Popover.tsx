@@ -13,7 +13,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
-import { normalizePositioning } from "@seed-design/headless-core";
+import { createMeasureSession, normalizePositioning } from "@seed-design/headless-core";
+import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { usePopover, type UsePopoverProps } from "./usePopover.js";
@@ -412,7 +413,14 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     resetPosition,
   } = api;
 
-  const measurementVersionRef = React.useRef(0);
+  const [measureSession] = React.useState(() =>
+    createMeasureSession({
+      requestFrame: scheduleFrame,
+      isActive: () => isOpenRef.current,
+      getEpoch: () => openEpochRef.current,
+    }),
+  );
+
   // Without a Provider, per-frame tracking re-measures the safe area only when the root size changes.
   const boundaryRef = React.useRef<FloatingBoundary | null>(null);
   const intrinsicWidthRef = React.useRef<number | null>(null);
@@ -434,20 +442,11 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     const contentNode = contentNodeRef.current;
     const config = measurementConfigRef.current;
     if (!open || !contentNode) return;
-    const version = ++measurementVersionRef.current;
 
-    try {
+    // Every config change also invalidates this session, so a current result has the current config.
+    await measureSession.run(async (isCurrent) => {
       const rect = await getRectByRef({ current: contentNode }, true);
-
-      if (
-        version !== measurementVersionRef.current ||
-        !isOpenRef.current ||
-        openEpoch !== openEpochRef.current ||
-        config !== measurementConfigRef.current
-      ) {
-        return;
-      }
-
+      if (!isCurrent()) return;
       if (intrinsicWidthRef.current === null) intrinsicWidthRef.current = rect.width;
 
       setIntrinsicSize((current) => {
@@ -464,12 +463,10 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
 
         return { width, height: rect.height, epoch: openEpoch, config };
       });
-    } catch {
-      // A native ref can disappear while an async selector query is in flight.
-    }
-  }, [isOpenRef, open, openEpoch, openEpochRef]);
+    });
+  }, [measureSession, open, openEpoch]);
 
-  /** 위치가 아직 움직일 수 있으면 `true`를 반환합니다. 측정할 수 없었으면 `false`입니다. */
+  /** 위치가 아직 움직일 수 있으면 `true`를 반환합니다. 측정할 준비가 되지 않았으면 `false`입니다. */
   const measurePosition = React.useCallback(async (): Promise<boolean> => {
     "background only";
     const referenceNode = anchorRef.current ?? triggerRef.current;
@@ -486,15 +483,11 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       return false;
     }
 
-    const version = ++measurementVersionRef.current;
+    // The current epoch stays unpositioned and therefore hidden when a measurement is discarded.
+    const moving = await measureSession.run(async (isMeasurementCurrent) => {
+      const isCurrent = () =>
+        isMeasurementCurrent() && currentPositionRevision === positionRevisionRef.current;
 
-    const isCurrent = () =>
-      version === measurementVersionRef.current &&
-      isOpenRef.current &&
-      openEpoch === openEpochRef.current &&
-      currentPositionRevision === positionRevisionRef.current;
-
-    try {
       const [reference, root, layer, legacyBoundary] = await Promise.all([
         measureReferenceRect(referenceNode),
         measureRootRect(),
@@ -541,11 +534,10 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       const previous = positionStore.getSnapshot();
       setPosition(nextPosition, reference, root, layer);
       return positionStore.getSnapshot() !== previous;
-    } catch {
-      // A native ref can disappear while an async selector query is in flight.
-      // The current epoch stays unpositioned and therefore hidden.
-      return false;
-    }
+    });
+
+    // A discarded or failed measurement may still be followed by movement, so keep tracking.
+    return moving ?? true;
   }, [
     anchorRef,
     arrowPadding,
@@ -553,11 +545,10 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     flip,
     gutter,
     intrinsicSize,
-    isOpenRef,
     layerRef,
+    measureSession,
     open,
     openEpoch,
-    openEpochRef,
     overflowPadding,
     placement,
     positionRevisionRef,
@@ -572,25 +563,26 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
 
   React.useEffect(() => {
     "background only";
-    measurementVersionRef.current += 1;
+    measureSession.invalidate();
     intrinsicWidthRef.current = null;
     boundaryRef.current = null;
     setWidthConstraint(null);
     setIntrinsicSize(null);
     resetPosition();
-  }, [openEpoch, resetPosition]);
+  }, [measureSession, openEpoch, resetPosition]);
 
   React.useEffect(() => {
     "background only";
     if (areStylesEqual(configuredStyleRef.current, style)) return;
-    measurementVersionRef.current += 1;
+    measureSession.invalidate();
     intrinsicWidthRef.current = null;
     measurementConfigRef.current += 1;
     configuredStyleRef.current = style;
     setWidthConstraint(null);
     setIntrinsicSize(null);
     resetPosition();
-  }, [resetPosition, style]);
+  }, [measureSession, resetPosition, style]);
+
   const hasIntrinsicSize =
     intrinsicSize?.epoch === openEpoch && intrinsicSize.config === measurementConfigRef.current;
   React.useEffect(() => {
@@ -644,11 +636,16 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
 
     return () => {
       disposed = true;
-      measurementVersionRef.current += 1;
+      measureSession.invalidate();
       if (positionTrackerRef.current === resumeTracking) positionTrackerRef.current = null;
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [isOpenRef, open, openEpoch, measurePosition, positionTrackerRef]);
+  }, [isOpenRef, measureSession, open, openEpoch, measurePosition, positionTrackerRef]);
+
+  React.useEffect(() => {
+    "background only";
+    return () => measureSession.dispose();
+  }, [measureSession]);
 
   const popover = getPopoverInstance(api);
 
@@ -662,13 +659,13 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     (node: NodesRef | null) => {
       // ReactLynx may reapply the ref to the same element, so invalidate only on attach or detach.
       if ((node === null) !== (contentNodeRef.current === null)) {
-        measurementVersionRef.current += 1;
+        measureSession.invalidate();
       }
 
       contentNodeRef.current = node;
       assignNodeRef(ref, node);
     },
-    [ref],
+    [measureSession, ref],
   );
   // 조상 스크롤은 기준 요소의 layoutchange를 보내지 않으므로, 페이지 터치로 추적을 다시 시작합니다.
   const handleGlobalTouchStart = React.useCallback<GlobalTouchHandler>(
@@ -705,7 +702,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       const nextSize = getLayoutSize(event);
 
       if (nextSize && open) {
-        measurementVersionRef.current += 1;
+        measureSession.invalidate();
         if (intrinsicWidthRef.current === null) intrinsicWidthRef.current = nextSize.width;
 
         setIntrinsicSize((current) => {
@@ -731,7 +728,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       positionTrackerRef.current?.();
       bindlayoutchange?.(event);
     },
-    [bindlayoutchange, open, openEpoch, positionTrackerRef],
+    [bindlayoutchange, measureSession, open, openEpoch, positionTrackerRef],
   );
 
   return (

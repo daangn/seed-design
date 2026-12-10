@@ -18,6 +18,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { createMeasureSession } from "@seed-design/headless-core";
+import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
@@ -419,7 +421,13 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
     resetPosition,
     finishClose,
   } = useMenuContext();
-  const measurementVersionRef = React.useRef(0);
+  const [measureSession] = React.useState(() =>
+    createMeasureSession({
+      requestFrame: scheduleFrame,
+      isActive: () => isOpenRef.current,
+      getEpoch: () => openEpochRef.current,
+    }),
+  );
   const intrinsicWidthRef = React.useRef<number | null>(null);
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
@@ -449,12 +457,8 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
     ) {
       return;
     }
-    const version = ++measurementVersionRef.current;
-    const isCurrent = () =>
-      version === measurementVersionRef.current &&
-      isOpenRef.current &&
-      openEpoch === openEpochRef.current;
-    try {
+    // The current epoch stays unpositioned and therefore hidden when a measurement is discarded.
+    await measureSession.run(async (isCurrent) => {
       const [reference, root, layer, trigger, legacyBoundary] = await Promise.all([
         measureReferenceRect(referenceNode),
         measureRootRect(),
@@ -493,20 +497,16 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
         return;
       }
       setPosition(nextPosition, layer, trigger);
-    } catch {
-      // A native ref can disappear while an async selector query is in flight.
-      // The current epoch stays unpositioned and therefore hidden.
-    }
+    });
   }, [
     anchorRef,
     gutter,
     intrinsicSize,
-    isOpenRef,
     layerRef,
     matchReferenceWidth,
+    measureSession,
     open,
     openEpoch,
-    openEpochRef,
     overflowPadding,
     placement,
     resetPosition,
@@ -519,17 +519,17 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
 
   React.useEffect(() => {
     "background only";
-    measurementVersionRef.current += 1;
+    measureSession.invalidate();
     setWidthConstraint(null);
     resetPosition();
     // 닫힘 전환 중에 다시 열면 layout이 바뀌지 않아 bindlayoutchange가 오지 않으므로 이전 크기를 이어 씁니다.
     setIntrinsicSize((current) => (current ? { ...current, epoch: openEpoch } : current));
-  }, [openEpoch, resetPosition]);
+  }, [measureSession, openEpoch, resetPosition]);
   React.useEffect(() => {
     "background only";
     if (areStylesEqual(configuredStyleRef.current, style)) return;
     configuredStyleRef.current = style;
-    measurementVersionRef.current += 1;
+    measureSession.invalidate();
     intrinsicWidthRef.current = null;
     measurementConfigRef.current += 1;
     setWidthConstraint(null);
@@ -537,11 +537,15 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
       current ? { ...current, config: measurementConfigRef.current } : current,
     );
     resetPosition();
-  }, [resetPosition, style]);
+  }, [measureSession, resetPosition, style]);
   React.useEffect(() => {
     "background only";
     if (open) void measurePosition();
   }, [open, measurePosition]);
+  React.useEffect(() => {
+    "background only";
+    return () => measureSession.dispose();
+  }, [measureSession]);
   React.useEffect(() => {
     "background only";
     if (open || !mounted) return;
@@ -556,12 +560,12 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
     (node: NodesRef | null) => {
       // ReactLynx가 같은 요소의 ref를 다시 적용할 수 있어, 요소가 붙거나 떨어질 때만 측정을 무효화합니다.
       if ((node === null) !== (contentNodeRef.current === null)) {
-        measurementVersionRef.current += 1;
+        measureSession.invalidate();
       }
       contentNodeRef.current = node;
       assignNodeRef(ref, node);
     },
-    [ref],
+    [measureSession, ref],
   );
   const handleLayoutChange = React.useCallback<LayoutHandler>(
     (event) => {

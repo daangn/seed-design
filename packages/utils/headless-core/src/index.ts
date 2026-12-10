@@ -20,6 +20,13 @@ export {
 export { inheritField, type FieldStateInput } from "./field";
 
 export {
+  createMeasureSession,
+  type MeasureSession,
+  type MeasureSessionOptions,
+  type ScheduleFrame,
+} from "./measureSession";
+
+export {
   accordionPrimitive,
   type AccordionItemSlotState,
   type AccordionPrimitiveOptions,
