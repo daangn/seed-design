@@ -395,25 +395,25 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
 
+  const liquidGlass = useLiquidGlass(glassEffect);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled: disabled || liquidGlass !== null,
+  });
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
 
-  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-  const liquidGlass = useLiquidGlass(glassEffect);
-
-  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
-    disabled: api.disabled,
-    scaleFeedback: liquidGlass === null,
-  });
+  const { itemProps } = api;
 
   if (
     process.env.NODE_ENV !== "production" &&
@@ -431,12 +431,11 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
         {
           disabled: api.disabled,
           selected: api.checked,
-          pressed,
+          pressed: api.pressed,
           flatten: false,
           "accessibility-label": accessibilityLabel || undefined,
         },
         scaleFeedbackTargetProps,
-        pressTriggerProps,
         itemProps,
         restProps,
         ref ? { ref } : {},

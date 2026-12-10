@@ -7,7 +7,16 @@ import type { UseSegmentedControlProps, UseSegmentedControlReturn } from "./useS
 
 // Internal module; not exported from the package entry point.
 
-export const segmentedControlParts = createLynxParts(segmentedControlPrimitive, {});
+export const segmentedControlParts = createLynxParts(segmentedControlPrimitive, {
+  item: {
+    press: {
+      onPress: ({ api, key }) => {
+        api.select(key);
+      },
+      order: "primitive-first",
+    },
+  },
+});
 
 // Key instance lookup on the stable `setValue` callback instead of attaching the instance to the
 // public return object, so spreading the result into a new Provider value still resolves it.
