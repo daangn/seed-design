@@ -1,10 +1,13 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 
 import { dataAttr, elementProps, inputProps, visuallyHidden } from "@seed-design/dom-utils";
+import { segmentedControlPrimitive } from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import * as dom from "./dom";
 import { useIsSSR } from "./useIsSSR";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface UseSegmentedControlStateProps {
   value?: string;
@@ -14,14 +17,24 @@ interface UseSegmentedControlStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useSegmentedControlState(props: UseSegmentedControlStateProps) {
-  const [value, setValue] = useControllableState<string | undefined>({
-    prop: props.value,
-    defaultProp: props.defaultValue,
-    onChange(nextValue) {
-      if (nextValue !== undefined) props.onValueChange?.(nextValue);
-    },
+function useSegmentedControlState(props: UseSegmentedControlStateProps & { disabled?: boolean }) {
+  const { state, api, instance } = usePrimitive(segmentedControlPrimitive, {
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    disabled: props.disabled,
   });
+
+  const { value } = state;
+
+  const setValue = useCallback<SetStateFn<string | undefined>>(
+    (next) => {
+      api.setValue(typeof next === "function" ? next(instance.get().value) : next);
+    },
+    [api, instance],
+  );
+
+  const { select } = api;
 
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
@@ -43,6 +56,7 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps) {
     },
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -83,6 +97,7 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
     refs,
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -188,10 +203,10 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
           value: itemProps.value,
 
           onChange(event) {
-            if (itemState.disabled) return;
+            if (itemDisabled) return;
 
             if (event.target.checked) {
-              setValue(itemProps.value);
+              select(itemProps.value);
             }
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));

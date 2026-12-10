@@ -1,6 +1,10 @@
 import * as React from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements } from "@lynx-js/types";
-import { useSegmentedControl, type UseSegmentedControlProps } from "./useSegmentedControl.js";
+import {
+  useCurrentSegmentedControlContext,
+  useSegmentedControlRoot,
+} from "./segmentedControlParts.js";
+import type { UseSegmentedControlProps, UseSegmentedControlReturn } from "./useSegmentedControl.js";
 import { SegmentedControlProvider } from "./useSegmentedControlContext.js";
 import {
   useSegmentedControlItem,
@@ -33,30 +37,63 @@ export const SegmentedControlRoot = React.forwardRef<unknown, SegmentedControlRo
       "accessibility-role-description": accessibilityRoleDescription,
       ...nativeProps
     } = props;
-    const api = useSegmentedControl({
-      value,
-      defaultValue,
-      onValueChange,
-      disabled,
-      "accessibility-element": accessibilityElement,
-      "accessibility-role-description": accessibilityRoleDescription,
-    });
+
+    const api = useSegmentedControlRoot(
+      {
+        value,
+        defaultValue,
+        onValueChange,
+        disabled,
+        "accessibility-element": accessibilityElement,
+        "accessibility-role-description": accessibilityRoleDescription,
+      },
+      false,
+    );
 
     return (
       <SegmentedControlProvider value={api}>
-        <view
-          {...api.rootProps}
-          {...nativeProps}
-          {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
-          style={{ ...api.rootProps.style, ...style }}
-        >
+        <SegmentedControlRootView api={api} nativeProps={nativeProps} viewRef={ref} style={style}>
           {children}
-        </view>
+        </SegmentedControlRootView>
       </SegmentedControlProvider>
     );
   },
 );
+
 SegmentedControlRoot.displayName = "SegmentedControlRoot";
+
+interface SegmentedControlRootViewProps {
+  api: UseSegmentedControlReturn;
+  nativeProps: ViewProps;
+  viewRef: unknown;
+  style: CSSProperties | undefined;
+  children: React.ReactNode;
+}
+
+/**
+ * Only this view subscribes to the selected value, so a selection change re-renders it for the
+ * geometry style without re-rendering the root, the Provider, or the items.
+ */
+function SegmentedControlRootView({
+  api,
+  nativeProps,
+  viewRef,
+  style,
+  children,
+}: SegmentedControlRootViewProps) {
+  const { rootProps } = useCurrentSegmentedControlContext(api);
+
+  return (
+    <view
+      {...rootProps}
+      {...nativeProps}
+      {...(viewRef ? { ref: viewRef as ViewProps["ref"] } : {})}
+      style={{ ...rootProps.style, ...style }}
+    >
+      {children}
+    </view>
+  );
+}
 
 export interface SegmentedControlItemProps
   extends UseSegmentedControlItemProps, Omit<ViewProps, keyof UseSegmentedControlItemProps> {}
@@ -84,6 +121,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
       "accessibility-traits": accessibilityTraits,
       ...nativeProps
     } = props;
+
     const api = useSegmentedControlItem({
       value,
       disabled,
@@ -96,6 +134,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
     });
+
     const {
       bindtouchstart: pressStart,
       bindtouchend: pressEnd,
@@ -129,4 +168,5 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
     );
   },
 );
+
 SegmentedControlItem.displayName = "SegmentedControlItem";
