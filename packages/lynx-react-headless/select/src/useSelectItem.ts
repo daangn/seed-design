@@ -3,13 +3,13 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useSyncExternalStore,
   type ForwardedRef,
   type ReactNode,
 } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
+import { selectParts } from "./selectParts.js";
 import { useSelectItemDependencies } from "./useSelectContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -100,13 +100,11 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
   } = props;
 
   const context = useSelectItemDependencies();
-  const { valueStore, registerItem, unregisterItem, selectValue } = context;
+  const { instance, registerItem, unregisterItem, selectValue } = context;
   const nodeRef = useRef<NodesRef | null>(null);
   const disabled = context.disabled || context.readOnly || disabledProp || readOnly;
 
-  const selected = useSyncExternalStore(valueStore.subscribe, () =>
-    valueStore.getSnapshot().includes(value),
-  );
+  const selected = selectParts.useSlotState("item", instance, value)?.selected ?? false;
 
   const textValue = textValueProp ?? (typeof label === "string" ? label : value);
 

@@ -15,11 +15,8 @@ import type {
   Rect,
   SafeAreaProbeNodes,
 } from "@seed-design/lynx-react-floating";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { selectParts } from "./selectParts.js";
 
 function isSameRect(previous: Rect | null, next: Rect | null): boolean {
   return (
@@ -185,10 +182,6 @@ export interface UseSelectReturn {
   openEpochRef: MutableRefObject<number>;
 }
 
-function isSameValue(a: string[], b: string[]) {
-  return a.length === b.length && a.every((entry, index) => entry === b[index]);
-}
-
 /**
  * @platform Lynx
  *
@@ -216,35 +209,38 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     formatValue,
   } = props;
 
-  const [value, setValueState] = useControllableState({
+  const { instance, api, state } = selectParts.useRoot({
     value: valueProp,
     defaultValue,
-    onChange: onValueChange,
+    onValueChange,
+    multiple,
+    open: openProp,
+    defaultOpen,
+    onOpenChange:
+      onOpenChange &&
+      // Every caller passes Lynx details, so the core details always carry `event`.
+      ((nextOpen, details) => onOpenChange(nextOpen, details as SelectOpenChangeDetails)),
+    disabled,
+    readOnly,
   });
 
+  const { value, open, mounted, openEpoch } = state;
   const valueStore = useValueStore(value);
-
-  const [open, setOpenState] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
-  });
-
   const [registry, setRegistry] = useState<ReadonlyMap<string, SelectItemEntry>>(() => new Map());
-  const [mounted, setMounted] = useState(open);
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
   const [position, setPositionState] = useState<Position | null>(null);
   const [layerRect, setLayerRect] = useState<Rect | null>(null);
   const [triggerRect, setTriggerRect] = useState<Rect | null>(null);
   const [triggerHandlers, setTriggerHandlers] = useState<SelectTriggerHandlers>({});
   const isOpenRef = useRef(open);
-  const openEpochRef = useRef(0);
+  const openEpochRef = useRef(openEpoch);
   const triggerRef = useRef<NodesRef | null>(null);
   const layerRef = useRef<NodesRef | null>(null);
   const safeAreaRef = useRef<SafeAreaProbeNodes>({ start: null, end: null });
 
-  if (open && !isOpenRef.current) openEpochRef.current += 1;
+  useState(() => selectParts.attachInstance(isOpenRef, instance));
   isOpenRef.current = open;
-  const openEpoch = openEpochRef.current;
+  openEpochRef.current = openEpoch;
   const positioned = positionedEpoch === openEpoch;
 
   const selectedItems = useMemo(
@@ -284,32 +280,32 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
 
   useEffect(() => {
     "background only";
-
-    if (open) {
-      setMounted(true);
-      return;
-    }
-
-    if (!positioned) setMounted(false);
-  }, [open, positioned]);
+    // Closing before the first position skips the exit transition.
+    if (!open && !positioned) api.unmount();
+  }, [api, open, positioned]);
 
   const setOpen = useCallback(
     (nextOpen: boolean, details: SelectOpenChangeDetails) => {
       "background only";
-      if (nextOpen && (disabled || readOnly)) return;
-      if (nextOpen === open) return;
-      setOpenState(nextOpen);
-      onOpenChange?.(nextOpen, details);
+      api.setOpen(nextOpen, details);
     },
-    [disabled, onOpenChange, open, readOnly, setOpenState],
+    [api],
   );
 
-  const finishClose = useCallback((immediate = false) => {
-    "background only";
-    if (!immediate && isOpenRef.current) return;
-    setMounted(false);
-    setPositionedEpoch(null);
-  }, []);
+  const finishClose = useCallback(
+    (immediate = false) => {
+      "background only";
+
+      if (immediate) {
+        api.unmount();
+        return;
+      }
+
+      if (instance.get().open) return;
+      api.settle(openEpochRef.current);
+    },
+    [api, instance],
+  );
 
   const setPosition = useCallback(
     (nextPosition: Position, nextLayerRect: Rect, nextTriggerRect: Rect) => {
@@ -341,27 +337,14 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     setPositionedEpoch(null);
   }, []);
 
-  // Keep the item context stable across open and selection changes: selectValue reads the latest
-  // setOpen through a ref and the current value through the store.
-  const setOpenRef = useRef(setOpen);
-  setOpenRef.current = setOpen;
-
+  // Stays the same across open, selection, and option changes so the item context does not change.
   const selectValue = useCallback(
     (itemValue: string, event: BaseEvent) => {
       "background only";
-      if (disabled || readOnly) return;
-      const value = valueStore.getSnapshot();
-
-      const next = multiple
-        ? value.includes(itemValue)
-          ? value.filter((entry) => entry !== itemValue)
-          : [...value, itemValue]
-        : [itemValue];
-
-      if (!isSameValue(value, next)) setValueState(next);
-      if (!multiple) setOpenRef.current(false, { reason: "itemSelect", event });
+      const details: SelectOpenChangeDetails = { reason: "itemSelect", event };
+      api.select(itemValue, details);
     },
-    [disabled, multiple, readOnly, setValueState, valueStore],
+    [api],
   );
 
   const registerItem = useCallback((itemValue: string, entry: SelectItemEntry) => {
