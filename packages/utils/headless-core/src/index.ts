@@ -110,12 +110,7 @@ export {
   type TimePickerValue,
 } from "./timePicker";
 
-export {
-  progressPercent,
-  type ProgressPercent,
-  type ProgressPercentInput,
-  type ProgressPercentOptions,
-} from "./progress";
+export { progressPercent, type ProgressPercent, type ProgressPercentInput } from "./progress";
 
 export {
   assertQuantityPickerOptions,

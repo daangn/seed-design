@@ -49,6 +49,18 @@ describe("ProgressCircle", () => {
     expect(root).toHaveAttribute("aria-valuetext", "100 percent");
   });
 
+  it.each([
+    [{ value: -5, minValue: 0, maxValue: 10 }, "0"],
+    [{ value: 20, minValue: 0, maxValue: 10 }, "100"],
+    [{ value: 5, minValue: 5, maxValue: 5 }, "0"],
+  ])("keeps percent within 0–100 for %o", (props, percent) => {
+    const root = renderProgress(props);
+
+    expect(root).toHaveAttribute("aria-valuenow", String(props.value));
+    expect(root).toHaveAttribute("aria-valuetext", `${percent} percent`);
+    expect(document.querySelector("[data-testid='range']")).toHaveStyle({ "--percent": percent });
+  });
+
   it("is indeterminate without a value", () => {
     const root = renderProgress({ minValue: 10, maxValue: 20 });
 
