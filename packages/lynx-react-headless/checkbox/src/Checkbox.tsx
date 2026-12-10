@@ -33,6 +33,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
     ...nativeProps
   } = props;
 
@@ -51,6 +52,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
   });
 
   const {

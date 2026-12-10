@@ -215,6 +215,35 @@ describe("Checkbox.Root", () => {
     expect(reports.end).toHaveBeenCalledTimes(1);
   });
 
+  it("calls mainThreadOnPressedChange passed to Checkbox.Root on press and release", async () => {
+    const onPressedChange = rs.fn();
+
+    function Example() {
+      function handlePressedChange(pressed: boolean) {
+        "main thread";
+        runOnBackground(onPressedChange)(pressed);
+      }
+
+      return (
+        <Checkbox.Root className="checkbox" mainThreadOnPressedChange={handlePressedChange}>
+          <State />
+        </Checkbox.Root>
+      );
+    }
+
+    render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
+    await waitSchedule();
+
+    fireEvent.touchstart(root(), {});
+    await waitSchedule();
+    expect(onPressedChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.touchend(root(), {});
+    await waitSchedule();
+    expect(onPressedChange).toHaveBeenLastCalledWith(false);
+    expect(onPressedChange).toHaveBeenCalledTimes(2);
+  });
+
   it("forwards Root and Control refs to native views", () => {
     let rootRef: unknown;
     let controlRef: unknown;
