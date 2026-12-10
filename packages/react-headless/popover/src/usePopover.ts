@@ -83,8 +83,10 @@ export interface UsePopoverProps extends UsePositionedFloatingProps<PopoverChang
 
 function getTransformOrigin(placement: string) {
   const [side, align] = placement.split("-");
+
   const facing =
     { top: "bottom", bottom: "top", left: "right", right: "left" }[side ?? ""] ?? "top";
+
   if (side === "left" || side === "right") {
     const y = { start: "top", end: "bottom" }[align ?? ""] ?? "center";
     return `${facing} ${y}`;
@@ -113,7 +115,9 @@ export function usePopover({
     onOpenChange: onOpenChange as PopoverPrimitiveOptions["onOpenChange"],
     closeOnInteractOutside: closeOnInteractOutsideProp,
   };
+
   const { state, api } = usePrimitive(popoverPrimitive, primitiveOptions);
+
   const { open, closeOnInteractOutside } = popoverPrimitive.definition.slots.content(
     state,
     primitiveOptions,
@@ -161,10 +165,13 @@ export function usePopover({
   // hook (not a styled context) so aria is guaranteed at the headless layer, and a title-less
   // popover never emits a dangling `aria-labelledby` that would clobber a user `aria-label`.
   const [isTitleRendered, setIsTitleRendered] = useState(false);
+
   const titleRef = useCallback((node: HTMLElement | null) => {
     setIsTitleRendered(!!node);
   }, []);
+
   const [isDescriptionRendered, setIsDescriptionRendered] = useState(false);
+
   const descriptionRef = useCallback((node: HTMLElement | null) => {
     setIsDescriptionRendered(!!node);
   }, []);

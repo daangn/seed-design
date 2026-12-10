@@ -22,13 +22,13 @@ import { PopoverProvider, usePopoverContext, usePopoverPosition } from "./usePop
 import { getPopoverInstance, popoverParts, usePopoverParts } from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
-/** 위치 style을 합치는 파트는 객체 style만 받습니다. */
+/** Parts that merge the position style accept only object styles. */
 type StyledViewProps = Omit<ViewProps, "style"> & { style?: CSSProperties };
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type LayoutHandler = NonNullable<ViewProps["bindlayoutchange"]>;
 
-/** 닫힘 전환이 끝났다는 신호가 없을 때 Positioner를 unmount하기까지 기다리는 시간입니다. */
+/** How long to wait before unmounting the Positioner when no exit-transition end signal arrives. */
 const EXIT_FALLBACK_MS = 200;
 
 function toPixel(value: number) {
@@ -36,8 +36,9 @@ function toPixel(value: number) {
 }
 
 /**
- * 레이어 좌표를 기기 픽셀에 맞춥니다. Android는 요소 가장자리를 픽셀 단위로 반올림해, 좌표의 소수 부분에 따라
- * 콘텐츠 높이가 1px씩 달라집니다. 높이로 좌표를 다시 계산하면 그 차이가 매 프레임 측정과 렌더를 반복시킵니다.
+ * Snaps layer coordinates to device pixels. Android rounds element edges to whole pixels, so the content
+ * height varies by 1px with the fractional part of a coordinate. Recomputing coordinates from that height
+ * would loop measurement and rendering every frame.
  */
 function snapToDevicePixel(value: number) {
   const pixelRatio = typeof SystemInfo === "undefined" ? undefined : SystemInfo.pixelRatio;
@@ -46,10 +47,11 @@ function snapToDevicePixel(value: number) {
 }
 
 /**
- * `SafeAreaProvider`(또는 `SeedProvider`)가 없을 때만 deprecated probe로 안전 영역을 측정합니다.
- * Content와 같은 Provider 값을 보도록 Positioner 본문이 아니라 Content와 같은 하위 트리에서 읽습니다.
+ * Measures the safe area with the deprecated probe only without `SafeAreaProvider` (or `SeedProvider`).
+ * Reads the context in the Content subtree, not the Positioner body, so it sees the same Provider value as
+ * Content.
  *
- * TODO(next major): Provider 값만 쓰고 probe를 제거합니다.
+ * TODO(next major): Use only the Provider value and remove the probe.
  */
 function SafeAreaProbeFallback(props: SafeAreaProbeProps) {
   const insets = React.useContext(SafeAreaContext);
@@ -63,6 +65,7 @@ function assignNodeRef(ref: React.ForwardedRef<unknown>, node: NodesRef | null) 
 
 function withPressTouch(handler: ViewProps["bindtouchstart"], press: TouchHandler): TouchHandler {
   if (!handler) return press;
+
   return (...args) => {
     "background only";
     handler(...args);
@@ -82,6 +85,7 @@ function areStylesEqual(left: object | undefined, right: object | undefined) {
   if (!left || !right) return false;
   const leftEntries = Object.entries(left);
   if (leftEntries.length !== Object.keys(right).length) return false;
+
   return leftEntries.every(([key, value]) =>
     Object.is(value, (right as Record<string, unknown>)[key]),
   );
@@ -98,13 +102,14 @@ export interface PopoverRootProps extends UsePopoverProps {
 /**
  * @platform Lynx
  *
- * `usePopover` 결과를 하위 파트에 전달합니다. native 요소를 렌더링하지 않습니다.
+ * Passes the `usePopover` result to the parts. Renders no native element.
  */
 export function PopoverRoot(props: PopoverRootProps): React.ReactElement {
   const { children, ...popoverProps } = props;
   const api = usePopover(popoverProps);
   return <PopoverProvider value={api}>{children}</PopoverProvider>;
 }
+
 PopoverRoot.displayName = "PopoverRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -114,12 +119,14 @@ PopoverRoot.displayName = "PopoverRoot";
 export interface PopoverAnchorProps extends ViewProps {}
 
 /**
- * 위치 기준점 native `<view>`입니다. 탭으로 열고 닫지 않고 접근성 기본값도 두지 않습니다.
- * Trigger와 함께 있으면 Anchor를 기준으로 배치합니다. layout이 바뀌면 위치를 다시 측정합니다.
+ * Native `<view>` used as the positioning reference. Tapping it does not toggle the popover, and it sets
+ * no accessibility defaults. Takes precedence over the Trigger as the reference. Re-measures the position
+ * when its layout changes.
  */
 export const PopoverAnchor = React.forwardRef<unknown, PopoverAnchorProps>((props, ref) => {
   const { children, bindlayoutchange, ...nativeProps } = props;
   const { anchorRef, requestPositionUpdate } = usePopoverContext();
+
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       anchorRef.current = node;
@@ -127,6 +134,7 @@ export const PopoverAnchor = React.forwardRef<unknown, PopoverAnchorProps>((prop
     },
     [anchorRef, ref],
   );
+
   const handleLayoutChange = React.useCallback<LayoutHandler>(
     (...args) => {
       "background only";
@@ -146,25 +154,28 @@ export const PopoverAnchor = React.forwardRef<unknown, PopoverAnchorProps>((prop
     </view>
   );
 });
+
 PopoverAnchor.displayName = "PopoverAnchor";
 
 export interface PopoverTriggerProps extends ViewProps {}
 
 /**
- * 탭하면 Popover를 열고 닫는 native `<view>`입니다. 열림 상태를 `accessibility-value`의
- * `"expanded"`·`"collapsed"`로 알리고 `accessibility-traits="button"`을 기본값으로 둡니다.
- * 사용자 `bindtap`은 열림 상태를 바꾼 뒤 실행합니다.
+ * Native `<view>` that toggles the popover on tap. Announces the open state as `"expanded"` or
+ * `"collapsed"` through `accessibility-value` and defaults to `accessibility-traits="button"`.
+ * The user `bindtap` runs after the open state changes.
  */
 export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((props, ref) => {
   const { children, bindlayoutchange, ...triggerProps } = props;
   const api = usePopoverContext();
   const { triggerRef, requestPositionUpdate } = api;
   const instance = getPopoverInstance(api);
+
   const { props: partProps } = popoverParts.usePart(
     "trigger",
     { instance, api: instance.api, options: instance.options(), state: instance.get() },
     triggerProps,
   );
+
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       triggerRef.current = node;
@@ -172,6 +183,7 @@ export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((pr
     },
     [triggerRef, ref],
   );
+
   const handleLayoutChange = React.useCallback<LayoutHandler>(
     (...args) => {
       "background only";
@@ -187,6 +199,7 @@ export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((pr
     </view>
   );
 });
+
 PopoverTrigger.displayName = "PopoverTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -199,16 +212,17 @@ export interface PopoverPositionerProps
     Pick<OverlayViewProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * 열려 있거나 닫힘 전환 중일 때 콘텐츠를 계산된 위치에 두는 레이어입니다. lynx-ui `OverlayView`를 사용합니다.
+ * Layer that places the content at the computed position while open or during the exit transition.
+ * Uses lynx-ui `OverlayView`.
  *
- * - `container`가 없으면 `position: fixed`인 작은 native `<view>` 자체가 레이어입니다. 화면 전체를 덮지
- *   않으므로 아래 요소도 탭할 수 있습니다.
- * - `container`를 지정하면 Lynx view 밖까지 덮는 native `<overlay>`에 렌더링하고, 레이어 안에서
- *   `position: absolute`로 배치합니다. 레이어는 탭을 아래 화면으로 넘기고, 콘텐츠만
- *   `event-through={false}`로 탭을 받습니다.
+ * - Without `container`, a small `position: fixed` native `<view>` is the layer itself. It does not cover
+ *   the whole screen, so elements underneath stay tappable.
+ * - With `container`, renders into a native `<overlay>` that covers beyond the Lynx view and positions the
+ *   content with `position: absolute` inside it. The layer passes taps through to the screen underneath;
+ *   only the content receives taps with `event-through={false}`.
  *
- * `closeOnInteractOutside`이면 `global-bindtap`으로 페이지의 탭을 받아, 기준 요소와 콘텐츠 밖을 탭했을 때
- * 닫습니다. 탭을 가로채지 않으므로 탭한 요소도 그 탭을 그대로 받습니다.
+ * With `closeOnInteractOutside`, receives page taps through `global-bindtap` and closes on a tap outside
+ * the reference and the content. The tap is not intercepted, so the tapped element still receives it.
  */
 export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProps>((props, ref) => {
   const {
@@ -221,36 +235,42 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
     "global-bindtap": globalBindtap,
     ...nativeProps
   } = props;
+
   const api = usePopoverContext();
   const { layerRef, safeAreaRef, positionStore } = api;
   const popover = getPopoverInstance(api);
   const position = usePopoverPosition((snapshot) => snapshot.position);
   const layerRect = usePopoverPosition((snapshot) => snapshot.layerRect);
+
   const handleGlobalTap = React.useCallback<TapHandler>(
     (event, instance) => {
       "background only";
       globalBindtap?.(event, instance);
       if (!api.closeOnInteractOutside || !api.open) return;
-      // 매 frame 바뀌는 rect를 구독하지 않고 탭한 시점의 값을 읽습니다.
+      // Reads the rects at tap time instead of subscribing to per-frame changes.
       const { position, referenceRect, rootRect } = positionStore.getSnapshot();
       if (!position || !referenceRect || !rootRect) return;
-      // 탭 좌표는 page 기준이고, 측정한 rect는 `relativeTo: "screen"` 기준입니다.
+      // Tap coordinates are page-relative; measured rects are `relativeTo: "screen"`.
       const x = event.detail.x + rootRect.left;
       const y = event.detail.y + rootRect.top;
+
       const content = {
         left: position.left,
         top: position.top,
         right: position.left + position.width,
         bottom: position.top + position.height,
       };
+
       const tappedInside = [referenceRect, content].some(
         (rect) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom,
       );
+
       if (tappedInside) return;
       popover.api.setOpen(false, { reason: "interactOutside" });
     },
     [api.closeOnInteractOutside, api.open, globalBindtap, popover, positionStore],
   );
+
   const handleLayerRef = React.useCallback(
     (node: NodesRef | null) => {
       layerRef.current = node;
@@ -292,6 +312,7 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
 
   const layerLeft = layerRect?.left ?? 0;
   const layerTop = layerRect?.top ?? 0;
+
   return (
     <OverlaySafeAreaProvider container={container}>
       <OverlayView
@@ -326,6 +347,7 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
     </OverlaySafeAreaProvider>
   );
 });
+
 PopoverPositioner.displayName = "PopoverPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -335,19 +357,21 @@ PopoverPositioner.displayName = "PopoverPositioner";
 export interface PopoverContentProps extends StyledViewProps {}
 
 /**
- * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. Positioner 안에 둡니다.
+ * Content native `<view>` whose size is measured to compute the position. Place it inside the Positioner.
  *
- * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정하고 매 frame 위치를 추적합니다. 다시
- * 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 숨긴 뒤 다시 측정합니다. 따라서 `positioned` 같은 상태로
- * Content의 `style`을 바꾸지 말고, 표시 전환은 Positioner나 바깥 요소에 적용하세요. `className`은
- * 다시 측정하는 기준으로 쓰지 않습니다. 좌우 배치는 기준 요소 쪽으로 밀지 않고 가용 너비를 제한해 다시
- * 측정합니다. 상하 배치는 화면 가장자리에서 양 축으로 보정합니다.
- * 닫힌 뒤 `finishClose`가 호출되지 않으면 200ms 뒤 정리합니다.
+ * On open, asynchronously measures the content size, the reference, and the root boundary minus the safe
+ * area, then tracks the position every frame. Reopening or changing `style` discards the previous
+ * measurement, hides the content, and measures again. So do not change Content `style` from state such as
+ * `positioned`; apply visibility transitions to the Positioner or an outer element. `className` does not
+ * trigger re-measurement. Left and right placements limit the available width and re-measure instead of
+ * shifting toward the reference. Top and bottom placements are corrected on both axes at screen edges.
+ * Cleans up 200ms after closing if `finishClose` is not called.
  */
 export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((props, ref) => {
   const { children, className, style, bindlayoutchange, ...nativeProps } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
   const api = usePopoverContext();
+
   const {
     open,
     mounted,
@@ -369,22 +393,26 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     resetPosition,
     finishClose: finishPopoverClose,
   } = api;
+
   const measurementVersionRef = React.useRef(0);
-  // Provider가 없을 때 매 frame 추적에서 안전 영역은 root 크기가 바뀔 때만 다시 측정합니다.
+  // Without a Provider, per-frame tracking re-measures the safe area only when the root size changes.
   const boundaryRef = React.useRef<FloatingBoundary | null>(null);
   const intrinsicWidthRef = React.useRef<number | null>(null);
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
   const contentNodeRef = React.useRef<NodesRef | null>(null);
   const [measurementRevision, setMeasurementRevision] = React.useState(0);
+
   const [intrinsicSize, setIntrinsicSize] = React.useState<{
     width: number;
     height: number;
     epoch: number;
     config: number;
   } | null>(null);
+
   const [widthConstraint, setWidthConstraint] = React.useState<number | null>(null);
   const closeFinishedRef = React.useRef(false);
+
   const finishClose = React.useCallback(() => {
     "background only";
     if (closeFinishedRef.current) return;
@@ -398,8 +426,10 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     const config = measurementConfigRef.current;
     if (!open || !contentNode) return;
     const version = ++measurementVersionRef.current;
+
     try {
       const rect = await getRectByRef({ current: contentNode }, true);
+
       if (
         version !== measurementVersionRef.current ||
         !isOpenRef.current ||
@@ -408,9 +438,12 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       ) {
         return;
       }
+
       if (intrinsicWidthRef.current === null) intrinsicWidthRef.current = rect.width;
+
       setIntrinsicSize((current) => {
         const width = intrinsicWidthRef.current ?? rect.width;
+
         if (
           current?.width === width &&
           current.height === rect.height &&
@@ -419,6 +452,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         ) {
           return current;
         }
+
         return { width, height: rect.height, epoch: openEpoch, config };
       });
     } catch {
@@ -431,6 +465,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     const referenceNode = anchorRef.current ?? triggerRef.current;
     const layerNode = layerRef.current;
     const currentPositionRevision = positionRevisionRef.current;
+
     if (
       !open ||
       !referenceNode ||
@@ -440,27 +475,34 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     ) {
       return;
     }
+
     const version = ++measurementVersionRef.current;
+
     const isCurrent = () =>
       version === measurementVersionRef.current &&
       isOpenRef.current &&
       openEpoch === openEpochRef.current &&
       currentPositionRevision === positionRevisionRef.current;
+
     try {
       const [reference, root, layer, legacyBoundary] = await Promise.all([
         measureReferenceRect(referenceNode),
         measureRootRect(),
         layerNode ? getRectByRef({ current: layerNode }, true) : null,
-        // TODO(next major): Provider가 없을 때의 probe 경로를 제거합니다.
+        // TODO(next major): Remove the probe path used without a Provider.
         safeAreaInsets ? null : measureFloatingBoundary(safeAreaRef.current, boundaryRef.current),
       ]);
+
       if (!isCurrent()) return;
       boundaryRef.current = legacyBoundary;
-      // view 모드는 레이어 없이 page의 `position: fixed`로 그리므로 inset 기준이 root입니다.
+
+      // View mode draws with page-level `position: fixed` and no layer, so insets are relative to the root.
       const boundary =
         legacyBoundary?.boundary ?? getSafeAreaBoundary(root, layer ?? root, safeAreaInsets);
+
       const width = widthConstraint ?? intrinsicWidthRef.current ?? intrinsicSize.width;
       const arrow = arrowRef.current;
+
       const nextPosition = await computePosition({
         reference,
         boundary,
@@ -476,17 +518,22 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         },
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
+
       if (!isCurrent()) return;
+
       if (nextPosition.availableWidth < width) {
         const constrainedWidth = nextPosition.availableWidth;
+
         if (widthConstraint !== constrainedWidth) {
           setWidthConstraint(constrainedWidth);
           setIntrinsicSize(null);
           resetPosition();
           setMeasurementRevision((current) => current + 1);
         }
+
         return;
       }
+
       setPosition(nextPosition, reference, root, layer);
     } catch {
       // A native ref can disappear while an async selector query is in flight.
@@ -524,6 +571,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     setIntrinsicSize(null);
     resetPosition();
   }, [openEpoch, resetPosition]);
+
   React.useEffect(() => {
     "background only";
     if (areStylesEqual(configuredStyleRef.current, style)) return;
@@ -536,20 +584,25 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     resetPosition();
     setMeasurementRevision((current) => current + 1);
   }, [resetPosition, style]);
+
   React.useEffect(() => {
     "background only";
     if (!open) return;
+
     const frame = requestAnimationFrame(() => {
       "background only";
       void measureIntrinsicSize();
     });
+
     return () => cancelAnimationFrame(frame);
   }, [open, openEpoch, measureIntrinsicSize, measurementRevision]);
+
   React.useEffect(() => {
     "background only";
     if (!open) return;
     let disposed = false;
     let frame: number | undefined;
+
     const trackPosition = () => {
       void measurePosition().finally(() => {
         if (!disposed && isOpenRef.current) {
@@ -557,47 +610,59 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         }
       });
     };
+
     trackPosition();
+
     return () => {
       disposed = true;
       measurementVersionRef.current += 1;
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [isOpenRef, open, openEpoch, measurePosition]);
+
   React.useEffect(() => {
     "background only";
+
     if (open) {
       closeFinishedRef.current = false;
       return;
     }
+
     if (!mounted) return;
+
     const timer = setTimeout(() => {
       "background only";
       finishClose();
     }, EXIT_FALLBACK_MS);
+
     return () => clearTimeout(timer);
   }, [mounted, open, finishClose]);
 
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
-      // ReactLynx가 같은 요소의 ref를 다시 적용할 수 있어, 요소가 붙거나 떨어질 때만 측정을 무효화합니다.
+      // ReactLynx may reapply the ref to the same element, so invalidate only on attach or detach.
       if ((node === null) !== (contentNodeRef.current === null)) {
         measurementVersionRef.current += 1;
       }
+
       contentNodeRef.current = node;
       assignNodeRef(ref, node);
     },
     [ref],
   );
+
   const handleLayoutChange = React.useCallback<LayoutHandler>(
     (event) => {
       "background only";
       const nextSize = getLayoutSize(event);
+
       if (nextSize && open) {
         measurementVersionRef.current += 1;
         if (intrinsicWidthRef.current === null) intrinsicWidthRef.current = nextSize.width;
+
         setIntrinsicSize((current) => {
           const width = intrinsicWidthRef.current ?? nextSize.width;
+
           if (
             current?.width === width &&
             current.height === nextSize.height &&
@@ -606,6 +671,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           ) {
             return current;
           }
+
           return {
             width,
             height: nextSize.height,
@@ -614,6 +680,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           };
         });
       }
+
       bindlayoutchange?.(event);
     },
     [bindlayoutchange, open, openEpoch],
@@ -634,6 +701,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     </view>
   );
 });
+
 PopoverContent.displayName = "PopoverContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -641,21 +709,21 @@ PopoverContent.displayName = "PopoverContent";
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface PopoverArrowProps extends StyledViewProps {
-  /** 회전하는 정사각형 화살표 컨테이너의 한 변(px)입니다. 위치 계산에 씁니다. */
+  /** Side length (px) of the rotated square arrow container. Used for position computation. */
   size: number;
-  /** 콘텐츠 가장자리에서 화살표 끝이 튀어나온 길이(px)입니다. `gutter`에 더합니다. */
+  /** How far (px) the arrow tip sticks out of the content edge. Added to `gutter`. */
   tipHeight: number;
 }
 
 /**
- * Content 안에서 기준 요소를 가리키는 화살표 native `<view>`입니다. 계산된 방향의 반대쪽 가장자리에
- * `position: absolute`로 붙입니다. 방향에 맞춘 회전은 `usePopoverContext().side`로 직접 적용합니다.
- * 렌더링하는 동안 `size`·`tipHeight`를 위치 계산에 반영합니다.
+ * Arrow native `<view>` inside Content that points at the reference. Attached with `position: absolute`
+ * to the edge opposite the computed side. Apply the side-dependent rotation yourself with
+ * `usePopoverContext().side`. While rendered, `size` and `tipHeight` feed into position computation.
  */
 export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props, ref) => {
   const { children, style, size, tipHeight, ...nativeProps } = props;
   const { side, arrowRef, requestPositionUpdate } = usePopoverParts();
-  // 화살표 offset만 구독해, 기준 요소를 따라 레이어만 움직일 때는 다시 렌더링하지 않습니다.
+  // Subscribes only to the arrow offset, so moving the layer with the reference does not re-render.
   const arrowLeft = usePopoverPosition((snapshot) => snapshot.position?.arrow?.left);
   const arrowTop = usePopoverPosition((snapshot) => snapshot.position?.arrow?.top);
 
@@ -663,6 +731,7 @@ export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props,
     "background only";
     arrowRef.current = { size, tipHeight };
     requestPositionUpdate();
+
     return () => {
       arrowRef.current = null;
       requestPositionUpdate();
@@ -671,7 +740,8 @@ export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props,
 
   const crossLeft = toPixel(arrowLeft ?? 0);
   const crossTop = toPixel(arrowTop ?? 0);
-  // 방향이 바뀔 때 이전 방향의 offset이 남지 않도록 네 offset을 항상 모두 지정합니다.
+
+  // Always set all four offsets so none from the previous side remain after the side changes.
   const geometryStyle =
     side === "top"
       ? { left: crossLeft, top: "100%", right: "auto", bottom: "auto" }
@@ -691,6 +761,7 @@ export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props,
     </view>
   );
 });
+
 PopoverArrow.displayName = "PopoverArrow";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -701,8 +772,8 @@ export interface PopoverCloseButtonProps
   extends UsePopoverCloseButtonProps, Omit<ViewProps, keyof UsePopoverCloseButtonProps> {}
 
 /**
- * 탭하면 Popover를 닫는 native `<view>`입니다. 사용자 `bindtap`을 먼저 실행합니다.
- * `accessibility-label`을 지정하세요.
+ * Native `<view>` that closes the popover on tap. The user `bindtap` runs first.
+ * Provide `accessibility-label`.
  */
 export const PopoverCloseButton = React.forwardRef<unknown, PopoverCloseButtonProps>(
   (props, ref) => {
@@ -721,6 +792,7 @@ export const PopoverCloseButton = React.forwardRef<unknown, PopoverCloseButtonPr
       bindtouchcancel,
       ...nativeProps
     } = props;
+
     const { closeButtonProps } = usePopoverCloseButton({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
@@ -746,4 +818,5 @@ export const PopoverCloseButton = React.forwardRef<unknown, PopoverCloseButtonPr
     );
   },
 );
+
 PopoverCloseButton.displayName = "PopoverCloseButton";

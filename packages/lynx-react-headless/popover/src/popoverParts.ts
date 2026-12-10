@@ -43,9 +43,11 @@ export function getPopoverInstance(
   value: Pick<UsePopoverReturn, "isOpenRef">,
 ): LynxPopoverInstance {
   const instance = popoverParts.getInstance(value.isOpenRef);
+
   if (!instance) {
     throw new Error("Popover parts must be rendered with a value returned by usePopover");
   }
+
   return instance;
 }
 
@@ -54,15 +56,18 @@ export type PopoverParts = Pick<
   "side" | "arrowRef" | "requestPositionUpdate" | "positionStore" | "setOpen"
 >;
 
-// Arrow·CloseButton·위치 구독은 열림 상태를 쓰지 않는다. 전체 context를 구독하면 열고 닫을 때마다 따로 commit한다.
+// Arrow, CloseButton, and position subscribers do not read the open state. Subscribing to the full
+// context would make each of them commit separately on every open and close.
 export const PopoverPartsContext: Context<PopoverParts | null> = createContext<PopoverParts | null>(
   null,
 );
 
 export function usePopoverParts(): PopoverParts {
   const parts = useContext(PopoverPartsContext);
+
   if (!parts) {
     throw new Error("usePopoverContext must be used within a PopoverRoot");
   }
+
   return parts;
 }

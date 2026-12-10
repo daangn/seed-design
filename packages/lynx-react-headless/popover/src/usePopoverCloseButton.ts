@@ -5,13 +5,14 @@ import { usePopoverParts } from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
+
 type CloseButtonAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-label" | "accessibility-traits"
 >;
 
 export interface UsePopoverCloseButtonProps extends CloseButtonAccessibilityProps {
-  /** 닫기보다 먼저 실행됩니다. */
+  /** Runs before the popover closes. */
   bindtap?: ViewProps["bindtap"];
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
   "main-thread:bindtouchstart"?: ViewProps["main-thread:bindtouchstart"];
@@ -20,11 +21,11 @@ export interface UsePopoverCloseButtonProps extends CloseButtonAccessibilityProp
 }
 
 export interface UsePopoverCloseButtonReturn {
-  /** 누르고 있는 동안 `true`입니다. */
+  /** `true` while pressed. */
   pressed: boolean;
   /**
-   * CloseButton native view에 펼칩니다. `bindtap`은 사용자 handler를 실행한 뒤 Popover를 닫습니다.
-   * `accessibility-element={true}`, `accessibility-traits="button"`을 기본값으로 둡니다.
+   * Spread onto the CloseButton native view. `bindtap` runs the user handler, then closes the popover.
+   * Defaults to `accessibility-element={true}` and `accessibility-traits="button"`.
    */
   closeButtonProps: Omit<UsePressTapReturn, "pressed"> &
     Required<
@@ -36,7 +37,8 @@ export interface UsePopoverCloseButtonReturn {
 /**
  * @platform Lynx
  *
- * `PopoverRoot` 안에서 Popover를 닫는 버튼의 tap, 눌림 상태, 접근성 기본값을 제공하는 headless 훅입니다.
+ * Headless hook providing the tap handling, pressed state, and accessibility defaults of a button that
+ * closes the popover inside `PopoverRoot`.
  */
 export function usePopoverCloseButton(
   props: UsePopoverCloseButtonProps = {},
@@ -51,7 +53,9 @@ export function usePopoverCloseButton(
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits = "button",
   } = props;
+
   const { setOpen } = usePopoverParts();
+
   const handleTap = useCallback<TapHandler>(
     (...args) => {
       "background only";
@@ -60,6 +64,7 @@ export function usePopoverCloseButton(
     },
     [bindtap, setOpen],
   );
+
   const { pressed, ...pressHandlers } = usePressTap({
     onTap: handleTap,
     mainThreadOnTap,
