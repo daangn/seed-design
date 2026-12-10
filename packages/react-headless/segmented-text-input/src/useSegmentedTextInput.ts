@@ -6,7 +6,7 @@ import { getRootId, getSegmentElements } from "./dom";
 
 export interface UseSegmentedTextInputProps {
   /**
-   * 입력 Segment 순서대로 나열한 값. 정적 Segment는 포함하지 않는다.
+   * Values in input segment order. Excludes static segments.
    */
   value?: string[];
   defaultValue?: string[];
@@ -38,6 +38,7 @@ export type UseSegmentedTextInputReturn = ReturnType<typeof useSegmentedTextInpu
 export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
   const id = useId();
   const rootId = getRootId(id);
+
   const {
     value: propValue,
     defaultValue,
@@ -54,18 +55,20 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
     onChange: (next) => onValueChange?.(next),
     caller: "SegmentedTextInput",
   });
+
   const [focused, setFocused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const segmentConfigs = useRef(new Map<string, SegmentConfig>());
 
-  // Segment의 값 위치는 DOM 순서로 정한다.
+  // Segment value positions follow DOM order.
   const [segmentIds, setSegmentIds] = useState<string[]>([]);
   const [segmentsVersion, invalidateSegments] = useReducer((version: number) => version + 1, 0);
 
-  // segmentsVersion은 Segment가 붙거나 떨어지거나 자리를 바꿀 때 오른다.
+  // segmentsVersion increments when segments mount, unmount, or reorder.
   useLayoutEffect(() => {
     const ids = getSegmentElements(rootRef.current, rootId).map((el) => el.dataset["segmentId"]);
+
     setSegmentIds((prev) =>
       prev.length === ids.length && prev.every((segmentId, i) => segmentId === ids[i])
         ? prev
@@ -92,7 +95,7 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
   const getSegments = useCallback(() => getSegmentElements(rootRef.current, rootId), [rootId]);
 
   /**
-   * 여러 Segment의 값을 한 번에 바꾼다. key는 입력 Segment의 순서다.
+   * Updates multiple segment values at once, keyed by input segment index.
    */
   const setSegmentValues = useCallback(
     (updates: Record<number, string>) => {
@@ -139,7 +142,7 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
         setFocused(true);
       },
       onBlur(event) {
-        // Segment 사이로 focus가 옮겨 갈 때는 focus 상태를 유지한다.
+        // Keep focused state while focus moves between segments.
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
         setFocused(false);
       },

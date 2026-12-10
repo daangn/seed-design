@@ -115,15 +115,16 @@ describe("SegmentedTextInput", () => {
     const { user, getByLabelText } = setUp(
       <CardNumber defaultValue={["1234", "5678", "12", ""]} />,
     );
+
     const third = getByLabelText("3") as HTMLInputElement;
 
     await user.click(third);
     third.setSelectionRange(0, 0);
-    // React는 keyup 등에서 선택 변경을 확인해 onSelect를 부른다.
+    // React checks selection changes on keyup and dispatches onSelect.
     fireEvent.keyUp(third);
     expect(third.selectionStart).toBe(2);
 
-    // 전체 선택은 바꿔 쓸 수 있게 그대로 둔다.
+    // Allow full selection so the user can replace the entire value.
     third.setSelectionRange(0, 2);
     fireEvent.keyUp(third);
     expect([third.selectionStart, third.selectionEnd]).toEqual([0, 2]);
@@ -177,9 +178,11 @@ describe("SegmentedTextInput", () => {
 
     first.focus();
     first.setSelectionRange(0, 2);
+
     first.dispatchEvent(
       new InputEvent("beforeinput", { inputType: "insertReplacementText", data: "999" }),
     );
+
     fireEvent.change(first, { target: { value: "99934" } });
 
     expect(first).toHaveValue("1234");
@@ -238,7 +241,7 @@ describe("SegmentedTextInput", () => {
   });
 
   describe("IME composition", () => {
-    // 조합 시작 → 조합 중 input → 조합 종료 순서로 브라우저 이벤트를 흉내 낸다.
+    // Simulates browser IME events in order: compositionstart -> input -> compositionend.
     function compose(input: HTMLInputElement, selection: [number, number], text: string) {
       act(() => input.focus());
       input.setSelectionRange(...selection);
@@ -283,6 +286,7 @@ describe("SegmentedTextInput", () => {
 
   it("follows the DOM order after segments are reordered", async () => {
     const onValueChange = mock();
+
     function Reorderable({ order }: { order: string[] }) {
       return (
         <SegmentedTextInputRoot aria-label="reorder" onValueChange={onValueChange}>
