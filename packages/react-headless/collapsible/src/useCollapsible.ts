@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { collapsiblePrimitive, createPresence } from "@seed-design/headless-core";
+import { collapsiblePrimitive, createPresence, type Schedule } from "@seed-design/headless-core";
 import { usePrimitive } from "@seed-design/react-use-primitive";
 import {
   useCallback,
@@ -15,10 +15,24 @@ import * as dom from "./dom";
 
 type SetStateFn<T> = Dispatch<SetStateAction<T>>;
 
+// Extra wait past the computed height transition before forcing the exit to settle, so a late
+// `transitionend` still wins and the fallback never cuts the animation short.
+const EXIT_FALLBACK_BUFFER_MS = 50;
+
+const scheduleTimeout: Schedule = (callback, ms) => {
+  const timer = setTimeout(callback, ms);
+  return () => clearTimeout(timer);
+};
+
 const reactCollapsiblePrimitive = collapsiblePrimitive
   .extend("react-collapsible")
-  .use(createPresence("open"))
-  .define({ api: ({ presence }) => ({ settle: presence.settle }) });
+  .use(createPresence("open", { schedule: scheduleTimeout }))
+  .define({
+    api: ({ presence }) => ({
+      settle: presence.settle,
+      scheduleExitFallback: presence.scheduleExitFallback,
+    }),
+  });
 
 export interface UseCollapsibleStateProps {
   open?: boolean;
@@ -42,7 +56,7 @@ export function useCollapsible(props: UseCollapsibleProps) {
     disabled,
   });
 
-  const { open, mounted, openEpoch } = state;
+  const { open, mounted, openEpoch, phase } = state;
 
   const setOpen = useCallback<SetStateFn<boolean>>(
     (next) => {
@@ -79,6 +93,22 @@ export function useCollapsible(props: UseCollapsibleProps) {
 
     return () => observer.disconnect();
   }, [open]);
+
+  // Runs after the closed styles commit, so the computed transition is the exit one. Without a height
+  // transition no `transitionend` arrives, so the exit settles now instead of leaving the closed
+  // content in the accessibility tree.
+  useLayoutEffect(() => {
+    if (phase !== "leaving" || !contentRef.current) return;
+
+    const transitionMs = dom.getHeightTransitionMs(contentRef.current);
+
+    if (transitionMs === 0) {
+      api.settle(openEpoch);
+      return;
+    }
+
+    return api.scheduleExitFallback(transitionMs + EXIT_FALLBACK_BUFFER_MS);
+  }, [phase, openEpoch, api]);
 
   const panelHeight = open ? `${height}px` : "0px";
 
