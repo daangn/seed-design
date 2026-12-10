@@ -472,18 +472,22 @@ describe("createLynxParts render scenarios", () => {
       return <view {...trigger.props} data-active={String(trigger.interaction.pressed)} />;
     }
 
-    renderDualThread(
-      <PressDelayContext.Provider value={PRESS_DELAY}>
-        <ScrollContainerContext.Provider value={true}>
-          <ConsumerMoveExample />
-        </ScrollContainerContext.Provider>
-      </PressDelayContext.Provider>,
-    );
+    await expectRenderSnapshot(() => {
+      renderDualThread(
+        <PressDelayContext.Provider value={PRESS_DELAY}>
+          <ScrollContainerContext.Provider value={true}>
+            <ConsumerMoveExample />
+          </ScrollContainerContext.Provider>
+        </PressDelayContext.Provider>,
+      );
+    }, "mount");
 
-    fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
-    fireEvent.touchmove(query(".trigger"), touchAt(10, 30));
-    fireEvent.touchend(query(".trigger"), touchAt(10, 30));
-    await wait(PRESS_DELAY * 2);
+    await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
+      fireEvent.touchmove(query(".trigger"), touchAt(10, 30));
+      fireEvent.touchend(query(".trigger"), touchAt(10, 30));
+      await wait(PRESS_DELAY * 2);
+    }, "consumer move before delay");
 
     expect(onTouchMove).toHaveBeenCalledTimes(1);
     expect(active()).toBe("false");

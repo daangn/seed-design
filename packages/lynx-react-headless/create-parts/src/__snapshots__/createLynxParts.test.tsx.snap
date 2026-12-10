@@ -54,6 +54,39 @@ exports[`createLynxParts render scenarios > keeps domain state.pressed separate 
 }
 `;
 
+exports[`createLynxParts render scenarios > keeps the move cancel when the consumer binds a main-thread touchmove > consumer move before delay 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "ConsumerMoveExample": 1,
+      "Context": 2,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > keeps the move cancel when the consumer binds a main-thread touchmove > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ConsumerMoveExample": 1,
+    "Context": 2,
+  },
+}
+`;
+
 exports[`createLynxParts render scenarios > measures controlled toggle transition > controlled toggle on 1`] = `
 {
   "commits": {
