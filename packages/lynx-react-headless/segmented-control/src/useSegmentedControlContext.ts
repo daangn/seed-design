@@ -25,8 +25,8 @@ interface ItemDependencies extends Pick<
 > {
   /** `undefined` when the Provider value was not created by `useSegmentedControl`. */
   instance: SegmentedControlInstance | undefined;
-  /** User selection path. Never deselects. */
-  select: (value: string) => void;
+  /** `select` is the user selection path and never deselects. */
+  api: SegmentedControlInstance["api"];
 }
 
 /** Keeps the same object across selection changes so items do not re-render with the group value. */
@@ -43,17 +43,18 @@ export const SegmentedControlProvider: Provider<UseSegmentedControlContext | nul
       if (!valueStore || disabled === undefined || !registerItem || !setValue) return null;
       const instance = getSegmentedControlInstance({ setValue });
 
-      const select = instance
-        ? (next: string) => {
-            "background only";
-            instance.api.select(next);
-          }
-        : (next: string) => {
-            "background only";
-            if (valueStore.getSnapshot() !== next) setValue(next);
-          };
+      const select = (next: string) => {
+        "background only";
+        if (valueStore.getSnapshot() === next) return false;
+        setValue(next);
+        return true;
+      };
 
-      return { valueStore, disabled, registerItem, instance, select };
+      const api = instance
+        ? instance.api
+        : { setValue: (next: string | undefined) => next !== undefined && select(next), select };
+
+      return { valueStore, disabled, registerItem, instance, api };
     }, [valueStore, disabled, registerItem, setValue]);
 
     return createElement(

@@ -2,8 +2,9 @@ import "@testing-library/jest-dom";
 import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
-import { describe, expect, it, rs } from "@rstest/core";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { useValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { PressDelayContext, ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import {
   RadioGroup,
   RadioGroupProvider,
@@ -380,5 +381,79 @@ describe("RadioGroup render scenarios", () => {
       () => view.rerender(<CountedGroup count={3} defaultValue="option0" />),
       "enable",
     );
+  });
+});
+
+describe("RadioGroup press inside a scroll container", () => {
+  const PRESS_DELAY = 30;
+
+  // The test environment runs Main Thread timer callbacks with Background globals active.
+  beforeEach(() => {
+    const originalSetTimeout = globalThis.setTimeout;
+
+    const mainThreadSetTimeout = ((callback: () => void, ms?: number) => {
+      if (!__MAIN_THREAD__) return originalSetTimeout(callback, ms);
+
+      return originalSetTimeout(() => {
+        const wasMainThread = __MAIN_THREAD__;
+        if (!wasMainThread) lynxTestingEnv.switchToMainThread();
+
+        try {
+          callback();
+        } finally {
+          if (!wasMainThread) lynxTestingEnv.switchToBackgroundThread();
+        }
+      }, ms);
+    }) as typeof setTimeout;
+
+    globalThis.setTimeout = mainThreadSetTimeout;
+    lynxTestingEnv.mainThread.globalThis.setTimeout = mainThreadSetTimeout;
+
+    return () => {
+      globalThis.setTimeout = originalSetTimeout;
+      lynxTestingEnv.mainThread.globalThis.setTimeout = undefined as unknown as typeof setTimeout;
+    };
+  });
+
+  function wait(ms: number) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  it("keeps the move cancel when the consumer binds a main-thread touchmove", async () => {
+    const onTouchMove = rs.fn();
+
+    function Example() {
+      function handleTouchMove() {
+        "main thread";
+        runOnBackground(onTouchMove)();
+      }
+
+      return (
+        <PressDelayContext.Provider value={PRESS_DELAY}>
+          <ScrollContainerContext.Provider value={true}>
+            <RadioGroup.Root defaultValue="banana">
+              <RadioGroup.Item
+                className="item-apple"
+                value="apple"
+                main-thread:bindtouchmove={handleTouchMove}
+              >
+                <ItemState />
+              </RadioGroup.Item>
+            </RadioGroup.Root>
+          </ScrollContainerContext.Provider>
+        </PressDelayContext.Provider>
+      );
+    }
+
+    render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
+    await waitSchedule();
+
+    fireEvent.touchstart(item("apple"), { detail: { x: 10, y: 10 } });
+    fireEvent.touchmove(item("apple"), { detail: { x: 10, y: 30 } });
+    await wait(PRESS_DELAY * 2);
+    await waitSchedule();
+
+    expect(item("apple")).toHaveTextContent("pressed=false");
+    expect(onTouchMove).toHaveBeenCalled();
   });
 });

@@ -316,31 +316,27 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
     ...restProps
   } = props;
 
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
   });
-
-  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-
-  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
-    disabled: api.disabled,
-  });
-
-  const itemContext = React.useMemo(() => ({ ...api, pressed }), [api, pressed]);
 
   return (
-    <RadioGroupItemProvider value={itemContext}>
+    <RadioGroupItemProvider value={api}>
       <ListItemSurface
         ref={ref}
         disabled={api.disabled}
-        pressed={pressed}
+        pressed={api.pressed}
         accessibilityComponentName="ListRadioItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(pressTriggerProps, itemProps, restProps)}
+        {...mergeProps(api.itemProps, restProps)}
       />
     </RadioGroupItemProvider>
   );
