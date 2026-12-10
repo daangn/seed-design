@@ -1,5 +1,4 @@
-import type * as React from "react";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 
 import {
   ariaAttr,
@@ -13,7 +12,7 @@ import { radioGroupPrimitive } from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
 import { usePrimitive } from "@seed-design/react-use-primitive";
 
-type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
+type SetStateFn<T> = Dispatch<SetStateAction<T>>;
 
 interface UseRadioGroupStateProps {
   value?: string;
