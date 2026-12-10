@@ -18,6 +18,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { createMeasureSession, type MeasureSession } from "@seed-design/headless-core";
+import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { useSelect, type UseSelectProps } from "./useSelect.js";
@@ -424,6 +426,18 @@ SelectPositioner.displayName = "SelectPositioner";
 // Content
 ////////////////////////////////////////////////////////////////////////////////////
 
+interface SelectMeasureSessions {
+  position: MeasureSession;
+  intrinsicSize: MeasureSession;
+  scroll: MeasureSession;
+}
+
+function invalidateMeasurements(sessions: SelectMeasureSessions) {
+  sessions.position.invalidate();
+  sessions.intrinsicSize.invalidate();
+  sessions.scroll.invalidate();
+}
+
 export interface SelectContentProps extends StyledViewProps {
   /**
    * Maximum height (px) of the list viewport. Used for positioning and deciding whether to scroll.
@@ -470,9 +484,20 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     finishClose,
   } = useSelectContext();
 
-  const measurementVersionRef = React.useRef(0);
-  const intrinsicMeasurementVersionRef = React.useRef(0);
-  const scrollRequestVersionRef = React.useRef(0);
+  const [sessions] = React.useState<SelectMeasureSessions>(() => {
+    const options = {
+      requestFrame: scheduleFrame,
+      isActive: () => isOpenRef.current,
+      getEpoch: () => openEpochRef.current,
+    };
+
+    return {
+      position: createMeasureSession(options),
+      intrinsicSize: createMeasureSession(options),
+      scroll: createMeasureSession(options),
+    };
+  });
+
   const scrolledEpochRef = React.useRef<number | null>(null);
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
@@ -518,14 +543,8 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
       return;
     }
 
-    const version = ++measurementVersionRef.current;
-
-    const isCurrent = () =>
-      version === measurementVersionRef.current &&
-      isOpenRef.current &&
-      openEpoch === openEpochRef.current;
-
-    try {
+    // The current epoch stays hidden when a measurement is discarded.
+    await sessions.position.run(async (isCurrent) => {
       const [reference, root, layer, legacyBoundary] = await Promise.all([
         measureReferenceRect(referenceNode),
         measureRootRect(),
@@ -561,10 +580,8 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
         const constrainedWidth = nextPosition.availableWidth;
 
         if (widthConstraint !== constrainedWidth) {
-          measurementVersionRef.current++;
+          invalidateMeasurements(sessions);
           measurementConfigRef.current++;
-          intrinsicMeasurementVersionRef.current++;
-          scrollRequestVersionRef.current++;
           setWidthConstraint(constrainedWidth);
           setIntrinsicSize(null);
           resetPosition();
@@ -574,23 +591,20 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
       }
 
       setPosition(nextPosition, layer, reference);
-    } catch {
-      // The native node can disappear during an async query. Keep the current epoch hidden.
-    }
+    });
   }, [
     gutter,
     intrinsicSize,
-    isOpenRef,
     layerRef,
     maxHeight,
     open,
     openEpoch,
-    openEpochRef,
     overflowPadding,
     placement,
     resetPosition,
     safeAreaInsets,
     safeAreaRef,
+    sessions,
     setPosition,
     triggerRef,
     widthConstraint,
@@ -603,19 +617,11 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     const epoch = openEpochRef.current;
     const config = measurementConfigRef.current;
     if (!isOpenRef.current || !scrollAreaId || !scrollNode || !scrollContentNode) return;
-    const version = ++intrinsicMeasurementVersionRef.current;
 
-    try {
+    // Every config change also invalidates this session, so a current result has the current config.
+    await sessions.intrinsicSize.run(async (isCurrent) => {
       const rect = await getRectByRef({ current: scrollContentNode }, false, scrollAreaId);
-
-      if (
-        version !== intrinsicMeasurementVersionRef.current ||
-        !isOpenRef.current ||
-        epoch !== openEpochRef.current ||
-        config !== measurementConfigRef.current
-      ) {
-        return;
-      }
+      if (!isCurrent()) return;
 
       setIntrinsicSize((current) =>
         current?.width === rect.width &&
@@ -625,16 +631,12 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
           ? current
           : { width: rect.width, height: rect.height, epoch, config },
       );
-    } catch {
-      // A hidden layer can release its node during a query.
-    }
-  }, [isOpenRef, openEpochRef, scrollAreaId]);
+    });
+  }, [isOpenRef, openEpochRef, scrollAreaId, sessions]);
 
   React.useEffect(() => {
     "background only";
-    measurementVersionRef.current++;
-    intrinsicMeasurementVersionRef.current++;
-    scrollRequestVersionRef.current++;
+    invalidateMeasurements(sessions);
     setWidthConstraint(null);
     resetPosition();
     // Reopening during the close transition does not change layout, so reuse the previous size and
@@ -642,25 +644,22 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     setIntrinsicSize((current) => (current ? { ...current, epoch: openEpoch } : current));
     scrolledEpochRef.current = null;
     if (scrollNodeRef.current && scrollContentNodeRef.current) void measureIntrinsicSize();
-  }, [openEpoch, measureIntrinsicSize, resetPosition]);
+  }, [openEpoch, measureIntrinsicSize, resetPosition, sessions]);
 
   React.useEffect(() => {
     "background only";
-    if (open) return;
-    measurementVersionRef.current++;
-    intrinsicMeasurementVersionRef.current++;
-    scrollRequestVersionRef.current++;
-  }, [open]);
+    if (!open) invalidateMeasurements(sessions);
+  }, [open, sessions]);
 
   React.useEffect(() => {
     "background only";
 
     return () => {
-      measurementVersionRef.current++;
-      intrinsicMeasurementVersionRef.current++;
-      scrollRequestVersionRef.current++;
+      sessions.position.dispose();
+      sessions.intrinsicSize.dispose();
+      sessions.scroll.dispose();
     };
-  }, []);
+  }, [sessions]);
 
   React.useEffect(() => {
     "background only";
@@ -672,9 +671,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
       return;
     }
 
-    measurementVersionRef.current++;
-    intrinsicMeasurementVersionRef.current++;
-    scrollRequestVersionRef.current++;
+    invalidateMeasurements(sessions);
     measurementConfigRef.current++;
     configuredStyleRef.current = style;
     configuredMaxHeightRef.current = maxHeight;
@@ -682,7 +679,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     setIntrinsicSize(null);
     resetPosition();
     if (scrollNodeRef.current && scrollContentNodeRef.current) void measureIntrinsicSize();
-  }, [maxHeight, measureIntrinsicSize, resetPosition, style]);
+  }, [maxHeight, measureIntrinsicSize, resetPosition, sessions, style]);
 
   React.useEffect(() => {
     "background only";
@@ -701,75 +698,54 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
 
   React.useEffect(() => {
     "background only";
-    const requestVersion = ++scrollRequestVersionRef.current;
     const epoch = openEpoch;
     const scrollNode = scrollNodeRef.current;
     const selectedItemNode = selectedItemNodeRef?.current;
 
-    if (
-      !open ||
-      !positioned ||
-      !position ||
-      !intrinsicSize ||
-      intrinsicSize.epoch !== epoch ||
-      intrinsicSize.config !== measurementConfigRef.current ||
-      !selectedItemNode ||
-      !scrollNode ||
-      !scrollAreaId ||
-      scrolledEpochRef.current === epoch
-    ) {
-      return;
-    }
+    void sessions.scroll.run(async (isCurrent) => {
+      if (
+        !open ||
+        !positioned ||
+        !position ||
+        !intrinsicSize ||
+        intrinsicSize.epoch !== epoch ||
+        intrinsicSize.config !== measurementConfigRef.current ||
+        !selectedItemNode ||
+        !scrollNode ||
+        !scrollAreaId ||
+        scrolledEpochRef.current === epoch
+      ) {
+        return;
+      }
 
-    if (intrinsicSize.height <= position.height) {
+      if (intrinsicSize.height <= position.height) {
+        scrolledEpochRef.current = epoch;
+        return;
+      }
+
+      const item = await getRectByRef({ current: selectedItemNode }, false, scrollAreaId);
+      if (!isCurrent() || scrolledEpochRef.current === epoch) return;
+
+      const offset =
+        item.top < 0 ? item.top : item.bottom > position.height ? item.bottom - position.height : 0;
+
+      if (offset !== 0) {
+        // Throws in tests, whose refs do not implement native UI methods.
+        scrollNode.invoke({ method: "scrollBy", params: { offset } }).exec();
+      }
+
       scrolledEpochRef.current = epoch;
-      return;
-    }
-
-    void getRectByRef({ current: selectedItemNode }, false, scrollAreaId)
-      .then((item) => {
-        if (
-          requestVersion !== scrollRequestVersionRef.current ||
-          !isOpenRef.current ||
-          epoch !== openEpochRef.current ||
-          scrolledEpochRef.current === epoch
-        ) {
-          return;
-        }
-
-        const offset =
-          item.top < 0
-            ? item.top
-            : item.bottom > position.height
-              ? item.bottom - position.height
-              : 0;
-
-        if (offset === 0) {
-          scrolledEpochRef.current = epoch;
-          return;
-        }
-
-        try {
-          scrollNode.invoke({ method: "scrollBy", params: { offset } }).exec();
-          scrolledEpochRef.current = epoch;
-        } catch {
-          // Test refs do not implement native UI methods.
-        }
-      })
-      .catch(() => {
-        // An item can be replaced before its native position is available.
-      });
+    });
   }, [
     intrinsicSize,
-    isOpenRef,
     open,
     openEpoch,
-    openEpochRef,
     position,
     positioned,
     scrollAreaId,
     scrollAttached,
     selectedItemNodeRef,
+    sessions,
   ]);
 
   React.useEffect(() => {
