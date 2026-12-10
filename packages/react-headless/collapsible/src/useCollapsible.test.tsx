@@ -14,7 +14,7 @@ import {
 
 /**
  * @see https://github.com/ZeeCoder/use-resize-observer/issues/40#issuecomment-644536259
- * useCollapsible에서 사용하는 ResizeObserver를 mock으로 대체합니다.
+ * Replaces the ResizeObserver used by useCollapsible with a mock.
  */
 class ResizeObserver {
   observe() {}
@@ -156,6 +156,7 @@ describe("useCollapsible", () => {
       const { getByRole, user } = setUp(
         <Collapsible disabled={true} onOpenChange={handleOpenChange} />,
       );
+
       const trigger = getByRole("button");
 
       await user.click(trigger);
@@ -173,6 +174,7 @@ describe("useCollapsible", () => {
   describe("controlled mode", () => {
     function ControlledCollapsible() {
       const [open, setOpen] = React.useState(false);
+
       return (
         <div>
           <button type="button" onClick={() => setOpen(true)}>
@@ -207,6 +209,7 @@ describe("useCollapsible", () => {
     function endTransition(element: HTMLElement, propertyName: string) {
       const event = new Event("transitionend", { bubbles: true });
       Object.defineProperty(event, "propertyName", { value: propertyName });
+
       act(() => {
         element.dispatchEvent(event);
       });
@@ -258,6 +261,7 @@ describe("useCollapsible", () => {
     it("should hide again after a controlled close and its height transition end", async () => {
       function Controlled() {
         const [open, setOpen] = React.useState(false);
+
         return (
           <>
             <button type="button" onClick={() => setOpen((prev) => !prev)}>
@@ -304,6 +308,7 @@ describe("useCollapsible", () => {
 
     function setRendered(value: boolean) {
       rendered = value;
+
       act(() => {
         for (const callback of observers) {
           callback([], {} as globalThis.ResizeObserver);
@@ -313,10 +318,12 @@ describe("useCollapsible", () => {
 
     beforeAll(() => {
       window.ResizeObserver = RecordingResizeObserver;
+
       Object.defineProperty(Element.prototype, "scrollHeight", {
         configurable: true,
         get: () => (rendered ? 80 : 0),
       });
+
       Object.defineProperty(Element.prototype, "getClientRects", {
         configurable: true,
         value(this: Element) {
@@ -328,6 +335,7 @@ describe("useCollapsible", () => {
     afterAll(() => {
       window.ResizeObserver = ResizeObserver;
       if (scrollHeight) Object.defineProperty(Element.prototype, "scrollHeight", scrollHeight);
+
       if (getClientRects)
         Object.defineProperty(Element.prototype, "getClientRects", getClientRects);
     });

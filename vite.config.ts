@@ -386,6 +386,7 @@ export default defineConfig({
           "packages/react/src/components/Switch/**",
           "packages/react/src/components/Select/**",
           "packages/react/src/components/Slider/**",
+          "packages/react-headless/collapsible/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",
