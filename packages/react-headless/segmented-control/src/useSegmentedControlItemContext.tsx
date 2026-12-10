@@ -13,6 +13,7 @@ export function useSegmentedControlItemContext<T extends boolean | undefined = t
   strict?: T;
 } = {}): T extends false ? UseSegmentedControlItemContext | null : UseSegmentedControlItemContext {
   const context = useContext(SegmentedControlItemContext);
+
   if (!context && strict) {
     throw new Error("useSegmentedControlItemContext must be used within a SegmentedControlItem");
   }

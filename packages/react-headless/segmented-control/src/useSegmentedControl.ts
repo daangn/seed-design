@@ -46,6 +46,7 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps & { disab
   const segmentCount = useMemo(() => {
     return rootEl ? dom.getAllValues(rootEl).length : 0;
   }, [rootEl]);
+
   const segmentIndex = useMemo(() => {
     return value && rootEl ? dom.getSegmentIndex(value, rootEl) : -1;
   }, [value, rootEl]);
@@ -93,6 +94,7 @@ export type GetItemPropsReturn = ReturnType<UseSegmentedControlReturn["getItemPr
 
 export function useSegmentedControl(props: UseSegmentedControlProps) {
   const id = useId();
+
   const {
     refs,
     value,
@@ -182,11 +184,13 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
           },
           onPointerDown(event) {
             if (itemState.disabled) return;
+
             // On pointerdown, the input blurs and returns focus to the `body`,
             // we need to prevent this.
             if (itemState.focused && event.pointerType === "mouse") {
               event.preventDefault();
             }
+
             setActiveValue(itemProps.value);
           },
           onPointerUp() {
@@ -208,18 +212,21 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
             if (event.target.checked) {
               select(itemProps.value);
             }
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
           },
           onBlur() {
             setFocusedValue(null);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(false);
             }
           },
           onFocus(event) {
             setFocusedValue(itemProps.value);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
