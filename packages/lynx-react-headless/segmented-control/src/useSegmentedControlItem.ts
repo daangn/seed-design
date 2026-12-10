@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useSyncExternalStore } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 import { segmentedControlParts } from "./segmentedControlParts.js";
 import { useSegmentedControlItemDependencies } from "./useSegmentedControlContext.js";
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type ItemAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-role-description" | "accessibility-traits"
@@ -33,6 +32,12 @@ export interface UseSegmentedControlItemProps
 
   /** disabled가 아닐 때만 `itemProps`에 포함됩니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
+
+  /**
+   * `pressed`를 정하는 Main Thread 눌림 판단에 반응하는 Main Thread 함수입니다. 예: Scale Feedback의
+   * `mainThreadOnPressedChange`.
+   */
+  mainThreadOnPressedChange?: (pressed: boolean) => void;
 }
 
 export type SegmentedControlItemNativeProps = Required<
@@ -46,7 +51,10 @@ export interface UseSegmentedControlItemReturn {
   checked: boolean;
   /** Root 또는 Item이 disabled이면 `true`입니다. */
   disabled: boolean;
-  /** 누르고 있는 동안 `true`입니다. `disabled`이면 항상 `false`입니다. */
+  /**
+   * 눌린 동안 `true`입니다. 스크롤 컨테이너 안에서는 누름 지연 뒤에 켜지고 스크롤이 시작되면 꺼지며,
+   * 짧은 탭은 잠깐 보여 줍니다. `disabled`이면 항상 `false`입니다.
+   */
   pressed: boolean;
   /**
    * Item native view에 펼칩니다. `accessibility-traits`는 disabled이면 `"disabled"`, 선택되면
@@ -69,21 +77,19 @@ export function useSegmentedControlItem(
   const {
     value,
     disabled: itemDisabled = false,
-    bindtap,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement = true,
     "accessibility-role-description": accessibilityRoleDescription = "radio",
     "accessibility-traits": accessibilityTraits,
+    ...partProps
   } = props;
+
   const {
     valueStore,
     disabled: rootDisabled,
     registerItem,
     instance,
-    select,
+    api,
   } = useSegmentedControlItemDependencies();
 
   const disabled = rootDisabled || itemDisabled;
@@ -101,29 +107,20 @@ export function useSegmentedControlItem(
     return registerItem(value);
   }, [registerItem, value]);
 
-  const { pressed, ...pressHandlers } = usePressTap({
-    disabled,
-    onTap: (event: TapEvent) => {
-      "background only";
-      select(value);
-      bindtap?.(event);
-    },
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
-  });
-
   const {
-    bindtap: handleTap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": mainThreadBindtap,
-    "main-thread:bindtouchstart": mainThreadBindtouchstart,
-    "main-thread:bindtouchend": mainThreadBindtouchend,
-    "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
-  } = pressHandlers;
+    interaction: { pressed },
+    props: pressProps,
+  } = segmentedControlParts.usePart(
+    "item",
+    {
+      instance,
+      api,
+      state: { value: valueStore.getSnapshot() },
+      options: { disabled: rootDisabled },
+    },
+    partProps,
+    { key: value, disabled, mainThreadOnPressedChange },
+  );
 
   const resolvedAccessibilityTraits = disabled
     ? "disabled"
@@ -138,18 +135,7 @@ export function useSegmentedControlItem(
       disabled,
       pressed,
       itemProps: {
-        bindtap: handleTap,
-        bindtouchstart,
-        bindtouchend,
-        bindtouchcancel,
-        ...(mainThreadBindtap ? { "main-thread:bindtap": mainThreadBindtap } : {}),
-        ...(mainThreadBindtouchstart
-          ? { "main-thread:bindtouchstart": mainThreadBindtouchstart }
-          : {}),
-        ...(mainThreadBindtouchend ? { "main-thread:bindtouchend": mainThreadBindtouchend } : {}),
-        ...(mainThreadBindtouchcancel
-          ? { "main-thread:bindtouchcancel": mainThreadBindtouchcancel }
-          : {}),
+        ...pressProps,
         "accessibility-element": accessibilityElement,
         "accessibility-role-description": accessibilityRoleDescription,
         "accessibility-traits": resolvedAccessibilityTraits,
@@ -161,14 +147,7 @@ export function useSegmentedControlItem(
       checked,
       disabled,
       pressed,
-      handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      mainThreadBindtap,
-      mainThreadBindtouchstart,
-      mainThreadBindtouchend,
-      mainThreadBindtouchcancel,
+      pressProps,
       accessibilityElement,
       accessibilityRoleDescription,
       resolvedAccessibilityTraits,

@@ -31,7 +31,6 @@ import {
   useRadioGroupItem,
   type UseRadioGroupItemProps,
 } from "@seed-design/lynx-react-radio-group";
-import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { ScaleFeedbackContentContext } from "../../contexts";
@@ -397,11 +396,16 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
 
     const [variantProps, nativeProps] = selectBox.splitVariantProps(restProps);
 
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+      disabled,
+    });
+
     const api = useRadioGroupItem({
       value,
       disabled,
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
+      mainThreadOnPressedChange,
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
@@ -428,21 +432,12 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
       "accessibility-role-description": itemAccessibilityRoleDescription,
       "accessibility-traits": itemAccessibilityTraits,
       "accessibility-value": itemAccessibilityValue,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      ...tapProps
+      ...pressProps
     } = api.itemProps;
 
-    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
-      disabled: api.disabled,
-    });
-
-    const itemContext = React.useMemo(() => ({ ...api, pressed }), [api, pressed]);
-
     const state = React.useMemo(
-      () => ({ selected: api.checked, pressed, disabled: api.disabled }),
-      [api.checked, pressed, api.disabled],
+      () => ({ selected: api.checked, pressed: api.pressed, disabled: api.disabled }),
+      [api.checked, api.pressed, api.disabled],
     );
 
     const resolvedVariantProps = useResolvedVariantProps(variantProps);
@@ -456,7 +451,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
     };
 
     return (
-      <RadioGroupItemProvider value={itemContext}>
+      <RadioGroupItemProvider value={api}>
         {renderSelectBoxSurface({
           ref,
           children,
@@ -464,7 +459,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
           style,
           variantProps: resolvedVariantProps,
           state,
-          interactionProps: mergeProps(pressTriggerProps, tapProps),
+          interactionProps: pressProps,
           accessibilityProps: stateAccessibilityProps,
           ...nativeProps,
           "accessibility-label": accessibilityLabel,

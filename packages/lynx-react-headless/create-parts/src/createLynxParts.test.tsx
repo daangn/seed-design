@@ -130,6 +130,24 @@ describe("createLynxParts", () => {
     expect(result.current.b.props["accessibility-traits"]).toBe("button");
   });
 
+  it("blocks press for a part disabled through options", () => {
+    const onValueChange = rs.fn();
+    const userTap = rs.fn();
+
+    const { result } = renderHook(() => {
+      const root = choiceParts.useRoot({ onValueChange });
+      return choiceParts.usePart("item", root, { bindtap: userTap }, { key: "a", disabled: true });
+    });
+
+    act(() => {
+      result.current.props.bindtap(fakeEvent);
+    });
+
+    expect(userTap).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(result.current.interaction.pressed).toBe(false);
+  });
+
   it("respects user-first and primitive-first press order", () => {
     const order: string[] = [];
 

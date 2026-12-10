@@ -18,6 +18,11 @@ type PressProps = Omit<UsePressTapReturn, "pressed">;
 export interface LynxPartOptions {
   key?: string;
   /**
+   * Blocks press for this part in addition to the binding's `disabled`, for state the primitive
+   * does not own such as a disabled keyed item.
+   */
+  disabled?: boolean;
+  /**
    * Main Thread reaction to the press decision that also drives `interaction.pressed`, e.g. the
    * `mainThreadOnPressedChange` of Scale Feedback.
    */
@@ -213,7 +218,7 @@ export function createLynxParts<
     slot: Slot,
     root: LynxPartRoot<Options, State, Api>,
     props: ViewProps,
-    { key = "", mainThreadOnPressedChange }: LynxPartOptions = {},
+    { key = "", disabled: partDisabled = false, mainThreadOnPressedChange }: LynxPartOptions = {},
   ): LynxPart<SlotStateOf<Slots, Slot>, PartProps<Bindings[Slot]>> {
     const binding: LynxPartBinding<SlotStateOf<Slots, Slot>, Api> = bindings[slot] ?? {};
     const press = binding.press;
@@ -227,7 +232,7 @@ export function createLynxParts<
       key,
     ) as SlotStateOf<Slots, Slot>;
 
-    const disabled = !press || (press.disabled?.(state) ?? false);
+    const disabled = !press || partDisabled || (press.disabled?.(state) ?? false);
 
     const {
       bindtap,

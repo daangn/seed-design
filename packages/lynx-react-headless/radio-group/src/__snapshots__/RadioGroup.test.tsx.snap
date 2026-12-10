@@ -3,7 +3,7 @@
 exports[`RadioGroup render scenarios > controlled by a parent state > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -41,7 +41,7 @@ exports[`RadioGroup render scenarios > controlled by a parent state > select sec
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 2,
     },
     "renders": {
@@ -63,7 +63,7 @@ exports[`RadioGroup render scenarios > controlled by a parent state > select sec
 exports[`RadioGroup render scenarios > controlled value prop change > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -99,7 +99,7 @@ exports[`RadioGroup render scenarios > controlled value prop change > select sec
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 2,
     },
     "renders": {
@@ -120,7 +120,7 @@ exports[`RadioGroup render scenarios > controlled value prop change > select sec
 exports[`RadioGroup render scenarios > disabled item > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -146,7 +146,7 @@ exports[`RadioGroup render scenarios > disabled item > press disabled 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 1,
     },
     "renders": {
@@ -173,7 +173,7 @@ exports[`RadioGroup render scenarios > disabled item > tap disabled 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 1,
     },
     "renders": {
@@ -210,7 +210,7 @@ exports[`RadioGroup render scenarios > disabled root > enable 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 2,
     },
     "renders": {
@@ -231,7 +231,7 @@ exports[`RadioGroup render scenarios > disabled root > enable 1`] = `
 exports[`RadioGroup render scenarios > disabled root > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -257,7 +257,7 @@ exports[`RadioGroup render scenarios > disabled root > press disabled 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 1,
     },
     "renders": {
@@ -284,7 +284,7 @@ exports[`RadioGroup render scenarios > disabled root > tap disabled 1`] = `
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 1,
     },
     "renders": {
@@ -305,7 +305,7 @@ exports[`RadioGroup render scenarios > disabled root > tap disabled 1`] = `
 exports[`RadioGroup render scenarios > uncontrolled with 3 items > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -336,7 +336,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > press 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 4,
     },
     "renders": {
@@ -368,7 +368,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > release 1`] =
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 3,
       "total": 6,
     },
     "renders": {
@@ -405,7 +405,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > rerender 1`] 
   },
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -438,7 +438,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > select second
   },
   "total": {
     "commits": {
-      "nonEmpty": 7,
+      "nonEmpty": 8,
       "total": 11,
     },
     "renders": {
@@ -459,7 +459,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 3 items > select second
 exports[`RadioGroup render scenarios > uncontrolled with 6 items > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -490,7 +490,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 6 items > press 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 4,
     },
     "renders": {
@@ -522,7 +522,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 6 items > release 1`] =
   },
   "total": {
     "commits": {
-      "nonEmpty": 2,
+      "nonEmpty": 3,
       "total": 6,
     },
     "renders": {
@@ -559,7 +559,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 6 items > rerender 1`] 
   },
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -592,7 +592,7 @@ exports[`RadioGroup render scenarios > uncontrolled with 6 items > select second
   },
   "total": {
     "commits": {
-      "nonEmpty": 7,
+      "nonEmpty": 8,
       "total": 11,
     },
     "renders": {
