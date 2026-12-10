@@ -1,6 +1,13 @@
-import { fireEvent, render } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, mock, spyOn } from "bun:test";
-import { DrawerContent, DrawerDescription, DrawerRoot, DrawerTitle } from "./Drawer";
+import { act, fireEvent, render } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, describe, expect, it, jest, mock, spyOn } from "bun:test";
+import {
+  DrawerContent,
+  DrawerDescription,
+  DrawerHandle,
+  DrawerRoot,
+  DrawerTitle,
+  type DrawerRootProps,
+} from "./Drawer";
 
 function mockRect(element: HTMLElement, size = 100) {
   return spyOn(element, "getBoundingClientRect").mockReturnValue({
@@ -107,5 +114,81 @@ describe("DrawerContent trailing-click suppression", () => {
     fireEvent.click(item, { clientX: 51, clientY: 51 });
 
     expect(onItemClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DrawerHandle 탭", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function tapHandle(props: DrawerRootProps) {
+    jest.useFakeTimers();
+
+    const utils = render(
+      <DrawerRoot defaultOpen {...props}>
+        <DrawerContent>
+          <DrawerHandle data-testid="handle" />
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(utils.getByTestId("handle"));
+    act(() => {
+      jest.advanceTimersByTime(120);
+    });
+
+    return utils;
+  }
+
+  it("snap point가 없고 dismissible이면 닫는다", () => {
+    const onOpenChange = mock(() => {});
+
+    tapHandle({ onOpenChange });
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "handleClickOnLastSnapPoint" }),
+    );
+  });
+
+  it("snap point가 없고 dismissible이 false면 닫지 않는다", () => {
+    const onOpenChange = mock(() => {});
+
+    tapHandle({ onOpenChange, dismissible: false });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("마지막 snap point에서 dismissible이 false면 닫지도 snap point를 바꾸지도 않는다", () => {
+    const onOpenChange = mock(() => {});
+    const setActiveSnapPoint = mock(() => {});
+
+    tapHandle({
+      onOpenChange,
+      dismissible: false,
+      snapPoints: ["100px", "300px"],
+      activeSnapPoint: "300px",
+      setActiveSnapPoint,
+    });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(setActiveSnapPoint).not.toHaveBeenCalled();
+  });
+
+  it("마지막이 아닌 snap point에서는 다음 snap point로 이동한다", () => {
+    const setActiveSnapPoint = mock((_snapPoint: number | string | null) => {});
+
+    tapHandle({
+      dismissible: false,
+      snapPoints: ["100px", "300px"],
+      activeSnapPoint: "100px",
+      setActiveSnapPoint,
+    });
+
+    expect(setActiveSnapPoint).toHaveBeenCalledTimes(1);
+    expect(setActiveSnapPoint.mock.calls[0]?.[0]).toBe("300px");
   });
 });

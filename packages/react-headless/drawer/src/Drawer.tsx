@@ -407,17 +407,15 @@ export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props
     // Make sure to clear the timeout id if the user releases the handle before the cancel timeout
     handleCancelInteraction();
 
-    if (!snapPoints || snapPoints.length === 0) {
-      if (!dismissible) {
+    const isLastSnapPoint =
+      !snapPoints ||
+      snapPoints.length === 0 ||
+      activeSnapPoint === snapPoints[snapPoints.length - 1];
+
+    if (isLastSnapPoint) {
+      if (dismissible) {
         closeDrawer(false, { reason: "handleClickOnLastSnapPoint", event: event.nativeEvent });
       }
-      return;
-    }
-
-    const isLastSnapPoint = activeSnapPoint === snapPoints[snapPoints.length - 1];
-
-    if (isLastSnapPoint && dismissible) {
-      closeDrawer(false, { reason: "handleClickOnLastSnapPoint", event: event.nativeEvent });
       return;
     }
 
