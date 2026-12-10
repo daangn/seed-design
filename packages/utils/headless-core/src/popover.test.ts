@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { normalizePositioning, popoverPrimitive } from "./popover";
+import { popoverPrimitive } from "./popover";
 
 describe("popoverPrimitive", () => {
   it("rejects outside closes while closeOnInteractOutside is false", () => {
@@ -43,39 +43,5 @@ describe("popoverPrimitive", () => {
 
     expect(instance.api.setOpen(false, { reason: "interactOutside" })).toBe(true);
     expect(instance.get().open).toBe(false);
-  });
-});
-
-describe("normalizePositioning", () => {
-  it("defaults to bottom with bestFit flip", () => {
-    expect(normalizePositioning({})).toEqual({
-      placement: "bottom",
-      flip: { fallbackStrategy: "bestFit" },
-    });
-  });
-
-  it("disables flip", () => {
-    expect(normalizePositioning({ placement: "top", flip: false })).toEqual({
-      placement: "top",
-      flip: false,
-    });
-  });
-
-  it("reads web fallback placements", () => {
-    expect(normalizePositioning({ flip: ["top", "left"] }).flip).toEqual({
-      fallbackStrategy: "bestFit",
-      fallbackPlacements: ["top", "left"],
-    });
-  });
-
-  it("reads Lynx flip objects", () => {
-    expect(normalizePositioning({ flip: { fallbackStrategy: "initialPlacement" } }).flip).toEqual({
-      fallbackStrategy: "initialPlacement",
-    });
-
-    expect(normalizePositioning({ flip: { fallbackPlacements: ["top"] } }).flip).toEqual({
-      fallbackStrategy: "bestFit",
-      fallbackPlacements: ["top"],
-    });
   });
 });

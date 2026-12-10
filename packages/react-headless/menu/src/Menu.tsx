@@ -67,6 +67,7 @@ export const MenuAnchor = forwardRef<HTMLDivElement, MenuAnchorProps>((props, re
     />
   );
 });
+
 MenuAnchor.displayName = "MenuAnchor";
 
 export interface MenuTriggerProps
@@ -82,6 +83,7 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>((prop
     />
   );
 });
+
 MenuTrigger.displayName = "MenuTrigger";
 
 export interface MenuPositionerProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
@@ -108,6 +110,7 @@ export const MenuPositioner = forwardRef<HTMLDivElement, MenuPositionerProps>(
     );
   },
 );
+
 MenuPositioner.displayName = "MenuPositioner";
 
 export interface MenuContentProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -175,6 +178,7 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>((props, 
     </>
   );
 });
+
 MenuContent.displayName = "MenuContent";
 
 export interface MenuItemProps
@@ -193,6 +197,7 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
     );
   },
 );
+
 MenuItem.displayName = "MenuItem";
 
 export interface MenuGroupProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -206,6 +211,7 @@ export const MenuGroup = forwardRef<HTMLDivElement, MenuGroupProps>((props, ref)
     </MenuGroupContext.Provider>
   );
 });
+
 MenuGroup.displayName = "MenuGroup";
 
 export interface MenuGroupLabelProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -223,4 +229,5 @@ export const MenuGroupLabel = forwardRef<HTMLDivElement, MenuGroupLabelProps>((p
     />
   );
 });
+
 MenuGroupLabel.displayName = "MenuGroupLabel";

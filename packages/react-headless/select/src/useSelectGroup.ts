@@ -13,6 +13,7 @@ export function useSelectGroup() {
   const labelId = `select-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);

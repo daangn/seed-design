@@ -186,6 +186,7 @@ function TrappedAncestor({ children }: { children: React.ReactNode }) {
 describe("useNavigationMenu (trapped ancestor)", () => {
   it("moves focus into the flyout opened by keyboard", async () => {
     const user = userEvent.setup();
+
     const { getByText } = render(
       <TrappedAncestor>
         <Harness />
@@ -201,6 +202,7 @@ describe("useNavigationMenu (trapped ancestor)", () => {
 
   it("lets a trapped ancestor resume once closed", async () => {
     const user = userEvent.setup();
+
     const { getByText } = render(
       <>
         <button type="button">Outside</button>
@@ -238,9 +240,11 @@ describe("useNavigationMenu (safe area)", () => {
         </NavigationMenu.Root>
       </NavigationMenu.Provider>,
     );
+
     await act(async () => {});
 
     const { style } = getByTestId("positioner");
+
     for (const side of ["top", "right", "bottom", "left"]) {
       expect(style.getPropertyValue(`--seed-safe-area-${side}`)).toBe(
         `env(safe-area-inset-${side})`,
@@ -269,10 +273,11 @@ class FakeResizeObserver implements ResizeObserver {
     safeAreaObservers.delete(this);
   }
 
-  // 보고할 때마다 크기를 바꿔서, sentinel이 inset 변화로 받아들이게 해요.
+  // Change the reported size on each report so the sentinel treats it as an inset change.
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
+
     this.callback(
       this.targets.map((target) => ({
         target,
@@ -286,8 +291,8 @@ class FakeResizeObserver implements ResizeObserver {
   }
 }
 
-// autoUpdate도 ResizeObserver를 쓰므로, safe area sentinel(body 바로 아래 aria-hidden 요소의
-// 자식)을 관찰하는 observer에게만 보고해요.
+// autoUpdate also uses ResizeObserver, so only report to observers watching
+// the safe-area sentinel (the child of an aria-hidden element directly under body).
 function reportSafeAreaSentinel() {
   for (const observer of safeAreaObservers) {
     const watchesSentinel = observer.targets.some(
@@ -295,6 +300,7 @@ function reportSafeAreaSentinel() {
         target.parentElement?.getAttribute("aria-hidden") === "true" &&
         target.parentElement.parentElement === document.body,
     );
+
     if (watchesSentinel) act(() => observer.report());
   }
 }
@@ -304,11 +310,13 @@ describe("useNavigationMenu (safe area re-read)", () => {
 
   beforeAll(() => {
     window.ResizeObserver = FakeResizeObserver;
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+
+    // happy-dom has no layout (0x0 viewport), so provide a size to measure available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -340,6 +348,7 @@ describe("useNavigationMenu (safe area re-read)", () => {
     const { getByTestId, rerender } = render(<Probe open={false} />);
     await act(async () => {});
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
 
@@ -365,11 +374,12 @@ describe("useNavigationMenu (safe area re-read)", () => {
 
 describe("useNavigationMenu (overflowPadding)", () => {
   beforeAll(() => {
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+    // happy-dom has no layout (0x0 viewport), so provide a size to measure available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -396,12 +406,15 @@ describe("useNavigationMenu (overflowPadding)", () => {
         </NavigationMenu.Provider>
       );
     }
+
     const { getByTestId, rerender } = render(<Probe overflowPadding={8} />);
     await act(async () => {});
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
-    // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.
+
+    // Available height is viewport height 768 minus top and bottom padding.
     expect(getAvailableHeight()).toBe(768 - 8 * 2);
 
     rerender(<Probe overflowPadding={40} />);

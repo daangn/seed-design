@@ -9,6 +9,7 @@ import {
   type Platform,
   type Rect as FloatingRect,
 } from "@floating-ui/core";
+import { getTransformOrigin } from "@seed-design/headless-core";
 
 export type Side = "top" | "right" | "bottom" | "left";
 export type Placement = Side | `${Side}-${"start" | "end"}`;
@@ -84,18 +85,6 @@ export interface ComputePositionOptions extends PositioningOptions {
   boundary: Rect;
   width: number;
   height: number;
-}
-
-function getTransformOrigin(placement: Placement) {
-  const [side, align] = placement.split("-") as [Side, "start" | "end" | undefined];
-  const crossOrigin = align === "start" ? "0%" : align === "end" ? "100%" : "50%";
-  return side === "top"
-    ? `${crossOrigin} 100%`
-    : side === "bottom"
-      ? `${crossOrigin} 0%`
-      : side === "left"
-        ? `100% ${crossOrigin}`
-        : `0% ${crossOrigin}`;
 }
 
 /**
@@ -216,7 +205,7 @@ export async function computePosition({
     width: floatingElement.dimensions.width,
     height: floatingElement.dimensions.height,
     placement: resolvedPlacement,
-    transformOrigin: getTransformOrigin(resolvedPlacement),
+    transformOrigin: getTransformOrigin(resolvedPlacement, { format: "percent" }),
     availableWidth,
     availableHeight,
     ...(arrow && { arrow: { left: arrow.x, top: arrow.y, centerOffset: arrow.centerOffset } }),

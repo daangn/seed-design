@@ -39,6 +39,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>((
     />
   );
 });
+
 SelectTrigger.displayName = "SelectTrigger";
 
 export interface SelectValueProps extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
@@ -63,6 +64,7 @@ export const SelectValue = forwardRef<HTMLSpanElement, SelectValueProps>(
     );
   },
 );
+
 SelectValue.displayName = "SelectValue";
 
 export interface SelectPlaceholderProps
@@ -82,6 +84,7 @@ export const SelectPlaceholder = forwardRef<HTMLSpanElement, SelectPlaceholderPr
     return <Primitive.span ref={ref} {...props} />;
   },
 );
+
 SelectPlaceholder.displayName = "SelectPlaceholder";
 
 export interface SelectPositionerProps
@@ -107,6 +110,7 @@ export const SelectPositioner = forwardRef<HTMLDivElement, SelectPositionerProps
     );
   },
 );
+
 SelectPositioner.displayName = "SelectPositioner";
 
 export interface SelectContentProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -178,6 +182,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>((pro
     </>
   );
 });
+
 SelectContent.displayName = "SelectContent";
 
 export interface SelectItemProps
@@ -204,6 +209,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
     );
   },
 );
+
 SelectItem.displayName = "SelectItem";
 
 export interface SelectGroupProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -217,6 +223,7 @@ export const SelectGroup = forwardRef<HTMLDivElement, SelectGroupProps>((props, 
     </SelectGroupContext.Provider>
   );
 });
+
 SelectGroup.displayName = "SelectGroup";
 
 export interface SelectGroupLabelProps
@@ -235,6 +242,7 @@ export const SelectGroupLabel = forwardRef<HTMLDivElement, SelectGroupLabelProps
     />
   );
 });
+
 SelectGroupLabel.displayName = "SelectGroupLabel";
 
 // Unlike sibling hidden inputs (Checkbox/Switch/etc.), this deliberately skips
@@ -263,4 +271,5 @@ export const SelectHiddenSelect = forwardRef<HTMLSelectElement, SelectHiddenSele
     );
   },
 );
+
 SelectHiddenSelect.displayName = "SelectHiddenSelect";

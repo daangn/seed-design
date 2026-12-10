@@ -16,6 +16,7 @@ import {
   type MiddlewareState,
   type Placement,
 } from "@floating-ui/react";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import {
   buttonProps,
@@ -39,18 +40,6 @@ const MIN_HEIGHT = 200;
 // So the positioner re-declares the insets from env() via `safeAreaInsetStyle` and the
 // collision padding reads them back as px, which also keeps this layer self-contained
 // from the global SEED safe-area tokens.
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface MenuReasonToDetailMap {
   trigger: { event: MouseEvent | KeyboardEvent };
@@ -180,8 +169,8 @@ export function useMenu(props: UseMenuProps) {
   // the notch, home indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // host는 resize 없이 inset을 바꿀 수 있어서, 위치를 계산할 때마다 positioner의 inset을
-  // 새로 읽어요.
+  // The host can update insets without a resize, so re-read the positioner's
+  // insets on each positioning pass.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -238,8 +227,8 @@ export function useMenu(props: UseMenuProps) {
     onOpenChange: handleFloatingOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options via `toString()`, so values read from
+    // closures must be passed in `deps` to replace the middleware when they change.
     middleware: [
       offset(gutter),
       size(
@@ -250,6 +239,7 @@ export function useMenu(props: UseMenuProps) {
               "--seed-menu-available-height",
               `${Math.max(MIN_HEIGHT, availableHeight)}px`,
             );
+
             if (matchReferenceWidth) {
               elements.floating.style.setProperty(
                 "--seed-menu-reference-width",
@@ -381,7 +371,9 @@ export function useMenu(props: UseMenuProps) {
       ...stateProps,
       role: "menu",
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...triggerInteractions.getFloatingProps(),
     }),
@@ -413,6 +405,7 @@ export function useMenu(props: UseMenuProps) {
             },
             onKeyDown(event) {
               if (itemProps.disabled) return;
+
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
 
@@ -469,6 +462,7 @@ export function useMenuGroup() {
   const labelId = `menu-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);

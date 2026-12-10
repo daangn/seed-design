@@ -15,24 +15,12 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useCallback, useEffect, useRef } from "react";
 import type * as React from "react";
 import type { SelectOpenChangeDetails } from "./useSelect";
 
 const MIN_HEIGHT = 200;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing =
-    { top: "bottom", bottom: "top", left: "right", right: "left" }[side ?? ""] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align ?? ""] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align ?? ""] ?? "center";
-  return `${x} ${facing}`;
-}
 
 export interface UseSelectPositioningProps {
   /**
@@ -85,8 +73,8 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   // indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // positioner는 `safeAreaInsetStyle`로 inset을 다시 선언해요. host는 resize 없이 inset을
-  // 바꿀 수 있어서, 위치를 계산할 때마다 그 값을 새로 읽어요.
+  // The positioner re-declares insets via `safeAreaInsetStyle`. The host can update
+  // insets without a resize, so re-read them on each positioning pass.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -111,6 +99,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
+
         focusOutTimeout.current = setTimeout(
           () => setOpen(nextOpen, { reason: "focusOut", event }),
           0,
@@ -133,8 +122,8 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     onOpenChange: handleOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options via `toString()`, so values read from
+    // closures must be passed in `deps` to replace the middleware when they change.
     middleware: [
       offset(gutter),
       flip(
@@ -153,6 +142,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
               "--seed-select-available-height",
               `${Math.max(MIN_HEIGHT, availableHeight)}px`,
             );
+
             elements.floating.style.setProperty(
               "--seed-select-reference-width",
               `${rects.reference.width}px`,
@@ -206,7 +196,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   return {
     context,
     status,
-    transformOrigin: getTransformOrigin(context.placement),
+    transformOrigin: getTransformOrigin(context.placement, { format: "keyword" }),
     positionerStyle: { ...safeAreaInsetStyle, ...floatingStyles } as React.CSSProperties,
 
     refs: {

@@ -170,6 +170,7 @@ export function useSelect(props: UseSelectProps) {
             ? value.filter((entry) => entry !== optionValue)
             : [...value, optionValue],
         );
+
         return;
       }
 
@@ -206,6 +207,7 @@ export function useSelect(props: UseSelectProps) {
       setOpen(false, { reason: "trigger", event: event.nativeEvent });
       return;
     }
+
     if (!interactive) return;
 
     setOpen(true, { reason: "trigger", event: event.nativeEvent });
@@ -235,6 +237,7 @@ export function useSelect(props: UseSelectProps) {
     // Focus lands on the trigger only when this is the form's first invalid
     // control, matching where the UA would have put it (native ordering).
     const select = event.currentTarget;
+
     const firstInvalid =
       Array.from(select.form?.elements ?? []).find(
         (element) =>
@@ -244,6 +247,7 @@ export function useSelect(props: UseSelectProps) {
           element.willValidate &&
           !element.validity.valid,
       ) ?? select;
+
     if (firstInvalid === select) refs.getTriggerElement()?.focus();
   };
 
