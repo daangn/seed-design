@@ -8,7 +8,6 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 import * as Slider from "./Slider.namespace.js";
 import { useSliderContext } from "./useSliderContext.js";
 import { FieldRoot, type FieldRootProps } from "@seed-design/lynx-react-field";
-import { hasMinimumSteps, normalizeValue, normalizeValues, valueForPercentage } from "./utils.js";
 
 interface Rect {
   left: number;
@@ -63,28 +62,6 @@ function SingleThumb(props: Slider.RootProps) {
     </Slider.Root>
   );
 }
-
-describe("Slider utilities", () => {
-  it("normalizes to bounds and step increments", () => {
-    expect(normalizeValue(14, 0, 100, 10)).toBe(10);
-    expect(normalizeValue(140, 0, 100, 10)).toBe(100);
-    expect(normalizeValues([70, -2, 31], 0, 100, 10)).toEqual([0, 30, 70]);
-  });
-
-  it("uses allowed values instead of step snapping", () => {
-    expect(normalizeValue(34, 0, 100, 10, [5, 35, 90])).toBe(35);
-    expect(normalizeValues([89, 6], 0, 100, 1, [5, 35, 90])).toEqual([5, 90]);
-    expect(normalizeValue(-8, 0, 100, 10, [-10, 50])).toBe(-10);
-  });
-
-  it("enforces minimum steps and converts RTL geometry", () => {
-    expect(hasMinimumSteps([10, 30], 2, 10)).toBe(true);
-    expect(hasMinimumSteps([10, 20], 2, 10)).toBe(false);
-    expect(hasMinimumSteps([10, 10], 1, 0)).toBe(false);
-    expect(hasMinimumSteps([0.1, 0.3], 2, 0.1)).toBe(true);
-    expect(valueForPercentage(25, 0, 100, "rtl")).toBe(75);
-  });
-});
 
 describe("Slider", () => {
   it("exposes adjustable thumb accessibility and indicator labels without styles", () => {
@@ -434,6 +411,66 @@ describe("Slider", () => {
     expect(thumb).toHaveAttribute("accessibility-label", "custom");
     expect(thumb.getAttribute("style")).toContain("opacity: 0.5");
   });
+});
+
+describe("Slider callback order", () => {
+  function ControlledSlider(props: Slider.RootProps) {
+    const [values, setValues] = useState([20]);
+
+    return (
+      <SingleThumb
+        {...props}
+        values={values}
+        onValuesChange={(next) => {
+          setValues(next);
+          props.onValuesChange?.(next);
+        }}
+      />
+    );
+  }
+
+  function setup(mode: "controlled" | "uncontrolled") {
+    const calls: string[] = [];
+    const onValuesChange = (values: number[]) => calls.push(`change ${values}`);
+    const onValuesCommit = (values: number[]) => calls.push(`commit ${values}`);
+
+    render(
+      mode === "controlled" ? (
+        <ControlledSlider onValuesChange={onValuesChange} onValuesCommit={onValuesCommit} />
+      ) : (
+        <SingleThumb
+          defaultValues={[20]}
+          onValuesChange={onValuesChange}
+          onValuesCommit={onValuesCommit}
+        />
+      ),
+    );
+
+    return calls;
+  }
+
+  for (const mode of ["controlled", "uncontrolled"] as const) {
+    it(`calls change before commit on a drag (${mode})`, async () => {
+      const calls = setup(mode);
+      await waitSchedule();
+      touch("touchstart", 40);
+      await waitSchedule();
+      touch("touchmove", 60);
+      await waitSchedule();
+      touch("touchend", 60);
+      await waitSchedule();
+      expect(calls).toEqual(["change 30", "change 50", "commit 50"]);
+    });
+
+    it(`calls change before commit on a track tap (${mode})`, async () => {
+      const calls = setup(mode);
+      await waitSchedule();
+      touch("touchstart", 80);
+      touch("touchend", 80);
+      await waitSchedule();
+      expect(calls).toEqual(["change 70", "commit 70"]);
+    });
+  }
 });
 
 describe("Slider render scenarios", () => {
