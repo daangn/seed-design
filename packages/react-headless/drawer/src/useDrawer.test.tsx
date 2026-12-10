@@ -457,6 +457,25 @@ describe("onAnimationEnd", () => {
     expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
   });
 
+  it("열림 도중 닫으면 중단된 열림 애니메이션의 animationcancel로 닫힘을 확정하지 않는다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+    const { getByTestId } = render(<DrawerHarness onAnimationEnd={onAnimationEnd} />);
+    const drawer = getByTestId("drawer");
+
+    fireEvent.click(getByTestId("set-open"));
+    fireEvent.animationStart(drawer, { animationName: "enter" });
+    fireEvent.click(getByTestId("set-close"));
+    fireEvent(drawer, new AnimationEvent("animationcancel", { animationName: "enter" }));
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationStart(drawer, { animationName: "exit" });
+    advance(EXIT_MS * 2);
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(drawer, { animationName: "exit" });
+    expect(onAnimationEnd.mock.calls).toEqual([[false]]);
+  });
+
   it("content 자식의 애니메이션 이벤트는 무시한다", () => {
     const onAnimationEnd = mock((_open: boolean) => {});
     const { getByTestId } = render(<DrawerHarness defaultOpen onAnimationEnd={onAnimationEnd} />);

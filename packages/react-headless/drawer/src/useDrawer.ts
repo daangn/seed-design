@@ -1685,33 +1685,42 @@ export function useDrawer(props: UseDrawerProps) {
     isOpen,
   ]);
 
-  // Settles on the content's own CSS animation end. The timer covers a phase whose animation never
-  // starts on the content, such as when it is not mounted yet, and stops once one starts so a recipe
-  // with a longer duration (SidePanel exits in 300ms) still settles on the real end.
-  useEffect(() => {
+  // Settles on the end of the CSS animation that started on the content during this phase. The
+  // timer covers a phase whose animation never starts and stops once one starts, so a recipe with a
+  // longer duration (SidePanel exits in 300ms) still settles on the real end.
+  // - Listens on the document because a lazily mounted content is not in `drawerRef` yet when the
+  //   phase starts.
+  // - A layout effect so the listener is in place before the browser starts the animation.
+  // - The name check keeps the `animationcancel` of an interrupted previous phase from settling this one.
+  useLayoutEffect(() => {
     if (phase !== "entering" && phase !== "leaving") return;
 
-    const node = drawerRef.current;
     const duration = phase === "entering" ? TRANSITIONS.ENTER_DURATION : TRANSITIONS.EXIT_DURATION;
     const timeoutId = setTimeout(() => api.settle(openEpoch), duration * 1000);
+    let animationName: string | null = null;
 
     const handleStart = (event: AnimationEvent) => {
-      if (event.target === node) clearTimeout(timeoutId);
+      if (event.target !== drawerRef.current) return;
+
+      animationName = event.animationName;
+      clearTimeout(timeoutId);
     };
 
     const handleEnd = (event: AnimationEvent) => {
-      if (event.target === node) api.settle(openEpoch);
+      if (event.target === drawerRef.current && event.animationName === animationName) {
+        api.settle(openEpoch);
+      }
     };
 
-    node?.addEventListener("animationstart", handleStart);
-    node?.addEventListener("animationend", handleEnd);
-    node?.addEventListener("animationcancel", handleEnd);
+    document.addEventListener("animationstart", handleStart);
+    document.addEventListener("animationend", handleEnd);
+    document.addEventListener("animationcancel", handleEnd);
 
     return () => {
       clearTimeout(timeoutId);
-      node?.removeEventListener("animationstart", handleStart);
-      node?.removeEventListener("animationend", handleEnd);
-      node?.removeEventListener("animationcancel", handleEnd);
+      document.removeEventListener("animationstart", handleStart);
+      document.removeEventListener("animationend", handleEnd);
+      document.removeEventListener("animationcancel", handleEnd);
     };
   }, [api, phase, openEpoch]);
 
