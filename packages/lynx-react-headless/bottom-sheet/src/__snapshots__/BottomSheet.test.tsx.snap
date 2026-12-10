@@ -539,3 +539,91 @@ exports[`BottomSheet render scenarios > uncontrolled > rerender 1`] = `
   },
 }
 `;
+
+exports[`BottomSheet render scenarios > uncontrolled native overlay close request > close request 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "BottomSheetContextProvider": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 3,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 1,
+      "BottomSheetCloseButton": 1,
+      "BottomSheetContextProvider": 2,
+      "BottomSheetPositioner": 1,
+      "BottomSheetRoot": 1,
+      "BottomSheetTrigger": 1,
+      "Context": 4,
+      "Example": 1,
+      "ForwardRef()": 2,
+      "SheetBackdrop": 1,
+      "SheetView": 1,
+    },
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled native overlay close request > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "BottomSheetBackdrop": 1,
+    "BottomSheetCloseButton": 1,
+    "BottomSheetContextProvider": 1,
+    "BottomSheetPositioner": 1,
+    "BottomSheetRoot": 1,
+    "BottomSheetTrigger": 1,
+    "Context": 2,
+    "Example": 1,
+    "ForwardRef()": 1,
+    "SheetBackdrop": 1,
+    "SheetView": 1,
+  },
+}
+`;
+
+exports[`BottomSheet render scenarios > uncontrolled native overlay close request > reopen 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 2,
+  },
+  "renders": {
+    "BottomSheetContextProvider": 1,
+    "Context": 2,
+    "ForwardRef()": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 5,
+    },
+    "renders": {
+      "BottomSheetBackdrop": 1,
+      "BottomSheetCloseButton": 1,
+      "BottomSheetContextProvider": 3,
+      "BottomSheetPositioner": 1,
+      "BottomSheetRoot": 1,
+      "BottomSheetTrigger": 1,
+      "Context": 6,
+      "Example": 1,
+      "ForwardRef()": 3,
+      "SheetBackdrop": 1,
+      "SheetView": 1,
+    },
+  },
+}
+`;

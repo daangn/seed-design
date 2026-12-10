@@ -437,13 +437,16 @@ describe("BottomSheet render scenarios", () => {
     for (const method of Object.values(sheetMocks.rootRef)) method.mockClear();
   });
 
-  function Example(props: BottomSheet.RootProps) {
+  function Example(
+    props: BottomSheet.RootProps & { container?: BottomSheet.PositionerProps["container"] },
+  ) {
+    const { container, ...rootProps } = props;
     return (
-      <BottomSheet.Root {...props}>
+      <BottomSheet.Root {...rootProps}>
         <BottomSheet.Trigger>
           <text>Open sheet</text>
         </BottomSheet.Trigger>
-        <BottomSheet.Positioner>
+        <BottomSheet.Positioner container={container}>
           <BottomSheet.Backdrop>
             <text>Backdrop</text>
           </BottomSheet.Backdrop>
@@ -505,6 +508,21 @@ describe("BottomSheet render scenarios", () => {
       "onOpenChange:false:drag",
     ]);
     expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("uncontrolled native overlay close request", async () => {
+    const onOpenChange = recordOpenChange();
+    const view = await mount(
+      <Example container="window" defaultOpen onOpenChange={onOpenChange} />,
+    );
+    await expectRenderSnapshot(() => act(() => requestClose()), "close request");
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+    expect(sheetMocks.calls).toEqual([
+      "close",
+      "onOpenChange:false:dismiss",
+      "open",
+      "onOpenChange:true:trigger",
+    ]);
   });
 
   it("controlled by a parent state", async () => {

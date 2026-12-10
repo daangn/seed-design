@@ -284,13 +284,14 @@ describe("Dialog", () => {
 describe("Dialog render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
-  function Example(props: Dialog.RootProps) {
+  function Example(props: Dialog.RootProps & { container?: Dialog.PositionerProps["container"] }) {
+    const { container, ...rootProps } = props;
     return (
-      <Dialog.Root {...props}>
+      <Dialog.Root {...rootProps}>
         <Dialog.Trigger className="trigger">
           <text>Open</text>
         </Dialog.Trigger>
-        <Dialog.Positioner>
+        <Dialog.Positioner container={container}>
           <Dialog.Backdrop className="backdrop" />
           <Dialog.Content className="content">
             <Dialog.Title>Title</Dialog.Title>
@@ -352,6 +353,16 @@ describe("Dialog render scenarios", () => {
     expect(view.container.querySelector(".content")).not.toBeNull();
     await expectRenderSnapshot(() => view.rerender(<Example open={false} />), "close");
     expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("uncontrolled native overlay close request", async () => {
+    const view = await mount(<Example container="window" defaultOpen />);
+    const overlay = view.container.querySelector("overlay");
+    if (!overlay) throw new Error("Expected the native overlay to be rendered.");
+    await expectRenderSnapshot(() => fireRequestClose(overlay), "close request");
+    expect(view.container.querySelector(".content")).toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".trigger"), "reopen");
+    expect(view.container.querySelector("overlay .content")).not.toBeNull();
   });
 
   it("skipAnimation open and close", async () => {
