@@ -20,8 +20,9 @@ import {
 import clsx from "clsx";
 
 import { useScaleFeedback } from "../../hooks/useScaleFeedback";
-import type { LynxHostProps, LynxTextRef, LynxViewProps, LynxViewRef } from "../../types";
+import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
+import { hasExitTransition, type TransitionEndHandler } from "../../utils/exit-transition";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { useStyleProps, type StyleProps } from "../../utils/styled";
@@ -38,20 +39,11 @@ type HelpBubblePublicVariantProps = Omit<
   "open" | "positioned" | "side" | "pressed"
 >;
 type HelpBubbleSide = NonNullable<HelpBubbleVariantProps["side"]>;
-type NativeTransitionHandler = NonNullable<LynxViewProps["bindtransitionend"]>;
 
 // help-bubble recipe의 arrow(12×12)와 arrowTip이 콘텐츠 밖으로 튀어나온 길이(8)입니다.
 const ARROW_SIZE = 12;
 const ARROW_TIP_HEIGHT = 8;
 const BASE_Z_INDEX = 99;
-
-function hasExitTransition(event: Parameters<NativeTransitionHandler>[0]): boolean {
-  if (event.target.uid !== event.currentTarget.uid) return false;
-  return (
-    event.params.animation_type === "transition-opacity" ||
-    event.params.animation_name === "opacity"
-  );
-}
 
 ////////////////////////////////////////////////////////////////////////////////////
 
@@ -211,7 +203,7 @@ export const HelpBubbleContent = React.forwardRef<unknown, HelpBubbleContentProp
   const { children, className, ...nativeProps } = restProps;
   const { open, finishClose } = usePopoverContext();
   const classNames = useClassNames();
-  const handleTransitionEnd = React.useCallback<NativeTransitionHandler>(
+  const handleTransitionEnd = React.useCallback<TransitionEndHandler>(
     (event) => {
       "background only";
       if (!open && hasExitTransition(event)) finishClose();

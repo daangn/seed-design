@@ -21,8 +21,8 @@ import {
 import { createMeasureSession } from "@seed-design/headless-core";
 import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
-import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
+import { getMenuInstance, menuParts } from "./menuParts.js";
 import { useMenu, type UseMenuProps } from "./useMenu.js";
 import { MenuProvider, useMenuContext } from "./useMenuContext.js";
 import { useMenuItem, type UseMenuItemProps } from "./useMenuItem.js";
@@ -41,8 +41,6 @@ type OverlayEventProps = Pick<
   "bindshowoverlay" | "binddismissoverlay" | "bindrequestclose"
 >;
 
-/** How long to wait before unmounting the Positioner when no close-transition end signal arrives. */
-const EXIT_FALLBACK_MS = 200;
 /** Minimum content height (px) kept even when space runs short. Matches React Menu. */
 const MINIMUM_HEIGHT = 200;
 
@@ -169,56 +167,23 @@ export interface MenuTriggerProps extends ViewProps {
  * 사용자 `bindtap`은 열림 상태를 바꾼 뒤 실행합니다.
  */
 export const MenuTrigger = React.forwardRef<unknown, MenuTriggerProps>((props, ref) => {
-  const {
-    children,
-    bindtap,
-    disabled: disabledProp = false,
-    "main-thread:bindtap": mainThreadOnTap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
-    "accessibility-element": accessibilityElement = true,
-    "accessibility-label": accessibilityLabel,
-    "accessibility-traits": accessibilityTraits,
-    ...nativeProps
-  } = props;
+  const { children, disabled = false, ...triggerProps } = props;
+  const api = useMenuContext();
+  const { triggerRef, setTriggerHandlers } = api;
+  const instance = getMenuInstance(api);
 
-  const {
-    open,
-    disabled: menuDisabled,
-    setOpen,
-    triggerRef,
-    setTriggerHandlers,
-  } = useMenuContext();
-
-  const disabled = menuDisabled || disabledProp;
-
-  const handleTap = React.useCallback<TapHandler>(
-    (event, instance) => {
-      "background only";
-      setOpen(!open, { reason: "trigger", event });
-      bindtap?.(event, instance);
+  const { props: partProps } = menuParts.usePart(
+    "trigger",
+    { instance, api: instance.api, options: instance.options(), state: instance.get() },
+    {
+      ...triggerProps,
+      "accessibility-traits":
+        triggerProps["accessibility-traits"] ?? (disabled ? "disabled" : undefined),
     },
-    [bindtap, open, setOpen],
+    { disabled },
   );
 
-  const {
-    pressed: _pressed,
-    bindtap: proxyBindtap,
-    ...pressHandlers
-  } = usePressTap({
-    disabled,
-    onTap: handleTap,
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
-  });
-
-  const mainThreadProxyBindtap = pressHandlers["main-thread:bindtap"];
+  const { bindtap: proxyBindtap, "main-thread:bindtap": mainThreadProxyBindtap } = partProps;
 
   React.useEffect(() => {
     "background only";
@@ -241,20 +206,7 @@ export const MenuTrigger = React.forwardRef<unknown, MenuTriggerProps>((props, r
   );
 
   return (
-    <view
-      ref={handleRef as ViewProps["ref"]}
-      accessibility-element={accessibilityElement}
-      accessibility-label={accessibilityLabel}
-      accessibility-role-description="button"
-      accessibility-value={open ? "expanded" : "collapsed"}
-      accessibility-traits={accessibilityTraits ?? (disabled ? "disabled" : "button")}
-      {...nativeProps}
-      {...pressHandlers}
-      bindtap={proxyBindtap}
-      bindtouchstart={withPressTouch(bindtouchstart, pressHandlers.bindtouchstart)}
-      bindtouchend={withPressTouch(bindtouchend, pressHandlers.bindtouchend)}
-      bindtouchcancel={withPressTouch(bindtouchcancel, pressHandlers.bindtouchcancel)}
-    >
+    <view ref={handleRef as ViewProps["ref"]} {...partProps}>
       {children}
     </view>
   );
@@ -429,6 +381,8 @@ export interface MenuContentProps extends StyledViewProps {}
 export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, ref) => {
   const { children, style, bindlayoutchange, ...nativeProps } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
+  const menu = useMenuContext();
+  const instance = getMenuInstance(menu);
 
   const {
     open,
@@ -449,8 +403,7 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
     matchReferenceWidth,
     setPosition,
     resetPosition,
-    finishClose,
-  } = useMenuContext();
+  } = menu;
 
   const [measureSession] = React.useState(() =>
     createMeasureSession({
@@ -600,14 +553,8 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
   React.useEffect(() => {
     "background only";
     if (open || !mounted) return;
-
-    const timer = setTimeout(() => {
-      "background only";
-      finishClose();
-    }, EXIT_FALLBACK_MS);
-
-    return () => clearTimeout(timer);
-  }, [mounted, open, finishClose]);
+    return instance.api.scheduleExitFallback();
+  }, [instance, mounted, open]);
 
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
