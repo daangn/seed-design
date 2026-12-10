@@ -1,4 +1,4 @@
-import { createToggle, dismissGuard } from "./behaviors";
+import { createToggle, dismissGuard, type DismissReason } from "./behaviors";
 import { primitive } from "./compose";
 
 export type PopoverSide = "top" | "right" | "bottom" | "left";
@@ -12,6 +12,16 @@ export type PopoverOpenChangeReason =
   | "interactOutside"
   | "focusOut"
   | "cascadeDismiss";
+
+/** Maps the public Popover reasons of both platforms onto core reasons. */
+export const popoverDismissReasons = {
+  trigger: "trigger",
+  closeButton: "close-button",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  focusOut: "focus-out",
+  cascadeDismiss: "cascade",
+} as const satisfies Record<PopoverOpenChangeReason, DismissReason>;
 
 export interface PopoverOpenChangeDetails {
   reason?: PopoverOpenChangeReason;
@@ -34,18 +44,24 @@ export interface PopoverSlotState {
   closeOnInteractOutside: boolean;
 }
 
+const closeOnInteractOutside = (options: PopoverPrimitiveOptions) =>
+  options.closeOnInteractOutside ?? true;
+
 const slotState = (
   state: PopoverPrimitiveState,
   options: PopoverPrimitiveOptions,
 ): PopoverSlotState => ({
   open: state.open,
-  closeOnInteractOutside: options.closeOnInteractOutside ?? true,
+  closeOnInteractOutside: closeOnInteractOutside(options),
 });
 
 export const popoverPrimitive = primitive<PopoverPrimitiveOptions>("popover")
   .use(
     createToggle("open", {
-      guard: dismissGuard({ outside: (options) => options.closeOnInteractOutside ?? true }),
+      guard: dismissGuard(popoverDismissReasons, {
+        "outside-press": closeOnInteractOutside,
+        "focus-out": closeOnInteractOutside,
+      }),
       toggleDetails: { reason: "trigger" },
     }),
   )

@@ -1,7 +1,13 @@
 export type { ChangeDetailsOf, ControllableOptions, Conventional, OptionAccessors } from "./cell";
 
 export { createChoice, type ChoiceApi, type ChoiceSpec } from "./choice";
-export { dismissGuard, type DismissDetails } from "./dismissGuard";
+
+export {
+  dismissGuard,
+  type DismissDetails,
+  type DismissPolicy,
+  type DismissReason,
+} from "./dismissGuard";
 
 export {
   createPresence,
