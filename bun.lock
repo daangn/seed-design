@@ -983,6 +983,8 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.0",
         "@seed-design/lynx-react-floating": "^1.1.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
@@ -1180,6 +1182,8 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.0",
         "@seed-design/lynx-react-floating": "^1.1.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
