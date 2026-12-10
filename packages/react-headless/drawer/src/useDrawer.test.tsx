@@ -465,7 +465,12 @@ describe("onAnimationEnd", () => {
     fireEvent.click(getByTestId("set-open"));
     fireEvent.animationStart(drawer, { animationName: "enter" });
     fireEvent.click(getByTestId("set-close"));
-    fireEvent(drawer, new AnimationEvent("animationcancel", { animationName: "enter" }));
+
+    fireEvent(
+      drawer,
+      new AnimationEvent("animationcancel", { animationName: "enter", bubbles: true }),
+    );
+
     expect(onAnimationEnd).not.toHaveBeenCalled();
 
     fireEvent.animationStart(drawer, { animationName: "exit" });

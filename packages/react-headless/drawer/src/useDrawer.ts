@@ -1689,7 +1689,7 @@ export function useDrawer(props: UseDrawerProps) {
   // timer covers a phase whose animation never starts and stops once one starts, so a recipe with a
   // longer duration (SidePanel exits in 300ms) still settles on the real end.
   // - Listens on the document because a lazily mounted content is not in `drawerRef` yet when the
-  //   phase starts.
+  //   phase starts, in the capture phase so a handler that stops propagation cannot hide the end.
   // - A layout effect so the listener is in place before the browser starts the animation.
   // - The name check keeps the `animationcancel` of an interrupted previous phase from settling this one.
   useLayoutEffect(() => {
@@ -1712,15 +1712,15 @@ export function useDrawer(props: UseDrawerProps) {
       }
     };
 
-    document.addEventListener("animationstart", handleStart);
-    document.addEventListener("animationend", handleEnd);
-    document.addEventListener("animationcancel", handleEnd);
+    document.addEventListener("animationstart", handleStart, true);
+    document.addEventListener("animationend", handleEnd, true);
+    document.addEventListener("animationcancel", handleEnd, true);
 
     return () => {
       clearTimeout(timeoutId);
-      document.removeEventListener("animationstart", handleStart);
-      document.removeEventListener("animationend", handleEnd);
-      document.removeEventListener("animationcancel", handleEnd);
+      document.removeEventListener("animationstart", handleStart, true);
+      document.removeEventListener("animationend", handleEnd, true);
+      document.removeEventListener("animationcancel", handleEnd, true);
     };
   }, [api, phase, openEpoch]);
 

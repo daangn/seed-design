@@ -286,4 +286,22 @@ describe("DrawerRoot onAnimationEnd", () => {
     fireEvent.animationEnd(content, { animationName: "enter" });
     expect(onAnimationEnd.mock.calls).toEqual([[true]]);
   });
+
+  it("content의 animationend 전파를 막아도 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot defaultOpen onAnimationEnd={onAnimationEnd}>
+        <DrawerContent data-testid="content" onAnimationEnd={(e) => e.stopPropagation()}>
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    const content = getByTestId("content");
+    fireEvent.animationStart(content, { animationName: "enter" });
+    fireEvent.animationEnd(content, { animationName: "enter" });
+
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+  });
 });
