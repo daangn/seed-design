@@ -2,7 +2,7 @@ import "./styles";
 
 import IconEyeSlashLine from "@karrotmarket/lynx-monochrome-icon/IconEyeSlashLine";
 import { useState } from "@lynx-js/react";
-import { ActionButton, VStack } from "@seed-design/lynx-react";
+import { ActionButton, type MenuSheetOpenChangeReason, VStack } from "@seed-design/lynx-react";
 import {
   MenuSheetContent,
   MenuSheetGroup,
@@ -11,14 +11,12 @@ import {
   MenuSheetTrigger,
 } from "@/components/ui/menu-sheet";
 
-type OpenChangeReason = "trigger" | "closeButton" | "interactOutside" | "drag";
-
 export default function Example() {
   const [open, setOpen] = useState(false);
-  const [openReason, setOpenReason] = useState<OpenChangeReason | null>(null);
-  const [closeReason, setCloseReason] = useState<OpenChangeReason | null>(null);
+  const [openReason, setOpenReason] = useState<MenuSheetOpenChangeReason | null>(null);
+  const [closeReason, setCloseReason] = useState<MenuSheetOpenChangeReason | null>(null);
 
-  function handleOpenChange(nextOpen: boolean, details: { reason: OpenChangeReason }) {
+  function handleOpenChange(nextOpen: boolean, details: { reason: MenuSheetOpenChangeReason }) {
     "background only";
     setOpen(nextOpen);
 
