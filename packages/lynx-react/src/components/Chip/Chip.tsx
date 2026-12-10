@@ -165,7 +165,13 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
 
   // usePressFeedback owns the press; the usePressTap touch handlers would track an undelayed one.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...tapHandlers } = usePressTap({
+  const {
+    pressed: _tapPressed,
+    bindtouchstart,
+    bindtouchend,
+    bindtouchcancel,
+    ...tapHandlers
+  } = usePressTap({
     disabled,
     trackPressed: false,
     onTap: bindtap,
