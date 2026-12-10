@@ -8,9 +8,8 @@ type ViewProps = IntrinsicElements["view"];
 export interface SwitchRootProps extends UseSwitchProps, Omit<ViewProps, keyof UseSwitchProps> {}
 
 /**
- * 스타일 없이 Switch의 선택 상태·press·접근성을 연결하는 native `<view>`입니다.
- * press와 disabled는 Root만 소유합니다. 하위 요소는 `useSwitchContext`로
- * `checked`·`disabled`·`pressed`를 읽습니다.
+ * Unstyled native `<view>` that wires Switch checked state, press feedback, and accessibility.
+ * Root owns press and disabled state; descendants read `checked`, `disabled`, and `pressed` via `useSwitchContext`.
  */
 export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref) => {
   const {
@@ -29,6 +28,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     ...nativeProps
   } = props;
+
   const api = useSwitch({
     checked,
     defaultChecked,
@@ -40,6 +40,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   });
+
   const {
     bindtouchstart: pressStart,
     bindtouchend: pressEnd,
@@ -71,12 +72,13 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     </SwitchProvider>
   );
 });
+
 SwitchRoot.displayName = "SwitchRoot";
 
 export interface SwitchControlProps extends ViewProps {}
 
 /**
- * 선택 상태를 표시하는 무스타일 native `<view>`입니다. press와 접근성 요소는 Root가 소유합니다.
+ * Unstyled native `<view>` displaying the checked state. Root owns press and accessibility element props.
  */
 export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -88,12 +90,13 @@ export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((prop
     </view>
   );
 });
+
 SwitchControl.displayName = "SwitchControl";
 
 export interface SwitchThumbProps extends ViewProps {}
 
 /**
- * 선택 상태에 따라 움직이는 무스타일 native `<view>`입니다. Root 안이면 Control 밖에서도 렌더링할 수 있습니다.
+ * Unstyled native `<view>` for the switch thumb. Can be rendered anywhere inside Root, even outside Control.
  */
 export const SwitchThumb = React.forwardRef<unknown, SwitchThumbProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -105,4 +108,5 @@ export const SwitchThumb = React.forwardRef<unknown, SwitchThumbProps>((props, r
     </view>
   );
 });
+
 SwitchThumb.displayName = "SwitchThumb";

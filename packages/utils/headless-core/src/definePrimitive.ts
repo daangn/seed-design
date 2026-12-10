@@ -81,6 +81,7 @@ export function definePrimitive<
     let lastControlled = controlled?.(initialOptions) ?? {};
     let pending: Partial<State> = {};
     let hasPending = false;
+    let pendingDropped = false;
     let flushScheduled = false;
     let version = 0;
     const listeners = new Set<() => void>();
@@ -186,7 +187,8 @@ export function definePrimitive<
     };
 
     const syncControlled = () => {
-      const pendingChanged = clearPending();
+      const pendingChanged = clearPending() || pendingDropped;
+      pendingDropped = false;
       const current = controlled?.(options) ?? {};
 
       const optionsChanged =
@@ -219,7 +221,16 @@ export function definePrimitive<
       get,
       options: () => options,
       setOptions: (next) => {
+        if (!hasPending) {
+          options = next;
+          return;
+        }
+
+        const before = get();
         options = next;
+        pending = {};
+        hasPending = false;
+        if (!shallowEqual(before, get())) pendingDropped = true;
       },
       syncControlled,
       subscribe: (listener) => {
