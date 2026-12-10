@@ -86,6 +86,10 @@ describeScenarios("list", import.meta.glob("../src/list/*.tsx", { eager: true })
       "check Ghost Variant",
     );
   },
+  "long-press": async (view) => {
+    await expectRenderSnapshot(() => fireEvent.tap(getByText(view, "첫 번째 항목")), "tap item");
+    expect(statusText(view)).toBe("첫 번째 항목 탭함");
+  },
   clickable: async (view) => {
     await expectRenderSnapshot(() => fireEvent.tap(getByText(view, "편집")), "tap 편집");
     expect(statusText(view)).toBe("편집 클릭됨");

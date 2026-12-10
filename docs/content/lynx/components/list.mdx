@@ -107,6 +107,12 @@ Lynx에는 HTML anchor에 해당하는 기본 요소가 없습니다. 링크 이
 
 <LynxComponentExample name="lynx/list/clickable" />
 
+### Long Press
+
+`ListButtonItem`에 `onLongPress`를 주면 항목을 500ms 동안 누르고 있을 때 한 번 실행됩니다. 길게 누른 뒤 손을 떼도 `bindtap`은 실행되지 않으며, 눌림 표시는 손을 뗄 때까지 유지됩니다. 길게 누르기 전에 스크롤을 시작하면 둘 다 실행되지 않습니다.
+
+<LynxComponentExample name="lynx/list/long-press" />
+
 ### `input`s in List Items
 
 `ListSwitchItem`, `ListCheckItem`, `ListRadioItem`을 사용하면 항목 전체를 탭해 값을 바꿀 수 있습니다. snippet은 각 컨트롤을 기본 suffix로 렌더링합니다. `suffix={null}`을 전달하면 기본 컨트롤을 숨길 수 있습니다.

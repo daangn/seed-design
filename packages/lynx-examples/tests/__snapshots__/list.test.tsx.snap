@@ -2460,6 +2460,125 @@ exports[`list > highlighted > rerender 1`] = `
 }
 `;
 
+exports[`list > long-press > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Box": 1,
+    "ClassNamesProvider": 2,
+    "Context": 8,
+    "Divider": 1,
+    "Example": 1,
+    "IconSlotProvider": 2,
+    "ListButtonItem": 4,
+    "ListContent": 2,
+    "ListDetail": 2,
+    "ListDivider": 1,
+    "ListItemSurface": 2,
+    "ListRoot": 1,
+    "ListTitle": 2,
+  },
+}
+`;
+
+exports[`list > long-press > rerender 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Box": 1,
+    "ClassNamesProvider": 2,
+    "Context": 8,
+    "Divider": 1,
+    "Example": 1,
+    "IconSlotProvider": 2,
+    "ListButtonItem": 4,
+    "ListContent": 2,
+    "ListDetail": 2,
+    "ListDivider": 1,
+    "ListItemSurface": 2,
+    "ListRoot": 1,
+    "ListTitle": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 2,
+    },
+    "renders": {
+      "AccessibilityElementScope": 4,
+      "Box": 2,
+      "ClassNamesProvider": 4,
+      "Context": 16,
+      "Divider": 2,
+      "Example": 2,
+      "IconSlotProvider": 4,
+      "ListButtonItem": 8,
+      "ListContent": 4,
+      "ListDetail": 4,
+      "ListDivider": 2,
+      "ListItemSurface": 4,
+      "ListRoot": 2,
+      "ListTitle": 4,
+    },
+  },
+}
+`;
+
+exports[`list > long-press > tap item 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "AccessibilityElementScope": 2,
+    "Box": 1,
+    "ClassNamesProvider": 2,
+    "Context": 8,
+    "Divider": 1,
+    "Example": 1,
+    "IconSlotProvider": 2,
+    "ListButtonItem": 4,
+    "ListContent": 2,
+    "ListDetail": 2,
+    "ListDivider": 1,
+    "ListItemSurface": 2,
+    "ListRoot": 1,
+    "ListTitle": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 3,
+    },
+    "renders": {
+      "AccessibilityElementScope": 6,
+      "Box": 3,
+      "ClassNamesProvider": 6,
+      "Context": 24,
+      "Divider": 3,
+      "Example": 3,
+      "IconSlotProvider": 6,
+      "ListButtonItem": 12,
+      "ListContent": 6,
+      "ListDetail": 6,
+      "ListDivider": 3,
+      "ListItemSurface": 6,
+      "ListRoot": 3,
+      "ListTitle": 6,
+    },
+  },
+}
+`;
+
 exports[`list > preview > mount 1`] = `
 {
   "commits": {
