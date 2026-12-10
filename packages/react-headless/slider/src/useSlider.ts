@@ -114,6 +114,7 @@ function useSliderState({
   const [shownIndicators, setShownIndicators] = useState<Set<number>>(new Set());
   const [focusVisibleThumbIndex, setFocusVisibleThumbIndex] = useState<number | null>(null);
   const pointerInteractingRef = useRef(false);
+  const pointerDownRef = useRef(false);
 
   const applyValues = useCallback(
     (nextValues: number[], changedIndex: number) => {
@@ -190,10 +191,13 @@ function useSliderState({
     [valueOptions],
   );
 
-  const handleSlideEnd = useCallback(() => {
-    drag.end();
-    rectRef.current = undefined;
-  }, [drag]);
+  const handleSlideEnd = useCallback(
+    (canceled?: boolean) => {
+      drag.end(canceled);
+      rectRef.current = undefined;
+    },
+    [drag],
+  );
 
   /**
    * Sets the first thumb to the start position (min or first allowedValue)
@@ -275,6 +279,7 @@ function useSliderState({
     focusVisibleThumbIndex,
     setFocusVisibleThumbIndex,
     pointerInteractingRef,
+    pointerDownRef,
 
     getRatioFromPointer,
     getClosestThumbIndex,
@@ -431,6 +436,42 @@ export function useSlider({
     [api.shownIndicators],
   );
 
+  const cancelPointerInteraction = useCallback(
+    (event?: React.PointerEvent) => {
+      api.pointerDownRef.current = false;
+      api.setIsActive(false);
+      api.setIsPointerDown(false);
+      api.setIsDragging(false);
+      api.setActiveThumbIndex(null);
+      api.setOpenThumbIndex(null);
+
+      if (api.dragTimerRef.current) {
+        clearTimeout(api.dragTimerRef.current);
+        api.dragTimerRef.current = null;
+      }
+
+      if (
+        event &&
+        event.target instanceof HTMLElement &&
+        event.target.hasPointerCapture(event.pointerId)
+      ) {
+        event.target.releasePointerCapture(event.pointerId);
+      }
+
+      api.handleSlideEnd(true);
+    },
+    [
+      api.dragTimerRef,
+      api.handleSlideEnd,
+      api.pointerDownRef,
+      api.setActiveThumbIndex,
+      api.setIsActive,
+      api.setIsDragging,
+      api.setIsPointerDown,
+      api.setOpenThumbIndex,
+    ],
+  );
+
   const rootProps = useMemo(
     () =>
       elementProps({
@@ -451,6 +492,7 @@ export function useSlider({
           if (disabled) return;
           if (event.target instanceof HTMLElement === false) return;
 
+          api.pointerDownRef.current = true;
           api.setIsPointerDown(true);
 
           api.valuesBeforeSlideStartRef.current = api.values;
@@ -527,6 +569,7 @@ export function useSlider({
           api.drag.update(api.getRatioFromPointer(event.clientX));
         },
         onPointerUp: (event) => {
+          api.pointerDownRef.current = false;
           api.setIsActive(false);
           api.setIsPointerDown(false);
 
@@ -570,6 +613,16 @@ export function useSlider({
           }
 
           api.handleSlideEnd();
+        },
+        onPointerCancel: (event) => {
+          cancelPointerInteraction(event);
+        },
+        onLostPointerCapture: () => {
+          if (!api.pointerDownRef.current && !api.drag.active() && !api.dragTimerRef.current) {
+            return;
+          }
+
+          cancelPointerInteraction();
         },
         onKeyDown: (event) => {
           if (disabled || readOnly) return;
@@ -669,6 +722,7 @@ export function useSlider({
       api.setToStart,
       api.thumbRefsMap,
       api.values,
+      cancelPointerInteraction,
       disabled,
       dragStartDelayInMilliseconds,
       isLtr,
