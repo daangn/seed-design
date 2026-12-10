@@ -2,7 +2,7 @@ import { createContext, type Context } from "@lynx-js/react";
 
 /**
  * @internal Press delay (ms) inside scroll containers. `SeedProvider` provides it from
- * `scaleFeedbackDelay`.
+ * `pressDelay`.
  */
 export const PressDelayContext: Context<number | undefined> = createContext<number | undefined>(
   undefined,

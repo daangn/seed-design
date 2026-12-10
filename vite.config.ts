@@ -355,6 +355,7 @@ export default defineConfig({
           "packages/lynx-react-headless/field/**",
           "packages/react/src/components/Field/**",
           "packages/lynx-react/src/components/Field/**",
+          "packages/lynx-react/src/contexts/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",
