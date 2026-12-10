@@ -164,6 +164,11 @@ export function definePrimitive<
       if (isControlled) {
         pending = { ...pending, [key]: next };
         hasPending = true;
+      } else {
+        // Store before the callback so a change made inside it wins.
+        const patch: Partial<State> = {};
+        patch[key] = next;
+        set(patch);
       }
 
       try {
@@ -175,12 +180,6 @@ export function definePrimitive<
       } finally {
         // Schedule after the callback so parent microtasks queued inside it run before pending flushes.
         if (isControlled) scheduleFlushPending();
-      }
-
-      if (!isControlled) {
-        const patch: Partial<State> = {};
-        patch[key] = next;
-        set(patch);
       }
 
       return true;
