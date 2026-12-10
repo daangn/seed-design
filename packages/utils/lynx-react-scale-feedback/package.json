@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@lynx-js/react": "0.125.0",
-    "@lynx-js/types": "^3.9.0",
+    "@lynx-js/types": "^4.0.0",
     "@rstest/core": "catalog:",
     "@seed-design/lynx-css": "1.7.0",
     "@seed-design/lynx-rstest-config": "0.0.0",
