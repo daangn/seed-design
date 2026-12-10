@@ -17,7 +17,7 @@ interface LintReport {
 /**
  * `rules/__testfixtures__/<name>/`을 `seed/<name>` 규칙 하나만 켠 임시 설정으로 실제 `vp lint`에 돌린다.
  * RuleTester는 Bun 런타임을 지원하지 않아 `bun test`에서 쓸 수 없다.
- * 진단은 `<파일>:<줄> <표시한 코드>` 문자열로, 파일·위치 순으로 돌려준다.
+ * 진단은 `<파일>:<줄> <표시한 코드>` 문자열로, 파일·위치 순으로 돌려준다. Oxlint span offset은 UTF-8 바이트 기준이다.
  */
 export function lintFixture(name: string) {
   const cwd = path.join(import.meta.dir, "rules/__testfixtures__", name);
@@ -53,10 +53,10 @@ function parseReport(result: Bun.SyncSubprocess<"pipe", "pipe">): LintReport {
 
 function toResult(cwd: string, report: LintReport) {
   const diagnostics = report.diagnostics.flatMap(({ filename, labels }) => {
-    const source = readFileSync(path.join(cwd, filename), "utf8");
+    const source = readFileSync(path.join(cwd, filename));
     return labels.map(
       ({ span }) =>
-        `${filename}:${span.line} ${source.slice(span.offset, span.offset + span.length)}`,
+        `${filename}:${span.line} ${source.subarray(span.offset, span.offset + span.length).toString("utf8")}`,
     );
   });
 
