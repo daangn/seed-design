@@ -330,7 +330,6 @@ export default defineConfig({
           "packages/lynx-react-headless/accordion/**",
           "packages/lynx-react-headless/segmented-text-input/**",
           "packages/lynx-react-headless/popover/**",
-          "packages/lynx-react-headless/radio-group/**",
           "packages/lynx-react-headless/use-press-tap/**",
           "packages/lynx-react-headless/text-field/**",
           "packages/react/src/components/TextField/**",
