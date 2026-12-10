@@ -13,9 +13,8 @@ export interface RadioGroupRootProps
   extends UseRadioGroupProps, Omit<ViewProps, keyof UseRadioGroupProps> {}
 
 /**
- * Unstyled native `<view>` that provides the RadioGroup selected value, disabled and invalid state,
- * and accessibility to its descendants. Descendants read `value`, `disabled`, and `invalid` with
- * `useRadioGroupContext`.
+ * 스타일 없이 RadioGroup의 선택 값·disabled·invalid·접근성을 하위 요소에 제공하는 native `<view>`입니다.
+ * 하위 요소는 `useRadioGroupContext`로 `value`·`disabled`·`invalid`를 읽습니다.
  */
 export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((props, ref) => {
   const {
@@ -59,8 +58,8 @@ RadioGroupRoot.displayName = "RadioGroupRoot";
 export interface RadioGroupLabelProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` for the group name. Render only inside `RadioGroupRoot`.
- * Lynx has no id based label wiring, so set `accessibility-label` on the root separately.
+ * 그룹 이름을 표시하는 무스타일 native `<text>`입니다. `RadioGroupRoot` 안에서만 렌더링합니다.
+ * Lynx에는 id 기반 label 연결이 없으므로 Root에 `accessibility-label`을 따로 지정합니다.
  */
 export const RadioGroupLabel = React.forwardRef<unknown, RadioGroupLabelProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -78,7 +77,7 @@ RadioGroupLabel.displayName = "RadioGroupLabel";
 export interface RadioGroupDescriptionProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` for a supporting description. Render only inside `RadioGroupRoot`.
+ * 보조 설명을 표시하는 무스타일 native `<text>`입니다. `RadioGroupRoot` 안에서만 렌더링합니다.
  */
 export const RadioGroupDescription = React.forwardRef<unknown, RadioGroupDescriptionProps>(
   (props, ref) => {
@@ -98,8 +97,8 @@ RadioGroupDescription.displayName = "RadioGroupDescription";
 export interface RadioGroupErrorMessageProps extends TextProps {}
 
 /**
- * Unstyled native `<text>` for an error message. Render only inside `RadioGroupRoot`.
- * The consumer decides whether to show it, for example from `invalid`.
+ * 오류 메시지를 표시하는 무스타일 native `<text>`입니다. `RadioGroupRoot` 안에서만 렌더링합니다.
+ * 표시 여부는 consumer가 `invalid` 등으로 결정합니다.
  */
 export const RadioGroupErrorMessage = React.forwardRef<unknown, RadioGroupErrorMessageProps>(
   (props, ref) => {
@@ -120,8 +119,8 @@ export interface RadioGroupItemProps
   extends UseRadioGroupItemProps, Omit<ViewProps, keyof UseRadioGroupItemProps> {}
 
 /**
- * Unstyled native `<view>` that wires item selection, press, and accessibility. Descendants read
- * `checked`, `disabled`, and `pressed` with `useRadioGroupItemContext`.
+ * 스타일 없이 Item 선택·press·접근성을 연결하는 native `<view>`입니다.
+ * 하위 요소는 `useRadioGroupItemContext`로 `checked`·`disabled`·`pressed`를 읽습니다.
  */
 export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((props, ref) => {
   const {
@@ -198,8 +197,8 @@ RadioGroupItem.displayName = "RadioGroupItem";
 export interface RadioGroupItemControlProps extends ViewProps {}
 
 /**
- * Unstyled native `<view>` that shows the selected state. Render only inside `RadioGroupItem`.
- * The item owns press handling and the accessibility element.
+ * 선택 상태를 표시하는 무스타일 native `<view>`입니다. `RadioGroupItem` 안에서만 렌더링합니다.
+ * press와 접근성 요소는 Item이 소유합니다.
  */
 export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemControlProps>(
   (props, ref) => {

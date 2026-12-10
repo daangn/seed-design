@@ -88,8 +88,10 @@ export interface RadioItemProps {
   // note: individual radio item shouldn't be invalid independently
 }
 
+/** @internal */
 export type UseRadioGroupReturn = ReturnType<typeof useRadioGroup>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseRadioGroupReturn["getItemProps"]>;
 
 export function useRadioGroup(props: UseRadioGroupProps) {

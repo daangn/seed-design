@@ -110,7 +110,7 @@ export interface MenuSheetRootProps
     Omit<MenuSheetVariantProps, "closeButtonPressed"> {}
 
 /**
- * A bottom-only, fit-height menu sheet backed by the Lynx BottomSheet engine.
+ * Lynx BottomSheet 엔진 위에서 동작하는, 아래쪽에만 붙고 내용 높이에 맞춰지는 메뉴 시트입니다.
  */
 export const MenuSheetRoot: LynxForwardRefComponent<BottomSheetRootRef, MenuSheetRootProps> =
   forwardRef<BottomSheetRootRef, MenuSheetRootProps>((props, ref) => {
@@ -186,8 +186,8 @@ MenuSheetTrigger.displayName = "MenuSheetTrigger";
 export interface MenuSheetPositionerProps extends HeadlessBottomSheetPositionerProps {}
 
 /**
- * Layer that holds Backdrop/Content. With `container`, it renders into a native overlay, and
- * uses `SeedProvider`'s `windowSafeAreaInsets`, when set, as the safe area for its subtree.
+ * Backdrop/Content를 담는 레이어입니다. `container`를 지정하면 native overlay에 렌더링하고,
+ * `SeedProvider`의 `windowSafeAreaInsets`가 있으면 하위 트리의 safe area로 그 값을 씁니다.
  */
 export function MenuSheetPositioner(props: MenuSheetPositionerProps) {
   const classNames = useClassNames();
@@ -355,7 +355,7 @@ MenuSheetDescription.displayName = "MenuSheetDescription";
 export interface MenuSheetListProps extends MenuSheetSlotProps {}
 
 /**
- * Scrolls once the sheet reaches its max height.
+ * 시트가 최대 높이에 닿으면 스크롤합니다.
  */
 export const MenuSheetList: LynxForwardRefComponent<unknown, MenuSheetListProps> = forwardRef<
   unknown,
@@ -504,8 +504,8 @@ function useMenuSheetItemContext(): MenuSheetItemContextValue {
 }
 
 /**
- * Runs only the user action and does not close the sheet. To close afterwards, change `open` when controlled, or
- * call `close()` on the Root ref when uncontrolled.
+ * 사용자 작업만 실행하며 시트를 닫지 않습니다. 작업 뒤 닫으려면 제어 상태에서는 `open`을 바꾸고, 비제어 상태에서는
+ * Root ref의 `close()`를 호출하세요.
  */
 export const MenuSheetItem: LynxForwardRefComponent<unknown, MenuSheetItemProps> = forwardRef<
   unknown,

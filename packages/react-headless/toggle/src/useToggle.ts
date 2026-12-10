@@ -38,6 +38,7 @@ export interface UseToggleProps extends UseToggleStateProps {
   disabled?: boolean;
 }
 
+/** @internal */
 export type UseToggleReturn = ReturnType<typeof useToggle>;
 
 export function useToggle(props: UseToggleProps) {

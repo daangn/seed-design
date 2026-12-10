@@ -76,8 +76,8 @@ export const CheckboxRoot = Object.assign(
 ////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * CheckboxControl combines Checkbox.Root.Primitive with checkmark.root styling
- * This enables standalone usage of Checkbox.Control with variants
+ * CheckboxControl은 Checkbox.Root.Primitive에 checkmark.root 스타일을 결합합니다.
+ * variant와 함께 Checkbox.Control을 단독으로 사용할 수 있습니다.
  */
 
 export interface CheckboxControlProps
@@ -91,17 +91,17 @@ export const CheckboxControl = withScaleFeedback(
 
 export interface CheckboxIndicatorProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * The icon to display when the checkbox is unchecked.
+   * 체크박스가 선택되지 않았을 때 표시할 아이콘입니다.
    */
   unchecked?: React.ReactNode;
 
   /**
-   * The icon to display when the checkbox is checked.
+   * 체크박스가 선택되었을 때 표시할 아이콘입니다.
    */
   checked: React.ReactNode;
 
   /**
-   * The icon to display when the checkbox is in an indeterminate state.
+   * 체크박스가 indeterminate 상태일 때 표시할 아이콘입니다.
    */
   indeterminate?: React.ReactNode;
 }

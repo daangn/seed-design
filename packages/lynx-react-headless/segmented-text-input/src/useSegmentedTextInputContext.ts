@@ -95,6 +95,7 @@ function SegmentDependenciesProvider({
   return createElement(SegmentDependenciesContext.Provider, { value: dependencies }, children);
 }
 
+/** @internal */
 export function useSegmentedTextInputSegmentDependencies(): SegmentDependencies {
   const context = useContext(SegmentDependenciesContext);
 
@@ -106,9 +107,9 @@ export function useSegmentedTextInputSegmentDependencies(): SegmentDependencies 
 }
 
 /**
- * Reads the `useSegmentedTextInput` state provided by `SegmentedTextInputRoot`.
- * Rerenders on any value change; subscribe to `valuesStore` if you only need one segment's value.
- * Returns `null` outside the Provider when `strict: false`.
+ * `SegmentedTextInputRoot`가 내려준 `useSegmentedTextInput` 결과를 하위 요소에서 읽습니다.
+ * 값이 바뀔 때마다 다시 렌더링하므로, Segment 하나의 값만 필요하면 `valuesStore`를 구독합니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useSegmentedTextInputContext<T extends boolean | undefined = true>({
   strict = true,

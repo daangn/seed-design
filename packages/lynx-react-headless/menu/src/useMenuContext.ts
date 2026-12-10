@@ -13,18 +13,20 @@ export interface UseMenuContext extends UseMenuReturn {}
 
 const MenuContext = createContext<UseMenuContext | null>(null);
 
+// A function component that takes the same props as a Context Provider. The public type stays the existing `Provider`.
 /** `useMenu` 결과를 하위 요소에 전달합니다. 항목에는 `disabled`·`setOpen`만 따로 전달합니다. */
-// Context Provider와 같은 props를 받는 함수 컴포넌트다. 공개 타입은 기존 `Provider`로 유지한다.
 export const MenuProvider = function MenuProvider({
   value,
   children,
 }: ProviderProps<UseMenuContext | null>) {
   const disabled = value?.disabled;
   const setOpen = value?.setOpen;
+
   const actions = useMemo(
     () => (disabled === undefined || setOpen === undefined ? null : { disabled, setOpen }),
     [disabled, setOpen],
   );
+
   return createElement(
     MenuContext.Provider,
     { value },
@@ -42,8 +44,10 @@ export function useMenuContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseMenuContext | null : UseMenuContext {
   const context = useContext(MenuContext);
+
   if (!context && strict) {
     throw new Error("useMenuContext must be used within a MenuRoot");
   }
+
   return context as UseMenuContext;
 }

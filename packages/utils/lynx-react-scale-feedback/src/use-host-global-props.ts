@@ -11,6 +11,7 @@ declare const __GLOBAL_PROPS_MODE__: "reactive" | "event" | undefined;
  * `"reactive"` mode, the whole page re-renders when the host changes a value, so this reads
  * `lynx.__globalProps` directly: `useGlobalProps()` returns the same value there but warns on every
  * call in development builds.
+ * @internal
  */
 export const useHostGlobalProps: () => GlobalProps | undefined =
   typeof __GLOBAL_PROPS_MODE__ !== "undefined" && __GLOBAL_PROPS_MODE__ === "event"

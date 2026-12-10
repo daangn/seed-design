@@ -100,7 +100,7 @@ export interface PopoverRootProps extends UsePopoverProps {
 /**
  * @platform Lynx
  *
- * Passes the `usePopover` result to the parts. Renders no native element.
+ * `usePopover` 결과를 하위 파트에 전달합니다. native 요소를 렌더링하지 않습니다.
  */
 export function PopoverRoot(props: PopoverRootProps): React.ReactElement {
   const { children, ...popoverProps } = props;
@@ -117,9 +117,8 @@ PopoverRoot.displayName = "PopoverRoot";
 export interface PopoverAnchorProps extends ViewProps {}
 
 /**
- * Native `<view>` used as the positioning reference. Tapping it does not toggle the popover, and it sets
- * no accessibility defaults. Takes precedence over the Trigger as the reference. Re-measures the position
- * when its layout changes.
+ * 위치 기준점 native `<view>`입니다. 탭으로 열고 닫지 않고 접근성 기본값도 두지 않습니다.
+ * Trigger와 함께 있으면 Anchor를 기준으로 배치합니다. layout이 바뀌면 위치를 다시 측정합니다.
  */
 export const PopoverAnchor = React.forwardRef<unknown, PopoverAnchorProps>((props, ref) => {
   const { children, bindlayoutchange, ...nativeProps } = props;
@@ -158,9 +157,9 @@ PopoverAnchor.displayName = "PopoverAnchor";
 export interface PopoverTriggerProps extends ViewProps {}
 
 /**
- * Native `<view>` that toggles the popover on tap. Announces the open state as `"expanded"` or
- * `"collapsed"` through `accessibility-value` and defaults to `accessibility-traits="button"`.
- * The user `bindtap` runs after the open state changes.
+ * 탭하면 Popover를 열고 닫는 native `<view>`입니다. 열림 상태를 `accessibility-value`의
+ * `"expanded"`·`"collapsed"`로 알리고 `accessibility-traits="button"`을 기본값으로 둡니다.
+ * 사용자 `bindtap`은 열림 상태를 바꾼 뒤 실행합니다.
  */
 export const PopoverTrigger = React.forwardRef<unknown, PopoverTriggerProps>((props, ref) => {
   const { children, bindlayoutchange, ...triggerProps } = props;
@@ -210,17 +209,16 @@ export interface PopoverPositionerProps
     Pick<OverlayViewProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * Layer that places the content at the computed position while open or during the exit transition.
- * Uses lynx-ui `OverlayView`.
+ * 열려 있거나 닫힘 전환 중일 때 콘텐츠를 계산된 위치에 두는 레이어입니다. lynx-ui `OverlayView`를 사용합니다.
  *
- * - Without `container`, a small `position: fixed` native `<view>` is the layer itself. It does not cover
- *   the whole screen, so elements underneath stay tappable.
- * - With `container`, renders into a native `<overlay>` that covers beyond the Lynx view and positions the
- *   content with `position: absolute` inside it. The layer passes taps through to the screen underneath;
- *   only the content receives taps with `event-through={false}`.
+ * - `container`가 없으면 `position: fixed`인 작은 native `<view>` 자체가 레이어입니다. 화면 전체를 덮지
+ *   않으므로 아래 요소도 탭할 수 있습니다.
+ * - `container`를 지정하면 Lynx view 밖까지 덮는 native `<overlay>`에 렌더링하고, 레이어 안에서
+ *   `position: absolute`로 배치합니다. 레이어는 탭을 아래 화면으로 넘기고, 콘텐츠만
+ *   `event-through={false}`로 탭을 받습니다.
  *
- * With `closeOnInteractOutside`, receives page taps through `global-bindtap` and closes on a tap outside
- * the reference and the content. The tap is not intercepted, so the tapped element still receives it.
+ * `closeOnInteractOutside`이면 `global-bindtap`으로 페이지의 탭을 받아, 기준 요소와 콘텐츠 밖을 탭했을 때
+ * 닫습니다. 탭을 가로채지 않으므로 탭한 요소도 그 탭을 그대로 받습니다.
  */
 export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProps>((props, ref) => {
   const {
@@ -355,15 +353,14 @@ PopoverPositioner.displayName = "PopoverPositioner";
 export interface PopoverContentProps extends StyledViewProps {}
 
 /**
- * Content native `<view>` whose size is measured to compute the position. Place it inside the Positioner.
+ * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. Positioner 안에 둡니다.
  *
- * On open, asynchronously measures the content size, the reference, and the root boundary minus the safe
- * area, then tracks the position every frame. Reopening or changing `style` discards the previous
- * measurement, hides the content, and measures again. So do not change Content `style` from state such as
- * `positioned`; apply visibility transitions to the Positioner or an outer element. `className` does not
- * trigger re-measurement. Left and right placements limit the available width and re-measure instead of
- * shifting toward the reference. Top and bottom placements are corrected on both axes at screen edges.
- * Cleans up 200ms after closing if `finishClose` is not called.
+ * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정하고 매 frame 위치를 추적합니다. 다시
+ * 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 숨긴 뒤 다시 측정합니다. 따라서 `positioned` 같은 상태로
+ * Content의 `style`을 바꾸지 말고, 표시 전환은 Positioner나 바깥 요소에 적용하세요. `className`은
+ * 다시 측정하는 기준으로 쓰지 않습니다. 좌우 배치는 기준 요소 쪽으로 밀지 않고 가용 너비를 제한해 다시
+ * 측정합니다. 상하 배치는 화면 가장자리에서 양 축으로 보정합니다.
+ * 닫힌 뒤 `finishClose`가 호출되지 않으면 200ms 뒤 정리합니다.
  */
 export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((props, ref) => {
   const { children, className, style, bindlayoutchange, ...nativeProps } = props;
@@ -664,16 +661,16 @@ PopoverContent.displayName = "PopoverContent";
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface PopoverArrowProps extends StyledViewProps {
-  /** Side length (px) of the rotated square arrow container. Used for position computation. */
+  /** 회전하는 정사각형 화살표 컨테이너의 한 변(px)입니다. 위치 계산에 씁니다. */
   size: number;
-  /** How far (px) the arrow tip sticks out of the content edge. Added to `gutter`. */
+  /** 콘텐츠 가장자리에서 화살표 끝이 튀어나온 길이(px)입니다. `gutter`에 더합니다. */
   tipHeight: number;
 }
 
 /**
- * Arrow native `<view>` inside Content that points at the reference. Attached with `position: absolute`
- * to the edge opposite the computed side. Apply the side-dependent rotation yourself with
- * `usePopoverContext().side`. While rendered, `size` and `tipHeight` feed into position computation.
+ * Content 안에서 기준 요소를 가리키는 화살표 native `<view>`입니다. 계산된 방향의 반대쪽 가장자리에
+ * `position: absolute`로 붙입니다. 방향에 맞춘 회전은 `usePopoverContext().side`로 직접 적용합니다.
+ * 렌더링하는 동안 `size`·`tipHeight`를 위치 계산에 반영합니다.
  */
 export const PopoverArrow = React.forwardRef<unknown, PopoverArrowProps>((props, ref) => {
   const { children, style, size, tipHeight, ...nativeProps } = props;
@@ -727,8 +724,8 @@ export interface PopoverCloseButtonProps
   extends UsePopoverCloseButtonProps, Omit<ViewProps, keyof UsePopoverCloseButtonProps> {}
 
 /**
- * Native `<view>` that closes the popover on tap. The user `bindtap` runs first.
- * Provide `accessibility-label`.
+ * 탭하면 Popover를 닫는 native `<view>`입니다. 사용자 `bindtap`을 먼저 실행합니다.
+ * `accessibility-label`을 지정하세요.
  */
 export const PopoverCloseButton = React.forwardRef<unknown, PopoverCloseButtonProps>(
   (props, ref) => {

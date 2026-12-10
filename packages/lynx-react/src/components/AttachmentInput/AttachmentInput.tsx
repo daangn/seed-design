@@ -80,7 +80,7 @@ function useFieldStateFallback(
 }
 
 /**
- * Wraps `useFileUpload` from `@seed-design/lynx-react-file-upload` with Field state inheritance.
+ * `@seed-design/lynx-react-file-upload`의 `useFileUpload`에 감싼 Field의 상태 상속을 더합니다.
  */
 export function useAttachmentInput(props: AttachmentInputProps = {}): AttachmentInputContextValue {
   return useFileUpload({ ...props, ...useFieldStateFallback(props) });
@@ -90,7 +90,7 @@ export interface AttachmentInputRootProps
   extends AttachmentInputProps, AttachmentInputVariantProps, LynxHostProps<"view"> {}
 
 /**
- * Composes `FileUploadRoot` from `@seed-design/lynx-react-file-upload` with SEED recipes and Field inheritance.
+ * `@seed-design/lynx-react-file-upload`의 `FileUploadRoot`에 SEED recipe와 감싼 Field의 상태 상속을 조립합니다.
  */
 export const AttachmentInputRoot = React.forwardRef<NodesRef, AttachmentInputRootProps>(
   (props, forwardedRef) => {
@@ -205,7 +205,7 @@ export interface AttachmentInputTriggerProps
     LynxPressableProps {}
 
 /**
- * Composes `useFileUploadTrigger` file selection, pressed state, and accessibility with SEED recipes.
+ * `useFileUploadTrigger`의 파일 선택·눌림 상태·접근성 위에 SEED recipe를 조립합니다.
  */
 export const AttachmentInputTrigger = React.forwardRef<NodesRef, AttachmentInputTriggerProps>(
   (props, forwardedRef) => {
@@ -332,8 +332,8 @@ export interface AttachmentInputItemProps
 }
 
 /**
- * Provides item state via `useFileUploadItem` and composes SEED recipes.
- * When `type` is omitted, follows Root's `acceptType` and renders a preview only for `"image"`.
+ * `useFileUploadItem`으로 item 상태를 내려 주고 SEED recipe를 조립합니다.
+ * `type`을 주지 않으면 Root의 `acceptType`을 따르며 `"image"`일 때만 미리보기를 만듭니다.
  */
 export const AttachmentInputItem = React.forwardRef<NodesRef, AttachmentInputItemProps>(
   ({ fileEntry, children, className, ...props }, forwardedRef) => {
@@ -625,7 +625,7 @@ export interface AttachmentInputItemRemoveButtonProps
   extends Omit<LynxHostProps<"view">, "bindtap" | "main-thread:bindtap">, LynxPressableProps {}
 
 /**
- * Composes `FileUploadItemRemoveButton` removal, `readOnly` guard, and accessibility with SEED recipes and icon slot.
+ * `FileUploadItemRemoveButton`의 삭제·`readOnly` 차단·접근성 위에 SEED recipe와 아이콘 slot을 조립합니다.
  */
 export const AttachmentInputItemRemoveButton = React.forwardRef<
   NodesRef,
@@ -660,6 +660,7 @@ export const AttachmentInputItemRemoveButton = React.forwardRef<
 
 AttachmentInputItemRemoveButton.displayName = "AttachmentInputItemRemoveButton";
 
+/** @internal */
 export type AttachmentInputContextProps = FileUploadContextProps;
 
 export const AttachmentInputContext = FileUploadContext;

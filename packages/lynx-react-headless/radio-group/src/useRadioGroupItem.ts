@@ -29,16 +29,15 @@ export interface UseRadioGroupItemProps
   value: string;
 
   /**
-   * When `true`, blocks press, user tap handlers, and selection changes for this item. A disabled
-   * root blocks them as well.
+   * `true`이면 이 Item의 press, 사용자 tap handler, 선택 변경이 막힙니다. Root가 disabled여도 막힙니다.
    * @default false
    */
   disabled?: boolean;
 
-  /** User tap handler. Runs before the selection changes unless disabled. */
+  /** 사용자 tap handler입니다. disabled가 아니면 선택 변경 전에 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
 
-  /** Included in `itemProps` only when not disabled. */
+  /** disabled가 아닐 때만 `itemProps`에 포함됩니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 
   /**
@@ -61,7 +60,7 @@ export type RadioGroupItemNativeProps = Required<
 export interface UseRadioGroupItemReturn {
   value: string;
   checked: boolean;
-  /** `true` when the root or the item is disabled. */
+  /** Root 또는 Item이 disabled이면 `true`입니다. */
   disabled: boolean;
   /**
    * 눌린 동안 `true`입니다. 스크롤 컨테이너 안에서는 누름 지연 뒤에 켜지고 스크롤이 시작되면 꺼지며,
@@ -69,9 +68,9 @@ export interface UseRadioGroupItemReturn {
    */
   pressed: boolean;
   /**
-   * Spread onto the item native view. Default accessibility props do not override user-supplied
-   * values. `accessibility-traits` defaults to `"disabled"` when disabled, and `accessibility-value`
-   * defaults to `"selected"` or `"not selected"`.
+   * Item native view에 펼칩니다. 접근성 기본값은 사용자가 전달한 값보다 우선하지 않습니다.
+   * `accessibility-traits` 기본값은 disabled이면 `"disabled"`, `accessibility-value` 기본값은
+   * `"selected"`·`"not selected"`입니다.
    */
   itemProps: RadioGroupItemNativeProps;
 }
@@ -79,11 +78,10 @@ export interface UseRadioGroupItemReturn {
 /**
  * @platform Lynx
  *
- * Headless hook providing item selection, disabled, press, and default accessibility props inside
- * `RadioGroupRoot`. Pressing an already selected item does not deselect it.
+ * `RadioGroupRoot` 안에서 Item의 선택·disabled·press·접근성 기본값을 제공하는 headless 훅입니다.
+ * 이미 선택된 Item을 다시 눌러도 선택을 해제하지 않습니다.
  *
- * Unlike `getItemProps` in web `@seed-design/react-radio-group`, this is a hook because it holds
- * press state.
+ * 웹 `@seed-design/react-radio-group`의 `getItemProps`와 달리 press 상태를 위해 훅으로 제공합니다.
  */
 export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupItemReturn {
   const {

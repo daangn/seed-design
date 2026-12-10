@@ -65,6 +65,7 @@ export const SegmentedControlProvider: Provider<UseSegmentedControlContext | nul
   },
 );
 
+/** @internal */
 export function useSegmentedControlItemDependencies(): ItemDependencies {
   const context = useContext(ItemDependenciesContext);
 

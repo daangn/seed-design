@@ -1,6 +1,7 @@
 import { createChoice } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export interface SegmentedControlPrimitiveOptions {
   value?: string;
   defaultValue?: string;
@@ -9,15 +10,18 @@ export interface SegmentedControlPrimitiveOptions {
   disabled?: boolean;
 }
 
+/** @internal */
 export interface SegmentedControlPrimitiveState {
   value: string | undefined;
 }
 
+/** @internal */
 export interface SegmentedControlRootSlotState {
   value: string | undefined;
   disabled: boolean;
 }
 
+/** @internal */
 export interface SegmentedControlItemSlotState {
   checked: boolean;
 }
@@ -45,6 +49,7 @@ function ignoreUndefined(callback: ValueChangeCallback | undefined) {
   return wrapped;
 }
 
+/** @internal */
 export const segmentedControlPrimitive = primitive<SegmentedControlPrimitiveOptions>(
   "segmented-control",
 )

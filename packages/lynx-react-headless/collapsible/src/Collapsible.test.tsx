@@ -12,7 +12,7 @@ function node(selector: string) {
 }
 
 function expectRefOn(ref: unknown, element: HTMLElement) {
-  // Lynx ref는 native node 대신 RefProxy이고, 붙은 요소에 `react-ref-<refAttr>` 속성을 남긴다.
+  // A Lynx ref is a RefProxy instead of a native node, and leaves a `react-ref-<refAttr>` attribute on the element it is attached to.
   const { refAttr } = ref as { refAttr: number[] };
   expect(element).toHaveAttribute(`react-ref-${refAttr.join("-")}`);
 }
@@ -78,8 +78,10 @@ describe("Collapsible", () => {
 
   it("reports controlled changes without opening until the parent applies them", async () => {
     const onOpenChange = rs.fn();
+
     function Parent() {
       const [open, setOpen] = useState(false);
+
       return (
         <TestCollapsible
           open={open}
@@ -90,6 +92,7 @@ describe("Collapsible", () => {
         />
       );
     }
+
     render(<Parent />);
 
     fireEvent.tap(node(".trigger"));
@@ -116,11 +119,13 @@ describe("Collapsible", () => {
 
   it("toggles before invoking the user's bindtap", () => {
     const order: string[] = [];
+
     render(
       <Collapsible.Root onOpenChange={() => order.push("toggle")}>
         <Collapsible.Trigger className="trigger" bindtap={() => order.push("user")} />
       </Collapsible.Root>,
     );
+
     fireEvent.tap(node(".trigger"));
     expect(order).toEqual(["toggle", "user"]);
   });
@@ -131,6 +136,7 @@ describe("Collapsible", () => {
     const touchStart = rs.fn();
     const touchEnd = rs.fn();
     const touchCancel = rs.fn();
+
     render(
       <Collapsible.Root>
         <Collapsible.Trigger
@@ -150,11 +156,14 @@ describe("Collapsible", () => {
         />
       </Collapsible.Root>,
     );
+
     expectRefOn(triggerRef, node(".trigger"));
     expectRefOn(contentRef, node(".content"));
+
     for (const name of ["touchstart", "touchend", "touchcancel"]) {
       fireEvent(node(".trigger"), new Event(`bindEvent:${name}`));
     }
+
     expect(touchStart).toHaveBeenCalledTimes(1);
     expect(touchEnd).toHaveBeenCalledTimes(1);
     expect(touchCancel).toHaveBeenCalledTimes(1);
@@ -168,36 +177,43 @@ describe("Collapsible", () => {
         </Collapsible.Content>
       </Collapsible.Root>,
     );
+
     expect(node(".content")).toHaveStyle({ opacity: "0.5", height: "0px", overflow: "visible" });
   });
 
   it("keeps pressed state when a hook consumer passes Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function MainThreadProbe() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       const { pressed, triggerProps } = useCollapsibleTrigger({
         "main-thread:bindtouchstart": handleTouchStart,
         "main-thread:bindtouchend": handleTouchEnd,
       });
+
       return (
         <view className="main-thread-probe" {...triggerProps}>
           <text>{`pressed=${pressed}`}</text>
         </view>
       );
     }
+
     render(
       <Collapsible.Root>
         <MainThreadProbe />
       </Collapsible.Root>,
       { enableMainThread: true, enableBackgroundThread: true },
     );
+
     await waitSchedule();
 
     fireEvent.touchstart(node(".main-thread-probe"), {});
@@ -211,7 +227,7 @@ describe("Collapsible", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshot render and commit counts. Render on both threads like a device, and measure mount through hydration.
 describe("Collapsible render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -221,6 +237,7 @@ describe("Collapsible render scenarios", () => {
       eventName: "layoutchange",
       detail: { width: 320, height },
     };
+
     const event = createEvent("bindEvent:layoutchange", element, init);
     Object.assign(event, init);
     fireEvent(element, event);
@@ -232,9 +249,11 @@ describe("Collapsible render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -263,6 +282,7 @@ describe("Collapsible render scenarios", () => {
       const [open, setOpen] = useState(false);
       return <TestCollapsible open={open} onOpenChange={setOpen} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(node(".trigger"), {}), "open");
     expect(node(".trigger")).toHaveAttribute("accessibility-value", "펼쳐짐");

@@ -29,13 +29,13 @@ const segmentedControlItemSeedTagSpec = { name: "SegmentedControlItem", axes: []
 /**
  * @platform Lynx
  *
- * Assembles the SEED recipe, Scale Feedback, and label/notification/Indicator presentation on top of the selected value,
- * Item registration, and `--segment-count`/`--segment-index` inputs of `@seed-design/lynx-react-segmented-control`.
+ * `@seed-design/lynx-react-segmented-control`의 선택 값·Item 등록·`--segment-count`/`--segment-index`
+ * 입력 위에 SEED recipe, Scale Feedback, label·notification·Indicator 표현을 조립한다.
  *
- * Unsupported compared to web:
- * - HiddenInput, name, form: Lynx has no HTML form submission model
- * - focus, focusVisible: Lynx has no keyboard focus model
- * - raw DOM change event: selection changes are exposed through onValueChange
+ * 웹 대비 미지원 기능:
+ * - HiddenInput, name, form: Lynx에 HTML form 제출 모델이 없음
+ * - focus, focusVisible: Lynx에 키보드 포커스 모델이 없음
+ * - raw DOM change event: 선택 변경은 onValueChange로 노출
  */
 export interface SegmentedControlRootProps
   extends

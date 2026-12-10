@@ -22,47 +22,50 @@ export type QuantityPickerGetValueText = (valueText: string, value: number | str
 const defaultGetValueText: QuantityPickerGetValueText = (valueText) => valueText;
 
 export interface UseQuantityPickerBaseProps extends Pick<ViewProps, "accessibility-label"> {
-  /** Current quantity when controlled. */
+  /** 제어 상태에서 현재 수량을 지정합니다. */
   value?: number;
-  /** Initial quantity when uncontrolled. Falls back to `min`. */
+  /** 비제어 상태에서 초기 수량을 지정합니다. 지정하지 않으면 `min`을 사용합니다. */
   defaultValue?: number;
-  /** Called when the quantity changes. */
+  /** 수량이 변경될 때 호출됩니다. */
   onValueChange?: (value: number) => void;
 
-  /** Minimum selectable quantity. */
+  /** 선택할 수 있는 최소 수량입니다. */
   min: number;
-  /** Maximum selectable quantity. */
+  /** 선택할 수 있는 최대 수량입니다. */
   max: number;
   /**
-   * Amount changed by one action.
+   * 한 번의 조작으로 변경할 수량입니다.
    * @default 1
    */
   step?: number;
 
   /**
-   * Disables all interactions. Inherits from the enclosing `FieldRoot` via `inheritField`.
+   * 모든 조작을 비활성화합니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Marks the quantity as invalid. Inherits from the enclosing `FieldRoot` via `inheritField`.
+   * 수량이 유효하지 않은 상태임을 나타냅니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   invalid?: boolean;
   /**
-   * Shows the value but prevents changes. Inherits from the enclosing `FieldRoot` via `inheritField`.
+   * 값을 표시하되 변경할 수 없도록 합니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   readOnly?: boolean;
-  /** Puts all or specific actions into a loading state and blocks them. */
+  /** 전체 또는 특정 action을 loading 상태로 전환하고 해당 조작을 막습니다. */
   loading?: QuantityPickerLoading;
 
-  /** Called when the Remove button is pressed. */
+  /** Remove 버튼을 누를 때 호출됩니다. */
   onRemove?: () => void;
-  /** Returns the displayed quantity text. Use it to append units or supplementary text. */
+  /** 표시할 수량 텍스트를 반환합니다. 단위나 보조 설명을 덧붙일 때 사용합니다. */
   getValueText?: QuantityPickerGetValueText;
   /**
-   * Layout direction of the buttons and value. With `"rtl"`, Root reverses its children.
+   * 버튼과 값의 배치 방향입니다. `"rtl"`이면 Root가 자식 순서를 뒤집습니다.
    * @default "ltr"
    */
   dir?: "ltr" | "rtl";
@@ -108,27 +111,27 @@ export interface UseQuantityPickerReturn {
   removable: boolean;
   isAtMin: boolean;
   isAtMax: boolean;
-  /** `true` when `removable` and the value is `min`. The Decrement button then removes. */
+  /** `removable`이고 값이 `min`이면 `true`입니다. Decrement 버튼이 Remove 동작을 합니다. */
   isRemoveButton: boolean;
   removeAccessibilityLabel?: string;
   decrementLoading: boolean;
   incrementLoading: boolean;
-  /** `true` when `disabled`, `readOnly`, or the `min` bound (unless it turns into Remove) blocks Decrement. Excludes loading. */
+  /** `disabled`, `readOnly` 또는 경계(`min`, Remove 전환 제외)로 Decrement를 실행할 수 없으면 `true`입니다. loading은 포함하지 않습니다. */
   decrementDisabled: boolean;
-  /** `true` when `disabled`, `readOnly`, or `max` blocks Increment. Excludes loading. */
+  /** `disabled`, `readOnly` 또는 `max`로 Increment를 실행할 수 없으면 `true`입니다. loading은 포함하지 않습니다. */
   incrementDisabled: boolean;
   getValueText: QuantityPickerGetValueText;
-  /** Result of `getValueText(String(value), value)`. */
+  /** `getValueText(String(value), value)`의 결과입니다. */
   valueText: ReactNode;
-  /** Unless blocked, adds `step` and stops at `max`. */
+  /** 막혀 있지 않으면 `step`만큼 늘리고 `max`에서 멈춥니다. */
   increment: () => void;
-  /** Unless blocked, subtracts `step` and stops at `min`. Calls `remove` in the Remove state. */
+  /** 막혀 있지 않으면 `step`만큼 줄이고 `min`에서 멈춥니다. Remove 상태이면 `remove`를 호출합니다. */
   decrement: () => void;
-  /** Unless Decrement is blocked, calls `onRemove` without changing the value. */
+  /** Decrement가 막혀 있지 않으면 값을 바꾸지 않고 `onRemove`만 호출합니다. */
   remove: () => void;
-  /** Spread onto the Root native view. Root is not an accessibility element; ValueDisplay exposes the name and current quantity. */
+  /** Root native view에 펼칩니다. Root는 접근성 요소가 아니며 이름·현재 수량은 ValueDisplay가 노출합니다. */
   rootProps: QuantityPickerRootNativeProps;
-  /** Accessibility defaults for the name and current quantity, spread onto the ValueDisplay native view. Props spread later override them. */
+  /** ValueDisplay native view에 펼치는 이름·현재 수량의 접근성 기본값입니다. 뒤에 펼친 props가 덮어씁니다. */
   valueDisplayProps: QuantityPickerValueDisplayNativeProps;
 }
 
@@ -141,8 +144,8 @@ function getAccessibleText(valueText: ReactNode, value: number) {
 /**
  * @platform Lynx
  *
- * Headless hook providing the QuantityPicker range, controlled state, Remove, per-action loading blocks, and Root and ValueDisplay accessibility defaults.
- * Unlike web `@seed-design/react-quantity-picker`, Lynx has no form submission model, so no hidden input is created.
+ * QuantityPicker의 수량 범위·제어 상태·Remove·action별 loading 차단과 Root·ValueDisplay 접근성 기본값을 제공하는 headless 훅입니다.
+ * 웹 `@seed-design/react-quantity-picker`와 달리 form 제출 모델이 없어 hidden input을 만들지 않습니다.
  */
 export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPickerReturn {
   const {

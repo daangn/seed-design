@@ -1,3 +1,4 @@
+/** @internal */
 export interface ProgressPercentInput {
   /** Indeterminate when not a number. */
   value?: number;
@@ -7,6 +8,7 @@ export interface ProgressPercentInput {
   maxValue?: number;
 }
 
+/** @internal */
 export interface ProgressPercent {
   indeterminate: boolean;
   /**
@@ -16,6 +18,7 @@ export interface ProgressPercent {
   percent: number;
 }
 
+/** @internal */
 export function progressPercent({
   value,
   minValue = 0,

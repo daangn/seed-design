@@ -5,6 +5,7 @@ import { useCollapsible } from "./useCollapsible";
 
 it("caches closed measurements without rendering and uses the latest height on open", async () => {
   const rendered = rs.fn();
+
   const { result, rerender } = renderHook(
     ({ open }) => {
       rendered();
@@ -12,12 +13,14 @@ it("caches closed measurements without rendering and uses the latest height on o
     },
     { initialProps: { open: false } },
   );
+
   const measure = (height: number) =>
     act(() => {
       result.current.contentInnerProps.bindlayoutchange({
         detail: { width: 320, height },
       } as Parameters<typeof result.current.contentInnerProps.bindlayoutchange>[0]);
     });
+
   const initialRenders = rendered.mock.calls.length;
   measure(40);
   measure(60);

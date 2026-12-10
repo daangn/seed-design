@@ -12,23 +12,28 @@ const SPACER_CLOSE_TRANSITION = `height ${KEYBOARD_CLOSE_TIMING}`;
 /** The `transition` key must stay so it switches back to a transition on the next close. */
 const SPACER_INSTANT_TRANSITION = "height 0s";
 
+/** @internal */
 export type KeyboardAvoidingPlatform = Extract<PlatformType, "Android" | "iOS">;
 
+/** @internal */
 export interface RawKeyboardState {
   visible: boolean;
   height: number;
 }
 
+/** @internal */
 export interface KeyboardOcclusion {
   visible: boolean;
   topInScreenPx: number;
 }
 
+/** @internal */
 export interface ScrollMetrics {
   offsetY: number;
   maxOffsetY: number;
 }
 
+/** @internal */
 export interface RawScrollInfo {
   scrollY?: number;
   scrollRange?: number;
@@ -63,6 +68,7 @@ function normalizeRect(value: unknown): VerticalRect | null {
   };
 }
 
+/** @internal */
 export function normalizeScrollMetrics(
   raw: RawScrollInfo,
   platform: KeyboardAvoidingPlatform,
@@ -96,6 +102,7 @@ export function normalizeScrollMetrics(
   };
 }
 
+/** @internal */
 export function resolveKeyboardOcclusionTop(
   state: RawKeyboardState,
   platform: KeyboardAvoidingPlatform,
@@ -111,6 +118,7 @@ export function resolveKeyboardOcclusionTop(
   return isFiniteNumber(screenHeight) && screenHeight > 0 ? screenHeight - state.height : null;
 }
 
+/** @internal */
 export function getKeyboardAvoidingPlatform(): KeyboardAvoidingPlatform | null {
   const info: unknown = Reflect.get(globalThis, "SystemInfo");
   if (typeof info !== "object" || info === null || !("platform" in info)) return null;
@@ -194,6 +202,7 @@ function getScrollMetrics(
   });
 }
 
+/** @internal */
 export const lynxKeyboardAvoidingNativeDriver: KeyboardAvoidingNativeDriver<NodesRef> = {
   measure: measureNode,
   async resolveKeyboardOcclusion(state) {

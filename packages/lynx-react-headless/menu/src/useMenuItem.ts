@@ -56,8 +56,10 @@ export function useMenuItem(props: UseMenuItemProps = {}): UseMenuItemReturn {
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits,
   } = props;
+
   const { disabled: menuDisabled, setOpen } = useMenuItemActions();
   const disabled = menuDisabled || disabledProp;
+
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
       "background only";
@@ -66,6 +68,7 @@ export function useMenuItem(props: UseMenuItemProps = {}): UseMenuItemReturn {
     },
     [bindtap, setOpen],
   );
+
   const { pressed, ...pressHandlers } = usePressTap({
     disabled,
     onTap: handleTap,
@@ -74,7 +77,9 @@ export function useMenuItem(props: UseMenuItemProps = {}): UseMenuItemReturn {
     mainThreadOnTouchEnd,
     mainThreadOnTouchCancel,
   });
+
   const traits = accessibilityTraits ?? (disabled ? "disabled" : "button");
+
   const {
     bindtap: pressBindtap,
     bindtouchstart,
@@ -85,6 +90,7 @@ export function useMenuItem(props: UseMenuItemProps = {}): UseMenuItemReturn {
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   } = pressHandlers;
+
   const rootProps = useMemo<MenuItemRootProps>(
     () => ({
       "accessibility-element": accessibilityElement,

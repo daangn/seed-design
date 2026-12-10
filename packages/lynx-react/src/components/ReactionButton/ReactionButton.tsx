@@ -20,9 +20,9 @@ import { ProgressCircleRange, ProgressCircleRoot, ProgressCircleTrack } from "..
 /**
  * @platform Lynx
  *
- * Unsupported compared to web:
- * - HTML button attributes and native form submission
- * - Keyboard focus / focusVisible
+ * 웹 대비 미지원 기능:
+ * - HTML button 속성 및 native form 제출
+ * - 키보드 focus / focusVisible
  * - `asChild`
  */
 export interface ReactionButtonProps
@@ -34,13 +34,13 @@ export interface ReactionButtonProps
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean) => void;
   /**
-   * Whether the button is disabled. When `true`, tap, `onPressedChange`, and the pressed state are blocked.
+   * 버튼의 비활성화 여부입니다. `true`이면 tap, `onPressedChange`, 눌림 상태가 막힙니다.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Indicates that an async action registered on the button is in progress. Like `disabled`, it blocks tap,
-   * `onPressedChange`, and the pressed state.
+   * 버튼에 등록된 비동기 작업이 진행 중임을 나타냅니다. `disabled`와 같이 tap, `onPressedChange`,
+   * 눌림 상태를 막습니다.
    * @default false
    */
   loading?: boolean;

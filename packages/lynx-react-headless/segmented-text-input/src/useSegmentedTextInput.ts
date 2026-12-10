@@ -10,7 +10,7 @@ import {
 
 export interface UseSegmentedTextInputProps {
   /**
-   * Values in input segment order. Excludes static segments.
+   * 입력 Segment 순서대로 나열한 값입니다. 정적 Segment는 포함하지 않습니다.
    */
   value?: string[];
   /**
@@ -19,28 +19,28 @@ export interface UseSegmentedTextInputProps {
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
   /**
-   * Inherits from `FieldRoot` when omitted.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   required?: boolean;
   /**
-   * Inherits from `FieldRoot` when omitted.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Inherits from `FieldRoot` when omitted.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   readOnly?: boolean;
   /**
-   * Inherits from `FieldRoot` when omitted.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   invalid?: boolean;
 }
 
-/** Per-segment registration metadata updated on render for paste distribution and focus movement. */
+/** 입력 Segment가 렌더링마다 Root에 알리는 설정입니다. 붙여넣기 분배와 focus 이동에 씁니다. */
 export interface SegmentedTextInputSegmentEntry {
   length: number;
   masked: boolean;
@@ -50,28 +50,28 @@ export interface SegmentedTextInputSegmentEntry {
 }
 
 export interface UseSegmentedTextInputReturn {
-  /** Ref to the root native `<view>`, used by segments for keyboard-avoiding bounds. */
+  /** Root native `<view>`의 ref입니다. 각 Segment가 키보드 회피의 입력 영역으로 씁니다. */
   rootRef: RefObject<NodesRef | null>;
   values: string[];
   /**
-   * Store backing `values`. Consumers that only need a single segment value subscribe via
-   * `useSyncExternalStore` so only the changed segment rerenders.
+   * `values`를 담는 store입니다. Segment 하나의 값만 필요한 consumer는 `useSyncExternalStore`로
+   * 구독해 값이 바뀐 Segment만 다시 렌더링합니다.
    */
   valuesStore: ValueStore<string[]>;
-  /** Whether any input segment is focused. Also reported to `FieldRoot` when present. */
+  /** 입력 Segment 중 하나라도 focus되어 있는지 여부입니다. `FieldRoot` 안에서는 Field에도 알립니다. */
   focused: boolean;
   required: boolean;
   disabled: boolean;
   readOnly: boolean;
   invalid: boolean;
-  /** Assigns a value index to an input segment in first-render order. */
+  /** 입력 Segment의 값 위치를 정합니다. 처음 렌더링한 순서대로 자리를 받습니다. */
   claimSegment: (key: object) => number;
   releaseSegment: (key: object) => void;
   getSegmentIndex: (key: object) => number;
   updateSegment: (key: object, entry: SegmentedTextInputSegmentEntry) => void;
-  /** Updates multiple segment values at once, keyed by input segment index. */
+  /** 여러 Segment의 값을 한 번에 바꿉니다. key는 입력 Segment의 순서입니다. */
   setSegmentValues: (updates: Record<number, string>) => void;
-  /** Distributes `text` starting at `startIndex` and moves focus past filled segments. */
+  /** `startIndex` Segment부터 `text`를 차례로 채우고, 다 채운 Segment 다음으로 focus를 옮깁니다. */
   distribute: (startIndex: number, text: string) => void;
   focusSegment: (index: number) => void;
   setSegmentFocused: (key: object, focused: boolean) => void;
@@ -80,8 +80,8 @@ export interface UseSegmentedTextInputReturn {
 /**
  * @platform Lynx
  *
- * Manages SegmentedTextInput root values, state, and segment registry.
- * Values are ordered as `string[]` matching the segments' first-render order.
+ * SegmentedTextInput Root의 값·상태와 Segment 등록부를 만듭니다. 값은 입력 Segment 순서대로 나열한
+ * `string[]`이고, Segment의 순서는 처음 렌더링한 순서입니다.
  */
 export function useSegmentedTextInput(
   props: UseSegmentedTextInputProps,

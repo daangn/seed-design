@@ -49,8 +49,8 @@ export type QuantityPickerRootProps = UseQuantityPickerProps &
   };
 
 /**
- * Unstyled native `<view>` sharing the quantity state. Root is not an accessibility element by default; the buttons and ValueDisplay are exposed independently.
- * With `dir="rtl"`, reverses the children after flattening Fragments. Descendants read the state via `useQuantityPickerContext`.
+ * 스타일 없이 수량 상태를 공유하는 native `<view>`입니다. Root는 기본적으로 접근성 요소가 아니며 버튼과 ValueDisplay가 독립적으로 노출됩니다.
+ * `dir="rtl"`이면 Fragment를 펼친 자식 순서를 뒤집습니다. 하위 요소는 `useQuantityPickerContext`로 상태를 읽습니다.
  */
 export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootProps>(
   (props, ref) => {
@@ -166,8 +166,8 @@ function useQuantityPickerButtonView(
 export interface QuantityPickerDecrementButtonProps extends QuantityPickerButtonProps {}
 
 /**
- * Unstyled native `<view>` wiring tap, pressed state, and accessibility for the Decrement (Remove) action.
- * Consumers choose the icon and loading indicator from `isRemoveButton` and `decrementLoading` of `useQuantityPickerContext`.
+ * 스타일 없이 Decrement(Remove) action의 tap·눌림 상태·접근성을 연결하는 native `<view>`입니다.
+ * 아이콘과 loading 표시는 소비자가 `useQuantityPickerContext`의 `isRemoveButton`·`decrementLoading`으로 고릅니다.
  */
 export const QuantityPickerDecrementButton = React.forwardRef<
   unknown,
@@ -179,7 +179,7 @@ QuantityPickerDecrementButton.displayName = "QuantityPickerDecrementButton";
 export interface QuantityPickerIncrementButtonProps extends QuantityPickerButtonProps {}
 
 /**
- * Unstyled native `<view>` wiring tap, pressed state, and accessibility for the Increment action.
+ * 스타일 없이 Increment action의 tap·눌림 상태·접근성을 연결하는 native `<view>`입니다.
  */
 export const QuantityPickerIncrementButton = React.forwardRef<
   unknown,
@@ -191,8 +191,8 @@ QuantityPickerIncrementButton.displayName = "QuantityPickerIncrementButton";
 export interface QuantityPickerValueDisplayProps extends ViewProps {}
 
 /**
- * Native `<view>` exposing the display text (`valueText`) and Root's accessible name and current quantity as an independent accessibility element.
- * The default `<text>` is hidden from the accessibility tree to avoid duplicate announcements. `children` render instead of the default `<text>`.
+ * 표시 텍스트(`valueText`)와 Root의 접근성 이름·현재 수량을 독립 접근성 요소로 노출하는 native `<view>`입니다.
+ * 기본 `<text>`는 중복 노출을 막기 위해 접근성 트리에서 숨깁니다. `children`을 주면 기본 `<text>` 대신 렌더링합니다.
  */
 export const QuantityPickerValueDisplay = React.forwardRef<
   unknown,

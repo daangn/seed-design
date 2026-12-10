@@ -3,6 +3,7 @@ import type { UseQuantityPickerReturn } from "./useQuantityPicker";
 
 const QuantityPickerContext = createContext<UseQuantityPickerReturn | null>(null);
 
+/** @internal */
 export const QuantityPickerProvider = QuantityPickerContext.Provider;
 
 export function useQuantityPickerContext<T extends boolean | undefined = true>({

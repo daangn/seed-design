@@ -5,6 +5,7 @@ export interface UseSwitchContext extends UseSwitchReturn {}
 
 const SwitchContext = createContext<UseSwitchContext | null>(null);
 
+/** @internal */
 export const SwitchProvider = SwitchContext.Provider;
 
 export function useSwitchContext<T extends boolean | undefined = true>({

@@ -21,17 +21,17 @@ const FOOTER_CLOSE_TRANSITION = `transform ${KEYBOARD_CLOSE_TIMING}`;
 const INSTANT_TRANSITION = "transform 0s";
 
 export interface UseKeyboardAvoidingScrollViewFooterProps {
-  /** Ref to connect to the Footer `<view>`. */
+  /** Footer `<view>`에 연결할 ref입니다. */
   ref?: Ref<NodesRef>;
   /**
-   * Style of the Footer `<view>`. User values take precedence over the default
-   * movement·hiding·flex·transition. The default `transition` is a `transform` transition matched
-   * to the keyboard animation, disabled during the first placement. Since it is an inline style, a
-   * `transition` from `className` does not override the default.
+   * Footer `<view>`의 style입니다. 사용자 값은 이동·숨김·flex·transition 기본값보다 우선합니다.
+   * 기본 `transition`은 키보드 애니메이션에 맞춘 `transform` 전환이며 첫 배치 때는 전환을 끕니다.
+   * inline style이므로 `className`의 `transition`은 기본값보다 우선하지 않습니다.
    */
   style?: IntrinsicElements["view"]["style"];
 }
 
+/** @internal */
 export interface UseKeyboardAvoidingScrollViewFooterReturn {
   /**
    * Provider value used by inputs inside the Footer to register. These inputs do not scroll
@@ -49,6 +49,7 @@ export interface UseKeyboardAvoidingScrollViewFooterReturn {
 /**
  * Registers the Footer with the nearest Root and returns props that move the Footer up by the
  * height of the Root bottom covered by the keyboard.
+ * @internal
  */
 export function useKeyboardAvoidingScrollViewFooter(
   props: UseKeyboardAvoidingScrollViewFooterProps = {},

@@ -65,31 +65,30 @@ export interface UseMenuProps extends UseMenuStateProps {
   disabled?: boolean;
 
   /**
-   * Floating UI placement. @default "bottom"
+   * Floating UI의 배치 위치입니다. @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Distance between trigger and floating element.
+   * 트리거와 floating 요소 사이의 거리입니다.
    * @default 0
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges. On an edge with a safe-area inset, it is added
-   * to the inset.
+   * 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는 inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
 
   /**
-   * Whether the floating element's width should match the reference(trigger/anchor)'s width.
+   * floating 요소의 너비를 reference(트리거/앵커)의 너비에 맞출지 여부입니다.
    * @default false
    */
   matchReferenceWidth?: boolean;
@@ -98,15 +97,15 @@ export interface UseMenuProps extends UseMenuStateProps {
 export interface UseMenuItemProps {
   disabled?: boolean;
   /**
-   * Overrides the text label to use when the item is matched during keyboard text navigation.
-   * Falls back to the element's text content if not provided.
+   * 키보드 텍스트 탐색에서 항목을 찾을 때 비교할 텍스트를 덮어씁니다.
+   * 지정하지 않으면 요소의 텍스트 내용을 사용합니다.
    */
   typeaheadLabel?: string;
 
   // intentionally defined here; onClick is omitted in MenuItemProps since it shouldn't be merged as restProps
   /**
-   * Called when the item is activated (click or keyboard).
-   * Not called when the item is disabled.
+   * 항목이 활성화될 때(클릭 또는 키보드) 호출됩니다.
+   * 항목이 비활성화되어 있으면 호출되지 않습니다.
    */
   onClick?: React.MouseEventHandler;
 }
@@ -123,6 +122,7 @@ export interface UseMenuItemProps {
 
 export type UseMenuReturn = ReturnType<typeof useMenu>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseMenuReturn["getItemProps"]>;
 
 function useMenuState(props: UseMenuStateProps) {
@@ -449,6 +449,7 @@ export function useMenu(props: UseMenuProps) {
   };
 }
 
+/** @internal */
 export type UseMenuGroupReturn = ReturnType<typeof useMenuGroup>;
 
 // A group advertises aria-labelledby only while its label is actually rendered.
@@ -457,6 +458,7 @@ export type UseMenuGroupReturn = ReturnType<typeof useMenuGroup>;
 // menu-global registry or render-order ids needed. Each group owns its own id and
 // presence flag, so conditionally rendering or reordering groups can never make one
 // group inherit another's label reference.
+/** @internal */
 export function useMenuGroup() {
   const id = useId();
   const labelId = `menu-group:${id}:label`;

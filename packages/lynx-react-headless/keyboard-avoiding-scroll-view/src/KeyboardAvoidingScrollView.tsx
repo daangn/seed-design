@@ -36,15 +36,11 @@ export interface KeyboardAvoidingScrollViewRootProps
 /**
  * @platform Lynx
  *
- * Unstyled native `<view>` that lays out Content and Footer vertically. Subscribes to keyboard
- * state and opens the Provider that descendant inputs register with. Place it in a fixed-height
- * area such as the screen body below the AppBar, with `KeyboardAvoidingScrollViewContent` and, if
- * needed, `KeyboardAvoidingScrollViewFooter` as children.
+ * 스타일 없이 Content와 Footer를 세로로 배치하는 native `<view>`입니다. 키보드 상태를 구독하고 하위 입력이 등록할 Provider를 엽니다.
+ * AppBar 아래 화면 본문처럼 높이가 정해진 영역에 두고, 자식으로 `KeyboardAvoidingScrollViewContent`와 필요하면 `KeyboardAvoidingScrollViewFooter`를 둡니다.
  *
- * - Do not combine with the input element's `avoid-keyboard` on Lynx 4.0 and later. The engine
- *   moves the LynxView itself, so avoidance overlaps.
- * - Horizontal scroll, nested scroll, keyboard toolbar height, and caret-level avoidance for large
- *   textareas are not supported.
+ * - Lynx 4.0 이후 입력 요소의 `avoid-keyboard`와 함께 쓰지 않습니다. 엔진이 LynxView 자체를 옮겨 회피가 겹칩니다.
+ * - 가로 스크롤과 중첩 스크롤, 키보드 툴바 높이, 큰 textarea의 caret 단위 회피는 지원하지 않습니다.
  */
 export const KeyboardAvoidingScrollViewRoot: ForwardRefExoticComponent<
   PropsWithoutRef<KeyboardAvoidingScrollViewRootProps> & RefAttributes<NodesRef>
@@ -86,9 +82,8 @@ export interface KeyboardAvoidingScrollViewContentProps
 /**
  * @platform Lynx
  *
- * Vertical native `<scroll-view>` that fills the remaining Root height. Adjusts the spacer rendered
- * as its last child and the scroll position to keep the focused input visible above the keyboard
- * and Footer.
+ * Root의 남은 높이를 채우는 세로 native `<scroll-view>`입니다. 마지막 자식으로 렌더링하는 spacer와 스크롤 위치를 조정해
+ * focus된 입력을 키보드와 Footer 위에 보이게 합니다.
  */
 export const KeyboardAvoidingScrollViewContent: ForwardRefExoticComponent<
   PropsWithoutRef<KeyboardAvoidingScrollViewContentProps> & RefAttributes<NodesRef>
@@ -140,9 +135,8 @@ export interface KeyboardAvoidingScrollViewFooterProps
 /**
  * @platform Lynx
  *
- * Native `<view>` placed below Content. Moves up by the height of the Root bottom covered by the
- * keyboard to sit right above it. Moves regardless of which input opened the keyboard, and inputs
- * inside the Footer do not scroll Content.
+ * Content 아래에 두는 native `<view>`입니다. 키보드가 Root 아래쪽을 가린 만큼 위로 이동해 키보드 바로 위에 붙습니다.
+ * 어떤 입력이 키보드를 열었는지와 관계없이 이동하며, Footer 안의 입력은 Content를 스크롤하지 않습니다.
  */
 export const KeyboardAvoidingScrollViewFooter: ForwardRefExoticComponent<
   PropsWithoutRef<KeyboardAvoidingScrollViewFooterProps> & RefAttributes<NodesRef>

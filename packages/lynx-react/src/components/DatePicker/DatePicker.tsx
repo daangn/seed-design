@@ -86,19 +86,19 @@ type DatePickerCellCustomization =
 /**
  * @platform Lynx
  *
- * Unsupported compared to web:
- * - keyboard, roving focus, `actionsRef.focusDate`: Lynx has no DOM keyboard focus model.
- * - RTL: Lynx has no `Intl`, so only the `ko`, `ja`, and `en` locales are distinguished.
- * - The `twoMonths` and `continuous` layouts are not available yet.
- * - Override accessibility names with `accessibilityLabels` instead of `ariaLabels`.
+ * 웹 대비 미지원 기능:
+ * - 키보드, roving focus, `actionsRef.focusDate`: Lynx에 DOM 키보드 포커스 모델이 없음
+ * - RTL: Lynx에 `Intl`이 없어 `ko`, `ja`, `en` locale만 구분함
+ * - `twoMonths`, `continuous` layout은 아직 제공하지 않음
+ * - 접근성 이름은 `ariaLabels` 대신 `accessibilityLabels`로 바꿈
  */
 export type DatePickerRootProps = DatePickerBehaviorProps &
   Omit<LynxHostProps<"view">, "children"> &
   DatePickerCellCustomization & {
-    /** Calendar layout the Date Picker displays. */
+    /** Date Picker가 표시할 달력 레이아웃입니다. */
     visibleRange: DatePickerVisibleRange;
 
-    /** Ref that receives the date navigation actions. */
+    /** 날짜 이동 action을 받는 ref입니다. */
     actionsRef?: React.Ref<DatePickerActions>;
 
     children?: React.ReactNode;
@@ -228,11 +228,11 @@ function useViewEnter(viewDate: { year: number; month: number; day: number }, re
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface DatePickerHeaderProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** Icon for the previous button. */
+  /** 이전 버튼 아이콘입니다. */
   leftIcon: IconElement;
-  /** Icon for the next button. */
+  /** 다음 버튼 아이콘입니다. */
   rightIcon: IconElement;
-  /** Icon next to the year-month title. Rotates 180 degrees while the Wheel is open. */
+  /** 연·월 제목 옆에 표시하는 아이콘입니다. Wheel이 열리면 180도 회전합니다. */
   headerIcon: IconElement;
 }
 
@@ -295,7 +295,7 @@ export interface DatePickerWheelColumn {
 
 export interface DatePickerWheelRenderProps {
   rootProps: {
-    /** Month uses the `medium` size; the Week and Two Weeks popover uses `small`. */
+    /** Month는 `medium`, Week·Two Weeks popover는 `small` 크기를 사용합니다. */
     size: "small" | "medium";
     itemSize?: number;
     visibleItemCount?: number;
@@ -313,8 +313,8 @@ export interface DatePickerWheelProps extends Pick<
 }
 
 /**
- * Slot for the year-month Wheel Picker. In Month it covers the calendar area; in Week and Two Weeks it opens
- * as a popover below the title. `container`, `overlayLevel`, and `overlayViewProps` apply only to that popover layer.
+ * 연·월 Wheel Picker 자리입니다. Month에서는 달력 자리를 덮고, Week·Two Weeks에서는 제목 아래 popover로
+ * 엽니다. `container`·`overlayLevel`·`overlayViewProps`는 Week·Two Weeks popover 레이어에만 적용합니다.
  */
 export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
   ({ children, container, overlayLevel, overlayViewProps }, ref) => {

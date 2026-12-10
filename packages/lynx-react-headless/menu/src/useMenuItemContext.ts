@@ -17,8 +17,10 @@ export function useMenuItemContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseMenuItemContext | null : UseMenuItemContext {
   const context = useContext(MenuItemContext);
+
   if (!context && strict) {
     throw new Error("useMenuItemContext must be used within a MenuItem");
   }
+
   return context as UseMenuItemContext;
 }

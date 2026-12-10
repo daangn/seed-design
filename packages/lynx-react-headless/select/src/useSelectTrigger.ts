@@ -18,7 +18,7 @@ export interface UseSelectTriggerProps extends Pick<
   | "accessibility-label"
   | "accessibility-traits"
 > {
-  /** Ref that also receives the Trigger's native node. */
+  /** Trigger native node를 함께 받을 ref입니다. */
   ref?: ForwardedRef<unknown>;
 }
 
@@ -33,25 +33,21 @@ export type SelectTriggerRootProps = Omit<UsePressTapReturn, "pressed"> &
   >;
 
 export interface UseSelectTriggerReturn {
-  /** `true` when Root is `disabled` or `readOnly`. */
+  /** Root가 `disabled`이거나 `readOnly`이면 `true`입니다. */
   disabled: boolean;
   pressed: boolean;
-  /**
-   * Pass to the `ref` of the Trigger's native `<view>`. Stores the reference node for positioning
-   * and forwards it to the `ref` prop.
-   */
+  /** Trigger native `<view>`의 `ref`에 넘깁니다. 위치 기준 node를 저장하고 `ref` prop에도 전달합니다. */
   rootRef: (node: NodesRef | null) => void;
-  /** Tap, press, and accessibility props to spread onto the Trigger's native `<view>`. */
+  /** Trigger native `<view>`에 펼칠 tap·눌림·접근성 props입니다. */
   rootProps: SelectTriggerRootProps;
 }
 
 /**
  * @platform Lynx
  *
- * Connects the Trigger's tap, pressed state, accessibility, and ref. Tapping changes the open state
- * with the `"trigger"` reason, then runs the user `bindtap`. Announces the open state as
- * `"expanded"` or `"collapsed"` in `accessibility-value`, and defaults to
- * `accessibility-traits="button"`. Does not open when Root is `disabled` or `readOnly`.
+ * Trigger의 tap·눌림 상태·접근성·ref를 연결합니다. 탭하면 열림 상태를 `"trigger"` reason으로 바꾼 뒤 사용자
+ * `bindtap`을 실행합니다. 열림 상태를 `accessibility-value`의 `"expanded"`·`"collapsed"`로 알리고
+ * `accessibility-traits="button"`을 기본값으로 둡니다. Root가 `disabled`·`readOnly`이면 열지 않습니다.
  */
 export function useSelectTrigger(props: UseSelectTriggerProps = {}): UseSelectTriggerReturn {
   const {

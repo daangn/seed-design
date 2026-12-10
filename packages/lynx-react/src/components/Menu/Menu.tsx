@@ -108,9 +108,9 @@ export interface MenuRootProps
 /**
  * @platform Lynx
  *
- * Applies the menu recipe to `@seed-design/lynx-react-menu`. Root wraps its children in a native `view`.
- * Lynx menu supports native tap and accessibility semantics. It does not expose
- * web DOM focus, keyboard navigation, typeahead, `asChild`, or nested submenus.
+ * `@seed-design/lynx-react-menu`에 menu recipe를 적용합니다. Root는 자식을 native `view`로 감쌉니다.
+ * Lynx menu는 native tap과 접근성 의미를 지원합니다. 웹 DOM focus, 키보드 탐색, typeahead, `asChild`,
+ * 중첩 submenu는 제공하지 않습니다.
  */
 export const MenuRoot = React.forwardRef<unknown, MenuRootProps>((props, ref) => {
   const { size: sizeProp = "medium", open, ...restProps } = props;
@@ -242,9 +242,9 @@ export interface MenuPositionerProps
     Pick<MenuPositionerPrimitiveProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * Menu layer that covers the whole screen. Without `container`, it renders as a fixed native `view` inside the Lynx view;
- * with `container`, it renders as a native overlay that also covers outside the Lynx view. Without `container`,
- * the recipe's z-index `99` decides its order among siblings on the same screen.
+ * 화면 전체를 덮는 메뉴 레이어입니다. `container`가 없으면 Lynx view 안의 고정 native `view`로,
+ * `container`를 지정하면 Lynx view 밖까지 덮는 native overlay로 렌더링합니다. `container`가 없을 때
+ * 같은 화면의 형제 요소와의 순서는 recipe의 z-index `99`가 정합니다.
  */
 export const MenuPositioner = React.forwardRef<unknown, MenuPositionerProps>((props, ref) => {
   const { className, ...positionerProps } = props;
@@ -266,7 +266,7 @@ MenuPositioner.displayName = "MenuPositioner";
 export interface MenuContentProps extends LynxHostProps<"view"> {}
 
 /**
- * Positioned menu surface. Place it inside `MenuPositioner`, and place items inside `MenuScrollArea`.
+ * 위치를 계산해 표시하는 메뉴 표면입니다. `MenuPositioner` 안에 두고, 항목은 `MenuScrollArea` 안에 둡니다.
  */
 export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, ref) => {
   const { className, ...contentProps } = props;
@@ -300,7 +300,7 @@ MenuContent.displayName = "MenuContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** Viewport inside `MenuContent` that scrolls long lists vertically. Inserts dividers between groups. */
+/** `MenuContent` 안에서 긴 목록을 세로로 스크롤하는 viewport입니다. 그룹 사이에 구분선을 넣습니다. */
 export interface MenuScrollAreaProps extends LynxHostProps<"scroll-view"> {}
 
 export const MenuScrollArea = React.forwardRef<unknown, MenuScrollAreaProps>((props, ref) => {

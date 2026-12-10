@@ -136,7 +136,7 @@ export const SliderValueIndicatorArrow = withContext<
 
 export interface SliderValueIndicatorArrowTipProps extends React.SVGProps<SVGSVGElement> {
   /**
-   * radius of the arrow tip
+   * 화살표 끝의 반지름입니다.
    * @default 2
    */
   tipRadius?: number;

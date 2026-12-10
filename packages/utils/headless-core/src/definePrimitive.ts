@@ -1,7 +1,9 @@
+/** @internal */
 export type ChangeCallback<Value, Details = undefined> =
   | ((value: Value, details?: Details) => void)
   | undefined;
 
+/** @internal */
 export interface PrimitiveContext<Options, State, Details = undefined> {
   options: () => Options;
   get: () => State;
@@ -9,6 +11,7 @@ export interface PrimitiveContext<Options, State, Details = undefined> {
   change: <Key extends keyof State>(key: Key, next: State[Key], details?: Details) => boolean;
 }
 
+/** @internal */
 export interface PrimitiveDefinition<Options, State, Api, Slots, Details = undefined> {
   name: string;
   state: (options: Options) => State;
@@ -23,6 +26,7 @@ export interface PrimitiveDefinition<Options, State, Api, Slots, Details = undef
   slots: Slots;
 }
 
+/** @internal */
 export interface PrimitiveInstance<Options, State, Api> {
   readonly api: Api;
   resolve: (options: Options) => State;
@@ -35,6 +39,7 @@ export interface PrimitiveInstance<Options, State, Api> {
   version: () => number;
 }
 
+/** @internal */
 export interface Primitive<Options, State, Api, Slots, Details = undefined> {
   readonly definition: PrimitiveDefinition<Options, State, Api, Slots, Details>;
   create: (options: Options) => PrimitiveInstance<Options, State, Api>;
@@ -63,6 +68,7 @@ function optionsEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
   });
 }
 
+/** @internal */
 export function definePrimitive<
   Options,
   State extends object,

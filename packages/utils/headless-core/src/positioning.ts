@@ -1,9 +1,14 @@
+/** @internal */
 export type PlacementSide = "top" | "right" | "bottom" | "left";
+/** @internal */
 export type PlacementAlign = "start" | "end";
+/** @internal */
 export type Placement = PlacementSide | `${PlacementSide}-${PlacementAlign}`;
 
+/** @internal */
 export type TransformOriginFormat = "keyword" | "percent";
 
+/** @internal */
 export interface GetTransformOriginOptions {
   format: TransformOriginFormat;
 }
@@ -29,6 +34,7 @@ const KEYWORD_X: Record<string, string> = {
  * Computes CSS `transform-origin` from a floating placement.
  * Keyword format preserves the web fallback (top side) for unknown sides;
  * percent format preserves the Lynx fallback (right side) for unknown sides.
+ * @internal
  */
 export function getTransformOrigin(
   placement: string,
@@ -59,29 +65,36 @@ export function getTransformOrigin(
   return `${x} ${facing}`;
 }
 
+/** @internal */
 export interface FlipInput {
   fallbackStrategy?: "bestFit" | "initialPlacement";
   fallbackPlacements?: Placement[];
 }
 
+/** @internal */
 export interface PositioningInput {
   placement?: Placement;
   /** Web passes `Placement[]` as fallbacks, Lynx passes an object. Both are accepted. */
   flip?: boolean | Placement[] | FlipInput;
 }
 
+/** @internal */
 export interface NormalizedFlip {
   fallbackStrategy: "bestFit" | "initialPlacement";
   /** Flips to the opposite side when omitted. */
   fallbackPlacements?: Placement[];
 }
 
+/** @internal */
 export interface NormalizedPositioning {
   placement: Placement;
   flip: false | NormalizedFlip;
 }
 
-/** Applies the defaults shared by both platforms: `bottom`, flip on with `bestFit`. */
+/**
+ * Applies the defaults shared by both platforms: `bottom`, flip on with `bestFit`.
+ * @internal
+ */
 export function normalizePositioning({
   placement = "bottom",
   flip = true,

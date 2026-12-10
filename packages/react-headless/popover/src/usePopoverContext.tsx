@@ -5,6 +5,7 @@ export interface UsePopoverContext extends UsePopoverReturn {}
 
 const PopoverContext = createContext<UsePopoverContext | null>(null);
 
+/** @internal */
 export const PopoverProvider = PopoverContext.Provider;
 
 export function usePopoverContext<T extends boolean | undefined = true>({

@@ -127,8 +127,8 @@ export interface SelectRootProps extends UseSelectProps {
 /**
  * @platform Lynx
  *
- * Passes the `useSelect` result to child parts. Renders no native element. Lynx has no DOM focus,
- * keyboard navigation, typeahead, hidden native select and form submission, ARIA ids, or `asChild`.
+ * `useSelect` 결과를 하위 파트에 전달합니다. native 요소를 렌더링하지 않습니다. Lynx에는 DOM focus,
+ * 키보드 탐색, typeahead, hidden native select와 form 제출, ARIA id, `asChild`가 없습니다.
  */
 export function SelectRoot(props: SelectRootProps): React.ReactElement {
   const { children, ...selectProps } = props;
@@ -146,8 +146,7 @@ export interface SelectTriggerProps
   extends Omit<UseSelectTriggerProps, "ref">, Omit<ViewProps, keyof UseSelectTriggerProps> {}
 
 /**
- * A native `<view>` that opens and closes the list on tap. It is the reference element for
- * positioning. Uses `useSelectTrigger`.
+ * 탭하면 목록을 열고 닫는 native `<view>`입니다. 위치 계산의 기준 요소입니다. `useSelectTrigger`를 사용합니다.
  */
 export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((props, ref) => {
   const {
@@ -199,9 +198,8 @@ export interface SelectValueProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * Displays the selected value. Renders nothing when `showPlaceholder`. Without `children`, displays
- * `displayValue`, wrapping strings and numbers in a native `<text>` and other nodes in a native
- * `<view>`.
+ * 선택한 값을 표시합니다. `showPlaceholder`이면 렌더링하지 않습니다. `children`이 없으면 `displayValue`를
+ * 표시하며, 문자열·숫자는 native `<text>`, 그 밖의 노드는 native `<view>`로 감쌉니다.
  */
 export const SelectValue = React.forwardRef<unknown, SelectValueProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -231,8 +229,8 @@ export interface SelectPlaceholderProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * Displays `children` when there is no value or no item matches the selected value. Wraps strings
- * and numbers in a native `<text>` and other nodes in a native `<view>`.
+ * 값이 없거나 선택한 값의 항목을 찾지 못했을 때 `children`을 표시합니다. 문자열·숫자는 native `<text>`,
+ * 그 밖의 노드는 native `<view>`로 감쌉니다.
  */
 export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProps>((props, ref) => {
   const { children, ...nativeProps } = props;
@@ -266,23 +264,21 @@ export interface SelectPositionerProps
     Pick<OverlayViewProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * A list layer that covers the whole screen, built on lynx-ui `OverlayView`. The layer holds a
- * backdrop and a tap area at the Trigger's position, with `SelectContent` placed above them.
+ * 화면 전체를 덮는 목록 레이어입니다. lynx-ui `OverlayView`를 사용합니다. 레이어 안에 backdrop과 Trigger
+ * 위치의 탭 영역을 두고, 그 위에 `SelectContent`를 배치합니다.
  *
- * Stays mounted while closed so items register and the `defaultValue` label and icon resolve before
- * opening. How it hides depends on the mode.
+ * 닫힌 동안에도 mount해 두어 항목이 등록되고 `defaultValue`의 label·icon을 열기 전에 해석합니다. 숨기는 방법은
+ * 모드마다 다릅니다.
  *
- * - Without `container`, a native `<view>` with `position: fixed` is the layer. It draws only
- *   inside the Lynx view, and its order relative to other elements is set by the z-index in
- *   `className` or `style`. It is hidden with `display: none` while closed. There is no `"dismiss"`
- *   reason, and Android back closes the host screen.
- * - With `container`, renders into a native `<overlay>` that covers beyond the Lynx view. While
- *   closed, sets `visible` in `overlayViewProps` to `false`. Defaults `"event-through"` to `false`
- *   so the backdrop receives taps. A close request from the native overlay (Android back) closes
- *   with the `"dismiss"` reason. `overlayLevel` uses only its value at first mount.
+ * - `container`가 없으면 `position: fixed`인 native `<view>`가 레이어입니다. Lynx view 안에만 그려지며,
+ *   다른 요소와의 순서는 `className`·`style`의 z-index로 정합니다. 닫힌 동안 `display: none`으로 숨깁니다.
+ *   `"dismiss"` reason은 없고, Android 뒤로 가기는 host 화면을 닫습니다.
+ * - `container`를 지정하면 Lynx view 밖까지 덮는 native `<overlay>`에 렌더링합니다. 닫힌 동안
+ *   `overlayViewProps`의 `visible`을 `false`로 둡니다. backdrop이 탭을 받도록 `"event-through"` 기본값을
+ *   `false`로 둡니다. native overlay의 닫힘 요청(Android 뒤로 가기)은 `"dismiss"` reason으로 닫습니다.
+ *   `overlayLevel`은 처음 mount할 때의 값만 씁니다.
  *
- * Tapping the backdrop closes with the `"interactOutside"` reason, and tapping the Trigger's
- * position closes with `"trigger"`.
+ * backdrop을 탭하면 `"interactOutside"`, Trigger 위치를 탭하면 `"trigger"` reason으로 닫습니다.
  */
 export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>((props, ref) => {
   const { children, className, style, container, overlayLevel, overlayViewProps, ...nativeProps } =
@@ -440,24 +436,21 @@ function invalidateMeasurements(sessions: SelectMeasureSessions) {
 
 export interface SelectContentProps extends StyledViewProps {
   /**
-   * Maximum height (px) of the list viewport. Used for positioning and deciding whether to scroll.
-   * When omitted, it grows up to the available height.
+   * 목록 viewport의 최대 높이(px)입니다. 위치 계산과 스크롤 여부 판단에 씁니다. 생략하면 가용 높이까지
+   * 늘어납니다.
    */
   maxHeight?: number;
 }
 
 /**
- * A native content `<view>` that measures its size to compute position. Place it inside
- * `SelectPositioner`, and place items inside `SelectScrollArea` (or a viewport connected with
- * `useSelectScrollArea`).
+ * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. `SelectPositioner` 안에 두고, 항목은
+ * `SelectScrollArea`(또는 `useSelectScrollArea`로 연결한 viewport) 안에 둡니다.
  *
- * When opened, measures the list size, the Trigger, the Lynx root bounds minus the safe area, and
- * the layer to compute position. The width is the Trigger width, capped to the available width and
- * then re-measured. Until the computation finishes, the content is hidden with `visibility:
- * hidden`, and late measurements are discarded. Reopening or a `style` change discards the previous
- * measurement and measures again. When the list is taller than the computed height, scrolls only as
- * much as needed to show the selected item. If `finishClose` is not called after closing, hides the
- * Positioner after 200ms.
+ * 열리면 목록 크기와 Trigger, 안전 영역을 뺀 Lynx root 경계, 레이어를 측정해 위치를 계산합니다. 너비는
+ * Trigger 너비이며 가용 너비보다 넓으면 제한하고 다시 측정합니다. 계산을 마치기 전에는 `visibility: hidden`으로
+ * 숨기고, 늦게 끝난 측정은 버립니다. 다시 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 다시 측정합니다. 목록이
+ * 계산한 높이보다 길면 선택 항목이 보이도록 필요한 만큼만 스크롤합니다. 닫힌 뒤 `finishClose`가 호출되지
+ * 않으면 200ms 뒤 Positioner를 숨깁니다.
  */
 export const SelectContent = React.forwardRef<unknown, SelectContentProps>((props, ref) => {
   const { children, style, maxHeight, ...nativeProps } = props;
@@ -851,15 +844,14 @@ SelectContent.displayName = "SelectContent";
 
 export interface SelectScrollAreaProps extends Omit<ScrollViewProps, "style"> {
   style?: CSSProperties;
-  /** className of the native `<view>` that wraps the whole list. */
+  /** 목록 전체를 감싸는 native `<view>`의 className입니다. */
   contentClassName?: string;
 }
 
 /**
- * The list viewport, a vertical native `<scroll-view>`, and the list `<view>` inside it. Place it
- * inside `SelectContent`. `SelectContent` computes position from the list `<view>` size, sets the
- * viewport height, and scrolls to show the selected item. To render the viewport yourself, use
- * `useSelectScrollArea`.
+ * 목록 viewport인 세로 native `<scroll-view>`와 그 안의 목록 `<view>`입니다. `SelectContent` 안에 둡니다.
+ * `SelectContent`가 목록 `<view>`의 크기로 위치를 계산하고, viewport 높이를 정하며, 선택 항목이 보이도록
+ * 스크롤합니다. 직접 viewport를 렌더링하려면 `useSelectScrollArea`를 사용하세요.
  */
 export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>((props, ref) => {
   const { children, style, contentClassName, ...nativeProps } = props;
@@ -901,7 +893,7 @@ SelectScrollArea.displayName = "SelectScrollArea";
 
 export interface SelectGroupProps extends ViewProps {}
 
-/** A native `<view>` that groups items. */
+/** 항목을 묶는 native `<view>`입니다. */
 export const SelectGroup = React.forwardRef<unknown, SelectGroupProps>((props, ref) => {
   const { children, ...nativeProps } = props;
 
@@ -916,7 +908,7 @@ SelectGroup.displayName = "SelectGroup";
 
 export interface SelectGroupLabelProps extends TextProps {}
 
-/** A native `<text>` group title. Defaults to `accessibility-heading`. */
+/** 그룹 제목 native `<text>`입니다. `accessibility-heading`을 기본값으로 둡니다. */
 export const SelectGroupLabel = React.forwardRef<unknown, SelectGroupLabelProps>((props, ref) => {
   const { children, "accessibility-heading": accessibilityHeading = true, ...nativeProps } = props;
 
@@ -941,9 +933,8 @@ export interface SelectItemProps
   extends Omit<UseSelectItemProps, "ref">, Omit<ViewProps, keyof UseSelectItemProps> {}
 
 /**
- * A native `<view>` for a selectable item. Connects registration, selection, and accessibility with
- * `useSelectItem`. Descendants read `selected`, `disabled`, `pressed`, `label`, and `icon` through
- * `useSelectItemContext`.
+ * 선택 항목 native `<view>`입니다. `useSelectItem`으로 등록·선택·접근성을 연결합니다. 하위 요소는
+ * `useSelectItemContext`로 `selected`·`disabled`·`pressed`와 `label`·`icon`을 읽습니다.
  */
 export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref) => {
   const {

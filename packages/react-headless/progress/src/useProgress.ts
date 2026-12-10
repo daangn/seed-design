@@ -3,21 +3,22 @@ import { progressPercent } from "@seed-design/headless-core";
 
 export interface UseProgressProps {
   /**
-   * The current value of the progress. if undefined, it will be indeterminate.
+   * 진행률의 현재 값입니다. `undefined`이면 indeterminate입니다.
    */
   value?: number;
   /**
-   * The minimum value allowed of the progress.
+   * 진행률의 최솟값입니다.
    * @default 0
    */
   minValue?: number;
   /**
-   * The maximum value allowed of the progress.
+   * 진행률의 최댓값입니다.
    * @default 100
    */
   maxValue?: number;
 }
 
+/** @internal */
 export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
@@ -47,6 +48,7 @@ export function useProgress(props: UseProgressProps) {
   };
 }
 
+/** @internal */
 export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>;
 
 // referenced from zag-js/progress

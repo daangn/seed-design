@@ -5,6 +5,7 @@ import { SliderProvider, useSliderContext } from "./useSliderContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TextProps = IntrinsicElements["text"];
+
 type NativeViewProps = Omit<ViewProps, "children" | "style"> & {
   children?: React.ReactNode;
   style?: CSSProperties;
@@ -17,12 +18,13 @@ function assignNodeRef(ref: React.ForwardedRef<unknown>, node: NodesRef | null) 
   else if (ref) ref.current = node;
 }
 
-/** 사용자 handler를 먼저 호출한 뒤 Slider handler를 호출합니다. 사용자 handler가 없으면 Slider handler를 그대로 씁니다. */
+/** Calls the user handler, then the Slider handler. Returns the Slider handler as is when there is no user handler. */
 function chain<Args extends unknown[]>(
   user: ((...args: Args) => void) | undefined,
   own: (...args: Args) => void,
 ): (...args: Args) => void {
   if (!user) return own;
+
   return (...args) => {
     "background only";
     user(...args);
@@ -63,9 +65,11 @@ export const SliderRoot = React.forwardRef<unknown, SliderRootProps>((props, ref
     bindlayoutchange,
     ...nativeProps
   } = props;
+
   const api = useSlider(props);
   const { rootProps } = api;
   const rootRef = api.refs.root;
+
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       "background only";
@@ -92,6 +96,7 @@ export const SliderRoot = React.forwardRef<unknown, SliderRootProps>((props, ref
     </SliderProvider>
   );
 });
+
 SliderRoot.displayName = "SliderRoot";
 
 export interface SliderRangeProps extends NativeViewProps {}
@@ -100,6 +105,7 @@ export interface SliderRangeProps extends NativeViewProps {}
 export const SliderRange = React.forwardRef<unknown, SliderRangeProps>((props, ref) => {
   const { children, style, ...nativeProps } = props;
   const { rangeProps } = useSliderContext();
+
   return (
     <view
       {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
@@ -110,6 +116,7 @@ export const SliderRange = React.forwardRef<unknown, SliderRangeProps>((props, r
     </view>
   );
 });
+
 SliderRange.displayName = "SliderRange";
 
 export interface SliderThumbProps extends NativeViewProps {
@@ -124,6 +131,7 @@ export const SliderThumb = React.forwardRef<unknown, SliderThumbProps>((props, r
   const { children, thumbIndex, style, bindtouchstart, ...nativeProps } = props;
   const { values, disabled, getThumbProps, getThumbRef } = useSliderContext();
   const thumbRef = getThumbRef(thumbIndex);
+
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       "background only";
@@ -132,6 +140,7 @@ export const SliderThumb = React.forwardRef<unknown, SliderThumbProps>((props, r
     },
     [thumbRef, ref],
   );
+
   if (values[thumbIndex] === undefined) return null;
   const thumbProps = getThumbProps(thumbIndex);
 
@@ -148,6 +157,7 @@ export const SliderThumb = React.forwardRef<unknown, SliderThumbProps>((props, r
     </view>
   );
 });
+
 SliderThumb.displayName = "SliderThumb";
 
 export interface SliderTickProps extends NativeViewProps {
@@ -159,6 +169,7 @@ export const SliderTick = React.forwardRef<unknown, SliderTickProps>((props, ref
   const { children, value, style, ...nativeProps } = props;
   const { getTickProps } = useSliderContext();
   const tickProps = getTickProps(value);
+
   return (
     <view
       {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
@@ -170,6 +181,7 @@ export const SliderTick = React.forwardRef<unknown, SliderTickProps>((props, ref
     </view>
   );
 });
+
 SliderTick.displayName = "SliderTick";
 
 export interface SliderMarkerProps extends NativeViewProps {
@@ -181,6 +193,7 @@ export const SliderMarker = React.forwardRef<unknown, SliderMarkerProps>((props,
   const { children, value, style, ...nativeProps } = props;
   const { getMarkerProps } = useSliderContext();
   const markerProps = getMarkerProps(value);
+
   return (
     <view
       {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
@@ -192,6 +205,7 @@ export const SliderMarker = React.forwardRef<unknown, SliderMarkerProps>((props,
     </view>
   );
 });
+
 SliderMarker.displayName = "SliderMarker";
 
 export interface SliderValueIndicatorRootProps extends NativeViewProps {
@@ -207,6 +221,7 @@ export const SliderValueIndicatorRoot = React.forwardRef<unknown, SliderValueInd
     const { children, thumbIndex, style, bindlayoutchange, ...nativeProps } = props;
     const { values, getValueIndicatorProps } = useSliderContext();
     const { rootProps, rootRef } = getValueIndicatorProps(thumbIndex);
+
     const handleRef = React.useCallback(
       (node: NodesRef | null) => {
         "background only";
@@ -215,6 +230,7 @@ export const SliderValueIndicatorRoot = React.forwardRef<unknown, SliderValueInd
       },
       [rootRef, ref],
     );
+
     if (values[thumbIndex] === undefined) return null;
 
     return (
@@ -230,6 +246,7 @@ export const SliderValueIndicatorRoot = React.forwardRef<unknown, SliderValueInd
     );
   },
 );
+
 SliderValueIndicatorRoot.displayName = "SliderValueIndicatorRoot";
 
 export interface SliderValueIndicatorLabelProps extends Omit<TextProps, "children"> {
@@ -243,6 +260,7 @@ export const SliderValueIndicatorLabel = React.forwardRef<unknown, SliderValueIn
     const { thumbIndex, children, ...nativeProps } = props;
     const { values, getValueIndicatorProps } = useSliderContext();
     if (values[thumbIndex] === undefined) return null;
+
     return (
       <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>
         {children ?? getValueIndicatorProps(thumbIndex).labelProps.children}
@@ -250,4 +268,5 @@ export const SliderValueIndicatorLabel = React.forwardRef<unknown, SliderValueIn
     );
   },
 );
+
 SliderValueIndicatorLabel.displayName = "SliderValueIndicatorLabel";

@@ -5,6 +5,7 @@ export interface UseSelectContext extends UseSelectReturn {}
 
 const SelectContext = createContext<UseSelectContext | null>(null);
 
+/** @internal */
 export const SelectProvider = SelectContext.Provider;
 
 export function useSelectContext<T extends boolean | undefined = true>({

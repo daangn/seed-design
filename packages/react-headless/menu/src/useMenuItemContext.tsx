@@ -5,6 +5,7 @@ export interface UseMenuItemContext extends GetItemPropsReturn {}
 
 const MenuItemContext = createContext<UseMenuItemContext | null>(null);
 
+/** @internal */
 export const MenuItemProvider = MenuItemContext.Provider;
 
 export function useMenuItemContext<T extends boolean | undefined = true>({

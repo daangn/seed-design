@@ -1,20 +1,31 @@
 // Shared module: main thread functions import it with `with { runtime: "shared" }`, so it must not
 // use main-thread-only APIs or module-level state.
 
-/** Same distance as the Lynx iOS pan gesture threshold (LynxTouchHandler's 10px swipe threshold). */
+/**
+ * Same distance as the Lynx iOS pan gesture threshold (LynxTouchHandler's 10px swipe threshold).
+ * @internal
+ */
 export const PRESS_CANCEL_DISTANCE = 10;
 
-/** How long a tap released before the press delay stays pressed; one Scale Feedback duration. */
+/**
+ * How long a tap released before the press delay stays pressed; one Scale Feedback duration.
+ * @internal
+ */
 export const PRESS_PULSE_DURATION = 150;
 
-/** How long a press stays shown before it becomes a long press; the iOS context menu duration. */
+/**
+ * How long a press stays shown before it becomes a long press; the iOS context menu duration.
+ * @internal
+ */
 export const LONG_PRESS_DURATION = 500;
 
+/** @internal */
 export interface PressScheduler {
   setTimeout: (callback: () => void, delay: number) => unknown;
   clearTimeout: (handle: unknown) => void;
 }
 
+/** @internal */
 export interface PressEnvironment {
   scheduler: PressScheduler;
   /** Runs only when `pressed` changes. */
@@ -30,6 +41,7 @@ export interface PressEnvironment {
  * `pressed` is true. `cancelOnMove` is set only for delayed presses, which live inside scroll
  * containers. `longPressTimer` runs while a held press is shown, and `longPressed` stays set from
  * the long press until the next touch starts, so the tap that follows the release can be skipped.
+ * @internal
  */
 export interface PressDecision {
   pressed: boolean;
@@ -41,6 +53,7 @@ export interface PressDecision {
   y: number;
 }
 
+/** @internal */
 export function createPressDecision(): PressDecision {
   return {
     pressed: false,
@@ -85,7 +98,10 @@ function holdPress(decision: PressDecision, env: PressEnvironment): void {
   }, longPress.duration);
 }
 
-/** `delay` > 0 waits before pressing and lets movement cancel the press, like iOS scroll views. */
+/**
+ * `delay` > 0 waits before pressing and lets movement cancel the press, like iOS scroll views.
+ * @internal
+ */
 export function startPress(
   decision: PressDecision,
   env: PressEnvironment,
@@ -113,6 +129,7 @@ export function startPress(
   }, delay);
 }
 
+/** @internal */
 export function movePress(
   decision: PressDecision,
   env: PressEnvironment,
@@ -134,7 +151,10 @@ export function movePress(
   clearLongPressTimer(decision, env);
 }
 
-/** A release before the delay shows a short press, as iOS delivers such a tap on release. */
+/**
+ * A release before the delay shows a short press, as iOS delivers such a tap on release.
+ * @internal
+ */
 export function endPress(decision: PressDecision, env: PressEnvironment): void {
   const waiting = decision.timer !== null && !decision.pressed;
   clearTimer(decision, env);
@@ -154,6 +174,7 @@ export function endPress(decision: PressDecision, env: PressEnvironment): void {
   }, PRESS_PULSE_DURATION);
 }
 
+/** @internal */
 export function cancelPress(decision: PressDecision, env: PressEnvironment): void {
   clearTimer(decision, env);
   clearLongPressTimer(decision, env);

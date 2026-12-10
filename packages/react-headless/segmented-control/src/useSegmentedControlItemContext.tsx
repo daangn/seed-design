@@ -5,6 +5,7 @@ export interface UseSegmentedControlItemContext extends GetItemPropsReturn {}
 
 const SegmentedControlItemContext = createContext<UseSegmentedControlItemContext | null>(null);
 
+/** @internal */
 export const SegmentedControlItemProvider = SegmentedControlItemContext.Provider;
 
 export function useSegmentedControlItemContext<T extends boolean | undefined = true>({

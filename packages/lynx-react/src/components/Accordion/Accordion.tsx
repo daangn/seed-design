@@ -210,9 +210,9 @@ AccordionHeader.displayName = "AccordionHeader";
 ////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * `accessibility-value` and `accessibility-traits`, which convey the open and disabled states, always
- * reflect the component state, like `aria-expanded` and `aria-disabled` on the React `AccordionTrigger`.
- * Customize the state text with `expandedAccessibilityValue` and `collapsedAccessibilityValue`.
+ * 열림·disabled 상태를 나타내는 `accessibility-value`·`accessibility-traits`는 React
+ * `AccordionTrigger`의 `aria-expanded`·`aria-disabled`처럼 컴포넌트 값을 유지한다.
+ * 상태 문구는 `expandedAccessibilityValue`·`collapsedAccessibilityValue`로 바꾼다.
  */
 export interface AccordionTriggerProps
   extends

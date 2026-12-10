@@ -17,8 +17,10 @@ export function useSliderContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseSliderContext | null : UseSliderContext {
   const context = useContext(SliderContext);
+
   if (!context && strict) {
     throw new Error("useSliderContext must be used within a SliderRoot");
   }
+
   return context as UseSliderContext;
 }

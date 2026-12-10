@@ -5,6 +5,7 @@ export interface UseToggleContext extends UseToggleReturn {}
 
 const ToggleContext = createContext<UseToggleContext | null>(null);
 
+/** @internal */
 export const ToggleProvider = ToggleContext.Provider;
 
 export function useToggleContext<T extends boolean | undefined = true>({

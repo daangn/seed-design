@@ -68,10 +68,10 @@ function useTabsStyleContext() {
 /**
  * @platform Lynx
  *
- * Unsupported compared to web:
- * - `orientation`: Lynx Tabs are horizontal only
- * - `lazyMount`, `unmountOnExit`: the native viewpager must keep every page slot
- * - Keyboard focus and roving tabindex
+ * 웹 대비 미지원 기능:
+ * - `orientation`: Lynx Tabs는 수평 방향만 지원
+ * - `lazyMount`, `unmountOnExit`: native viewpager가 모든 page slot을 유지해야 함
+ * - 키보드 포커스와 roving tabindex
  */
 export interface TabsRootProps extends TabsPublicVariantProps, LynxHostProps<"view"> {
   value?: string;
@@ -172,7 +172,7 @@ export const TabsRoot = React.forwardRef<unknown, TabsRootProps>((props, ref) =>
 TabsRoot.displayName = "TabsRoot";
 
 export interface TabsListProps extends LynxHostProps<"scroll-view"> {
-  /** How the selected tab is aligned within the list. @defaultValue "start" */
+  /** 선택한 tab을 목록 안에서 정렬할 방식입니다. @defaultValue "start" */
   scrollAlign?: "nearest" | "start" | "center" | "end";
 }
 
@@ -356,17 +356,17 @@ TabsContent.displayName = "TabsContent";
 /**
  * @platform Lynx
  *
- * Uses the native viewpager, so the web `loop`, `autoHeight`, `dragThreshold`,
- * and `carouselPreventDrag` are not supported.
+ * native viewpager를 사용하므로 웹의 `loop`, `autoHeight`, `dragThreshold`,
+ * `carouselPreventDrag`는 지원하지 않습니다.
  */
 export interface TabsCarouselProps extends LynxHostProps<"view"> {
   swipeable?: boolean;
-  /** Width of the left screen edge where the iOS back gesture takes priority. */
+  /** iOS 뒤로가기 제스처를 우선하는 화면 왼쪽 가장자리 너비입니다. */
   iosBackGestureEdgeWidth?: number;
   onSettle?: () => void;
-  /** Called when the native pager detects a drag. */
+  /** 네이티브 pager가 drag를 감지했을 때 호출합니다. */
   onSwipeStart?: () => void;
-  /** Called when a started swipe ends or is cancelled. */
+  /** 시작된 스와이프가 끝나거나 취소되면 호출합니다. */
   onSwipeEnd?: () => void;
 }
 

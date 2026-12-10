@@ -18,8 +18,10 @@ export function useCollapsibleContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseCollapsibleContext | null : UseCollapsibleContext {
   const context = useContext(CollapsibleContext);
+
   if (!context && strict) {
     throw new Error("useCollapsibleContext must be used within a CollapsibleRoot");
   }
+
   return context as UseCollapsibleContext;
 }
