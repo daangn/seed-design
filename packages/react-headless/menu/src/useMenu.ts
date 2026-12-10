@@ -16,6 +16,7 @@ import {
   type MiddlewareState,
   type Placement,
 } from "@floating-ui/react";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import {
   buttonProps,
@@ -39,18 +40,6 @@ const MIN_HEIGHT = 200;
 // So the positioner re-declares the insets from env() via `safeAreaInsetStyle` and the
 // collision padding reads them back as px, which also keeps this layer self-contained
 // from the global SEED safe-area tokens.
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface MenuReasonToDetailMap {
   trigger: { event: MouseEvent | KeyboardEvent };
@@ -381,7 +370,9 @@ export function useMenu(props: UseMenuProps) {
       ...stateProps,
       role: "menu",
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...triggerInteractions.getFloatingProps(),
     }),

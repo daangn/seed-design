@@ -92,7 +92,20 @@ export {
 } from "./pagination";
 
 export {
+  getTransformOrigin,
   normalizePositioning,
+  type FlipInput,
+  type GetTransformOriginOptions,
+  type NormalizedFlip,
+  type NormalizedPositioning,
+  type Placement,
+  type PlacementAlign,
+  type PlacementSide,
+  type PositioningInput,
+  type TransformOriginFormat,
+} from "./positioning";
+
+export {
   popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,

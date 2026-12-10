@@ -26,6 +26,7 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin } from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -35,18 +36,6 @@ const MIN_HEIGHT = 200;
 export const DEFAULT_OPEN_DELAY = 200;
 /** Default close delay (ms) for the `NavigationMenuProvider` delay group. */
 export const DEFAULT_CLOSE_DELAY = 100;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface UseNavigationMenuStateProps {
   /**
@@ -387,7 +376,9 @@ export function useNavigationMenuRoot(
       id: contentId,
       "aria-labelledby": triggerId,
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...interactions.getFloatingProps(),
     }),
