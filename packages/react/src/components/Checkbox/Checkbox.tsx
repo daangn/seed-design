@@ -10,6 +10,7 @@ import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
 import { withScaleFeedback } from "../../utils/withScaleFeedback";
 import { InternalIcon } from "../private/Icon";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 import { createRecipeContext } from "../../utils/createRecipeContext";
 import {
   checkboxGroup,
@@ -40,24 +41,30 @@ export interface CheckboxRootProps
 export interface CheckboxRootPrimitiveProps extends CheckboxPrimitive.RootProps {}
 
 export const CheckboxRoot = Object.assign(
-  forwardRef<HTMLLabelElement, CheckboxRootProps>(({ className, ...props }, ref) => {
-    const [{ checkbox: checkboxVariantProps, checkmark: checkmarkVariantProps }, otherProps] =
-      splitMultipleVariantsProps(props, { checkbox, checkmark });
+  forwardRef<HTMLLabelElement, CheckboxRootProps>(
+    ({ className, disabled, invalid, required, ...props }, ref) => {
+      const [{ checkbox: checkboxVariantProps, checkmark: checkmarkVariantProps }, otherProps] =
+        splitMultipleVariantsProps(props, { checkbox, checkmark });
+      const fieldState = useInheritedFieldState({ disabled, invalid, required });
 
-    const classNames = checkbox(checkboxVariantProps);
+      const classNames = checkbox(checkboxVariantProps);
 
-    return (
-      <CheckmarkPropsProvider value={checkmarkVariantProps}>
-        <ClassNamesProvider value={classNames}>
-          <CheckboxPrimitive.Root
-            ref={ref}
-            className={clsx(classNames.root, className)}
-            {...otherProps}
-          />
-        </ClassNamesProvider>
-      </CheckmarkPropsProvider>
-    );
-  }),
+      return (
+        <CheckmarkPropsProvider value={checkmarkVariantProps}>
+          <ClassNamesProvider value={classNames}>
+            <CheckboxPrimitive.Root
+              ref={ref}
+              className={clsx(classNames.root, className)}
+              disabled={fieldState.disabled}
+              invalid={fieldState.invalid}
+              required={fieldState.required}
+              {...otherProps}
+            />
+          </ClassNamesProvider>
+        </CheckmarkPropsProvider>
+      );
+    },
+  ),
   {
     Primitive: CheckboxPrimitive.Root,
   },

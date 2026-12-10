@@ -448,4 +448,81 @@ describe("Select", () => {
       warn.mockRestore();
     });
   });
+
+  describe("Field inheritance", () => {
+    function renderFieldSelect(
+      props: SelectRootProps,
+      field?: React.ComponentProps<typeof FieldRoot>,
+    ) {
+      const { getByRole } = render(
+        field ? (
+          <FieldRoot {...field}>
+            <TestSelect {...props} />
+          </FieldRoot>
+        ) : (
+          <TestSelect {...props} />
+        ),
+      );
+
+      return { trigger: getByRole("combobox") };
+    }
+
+    function expectState(
+      { trigger }: ReturnType<typeof renderFieldSelect>,
+      state: { disabled: boolean; readOnly: boolean; invalid: boolean; required: boolean },
+    ) {
+      expect((trigger as HTMLButtonElement).disabled).toBe(state.disabled);
+      expect(trigger.getAttribute("aria-readonly")).toBe(state.readOnly ? "true" : null);
+      expect(trigger).toHaveAttribute("aria-invalid", String(state.invalid));
+      expect(trigger).toHaveAttribute("aria-required", String(state.required));
+    }
+
+    it("inherits disabled, readOnly, invalid, and required from Field", async () => {
+      const rendered = renderFieldSelect(
+        {},
+        { disabled: true, readOnly: true, invalid: true, required: true },
+      );
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: true, required: true });
+    });
+
+    it("applies control-only states inside a default Field", async () => {
+      const rendered = renderFieldSelect(
+        { disabled: true, readOnly: true, invalid: true, required: true },
+        {},
+      );
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: true, required: true });
+    });
+
+    it("combines disabled and readOnly with OR and lets explicit invalid and required win", async () => {
+      const rendered = renderFieldSelect(
+        { disabled: false, readOnly: false, invalid: false, required: false },
+        { disabled: true, readOnly: true, invalid: true, required: true },
+      );
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: true, readOnly: true, invalid: false, required: false });
+    });
+
+    it("keeps its own states outside a Field", async () => {
+      const rendered = renderFieldSelect({});
+      await waitForPositioning();
+
+      expectState(rendered, { disabled: false, readOnly: false, invalid: false, required: false });
+    });
+
+    it("does not open from a readOnly Field", async () => {
+      const { trigger } = renderFieldSelect({}, { readOnly: true });
+      await waitForPositioning();
+
+      await act(async () => {
+        trigger.click();
+      });
+
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+    });
+  });
 });

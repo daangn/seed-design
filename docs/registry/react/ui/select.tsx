@@ -45,6 +45,10 @@ export const SelectRoot = ({
   hiddenSelectProps,
   fieldRef,
   children,
+  disabled,
+  invalid,
+  readOnly,
+  required,
   ...props
 }: SelectRootProps) => {
   const slots = resolveFieldSlots({
@@ -52,7 +56,7 @@ export const SelectRoot = ({
     indicator,
     description,
     errorMessage,
-    invalid: props.invalid,
+    invalid,
   });
 
   if (process.env.NODE_ENV !== "production" && !label) {
@@ -63,10 +67,10 @@ export const SelectRoot = ({
 
   return (
     <SeedField.Root
-      required={props.required}
-      disabled={props.disabled}
-      invalid={props.invalid}
-      readOnly={props.readOnly}
+      required={required}
+      disabled={disabled}
+      invalid={invalid}
+      readOnly={readOnly}
       name={props.name}
       ref={fieldRef}
     >

@@ -7,9 +7,7 @@ export interface CheckboxPrimitiveOptions {
   onCheckedChange?: (checked: boolean) => void;
   indeterminate?: boolean;
   disabled?: boolean;
-  /** Web only. */
   invalid?: boolean;
-  /** Web only. */
   required?: boolean;
 }
 

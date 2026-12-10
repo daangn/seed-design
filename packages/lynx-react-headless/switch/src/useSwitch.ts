@@ -1,6 +1,7 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { switchPrimitive } from "@seed-design/headless-core";
+import { inheritField, switchPrimitive } from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
@@ -29,6 +30,7 @@ export interface UseSwitchProps
   /**
    * When `true`, blocks press, user tap handlers, and `onCheckedChange`,
    * and sets the default `accessibility-traits` to `"disabled"`.
+   * Inherits from the enclosing `FieldRoot` via `inheritField`.
    * @default false
    */
   disabled?: boolean;
@@ -89,11 +91,15 @@ const switchParts = createLynxParts(switchPrimitive, {
 export function useSwitch(props: UseSwitchProps = {}): UseSwitchReturn {
   const { checked, defaultChecked, onCheckedChange, disabled, ...partProps } = props;
 
+  const fieldState = inheritField(useFieldContext({ strict: false }), { disabled });
+
   const root = switchParts.useRoot({
     checked,
     defaultChecked,
     onCheckedChange,
-    disabled,
+    disabled: fieldState.disabled,
+    invalid: fieldState.invalid,
+    required: fieldState.required,
   });
 
   const {

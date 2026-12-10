@@ -16,20 +16,35 @@ import clsx from "clsx";
 import { mergeProps } from "@seed-design/dom-utils";
 import { useFieldContext } from "@seed-design/react-field";
 import { composeRefs } from "@radix-ui/react-compose-refs";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(slider);
 const { withContext: withTickContext } = createRecipeContext(sliderTick);
 const { withContext: withMarkerContext } = createRecipeContext(sliderMarker);
 
-const withFieldStateProps = createWithStateProps([{ useContext: useFieldContext, strict: false }]);
-const withStateProps = createWithStateProps([
-  useSliderContext,
-  { useContext: useFieldContext, strict: false },
-]);
+const withStateProps = createWithStateProps([useSliderContext]);
 
 export interface SliderRootProps extends SliderVariantProps, Slider.RootProps {}
 
-export const SliderRoot = withProvider<HTMLDivElement, SliderRootProps>(Slider.Root, "root");
+const FieldAwareRoot = forwardRef<HTMLDivElement, Slider.RootProps>(
+  ({ disabled, readOnly, invalid, ...otherProps }, ref) => {
+    const fieldState = useInheritedFieldState({ disabled, readOnly, invalid });
+
+    return (
+      <Slider.Root
+        ref={ref}
+        disabled={fieldState.disabled}
+        readOnly={fieldState.readOnly}
+        invalid={fieldState.invalid}
+        {...otherProps}
+      />
+    );
+  },
+);
+
+FieldAwareRoot.displayName = "SliderRoot";
+
+export const SliderRoot = withProvider<HTMLDivElement, SliderRootProps>(FieldAwareRoot, "root");
 
 export interface SliderControlProps extends PrimitiveProps, HTMLAttributes<HTMLDivElement> {}
 
@@ -47,10 +62,7 @@ export const SliderTrack = withContext<HTMLDivElement, SliderTrackProps>(
 
 export interface SliderRangeProps extends Slider.RangeProps {}
 
-export const SliderRange = withContext<HTMLDivElement, SliderRangeProps>(
-  withFieldStateProps(Slider.Range),
-  "range",
-);
+export const SliderRange = withContext<HTMLDivElement, SliderRangeProps>(Slider.Range, "range");
 
 export interface SliderThumbProps extends Slider.ThumbProps {}
 
@@ -59,7 +71,17 @@ export const SliderThumb = forwardRef<HTMLDivElement, Slider.ThumbProps>(
     const classNames = useClassNames();
 
     const fieldContext = useFieldContext({ strict: false });
-    const mergedProps = mergeProps(fieldContext?.inputAriaAttributes ?? {}, props); // intentionally omits Field stateProps here because each thumb is styled individually
+
+    // The thumb's own state aria attributes already reflect the inherited Field state.
+    const mergedProps = mergeProps(
+      fieldContext
+        ? {
+            "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
+            "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
+          }
+        : {},
+      props,
+    );
 
     return (
       <Slider.Thumb
@@ -90,9 +112,7 @@ export const SliderMarkers = withContext<HTMLDivElement, SliderMarkersProps>(
 
 export interface SliderMarkerProps extends SliderMarkerVariantProps, Slider.MarkerProps {}
 
-export const SliderMarker = withMarkerContext<HTMLDivElement, SliderMarkerProps>(
-  withFieldStateProps(Slider.Marker),
-);
+export const SliderMarker = withMarkerContext<HTMLDivElement, SliderMarkerProps>(Slider.Marker);
 
 export interface SliderValueIndicatorRootProps extends Slider.ValueIndicatorRootProps {}
 

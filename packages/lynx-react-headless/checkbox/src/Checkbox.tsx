@@ -67,7 +67,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
         {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
         {...rootProps}
         {...nativeProps}
-        bindtap={disabled ? undefined : handleTap}
+        bindtap={api.disabled ? undefined : handleTap}
         bindtouchstart={(event) => {
           bindtouchstart?.(event);
           pressStart(event);

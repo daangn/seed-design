@@ -1,6 +1,8 @@
 import { getRectByRef } from "@lynx-js/lynx-ui-common";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements, NodesRef } from "@lynx-js/types";
+import { inheritField } from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
 import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 import {
   clampRatio,
@@ -191,13 +193,11 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     allowedValues,
     minStepsBetweenThumbs = 0,
     dir = "ltr",
-    disabled = false,
-    readOnly = false,
-    invalid = false,
     getAccessibilityLabel,
     getAccessibilityValueText,
     getValueIndicatorLabel = defaultGetValueIndicatorLabel,
   } = props;
+  const { disabled, readOnly, invalid } = inheritField(useFieldContext({ strict: false }), props);
 
   const initialValues = useMemo(
     () => normalizeValues(defaultValues ?? valuesProp, min, max, step, allowedValues),

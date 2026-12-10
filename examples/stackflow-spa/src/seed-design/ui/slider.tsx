@@ -69,6 +69,10 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 
       fieldRef,
 
+      disabled,
+      invalid,
+      readOnly,
+
       ...props
     },
     ref,
@@ -80,7 +84,7 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       indicator,
       description,
       errorMessage,
-      invalid: props.invalid,
+      invalid,
     });
 
     if (
@@ -97,9 +101,9 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     return (
       <SeedField.Root
         name={props.name}
-        disabled={props.disabled}
-        invalid={props.invalid}
-        readOnly={props.readOnly}
+        disabled={disabled}
+        invalid={invalid}
+        readOnly={readOnly}
         ref={fieldRef}
       >
         {slots.header && (
