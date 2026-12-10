@@ -1,20 +1,73 @@
 import { createContext, useContext, type Context } from "@lynx-js/react";
+import { createPresence, popoverPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import type { UsePopoverReturn } from "./usePopover.js";
+
+// Internal module; not exported from the package entry point.
+
+/** Keeps the Positioner mounted until the exit transition ends and counts opens for measurement. */
+export const lynxPopoverPrimitive = popoverPrimitive
+  .extend("lynx-popover")
+  .use(createPresence("open"))
+  .define({
+    api: ({ presence }) => ({
+      /** Returns `false` while open. */
+      unmount: presence.unmount,
+    }),
+  });
+
+export const popoverParts = createLynxParts(lynxPopoverPrimitive, {
+  trigger: {
+    press: {
+      onPress: ({ api }) => {
+        api.toggle();
+      },
+      order: "primitive-first",
+      // The trigger has no pressed style, so touches must not re-render it.
+      trackPressed: false,
+    },
+    native: (state) => ({
+      "accessibility-element": true,
+      "accessibility-role-description": "button",
+      "accessibility-value": state.open ? "expanded" : "collapsed",
+      "accessibility-traits": "button",
+    }),
+  },
+});
+
+export type LynxPopoverInstance = ReturnType<typeof lynxPopoverPrimitive.create>;
+
+// Key the lookup on the stable `isOpenRef` so a spread or re-wrapped `usePopover` result still
+// resolves the instance without exposing it on the public return type.
+export function getPopoverInstance(
+  value: Pick<UsePopoverReturn, "isOpenRef">,
+): LynxPopoverInstance {
+  const instance = popoverParts.getInstance(value.isOpenRef);
+
+  if (!instance) {
+    throw new Error("Popover parts must be rendered with a value returned by usePopover");
+  }
+
+  return instance;
+}
 
 export type PopoverParts = Pick<
   UsePopoverReturn,
   "side" | "arrowRef" | "requestPositionUpdate" | "positionStore" | "setOpen"
 >;
 
-// Arrow·CloseButton·위치 구독은 열림 상태를 쓰지 않는다. 전체 context를 구독하면 열고 닫을 때마다 따로 commit한다.
+// Arrow, CloseButton, and position subscribers do not read the open state. Subscribing to the full
+// context would make each of them commit separately on every open and close.
 export const PopoverPartsContext: Context<PopoverParts | null> = createContext<PopoverParts | null>(
   null,
 );
 
 export function usePopoverParts(): PopoverParts {
   const parts = useContext(PopoverPartsContext);
+
   if (!parts) {
     throw new Error("usePopoverContext must be used within a PopoverRoot");
   }
+
   return parts;
 }
