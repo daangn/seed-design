@@ -83,6 +83,7 @@ describe("QuantityPicker", () => {
   it("removable의 최소값에서는 decrement가 remove로 전환된다", () => {
     const onRemove = mock(() => {});
     const onValueChange = mock(() => {});
+
     const { getByLabelText, getByText } = renderQuantityPicker({
       defaultValue: 1,
       min: 1,
@@ -101,11 +102,13 @@ describe("QuantityPicker", () => {
 
   it("loading action은 focus를 유지하면서 실행을 막는다", () => {
     const onValueChange = mock(() => {});
+
     const { getByLabelText } = renderQuantityPicker({
       defaultValue: 2,
       loading: { increment: true },
       onValueChange,
     });
+
     const increment = getByLabelText("늘리기");
 
     increment.focus();
@@ -123,6 +126,7 @@ describe("QuantityPicker", () => {
       defaultValue: 2,
       readOnly: true,
     });
+
     const increment = getByLabelText("늘리기");
 
     fireEvent.click(increment);

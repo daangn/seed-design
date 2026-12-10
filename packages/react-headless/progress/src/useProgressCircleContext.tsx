@@ -13,6 +13,7 @@ export function useProgressCircleContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseProgressCircleContext | null : UseProgressCircleContext {
   const context = useContext(ProgressCircleContext);
+
   if (!context && strict) {
     throw new Error("useProgressCircleContext must be used within a ProgressCircle");
   }
