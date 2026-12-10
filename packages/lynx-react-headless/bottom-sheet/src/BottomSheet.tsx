@@ -16,6 +16,7 @@ import {
   useSheetContext,
 } from "./engine";
 import type { IntrinsicElements } from "@lynx-js/types";
+import { bottomSheetParts } from "./bottomSheetParts.js";
 import { useBottomSheetCloseButton } from "./useBottomSheetCloseButton.js";
 import {
   BottomSheetProvider,
@@ -91,10 +92,24 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
       onOpenChange,
       onAnimationEnd,
       onOpen,
+      onSnapChange,
       skipAnimation = false,
       children,
       ...sheetProps
     } = props;
+    // The engine renders and owns the open state; the primitive mirrors its events. Subscribing would
+    // re-render Root on every open change, which the engine already does below it.
+    const { instance, api } = bottomSheetParts.useRoot(
+      {
+        open,
+        defaultOpen,
+        onOpenChange: (nextOpen, details) => {
+          // A reason-less change is programmatic (Root ref), which `onOpenChange` does not report.
+          if (details?.reason) onOpenChange?.(nextOpen, { reason: details.reason });
+        },
+      },
+      { subscribe: false },
+    );
     const engineRef = React.useRef<SheetRootRef | null>(null);
     // 엔진은 ref 호출과 사용자 동작을 모두 같은 `onShowChange`로 알린다. Trigger·CloseButton·Backdrop은
     // 엔진을 호출하는 동안만 reason을 남기고, ref 호출은 요청한 열림 값을 남겨 그 변경을 알리지 않는다.
@@ -121,15 +136,18 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
     const handleShowChange = useMemoizedFn((nextOpen: boolean) => {
       "background only";
       const reason = pendingReasonRef.current;
-      if (reason === null && imperativeOpenRef.current === nextOpen) return;
+      if (reason === null && imperativeOpenRef.current === nextOpen) {
+        api.setOpen(nextOpen);
+        return;
+      }
       imperativeOpenRef.current = null;
-      onOpenChange?.(nextOpen, { reason: reason ?? "drag" });
+      api.setOpen(nextOpen, { reason: reason ?? "drag" });
     });
     const setOpen = useMemoizedFn<UseBottomSheetContext["setOpen"]>((nextOpen, details) => {
       "background only";
       imperativeOpenRef.current = null;
       if (open !== undefined) {
-        if (nextOpen !== open) onOpenChange?.(nextOpen, details);
+        api.setOpen(nextOpen, details);
         return;
       }
       const engine = engineRef.current;
@@ -145,12 +163,22 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
     });
     const handleOpen = useMemoizedFn(() => {
       "background only";
+      api.settle(instance.get().openEpoch);
       onOpen?.();
       onAnimationEnd?.(true);
     });
-    const handleClosed = useMemoizedFn(() => {
+    const handleLayerUnmount = useMemoizedFn(() => {
       "background only";
-      onAnimationEnd?.(false);
+      const epoch = instance.get().openEpoch;
+      return () => {
+        api.settle(epoch);
+        onAnimationEnd?.(false);
+      };
+    });
+    const handleSnapChange = useMemoizedFn((index: number, value: number) => {
+      "background only";
+      api.setSnapIndex(index);
+      onSnapChange?.(index, value);
     });
     const context = React.useMemo<Omit<UseBottomSheetContext, "layerSize">>(
       () => ({ rootRef, skipAnimation, setOpen }),
@@ -165,8 +193,9 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
         defaultShow={defaultOpen}
         onShowChange={handleShowChange}
         onOpen={handleOpen}
+        onSnapChange={handleSnapChange}
       >
-        <BottomSheetContextProvider value={context} onClosed={handleClosed}>
+        <BottomSheetContextProvider value={context} onLayerUnmount={handleLayerUnmount}>
           {children}
         </BottomSheetContextProvider>
       </SheetRoot>
@@ -176,14 +205,15 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
 BottomSheetRoot.displayName = "BottomSheetRoot";
 
 /**
- * 엔진이 측정한 레이어 크기를 Root context에 더하고, 닫혀 레이어가 unmount되면 `onClosed`를 부른다.
+ * Adds the layer size the engine measured to the Root context. Calls `onLayerUnmount` when the
+ * closed layer unmounts, and its returned function once the removal reaches the main thread.
  */
 function BottomSheetContextProvider(props: {
   value: Omit<UseBottomSheetContext, "layerSize">;
-  onClosed: () => void;
+  onLayerUnmount: () => () => void;
   children?: React.ReactNode;
 }): React.ReactElement {
-  const { value, onClosed, children } = props;
+  const { value, onLayerUnmount, children } = props;
   const { layerSize, mounted } = useSheetContext();
   // 엔진의 `onClose`는 레이어를 unmount하기 전에 오므로 그 시점에 띄운 native UI는 닫히는 overlay에 붙는다.
   // unmount가 commit된 뒤에도 effect는 main thread가 patch를 반영하기 전에 실행될 수 있어, main thread를
@@ -196,12 +226,13 @@ function BottomSheetContextProvider(props: {
     prevMountedRef.current = mounted;
     const generation = ++generationRef.current;
     if (mounted) return;
+    const onClosed = onLayerUnmount();
     void runOnMainThread(() => {
       "main thread";
     })().then(() => {
       if (generationRef.current === generation) onClosed();
     });
-  }, [mounted, onClosed]);
+  }, [mounted, onLayerUnmount]);
   const context = React.useMemo<UseBottomSheetContext>(
     () => ({ ...value, layerSize }),
     [value, layerSize],
