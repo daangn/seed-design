@@ -1,5 +1,13 @@
 # @seed-design/lynx-react-loop-scroll
 
+## 1.0.4
+
+### Patch Changes
+
+- 2c85259: 선택 항목이 바뀌거나 사용자 조작이 정착하면 선택·스크린 리더 노출 상태가 바뀐 Track 항목만 다시 렌더링합니다. `LoopScroll.Track`의 `children` 함수가 바뀌면 모든 항목을 다시 렌더링하므로 안정된 함수를 전달하는 것을 권장합니다.
+- Updated dependencies [7264615]
+  - @seed-design/lynx-react-use-controllable-state@1.1.0
+
 ## 1.0.3
 
 ### Patch Changes

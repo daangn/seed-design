@@ -1,6 +1,6 @@
 declare const artifact: {
   "name": "Rootage";
-  "version": "3.6.2";
+  "version": "3.6.3";
   "resources": readonly [
     {
       "path": "/collections.json";
