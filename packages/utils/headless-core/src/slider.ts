@@ -110,12 +110,14 @@ export function normalizeSliderValues(
 function hasMinimumSteps(values: readonly number[], options: SliderValueOptions): boolean {
   const minimumSteps = options.minStepsBetweenThumbs ?? 0;
   if (minimumSteps <= 0 || values.length < 2) return true;
-  const step = safeStep(options.step);
-  const decimals = decimalCount(step);
-  const required = roundValue(minimumSteps * step, decimals);
+  const required = minimumSteps * safeStep(options.step);
 
   for (let index = 1; index < values.length; index += 1) {
-    if (roundValue(values[index] - values[index - 1], decimals) < required) return false;
+    const previous = values[index - 1];
+    const current = values[index];
+    // Tolerates floating point error only, so 0.3 - 0.2 meets 0.1 but 99.5 - 90 does not meet 10.
+    const tolerance = 1e-9 * Math.max(1, Math.abs(previous), Math.abs(current), required);
+    if (current - previous < required - tolerance) return false;
   }
 
   return true;
@@ -241,8 +243,13 @@ export interface SliderDrag {
   begin: (ratio: number | null, thumbIndex?: number | null) => number | null;
   /** Moves the grabbed thumb to `ratio`. Returns `true` when the values changed. */
   update: (ratio: number) => boolean;
-  /** Ends the drag and commits the last values if it changed them and was not `canceled`. */
+  /**
+   * Ends the drag. If it changed the values since the last commit and was not `canceled`, commits
+   * the current `context.values()`, which keeps values the parent changed during the drag.
+   */
   end: (canceled?: boolean) => void;
+  /** Marks the values as committed by another path, such as a key press, while the drag continues. */
+  markCommitted: () => void;
   active: () => boolean;
   /** The grabbed thumb, or `null` outside a drag or before it is decided. */
   index: () => number | null;
@@ -260,7 +267,7 @@ export function createSliderDrag(
 ): SliderDrag {
   let active = false;
   let index: number | null = null;
-  let changed: number[] | null = null;
+  let changed = false;
 
   const indexAt = (ratio: number) =>
     nearestSliderValueIndex(context.values(), sliderValueAtRatio(ratio, options()));
@@ -268,7 +275,7 @@ export function createSliderDrag(
   return {
     begin: (ratio, thumbIndex) => {
       active = true;
-      changed = null;
+      changed = false;
       index = thumbIndex ?? (ratio === null ? null : indexAt(ratio));
       return index;
     },
@@ -287,17 +294,20 @@ export function createSliderDrag(
 
       if (!result) return false;
       index = result.index;
-      changed = result.values;
+      changed = true;
       context.setValues(result.values, result.index);
       return true;
     },
     end: (canceled = false) => {
       if (!active) return;
-      const committed = canceled ? null : changed;
+      const shouldCommit = changed && !canceled;
       active = false;
       index = null;
-      changed = null;
-      if (committed) context.commit(committed);
+      changed = false;
+      if (shouldCommit) context.commit([...context.values()]);
+    },
+    markCommitted: () => {
+      changed = false;
     },
     active: () => active,
     index: () => index,

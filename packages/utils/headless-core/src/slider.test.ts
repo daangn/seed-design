@@ -53,12 +53,14 @@ describe("slider values", () => {
   it("rejects unchanged values and values closer than minStepsBetweenThumbs", () => {
     expect(setSliderValueAt([20, 60], 20.2, 0, range)).toBeNull();
     const options = { min: 0, max: 1, step: 0.1, minStepsBetweenThumbs: 1 };
-    // 0.3 - 0.2 is below 0.1 in floating point; rounding before the comparison accepts it.
+    // 0.3 - 0.2 is below 0.1 in floating point; the comparison tolerates that error.
     expect(setSliderValueAt([0.2, 0.5], 0.3, 1, options)?.values).toEqual([0.2, 0.3]);
     expect(setSliderValueAt([0.2, 0.5], 0.2, 1, options)).toBeNull();
     const twoSteps = { ...range, step: 10, minStepsBetweenThumbs: 2 };
     expect(setSliderValueAt([10, 50], 30, 1, twoSteps)?.values).toEqual([10, 30]);
     expect(setSliderValueAt([10, 50], 20, 1, twoSteps)).toBeNull();
+    const offGrid = { min: 0, max: 99.5, step: 10, minStepsBetweenThumbs: 1 };
+    expect(setSliderValueAt([80, 99.5], 90, 0, offGrid)).toBeNull();
 
     const invalidStep = { ...range, step: 0, minStepsBetweenThumbs: 1 };
     expect(setSliderValueAt([10, 50], 10, 1, invalidStep)).toBeNull();
@@ -128,6 +130,31 @@ describe("createSliderDrag", () => {
     drag.update(0.1);
     expect(setValues).toHaveBeenLastCalledWith([80, 90], 1);
     expect(drag.index()).toBe(1);
+  });
+
+  it("commits the current values, including changes the parent made during the drag", () => {
+    const { drag, commit, setValues } = setup();
+    drag.begin(null, 0);
+    drag.update(0.3);
+    setValues([30, 90]);
+    drag.update(0.3);
+    drag.end();
+    expect(commit).toHaveBeenCalledWith([30, 90]);
+  });
+
+  it("does not commit again after values were committed elsewhere during the drag", () => {
+    const { drag, commit } = setup();
+    drag.begin(null, 0);
+    drag.update(0.5);
+    drag.markCommitted();
+    drag.end();
+    expect(commit).not.toHaveBeenCalled();
+    drag.begin(null, 0);
+    drag.update(0.4);
+    drag.markCommitted();
+    drag.update(0.3);
+    drag.end();
+    expect(commit).toHaveBeenCalledWith([30, 80]);
   });
 
   it("ignores updates outside a drag", () => {

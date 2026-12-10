@@ -164,9 +164,12 @@ function useSliderState({
       if (!change) return;
 
       applyValues(change.values, change.index);
-      if (options?.commit) onValuesCommit?.(change.values);
+      if (!options?.commit) return;
+
+      drag.markCommitted();
+      onValuesCommit?.(change.values);
     },
-    [valueOptions, applyValues, onValuesCommit],
+    [valueOptions, applyValues, onValuesCommit, drag],
   );
 
   const getRatioFromPointer = useCallback(
