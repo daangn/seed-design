@@ -11,6 +11,7 @@ import {
 import { useMemoizedFn } from "@lynx-js/lynx-ui-common";
 import type { IntrinsicElements, MainThread } from "@lynx-js/types";
 import {
+  LONG_PRESS_DURATION,
   cancelPress,
   createPressDecision,
   endPress,
@@ -20,7 +21,10 @@ import {
 import type { PressDecision, PressEnvironment } from "./press-decision";
 import { PressDelayContext, ScrollContainerContext } from "./PressContexts";
 
-type MainThreadTouchHandler = NonNullable<IntrinsicElements["view"]["main-thread:bindtouchstart"]>;
+type ViewProps = IntrinsicElements["view"];
+type MainThreadTouchHandler = NonNullable<ViewProps["main-thread:bindtouchstart"]>;
+type TapHandler = NonNullable<ViewProps["bindtap"]>;
+type MainThreadTapHandler = NonNullable<ViewProps["main-thread:bindtap"]>;
 
 export interface UseMainThreadPressOptions {
   /** Ignores touches and releases an active press. User touch handlers still run. */
@@ -29,6 +33,19 @@ export interface UseMainThreadPressOptions {
   onPressedChange?: (pressed: boolean) => void;
   /** Runs on the Main Thread in the same event as the decision, e.g. Scale Feedback. */
   mainThreadOnPressedChange?: (pressed: boolean) => void;
+  /**
+   * Runs once on the Background Thread when a press stays shown for `longPressDuration`. The tap
+   * that follows its release does not run `onTap` or `mainThreadOnTap`.
+   */
+  onLongPress?: () => void;
+  /** Runs on the Main Thread when the long press is decided. */
+  mainThreadOnLongPress?: () => void;
+  /** @default 500 */
+  longPressDuration?: number;
+  /** Returned as `bindtap`. Skipped while disabled and after a long press. */
+  onTap?: TapHandler;
+  /** Returned as `main-thread:bindtap`. Skipped while disabled and after a long press. */
+  mainThreadOnTap?: MainThreadTapHandler;
   /** Consumer handlers. Each runs before the press decision for the same event. */
   mainThreadOnTouchStart?: MainThreadTouchHandler;
   mainThreadOnTouchMove?: MainThreadTouchHandler;
@@ -38,10 +55,15 @@ export interface UseMainThreadPressOptions {
 
 export interface MainThreadPressProps {
   "main-thread:bindtouchstart": MainThreadTouchHandler;
-  /** Bound only with a press delay or a consumer handler, so other movement never runs a handler. */
+  /**
+   * Bound only with a press delay, a long press, or a consumer handler, so other movement never
+   * runs a handler.
+   */
   "main-thread:bindtouchmove"?: MainThreadTouchHandler;
   "main-thread:bindtouchend": MainThreadTouchHandler;
   "main-thread:bindtouchcancel": MainThreadTouchHandler;
+  bindtap?: TapHandler;
+  "main-thread:bindtap"?: MainThreadTapHandler;
 }
 
 interface ElementPAPI {
@@ -79,12 +101,21 @@ function toPressDelay(value: number | undefined): number {
  * a delay from `PressDelayContext`, it works like iOS `delaysContentTouches`: the press starts after
  * the delay, moving more than 10px cancels it, and a tap released earlier shows a short press.
  * `onPressedChange` crosses to the Background Thread only when `pressed` changes.
+ *
+ * With `onLongPress` or `mainThreadOnLongPress`, a press shown for `longPressDuration` becomes a
+ * long press: the press stays shown until release and the following tap is skipped. Moving more
+ * than 10px before that rules the long press out.
  */
 export function useMainThreadPress(options: UseMainThreadPressOptions = {}): MainThreadPressProps {
   const {
     disabled = false,
     onPressedChange,
     mainThreadOnPressedChange,
+    onLongPress,
+    mainThreadOnLongPress,
+    longPressDuration = LONG_PRESS_DURATION,
+    onTap,
+    mainThreadOnTap,
     mainThreadOnTouchStart,
     mainThreadOnTouchMove,
     mainThreadOnTouchEnd,
@@ -96,10 +127,42 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
   // Created on the Main Thread so the decision never shares an object with the Background init value.
   const decisionRef = useMainThreadRef<PressDecision | null>(null);
   const hasBackgroundListener = onPressedChange !== undefined;
+  const handlesLongPress = onLongPress !== undefined || mainThreadOnLongPress !== undefined;
+
+  // The Background tap check needs the long press even when only the Main Thread listens to it.
+  const hasBackgroundLongPress =
+    handlesLongPress && (onLongPress !== undefined || onTap !== undefined);
+
+  const longPressedRef = useRef(false);
 
   const notifyBackground = useMemoizedFn((pressed: boolean) => {
     "background only";
     onPressedChange?.(pressed);
+  });
+
+  const notifyLongPress = useMemoizedFn(() => {
+    "background only";
+    longPressedRef.current = true;
+    onLongPress?.();
+  });
+
+  const resetLongPress = useMemoizedFn(() => {
+    "background only";
+    longPressedRef.current = false;
+  });
+
+  // The long press is posted to the Background Thread before the release that produces the tap,
+  // so the flag is already set when that tap arrives.
+  const handleTap = useMemoizedFn((...args: Parameters<TapHandler>) => {
+    "background only";
+
+    if (longPressedRef.current) {
+      longPressedRef.current = false;
+      return;
+    }
+
+    if (disabled) return;
+    onTap?.(...args);
   });
 
   const getDecision = useCallback((): PressDecision => {
@@ -121,28 +184,66 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
         mainThreadOnPressedChange?.(pressed);
         if (hasBackgroundListener) runOnBackground(notifyBackground)(pressed);
       },
+      longPress: handlesLongPress
+        ? {
+            duration: longPressDuration,
+            onLongPress: () => {
+              mainThreadOnLongPress?.();
+              if (hasBackgroundLongPress) runOnBackground(notifyLongPress)();
+            },
+          }
+        : undefined,
     };
-  }, [mainThreadOnPressedChange, hasBackgroundListener, notifyBackground]);
+  }, [
+    mainThreadOnPressedChange,
+    hasBackgroundListener,
+    notifyBackground,
+    handlesLongPress,
+    longPressDuration,
+    mainThreadOnLongPress,
+    hasBackgroundLongPress,
+    notifyLongPress,
+  ]);
 
   const handleTouchStart = useCallback(
     (event: MainThread.TouchEvent) => {
       "main thread";
 
       mainThreadOnTouchStart?.(event);
-      if (disabled) return;
       const decision = getDecision();
+      // A long press without a following tap leaves the Background flag set; clear it before this
+      // touch can produce a tap.
+      if (decision.longPressed && hasBackgroundLongPress) runOnBackground(resetLongPress)();
+      decision.longPressed = false;
+      if (disabled) return;
 
       const inScroll =
         delay > 0 &&
         (scrollContainer ?? isInScrollContainer(event.currentTarget as MainThread.Element));
 
-      if (inScroll) {
-        startPress(decision, createEnvironment(), event.detail.x, event.detail.y, delay);
+      if (inScroll || handlesLongPress) {
+        startPress(
+          decision,
+          createEnvironment(),
+          event.detail.x,
+          event.detail.y,
+          inScroll ? delay : 0,
+        );
       } else {
         startPress(decision, createEnvironment(), 0, 0, 0);
       }
     },
-    [mainThreadOnTouchStart, disabled, delay, scrollContainer, getDecision, createEnvironment],
+    [
+      mainThreadOnTouchStart,
+      disabled,
+      delay,
+      scrollContainer,
+      getDecision,
+      handlesLongPress,
+      hasBackgroundLongPress,
+      resetLongPress,
+      createEnvironment,
+    ],
   );
 
   const handleTouchMove = useCallback(
@@ -175,6 +276,19 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
     [mainThreadOnTouchCancel, getDecision, createEnvironment],
   );
 
+  const handleMainThreadTap = useMemo<MainThreadTapHandler | undefined>(
+    () =>
+      mainThreadOnTap
+        ? (event) => {
+            "main thread";
+
+            if (disabled || getDecision().longPressed) return;
+            mainThreadOnTap(event);
+          }
+        : undefined,
+    [mainThreadOnTap, disabled, getDecision],
+  );
+
   const releaseOnMainThread = useCallback(() => {
     "main thread";
 
@@ -195,15 +309,21 @@ export function useMainThreadPress(options: UseMainThreadPressOptions = {}): Mai
   return useMemo<MainThreadPressProps>(
     () => ({
       "main-thread:bindtouchstart": handleTouchStart,
-      ...(delay > 0 || mainThreadOnTouchMove
+      ...(delay > 0 || handlesLongPress || mainThreadOnTouchMove
         ? { "main-thread:bindtouchmove": handleTouchMove }
         : {}),
       "main-thread:bindtouchend": handleTouchEnd,
       "main-thread:bindtouchcancel": handleTouchCancel,
+      ...(onTap ? { bindtap: handleTap } : {}),
+      ...(handleMainThreadTap ? { "main-thread:bindtap": handleMainThreadTap } : {}),
     }),
     [
       delay,
+      handlesLongPress,
       mainThreadOnTouchMove,
+      onTap,
+      handleTap,
+      handleMainThreadTap,
       handleTouchStart,
       handleTouchMove,
       handleTouchEnd,
