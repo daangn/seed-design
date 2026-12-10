@@ -22,6 +22,7 @@ import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { useSelect, type UseSelectProps } from "./useSelect.js";
 import { SelectProvider, useSelectContext } from "./useSelectContext.js";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { useSelectItem, type UseSelectItemProps } from "./useSelectItem.js";
 import { SelectItemProvider } from "./useSelectItemContext.js";
 import {
@@ -910,7 +911,7 @@ export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>
         className={contentClassName}
         bindlayoutchange={contentProps.bindlayoutchange}
       >
-        {children}
+        <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
       </view>
     </scroll-view>
   );

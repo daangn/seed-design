@@ -43,5 +43,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@seed-design/lynx-react-use-press-tap": "^1.0.2"
+  }
 }

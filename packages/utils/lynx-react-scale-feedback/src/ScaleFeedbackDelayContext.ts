@@ -1,9 +1,8 @@
-import { createContext, type Context } from "@lynx-js/react";
+import type { Context } from "@lynx-js/react";
+import { PressDelayContext } from "@seed-design/lynx-react-use-press-tap";
 
 /**
- * @internal Context that `SeedProvider` in `@seed-design/lynx-react` fills with `scaleFeedbackDelay` (ms).
- * Apps pass the value through `SeedProvider`.
+ * @internal Press delay (ms) that `SeedProvider` sets from `scaleFeedbackDelay`. Apps pass the value
+ * through `SeedProvider`.
  */
-export const ScaleFeedbackDelayContext: Context<number | undefined> = createContext<
-  number | undefined
->(undefined);
+export const ScaleFeedbackDelayContext: Context<number | undefined> = PressDelayContext;

@@ -32,6 +32,7 @@ import {
   type UseRadioGroupItemProps,
 } from "@seed-design/lynx-react-radio-group";
 import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { ScaleFeedbackContentContext } from "../../contexts";
 
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
@@ -280,6 +281,10 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
 
     const [variantProps, nativeProps] = selectBox.splitVariantProps(restProps);
 
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+      disabled,
+    });
+
     const api = useCheckbox({
       checked,
       defaultChecked,
@@ -288,6 +293,7 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
       onCheckedChange,
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
+      mainThreadOnPressedChange,
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
@@ -308,21 +314,20 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
       );
     }
 
-    // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
     const {
-      bindtap: handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      ...stateAccessibilityProps
+      "accessibility-element": rootAccessibilityElement,
+      "accessibility-role-description": rootAccessibilityRoleDescription,
+      "accessibility-traits": rootAccessibilityTraits,
+      "accessibility-value": rootAccessibilityValue,
+      ...pressProps
     } = api.rootProps;
 
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      disabled: api.disabled,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
-    });
+    const stateAccessibilityProps: SelectBoxAccessibilityStateProps = {
+      "accessibility-element": rootAccessibilityElement,
+      "accessibility-role-description": rootAccessibilityRoleDescription,
+      "accessibility-traits": rootAccessibilityTraits,
+      "accessibility-value": rootAccessibilityValue,
+    };
 
     const state = React.useMemo(
       () => ({ selected: api.checked, pressed: api.pressed, disabled: api.disabled }),
@@ -341,7 +346,7 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
           style,
           variantProps: resolvedVariantProps,
           state,
-          interactionProps: mergeProps(scaleFeedbackTriggerProps, { bindtap: handleTap }),
+          interactionProps: pressProps,
           accessibilityProps: stateAccessibilityProps,
           ...nativeProps,
           "accessibility-label": accessibilityLabel,

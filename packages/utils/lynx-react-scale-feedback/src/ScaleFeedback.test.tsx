@@ -5,12 +5,17 @@ import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 import { PreferredMotionContext, type PreferredMotion } from "./PreferredMotionContext";
 import { ScaleFeedback } from "./ScaleFeedback";
 import { ScaleFeedbackDelayContext } from "./ScaleFeedbackDelayContext";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 
 beforeEach(() => {
   const mainThread = lynxTestingEnv.mainThread.globalThis;
+  const backgroundThread = lynxTestingEnv.backgroundThread.globalThis;
   const systemInfo = mainThread["SystemInfo"];
+  const backgroundSystemInfo = backgroundThread["SystemInfo"];
   const { __GetParent, __GetTag } = mainThread;
   mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
+  // Main Thread timer callbacks run while the test environment has Background globals active.
+  backgroundThread["SystemInfo"] = { ...backgroundSystemInfo, lynxSdkVersion: "3.6" };
   // The test environment lacks __GetParent and __GetTag returns an uppercase nodeName, so match
   // native behavior.
   mainThread.__GetParent = (element: Element) => element.parentElement;
@@ -18,6 +23,7 @@ beforeEach(() => {
 
   return () => {
     mainThread["SystemInfo"] = systemInfo;
+    backgroundThread["SystemInfo"] = backgroundSystemInfo;
     mainThread.__GetParent = __GetParent;
     mainThread.__GetTag = __GetTag;
   };
@@ -45,13 +51,21 @@ function Example({
   return (
     <PreferredMotionContext.Provider value={preferredMotion}>
       <ScaleFeedbackDelayContext.Provider value={delay}>
-        {inScrollView ? <scroll-view>{feedback}</scroll-view> : feedback}
+        {inScrollView ? (
+          <ScrollContainerContext.Provider value={true}>
+            <scroll-view>{feedback}</scroll-view>
+          </ScrollContainerContext.Provider>
+        ) : (
+          feedback
+        )}
       </ScaleFeedbackDelayContext.Provider>
     </PreferredMotionContext.Provider>
   );
 }
 
 const DELAY = 30;
+// Matches the short-tap pulse in `@seed-design/lynx-react-use-press-tap`.
+const PRESS_PULSE_DURATION = 150;
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -76,13 +90,9 @@ async function renderTarget(props: Parameters<typeof Example>[0] = {}) {
   return { ...view, target };
 }
 
-function lastKeyframes() {
-  const animations = [...elementTree.animationMap.values()];
-  return animations.at(-1)?.keyframes.map((keyframe) => keyframe.transform);
-}
-
 function lastScale() {
-  return lastKeyframes()?.at(-1);
+  const animations = [...elementTree.animationMap.values()];
+  return animations.at(-1)?.keyframes.at(-1)?.transform;
 }
 
 describe("ScaleFeedback", () => {
@@ -172,9 +182,11 @@ describe("ScaleFeedback with a delay", () => {
 
     fireEvent.touchstart(target, touchAt(10, 10));
     fireEvent.touchend(target, touchAt(10, 10));
-    await wait(DELAY * 2);
+    await waitSchedule();
+    expect(lastScale()).toBe("scale(0.95)");
 
-    expect(lastKeyframes()).toEqual(["scale(1)", "scale(0.95)", "scale(1)"]);
+    await wait(PRESS_PULSE_DURATION + DELAY);
+    expect(lastScale()).toBe("scale(1)");
   });
 
   it("scales immediately outside a scroll container", async () => {
@@ -196,6 +208,23 @@ describe("ScaleFeedback with a delay", () => {
     await wait(DELAY * 2);
 
     expect(lastScale()).toBeUndefined();
+  });
+
+  it("does not scale when reduced motion turns on while the press waits", async () => {
+    const { target, rerender } = await renderTarget({ delay: DELAY, inScrollView: true });
+
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await waitSchedule();
+    rerender(<Example delay={DELAY} inScrollView preferredMotion="reduced" />);
+    await wait(DELAY * 2);
+    expect(lastScale()).not.toBe("scale(0.95)");
+
+    fireEvent.touchend(target, touchAt(10, 10));
+    rerender(<Example delay={DELAY} inScrollView />);
+    await waitSchedule();
+    fireEvent.touchstart(target, touchAt(10, 10));
+    await wait(DELAY * 2);
+    expect(lastScale()).toBe("scale(0.95)");
   });
 
   it("restores a started scale when the touch moves past the threshold", async () => {
