@@ -27,7 +27,7 @@ function State() {
 }
 
 describe("Switch.Root", () => {
-  it("toggles uncontrolled state on tap after the consumer tap handler", () => {
+  it("toggles uncontrolled state on tap after the consumer tap handler", async () => {
     const calls: string[] = [];
 
     render(
@@ -38,16 +38,21 @@ describe("Switch.Root", () => {
       >
         <State />
       </Switch.Root>,
+      { enableMainThread: true, enableBackgroundThread: true },
     );
+
+    await waitSchedule();
 
     expect(root()).toHaveAttribute("accessibility-element", "true");
     expect(root()).toHaveAttribute("accessibility-role-description", "switch");
     expect(root()).toHaveAttribute("accessibility-value", "not checked");
 
-    event("touchstart");
+    fireEvent.touchstart(root(), {});
+    await waitSchedule();
     expect(root()).toHaveTextContent("pressed=true");
-    event("touchend");
-    event("tap");
+    fireEvent.touchend(root(), {});
+    fireEvent.tap(root(), {});
+    await waitSchedule();
 
     expect(calls).toEqual(["tap", "change:true"]);
     expect(root()).toHaveTextContent("checked=true");

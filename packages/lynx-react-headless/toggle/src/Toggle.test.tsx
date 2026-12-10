@@ -24,7 +24,7 @@ function event(name: string) {
 }
 
 describe("Toggle.Root", () => {
-  it("shares state with children, composes handlers and updates accessibility", () => {
+  it("shares state with children, composes handlers and updates accessibility", async () => {
     const onChange = rs.fn();
     const tap = rs.fn();
 
@@ -32,13 +32,19 @@ describe("Toggle.Root", () => {
       <Toggle.Root className="toggle" onPressedChange={onChange} bindtap={tap}>
         <Label />
       </Toggle.Root>,
+      { enableMainThread: true, enableBackgroundThread: true },
     );
 
-    event("touchstart");
+    await waitSchedule();
+
+    fireEvent.touchstart(root(), {});
+    await waitSchedule();
     expect(root()).toHaveTextContent("false/true");
-    event("touchcancel");
+    fireEvent.touchcancel(root(), {});
+    await waitSchedule();
     expect(root()).toHaveTextContent("false/false");
-    event("tap");
+    fireEvent.tap(root(), {});
+    await waitSchedule();
     expect(root()).toHaveTextContent("true/false");
     expect(root()).toHaveAttribute("accessibility-value", "pressed");
     expect(onChange).toHaveBeenCalledWith(true);
