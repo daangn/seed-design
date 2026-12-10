@@ -29,53 +29,49 @@ type LayoutChangeHandler = NonNullable<ViewProps["bindlayoutchange"]>;
 export type KeyboardAvoidingScrollBehavior = "smooth" | "instant";
 
 /**
- * Registers one focused native input as an avoidance target. When the keyboard opens, picks the
- * largest region that fits the safe area, in the order `fieldRef` → `controlRef` → `nativeRef`.
+ * focus된 native 입력 하나를 회피 대상으로 등록하는 값입니다.
+ * 키보드가 열리면 `fieldRef` → `controlRef` → `nativeRef` 순서로 safe area에 들어가는 가장 큰 영역을 고릅니다.
  */
 export interface KeyboardAvoidanceRegistration {
-  /** Object that identifies the registration. Keep the same object while the input is mounted. */
+  /** 등록을 구분하는 객체입니다. 입력이 mount된 동안 같은 객체를 유지합니다. */
   owner: object;
-  /** Ref of the focused native `<input>`·`<textarea>`. */
+  /** focus된 native `<input>`·`<textarea>`의 ref입니다. */
   nativeRef: { current: NodesRef | null };
-  /** Ref of the region wrapping the native input, such as the input border. */
+  /** 입력 테두리처럼 native 입력을 감싸는 영역의 ref입니다. */
   controlRef?: { current: NodesRef | null };
-  /** Ref of the whole Field, including label·description·footer. */
+  /** label·description·footer까지 포함한 Field 전체의 ref입니다. */
   fieldRef?: { current: NodesRef | null };
   /**
-   * If `false`, does not register and releases avoidance for the current active input.
-   * Disabled·readOnly inputs pass `false`.
+   * `false`이면 등록하지 않고 현재 활성 입력의 회피를 해제합니다.
+   * disabled·readOnly 입력은 `false`를 넘깁니다.
    * @default true
    */
   enabled?: boolean;
 }
 
 export interface UseKeyboardAvoidingScrollViewProps {
-  /** Ref to connect to the Root `<view>`. */
+  /** Root `<view>`와 함께 연결할 ref입니다. */
   ref?: Ref<NodesRef>;
-  /**
-   * Style of the Root `<view>`. User values take precedence over the default
-   * `display`·`flexDirection`.
-   */
+  /** Root `<view>`의 style입니다. 기본 `display`·`flexDirection`보다 사용자 값이 우선합니다. */
   style?: ViewProps["style"];
-  /**
-   * Calls the user handler and schedules recomputation of the avoidance position on Root
-   * position·size changes.
-   */
+  /** 사용자 handler를 호출하고 Root 위치·크기 변화에 따른 회피 위치 재계산을 예약합니다. */
   bindlayoutchange?: ViewProps["bindlayoutchange"];
   /**
-   * Gap (px) to keep between the keyboard and the active input region. With a Footer, the gap
-   * between the Footer and the active input region.
+   * 키보드와 활성 입력 영역 사이에 확보할 간격(px)입니다. Footer가 있으면 Footer와 활성 입력 영역 사이의 간격입니다.
    * @default 24
    */
   keyboardGap?: number;
   /**
-   * Scroll behavior used when moving to the avoidance position.
+   * 회피 위치로 이동할 때 사용할 스크롤 방식입니다.
    * @default "smooth"
    */
   scrollBehavior?: KeyboardAvoidingScrollBehavior;
 }
 
-/** Avoidance engine and nodes that Root passes down to Content·Footer. */
+/**
+ * Avoidance engine and nodes that Root passes down to Content·Footer.
+ * @internal
+ */
 export interface KeyboardAvoidingScrollViewRootContextValue {
   engine: KeyboardAvoidingEngine<NodesRef>;
   scrollRef: NodeRefObject;
@@ -104,6 +100,7 @@ export interface KeyboardAvoidingScrollViewRootContextValue {
   registerFooter(): () => void;
 }
 
+/** @internal */
 export interface UseKeyboardAvoidingScrollViewReturn {
   /**
    * Provider value used by inputs inside Content to register. Same object for the engine's
@@ -181,9 +178,11 @@ function createRegistrationContext(
 const KeyboardAvoidingScrollViewRootContext =
   createContext<KeyboardAvoidingScrollViewRootContextValue | null>(null);
 
+/** @internal */
 export const KeyboardAvoidingScrollViewRootProvider: Provider<KeyboardAvoidingScrollViewRootContextValue | null> =
   KeyboardAvoidingScrollViewRootContext.Provider;
 
+/** @internal */
 export function useKeyboardAvoidingScrollViewRootContext(
   part: string,
 ): KeyboardAvoidingScrollViewRootContextValue {
@@ -203,6 +202,7 @@ export function useKeyboardAvoidingScrollViewRootContext(
  * movement during user scroll, and Footer position. The Content `<scroll-view>` avoids the keyboard
  * with a spacer and scroll position, and the Footer moves up by the height of Root covered by the
  * keyboard.
+ * @internal
  */
 export function useKeyboardAvoidingScrollView(
   props: UseKeyboardAvoidingScrollViewProps = {},

@@ -21,22 +21,22 @@ export interface UsePopoverProps {
 
   defaultOpen?: boolean;
 
-  /** Called when a user action changes the open state, including while controlled. */
+  /** 사용자 동작으로 열림 상태를 바꿀 때 호출합니다. controlled 상태에서도 호출합니다. */
   onOpenChange?: (open: boolean) => void;
 
   /** @default "bottom" */
   placement?: Placement;
 
-  /** Gap (px) between the reference and the content. The arrow tip height is added to it. @default 0 */
+  /** 기준 요소와 콘텐츠 사이 간격(px)입니다. 화살표 돌출 길이는 여기에 더합니다. @default 0 */
   gutter?: number;
 
-  /** Minimum gap (px) kept from the screen edges. @default 8 */
+  /** 화면 가장자리와 유지할 최소 간격(px)입니다. @default 8 */
   overflowPadding?: number;
 
-  /** Minimum gap (px) between the arrow and the content corners. @default 4 */
+  /** 화살표와 콘텐츠 모서리 사이의 최소 간격(px)입니다. @default 4 */
   arrowPadding?: number;
 
-  /** Whether to flip to the opposite side when space runs out. @default true */
+  /** 공간이 부족할 때 반대 방향으로 뒤집을지 정합니다. @default true */
   flip?:
     | boolean
     | {
@@ -45,36 +45,35 @@ export interface UsePopoverProps {
       };
 
   /**
-   * When `true`, closes on a tap outside the reference and the content. The tap is not intercepted, so
-   * the element underneath still receives it. Page taps are received with `global-bindtap` and judged by
-   * their coordinates.
+   * `true`이면 기준 요소와 콘텐츠 밖을 탭했을 때 닫습니다. 탭을 가로채지 않으므로 그 탭은 아래 요소에도
+   * 그대로 전달됩니다. 페이지의 탭을 `global-bindtap`으로 받아 탭 좌표로 판정합니다.
    * @default true
    */
   closeOnInteractOutside?: boolean;
 }
 
-/** Arrow size that `PopoverArrow` registers for position computation. */
+/** `PopoverArrow`가 위치 계산에 등록하는 화살표 크기입니다. */
 export interface PopoverArrowGeometry {
-  /** Side length (px) of the rotated square arrow container. */
+  /** 회전하는 정사각형 화살표 컨테이너의 한 변(px)입니다. */
   size: number;
-  /** How far (px) the arrow tip sticks out of the content edge. Added to `gutter`. */
+  /** 콘텐츠 가장자리에서 화살표 끝이 튀어나온 길이(px)입니다. `gutter`에 더합니다. */
   tipHeight: number;
 }
 
-/** Last computed position and measured rects. All `null` before the first computation. */
+/** 마지막으로 계산한 위치와 측정 rect입니다. 위치 계산 전에는 모두 `null`입니다. */
 export interface PopoverPositionSnapshot {
-  /** In `boundingClientRect` `relativeTo: "screen"` coordinates, as are the rects below. */
+  /** `boundingClientRect`의 `relativeTo: "screen"` 좌표입니다. 아래 rect도 같은 좌표계입니다. */
   position: Position | null;
   referenceRect: Rect | null;
-  /** Rect of the Lynx root used as the measurement boundary. Converts page-relative tap coordinates. */
+  /** 측정 경계로 쓴 Lynx root의 rect입니다. 탭 좌표(page 기준)를 같은 좌표계로 바꾸는 데 씁니다. */
   rootRect: Rect | null;
-  /** Rect of the overlay-mode layer. `null` in view mode. */
+  /** overlay 모드 레이어의 rect입니다. view 모드에서는 `null`입니다. */
   layerRect: Rect | null;
 }
 
 /**
- * Keeps the position, which can change every frame while open, outside React state. A change does not
- * re-render the component calling `usePopover`; only elements subscribed with `usePopoverPosition` do.
+ * 열린 동안 매 frame 바뀔 수 있는 위치를 React 상태 밖에 둡니다. 값이 바뀌어도 `usePopover`를 쓴
+ * 컴포넌트는 다시 렌더링되지 않고, `usePopoverPosition`으로 구독한 요소만 다시 렌더링됩니다.
  */
 export interface PopoverPositionStore {
   getSnapshot: () => PopoverPositionSnapshot;
@@ -83,13 +82,13 @@ export interface PopoverPositionStore {
 
 export interface UsePopoverReturn {
   open: boolean;
-  /** `true` while the Positioner is rendered, including until the exit transition ends. */
+  /** Positioner를 렌더링하는 동안 `true`입니다. 닫힘 전환이 끝날 때까지 유지합니다. */
   mounted: boolean;
-  /** `true` once the position is computed for the current open. Hide the content until then. */
+  /** 현재 열림에서 위치 계산을 마쳤으면 `true`입니다. 그 전에는 콘텐츠를 숨기세요. */
   positioned: boolean;
-  /** Side of the computed placement; the side of `placement` before computation. */
+  /** 계산된 배치의 방향입니다. 계산 전에는 `placement`의 방향입니다. */
   side: Side;
-  /** Computed position and measured rects. Subscribe with `usePopoverPosition` to render them. */
+  /** 계산한 위치와 측정 rect입니다. 렌더링에는 `usePopoverPosition`으로 구독해 읽습니다. */
   positionStore: PopoverPositionStore;
   closeOnInteractOutside: boolean;
   placement: Placement;
@@ -99,30 +98,30 @@ export interface UsePopoverReturn {
   flip: NonNullable<UsePopoverProps["flip"]>;
   setOpen: (open: boolean) => void;
   /**
-   * Call when the exit transition ends to unmount the Positioner. Otherwise `PopoverContent` calls it
-   * 200ms after closing.
+   * 닫힘 전환이 끝났을 때 호출해 Positioner를 unmount합니다. 호출하지 않으면 `PopoverContent`가
+   * 닫힌 뒤 200ms에 호출합니다.
    */
   finishClose: () => void;
   /**
-   * Requests a new measurement after the reference size or position changes. Discards the in-flight
-   * measurement; the per-frame measurement loop measures again on the next frame. Does not re-render.
+   * 기준 요소의 크기·위치가 바뀌었을 때 다시 측정하도록 요청합니다. 진행 중인 측정을 버리고, 열린 동안 매 frame 도는
+   * 측정이 다음 frame에 다시 잽니다. 다시 렌더링하지 않습니다.
    */
   requestPositionUpdate: () => void;
-  /** Increments on each open. Used to discard measurements that finish late. */
+  /** 열릴 때마다 1씩 늘어납니다. 늦게 끝난 측정을 버리는 데 씁니다. */
   openEpoch: number;
   /**
-   * @deprecated Always `0` because `requestPositionUpdate` does not re-render. Read the request count
-   * from `positionRevisionRef`.
+   * @deprecated `requestPositionUpdate`가 다시 렌더링하지 않으므로 항상 `0`입니다. 측정 요청 횟수는
+   * `positionRevisionRef`로 읽습니다.
    */
   positionRevision: number;
   anchorRef: MutableRefObject<NodesRef | null>;
   triggerRef: MutableRefObject<NodesRef | null>;
   layerRef: MutableRefObject<NodesRef | null>;
   /**
-   * `SafeAreaProbe` nodes that bound position computation. Used only without `SafeAreaProvider` (or
-   * `SeedProvider`).
+   * 위치 계산 경계를 정하는 `SafeAreaProbe` node입니다. `SafeAreaProvider`(또는 `SeedProvider`)가 없을 때만
+   * 씁니다.
    *
-   * @deprecated Removed in the next major version; the boundary comes from the Provider insets.
+   * @deprecated Provider의 inset으로 경계를 계산하므로 다음 메이저 버전에서 제거합니다.
    */
   safeAreaRef: MutableRefObject<SafeAreaProbeNodes>;
   arrowRef: MutableRefObject<PopoverArrowGeometry | null>;
@@ -199,9 +198,8 @@ function createPositionStore() {
 /**
  * @platform Lynx
  *
- * Headless hook managing the popover's open state, its mount during the exit transition, the per-open
- * measurement epoch, and the position result. `PopoverContent` measures natively and stores the result
- * with `setPosition`.
+ * Popover의 열림 상태, 닫힘 전환 동안의 mount, 열림마다 바뀌는 측정 epoch와 위치 결과를 관리하는
+ * headless 훅입니다. native 측정은 `PopoverContent`가 하고, 결과를 `setPosition`으로 저장합니다.
  */
 export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
   const {

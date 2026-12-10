@@ -14,11 +14,13 @@ type AppBarStyleObject = Record<string, string | number>;
 // Mirrors the recipe's `dimension.x4` as a literal: Lynx drops an inline `calc()` that contains `var()`.
 const ROOT_PADDING_X = 16;
 
+/** @internal */
 export type SharedAppBarVariantProps = Pick<
   AppBarMainVariantProps,
   "theme" | "tone" | "transitionStyle"
 >;
 
+/** @internal */
 export interface StyledAppBarContextValue extends UseAppBarReturn {
   sharedVariantProps: SharedAppBarVariantProps;
 }
@@ -37,6 +39,7 @@ function getDefaultAppBarTheme(): AppBarTheme {
 
 // The left/right areas sit inside the root padding, so the title clears each side's inset, that padding,
 // and the wider area. Clearing the same distance on both sides keeps it centered in the safe area.
+/** @internal */
 export function getMainLayoutStyle(
   theme: AppBarMainVariantProps["theme"],
   api: UseAppBarReturn,
@@ -51,7 +54,10 @@ export function getMainLayoutStyle(
   };
 }
 
-/** Adds the platform default theme and per-theme root layout to the headless AppBar state. */
+/**
+ * Adds the platform default theme and per-theme root layout to the headless AppBar state.
+ * @internal
+ */
 export function useStyledAppBar(variantProps: AppBarVariantProps) {
   const api = useAppBar();
   const theme = variantProps.theme ?? getDefaultAppBarTheme();
@@ -85,6 +91,7 @@ export function useStyledAppBar(variantProps: AppBarVariantProps) {
   };
 }
 
+/** @internal */
 export function useStyledAppBarContext(consumer: string): StyledAppBarContextValue {
   const context = useAppBarContext();
 

@@ -5,6 +5,7 @@ export interface UseNavigationMenuRootContext extends UseNavigationMenuRootRetur
 
 const NavigationMenuRootContext = createContext<UseNavigationMenuRootContext | null>(null);
 
+/** @internal */
 export const NavigationMenuRootProvider = NavigationMenuRootContext.Provider;
 
 export function useNavigationMenuRootContext<T extends boolean | undefined = true>({

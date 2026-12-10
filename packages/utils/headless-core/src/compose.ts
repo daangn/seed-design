@@ -5,8 +5,10 @@ import {
   type PrimitiveContext,
 } from "./definePrimitive";
 
+/** @internal */
 export type SlotFn<Options, State> = (state: State, options: Options, key: string) => object;
 
+/** @internal */
 export interface Behavior<
   Options,
   Requires extends object,
@@ -23,6 +25,7 @@ export interface Behavior<
   api: (context: PrimitiveContext<Options, Requires & Slice, Details>) => Api;
 }
 
+/** @internal */
 export interface ComposedContext<Options, State, DetailsMap> extends Omit<
   PrimitiveContext<Options, State>,
   "change"
@@ -34,6 +37,7 @@ export interface ComposedContext<Options, State, DetailsMap> extends Omit<
   ) => boolean;
 }
 
+/** @internal */
 export type DetailsOf<DetailsMap> = [Exclude<DetailsMap[keyof DetailsMap], undefined>] extends [
   never,
 ]
@@ -48,6 +52,7 @@ type UniqueKeys<State, Uses, Slice, Name> = [Duplicate<State, Uses, Slice, Name>
   ? unknown
   : { "duplicate state key or behavior name": Duplicate<State, Uses, Slice, Name> };
 
+/** @internal */
 export interface ComposedPrimitive<
   Options,
   State extends object,
@@ -63,6 +68,7 @@ export interface ComposedPrimitive<
 
 type Override<Base, Extra> = Omit<Base, keyof Extra> & Extra;
 
+/** @internal */
 export interface PrimitiveBuilder<
   Options,
   State extends object,
@@ -178,6 +184,7 @@ function builder(blueprint: Blueprint): PrimitiveBuilder<any, any, any, any, any
   };
 }
 
+/** @internal */
 export function primitive<Options>(name: string): PrimitiveBuilder<Options, {}, {}, {}> {
   return builder({ name, behaviors: [], finishes: [], slots: {} });
 }

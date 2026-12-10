@@ -15,9 +15,9 @@ const EMPTY_PAGE_RANGE_OPTIONS: readonly [] = [];
 const MAX_AUTO_PAGE_OPTIONS = 200;
 
 export interface TablePaginationValue {
-  /** 1-indexed current page. */
+  /** 1부터 시작하는 현재 페이지입니다. */
   page: number;
-  /** Number of items shown per page. */
+  /** 한 페이지에 표시하는 항목 수입니다. */
   pageSize: number;
 }
 
@@ -53,9 +53,9 @@ interface UseTablePaginationBaseProps {
 }
 
 export interface UseTablePaginationKnownProps extends UseTablePaginationBaseProps {
-  /** Total number of items. */
+  /** 전체 항목 수입니다. */
   totalItems: number;
-  /** Pages exposed in the range selector. Defaults to all pages up to 200, or a windowed subset around the current page. */
+  /** 페이지 범위 선택기에 노출할 페이지입니다. 생략하면 200페이지까지는 전체를, 그보다 많으면 첫·마지막·현재 주변 페이지를 자동으로 노출합니다. */
   pageOptions?: readonly number[];
   hasPreviousPage?: never;
   hasNextPage?: never;
@@ -65,11 +65,11 @@ export interface UseTablePaginationKnownProps extends UseTablePaginationBaseProp
 export interface UseTablePaginationUnknownProps extends UseTablePaginationBaseProps {
   totalItems?: never;
   pageOptions?: never;
-  /** Whether a previous page exists according to the server. */
+  /** 이전 페이지가 있는지 서버가 알려주는 값입니다. */
   hasPreviousPage: boolean;
-  /** Whether a next page exists according to the server. */
+  /** 다음 페이지가 있는지 서버가 알려주는 값입니다. */
   hasNextPage: boolean;
-  /** Actual item count on the current page. Defaults to pageSize and is clamped to pageSize. */
+  /** 현재 페이지에 실제로 포함된 항목 수입니다. 없으면 pageSize를 사용하며, pageSize보다 크면 pageSize로 보정합니다. */
   currentPageItemCount?: number;
 }
 
@@ -98,7 +98,7 @@ export interface UseTablePaginationKnownReturn extends UseTablePaginationCommonR
   isTotalKnown: true;
   totalItems: number;
   totalPages: number;
-  /** May be truncated to the first, last, and nearby pages when there are many pages. */
+  /** 페이지 수가 많으면 첫·마지막·현재 주변 페이지로 축약될 수 있습니다. */
   pageRangeOptions: readonly TablePaginationPageRangeOption[];
 }
 

@@ -18,7 +18,7 @@ function assignNodeRef(ref: React.ForwardedRef<unknown>, node: NodesRef | null) 
   else if (ref) ref.current = node;
 }
 
-/** 사용자 handler를 먼저 호출한 뒤 Slider handler를 호출합니다. 사용자 handler가 없으면 Slider handler를 그대로 씁니다. */
+/** Calls the user handler, then the Slider handler. Returns the Slider handler as is when there is no user handler. */
 function chain<Args extends unknown[]>(
   user: ((...args: Args) => void) | undefined,
   own: (...args: Args) => void,

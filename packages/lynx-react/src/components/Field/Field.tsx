@@ -32,12 +32,11 @@ const { ClassNamesProvider: FieldLabelClassNamesProvider, useClassNames: useFiel
 /**
  * @platform Lynx
  *
- * Composes SEED recipes and the helper-text slots on top of the state and native root of
- * `@seed-design/lynx-react-field`.
+ * `@seed-design/lynx-react-field`의 상태·native root 위에 SEED recipe와 안내 slot 표현을 조립한다.
  *
- * Not supported compared to the web:
- * - HTML label `for` linking and the native form `name` submission model
- * - DOM ARIA id linking. Set `accessibility-label` on the input component instead.
+ * 웹 대비 미지원 기능:
+ * - HTML label의 `for` 연결과 native form의 `name` 제출 모델
+ * - DOM ARIA id 연결. 입력 컴포넌트에서 `accessibility-label`을 사용해야 함
  */
 export interface FieldRootProps
   extends UseFieldProps, Omit<LynxHostProps<"view">, keyof UseFieldProps> {}
@@ -210,9 +209,9 @@ FieldErrorMessage.displayName = "FieldErrorMessage";
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface FieldCharacterCountProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** Current number of characters or graphemes */
+  /** 현재 문자 또는 grapheme 수 */
   current: number;
-  /** Maximum number of characters or graphemes allowed */
+  /** 허용하는 최대 문자 또는 grapheme 수 */
   max: number;
 }
 

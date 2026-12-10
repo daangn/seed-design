@@ -1,6 +1,7 @@
 import { createSelection, selectedKeys } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export interface AccordionPrimitiveOptions {
   values?: string[];
   defaultValues?: string[];
@@ -9,11 +10,13 @@ export interface AccordionPrimitiveOptions {
   multiple?: boolean;
 }
 
+/** @internal */
 export interface AccordionPrimitiveState {
   /** Raw values; in single mode only the first entry is considered open. */
   values: string[];
 }
 
+/** @internal */
 export interface AccordionRootSlotState {
   /** Open item values; at most one in single mode. */
   values: string[];
@@ -21,10 +24,12 @@ export interface AccordionRootSlotState {
   multiple: boolean;
 }
 
+/** @internal */
 export interface AccordionItemSlotState {
   open: boolean;
 }
 
+/** @internal */
 export const accordionPrimitive = primitive<AccordionPrimitiveOptions>("accordion")
   .use(
     createSelection("values", {

@@ -33,21 +33,22 @@ function useSegmentValue(valuesStore: ValueStore<string[]>, index: number): stri
 }
 
 export interface UseSegmentedTextInputSegmentProps {
-  /** Character length. */
+  /** 자리 수. */
   length: number;
 }
 
 export interface UseSegmentedTextInputSegmentReturn {
-  /** Registry key identifying this segment in Root, passed to `useSegmentedTextInputSegmentInput`. */
+  /** Root 등록부에서 이 Segment를 가리키는 key입니다. `useSegmentedTextInputSegmentInput`에 넘깁니다. */
   segmentKey: object;
-  /** TextField state for this segment's native input, provided via `TextFieldProvider`. */
+  /** Segment의 native 입력이 읽을 TextField 상태입니다. `TextFieldProvider`로 내려 줍니다. */
   textField: UseTextFieldReturn;
 }
 
 /**
  * @platform Lynx
  *
- * Registers an input segment with Root and builds its controlled TextField state.
+ * 입력 Segment를 Root에 등록하고, Segment의 native 입력이 쓸 TextField 상태를 만듭니다.
+ * 값·focus는 Root가 소유하고 TextField 상태는 항상 controlled입니다.
  */
 export function useSegmentedTextInputSegment({
   length,
@@ -104,32 +105,34 @@ export interface UseSegmentedTextInputSegmentInputProps extends Omit<
   UseTextFieldInputProps,
   "readonly" | "maxlength"
 > {
-  /** Key returned by `useSegmentedTextInputSegment`. */
+  /** `useSegmentedTextInputSegment`가 반환한 key입니다. */
   segmentKey: object;
   /**
-   * Character length. Enforced via native `maxlength` only when full; otherwise enforced in JS so pasted values are not truncated.
+   * 자리 수. 다 채운 Segment에서만 native `maxlength`로 추가 입력을 막고, 그 밖에는 붙여넣은 값이 잘리지 않도록 JS로 제한합니다.
    */
   length: number;
   /**
-   * Masks the value and pins selection to the end. Visual masking of native characters is handled by the consumer.
+   * 값을 가립니다. 선택 영역을 항상 값 끝으로 되돌립니다. native 글자를 숨기는 표시는 소비자가 맡습니다.
    * @default false
    */
   masked?: boolean;
   /**
-   * Inherits Root `readOnly` when omitted. When `true`, renders `<text>` instead of native `<input>` and stops paste distribution.
+   * 생략하면 Root의 `readOnly`를 따릅니다. `true`이면 native 입력 대신 `<text>`로 렌더링하고,
+   * 붙여넣기 분배가 이 Segment 앞에서 멈춥니다.
    */
   readOnly?: boolean;
   /**
-   * Keyboard type for the native input.
+   * native 입력의 키보드 종류.
    * @default "number"
    */
   type?: "number" | "digit" | "tel" | "text" | "email";
   /**
-   * When `"bday"`, normalizes pasted dates to `length` (6 -> `yyMMdd`, 8 -> `yyyyMMdd`). Not forwarded to native input.
+   * `"bday"`면 붙여넣은 날짜를 `length`에 맞춰 정규화합니다(6 → `yyMMdd`, 8 → `yyyyMMdd`).
+   * Lynx native 입력에는 자동완성 속성이 없어 native에는 전달하지 않습니다.
    */
   autoComplete?: string;
   /**
-   * Normalizes input values. Defaults to stripping non-digits unless `type` is `"text"` or `"email"`.
+   * 입력값을 정규화합니다. 기본값은 `type`이 `"text"`·`"email"`이 아니면 숫자 외 문자를 지우고, 그 밖에는 그대로 둡니다.
    */
   normalize?: (value: string) => string;
 }
@@ -145,7 +148,7 @@ type ManagedSegmentInputKey =
 export interface UseSegmentedTextInputSegmentInputReturn<
   P extends UseSegmentedTextInputSegmentInputProps,
 > extends UseTextFieldInputReturn<Omit<P, ManagedSegmentInputKey>> {
-  /** Whether this segment's native input is focused. */
+  /** 이 Segment의 native 입력이 focus되어 있는지 여부입니다. */
   focused: boolean;
 }
 
@@ -161,8 +164,8 @@ interface InputState extends InputSnapshot {
 /**
  * @platform Lynx
  *
- * Connects a segment's native `<input>` inside a `TextFieldProvider`.
- * Without a native paste event, multi-character non-composed insertions are treated as paste/autofill.
+ * `TextFieldProvider` 안에서 Segment의 native `<input>` 연결을 만듭니다.
+ * native 입력에 paste 이벤트가 없어, composition이 아닌 한 번의 입력으로 두 글자 이상 늘어나면 붙여넣기·자동완성으로 봅니다.
  */
 export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInputSegmentInputProps>(
   props: P,

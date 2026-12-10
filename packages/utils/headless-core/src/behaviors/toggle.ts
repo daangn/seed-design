@@ -8,21 +8,25 @@ import {
 } from "./cell";
 import type { ValueApi } from "./value";
 
+/** @internal */
 export interface ToggleSpec<Options, Details> extends OptionAccessors<Options, boolean, Details> {
   locked?: (options: NoInfer<Options>) => boolean;
   guard?: (next: boolean, details: Details | undefined, options: NoInfer<Options>) => boolean;
   toggleDetails?: Details;
 }
 
+/** @internal */
 export interface ToggleApi<Details = undefined> extends ValueApi<boolean, Details> {
   toggle: (details?: Details) => boolean;
 }
 
+/** @internal */
 export function createToggle<Key extends string, Options, Details = undefined>(
   key: Key,
   spec: ToggleSpec<Options, Details> & Required<OptionAccessors<Options, boolean, Details>>,
 ): CellBehavior<Options, Key, boolean, ToggleApi<Details>, Details>;
 
+/** @internal */
 export function createToggle<
   Key extends string,
   Options extends Conventional<Options, Key, boolean>,
@@ -37,6 +41,7 @@ export function createToggle<
   ChangeDetailsOf<Options, Key>
 >;
 
+/** @internal */
 export function createToggle<Key extends string, Options, Details>(
   key: Key,
   spec: ToggleSpec<Options, Details> = {},

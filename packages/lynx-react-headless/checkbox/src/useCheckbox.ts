@@ -16,11 +16,11 @@ type CheckboxAccessibilityProps = Pick<
 >;
 
 export interface UseCheckboxStateProps {
-  /** Controlled checked state. When set, pressing only invokes `onCheckedChange`. */
+  /** controlled 선택 상태입니다. 지정하면 press는 `onCheckedChange`만 호출합니다. */
   checked?: boolean;
 
   /**
-   * Initial checked state for uncontrolled usage.
+   * uncontrolled 초기 선택 상태입니다.
    * @default false
    */
   defaultChecked?: boolean;
@@ -28,7 +28,7 @@ export interface UseCheckboxStateProps {
   onCheckedChange?: (checked: boolean) => void;
 
   /**
-   * Partially checked state. Pressing transitions to `!checked`; clearing indeterminate is handled by the parent.
+   * 일부만 선택된 상태입니다. press하면 `!checked`로 전이하며, indeterminate 해제는 부모가 맡습니다.
    * @default false
    */
   indeterminate?: boolean;
@@ -43,21 +43,22 @@ export interface UseCheckboxProps
       "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
     > {
   /**
-   * When `true`, blocks press, user tap handlers, and `onCheckedChange`, and defaults
-   * `accessibility-traits` to `"disabled"`. Inherits from the enclosing `FieldRoot` via `inheritField`.
+   * `true`이면 press, 사용자 tap handler, `onCheckedChange`가 막히고
+   * `accessibility-traits` 기본값이 `"disabled"`가 됩니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   disabled?: boolean;
 
-  /** User tap handler. Runs before the checked state changes unless disabled. */
+  /** 사용자 tap handler입니다. disabled가 아니면 선택 변경 전에 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
 
-  /** Included in `rootProps` only when not disabled. */
+  /** disabled가 아닐 때만 `rootProps`에 포함됩니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 
   /**
-   * Main Thread reaction to the press decision behind `pressed`, such as Scale Feedback's
-   * `mainThreadOnPressedChange`.
+   * `pressed`의 바탕이 되는 press 판정에 반응하는 Main Thread 콜백입니다. 예를 들어 Scale Feedback의
+   * `mainThreadOnPressedChange`를 넘깁니다.
    */
   mainThreadOnPressedChange?: (pressed: boolean) => void;
 }
@@ -67,15 +68,15 @@ export interface UseCheckboxReturn {
   indeterminate: boolean;
   disabled: boolean;
   /**
-   * `true` while pressed. Inside scroll containers it waits for the press delay, turns off when
-   * scrolling starts, and shows briefly for a short tap. Always `false` when `disabled`.
+   * 누르고 있는 동안 `true`입니다. 스크롤 컨테이너 안에서는 press 지연을 기다리고, 스크롤이 시작되면
+   * 꺼지며, 짧은 tap에는 잠깐 켜집니다. `disabled`이면 항상 `false`입니다.
    */
   pressed: boolean;
-  /** Updates the checked state. When controlled, only invokes `onCheckedChange`. */
+  /** 선택 상태를 바꿉니다. controlled이면 `onCheckedChange`만 호출합니다. */
   setChecked: (checked: boolean) => void;
   /**
-   * Spread onto the root native view. Default accessibility props do not override user-supplied values.
-   * `accessibility-value` defaults to `"mixed"` when indeterminate, otherwise `"checked"` or `"not checked"`.
+   * Root native view에 펼칩니다. 접근성 기본값은 사용자가 전달한 값보다 우선하지 않습니다.
+   * `accessibility-value` 기본값은 indeterminate이면 `"mixed"`, 아니면 `"checked"`·`"not checked"`입니다.
    */
   rootProps: CheckboxAccessibilityProps & Omit<UsePressTapReturn, "pressed">;
 }
@@ -104,9 +105,8 @@ const checkboxParts = createLynxParts(checkboxPrimitive, {
 /**
  * @platform Lynx
  *
- * Headless hook providing checked, indeterminate, disabled, press, and default accessibility
- * props for Checkbox. Unlike web `@seed-design/react-checkbox`, there is no form submission
- * model, so no hidden input is created.
+ * Checkbox의 선택·indeterminate·disabled 상태, press, 접근성 기본값을 제공하는 headless 훅입니다.
+ * 웹 `@seed-design/react-checkbox`와 달리 form 제출 모델이 없어 hidden input을 만들지 않습니다.
  */
 export function useCheckbox(props: UseCheckboxProps = {}): UseCheckboxReturn {
   const {

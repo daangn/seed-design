@@ -32,17 +32,17 @@ import {
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-switch`의 상태·press·접근성 위에 SEED recipe, Scale Feedback과
- * Label 표현을 조립한다.
+ * Composes the SEED recipe, Scale Feedback, and Label presentation on top of the state, press,
+ * and accessibility from `@seed-design/lynx-react-switch`.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / name / value / required / invalid: Lynx에 native form 제출 모델이 없음
- * - focus / focusVisible: Lynx에 키보드 포커스 개념이 없음
- * - onChange (raw DOM event): 의미 없음. 토글 이벤트는 onCheckedChange로만 노출
+ * Unsupported compared to web:
+ * - HiddenInput / name / value / required / invalid: Lynx has no native form submission model
+ * - focus / focusVisible: Lynx has no keyboard focus concept
+ * - onChange (raw DOM event): not meaningful; toggles are exposed only via onCheckedChange
  *
- * 추후 rootage 토큰 확장 시 추가 예정:
- * - pressed boolean variant: switchmark rootage spec 에 pressed 상태가 추가되면
- *   switchmark recipe 와 Switch 컴포넌트에 boolean variant 로 노출.
+ * Planned once the rootage tokens are extended:
+ * - pressed boolean variant: once the switchmark rootage spec adds a pressed state, expose it as a
+ *   boolean variant on the switchmark recipe and the Switch component.
  */
 
 interface StyledSwitchContextValue extends UseSwitchContext {
@@ -55,6 +55,7 @@ function isStyledSwitchContext(context: UseSwitchContext): context is StyledSwit
   return "switchmarkVariantProps" in context;
 }
 
+/** @internal */
 export function useStyledSwitchContext(consumer: string): StyledSwitchContextValue {
   const context = useSwitchContext();
 

@@ -5,6 +5,7 @@ export interface UseFieldContext extends UseFieldReturn {}
 
 const FieldContext = createContext<UseFieldContext | null>(null);
 
+/** @internal */
 export const FieldProvider = FieldContext.Provider;
 
 export function useFieldContext<T extends boolean | undefined = true>({

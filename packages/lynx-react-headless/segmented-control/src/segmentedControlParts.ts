@@ -7,6 +7,7 @@ import type { UseSegmentedControlProps, UseSegmentedControlReturn } from "./useS
 
 // Internal module; not exported from the package entry point.
 
+/** @internal */
 export const segmentedControlParts = createLynxParts(segmentedControlPrimitive, {
   item: {
     press: {
@@ -20,6 +21,7 @@ export const segmentedControlParts = createLynxParts(segmentedControlPrimitive, 
 
 // Key instance lookup on the stable `setValue` callback instead of attaching the instance to the
 // public return object, so spreading the result into a new Provider value still resolves it.
+/** @internal */
 export function getSegmentedControlInstance(value: Pick<UseSegmentedControlReturn, "setValue">) {
   return segmentedControlParts.getInstance(value.setValue);
 }
@@ -49,6 +51,7 @@ function withValue(
  * Shared by `useSegmentedControl` and `SegmentedControlRoot`. With `subscribe: false`, uncontrolled
  * selection changes do not re-render the root; items subscribe only to their own keyed `item` slot
  * and geometry consumers read the current value through `useCurrentSegmentedControlContext`.
+ * @internal
  */
 export function useSegmentedControlRoot(
   props: UseSegmentedControlProps,
@@ -134,6 +137,7 @@ export function useSegmentedControlRoot(
  * Subscribes to the selected value so the public `useSegmentedControlContext` and the Root view
  * get the current `value`, `segmentIndex`, and geometry style even when `SegmentedControlRoot`
  * runs with `subscribe: false`. Values not created by `useSegmentedControl` are returned as is.
+ * @internal
  */
 export function useCurrentSegmentedControlContext<Value extends UseSegmentedControlReturn | null>(
   value: Value,

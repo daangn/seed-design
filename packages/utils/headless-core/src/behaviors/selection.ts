@@ -7,6 +7,7 @@ import {
   type OptionAccessors,
 } from "./cell";
 
+/** @internal */
 export interface SelectionApi<Details = undefined> {
   keys: () => string[];
   has: (item: string) => boolean;
@@ -15,6 +16,7 @@ export interface SelectionApi<Details = undefined> {
   toggle: (item: string, details?: Details) => boolean;
 }
 
+/** @internal */
 export interface SelectionSpec<Options, Details> extends OptionAccessors<
   Options,
   string[],
@@ -25,15 +27,18 @@ export interface SelectionSpec<Options, Details> extends OptionAccessors<
   locked?: (options: NoInfer<Options>) => boolean;
 }
 
+/** @internal */
 export function selectedKeys(keys: string[], multiple: boolean): string[] {
   return multiple || keys.length <= 1 ? keys : keys.slice(0, 1);
 }
 
+/** @internal */
 export function createSelection<Key extends string, Options, Details = undefined>(
   key: Key,
   spec: SelectionSpec<Options, Details> & Required<OptionAccessors<Options, string[], Details>>,
 ): CellBehavior<Options, Key, string[], SelectionApi<Details>, Details>;
 
+/** @internal */
 export function createSelection<
   Key extends string,
   Options extends Conventional<Options, Key, string[]>,
@@ -48,6 +53,7 @@ export function createSelection<
   ChangeDetailsOf<Options, Key>
 >;
 
+/** @internal */
 export function createSelection<Key extends string, Options, Details>(
   key: Key,
   spec: SelectionSpec<Options, Details> = {},

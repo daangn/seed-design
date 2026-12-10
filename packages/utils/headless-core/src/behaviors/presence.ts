@@ -1,22 +1,29 @@
 import type { Behavior } from "../compose";
 
+/** @internal */
 export type PresencePhase = "entering" | "entered" | "leaving" | "left";
 
-/** Runs `callback` after `ms` and returns a function that cancels it. */
+/**
+ * Runs `callback` after `ms` and returns a function that cancels it.
+ * @internal
+ */
 export type Schedule = (callback: () => void, ms: number) => () => void;
 
+/** @internal */
 export interface PresenceConfig {
   /** Settles the exit this long after `scheduleExitFallback` when no exit end signal arrives. */
   exitFallbackMs: number;
   schedule: Schedule;
 }
 
+/** @internal */
 export interface PresenceState {
   mounted: boolean;
   phase: PresencePhase;
   openEpoch: number;
 }
 
+/** @internal */
 export interface PresenceApi {
   /**
    * Reports that the enter or exit animation of `epoch` ended: `entering` becomes `entered`, and
@@ -36,6 +43,7 @@ export interface PresenceApi {
 
 const NOOP = () => {};
 
+/** @internal */
 export function createPresence<Of extends string>(
   of: Of,
   config?: PresenceConfig,

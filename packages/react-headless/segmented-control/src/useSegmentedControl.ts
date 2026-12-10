@@ -88,8 +88,10 @@ export interface UseSegmentedControlItemProps {
   invalid?: boolean;
 }
 
+/** @internal */
 export type UseSegmentedControlReturn = ReturnType<typeof useSegmentedControl>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseSegmentedControlReturn["getItemProps"]>;
 
 export function useSegmentedControl(props: UseSegmentedControlProps) {

@@ -28,9 +28,9 @@ const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
 /**
  * @platform Lynx
  *
- * Differences from web:
- * - Uses Lynx native `<view>` and `bindtap` instead of `asChild` and DOM events.
- * - The web focus ring is not supported.
+ * 웹 대비 차이:
+ * - `asChild`와 DOM 이벤트 대신 Lynx native `<view>`와 `bindtap`을 사용합니다.
+ * - 웹 focus ring은 지원하지 않습니다.
  */
 export interface CalloutRootProps
   extends

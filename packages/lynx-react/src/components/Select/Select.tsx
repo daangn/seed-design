@@ -164,12 +164,12 @@ function useTriggerClassNames() {
 /**
  * @platform Lynx
  *
- * Applies the select recipe to `@seed-design/lynx-react-select`. Root wraps children in a native `view`.
- * Inherits `disabled`, `readOnly`, `invalid`, and `required` from the enclosing Field via `inheritField`.
+ * `@seed-design/lynx-react-select`에 select recipe를 적용합니다. Root는 자식을 native `view`로 감쌉니다.
+ * `disabled`·`readOnly`·`invalid`·`required`를 생략하면 `inheritField`로 감싼 Field의 값을 쓰고, Field 밖이면 `false`입니다.
  *
- * Web-only DOM APIs are intentionally omitted: `asChild`, hidden native select/name/form
- * submission, DOM focus/typeahead/keyboard navigation, and ARIA ids all rely on a browser DOM.
- * Lynx uses native tap, overlay dismissal, `accessibility-*` attributes, and app-owned state.
+ * 웹 전용 DOM API는 의도적으로 제외합니다. `asChild`, hidden native select·name·form 제출,
+ * DOM focus·typeahead·키보드 탐색, ARIA id는 모두 브라우저 DOM에 의존합니다.
+ * Lynx는 native tap, overlay 닫기, `accessibility-*` 속성, 앱이 소유한 상태를 사용합니다.
  */
 export interface SelectRootProps
   extends
@@ -385,7 +385,7 @@ export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProp
 SelectPlaceholder.displayName = "SelectPlaceholder";
 
 export interface SelectPrefixIconProps extends Omit<InternalIconProps, "icon" | "deps"> {
-  /** Displayed on single-select items when `prefixIcon` is omitted. */
+  /** 단일 선택 항목에 `prefixIcon`이 없을 때 표시합니다. */
   fallback?: React.ReactNode;
 }
 
@@ -454,9 +454,9 @@ export interface SelectPositionerProps
     Pick<SelectPositionerPrimitiveProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * Full-screen list layer. Renders as a fixed native `view` inside the Lynx view when `container` is omitted,
- * or as a native overlay covering outside the Lynx view when `container` is set. Without `container`,
- * stacking against siblings is controlled by recipe z-index `99`. Stays mounted while closed.
+ * 화면 전체를 덮는 목록 레이어입니다. `container`가 없으면 Lynx view 안의 고정 native `view`로,
+ * `container`를 지정하면 Lynx view 밖까지 덮는 native overlay로 렌더링합니다. `container`가 없을 때
+ * 같은 화면의 형제 요소와의 순서는 recipe의 z-index `99`가 정합니다. 닫힌 동안에도 mount해 둡니다.
  */
 export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>((props, ref) => {
   const { className, ...positionerProps } = props;
@@ -478,7 +478,7 @@ SelectPositioner.displayName = "SelectPositioner";
 export interface SelectContentProps extends LynxHostProps<"view"> {}
 
 /**
- * Positioned list surface. Place inside `SelectPositioner` with items inside `SelectScrollArea`.
+ * 위치를 계산해 표시하는 목록 표면입니다. `SelectPositioner` 안에 두고, 항목은 `SelectScrollArea` 안에 둡니다.
  */
 export const SelectContent = React.forwardRef<unknown, SelectContentProps>((props, ref) => {
   const { className, ...contentProps } = props;
@@ -506,7 +506,7 @@ SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** Vertically scrolling viewport inside `SelectContent` with separators between groups. */
+/** `SelectContent` 안에서 목록을 세로로 스크롤하는 viewport입니다. 그룹 사이에 구분선을 넣습니다. */
 export interface SelectScrollAreaProps extends LynxHostProps<"scroll-view"> {}
 
 export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>((props, ref) => {
@@ -583,7 +583,7 @@ export interface SelectItemProps extends SelectItemPublicVariantProps, LynxHostP
   value: string;
   label?: React.ReactNode;
   textValue?: string;
-  /** Leading icon for an item; also shown in Trigger's `SelectPrefixIcon` for single selection. */
+  /** 항목 앞 아이콘입니다. 단일 선택이면 Trigger의 `SelectPrefixIcon`에도 표시합니다. */
   prefixIcon?: React.ReactNode;
   disabled?: boolean;
   readOnly?: boolean;

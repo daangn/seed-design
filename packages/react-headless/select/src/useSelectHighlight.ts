@@ -11,6 +11,7 @@ import {
 } from "./dom";
 import type { SelectOpenChangeDetails } from "./useSelect";
 
+/** @internal */
 export interface UseSelectHighlightProps {
   open: boolean;
   interactive: boolean;
@@ -25,6 +26,7 @@ export interface UseSelectHighlightProps {
 // Owns the single highlight shared by keyboard navigation, typeahead and hover,
 // plus the key handling that moves it. Selection itself stays with the root: this
 // hook only calls back into it once a key commits.
+/** @internal */
 export function useSelectHighlight(props: UseSelectHighlightProps) {
   const { open, interactive, multiple, value, floatingContext } = props;
   const { setOpen, setValue, selectValue } = props;

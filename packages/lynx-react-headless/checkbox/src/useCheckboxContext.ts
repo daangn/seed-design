@@ -8,8 +8,8 @@ const CheckboxContext = createContext<UseCheckboxContext | null>(null);
 export const CheckboxProvider: Provider<UseCheckboxContext | null> = CheckboxContext.Provider;
 
 /**
- * Reads the `useCheckbox` result provided by `CheckboxRoot` in descendant elements.
- * Returns `null` outside the Provider when `strict: false`.
+ * `CheckboxRoot`가 내려준 `useCheckbox` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useCheckboxContext<T extends boolean | undefined = true>({
   strict = true,

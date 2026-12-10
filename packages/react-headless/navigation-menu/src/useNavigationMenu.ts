@@ -32,9 +32,15 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 
 const MIN_HEIGHT = 200;
 
-/** Default open delay (ms) for the `NavigationMenuProvider` delay group. */
+/**
+ * Default open delay (ms) for the `NavigationMenuProvider` delay group.
+ * @internal
+ */
 export const DEFAULT_OPEN_DELAY = 200;
-/** Default close delay (ms) for the `NavigationMenuProvider` delay group. */
+/**
+ * Default close delay (ms) for the `NavigationMenuProvider` delay group.
+ * @internal
+ */
 export const DEFAULT_CLOSE_DELAY = 100;
 
 interface UseNavigationMenuStateProps {
@@ -48,21 +54,21 @@ interface UseNavigationMenuStateProps {
 
 export interface UseNavigationMenuProps extends UseNavigationMenuStateProps {
   /**
-   * Default Floating UI placement for every item's flyout. Each item can
-   * override it via its own `placement`.
+   * 모든 항목 flyout의 기본 Floating UI 배치 위치입니다. 각 항목은 자신의 `placement`로
+   * 덮어쓸 수 있습니다.
    * @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Delay in ms before a hovered trigger opens. Skipped (0ms) while another
-   * item is already open, so moving between siblings feels instant.
+   * hover한 트리거가 열리기까지의 지연 시간(ms)입니다. 다른 항목이 이미 열려 있으면 지연 없이(0ms)
+   * 열리므로 형제 항목 사이를 바로 이동할 수 있습니다.
    * @default 200
    */
   openDelay?: number;
 
   /**
-   * Delay in ms before an item closes after the pointer leaves.
+   * 포인터가 벗어난 뒤 항목이 닫히기까지의 지연 시간(ms)입니다.
    * @default 100
    */
   closeDelay?: number;
@@ -106,31 +112,30 @@ export function useNavigationMenu({
 
 export interface UseNavigationMenuRootProps {
   /**
-   * Identifies this menu within the shared open state. Must be unique per Provider.
+   * 공유 열림 상태에서 이 메뉴를 식별하는 값입니다. Provider 안에서 고유해야 합니다.
    */
   value: string;
   disabled?: boolean;
 
   /**
-   * Floating UI placement. Defaults to the Provider's `placement`.
+   * Floating UI의 배치 위치입니다. 생략하면 Provider의 `placement`를 사용합니다.
    */
   placement?: Placement;
 
   /**
-   * Distance between trigger and flyout.
+   * 트리거와 flyout 사이의 거리입니다.
    * @default 8
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges. On an edge with a safe-area inset, it is added
-   * to the inset.
+   * 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는 inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
@@ -407,6 +412,7 @@ export function useNavigationMenuRoot(
   };
 }
 
+/** @internal */
 export type UseNavigationMenuGroupReturn = ReturnType<typeof useNavigationMenuGroup>;
 
 // A group advertises aria-labelledby only while its label is actually rendered.
@@ -415,6 +421,7 @@ export type UseNavigationMenuGroupReturn = ReturnType<typeof useNavigationMenuGr
 // render-order ids needed. Each group owns its own id and presence flag, so
 // conditionally rendering or reordering groups can never make one group inherit
 // another's label reference.
+/** @internal */
 export function useNavigationMenuGroup() {
   const id = useId();
   const labelId = `navigation-menu-group:${id}:label`;

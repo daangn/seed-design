@@ -1,6 +1,7 @@
 import { useMemo, type Ref } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
 
+/** @internal */
 export interface NodeRefObject {
   current: NodesRef | null;
 }
@@ -8,6 +9,7 @@ export interface NodeRefObject {
 /**
  * Connects both the internal ref read by the avoidance engine and the consumer ref. Without a
  * consumer ref, uses the internal ref as is.
+ * @internal
  */
 export function useComposedNodeRef(
   internalRef: NodeRefObject,

@@ -1,6 +1,7 @@
 import { createToggle } from "./behaviors";
 import { primitive } from "./compose";
 
+/** @internal */
 export interface SwitchPrimitiveOptions {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -10,10 +11,12 @@ export interface SwitchPrimitiveOptions {
   required?: boolean;
 }
 
+/** @internal */
 export interface SwitchPrimitiveState {
   checked: boolean;
 }
 
+/** @internal */
 export interface SwitchSlotState {
   checked: boolean;
   disabled: boolean;
@@ -31,6 +34,7 @@ const slotState = (
   required: options.required ?? false,
 });
 
+/** @internal */
 export const switchPrimitive = primitive<SwitchPrimitiveOptions>("switch")
   .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))
   .define({

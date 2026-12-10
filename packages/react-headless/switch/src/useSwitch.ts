@@ -66,6 +66,7 @@ export interface UseSwitchProps extends UseSwitchStateProps {
   required?: boolean;
 }
 
+/** @internal */
 export type UseSwitchReturn = ReturnType<typeof useSwitch>;
 
 export function useSwitch(props: UseSwitchProps) {

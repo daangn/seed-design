@@ -9,8 +9,8 @@ export const RadioGroupItemProvider: Provider<UseRadioGroupItemContext | null> =
   RadioGroupItemContext.Provider;
 
 /**
- * Reads the `useRadioGroupItem` result provided by `RadioGroupItem`.
- * Returns `null` outside a Provider when `strict` is `false`.
+ * `RadioGroupItem`이 내려준 `useRadioGroupItem` 결과를 하위 요소에서 읽습니다.
+ * `strict: false`이면 Provider 밖에서 `null`을 반환합니다.
  */
 export function useRadioGroupItemContext<T extends boolean | undefined = true>({
   strict = true,

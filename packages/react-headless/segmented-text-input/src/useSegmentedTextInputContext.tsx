@@ -5,6 +5,7 @@ export interface UseSegmentedTextInputContext extends UseSegmentedTextInputRetur
 
 const SegmentedTextInputContext = createContext<UseSegmentedTextInputContext | null>(null);
 
+/** @internal */
 export const SegmentedTextInputProvider = SegmentedTextInputContext.Provider;
 
 export function useSegmentedTextInputContext<T extends boolean | undefined = true>({

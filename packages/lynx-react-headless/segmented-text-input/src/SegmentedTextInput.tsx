@@ -16,8 +16,8 @@ export interface SegmentedTextInputRootProps
   extends UseSegmentedTextInputProps, Omit<ViewProps, keyof UseSegmentedTextInputProps> {}
 
 /**
- * Unstyled native `<view>` that provides SegmentedTextInput state to descendant segments.
- * The forwarded ref and `useSegmentedTextInputContext().rootRef` point to the same node.
+ * 스타일 없이 SegmentedTextInput 상태를 하위 Segment에 제공하는 native `<view>`입니다.
+ * 전달한 ref와 `useSegmentedTextInputContext().rootRef`가 같은 node를 가리킵니다.
  */
 export const SegmentedTextInputRoot = React.forwardRef<NodesRef, SegmentedTextInputRootProps>(
   (props, forwardedRef) => {
@@ -75,8 +75,8 @@ export interface SegmentedTextInputSegmentProps
     Omit<NativeInputProps, keyof UseSegmentedTextInputSegmentInputProps | "ref"> {}
 
 /**
- * Unstyled input segment that renders one native `<input>` per segment.
- * When `readOnly`, renders the value (or `placeholder` when empty) as `<text>`, masking characters with `•` when `masked`.
+ * 무스타일 입력 Segment입니다. Segment마다 native `<input>` 하나를 렌더링합니다.
+ * `readOnly`이면 값(비어 있으면 `placeholder`)을 `<text>`로 렌더링하고, `masked`이면 값을 `•`로 가립니다.
  */
 export const SegmentedTextInputSegment = React.forwardRef<NodesRef, SegmentedTextInputSegmentProps>(
   (props, ref) => {

@@ -2,11 +2,11 @@ import { radio as vars, radiomark as radiomarkVars } from "../vars/component";
 import { defineSlotRecipe } from "../utils/define";
 
 /**
- * Lynx radio wrapper recipe.
+ * Lynx-전용 radio wrapper recipe.
  *
- * Root stays top-aligned, and the mark and label are centered within each size's touch area by
- * margin, so a label that wraps to several lines does not pull the radiomark down to the middle of
- * the whole label.
+ * root 는 top-align 하고, mark 와 label 은 각 size 의 터치 영역 안에서 margin 으로
+ * 수직 보정한다. 긴 label 이 2줄 이상으로 래핑되어도 radiomark 가 전체 label
+ * 높이의 가운데로 내려가지 않는다.
  */
 const radioRecipe = defineSlotRecipe({
   name: "radio",

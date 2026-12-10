@@ -5,6 +5,7 @@ export interface UseProgressCircleContext extends UseProgressCircleReturn {}
 
 const ProgressCircleContext = createContext<UseProgressCircleContext | null>(null);
 
+/** @internal */
 export const ProgressCircleProvider = ProgressCircleContext.Provider;
 
 export function useProgressCircleContext<T extends boolean | undefined = true>({

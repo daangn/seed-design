@@ -1,6 +1,6 @@
 import { createContext, type Context } from "@lynx-js/react";
 
-/** Motion intensity preferred by the host. `"reduced"` disables Scale Feedback. */
+/** 호스트가 선호하는 모션 강도. `"reduced"`이면 Scale Feedback을 끈다. */
 export type PreferredMotion = "default" | "reduced";
 
 /**

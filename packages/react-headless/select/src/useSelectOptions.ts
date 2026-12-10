@@ -3,13 +3,12 @@ import type * as React from "react";
 
 export interface OptionEntry {
   /**
-   * Rich display node. Rendered in the option row only — never by the trigger's
-   * default display, which would drop the node's own layout into a slot sized for
-   * a single line of text. `formatValue` still receives it for callers that want
-   * it there anyway.
+   * 옵션 행에만 렌더링하는 표시 노드입니다. 트리거의 기본 표시는 한 줄 텍스트 크기의 슬롯이라
+   * 노드의 레이아웃을 유지할 수 없으므로 사용하지 않습니다. 그래도 트리거에 노드를 보여주려는
+   * 경우를 위해 `formatValue`에는 전달됩니다.
    */
   label: React.ReactNode;
-  /** Plain string identity, used for the trigger display and the hidden `<option>` text. */
+  /** 트리거 표시와 숨겨진 `<option>` 텍스트에 쓰는 문자열 값입니다. */
   textValue: string;
   icon?: React.ReactNode;
 }
@@ -17,9 +16,9 @@ export interface OptionEntry {
 export interface SelectedItem extends OptionEntry {
   value: string;
   /**
-   * False while no rendered option matches `value` — either the option has not
-   * registered yet, or it unmounted while selected. Display paths must skip
-   * unresolved entries; `label` is `null` and `textValue` is `""` on those.
+   * `value`와 일치하는 렌더링된 옵션이 없으면 `false`입니다. 옵션이 아직 등록되지 않았거나
+   * 선택된 채로 언마운트된 경우입니다. 표시할 때는 이런 항목을 건너뛰어야 하며, 이때 `label`은
+   * `null`, `textValue`는 `""`입니다.
    */
   resolved: boolean;
 }
@@ -41,9 +40,8 @@ export interface UseSelectOptionsProps {
   value: string[];
   multiple: boolean;
   /**
-   * Custom trigger value rendering; overrides the default `textValue` join. Also
-   * the way to put an option's `label` node in the trigger, which the default
-   * deliberately never does.
+   * 트리거 값을 직접 렌더링합니다. 기본 동작인 `textValue` 이어 붙이기를 대체합니다. 기본
+   * 동작은 옵션의 `label` 노드를 트리거에 넣지 않으므로, 넣으려면 이 함수를 사용합니다.
    */
   formatValue?: (items: SelectedItem[]) => React.ReactNode;
 }

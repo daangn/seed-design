@@ -65,7 +65,7 @@ function useAppBarMainClassNames(consumer: string): AppBarMainClassNames {
 }
 
 /**
- * Side on which icon and text buttons compensate for bleed: `leading` is left, `trailing` is right, `both` is both sides.
+ * 아이콘·텍스트 버튼의 bleed 보정 방향. `leading`은 왼쪽, `trailing`은 오른쪽, `both`는 양쪽.
  */
 export type AppBarEdge = "leading" | "trailing" | "both";
 
@@ -293,8 +293,8 @@ AppBarSubtitle.displayName = "AppBarSubtitle";
 export interface AppBarIconButtonProps extends LynxHostProps<"view"> {
   icon?: React.ReactElement<LynxIconElementProps>;
   /**
-   * Compensates automatically on the matching side when the button is the first or last child of its slot, and on both sides when it is the only child.
-   * An explicit value overrides the side detected by `AppBarLeft` / `AppBarRight`.
+   * 슬롯의 첫·마지막 자식이 아이콘 버튼이면 해당 방향을, 유일한 자식이면 양쪽을 자동 보정한다.
+   * 명시하면 `AppBarLeft` / `AppBarRight`에서 감지한 자동 보정 방향을 덮어쓴다.
    */
   edge?: AppBarEdge;
 }
@@ -354,14 +354,14 @@ AppBarIconButton.displayName = "AppBarIconButton";
 
 export interface AppBarTextButtonProps extends LynxHostProps<"view"> {
   /**
-   * Blocks tap handlers (`bindtap`, `catchtap`, and their capture and main-thread variants) and press feedback, and applies the disabled color.
-   * Announces `"disabled"` unless `accessibility-traits` is given.
+   * tap 핸들러(`bindtap`·`catchtap`과 capture·main-thread 변형)와 눌림 피드백을 막고 비활성 색상을 적용한다.
+   * `accessibility-traits`를 따로 주지 않으면 `"disabled"`로 알린다.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Compensates automatically on the matching side when the button is the first or last child of its slot, and on both sides when it is the only child.
-   * An explicit value overrides the side detected by `AppBarLeft` / `AppBarRight`.
+   * 슬롯의 첫·마지막 자식이 텍스트 버튼이면 해당 방향을, 유일한 자식이면 양쪽을 자동 보정한다.
+   * 명시하면 `AppBarLeft` / `AppBarRight`에서 감지한 자동 보정 방향을 덮어쓴다.
    */
   edge?: AppBarEdge;
 }

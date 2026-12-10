@@ -1,6 +1,9 @@
 import type { CSSProperties, IntrinsicElements } from "@lynx-js/types";
 
-/** Applies user values after the base geometry for both native object and string styles. */
+/**
+ * Applies user values after the base geometry for both native object and string styles.
+ * @internal
+ */
 export function mergeStyle(
   defaults: CSSProperties,
   style: IntrinsicElements["view"]["style"],

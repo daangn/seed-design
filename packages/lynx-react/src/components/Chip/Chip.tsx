@@ -132,9 +132,9 @@ ChipRootView.displayName = "ChipRootView";
 /**
  * @platform Lynx
  *
- * Unsupported compared to web:
- * - HTML button attributes and native form submission
- * - keyboard focus / focusVisible
+ * 웹 대비 미지원 기능:
+ * - HTML button 속성 및 native form 제출
+ * - 키보드 focus / focusVisible
  * - `asChild`
  */
 export interface ChipButtonProps
@@ -231,13 +231,12 @@ ChipButton.displayName = "ChipButton";
 /**
  * @platform Lynx
  *
- * Composes the chip recipe on top of the checked state, press, and accessibility from
- * `@seed-design/lynx-react-checkbox`.
+ * `@seed-design/lynx-react-checkbox`의 선택 상태·press·접근성 위에 chip recipe를 조립한다.
  *
- * Unsupported compared to web:
- * - HiddenInput / inputProps / name / value: Lynx has no HTML form submission model
- * - raw DOM `onChange`: replaced by `onCheckedChange`
- * - `indeterminate`: the chip recipe has no partially checked appearance
+ * 웹 대비 미지원 기능:
+ * - HiddenInput / inputProps / name / value: Lynx에 HTML form 제출 모델이 없음
+ * - raw DOM `onChange`: `onCheckedChange`로 대체
+ * - `indeterminate`: chip recipe에 일부 선택 외형이 없음
  */
 export interface ChipToggleProps
   extends
@@ -332,12 +331,12 @@ ChipToggle.displayName = "ChipToggle";
 /**
  * @platform Lynx
  *
- * Root from `@seed-design/lynx-react-radio-group`. Provides the single selected value and
- * `radiogroup` accessibility semantics, with no styles.
+ * `@seed-design/lynx-react-radio-group`의 Root입니다. 단일 선택 값과 `radiogroup` 접근성 의미를
+ * 제공하고 스타일은 갖지 않습니다.
  *
- * Unsupported compared to web:
- * - name / form / required: Lynx has no HTML form submission model
- * - `invalid`: the chip recipe has no error appearance
+ * 웹 대비 미지원 기능:
+ * - name / form / required: Lynx에 HTML form 제출 모델이 없음
+ * - `invalid`: chip recipe에 오류 외형이 없음
  */
 export interface ChipRadioRootProps
   extends
@@ -362,12 +361,12 @@ ChipRadioRoot.displayName = "ChipRadioRoot";
 /**
  * @platform Lynx
  *
- * Composes the chip recipe on top of the Item selection, press, and accessibility from
- * `@seed-design/lynx-react-radio-group`. Render only inside `Chip.RadioRoot`.
+ * `@seed-design/lynx-react-radio-group`의 Item 선택·press·접근성 위에 chip recipe를 조립한다.
+ * `Chip.RadioRoot` 안에서만 렌더링합니다.
  *
- * Unsupported compared to web:
- * - HiddenInput / inputProps: Lynx has no HTML form submission model
- * - raw DOM `onChange`: replaced by `onValueChange` on `Chip.RadioRoot`
+ * 웹 대비 미지원 기능:
+ * - HiddenInput / inputProps: Lynx에 HTML form 제출 모델이 없음
+ * - raw DOM `onChange`: `Chip.RadioRoot`의 `onValueChange`로 대체
  */
 export interface ChipRadioItemProps extends ChipButtonProps {
   value: string;

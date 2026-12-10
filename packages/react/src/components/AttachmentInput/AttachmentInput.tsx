@@ -17,6 +17,7 @@ import { inheritField } from "@seed-design/headless-core";
 import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
 
+/** @internal */
 export const { withProvider, withContext } = createSlotRecipeContext(attachmentInput);
 
 const withStateProps = createWithStateProps([useFileUploadContext]);

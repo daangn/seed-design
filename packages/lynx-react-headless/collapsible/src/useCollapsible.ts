@@ -52,9 +52,10 @@ function getDevicePixel(): number {
 }
 
 /**
- * Android는 요소 가장자리를 기기 픽셀로 반올림해, 같은 내용도 위치의 소수 부분에 따라 1px 낮게 측정된다.
- * 이 값을 따르면 바깥 높이가 줄고 위치가 바뀌어 다시 1px 높게 측정되는 반복이 생기므로,
- * 1px 이내로 줄어든 측정은 버리고 큰 값을 유지한다.
+ * Android rounds element edges to device pixels, so the same content can measure 1px shorter
+ * depending on the fractional part of its position. Following that value shrinks the outer height and
+ * shifts the position, which then measures 1px taller again in a loop, so measurements that shrink by
+ * 1px or less are discarded and the larger value is kept.
  */
 function nextContentHeight(current: number | null, measured: number): number | null {
   if (current === null || measured > current) return measured;
