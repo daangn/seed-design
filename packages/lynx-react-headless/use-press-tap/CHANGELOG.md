@@ -1,5 +1,12 @@
 # @seed-design/lynx-react-use-press-tap
 
+## 1.0.3
+
+### Patch Changes
+
+- 494760c: - `@seed-design/lynx-react-create-parts`: Add internal Lynx adapter (`createLynxParts`) connecting `@seed-design/headless-core` primitives to Lynx headless packages.
+  - `@seed-design/lynx-react-use-press-tap`: Add `trackPressed` option to opt out of `pressed` state updates on touch when press feedback is not needed.
+
 ## 1.0.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @seed-design/dom-utils
 
+## 2.2.0
+
+### Minor Changes
+
+- d825769: safe area inset을 읽고 변화를 구독하는 `safeAreaInsetStyle`, `readSafeAreaInsets`, `observeSafeAreaInsets`를 추가합니다.
+
 ## 2.1.0
 
 ### Minor Changes
