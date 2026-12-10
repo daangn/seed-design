@@ -1,23 +1,29 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { collapsiblePrimitive, createPresence } from "@seed-design/headless-core";
+import { usePrimitive } from "@seed-design/react-use-primitive";
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import * as dom from "./dom";
+
+type SetStateFn<T> = Dispatch<SetStateAction<T>>;
+
+const reactCollapsiblePrimitive = collapsiblePrimitive
+  .extend("react-collapsible")
+  .use(createPresence("open"))
+  .define({ api: ({ presence }) => ({ settle: presence.settle }) });
 
 export interface UseCollapsibleStateProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-}
-
-export function useCollapsibleState(props: UseCollapsibleStateProps) {
-  const [open, setOpen] = useControllableState({
-    prop: props.open,
-    defaultProp: props.defaultOpen ?? false,
-    onChange: props.onOpenChange,
-  });
-
-  return useMemo(() => ({ open, setOpen }), [open, setOpen]);
 }
 
 export interface UseCollapsibleProps extends UseCollapsibleStateProps {
@@ -27,26 +33,40 @@ export interface UseCollapsibleProps extends UseCollapsibleStateProps {
 export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>;
 
 export function useCollapsible(props: UseCollapsibleProps) {
-  const { open, setOpen } = useCollapsibleState(props);
   const { disabled } = props;
+
+  const { state, api, instance } = usePrimitive(reactCollapsiblePrimitive, {
+    open: props.open,
+    defaultOpen: props.defaultOpen,
+    onOpenChange: props.onOpenChange,
+    disabled,
+  });
+
+  const { open, mounted, openEpoch } = state;
+
+  const setOpen = useCallback<SetStateFn<boolean>>(
+    (next) => {
+      api.setOpen(typeof next === "function" ? next(instance.get().open) : next);
+    },
+    [api, instance],
+  );
 
   const id = useId();
   const contentId = dom.getContentId(id);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | undefined>(undefined);
-  const [visible, setVisible] = useState(open);
 
-  const hidden = !open && !visible;
+  const hidden = !mounted;
 
   useLayoutEffect(() => {
     if (!contentRef.current) return;
 
     const updateHeight = () => {
       if (!contentRef.current) return;
-      // 조상이 `display: none`이면 높이가 0으로 측정된다. 그대로 쓰면 다시 보일 때 0에서 transition된다.
-      // 닫힌 content는 스스로 `hidden`이라 늘 렌더되지 않는데, 이때 기록한 0이 다음에 열 때 transition의
-      // 시작값이 된다. 건너뛰면 높이가 `auto`로 남아 열 때 transition 없이 펼쳐진다.
+      // An ancestor with `display: none` measures 0. Closed content is `hidden` and never rendered, so
+      // a recorded 0 would become the start of the next opening transition. Skipping leaves the
+      // height `auto`, which would expand without a transition.
       if (open && contentRef.current.getClientRects().length === 0) return;
 
       setHeight(contentRef.current.scrollHeight);
@@ -58,13 +78,6 @@ export function useCollapsible(props: UseCollapsibleProps) {
     observer.observe(contentRef.current);
 
     return () => observer.disconnect();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    // When expanded, immediately show to allow transition
-    setVisible(true);
   }, [open]);
 
   const panelHeight = open ? `${height}px` : "0px";
@@ -95,9 +108,8 @@ export function useCollapsible(props: UseCollapsibleProps) {
       triggerHandlers: elementProps({
         onClick: (event) => {
           if (event.defaultPrevented) return;
-          if (disabled) return;
 
-          setOpen((prev) => !prev);
+          api.toggle();
         },
       }),
 
@@ -112,7 +124,7 @@ export function useCollapsible(props: UseCollapsibleProps) {
           if (event.propertyName !== "height") return;
           if (open) return;
 
-          setVisible(false);
+          api.settle(openEpoch);
         },
       }),
 
@@ -120,6 +132,6 @@ export function useCollapsible(props: UseCollapsibleProps) {
         content: contentRef,
       },
     }),
-    [open, setOpen, disabled, stateProps, contentId, hidden, height, panelHeight],
+    [open, setOpen, disabled, api, stateProps, contentId, hidden, height, panelHeight, openEpoch],
   );
 }

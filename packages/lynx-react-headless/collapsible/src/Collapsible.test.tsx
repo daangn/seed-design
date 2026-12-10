@@ -76,7 +76,7 @@ describe("Collapsible", () => {
     expect(node(".content")).toHaveStyle({ height: "0px" });
   });
 
-  it("reports controlled changes without opening until the parent applies them", () => {
+  it("reports controlled changes without opening until the parent applies them", async () => {
     const onOpenChange = rs.fn();
     function Parent() {
       const [open, setOpen] = useState(false);
@@ -95,6 +95,8 @@ describe("Collapsible", () => {
     fireEvent.tap(node(".trigger"));
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     expect(node(".content")).toHaveStyle({ height: "0px" });
+    // A rejected controlled change stays pending until the end of the tick.
+    await act(async () => {});
 
     fireEvent.tap(node(".trigger"));
     expect(onOpenChange).toHaveBeenCalledTimes(2);

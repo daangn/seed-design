@@ -31,6 +31,7 @@ export const CollapsibleRoot = forwardRef<HTMLDivElement, CollapsibleRootProps>(
     </CollapsibleProvider>
   );
 });
+
 CollapsibleRoot.displayName = "CollapsibleRoot";
 
 export interface CollapsibleTriggerProps
@@ -48,6 +49,7 @@ export const CollapsibleTrigger = forwardRef<HTMLButtonElement, CollapsibleTrigg
     );
   },
 );
+
 CollapsibleTrigger.displayName = "CollapsibleTrigger";
 
 export interface CollapsibleContentProps
@@ -65,4 +67,5 @@ export const CollapsibleContent = forwardRef<HTMLDivElement, CollapsibleContentP
     );
   },
 );
+
 CollapsibleContent.displayName = "CollapsibleContent";
