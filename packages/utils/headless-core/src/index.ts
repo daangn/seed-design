@@ -153,6 +153,17 @@ export {
 } from "./popover";
 
 export {
+  createSheetPrimitive,
+  sheetDismissPolicy,
+  sheetDismissReasons,
+  sheetPrimitive,
+  type SheetOpenChangeDetails,
+  type SheetOpenChangeReason,
+  type SheetPrimitiveOptions,
+  type SheetPrimitiveState,
+} from "./sheet";
+
+export {
   getTimePickerDisplayHour,
   getTimePickerMinuteValues,
   getTimePickerPeriod,

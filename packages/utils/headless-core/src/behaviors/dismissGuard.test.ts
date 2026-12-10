@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { menuDismissReasons } from "../menu";
 import { popoverDismissReasons } from "../popover";
 import { selectDismissReasons } from "../select";
+import { sheetDismissReasons } from "../sheet";
 import { dismissGuard, type DismissReason } from "./dismissGuard";
 
 describe("dismissGuard", () => {
@@ -211,6 +212,16 @@ describe("public dismiss reason mapping", () => {
     expect(popoverDismissReasons).toEqual(
       PUBLIC_DISMISS_REASONS["React Popover"]!.reasons as typeof popoverDismissReasons,
     );
+  });
+
+  it("matches the table sheetPrimitive judges with on both platforms", () => {
+    const { handleClickOnLastSnapPoint: _, ...drawerReasons } =
+      PUBLIC_DISMISS_REASONS["React Drawer"]!.reasons;
+
+    expect(sheetDismissReasons).toEqual({
+      ...drawerReasons,
+      ...PUBLIC_DISMISS_REASONS["Lynx BottomSheet"]!.reasons,
+    } as typeof sheetDismissReasons);
   });
 
   it("matches the table menuPrimitive judges with on both platforms", () => {

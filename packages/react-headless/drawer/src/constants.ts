@@ -1,5 +1,6 @@
 /**
  * TODO: move to recipe
+ * @internal
  */
 export const TRANSITIONS = {
   ENTER_DURATION: 0.3, // $duration.d6
@@ -18,6 +19,7 @@ export const TRANSITIONS = {
  * reposition logic also reads this value to configure its synchronized WAAPI timing.
  *
  * The fallback keeps the declaration valid for consumers that don't define the property.
+ * @internal
  */
 export const DEFAULT_KEYBOARD_TRANSITION = `bottom ${TRANSITIONS.ENTER_DURATION}s ${TRANSITIONS.CONTENT_ENTER_TIMING_FUNCTION}`;
 export const KEYBOARD_TRANSITION = `var(--drawer-keyboard-transition, ${DEFAULT_KEYBOARD_TRANSITION})`;

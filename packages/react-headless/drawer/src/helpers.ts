@@ -98,15 +98,20 @@ export function getTranslate(element: HTMLElement, direction: DrawerDirection): 
   if (!element) {
     return null;
   }
+
   const style = window.getComputedStyle(element);
+
   const transform =
     // @ts-ignore
     style.transform || style.webkitTransform || style.mozTransform;
+
   let mat = transform.match(/^matrix3d\((.+)\)$/);
+
   if (mat) {
     // https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/matrix3d
     return Number.parseFloat(mat[1].split(", ")[isVertical(direction) ? 13 : 12]);
   }
+
   // https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/matrix
   mat = transform.match(/^matrix\((.+)\)$/);
   return mat ? Number.parseFloat(mat[1].split(", ")[isVertical(direction) ? 5 : 4]) : null;
@@ -132,6 +137,7 @@ export function assignStyle(
 
 /**
  * Receives functions as arguments and returns a new function that calls all.
+ * @internal
  */
 export function chain<T>(...fns: T[]) {
   return (...args: T extends AnyFunction ? Parameters<T> : never) => {

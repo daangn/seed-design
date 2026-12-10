@@ -31,6 +31,7 @@ export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>((
   const api = useDrawerContext();
   return <Primitive.button ref={ref} {...mergeProps(api.triggerProps, props)} />;
 });
+
 DrawerTrigger.displayName = "DrawerTrigger";
 
 export interface DrawerPositionerProps
@@ -40,6 +41,7 @@ export const DrawerPositioner = forwardRef<HTMLDivElement, DrawerPositionerProps
   const api = useDrawerContext();
   return <Primitive.div ref={ref} {...mergeProps(api.positionerProps, props)} />;
 });
+
 DrawerPositioner.displayName = "DrawerPositioner";
 
 export interface DrawerBackdropProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -57,6 +59,7 @@ export const DrawerBackdrop = forwardRef<HTMLDivElement, DrawerBackdropProps>((p
     lazyMount,
     unmountOnExit,
   } = useDrawerContext();
+
   const composedRef = composeRefs(ref, overlayRef);
   const hasSnapPoints = snapPoints && snapPoints.length > 0;
   const onMouseUp = useCallbackRef((event: React.PointerEvent<HTMLDivElement>) => onRelease(event));
@@ -80,6 +83,7 @@ export const DrawerBackdrop = forwardRef<HTMLDivElement, DrawerBackdropProps>((p
     </Presence>
   );
 });
+
 DrawerBackdrop.displayName = "DrawerBackdrop";
 
 export interface DrawerContentProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -151,11 +155,13 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
 
     if (dir === "left" || dir === "right") {
       const isReverseDirection = delta.x * dFactor < 0;
+
       if (!isReverseDirection && deltaX >= 0 && deltaX <= threshold) {
         return isDeltaX;
       }
     } else {
       const isReverseDirection = delta.y * dFactor < 0;
+
       if (!isReverseDirection && deltaY >= 0 && deltaY <= threshold) {
         return !isDeltaX;
       }
@@ -280,9 +286,11 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
               const isBeyondThreshold =
                 Math.abs(xPosition) > swipeStartThreshold ||
                 Math.abs(yPosition) > swipeStartThreshold;
+
               if (isBeyondThreshold) draggedRef.current = true;
 
               const isAllowedToSwipe = isDeltaInDirection(delta, direction, swipeStartThreshold);
+
               if (isAllowedToSwipe) onDrag(event);
               else if (isBeyondThreshold) {
                 pointerStartRef.current = null;
@@ -300,12 +308,14 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
             }}
             onContextMenu={(event) => {
               restProps.onContextMenu?.(event);
+
               if (lastKnownPointerEventRef.current) {
                 handleOnPointerUp(lastKnownPointerEventRef.current);
               }
             }}
             onClickCapture={(event) => {
               restProps.onClickCapture?.(event);
+
               // Swallow the click that follows a drag so dragging the sheet (e.g. a
               // swipe-to-dismiss started on an item) doesn't also activate that item.
               // A plain tap leaves draggedRef false and clicks normally.
@@ -321,6 +331,7 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
     </Presence>
   );
 });
+
 DrawerContent.displayName = "DrawerContent";
 
 export interface DrawerTitleProps
@@ -330,6 +341,7 @@ export const DrawerTitle = forwardRef<HTMLHeadingElement, DrawerTitleProps>((pro
   const api = useDrawerContext();
   return <Primitive.h2 ref={ref} {...mergeProps(api.titleProps, props)} />;
 });
+
 DrawerTitle.displayName = "DrawerTitle";
 
 export interface DrawerDescriptionProps
@@ -341,6 +353,7 @@ export const DrawerDescription = forwardRef<HTMLParagraphElement, DrawerDescript
     return <Primitive.p ref={ref} {...mergeProps(api.descriptionProps, props)} />;
   },
 );
+
 DrawerDescription.displayName = "DrawerDescription";
 
 export interface DrawerHeaderProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -349,6 +362,7 @@ export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>((props
   const api = useDrawerContext();
   return <Primitive.div ref={ref} {...mergeProps(api.headerProps, props)} />;
 });
+
 DrawerHeader.displayName = "DrawerHeader";
 
 export interface DrawerCloseButtonProps
@@ -370,6 +384,7 @@ const DOUBLE_TAP_TIMEOUT = 120;
 
 export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props, ref) => {
   const { preventCycle = false, children, ...rest } = props;
+
   const {
     closeDrawer,
     isDragging,
@@ -393,6 +408,7 @@ export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props
       handleCancelInteraction();
       return;
     }
+
     window.setTimeout(() => {
       handleCycleSnapPoints(event);
     }, DOUBLE_TAP_TIMEOUT);
@@ -404,20 +420,20 @@ export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props
       handleCancelInteraction();
       return;
     }
+
     // Make sure to clear the timeout id if the user releases the handle before the cancel timeout
     handleCancelInteraction();
 
-    if (!snapPoints || snapPoints.length === 0) {
-      if (!dismissible) {
+    const isLastSnapPoint =
+      !snapPoints ||
+      snapPoints.length === 0 ||
+      activeSnapPoint === snapPoints[snapPoints.length - 1];
+
+    if (isLastSnapPoint) {
+      if (dismissible) {
         closeDrawer(false, { reason: "handleClickOnLastSnapPoint", event: event.nativeEvent });
       }
-      return;
-    }
 
-    const isLastSnapPoint = activeSnapPoint === snapPoints[snapPoints.length - 1];
-
-    if (isLastSnapPoint && dismissible) {
-      closeDrawer(false, { reason: "handleClickOnLastSnapPoint", event: event.nativeEvent });
       return;
     }
 
@@ -438,6 +454,7 @@ export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props
     if (closeTimeoutIdRef.current) {
       window.clearTimeout(closeTimeoutIdRef.current);
     }
+
     shouldCancelInteractionRef.current = false;
   }
 
@@ -466,4 +483,5 @@ export const DrawerHandle = forwardRef<HTMLDivElement, DrawerHandleProps>((props
     </Primitive.div>
   );
 });
+
 DrawerHandle.displayName = "DrawerHandle";

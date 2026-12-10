@@ -388,6 +388,7 @@ export default defineConfig({
           "packages/react/src/components/Select/**",
           "packages/react/src/components/Slider/**",
           "packages/react-headless/collapsible/**",
+          "packages/react-headless/drawer/**",
           "packages/react-headless/menu/**",
           "packages/react-headless/navigation-menu/**",
           "packages/react-headless/select/**",
