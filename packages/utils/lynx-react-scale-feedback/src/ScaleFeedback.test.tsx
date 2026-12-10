@@ -11,9 +11,11 @@ beforeEach(() => {
   const systemInfo = mainThread["SystemInfo"];
   const { __GetParent, __GetTag } = mainThread;
   mainThread["SystemInfo"] = { ...systemInfo, lynxSdkVersion: "3.6" };
-  // 테스트 환경에는 __GetParent가 없고 __GetTag가 대문자 nodeName을 돌려줘 native처럼 맞춘다.
+  // The test environment lacks __GetParent and __GetTag returns an uppercase nodeName, so match
+  // native behavior.
   mainThread.__GetParent = (element: Element) => element.parentElement;
   mainThread.__GetTag = (element: Element) => element.localName;
+
   return () => {
     mainThread["SystemInfo"] = systemInfo;
     mainThread.__GetParent = __GetParent;
@@ -39,6 +41,7 @@ function Example({
       <view />
     </ScaleFeedback>
   );
+
   return (
     <PreferredMotionContext.Provider value={preferredMotion}>
       <ScaleFeedbackDelayContext.Provider value={delay}>
@@ -63,10 +66,11 @@ async function renderTarget(props: Parameters<typeof Example>[0] = {}) {
     enableMainThread: true,
     enableBackgroundThread: true,
   });
+
   await waitSchedule();
   const root = view.container.children[0] as HTMLElement;
   const target = (props.inScrollView ? root.children[0] : root) as HTMLElement;
-  // touchstart에서 layout 측정이 없으면 computed width·height로 scale을 계산합니다.
+  // Without a layout measurement at touchstart, scale comes from the computed width and height.
   target.style.width = "40px";
   target.style.height = "40px";
   return { ...view, target };
@@ -84,12 +88,14 @@ function lastScale() {
 describe("ScaleFeedback", () => {
   it("forwards the consumer ref and clears it on unmount", async () => {
     const ref = createRef<unknown>();
+
     const { unmount } = render(
       <ScaleFeedback ref={ref}>
         <view />
       </ScaleFeedback>,
       { enableMainThread: true, enableBackgroundThread: true },
     );
+
     await waitSchedule();
 
     expect(ref.current).toBeTruthy();

@@ -23,19 +23,22 @@ export interface MainThreadProgress {
   onChange?: (value: number) => void;
 }
 
-/** 방향 판정 전 손가락이 움직여야 하는 거리(px)입니다. 첫 몇 px의 흔들림으로 가로 스와이프를 가져가지 않습니다. */
+/**
+ * Distance (px) the finger must move before the direction is decided, so jitter in the first few px
+ * does not steal a horizontal swipe.
+ */
 const DIRECTION_SLOP = 10;
 
 type ContactDecision = "pending" | "accepted" | "rejected";
 
 export interface UsePullToRefreshProps {
-  /** 새로고침 준비 기준(px). @default 88 */
+  /** Refresh-ready threshold (px). @default 88 */
   threshold?: number;
-  /** 저항 적용 전 손가락 이동에 곱할 변위 배율. @default 0.75 */
+  /** Displacement multiplier applied to finger movement before resistance. @default 0.75 */
   displacementMultiplier?: number;
   onPtrPullStart?: (context: PullToRefreshContext) => void;
   onPtrPullMove?: (context: PullToRefreshContext) => void;
-  /** 취소·disabled 중단이면 리셋한 context를 받습니다. */
+  /** Receives the reset context when aborted by cancel or disabled. */
   onPtrPullEnd?: (context: PullToRefreshContext) => void;
   onPtrReady?: () => void;
   onPtrRefresh?: () => Promise<void>;
@@ -49,11 +52,12 @@ export interface PullToRefreshIndicatorRenderProps {
   mainThreadProgress: MainThreadRef<MainThreadProgress>;
 }
 
-/** scroll-view와 list의 scroll 계열 이벤트가 공통으로 보내는 `detail.scrollTop`만 사용합니다. */
+/** Uses only `detail.scrollTop`, which scroll-view and list scroll events both send. */
 type ScrollEvent =
   | Parameters<NonNullable<IntrinsicElements["scroll-view"]["bindscroll"]>>[0]
   | Parameters<NonNullable<IntrinsicElements["list"]["bindscroll"]>>[0]
   | Parameters<NonNullable<IntrinsicElements["list"]["bindscrolltoupper"]>>[0];
+
 type LayoutEvent = Parameters<
   NonNullable<IntrinsicElements["view"]["main-thread:bindlayoutchange"]>
 >[0];
@@ -68,9 +72,11 @@ export interface UsePullToRefreshContext {
   mainThreadProgress: MainThreadRef<MainThreadProgress>;
   gesture: NativeGesture;
   resetContact: () => void;
-  /** scroll-view Content용입니다. 경계 이탈을 `scrollTo`로 되돌립니다. */
+  /** For scroll-view Content. Reverts boundary overscroll with `scrollTo`. */
   handleScroll: (event: ScrollEvent) => void;
-  /** list Content용입니다. list에는 `scrollTo`가 없어(Android) `scrollToPosition`으로 되돌립니다. */
+  /**
+   * For list Content. List has no `scrollTo` (Android), so it reverts with `scrollToPosition`.
+   */
   handleListScroll: (event: ScrollEvent) => void;
   handleIndicatorLayout: (event: LayoutEvent) => void;
 }
@@ -86,6 +92,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     onPtrReady,
     onPtrRefresh,
   } = props;
+
   const currentCallbacks = {
     onPtrPullStart,
     onPtrPullMove,
@@ -93,6 +100,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     onPtrReady,
     onPtrRefresh,
   };
+
   const callbacks = React.useRef(currentCallbacks);
   callbacks.current = currentCallbacks;
   const [state, setState] = React.useState<PullToRefreshState>("idle");
@@ -102,9 +110,11 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   const indicatorSize = useMainThreadRef(0);
   const prevented = useMainThreadRef(false);
   const scrollTop = useMainThreadRef(0);
+
   /**
-   * `touching`은 같은 터치에서 native gesture가 다시 begin했는지 가리기 위해 touchstart마다 끄고 첫 update에서 켭니다.
-   * iOS `enableMultiTouch`에서는 touchstart 이벤트가 gesture begin보다 늦게 오므로 begin에서 켜면 바로 꺼집니다.
+   * `touching` tells whether the native gesture began again within the same touch: it is cleared on
+   * every touchstart and set on the first update. With iOS `enableMultiTouch`, the touchstart event
+   * arrives after gesture begin, so setting it on begin would clear it right away.
    */
   const contact = useMainThreadRef<{
     x: number;
@@ -117,8 +127,10 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     decision: "rejected",
     touching: false,
   });
+
   const visual = useMainThreadRef({ displacement: 0, frame: 0, from: 0, target: 0, start: 0 });
   const mainThreadProgress = useMainThreadRef<MainThreadProgress>({ value: 0 });
+
   const currentConfig = {
     threshold,
     displacementMultiplier,
@@ -130,6 +142,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     hasPullEnd: !!onPtrPullEnd,
     hasReady: !!onPtrReady,
   };
+
   const config = useMainThreadRef(currentConfig);
   const gesture = useGesture(NativeGesture);
 
@@ -137,6 +150,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     "main thread";
     visual.current.displacement = displacement;
     contentRef.current?.setStyleProperty("transform", `translateY(${displacement}px)`);
+
     indicatorRef.current?.setStyleProperty(
       "transform",
       `translateY(${Math.min(displacement - (indicatorSize.current || config.current.threshold), 0)}px)`,
@@ -162,6 +176,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     const animation = visual.current;
     const elapsed = Date.now() - animation.start;
     apply(animation.from + (animation.target - animation.from) * ease(elapsed / 300));
+
     if (elapsed >= 300) animation.frame = 0;
     else animation.frame = requestAnimationFrame(frame);
   }
@@ -187,10 +202,11 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   const refresh = React.useCallback(async () => {
     "background only";
+
     try {
       await callbacks.current.onPtrRefresh?.();
     } catch {
-      /* 새로고침 실패도 같은 복귀 전이를 사용합니다. */
+      /* A failed refresh uses the same return transition. */
     } finally {
       runOnMainThread(settle)();
     }
@@ -198,6 +214,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   const notify = React.useCallback((effect: PullEffect) => {
     "background only";
+
     if (effect.type === "start") callbacks.current.onPtrPullStart?.(effect.context);
     else if (effect.type === "move") callbacks.current.onPtrPullMove?.(effect.context);
     else if (effect.type === "end") callbacks.current.onPtrPullEnd?.(effect.context);
@@ -206,6 +223,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   function emit(effects: PullEffect[], previous: PullToRefreshState) {
     "main thread";
+
     for (const effect of effects) {
       if (
         (effect.type === "start" && config.current.hasPullStart) ||
@@ -216,8 +234,10 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
         runOnBackground(notify)(effect);
       }
     }
+
     if (previous !== engine.current.state) runOnBackground(setState)(engine.current.state);
     applyRatio();
+
     for (const effect of effects) {
       if (effect.type === "refresh") runOnBackground(refresh)();
     }
@@ -229,20 +249,25 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     contact.current.touching = false;
   }
 
-  /** 판정 전에 끝난 contact는 같은 터치의 다음 begin에서 판정을 이어가도록 pending으로 둡니다. */
+  /**
+   * A contact that ends before the decision stays pending so the next begin in the same touch
+   * continues the decision.
+   */
   function releaseContact() {
     "main thread";
     if (contact.current.decision === "accepted") contact.current.decision = "rejected";
   }
 
-  /** 수락한 당김 중 native 스크롤이 경계를 벗어났으면 false를 반환합니다. */
+  /** Returns false if native scrolling left the boundary during an accepted pull. */
   function trackScroll(event: ScrollEvent): boolean {
     "main thread";
     const nextScrollTop = event.detail.scrollTop;
+
     if (contact.current.decision === "accepted" && nextScrollTop > 0) {
       scrollTop.current = 0;
       return false;
     }
+
     scrollTop.current = nextScrollTop;
     return true;
   }
@@ -256,6 +281,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   function handleListScroll(event: ScrollEvent) {
     "main thread";
     if (trackScroll(event)) return;
+
     contentRef.current
       ?.invoke("scrollToPosition", { position: 0, alignTo: "top", offset: 0, smooth: false })
       .catch(() => {});
@@ -270,7 +296,9 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   gesture.onBegin((event) => {
     "main thread";
-    // 터치 중에 끝난 NativeGesture는 다음 touchmove에서 다시 begin합니다(iOS에서 관찰). 같은 터치면 처음 contact를 이어갑니다.
+
+    // A NativeGesture that ends mid-touch begins again on the next touchmove (observed on iOS).
+    // Within the same touch, the original contact continues.
     if (event.params.type !== "touchmove" || !contact.current.touching) {
       contact.current = {
         x: event.params.clientX,
@@ -279,16 +307,20 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
         touching: false,
       };
     }
+
     beginPull(engine.current, contact.current.y);
   });
+
   gesture.onUpdate((event, manager) => {
     "main thread";
     const touch = contact.current;
     touch.touching = true;
+
     if (touch.decision === "pending") {
       const dx = event.params.clientX - touch.x;
       const dy = event.params.clientY - touch.y;
       if (Math.hypot(dx, dy) < DIRECTION_SLOP) return;
+
       const accepted =
         !config.current.disabled &&
         !prevented.current &&
@@ -296,12 +328,15 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
         scrollTop.current <= 0 &&
         dy > 0 &&
         Math.abs(dy) > Math.abs(dx);
+
       touch.decision = accepted ? "accepted" : "rejected";
       manager.interceptGesture(accepted);
     }
+
     if (touch.decision !== "accepted") return;
     stopAnimation();
     const previous = engine.current.state;
+
     const effects = movePull(
       engine.current,
       config.current,
@@ -309,9 +344,11 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
       scrollTop.current,
       prevented.current,
     );
+
     emit(effects, previous);
     apply(engine.current.context.displacement);
   });
+
   gesture.onEnd(() => {
     "main thread";
     const previous = engine.current.state;
@@ -321,6 +358,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     emit(effects, previous);
     animate();
   });
+
   gesture.onTouchesCancel(() => {
     "main thread";
     const previous = engine.current.state;
@@ -343,6 +381,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     emit(effects, previous);
     animate();
   }
+
   React.useEffect(() => {
     runOnMainThread(syncConfig)(currentConfig);
   }, [
@@ -355,6 +394,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     currentConfig.hasPullEnd,
     currentConfig.hasReady,
   ]);
+
   React.useEffect(
     () => () => {
       runOnMainThread(stopAnimation)();

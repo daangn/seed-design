@@ -4,9 +4,12 @@ import type { KeyboardAvoidingNativeDriver } from "./engine.js";
 import type { VerticalRect } from "./geometry.js";
 import { KEYBOARD_CLOSE_TIMING } from "./motion.js";
 
-/** spacer가 한 번에 사라지면 scroll-view가 줄어든 최대 offset으로 바로 clamp되어 Content가 튄다. */
+/**
+ * If the spacer disappears at once, scroll-view clamps immediately to the reduced max offset and
+ * Content jumps.
+ */
 const SPACER_CLOSE_TRANSITION = `height ${KEYBOARD_CLOSE_TIMING}`;
-/** `transition` key를 유지해야 다음 닫힘 때 전환으로 다시 바뀐다. */
+/** The `transition` key must stay so it switches back to a transition on the next close. */
 const SPACER_INSTANT_TRANSITION = "height 0s";
 
 export type KeyboardAvoidingPlatform = Extract<PlatformType, "Android" | "iOS">;
@@ -200,6 +203,7 @@ export const lynxKeyboardAvoidingNativeDriver: KeyboardAvoidingNativeDriver<Node
     if (!systemInfo || !state.visible) return null;
 
     const rootRect = systemInfo.platform === "Android" ? await measureRoot() : null;
+
     const topInScreenPx = resolveKeyboardOcclusionTop(
       state,
       systemInfo.platform,
@@ -217,8 +221,8 @@ export const lynxKeyboardAvoidingNativeDriver: KeyboardAvoidingNativeDriver<Node
   setSpacerHeight(node, height, animated) {
     "background only";
 
-    // 동기 실행 실패는 engine까지 전달한다. engine이 transaction을 중단하되
-    // 적용 상태를 확정하지 않아 다음 invalidation에서 재시도할 수 있다.
+    // Synchronous execution failures propagate to the engine. The engine aborts the transaction
+    // without committing the applied state, so it can retry on the next invalidation.
     node
       .setNativeProps({
         transition: animated ? SPACER_CLOSE_TRANSITION : SPACER_INSTANT_TRANSITION,
@@ -244,7 +248,7 @@ export const lynxKeyboardAvoidingNativeDriver: KeyboardAvoidingNativeDriver<Node
   scrollTo(node, offset, smooth) {
     "background only";
 
-    // 동기 실행 실패는 engine의 transaction 경계에서 fail-soft 처리한다.
+    // Synchronous execution failures fail soft at the engine's transaction boundary.
     node
       .invoke({
         method: "scrollTo",

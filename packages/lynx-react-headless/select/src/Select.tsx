@@ -34,20 +34,28 @@ import { useSelectTrigger, type UseSelectTriggerProps } from "./useSelectTrigger
 type ViewProps = IntrinsicElements["view"];
 type TextProps = IntrinsicElements["text"];
 type ScrollViewProps = IntrinsicElements["scroll-view"];
-/** 위치 style을 합치는 파트는 객체 style만 받습니다. */
+/** Parts that merge positioning style accept only object styles. */
 type StyledViewProps = Omit<ViewProps, "style"> & { style?: CSSProperties };
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type LayoutHandler = NonNullable<ViewProps["bindlayoutchange"]>;
+
 type OverlayEventProps = Pick<
   OverlayProps,
   "bindshowoverlay" | "binddismissoverlay" | "bindrequestclose"
 >;
 
-/** 닫힘 전환이 끝났다는 신호가 없을 때 Positioner를 숨기기까지 기다리는 시간입니다. */
+/**
+ * How long to wait before hiding the Positioner when no signal reports that the close transition
+ * ended.
+ */
 const EXIT_FALLBACK_MS = 200;
-/** 화면 가장자리에서 배치를 정할 때 확보하려는 최소 가용 높이(px)입니다. 목록 최소 높이는 아닙니다. */
+/**
+ * Minimum available height (px) to secure when choosing placement near screen edges. Not the
+ * minimum list height.
+ */
 const MINIMUM_AVAILABLE_HEIGHT = 200;
+
 const BACKDROP_STYLE: CSSProperties = {
   position: "absolute",
   top: "0px",
@@ -55,6 +63,7 @@ const BACKDROP_STYLE: CSSProperties = {
   bottom: "0px",
   left: "0px",
 };
+
 const FILL_STYLE: CSSProperties = { width: "100%", height: "100%" };
 let nextScrollAreaId = 0;
 
@@ -63,10 +72,11 @@ function toPixel(value: number) {
 }
 
 /**
- * `SafeAreaProvider`(또는 `SeedProvider`)가 없을 때만 deprecated probe로 안전 영역을 측정합니다.
- * Content와 같은 Provider 값을 보도록 Positioner 본문이 아니라 Content와 같은 하위 트리에서 읽습니다.
+ * Measures the safe area with the deprecated probe only when there is no `SafeAreaProvider` (or
+ * `SeedProvider`). Reads it in the same subtree as Content, not in the Positioner body, so it sees
+ * the same Provider value as Content.
  *
- * TODO(next major): Provider 값만 쓰고 probe를 제거합니다.
+ * TODO(next major): Use only the Provider value and remove the probe.
  */
 function SafeAreaProbeFallback(props: SafeAreaProbeProps) {
   const insets = React.useContext(SafeAreaContext);
@@ -78,9 +88,13 @@ function assignNodeRef(ref: React.ForwardedRef<unknown>, node: NodesRef | null) 
   else if (ref) ref.current = node;
 }
 
-/** 사용자 touch handler를 먼저 실행한 뒤 눌림 상태를 갱신합니다. 사용자 handler가 없으면 그대로 씁니다. */
+/**
+ * Runs the user touch handler first, then updates the pressed state. Without a user handler, uses
+ * the press handler as is.
+ */
 function withPressTouch(handler: ViewProps["bindtouchstart"], press: TouchHandler): TouchHandler {
   if (!handler) return press;
+
   return (...args) => {
     "background only";
     handler(...args);
@@ -93,6 +107,7 @@ function areStylesEqual(left: object | undefined, right: object | undefined) {
   if (!left || !right) return false;
   const leftEntries = Object.entries(left);
   if (leftEntries.length !== Object.keys(right).length) return false;
+
   return leftEntries.every(([key, value]) =>
     Object.is(value, (right as Record<string, unknown>)[key]),
   );
@@ -109,14 +124,15 @@ export interface SelectRootProps extends UseSelectProps {
 /**
  * @platform Lynx
  *
- * `useSelect` 결과를 하위 파트에 전달합니다. native 요소를 렌더링하지 않습니다. Lynx에는 DOM focus,
- * 키보드 탐색, typeahead, hidden native select와 form 제출, ARIA id, `asChild`가 없습니다.
+ * Passes the `useSelect` result to child parts. Renders no native element. Lynx has no DOM focus,
+ * keyboard navigation, typeahead, hidden native select and form submission, ARIA ids, or `asChild`.
  */
 export function SelectRoot(props: SelectRootProps): React.ReactElement {
   const { children, ...selectProps } = props;
   const api = useSelect(selectProps);
   return <SelectProvider value={api}>{children}</SelectProvider>;
 }
+
 SelectRoot.displayName = "SelectRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -127,7 +143,8 @@ export interface SelectTriggerProps
   extends Omit<UseSelectTriggerProps, "ref">, Omit<ViewProps, keyof UseSelectTriggerProps> {}
 
 /**
- * 탭하면 목록을 열고 닫는 native `<view>`입니다. 위치 계산의 기준 요소입니다. `useSelectTrigger`를 사용합니다.
+ * A native `<view>` that opens and closes the list on tap. It is the reference element for
+ * positioning. Uses `useSelectTrigger`.
  */
 export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((props, ref) => {
   const {
@@ -145,6 +162,7 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     bindtouchcancel,
     ...nativeProps
   } = props;
+
   const { rootRef, rootProps } = useSelectTrigger({
     ref,
     bindtap,
@@ -170,6 +188,7 @@ export const SelectTrigger = React.forwardRef<unknown, SelectTriggerProps>((prop
     </view>
   );
 });
+
 SelectTrigger.displayName = "SelectTrigger";
 
 export interface SelectValueProps extends Omit<ViewProps, "children"> {
@@ -177,14 +196,16 @@ export interface SelectValueProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * 선택한 값을 표시합니다. `showPlaceholder`이면 렌더링하지 않습니다. `children`이 없으면 `displayValue`를
- * 표시하며, 문자열·숫자는 native `<text>`, 그 밖의 노드는 native `<view>`로 감쌉니다.
+ * Displays the selected value. Renders nothing when `showPlaceholder`. Without `children`, displays
+ * `displayValue`, wrapping strings and numbers in a native `<text>` and other nodes in a native
+ * `<view>`.
  */
 export const SelectValue = React.forwardRef<unknown, SelectValueProps>((props, ref) => {
   const { children, ...nativeProps } = props;
   const { showPlaceholder, displayValue } = useSelectContext();
   if (showPlaceholder) return null;
   const content = children ?? displayValue;
+
   if (typeof content === "string" || typeof content === "number") {
     return (
       <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>
@@ -192,12 +213,14 @@ export const SelectValue = React.forwardRef<unknown, SelectValueProps>((props, r
       </text>
     );
   }
+
   return (
     <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...(nativeProps as ViewProps)}>
       {content}
     </view>
   );
 });
+
 SelectValue.displayName = "SelectValue";
 
 export interface SelectPlaceholderProps extends Omit<ViewProps, "children"> {
@@ -205,13 +228,14 @@ export interface SelectPlaceholderProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * 값이 없거나 선택한 값의 항목을 찾지 못했을 때 `children`을 표시합니다. 문자열·숫자는 native `<text>`,
- * 그 밖의 노드는 native `<view>`로 감쌉니다.
+ * Displays `children` when there is no value or no item matches the selected value. Wraps strings
+ * and numbers in a native `<text>` and other nodes in a native `<view>`.
  */
 export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProps>((props, ref) => {
   const { children, ...nativeProps } = props;
   const { showPlaceholder } = useSelectContext();
   if (!showPlaceholder) return null;
+
   if (typeof children === "string" || typeof children === "number") {
     return (
       <text {...(ref ? { ref: ref as TextProps["ref"] } : {})} {...nativeProps}>
@@ -219,12 +243,14 @@ export const SelectPlaceholder = React.forwardRef<unknown, SelectPlaceholderProp
       </text>
     );
   }
+
   return (
     <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...(nativeProps as ViewProps)}>
       {children}
     </view>
   );
 });
+
 SelectPlaceholder.displayName = "SelectPlaceholder";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -237,26 +263,30 @@ export interface SelectPositionerProps
     Pick<OverlayViewProps, "container" | "overlayLevel" | "overlayViewProps"> {}
 
 /**
- * 화면 전체를 덮는 목록 레이어입니다. lynx-ui `OverlayView`를 사용합니다. 레이어 안에 backdrop과 Trigger
- * 위치의 탭 영역을 두고, 그 위에 `SelectContent`를 배치합니다.
+ * A list layer that covers the whole screen, built on lynx-ui `OverlayView`. The layer holds a
+ * backdrop and a tap area at the Trigger's position, with `SelectContent` placed above them.
  *
- * 닫힌 동안에도 mount해 두어 항목이 등록되고 `defaultValue`의 label·icon을 열기 전에 해석합니다. 숨기는 방법은
- * 모드마다 다릅니다.
+ * Stays mounted while closed so items register and the `defaultValue` label and icon resolve before
+ * opening. How it hides depends on the mode.
  *
- * - `container`가 없으면 `position: fixed`인 native `<view>`가 레이어입니다. Lynx view 안에만 그려지며,
- *   다른 요소와의 순서는 `className`·`style`의 z-index로 정합니다. 닫힌 동안 `display: none`으로 숨깁니다.
- *   `"dismiss"` reason은 없고, Android 뒤로 가기는 host 화면을 닫습니다.
- * - `container`를 지정하면 Lynx view 밖까지 덮는 native `<overlay>`에 렌더링합니다. 닫힌 동안
- *   `overlayViewProps`의 `visible`을 `false`로 둡니다. backdrop이 탭을 받도록 `"event-through"` 기본값을
- *   `false`로 둡니다. native overlay의 닫힘 요청(Android 뒤로 가기)은 `"dismiss"` reason으로 닫습니다.
- *   `overlayLevel`은 처음 mount할 때의 값만 씁니다.
+ * - Without `container`, a native `<view>` with `position: fixed` is the layer. It draws only
+ *   inside the Lynx view, and its order relative to other elements is set by the z-index in
+ *   `className` or `style`. It is hidden with `display: none` while closed. There is no `"dismiss"`
+ *   reason, and Android back closes the host screen.
+ * - With `container`, renders into a native `<overlay>` that covers beyond the Lynx view. While
+ *   closed, sets `visible` in `overlayViewProps` to `false`. Defaults `"event-through"` to `false`
+ *   so the backdrop receives taps. A close request from the native overlay (Android back) closes
+ *   with the `"dismiss"` reason. `overlayLevel` uses only its value at first mount.
  *
- * backdrop을 탭하면 `"interactOutside"`, Trigger 위치를 탭하면 `"trigger"` reason으로 닫습니다.
+ * Tapping the backdrop closes with the `"interactOutside"` reason, and tapping the Trigger's
+ * position closes with `"trigger"`.
  */
 export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>((props, ref) => {
   const { children, className, style, container, overlayLevel, overlayViewProps, ...nativeProps } =
     props;
+
   const overlayEvents = overlayViewProps as OverlayEventProps | undefined;
+
   const {
     mounted,
     setOpen,
@@ -267,9 +297,11 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     triggerRect,
     triggerHandlers,
   } = useSelectContext();
-  // iOS는 overlayLevel을 지정해 mount하면 표시 전에 binddismissoverlay를 한 번 보냅니다. 표시된 뒤의
-  // 닫힘만 "dismiss"로 처리합니다. OverlayView처럼 mount 때의 overlayLevel을 기준으로 삼습니다.
+
+  // When mounted with overlayLevel, iOS sends binddismissoverlay once before showing. Only a close
+  // after it is shown counts as "dismiss". Like OverlayView, this uses the overlayLevel at mount.
   const shownRef = React.useRef(overlayLevel === undefined);
+
   const handleLayerRef = React.useCallback(
     (node: NodesRef | null) => {
       layerRef.current = node;
@@ -277,6 +309,7 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     },
     [layerRef, ref],
   );
+
   const handleBackdropTap = React.useCallback<TapHandler>(
     (event) => {
       "background only";
@@ -284,6 +317,7 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     },
     [setOpen],
   );
+
   const handleShowOverlay = React.useCallback(
     (event: BaseEvent) => {
       "background only";
@@ -292,17 +326,20 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     },
     [overlayEvents?.bindshowoverlay],
   );
+
   const handleDismissOverlay = React.useCallback(
     (event: BaseEvent) => {
       "background only";
       overlayEvents?.binddismissoverlay?.(event);
-      // Select가 닫힌 뒤 visible을 false로 바꿀 때도 오지만, 이미 닫혀 있어 setOpen이 무시합니다.
+      // Also fires when visible turns false after the Select closes, but setOpen ignores it since
+      // it is already closed.
       if (!shownRef.current) return;
       setOpen(false, { reason: "dismiss", event });
       finishClose(true);
     },
     [finishClose, setOpen, overlayEvents?.binddismissoverlay],
   );
+
   const handleRequestClose = React.useCallback(
     (event: BaseEvent) => {
       "background only";
@@ -323,8 +360,9 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
         }
       : null;
 
-  // 바깥 탭을 아래 화면에 넘기지 않고 backdrop에서 받도록 overlay 레이어의 event-through 기본값을 끕니다.
-  // visible을 열 때 넘기면 overlayLevel의 지연 표시를 덮어쓰므로 닫혔을 때만 넘깁니다.
+  // Turn off the overlay layer's event-through default so the backdrop, not the screen below,
+  // receives outside taps. Passing it on open would override overlayLevel's delayed display, so
+  // pass it only while closed.
   const overlayLayerProps: ViewProps & OverlayEventProps & { visible?: boolean } = {
     "event-through": false,
     ...(mounted ? {} : { visible: false }),
@@ -347,17 +385,20 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
           top: "0px",
           width: "100%",
           height: "100%",
-          // view 모드는 visible이 없어 display로 숨깁니다. iOS에서 숨긴 view의 text가 그려지지 않도록
-          // overflow도 함께 바꿉니다. 지운 inline key는 이전 값이 남을 수 있어 항상 지정합니다.
+          // View mode has no visible, so hide with display. Also change overflow so text in a
+          // hidden view is not drawn on iOS. A removed inline key can keep its previous value, so
+          // always set it.
           ...(container
             ? {}
             : { display: mounted ? "flex" : "none", overflow: mounted ? "visible" : "hidden" }),
           ...style,
         }}
       >
-        {/* Android view는 기본으로 플랫폼 터치를 소비하지 않아, 열린 동안 끌면 아래의 native 스크롤 영역이
-            함께 스크롤됩니다. 자식에게 상속되며 레이어 안 scroll-view의 스크롤은 막지 않습니다. Lynx 4.1 미만은
-            이 속성만으로 flatten을 막지 않아 터치를 소비할 native view가 없어지므로 flatten도 끕니다. */}
+        {/* By default, Android views do not consume platform touches, so dragging while open also
+            scrolls the native scroll area below. This is inherited by children and does not block
+            scrolling of a scroll-view inside the layer. Below Lynx 4.1, this attribute alone does
+            not prevent flattening, which leaves no native view to consume touches, so flatten is
+            also disabled. */}
         <view
           ref={handleLayerRef as ViewProps["ref"]}
           style={FILL_STYLE}
@@ -375,6 +416,7 @@ export const SelectPositioner = React.forwardRef<unknown, SelectPositionerProps>
     </OverlaySafeAreaProvider>
   );
 });
+
 SelectPositioner.displayName = "SelectPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -383,25 +425,29 @@ SelectPositioner.displayName = "SelectPositioner";
 
 export interface SelectContentProps extends StyledViewProps {
   /**
-   * 목록 viewport의 최대 높이(px)입니다. 위치 계산과 스크롤 여부 판단에 씁니다. 생략하면 가용 높이까지
-   * 늘어납니다.
+   * Maximum height (px) of the list viewport. Used for positioning and deciding whether to scroll.
+   * When omitted, it grows up to the available height.
    */
   maxHeight?: number;
 }
 
 /**
- * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. `SelectPositioner` 안에 두고, 항목은
- * `SelectScrollArea`(또는 `useSelectScrollArea`로 연결한 viewport) 안에 둡니다.
+ * A native content `<view>` that measures its size to compute position. Place it inside
+ * `SelectPositioner`, and place items inside `SelectScrollArea` (or a viewport connected with
+ * `useSelectScrollArea`).
  *
- * 열리면 목록 크기와 Trigger, 안전 영역을 뺀 Lynx root 경계, 레이어를 측정해 위치를 계산합니다. 너비는
- * Trigger 너비이며 가용 너비보다 넓으면 제한하고 다시 측정합니다. 계산을 마치기 전에는 `visibility: hidden`으로
- * 숨기고, 늦게 끝난 측정은 버립니다. 다시 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 다시 측정합니다. 목록이
- * 계산한 높이보다 길면 선택 항목이 보이도록 필요한 만큼만 스크롤합니다. 닫힌 뒤 `finishClose`가 호출되지
- * 않으면 200ms 뒤 Positioner를 숨깁니다.
+ * When opened, measures the list size, the Trigger, the Lynx root bounds minus the safe area, and
+ * the layer to compute position. The width is the Trigger width, capped to the available width and
+ * then re-measured. Until the computation finishes, the content is hidden with `visibility:
+ * hidden`, and late measurements are discarded. Reopening or a `style` change discards the previous
+ * measurement and measures again. When the list is taller than the computed height, scrolls only as
+ * much as needed to show the selected item. If `finishClose` is not called after closing, hides the
+ * Positioner after 200ms.
  */
 export const SelectContent = React.forwardRef<unknown, SelectContentProps>((props, ref) => {
   const { children, style, maxHeight, ...nativeProps } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
+
   const {
     open,
     mounted,
@@ -422,6 +468,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     resetPosition,
     finishClose,
   } = useSelectContext();
+
   const measurementVersionRef = React.useRef(0);
   const intrinsicMeasurementVersionRef = React.useRef(0);
   const scrollRequestVersionRef = React.useRef(0);
@@ -429,8 +476,8 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
   const configuredMaxHeightRef = React.useRef(maxHeight);
-  // ReactLynx는 같은 요소에도 ref를 새 node 객체로 다시 적용합니다. node는 ref에 두고, 처음 붙었다는 사실만
-  // state로 바꿔 측정 effect를 시작합니다.
+  // ReactLynx reapplies the ref with a new node object even for the same element. Keep the node in
+  // a ref and store only the fact that it first attached in state to start the measurement effect.
   const scrollNodeRef = React.useRef<NodesRef | null>(null);
   const scrollContentNodeRef = React.useRef<NodesRef | null>(null);
   const scrollAttachedRef = React.useRef(false);
@@ -438,17 +485,19 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
   const [scrollAttached, setScrollAttached] = React.useState(false);
   const [scrollContentAttached, setScrollContentAttached] = React.useState(false);
   const [scrollAreaId, setScrollAreaId] = React.useState<string | undefined>(undefined);
+
   const [intrinsicSize, setIntrinsicSize] = React.useState<{
     width: number;
     height: number;
     epoch: number;
     config: number;
   } | null>(null);
+
   const [widthConstraint, setWidthConstraint] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     "background only";
-    // Background thread에서 한 번 만들고 state로 공유합니다.
+    // Created once on the background thread and shared through state.
     setScrollAreaId(`seed-select-scroll-area-${nextScrollAreaId++}`);
   }, []);
 
@@ -456,6 +505,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     "background only";
     const referenceNode = triggerRef.current;
     const layerNode = layerRef.current;
+
     if (
       !open ||
       !referenceNode ||
@@ -466,22 +516,27 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     ) {
       return;
     }
+
     const version = ++measurementVersionRef.current;
+
     const isCurrent = () =>
       version === measurementVersionRef.current &&
       isOpenRef.current &&
       openEpoch === openEpochRef.current;
+
     try {
       const [reference, root, layer, legacyBoundary] = await Promise.all([
         measureReferenceRect(referenceNode),
         measureRootRect(),
         getRectByRef({ current: layerNode }, true),
-        // TODO(next major): Provider가 없을 때의 probe 경로를 제거합니다.
+        // TODO(next major): Remove the probe path used when there is no Provider.
         safeAreaInsets ? null : measureFloatingBoundary(safeAreaRef.current),
       ]);
+
       if (!isCurrent()) return;
       const boundary = legacyBoundary?.boundary ?? getSafeAreaBoundary(root, layer, safeAreaInsets);
       const width = widthConstraint ?? reference.width;
+
       const nextPosition = await computePosition({
         reference,
         boundary,
@@ -497,10 +552,13 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
         shift: { crossAxis: true },
         size: { order: "beforeFlip", minimumHeight: MINIMUM_AVAILABLE_HEIGHT },
       });
+
       if (!isCurrent()) return;
+
       if (nextPosition.availableWidth < width) {
-        // 너비를 제한하면 줄바꿈으로 높이가 바뀌므로 다시 측정합니다.
+        // Constraining the width can change the height through line wrapping, so measure again.
         const constrainedWidth = nextPosition.availableWidth;
+
         if (widthConstraint !== constrainedWidth) {
           measurementVersionRef.current++;
           measurementConfigRef.current++;
@@ -510,11 +568,13 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
           setIntrinsicSize(null);
           resetPosition();
         }
+
         return;
       }
+
       setPosition(nextPosition, layer, reference);
     } catch {
-      // native node가 비동기 query 도중 사라질 수 있습니다. 현재 epoch는 숨긴 채로 둡니다.
+      // The native node can disappear during an async query. Keep the current epoch hidden.
     }
   }, [
     gutter,
@@ -543,8 +603,10 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     const config = measurementConfigRef.current;
     if (!isOpenRef.current || !scrollAreaId || !scrollNode || !scrollContentNode) return;
     const version = ++intrinsicMeasurementVersionRef.current;
+
     try {
       const rect = await getRectByRef({ current: scrollContentNode }, false, scrollAreaId);
+
       if (
         version !== intrinsicMeasurementVersionRef.current ||
         !isOpenRef.current ||
@@ -553,6 +615,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
       ) {
         return;
       }
+
       setIntrinsicSize((current) =>
         current?.width === rect.width &&
         current.height === rect.height &&
@@ -562,7 +625,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
           : { width: rect.width, height: rect.height, epoch, config },
       );
     } catch {
-      // 숨긴 레이어가 query 도중 node를 놓을 수 있습니다.
+      // A hidden layer can release its node during a query.
     }
   }, [isOpenRef, openEpochRef, scrollAreaId]);
 
@@ -573,11 +636,13 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     scrollRequestVersionRef.current++;
     setWidthConstraint(null);
     resetPosition();
-    // 닫힘 전환 중에 다시 열면 layout이 바뀌지 않으므로 이전 크기를 이어 쓰고 다시 측정합니다.
+    // Reopening during the close transition does not change layout, so reuse the previous size and
+    // measure again.
     setIntrinsicSize((current) => (current ? { ...current, epoch: openEpoch } : current));
     scrolledEpochRef.current = null;
     if (scrollNodeRef.current && scrollContentNodeRef.current) void measureIntrinsicSize();
   }, [openEpoch, measureIntrinsicSize, resetPosition]);
+
   React.useEffect(() => {
     "background only";
     if (open) return;
@@ -585,22 +650,27 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     intrinsicMeasurementVersionRef.current++;
     scrollRequestVersionRef.current++;
   }, [open]);
+
   React.useEffect(() => {
     "background only";
+
     return () => {
       measurementVersionRef.current++;
       intrinsicMeasurementVersionRef.current++;
       scrollRequestVersionRef.current++;
     };
   }, []);
+
   React.useEffect(() => {
     "background only";
+
     if (
       configuredMaxHeightRef.current === maxHeight &&
       areStylesEqual(configuredStyleRef.current, style)
     ) {
       return;
     }
+
     measurementVersionRef.current++;
     intrinsicMeasurementVersionRef.current++;
     scrollRequestVersionRef.current++;
@@ -612,24 +682,29 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     resetPosition();
     if (scrollNodeRef.current && scrollContentNodeRef.current) void measureIntrinsicSize();
   }, [maxHeight, measureIntrinsicSize, resetPosition, style]);
+
   React.useEffect(() => {
     "background only";
     if (scrollAttached && scrollContentAttached) void measureIntrinsicSize();
   }, [measureIntrinsicSize, scrollAttached, scrollContentAttached]);
+
   React.useEffect(() => {
     "background only";
     if (open) void measurePosition();
   }, [open, measurePosition]);
+
   React.useEffect(() => {
     "background only";
     if (open && widthConstraint != null) void measureIntrinsicSize();
   }, [open, measureIntrinsicSize, widthConstraint]);
+
   React.useEffect(() => {
     "background only";
     const requestVersion = ++scrollRequestVersionRef.current;
     const epoch = openEpoch;
     const scrollNode = scrollNodeRef.current;
     const selectedItemNode = selectedItemNodeRef?.current;
+
     if (
       !open ||
       !positioned ||
@@ -644,10 +719,12 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     ) {
       return;
     }
+
     if (intrinsicSize.height <= position.height) {
       scrolledEpochRef.current = epoch;
       return;
     }
+
     void getRectByRef({ current: selectedItemNode }, false, scrollAreaId)
       .then((item) => {
         if (
@@ -658,25 +735,28 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
         ) {
           return;
         }
+
         const offset =
           item.top < 0
             ? item.top
             : item.bottom > position.height
               ? item.bottom - position.height
               : 0;
+
         if (offset === 0) {
           scrolledEpochRef.current = epoch;
           return;
         }
+
         try {
           scrollNode.invoke({ method: "scrollBy", params: { offset } }).exec();
           scrolledEpochRef.current = epoch;
         } catch {
-          // 테스트 ref는 native UI method를 구현하지 않습니다.
+          // Test refs do not implement native UI methods.
         }
       })
       .catch(() => {
-        // 항목이 native 위치를 얻기 전에 교체될 수 있습니다.
+        // An item can be replaced before its native position is available.
       });
   }, [
     intrinsicSize,
@@ -690,34 +770,42 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     scrollAttached,
     selectedItemNodeRef,
   ]);
+
   React.useEffect(() => {
     "background only";
     if (open || !mounted) return;
+
     const timer = setTimeout(() => {
       "background only";
       finishClose();
     }, EXIT_FALLBACK_MS);
+
     return () => clearTimeout(timer);
   }, [mounted, open, finishClose]);
 
   const handleScrollRef = React.useCallback((node: NodesRef | null) => {
     scrollNodeRef.current = node;
+
     if (node && !scrollAttachedRef.current) {
       scrollAttachedRef.current = true;
       setScrollAttached(true);
     }
   }, []);
+
   const handleScrollContentRef = React.useCallback((node: NodesRef | null) => {
     scrollContentNodeRef.current = node;
+
     if (node && !scrollContentAttachedRef.current) {
       scrollContentAttachedRef.current = true;
       setScrollContentAttached(true);
     }
   }, []);
+
   const handleScrollContentLayoutChange = React.useCallback<LayoutHandler>(() => {
     "background only";
     void measureIntrinsicSize();
   }, [measureIntrinsicSize]);
+
   const handleRef = React.useCallback((node: NodesRef | null) => assignNodeRef(ref, node), [ref]);
 
   const enableScroll = Boolean(
@@ -727,7 +815,9 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     intrinsicSize.config === measurementConfigRef.current &&
     intrinsicSize.height > position.height,
   );
+
   const viewportHeight = position?.height;
+
   const scrollAreaBinding = React.useMemo<SelectScrollAreaBinding>(
     () => ({
       scrollAreaProps: {
@@ -751,6 +841,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
       viewportHeight,
     ],
   );
+
   const placed = positioned && position !== null && layerRect !== null;
 
   return (
@@ -774,6 +865,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     </view>
   );
 });
+
 SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -782,18 +874,20 @@ SelectContent.displayName = "SelectContent";
 
 export interface SelectScrollAreaProps extends Omit<ScrollViewProps, "style"> {
   style?: CSSProperties;
-  /** 목록 전체를 감싸는 native `<view>`의 className입니다. */
+  /** className of the native `<view>` that wraps the whole list. */
   contentClassName?: string;
 }
 
 /**
- * 목록 viewport인 세로 native `<scroll-view>`와 그 안의 목록 `<view>`입니다. `SelectContent` 안에 둡니다.
- * `SelectContent`가 목록 `<view>`의 크기로 위치를 계산하고, viewport 높이를 정하며, 선택 항목이 보이도록
- * 스크롤합니다. 직접 viewport를 렌더링하려면 `useSelectScrollArea`를 사용하세요.
+ * The list viewport, a vertical native `<scroll-view>`, and the list `<view>` inside it. Place it
+ * inside `SelectContent`. `SelectContent` computes position from the list `<view>` size, sets the
+ * viewport height, and scrolls to show the selected item. To render the viewport yourself, use
+ * `useSelectScrollArea`.
  */
 export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>((props, ref) => {
   const { children, style, contentClassName, ...nativeProps } = props;
   const { scrollAreaProps, contentProps } = useSelectScrollArea();
+
   const handleRef = React.useCallback(
     (node: NodesRef | null) => {
       scrollAreaProps.ref(node);
@@ -821,6 +915,7 @@ export const SelectScrollArea = React.forwardRef<unknown, SelectScrollAreaProps>
     </scroll-view>
   );
 });
+
 SelectScrollArea.displayName = "SelectScrollArea";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -829,22 +924,25 @@ SelectScrollArea.displayName = "SelectScrollArea";
 
 export interface SelectGroupProps extends ViewProps {}
 
-/** 항목을 묶는 native `<view>`입니다. */
+/** A native `<view>` that groups items. */
 export const SelectGroup = React.forwardRef<unknown, SelectGroupProps>((props, ref) => {
   const { children, ...nativeProps } = props;
+
   return (
     <view {...(ref ? { ref: ref as ViewProps["ref"] } : {})} {...nativeProps}>
       {children}
     </view>
   );
 });
+
 SelectGroup.displayName = "SelectGroup";
 
 export interface SelectGroupLabelProps extends TextProps {}
 
-/** 그룹 제목 native `<text>`입니다. `accessibility-heading`을 기본값으로 둡니다. */
+/** A native `<text>` group title. Defaults to `accessibility-heading`. */
 export const SelectGroupLabel = React.forwardRef<unknown, SelectGroupLabelProps>((props, ref) => {
   const { children, "accessibility-heading": accessibilityHeading = true, ...nativeProps } = props;
+
   return (
     <text
       {...(ref ? { ref: ref as TextProps["ref"] } : {})}
@@ -855,6 +953,7 @@ export const SelectGroupLabel = React.forwardRef<unknown, SelectGroupLabelProps>
     </text>
   );
 });
+
 SelectGroupLabel.displayName = "SelectGroupLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -865,8 +964,9 @@ export interface SelectItemProps
   extends Omit<UseSelectItemProps, "ref">, Omit<ViewProps, keyof UseSelectItemProps> {}
 
 /**
- * 선택 항목 native `<view>`입니다. `useSelectItem`으로 등록·선택·접근성을 연결합니다. 하위 요소는
- * `useSelectItemContext`로 `selected`·`disabled`·`pressed`와 `label`·`icon`을 읽습니다.
+ * A native `<view>` for a selectable item. Connects registration, selection, and accessibility with
+ * `useSelectItem`. Descendants read `selected`, `disabled`, `pressed`, `label`, and `icon` through
+ * `useSelectItemContext`.
  */
 export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref) => {
   const {
@@ -891,6 +991,7 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     bindtouchcancel,
     ...nativeProps
   } = props;
+
   const api = useSelectItem({
     ref,
     value,
@@ -925,4 +1026,5 @@ export const SelectItem = React.forwardRef<unknown, SelectItemProps>((props, ref
     </SelectItemProvider>
   );
 });
+
 SelectItem.displayName = "SelectItem";

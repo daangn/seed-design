@@ -48,18 +48,22 @@ describe("List", () => {
     const item = getListItem("static-item");
 
     expect(getRenderedRoot().querySelector(".list-root")).toHaveClass("seed-list");
+
     expect(getRenderedRoot().querySelector(".list-root")).toHaveAttribute(
       "accessibility-element",
       "false",
     );
+
     expect(item.querySelector(".seed-list-item__title")).not.toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(item.querySelector(".seed-list-item__prefix")).toHaveTextContent("앞");
     expect(item.querySelector(".seed-list-item__title")).toHaveTextContent("제목");
     expect(item.querySelector(".seed-list-item__detail")).toHaveTextContent("설명");
     expect(item.querySelector(".seed-list-item__suffix")).toHaveTextContent("뒤");
+
     expect(item.querySelector(".seed-list-item__pressedOverlay")).toHaveClass(
       "seed-list-item__pressedOverlay--highlighted_true",
     );
@@ -67,6 +71,7 @@ describe("List", () => {
 
   it("tracks button pressed state and ignores a disabled tap", async () => {
     const onTap = rs.fn();
+
     const { rerender } = render(
       <List.ButtonItem className="button-item" bindtap={onTap} accessibility-label="열기">
         <List.Content>
@@ -80,6 +85,7 @@ describe("List", () => {
     let item = getListItem("button-item");
     fireEvent.touchstart(item, {});
     await waitSchedule();
+
     expect(item.querySelector(".seed-list-item__pressedOverlay")).toHaveClass(
       "seed-list-item__pressedOverlay--pressed_true",
     );
@@ -95,12 +101,14 @@ describe("List", () => {
         </List.Content>
       </List.ButtonItem>,
     );
+
     item = getListItem("button-item");
     fireEvent.tap(item);
     await waitSchedule();
 
     expect(onTap).toHaveBeenCalledTimes(1);
     expect(item).toHaveAttribute("accessibility-traits", "disabled");
+
     expect(item.querySelector(".seed-list-item__title")).toHaveClass(
       "seed-list-item__title--disabled_true",
     );
@@ -126,6 +134,7 @@ describe("List", () => {
     const item = getListItem("button-item");
     expect(item).toHaveAttribute("flatten", "false");
     expect(item).toHaveAttribute("accessibility-label", "알림 설정");
+
     for (const slot of ["title", "detail"]) {
       expect(item.querySelector(`.seed-list-item__${slot}`)).toHaveAttribute(
         "accessibility-elements-hidden",
@@ -136,6 +145,7 @@ describe("List", () => {
 
   it("requires an explicit row name when the title contains native JSX", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     try {
       render(
         <List.ButtonItem className="button-item">
@@ -144,6 +154,7 @@ describe("List", () => {
           </List.Title>
         </List.ButtonItem>,
       );
+
       expect(getListItem("button-item")).not.toHaveAttribute("accessibility-label");
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     } finally {
@@ -163,10 +174,12 @@ describe("List", () => {
     const item = getListItem("button-item");
     expect(item).toHaveAttribute("flatten", "true");
     expect(item).toHaveAttribute("accessibility-label", "직접 지정");
+
     expect(item.querySelector(".seed-list-item__title")).toHaveAttribute(
       "accessibility-element",
       "true",
     );
+
     expect(item.querySelector(".seed-list-item__title")).toHaveAttribute(
       "accessibility-elements-hidden",
       "false",
@@ -175,12 +188,14 @@ describe("List", () => {
 
   it("warns only for an unnamed accessibility row", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     try {
       const { rerender } = render(
         <List.ButtonItem className="button-item">
           <view />
         </List.ButtonItem>,
       );
+
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
       warn.mockClear();
 
@@ -189,6 +204,7 @@ describe("List", () => {
           <view />
         </List.ButtonItem>,
       );
+
       expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     } finally {
       warn.mockRestore();
@@ -242,17 +258,21 @@ describe("List", () => {
       expect(row).toHaveAttribute("accessibility-label", label);
       expect(row).toHaveAttribute("accessibility-role-description", role);
       expect(row).toHaveAttribute("flatten", "false");
+
       expect(row.querySelector(".seed-list-item__title")).toHaveAttribute(
         "accessibility-elements-hidden",
         "true",
       );
+
       expect(row.querySelectorAll('[accessibility-element="true"]')).toHaveLength(0);
     }
 
     expect(checkbox).toHaveAttribute("accessibility-value", "mixed");
+
     expect(checkbox.querySelector(".seed-checkmark__root")).toHaveClass(
       "seed-checkmark__root--indeterminate_true",
     );
+
     expect(checkbox.querySelector(".seed-checkmark__root")).not.toHaveClass(
       "seed-checkbox__control",
     );
@@ -260,6 +280,7 @@ describe("List", () => {
     expect(switchItem).toHaveAttribute("accessibility-value", "not checked");
     fireEvent.tap(switchItem);
     expect(switchItem).toHaveAttribute("accessibility-value", "checked");
+
     expect(switchItem.querySelector(".seed-switchmark__root")).toHaveClass(
       "seed-switchmark__root--checked_true",
     );
@@ -269,9 +290,11 @@ describe("List", () => {
     fireEvent.tap(second);
     expect(first).toHaveAttribute("accessibility-value", "not selected");
     expect(second).toHaveAttribute("accessibility-value", "selected");
+
     expect(second.querySelector(".seed-radiomark__root")).toHaveClass(
       "seed-radiomark__root--checked_true",
     );
+
     expect(second.querySelector(".seed-radiomark__root")).not.toHaveClass("seed-radio__control");
   });
 
@@ -315,6 +338,7 @@ describe("List", () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(second).toHaveAttribute("accessibility-value", "not selected");
     expect(second).toHaveAttribute("accessibility-traits", "disabled");
+
     expect(second.querySelector(".seed-list-item__title")).toHaveClass(
       "seed-list-item__title--disabled_true",
     );
@@ -350,15 +374,18 @@ describe("List", () => {
         </HeadlessRadioGroup.Root>
       </List.Root>,
     );
+
     expect(getListItem("static-row").querySelector(".seed-list-item__layout")).not.toHaveAttribute(
       "flatten",
       "false",
     );
+
     for (const name of ["check-row", "switch-row", "radio-row"]) {
       const row = getListItem(name);
       const layout = row.querySelector(".seed-list-item__layout")!;
       expect(layout).toHaveAttribute("flatten", "false");
       expect(layout).not.toContainElement(row.querySelector(".seed-list-item__pressedOverlay"));
+
       if (name === "switch-row") {
         // Switch keeps its native view for its own thumb animation even without a scale target.
         expect(layout.querySelector(".seed-switchmark__root")).toHaveAttribute("flatten", "false");
@@ -388,10 +415,12 @@ describe("List", () => {
       "ios-platform-accessibility-id",
       "seed:List",
     );
+
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ListHeader;variant=mediumWeak",
     );
+
     for (const item of ["static-item", "button-item", "checkbox-item"]) {
       expect(getListItem(item)).toHaveAttribute("ios-platform-accessibility-id", "seed:ListItem");
     }
@@ -413,16 +442,19 @@ describe("List", () => {
       "ios-platform-accessibility-id",
       "settings-list",
     );
+
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "settings-header",
     );
+
     expect(getListItem("static-item")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "settings-row",
     );
 
     render(<ListHeader variant="boldSolid">목록</ListHeader>);
+
     expect(getRenderedRoot().querySelector(".seed-list-header")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ListHeader;variant=boldSolid",

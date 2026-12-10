@@ -5,6 +5,7 @@ import { createKeyboardEventSource } from "./keyboard-event-source.js";
 
 function createEmitter() {
   let listener: ((...args: unknown[]) => void) | null = null;
+
   const emitter = {
     addListener: rs.fn((_eventName: string, nextListener: (...args: unknown[]) => void) => {
       listener = nextListener;
@@ -97,6 +98,7 @@ describe("createKeyboardEventSource", () => {
     const source = createKeyboardEventSource(() => {
       throw new Error("unsupported");
     });
+
     const listener = rs.fn();
 
     const unsubscribe = source.subscribe(listener);
@@ -122,8 +124,10 @@ describe("createKeyboardEventSource", () => {
 
   it("counts the initial-state wait from the first native subscription only", () => {
     rs.useFakeTimers();
+
     try {
       const { emitter } = createEmitter();
+
       const source = createKeyboardEventSource(
         () => emitter,
         () => 100,
