@@ -28,6 +28,13 @@ export {
 } from "./accordion";
 
 export {
+  collapsiblePrimitive,
+  type CollapsiblePrimitiveOptions,
+  type CollapsiblePrimitiveState,
+  type CollapsibleSlotState,
+} from "./collapsible";
+
+export {
   digitsOnly,
   normalizeBirthDate,
   planDistribution,

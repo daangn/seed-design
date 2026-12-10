@@ -1,6 +1,6 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { collapsibleParts } from "./collapsibleParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type LayoutChangeHandler = NonNullable<ViewProps["bindlayoutchange"]>;
@@ -70,20 +70,30 @@ export function useCollapsible({
   onOpenChange,
   disabled = false,
 }: UseCollapsibleProps = {}): UseCollapsibleReturn {
-  const [open, setOpen] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
+  const { api, state } = collapsibleParts.useRoot({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    disabled,
   });
+  const { open } = state;
   const contentHeightRef = React.useRef<number | null>(null);
   const openRef = React.useRef(open);
   openRef.current = open;
   const [, invalidateHeight] = React.useState(0);
 
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      "background only";
+      api.setOpen(next);
+    },
+    [api],
+  );
+
   const toggle = React.useCallback(() => {
     "background only";
-    if (!disabled) setOpen(!open);
-  }, [disabled, open, setOpen]);
+    api.toggle();
+  }, [api]);
 
   const handleLayoutChange = React.useCallback<LayoutChangeHandler>((event) => {
     "background only";
