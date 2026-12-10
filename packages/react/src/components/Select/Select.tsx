@@ -78,6 +78,7 @@ export const SelectRoot = ({
   ...props
 }: SelectRootProps) => {
   const fieldState = useInheritedFieldState({ disabled, readOnly, invalid, required });
+
   const [
     {
       select: contentVariantProps,
@@ -149,6 +150,7 @@ export const SelectTrigger = withContentScale(
     );
   }),
 );
+
 SelectTrigger.displayName = "SelectTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -201,6 +203,7 @@ export const SelectPrefixIcon = React.forwardRef<SVGSVGElement, SelectPrefixIcon
     );
   },
 );
+
 SelectPrefixIcon.displayName = "SelectPrefixIcon";
 
 export interface SelectSuffixIconProps extends InternalIconProps {}
@@ -227,6 +230,7 @@ export const SelectPositioner = React.forwardRef<HTMLDivElement, SelectPositione
     );
   },
 );
+
 SelectPositioner.displayName = "SelectPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -255,6 +259,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
     );
   },
 );
+
 SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -316,6 +321,7 @@ export const SelectItem = withContentScale(
     );
   }),
 );
+
 SelectItem.displayName = "SelectItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -347,6 +353,7 @@ export const SelectItemPrefixIcon = React.forwardRef<SVGSVGElement, SelectItemPr
     );
   },
 );
+
 SelectItemPrefixIcon.displayName = "SelectItemPrefixIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -382,6 +389,7 @@ export const SelectItemLabel = React.forwardRef<HTMLSpanElement, SelectItemLabel
     );
   },
 );
+
 SelectItemLabel.displayName = "SelectItemLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -427,6 +435,7 @@ export const SelectItemIndicator = React.forwardRef<SVGSVGElement, SelectItemInd
     );
   },
 );
+
 SelectItemIndicator.displayName = "SelectItemIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -445,4 +454,5 @@ export const SelectHiddenSelect = React.forwardRef<HTMLSelectElement, SelectHidd
     return <SelectPrimitive.HiddenSelect ref={ref} id={fieldContext?.inputProps.id} {...props} />;
   },
 );
+
 SelectHiddenSelect.displayName = "SelectHiddenSelect";

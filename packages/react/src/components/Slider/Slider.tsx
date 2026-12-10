@@ -93,6 +93,7 @@ export const SliderThumb = forwardRef<HTMLDivElement, Slider.ThumbProps>(
     );
   },
 );
+
 SliderThumb.displayName = "SliderThumb";
 
 export interface SliderHiddenInputProps extends Slider.HiddenInputProps {}
@@ -170,4 +171,5 @@ export const SliderValueIndicatorArrowTip = forwardRef<
     </svg>
   );
 });
+
 SliderValueIndicatorArrowTip.displayName = "SliderValueIndicatorArrowTip";

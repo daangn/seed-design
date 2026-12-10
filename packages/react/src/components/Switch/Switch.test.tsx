@@ -75,6 +75,7 @@ describe("Switch Field inheritance", () => {
   it("keeps its own states outside a Field", () => {
     expectState(renderSwitch({}), { disabled: false, invalid: false, required: false });
     document.body.replaceChildren();
+
     expectState(renderSwitch({ disabled: true, invalid: true, required: true }), {
       disabled: true,
       invalid: true,

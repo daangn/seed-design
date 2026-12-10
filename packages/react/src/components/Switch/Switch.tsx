@@ -11,11 +11,13 @@ import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsPro
 import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 
 const { withContext, ClassNamesProvider } = createSlotRecipeContext(switchStyle);
+
 const {
   withContext: withControlContext,
   PropsProvider: ControlPropsProvider,
   withProvider: withControlProvider,
 } = createSlotRecipeContext(switchmark);
+
 const withStateProps = createWithStateProps([useSwitchContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -30,6 +32,7 @@ export const SwitchRoot = Object.assign(
     ({ className, disabled, invalid, required, ...props }, ref) => {
       const [{ switch: switchVariantProps, switchmark: switchmarkVariantProps }, otherProps] =
         splitMultipleVariantsProps(props, { switchmark, switch: switchStyle });
+
       const fieldState = useInheritedFieldState({ disabled, invalid, required });
 
       const classNames = switchStyle(switchVariantProps);
@@ -52,6 +55,7 @@ export const SwitchRoot = Object.assign(
   ),
   { Primitive: SwitchPrimitive.Root },
 );
+
 SwitchRoot.displayName = "SwitchRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////

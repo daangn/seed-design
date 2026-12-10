@@ -81,6 +81,7 @@ describe("Slider Field inheritance", () => {
   it("keeps its own states outside a Field", () => {
     expectState(renderSlider({}), { disabled: false, readOnly: false, invalid: false });
     document.body.replaceChildren();
+
     expectState(renderSlider({ disabled: true, readOnly: true, invalid: true }), {
       disabled: true,
       readOnly: true,

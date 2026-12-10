@@ -25,6 +25,7 @@ function renderCheckbox(props: CheckboxRootProps, field?: React.ComponentProps<t
   const { getByLabelText } = render(
     field ? <FieldRoot {...field}>{checkbox}</FieldRoot> : checkbox,
   );
+
   const input = getByLabelText("Agree");
   const root = input.closest("label");
   if (!root) throw new Error("Checkbox root not rendered");
@@ -82,6 +83,7 @@ describe("Checkbox Field inheritance", () => {
   it("keeps its own states outside a Field", () => {
     expectState(renderCheckbox({}), { disabled: false, invalid: false, required: false });
     document.body.replaceChildren();
+
     expectState(renderCheckbox({ disabled: true, invalid: true, required: true }), {
       disabled: true,
       invalid: true,

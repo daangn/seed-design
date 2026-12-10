@@ -20,6 +20,7 @@ export function useInheritedFieldState<T extends FieldStateInput>(props: T): T {
     },
     props,
   );
+
   const resolved = { ...props };
 
   for (const key of Object.keys(props) as (keyof FieldStateInput)[]) {

@@ -19,11 +19,13 @@ import {
 
 const { withContext: withGroupContext } = createRecipeContext(checkboxGroup);
 const { ClassNamesProvider, withContext } = createSlotRecipeContext(checkbox);
+
 const {
   withProvider: withCheckmarkProvider,
   useClassNames: useCheckmarkClassNames,
   PropsProvider: CheckmarkPropsProvider,
 } = createSlotRecipeContext(checkmark);
+
 const withStateProps = createWithStateProps([useCheckboxContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -45,6 +47,7 @@ export const CheckboxRoot = Object.assign(
     ({ className, disabled, invalid, required, ...props }, ref) => {
       const [{ checkbox: checkboxVariantProps, checkmark: checkmarkVariantProps }, otherProps] =
         splitMultipleVariantsProps(props, { checkbox, checkmark });
+
       const fieldState = useInheritedFieldState({ disabled, invalid, required });
 
       const classNames = checkbox(checkboxVariantProps);
@@ -134,6 +137,7 @@ export const CheckboxIndicator = forwardRef<SVGSVGElement, CheckboxIndicatorProp
     return null;
   },
 );
+
 CheckboxIndicator.displayName = "CheckboxIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
