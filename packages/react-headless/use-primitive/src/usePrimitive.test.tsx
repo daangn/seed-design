@@ -1,7 +1,7 @@
 import { createChoice, createToggle, primitive } from "@seed-design/headless-core";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, mock } from "bun:test";
-import { createContext, memo, useContext, useState } from "react";
+import { createContext, memo, useContext, useLayoutEffect, useState } from "react";
 import { usePrimitive, usePrimitiveSelector, useSlotState } from "./usePrimitive";
 
 interface ToggleOptions {
@@ -207,6 +207,79 @@ describe("usePrimitive", () => {
     });
 
     expect(received).toEqual([true, false]);
+  });
+
+  it("keeps the value set inside an uncontrolled change callback", () => {
+    const received: boolean[] = [];
+    let latestApi: ReturnType<typeof togglePrimitive.create>["api"] | undefined;
+    let latestChecked = false;
+    let renderCount = 0;
+
+    function Test() {
+      const { api, state } = usePrimitive(togglePrimitive, {
+        defaultChecked: false,
+        onCheckedChange: (next) => {
+          received.push(next);
+          if (next) latestApi!.setChecked(false);
+        },
+      });
+
+      latestApi = api;
+      latestChecked = state.checked;
+      renderCount += 1;
+      return null;
+    }
+
+    render(<Test />);
+
+    act(() => {
+      latestApi!.toggle();
+    });
+
+    expect(received).toEqual([true, false]);
+    expect(latestChecked).toBe(false);
+    expect(renderCount).toBe(2);
+  });
+
+  it("exposes a new controlled value to child layout effects in the same commit", () => {
+    const received: boolean[] = [];
+    let setParentChecked: ((checked: boolean) => void) | undefined;
+
+    function Child({
+      instance,
+      checked,
+    }: {
+      instance: ReturnType<typeof togglePrimitive.create>;
+      checked: boolean;
+    }) {
+      useLayoutEffect(() => {
+        if (checked) instance.api.setChecked(!instance.get().checked);
+      }, [instance, checked]);
+
+      return null;
+    }
+
+    function Test() {
+      const [checked, setChecked] = useState(false);
+      setParentChecked = setChecked;
+
+      const { instance } = usePrimitive(togglePrimitive, {
+        checked,
+        onCheckedChange: (next) => {
+          received.push(next);
+        },
+      });
+
+      return <Child instance={instance} checked={checked} />;
+    }
+
+    render(<Test />);
+
+    act(() => {
+      setParentChecked!(true);
+    });
+
+    expect(received).toEqual([false]);
   });
 });
 

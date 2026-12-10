@@ -158,6 +158,38 @@ describe("definePrimitive", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the value set inside an uncontrolled change callback", () => {
+    const calls: boolean[] = [];
+    const listener = mock(() => {});
+
+    const instance = disclosure.create({
+      onOpenChange: (next) => {
+        calls.push(next);
+        if (next) instance.api.setOpen(false);
+      },
+    });
+
+    instance.subscribe(listener);
+
+    expect(instance.api.setOpen(true)).toBe(true);
+    expect(calls).toEqual([true, false]);
+    expect(instance.get()).toEqual({ open: false, epoch: 1 });
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it("stores an uncontrolled change before its callback reads state", () => {
+    let observed: boolean | undefined;
+
+    const instance = disclosure.create({
+      onOpenChange: () => {
+        observed = instance.get().open;
+      },
+    });
+
+    instance.api.setOpen(true);
+    expect(observed).toBe(true);
+  });
+
   it("derives state from an uncontrolled change", () => {
     const instance = disclosure.create({});
 
