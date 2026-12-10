@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState, type ReactNode } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { assertQuantityPickerOptions, quantityPickerPrimitive } from "@seed-design/headless-core";
+import {
+  assertQuantityPickerOptions,
+  inheritField,
+  quantityPickerPrimitive,
+} from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
 import { quantityPickerParts } from "./quantityPickerParts.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -35,17 +40,17 @@ export interface UseQuantityPickerBaseProps extends Pick<ViewProps, "accessibili
   step?: number;
 
   /**
-   * Disables all interactions.
+   * Disables all interactions. Inherits from the enclosing `FieldRoot` via `inheritField`.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Marks the quantity as invalid.
+   * Marks the quantity as invalid. Inherits from the enclosing `FieldRoot` via `inheritField`.
    * @default false
    */
   invalid?: boolean;
   /**
-   * Shows the value but prevents changes.
+   * Shows the value but prevents changes. Inherits from the enclosing `FieldRoot` via `inheritField`.
    * @default false
    */
   readOnly?: boolean;
@@ -143,21 +148,20 @@ export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPic
   const {
     defaultValue,
     dir = "ltr",
-    disabled = false,
     getValueText = defaultGetValueText,
-    invalid = false,
     loading,
     max,
     min,
     onRemove,
     onValueChange,
-    readOnly = false,
     removeAccessibilityLabel,
     removable = false,
     step = 1,
     value: valueProp,
     "accessibility-label": accessibilityLabel,
   } = props;
+
+  const { disabled, readOnly, invalid } = inheritField(useFieldContext({ strict: false }), props);
 
   const options = {
     value: valueProp,

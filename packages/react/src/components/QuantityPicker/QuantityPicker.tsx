@@ -15,6 +15,7 @@ import * as React from "react";
 import { useComposedRefs } from "@radix-ui/react-compose-refs";
 import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
 import { useScaleFeedback } from "@seed-design/react-scale-feedback";
 
 const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(quantityPicker);
@@ -102,8 +103,12 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
       className,
       removable: _removable,
       removeAriaLabel: _removeAriaLabel,
-      ...rootProps
+      disabled,
+      readOnly,
+      invalid,
+      ...rest
     } = otherProps;
+    const rootProps = { ...rest, ...useInheritedFieldState({ disabled, readOnly, invalid }) };
     const classNames = quantityPicker(variantProps);
     const quantityPickerRootProps: QuantityPickerPrimitive.RootProps = props.removable
       ? {
