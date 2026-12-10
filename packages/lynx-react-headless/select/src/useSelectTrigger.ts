@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, type ForwardedRef } from "@lynx-js/rea
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
+import { getSelectInstance } from "./selectParts.js";
+import type { SelectOpenChangeDetails } from "./useSelect.js";
 import { useSelectContext } from "./useSelectContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -62,24 +64,19 @@ export function useSelectTrigger(props: UseSelectTriggerProps = {}): UseSelectTr
     "accessibility-traits": accessibilityTraits,
   } = props;
 
-  const {
-    open,
-    disabled: rootDisabled,
-    readOnly,
-    setOpen,
-    triggerRef,
-    setTriggerHandlers,
-  } = useSelectContext();
-
+  const select = useSelectContext();
+  const { open, disabled: rootDisabled, readOnly, triggerRef, setTriggerHandlers } = select;
+  const { api } = getSelectInstance(select);
   const disabled = rootDisabled || readOnly;
 
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
       "background only";
-      setOpen(!open, { reason: "trigger", event });
+      const details: SelectOpenChangeDetails = { reason: "trigger", event };
+      api.toggle(details);
       bindtap?.(event, instance);
     },
-    [bindtap, open, setOpen],
+    [api, bindtap],
   );
 
   const { pressed, ...pressHandlers } = usePressTap({

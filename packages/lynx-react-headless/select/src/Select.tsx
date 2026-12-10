@@ -22,6 +22,7 @@ import { createMeasureSession, type MeasureSession } from "@seed-design/headless
 import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
+import { getSelectInstance } from "./selectParts.js";
 import { useSelect, type UseSelectProps } from "./useSelect.js";
 import { SelectProvider, useSelectContext } from "./useSelectContext.js";
 import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
@@ -48,11 +49,6 @@ type OverlayEventProps = Pick<
   "bindshowoverlay" | "binddismissoverlay" | "bindrequestclose"
 >;
 
-/**
- * How long to wait before hiding the Positioner when no signal reports that the close transition
- * ended.
- */
-const EXIT_FALLBACK_MS = 200;
 /**
  * Minimum available height (px) to secure when choosing placement near screen edges. Not the
  * minimum list height.
@@ -463,6 +459,9 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
   const { children, style, maxHeight, ...nativeProps } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
 
+  const select = useSelectContext();
+  const instance = getSelectInstance(select);
+
   const {
     open,
     mounted,
@@ -481,8 +480,7 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
     selectedItemNodeRef,
     setPosition,
     resetPosition,
-    finishClose,
-  } = useSelectContext();
+  } = select;
 
   const [sessions] = React.useState<SelectMeasureSessions>(() => {
     const options = {
@@ -751,14 +749,8 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
   React.useEffect(() => {
     "background only";
     if (open || !mounted) return;
-
-    const timer = setTimeout(() => {
-      "background only";
-      finishClose();
-    }, EXIT_FALLBACK_MS);
-
-    return () => clearTimeout(timer);
-  }, [mounted, open, finishClose]);
+    return instance.api.scheduleExitFallback();
+  }, [instance, mounted, open]);
 
   const handleScrollRef = React.useCallback((node: NodesRef | null) => {
     scrollNodeRef.current = node;

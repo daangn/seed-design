@@ -1,0 +1,43 @@
+import { createPresence, selectPrimitive } from "@seed-design/headless-core";
+import { createLynxParts, scheduleTimeout } from "@seed-design/lynx-react-create-parts";
+import type { UseSelectReturn } from "./useSelect.js";
+
+// Internal module; not exported from the package entry point.
+
+/**
+ * Keeps the Positioner mounted until the exit transition ends and counts opens for measurement.
+ * @internal
+ */
+export const lynxSelectPrimitive = selectPrimitive
+  .extend("lynx-select")
+  // Unmounts the Positioner 200ms after closing when no exit-transition end signal arrives.
+  .use(createPresence("open", { exitFallbackMs: 200, schedule: scheduleTimeout }))
+  .define({
+    api: ({ presence }) => ({
+      settle: presence.settle,
+      /** Returns `false` while open. */
+      unmount: presence.unmount,
+      scheduleExitFallback: presence.scheduleExitFallback,
+    }),
+  });
+
+// Trigger and Item keep their own `usePressTap` path: their public `pressed` follows the touch
+// directly, which `usePart` would replace with the Main Thread press decision.
+/** @internal */
+export const selectParts = createLynxParts(lynxSelectPrimitive, {});
+
+/** @internal */
+export type LynxSelectInstance = ReturnType<typeof lynxSelectPrimitive.create>;
+
+// Key the lookup on the stable `isOpenRef` so a spread or re-wrapped `useSelect` result still
+// resolves the instance without exposing it on the public return type.
+/** @internal */
+export function getSelectInstance(value: Pick<UseSelectReturn, "isOpenRef">): LynxSelectInstance {
+  const instance = selectParts.getInstance(value.isOpenRef);
+
+  if (!instance) {
+    throw new Error("Select parts must be rendered with a value returned by useSelect");
+  }
+
+  return instance;
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { menuDismissReasons } from "../menu";
 import { popoverDismissReasons } from "../popover";
+import { selectDismissReasons } from "../select";
 import { dismissGuard, type DismissReason } from "./dismissGuard";
 
 describe("dismissGuard", () => {
@@ -217,5 +218,11 @@ describe("public dismiss reason mapping", () => {
       ...PUBLIC_DISMISS_REASONS["React Menu"]!.reasons,
       ...PUBLIC_DISMISS_REASONS["Lynx Menu"]!.reasons,
     } as typeof menuDismissReasons);
+  });
+
+  it("matches the table selectPrimitive judges with", () => {
+    expect(selectDismissReasons).toEqual(
+      PUBLIC_DISMISS_REASONS["Lynx Select"]!.reasons as typeof selectDismissReasons,
+    );
   });
 });

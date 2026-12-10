@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "@lynx-js/react";
+import { getSelectInstance, type LynxSelectInstance } from "./selectParts.js";
 import type { UseSelectReturn } from "./useSelect.js";
 
 export interface UseSelectContext extends UseSelectReturn {}
@@ -18,11 +19,11 @@ export type SelectItemsContextValue = Pick<
 >;
 
 /**
- * Holds `valueStore` instead of the selected value so the object stays the same when the selection
- * changes.
+ * Holds `valueStore` and the primitive instance instead of the selected value so the object stays
+ * the same when the selection changes.
  */
 type ItemDependencies = Omit<SelectItemsContextValue, "value"> &
-  Pick<UseSelectReturn, "valueStore">;
+  Pick<UseSelectReturn, "valueStore"> & { instance: LynxSelectInstance };
 
 const SelectContext = createContext<UseSelectContext | null>(null);
 const SelectItemsContext = createContext<ItemDependencies | null>(null);
@@ -38,10 +39,11 @@ export interface SelectProviderProps {
  */
 export function SelectProvider({ value, children }: SelectProviderProps): ReactElement {
   const { valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem } = value;
+  const instance = getSelectInstance(value);
 
   const items = useMemo<ItemDependencies>(
-    () => ({ valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem }),
-    [valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem],
+    () => ({ instance, valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem }),
+    [instance, valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem],
   );
 
   return createElement(
