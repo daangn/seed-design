@@ -58,25 +58,17 @@ Tailwind CSS 4 등 CSS Cascade Layer를 사용하는 CSS 프레임워크와 SEED
 
 Tailwind CSS 4 사용 시 유틸리티 클래스를 사용하여 SEED 컴포넌트 스타일을 오버라이드하려면, `@layer` 선언에서 Tailwind `utilities` 레이어가 `seed-components` 레이어보다 높은 우선순위를 가지도록 설정해야 합니다.
 
+Tailwind CSS 4.1.2 이상에서는 `properties` 레이어를 맨 앞에 선언합니다.
+
 ```css
 @layer properties, theme, base, seed-base, components, seed-components, utilities;
 ```
 
-`properties`는 Tailwind CSS가 `@property`를 지원하지 않는 브라우저를 위해 `--tw-*` 변수의 초깃값을 넣는 레이어입니다. Tailwind CSS 기본 출력에서는 이 레이어를 가장 먼저 선언해 가장 낮은 우선순위를 주므로, 레이어 순서를 직접 선언할 때도 맨 앞에 둡니다.
+Tailwind CSS 4.1.1 이하에서는 `properties` 없이 선언합니다.
 
-선언에서 빠뜨리면 `properties` 레이어가 `utilities` 뒤에 붙어 가장 높은 우선순위를 갖습니다. 그러면 fallback이 적용되는 브라우저에서, `--tw-*` 변수를 거쳐 값을 정하는 유틸리티(`translate-*`, `scale-*`, `shadow-*`, `ring-*`, `backdrop-blur-*`, 그라디언트, `content-*`, `snap-mandatory` 등)의 값이 초깃값으로 덮입니다.
-
-| Tailwind CSS 버전 | `properties` 레이어                                                                                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.0.0-4.1.1       | 출력하지 않습니다. 4.1.0과 4.1.1은 같은 fallback을 `base` 레이어 안에 출력합니다. 선언에 `properties`가 있어도 빈 레이어라 영향이 없습니다.                                              |
-| 4.1.2-4.3.3       | 맨 앞에 선언해 출력합니다. fallback 적용 여부를 `margin-trim: inline` 지원으로 판별하는데, Safari 27.3에서 이 값이 제거되어 Safari 27.3에서도 fallback이 적용됩니다.                     |
-| 4.3.4 이상        | 맨 앞에 선언해 출력합니다. 판별 조건이 `margin-trim: block`으로 바뀌어 Safari 27.3에서는 fallback이 적용되지 않습니다. fallback이 필요한 브라우저(Safari 16.4 미만 등)에서는 적용됩니다. |
-
-<Callout type="warn">
-  Tailwind CSS 4.1.2-4.3.3을 사용하면서 레이어 선언에 `properties`가 없다면
-  Safari 27.3에서 위 유틸리티가 동작하지 않습니다. 선언 맨 앞에 `properties`를
-  추가하고, Tailwind CSS를 4.3.4 이상으로 올리세요.
-</Callout>
+```css
+@layer theme, base, seed-base, components, seed-components, utilities;
+```
 
 </Step>
 
