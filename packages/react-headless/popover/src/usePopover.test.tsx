@@ -122,6 +122,7 @@ describe("PopoverContent", () => {
     it.each([false, true])("reports focusOut when tabbing out (shift: %s)", async (shift) => {
       const user = userEvent.setup();
       const onOpenChange = jest.fn();
+
       const { getByText, getByTestId } = render(
         <>
           <button type="button">Before</button>
@@ -129,10 +130,12 @@ describe("PopoverContent", () => {
           <button type="button">After</button>
         </>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
       await waitForFocus();
+
       if (!shift) {
         await user.tab();
         await user.tab();
@@ -141,6 +144,7 @@ describe("PopoverContent", () => {
 
       onOpenChange.mockClear();
       await user.tab({ shift });
+
       if (shift) {
         expect(getByText("Open Popover")).toHaveFocus();
         await user.tab({ shift });
@@ -150,10 +154,12 @@ describe("PopoverContent", () => {
 
       expect(getByTestId("content")).not.toHaveAttribute("data-open");
       expect(onOpenChange).toHaveBeenCalledTimes(1);
+
       expect(onOpenChange).toHaveBeenCalledWith(false, {
         reason: "focusOut",
         event: expect.any(FocusEvent),
       });
+
       expect(getByText(shift ? "Before" : "After")).toHaveFocus();
     });
 
@@ -200,12 +206,14 @@ describe("PopoverContent", () => {
     // Non-modal: focus is managed, not trapped, so a keyboard user is never walled in.
     it("lets focus leave the popover while it is open", async () => {
       const user = userEvent.setup();
+
       const { getByText } = render(
         <>
           <BasicPopover />
           <button type="button">Outside</button>
         </>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -299,11 +307,13 @@ describe("PopoverContent", () => {
   describe("focus scope participation", () => {
     it("pauses a trapped ancestor while open", async () => {
       const user = userEvent.setup();
+
       const { getByText, getByTestId } = render(
         <TrappedAncestor>
           <BasicPopover />
         </TrappedAncestor>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -316,6 +326,7 @@ describe("PopoverContent", () => {
     // closes, or the ancestor stays paused forever and its trap never comes back.
     it("lets a trapped ancestor resume once closed", async () => {
       const user = userEvent.setup();
+
       const { getByText } = render(
         <>
           <button type="button">Outside</button>
@@ -324,6 +335,7 @@ describe("PopoverContent", () => {
           </TrappedAncestor>
         </>,
       );
+
       await waitForPositioning();
 
       const trigger = getByText("Open Popover");
@@ -373,6 +385,7 @@ describe("usePopover", () => {
           </PopoverPositioner>
         </PopoverRoot>,
       );
+
       await waitForPositioning();
 
       expect(getByTestId("content")).toHaveAttribute(
@@ -393,6 +406,7 @@ describe("usePopover", () => {
           </PopoverPositioner>
         </PopoverRoot>,
       );
+
       await waitForPositioning();
 
       expect(getByTestId("content")).not.toHaveAttribute("aria-labelledby");
@@ -460,12 +474,14 @@ describe("usePopover", () => {
 
       const trigger = getByText("Open Popover");
       await user.click(trigger);
+
       expect(onOpenChange).toHaveBeenLastCalledWith(
         true,
         expect.objectContaining({ reason: "trigger", event: expect.any(MouseEvent) }),
       );
 
       await user.click(trigger);
+
       expect(onOpenChange).toHaveBeenLastCalledWith(
         false,
         expect.objectContaining({ reason: "trigger", event: expect.any(MouseEvent) }),
@@ -509,12 +525,14 @@ describe("usePopover", () => {
     it("reports the pointer event behind an outside press", async () => {
       const user = userEvent.setup();
       const onOpenChange = jest.fn();
+
       const { getByText } = render(
         <>
           <BasicPopover onOpenChange={onOpenChange} />
           <button type="button">Outside</button>
         </>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -532,11 +550,13 @@ describe("usePopover", () => {
     it("reports the parent layer that cascade-dismissed it", async () => {
       const user = userEvent.setup();
       const onOpenChange = jest.fn();
+
       const { getByText, getByTestId, rerender } = render(
         <AncestorLayer>
           <BasicPopover onOpenChange={onOpenChange} />
         </AncestorLayer>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -544,6 +564,7 @@ describe("usePopover", () => {
       onOpenChange.mockClear();
 
       const ancestor = getByTestId("ancestor");
+
       rerender(
         <AncestorLayer enabled={false}>
           <BasicPopover onOpenChange={onOpenChange} />
@@ -560,12 +581,14 @@ describe("usePopover", () => {
   describe("dismissal", () => {
     it("keeps the popover open on an outside press when closeOnInteractOutside is off", async () => {
       const user = userEvent.setup();
+
       const { getByText, getByTestId } = render(
         <>
           <BasicPopover closeOnInteractOutside={false} />
           <button type="button">Outside</button>
         </>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -578,12 +601,14 @@ describe("usePopover", () => {
 
     it("keeps the popover open when focus tabs out while closeOnInteractOutside is off", async () => {
       const user = userEvent.setup();
+
       const { getByText, getByTestId } = render(
         <>
           <BasicPopover closeOnInteractOutside={false} />
           <button type="button">After</button>
         </>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -614,6 +639,7 @@ describe("usePopover", () => {
 
     it("stays open when a consumer prevents the close button's click", async () => {
       const user = userEvent.setup();
+
       const { getByText, getByTestId } = render(
         <PopoverRoot>
           <PopoverTrigger>Open Popover</PopoverTrigger>
@@ -626,6 +652,7 @@ describe("usePopover", () => {
           </PopoverPositioner>
         </PopoverRoot>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -641,11 +668,13 @@ describe("usePopover", () => {
     it("takes the Escape without disturbing an ancestor layer", async () => {
       const user = userEvent.setup();
       const onAncestorEscapeKeyDown = jest.fn();
+
       const { getByText, getByTestId } = render(
         <AncestorLayer onEscapeKeyDown={onAncestorEscapeKeyDown}>
           <BasicPopover />
         </AncestorLayer>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -658,11 +687,13 @@ describe("usePopover", () => {
     it("hands the next Escape to the ancestor once it has closed", async () => {
       const user = userEvent.setup();
       const onAncestorEscapeKeyDown = jest.fn();
+
       const { getByText } = render(
         <AncestorLayer onEscapeKeyDown={onAncestorEscapeKeyDown}>
           <BasicPopover />
         </AncestorLayer>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Open Popover"));
@@ -712,12 +743,14 @@ describe("PopoverPositionerPortal", () => {
 
   it("keeps the popover open when focus tabs out while closeOnInteractOutside is off", async () => {
     const user = userEvent.setup();
+
     const { getByText, getByTestId } = render(
       <>
         <PortalPopover closeOnInteractOutside={false} />
         <button type="button">After</button>
       </>,
     );
+
     await waitForPositioning();
 
     await user.click(getByText("Open Popover"));

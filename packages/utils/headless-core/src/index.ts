@@ -69,6 +69,22 @@ export {
 } from "./pagination";
 
 export {
+  normalizePositioning,
+  popoverPrimitive,
+  type NormalizedPopoverFlip,
+  type NormalizedPopoverPositioning,
+  type PopoverFlipInput,
+  type PopoverOpenChangeDetails,
+  type PopoverOpenChangeReason,
+  type PopoverPlacement,
+  type PopoverPositioningInput,
+  type PopoverPrimitiveOptions,
+  type PopoverPrimitiveState,
+  type PopoverSide,
+  type PopoverSlotState,
+} from "./popover";
+
+export {
   getTimePickerDisplayHour,
   getTimePickerMinuteValues,
   getTimePickerPeriod,

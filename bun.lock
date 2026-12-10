@@ -625,9 +625,9 @@
       "name": "@seed-design/lynx-react-accordion",
       "version": "1.0.2",
       "dependencies": {
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/lynx-react-collapsible": "^1.0.2",
-        "@seed-design/lynx-react-create-parts": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
       "devDependencies": {
@@ -1025,8 +1025,9 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
         "@seed-design/lynx-react-floating": "^1.1.1",
-        "@seed-design/lynx-react-use-controllable-state": "^1.0.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.3",
         "@seed-design/lynx-react-use-safe-area": "^1.2.0",
       },
@@ -1143,7 +1144,7 @@
       "name": "@seed-design/lynx-react-segmented-text-input",
       "version": "1.1.0",
       "dependencies": {
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/lynx-react-field": "^1.0.1",
         "@seed-design/lynx-react-text-field": "^1.2.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
@@ -1225,8 +1226,8 @@
       "name": "@seed-design/lynx-react-switch",
       "version": "1.0.2",
       "dependencies": {
-        "@seed-design/headless-core": "0.0.0",
-        "@seed-design/lynx-react-create-parts": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
       "devDependencies": {
@@ -1305,8 +1306,8 @@
       "name": "@seed-design/lynx-react-toggle",
       "version": "1.0.2",
       "dependencies": {
-        "@seed-design/headless-core": "0.0.0",
-        "@seed-design/lynx-react-create-parts": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
+        "@seed-design/lynx-react-create-parts": "0.0.1",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
       "devDependencies": {
@@ -1521,10 +1522,10 @@
       "dependencies": {
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@seed-design/dom-utils": "^2.0.1",
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-collapsible": "^1.0.2",
         "@seed-design/react-primitive": "^2.0.1",
-        "@seed-design/react-use-primitive": "0.0.0",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -1884,10 +1885,12 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-focus-scope": "^1.1.8",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-dismissible-layer": "^1.0.2",
         "@seed-design/react-floating": "^1.1.2",
         "@seed-design/react-presence": "^1.0.1",
         "@seed-design/react-primitive": "^2.0.2",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -2080,7 +2083,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.1.0",
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-primitive": "^2.0.2",
         "@seed-design/react-use-controllable-state": "^2.0.1",
       },
@@ -2197,10 +2200,10 @@
       "version": "2.0.3",
       "dependencies": {
         "@seed-design/dom-utils": "^2.0.1",
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-primitive": "^2.0.1",
         "@seed-design/react-supports": "^1.0.1",
-        "@seed-design/react-use-primitive": "0.0.0",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -2279,9 +2282,9 @@
       "version": "2.0.3",
       "dependencies": {
         "@seed-design/dom-utils": "^2.0.1",
-        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/headless-core": "0.0.1",
         "@seed-design/react-primitive": "^2.0.1",
-        "@seed-design/react-use-primitive": "0.0.0",
+        "@seed-design/react-use-primitive": "0.0.1",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",

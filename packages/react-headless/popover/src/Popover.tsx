@@ -26,6 +26,7 @@ export interface PopoverAnchorProps extends PrimitiveProps, React.HTMLAttributes
 
 export const PopoverAnchor = forwardRef<HTMLDivElement, PopoverAnchorProps>((props, ref) => {
   const api = usePopoverContext();
+
   return (
     <Primitive.div
       ref={composeRefs(api.refs.anchor, ref)}
@@ -33,6 +34,7 @@ export const PopoverAnchor = forwardRef<HTMLDivElement, PopoverAnchorProps>((pro
     />
   );
 });
+
 PopoverAnchor.displayName = "PopoverAnchor";
 
 export interface PopoverTriggerProps
@@ -40,6 +42,7 @@ export interface PopoverTriggerProps
 
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>((props, ref) => {
   const api = usePopoverContext();
+
   return (
     <Primitive.button
       ref={composeRefs(api.refs.trigger, ref)}
@@ -47,6 +50,7 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
     />
   );
 });
+
 PopoverTrigger.displayName = "PopoverTrigger";
 
 /**
@@ -62,7 +66,7 @@ PopoverTrigger.displayName = "PopoverTrigger";
  * finger landing mid-scroll does not read as a dismiss.
  */
 const PopoverDismissibleLayer = ({ children }: { children: React.ReactNode }) => {
-  const { open, setOpen, closeOnInteractOutside, floatingContext } = usePopoverContext();
+  const { open, setOpen, floatingContext } = usePopoverContext();
 
   return (
     <DismissibleLayer
@@ -72,8 +76,7 @@ const PopoverDismissibleLayer = ({ children }: { children: React.ReactNode }) =>
         setOpen(false, { reason: "escapeKeyDown", event });
       }}
       onPressOutside={(event) => {
-        if (!closeOnInteractOutside) return;
-
+        // The primitive rejects this close while `closeOnInteractOutside` is off.
         setOpen(false, { reason: "interactOutside", event });
       }}
       onFocusOutside={() => {
@@ -104,6 +107,7 @@ export interface PopoverPositionerProps
 export const PopoverPositioner = forwardRef<HTMLDivElement, PopoverPositionerProps>(
   (props, ref) => {
     const api = usePopoverContext();
+
     return (
       <PopoverDismissibleLayer>
         <Primitive.div
@@ -114,6 +118,7 @@ export const PopoverPositioner = forwardRef<HTMLDivElement, PopoverPositionerPro
     );
   },
 );
+
 PopoverPositioner.displayName = "PopoverPositioner";
 
 export interface PopoverPositionerPortalProps
@@ -137,6 +142,7 @@ export const PopoverPositionerPortal = forwardRef<HTMLDivElement, PopoverPositio
     );
   },
 );
+
 PopoverPositionerPortal.displayName = "PopoverPositionerPortal";
 
 export interface PopoverContentProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -215,6 +221,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>((p
     </>
   );
 });
+
 PopoverContent.displayName = "PopoverContent";
 
 export interface PopoverTitleProps
@@ -222,10 +229,12 @@ export interface PopoverTitleProps
 
 export const PopoverTitle = forwardRef<HTMLHeadingElement, PopoverTitleProps>((props, ref) => {
   const api = usePopoverContext();
+
   return (
     <Primitive.h2 ref={composeRefs(api.refs.title, ref)} {...mergeProps(api.titleProps, props)} />
   );
 });
+
 PopoverTitle.displayName = "PopoverTitle";
 
 export interface PopoverDescriptionProps
@@ -234,6 +243,7 @@ export interface PopoverDescriptionProps
 export const PopoverDescription = forwardRef<HTMLParagraphElement, PopoverDescriptionProps>(
   (props, ref) => {
     const api = usePopoverContext();
+
     return (
       <Primitive.p
         ref={composeRefs(api.refs.description, ref)}
@@ -242,16 +252,19 @@ export const PopoverDescription = forwardRef<HTMLParagraphElement, PopoverDescri
     );
   },
 );
+
 PopoverDescription.displayName = "PopoverDescription";
 
 export interface PopoverArrowProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
 
 export const PopoverArrow = forwardRef<HTMLDivElement, PopoverArrowProps>((props, ref) => {
   const api = usePopoverContext();
+
   return (
     <Primitive.div ref={composeRefs(api.refs.arrow, ref)} {...mergeProps(api.arrowProps, props)} />
   );
 });
+
 PopoverArrow.displayName = "PopoverArrow";
 
 export interface PopoverCloseButtonProps
