@@ -20,6 +20,7 @@ export const ProgressCircleRoot = forwardRef<SVGSVGElement, ProgressCircleRootPr
         minValue,
       }),
     );
+
     const mergedProps = mergeProps(api.rootProps as ProgressCircleRootProps, otherProps);
 
     return (
@@ -29,6 +30,7 @@ export const ProgressCircleRoot = forwardRef<SVGSVGElement, ProgressCircleRootPr
     );
   },
 );
+
 ProgressCircleRoot.displayName = "ProgressCircleRoot";
 
 export interface ProgressCircleTrackProps
@@ -41,6 +43,7 @@ export const ProgressCircleTrack = forwardRef<SVGCircleElement, ProgressCircleTr
     return <Primitive.circle ref={ref} {...mergedProps} />;
   },
 );
+
 ProgressCircleTrack.displayName = "ProgressCircleTrack";
 
 export interface ProgressCircleRangeProps
@@ -53,4 +56,5 @@ export const ProgressCircleRange = forwardRef<SVGCircleElement, ProgressCircleRa
     return <Primitive.circle ref={ref} {...mergedProps} />;
   },
 );
+
 ProgressCircleRange.displayName = "ProgressCircleRange";

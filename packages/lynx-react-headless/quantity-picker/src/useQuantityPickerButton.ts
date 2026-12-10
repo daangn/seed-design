@@ -5,6 +5,7 @@ import { quantityPickerParts } from "./quantityPickerParts.js";
 import { useQuantityPickerContext } from "./useQuantityPickerContext.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type ButtonAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -13,6 +14,7 @@ type ButtonAccessibilityProps = Pick<
   | "accessibility-traits"
   | "flatten"
 >;
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -20,24 +22,24 @@ type MainThreadTouchProps = Pick<
 
 export interface UseQuantityPickerButtonProps
   extends ButtonAccessibilityProps, MainThreadTouchProps {
-  /** 사용자 tap handler입니다. action이 막혀 있지 않을 때만 수량 변경 또는 Remove 뒤에 실행됩니다. */
+  /** User tap handler. Runs after the quantity change or Remove, only when the action is not blocked. */
   bindtap?: ViewProps["bindtap"];
-  /** action이 막혀 있지 않을 때만 `buttonProps`에 포함됩니다. */
+  /** Included in `buttonProps` only when the action is not blocked. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
 
 export interface UseQuantityPickerButtonReturn {
-  /** `disabled`, `readOnly` 또는 경계로 action을 실행할 수 없으면 `true`입니다. */
+  /** `true` when `disabled`, `readOnly`, or a bound blocks the action. */
   disabled: boolean;
-  /** 이 action이 loading 상태이면 `true`입니다. */
+  /** `true` while this action is loading. */
   loading: boolean;
-  /** `disabled`와 `loading`이 모두 `false`일 때만 `true`입니다. */
+  /** `true` only when both `disabled` and `loading` are `false`. */
   interactive: boolean;
-  /** 누르고 있는 동안 `true`입니다. `interactive`가 아니면 항상 `false`입니다. */
+  /** `true` while pressed. Always `false` when not `interactive`. */
   pressed: boolean;
   /**
-   * 버튼 native view에 펼칩니다. 소비자의 `main-thread:bindtouch*`는 view가 아니라 이 훅에 넘겨야
-   * 눌림 상태와 합성된 handler로 포함됩니다.
+   * Spread onto the button native view. Pass consumer `main-thread:bindtouch*` handlers to this hook, not the view,
+   * so they are composed with the pressed state handlers.
    */
   buttonProps: Required<
     Pick<
@@ -59,7 +61,7 @@ export interface UseQuantityPickerButtonReturn {
 }
 
 export interface UseQuantityPickerDecrementButtonReturn extends UseQuantityPickerButtonReturn {
-  /** Remove 동작으로 전환되었으면 `true`입니다. 이때 `accessibility-label`은 사용자 값 대신 Root의 `removeAccessibilityLabel`입니다. */
+  /** `true` when turned into Remove. `accessibility-label` is then Root's `removeAccessibilityLabel` instead of the user value. */
   isRemoveButton: boolean;
 }
 
@@ -103,15 +105,15 @@ function useQuantityPickerButton(
 /**
  * @platform Lynx
  *
- * `QuantityPickerRoot` 안에서 Decrement 버튼의 tap·눌림 상태·접근성을 연결합니다.
- * 값이 `min`이고 `removable`이면 값을 바꾸지 않고 `onRemove`만 호출합니다.
+ * Wires tap, pressed state, and accessibility for the Decrement button inside `QuantityPickerRoot`.
+ * When the value is `min` and `removable`, calls only `onRemove` without changing the value.
  */
 export function useQuantityPickerDecrementButton(
   props: UseQuantityPickerButtonProps = {},
 ): UseQuantityPickerDecrementButtonReturn {
   const context = useQuantityPickerContext();
 
-  // React QuantityPicker처럼 Remove 상태의 이름은 사용자 label보다 우선한다.
+  // As in React QuantityPicker, the Remove name takes precedence over the user label.
   return useQuantityPickerButton(
     "decrement",
     props,
@@ -122,7 +124,7 @@ export function useQuantityPickerDecrementButton(
 /**
  * @platform Lynx
  *
- * `QuantityPickerRoot` 안에서 Increment 버튼의 tap·눌림 상태·접근성을 연결합니다.
+ * Wires tap, pressed state, and accessibility for the Increment button inside `QuantityPickerRoot`.
  */
 export function useQuantityPickerIncrementButton(
   props: UseQuantityPickerButtonProps = {},

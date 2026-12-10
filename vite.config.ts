@@ -376,6 +376,10 @@ export default defineConfig({
           "packages/lynx-react/src/components/SegmentedControl/**",
           "packages/lynx-react/src/components/Tabs/**",
           "packages/lynx-react/src/hooks/usePressFeedback.ts",
+          "packages/react-headless/quantity-picker/**",
+          "packages/react-headless/progress/**",
+          "packages/lynx-react-headless/quantity-picker/**",
+          "packages/lynx-react-headless/progress/**",
         ],
         rules: {
           "seed/no-korean-comment": "error",

@@ -22,6 +22,7 @@ export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
   const { value, minValue = 0, maxValue = 100 } = props;
+
   const { indeterminate, percent } = progressPercent(
     { value, minValue, maxValue },
     { clamp: false },
