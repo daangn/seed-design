@@ -4,6 +4,7 @@
     grid-auto-columns: 1fr;
     grid-auto-rows: 1fr;
     position: relative;
+    z-index: 0;
     align-items: stretch;
     width: max-content;
     max-width: 100%;
