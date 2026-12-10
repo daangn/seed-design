@@ -1,6 +1,10 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "bun:test";
+import type * as React from "react";
+
+import { FieldRoot } from "../Field/Field";
 import { QuantityPicker } from "./index";
+import type { QuantityPickerRootProps } from "./QuantityPicker";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -114,5 +118,81 @@ describe("QuantityPicker", () => {
     );
 
     expect(getByLabelText("늘리기").firstElementChild).toHaveAttribute("data-disabled");
+  });
+});
+
+type FieldState = { disabled: boolean; readOnly: boolean; invalid: boolean };
+
+function renderInField(
+  props: Partial<Pick<QuantityPickerRootProps, "disabled" | "readOnly" | "invalid">>,
+  field?: React.ComponentProps<typeof FieldRoot>,
+) {
+  const picker = (
+    <QuantityPicker.Root defaultValue={1} min={0} max={5} aria-label="Quantity" {...props}>
+      <QuantityPicker.DecrementButton aria-label="Decrease" />
+      <QuantityPicker.ValueDisplay />
+      <QuantityPicker.IncrementButton aria-label="Increase" />
+    </QuantityPicker.Root>
+  );
+
+  const { getByRole, getByLabelText } = render(
+    field ? <FieldRoot {...field}>{picker}</FieldRoot> : picker,
+  );
+
+  return { root: getByRole("group"), increment: getByLabelText("Increase") };
+}
+
+function expectState({ root, increment }: ReturnType<typeof renderInField>, state: FieldState) {
+  expect(root.hasAttribute("data-disabled")).toBe(state.disabled);
+  expect(root.hasAttribute("data-readonly")).toBe(state.readOnly);
+  expect(root.hasAttribute("data-invalid")).toBe(state.invalid);
+  expect((increment as HTMLButtonElement).disabled).toBe(state.disabled);
+  expect(increment.getAttribute("aria-disabled") === "true").toBe(state.disabled || state.readOnly);
+}
+
+describe("QuantityPicker Field inheritance", () => {
+  it("inherits disabled, readOnly, and invalid from Field", () => {
+    expectState(renderInField({}, { disabled: true, readOnly: true, invalid: true }), {
+      disabled: true,
+      readOnly: true,
+      invalid: true,
+    });
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    expectState(renderInField({ disabled: true, readOnly: true, invalid: true }, {}), {
+      disabled: true,
+      readOnly: true,
+      invalid: true,
+    });
+  });
+
+  it("combines disabled and readOnly with OR and lets explicit invalid win", () => {
+    expectState(
+      renderInField(
+        { disabled: false, readOnly: false, invalid: false },
+        { disabled: true, readOnly: true, invalid: true },
+      ),
+      { disabled: true, readOnly: true, invalid: false },
+    );
+  });
+
+  it("does not change the value when Field is readOnly", () => {
+    const { increment } = renderInField({}, { readOnly: true });
+
+    fireEvent.click(increment);
+
+    expect(screen.getByText("1")).toBeInTheDocument();
+  });
+
+  it("keeps its own states outside a Field", () => {
+    expectState(renderInField({}), { disabled: false, readOnly: false, invalid: false });
+    document.body.replaceChildren();
+
+    expectState(renderInField({ disabled: true, readOnly: true, invalid: true }), {
+      disabled: true,
+      readOnly: true,
+      invalid: true,
+    });
   });
 });
