@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { radioGroupParts } from "./radioGroupParts.js";
 import { useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -12,6 +13,8 @@ type ItemAccessibilityProps = Pick<
   | "accessibility-traits"
   | "accessibility-value"
 >;
+
+const subscribeNothing = () => () => {};
 
 export interface UseRadioGroupItemProps
   extends
@@ -82,19 +85,23 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
-  const { valueStore, disabled: rootDisabled, setValue } = useRadioGroupItemDependencies();
+  const { valueStore, disabled: rootDisabled, instance, select } = useRadioGroupItemDependencies();
   const disabled = rootDisabled || itemDisabled;
-  const checked = useSyncExternalStore(
-    valueStore.subscribe,
+  const slot = radioGroupParts.useSlotState("item", instance, value);
+
+  const storeChecked = useSyncExternalStore(
+    instance ? subscribeNothing : valueStore.subscribe,
     () => valueStore.getSnapshot() === value,
   );
+
+  const checked = slot ? slot.checked : storeChecked;
 
   const { pressed, ...pressHandlers } = usePressTap({
     disabled,
     onTap: (event: TapEvent) => {
       "background only";
       bindtap?.(event);
-      if (!checked) setValue(value);
+      select(value);
     },
     mainThreadOnTap,
     mainThreadOnTouchStart,

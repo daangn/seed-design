@@ -333,27 +333,24 @@ exports[`chip > icon-only > select second radio 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 5,
+    "total": 4,
   },
   "renders": {
     "AccessibilityElementScope": 2,
     "ChipRadioItem": 2,
     "ChipRootView": 2,
     "ClassNamesProvider": 2,
-    "Context": 10,
+    "Context": 8,
     "ForwardRef(IconTimer_10Line)": 1,
     "ForwardRef(IconTimer_3Line)": 1,
     "IconRequired": 2,
     "IconSlotBase": 2,
     "IconSlotProvider": 2,
-    "Memo(RadioGroupProvider)": 1,
-    "RadioGroupProvider": 1,
-    "RadioGroupRoot": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 6,
-      "total": 8,
+      "total": 7,
     },
     "renders": {
       "AccessibilityElementScope": 14,
@@ -363,7 +360,7 @@ exports[`chip > icon-only > select second radio 1`] = `
       "ChipRootView": 14,
       "ChipToggle": 3,
       "ClassNamesProvider": 14,
-      "Context": 64,
+      "Context": 62,
       "Example": 3,
       "ForwardRef(IconArrowClockwiseCircularLine)": 3,
       "ForwardRef(IconBellLine)": 1,
@@ -374,9 +371,9 @@ exports[`chip > icon-only > select second radio 1`] = `
       "IconRequired": 14,
       "IconSlotBase": 14,
       "IconSlotProvider": 14,
-      "Memo(RadioGroupProvider)": 4,
-      "RadioGroupProvider": 4,
-      "RadioGroupRoot": 4,
+      "Memo(RadioGroupProvider)": 3,
+      "RadioGroupProvider": 3,
+      "RadioGroupRoot": 3,
     },
   },
 }
@@ -1025,7 +1022,7 @@ exports[`chip > preview > select second radio 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 5,
+    "total": 4,
   },
   "renders": {
     "AccessibilityElementScope": 2,
@@ -1033,17 +1030,14 @@ exports[`chip > preview > select second radio 1`] = `
     "ChipRadioItem": 2,
     "ChipRootView": 2,
     "ClassNamesProvider": 2,
-    "Context": 10,
+    "Context": 8,
     "IconRequired": 2,
     "IconSlotProvider": 2,
-    "Memo(RadioGroupProvider)": 1,
-    "RadioGroupProvider": 1,
-    "RadioGroupRoot": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 9,
+      "total": 8,
     },
     "renders": {
       "AccessibilityElementScope": 11,
@@ -1054,13 +1048,13 @@ exports[`chip > preview > select second radio 1`] = `
       "ChipRootView": 11,
       "ChipToggle": 3,
       "ClassNamesProvider": 11,
-      "Context": 50,
+      "Context": 48,
       "Example": 2,
       "IconRequired": 11,
       "IconSlotProvider": 11,
-      "Memo(RadioGroupProvider)": 3,
-      "RadioGroupProvider": 3,
-      "RadioGroupRoot": 3,
+      "Memo(RadioGroupProvider)": 2,
+      "RadioGroupProvider": 2,
+      "RadioGroupRoot": 2,
     },
   },
 }

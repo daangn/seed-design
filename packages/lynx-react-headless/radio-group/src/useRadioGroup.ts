@@ -1,10 +1,6 @@
-import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { useRadioGroupRoot } from "./radioGroupParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type RootAccessibilityProps = Pick<
@@ -68,49 +64,5 @@ export interface UseRadioGroupReturn {
  * - DOM id 기반 label·description 연결과 hover·focus 상태가 없습니다.
  */
 export function useRadioGroup(props: UseRadioGroupProps = {}): UseRadioGroupReturn {
-  const {
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    invalid = false,
-    "accessibility-element": accessibilityElement = false,
-    "accessibility-role-description": accessibilityRoleDescription = "radiogroup",
-    "accessibility-traits": accessibilityTraits,
-  } = props;
-  const [value, setValue] = useControllableState<string | undefined>({
-    value: valueProp,
-    defaultValue,
-    onChange(nextValue) {
-      "background only";
-      if (nextValue !== undefined) onValueChange?.(nextValue);
-    },
-  });
-  const valueStore = useValueStore(value);
-  const resolvedAccessibilityTraits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
-
-  return useMemo<UseRadioGroupReturn>(
-    () => ({
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      invalid,
-      rootProps: {
-        "accessibility-element": accessibilityElement,
-        "accessibility-role-description": accessibilityRoleDescription,
-        "accessibility-traits": resolvedAccessibilityTraits,
-      },
-    }),
-    [
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      invalid,
-      accessibilityElement,
-      accessibilityRoleDescription,
-      resolvedAccessibilityTraits,
-    ],
-  );
+  return useRadioGroupRoot(props, true);
 }

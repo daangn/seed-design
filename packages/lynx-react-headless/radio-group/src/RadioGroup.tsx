@@ -1,6 +1,7 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useRadioGroup, type UseRadioGroupProps } from "./useRadioGroup.js";
+import { useRadioGroupRoot } from "./radioGroupParts.js";
+import type { UseRadioGroupProps } from "./useRadioGroup.js";
 import { RadioGroupProvider, useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 import { useRadioGroupItem, type UseRadioGroupItemProps } from "./useRadioGroupItem.js";
 import { RadioGroupItemProvider, useRadioGroupItemContext } from "./useRadioGroupItemContext.js";
@@ -28,16 +29,19 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const api = useRadioGroup({
-    value,
-    defaultValue,
-    onValueChange,
-    disabled,
-    invalid,
-    "accessibility-element": accessibilityElement,
-    "accessibility-role-description": accessibilityRoleDescription,
-    "accessibility-traits": accessibilityTraits,
-  });
+  const api = useRadioGroupRoot(
+    {
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      invalid,
+      "accessibility-element": accessibilityElement,
+      "accessibility-role-description": accessibilityRoleDescription,
+      "accessibility-traits": accessibilityTraits,
+    },
+    false,
+  );
 
   return (
     <RadioGroupProvider value={api}>

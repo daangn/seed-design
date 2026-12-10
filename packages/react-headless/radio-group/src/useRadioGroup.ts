@@ -1,5 +1,5 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useState } from "react";
+import type * as React from "react";
+import { useCallback, useState } from "react";
 
 import {
   ariaAttr,
@@ -9,7 +9,11 @@ import {
   visuallyHidden,
 } from "@seed-design/dom-utils";
 import { useFieldset } from "@seed-design/react-fieldset";
+import { radioGroupPrimitive } from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
+import { usePrimitive } from "@seed-design/react-use-primitive";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface UseRadioGroupStateProps {
   value?: string;
@@ -19,12 +23,22 @@ interface UseRadioGroupStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useRadioGroupState(props: UseRadioGroupStateProps) {
-  const [value, setValue] = useControllableState({
-    prop: props.value,
-    defaultProp: props.defaultValue,
-    onChange: props.onValueChange,
+function useRadioGroupState(props: UseRadioGroupStateProps & { disabled?: boolean }) {
+  const { state, api, instance } = usePrimitive(radioGroupPrimitive, {
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    disabled: props.disabled,
   });
+  // The public type stays `string` even before any value is selected.
+  const value = state.value as string;
+  const setValue = useCallback<SetStateFn<string>>(
+    (next) => {
+      api.setValue(typeof next === "function" ? next(instance.get().value as string) : next);
+    },
+    [api, instance],
+  );
+  const { select } = api;
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
   const [focusedValue, setFocusedValue] = useState<string | null>(null);
@@ -33,6 +47,7 @@ function useRadioGroupState(props: UseRadioGroupStateProps) {
   return {
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -88,6 +103,7 @@ export function useRadioGroup(props: UseRadioGroupProps) {
   const {
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -96,7 +112,7 @@ export function useRadioGroup(props: UseRadioGroupProps) {
     setFocusedValue,
     isFocusVisible,
     setIsFocusVisible,
-  } = useRadioGroupState(props);
+  } = useRadioGroupState({ ...props, disabled });
 
   const isControlled = props.value !== undefined;
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
@@ -203,10 +219,10 @@ export function useRadioGroup(props: UseRadioGroupProps) {
           form: form,
           value: itemProps.value,
           onChange(event) {
-            if (itemState.disabled) return;
+            if (itemDisabled) return;
 
             if (event.target.checked) {
-              setValue(itemProps.value);
+              select(itemProps.value);
             }
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));

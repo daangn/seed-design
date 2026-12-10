@@ -7,13 +7,21 @@ import {
   type Provider,
   type ProviderProps,
 } from "@lynx-js/react";
+import { getRadioGroupInstance, useCurrentRadioGroupContext } from "./radioGroupParts.js";
 import type { UseRadioGroupReturn } from "./useRadioGroup.js";
 
 export interface UseRadioGroupContext extends UseRadioGroupReturn {}
 
 const RadioGroupContext = createContext<UseRadioGroupContext | null>(null);
 
-type ItemDependencies = Pick<UseRadioGroupContext, "valueStore" | "disabled" | "setValue">;
+type RadioGroupInstance = NonNullable<ReturnType<typeof getRadioGroupInstance>>;
+
+interface ItemDependencies extends Pick<UseRadioGroupContext, "valueStore" | "disabled"> {
+  /** `undefined` when the Provider value was not created by `useRadioGroup`. */
+  instance: RadioGroupInstance | undefined;
+  /** User selection path. Never deselects. */
+  select: (value: string) => void;
+}
 
 /** 선택이 바뀌어도 같은 객체를 유지해 Item이 선택 값 변경으로 함께 렌더링되지 않게 합니다. */
 const ItemDependenciesContext = createContext<ItemDependencies | null>(null);
@@ -23,7 +31,19 @@ export const RadioGroupProvider: Provider<UseRadioGroupContext | null> = memo(
     const { valueStore, disabled, setValue } = value ?? {};
     const dependencies = useMemo<ItemDependencies | null>(() => {
       if (!valueStore || disabled === undefined || !setValue) return null;
-      return { valueStore, disabled, setValue };
+      const instance = getRadioGroupInstance({ setValue });
+
+      const select = instance
+        ? (next: string) => {
+            "background only";
+            instance.api.select(next);
+          }
+        : (next: string) => {
+            "background only";
+            if (valueStore.getSnapshot() !== next) setValue(next);
+          };
+
+      return { valueStore, disabled, instance, select };
     }, [valueStore, disabled, setValue]);
     return createElement(
       RadioGroupContext.Provider,
@@ -53,5 +73,5 @@ export function useRadioGroupContext<T extends boolean | undefined = true>({
   if (!context && strict) {
     throw new Error("useRadioGroupContext must be used within a RadioGroupRoot");
   }
-  return context as UseRadioGroupContext;
+  return useCurrentRadioGroupContext(context) as UseRadioGroupContext;
 }

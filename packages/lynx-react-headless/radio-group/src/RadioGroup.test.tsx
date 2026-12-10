@@ -3,7 +3,13 @@ import { type ReactElement, runOnBackground, useState } from "@lynx-js/react";
 import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
-import { RadioGroup, useRadioGroupContext, useRadioGroupItemContext } from "./index.js";
+import { useValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  RadioGroup,
+  RadioGroupProvider,
+  useRadioGroupContext,
+  useRadioGroupItemContext,
+} from "./index.js";
 
 function item(value: string) {
   const node = elementTree.root?.querySelector<HTMLElement>(`.item-${value}`);
@@ -218,6 +224,40 @@ describe("RadioGroup", () => {
     expect(item("apple")).toHaveTextContent("pressed=false");
     expect(reports.start).toHaveBeenCalledTimes(1);
     expect(reports.end).toHaveBeenCalledTimes(1);
+  });
+
+  it("selects items under a Provider value not created by useRadioGroup", () => {
+    function Example() {
+      const [value, setValue] = useState<string | undefined>("apple");
+      const valueStore = useValueStore(value);
+
+      return (
+        <RadioGroupProvider
+          value={{
+            value,
+            valueStore,
+            setValue,
+            disabled: false,
+            invalid: false,
+            rootProps: {
+              "accessibility-element": false,
+              "accessibility-role-description": "radiogroup",
+            },
+          }}
+        >
+          <GroupValue />
+          <RadioGroup.Item className="item-apple" value="apple" />
+          <RadioGroup.Item className="item-banana" value="banana" />
+        </RadioGroupProvider>
+      );
+    }
+    render(<Example />);
+
+    tap("banana");
+
+    expect(groupValue()).toBe("value=banana");
+    expect(item("apple")).toHaveAttribute("accessibility-value", "not selected");
+    expect(item("banana")).toHaveAttribute("accessibility-value", "selected");
   });
 
   it("returns null outside providers when strict is false", () => {
