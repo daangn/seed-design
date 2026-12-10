@@ -111,6 +111,23 @@ export {
 } from "./timePicker";
 
 export {
+  progressPercent,
+  type ProgressPercent,
+  type ProgressPercentInput,
+  type ProgressPercentOptions,
+} from "./progress";
+
+export {
+  assertQuantityPickerOptions,
+  quantityPickerPrimitive,
+  type QuantityPickerButtonSlotState,
+  type QuantityPickerPrimitiveLoading,
+  type QuantityPickerPrimitiveOptions,
+  type QuantityPickerPrimitiveState,
+  type QuantityPickerRootSlotState,
+} from "./quantityPicker";
+
+export {
   switchPrimitive,
   type SwitchPrimitiveOptions,
   type SwitchPrimitiveState,
