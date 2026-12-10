@@ -1,5 +1,59 @@
 // Rstest Snapshot v1
 
+exports[`createLynxParts render scenarios > keeps domain state.pressed separate from interaction.pressed > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ToggleExample": 1,
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > keeps domain state.pressed separate from interaction.pressed > touchend and tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "ToggleExample": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 4,
+    },
+    "renders": {
+      "ToggleExample": 4,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > keeps domain state.pressed separate from interaction.pressed > touchstart 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ToggleExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "ToggleExample": 2,
+    },
+  },
+}
+`;
+
 exports[`createLynxParts render scenarios > measures controlled toggle transition > controlled toggle on 1`] = `
 {
   "commits": {
@@ -11,7 +65,7 @@ exports[`createLynxParts render scenarios > measures controlled toggle transitio
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 2,
     },
     "renders": {
@@ -24,7 +78,7 @@ exports[`createLynxParts render scenarios > measures controlled toggle transitio
 exports[`createLynxParts render scenarios > measures controlled toggle transition > mount controlled 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -36,7 +90,7 @@ exports[`createLynxParts render scenarios > measures controlled toggle transitio
 exports[`createLynxParts render scenarios > measures mount, same-props rerender, and uncontrolled toggle > mount 1`] = `
 {
   "commits": {
-    "nonEmpty": 0,
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -56,7 +110,7 @@ exports[`createLynxParts render scenarios > measures mount, same-props rerender,
   },
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 2,
     },
     "renders": {
@@ -77,7 +131,7 @@ exports[`createLynxParts render scenarios > measures mount, same-props rerender,
   },
   "total": {
     "commits": {
-      "nonEmpty": 1,
+      "nonEmpty": 2,
       "total": 3,
     },
     "renders": {
@@ -87,10 +141,126 @@ exports[`createLynxParts render scenarios > measures mount, same-props rerender,
 }
 `;
 
-exports[`createLynxParts render scenarios > produces zero renders and commits when disabled > mount disabled 1`] = `
+exports[`createLynxParts render scenarios > never presses when scrolling starts before the delay > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "ScrollToggleExample": 1,
+    "ToggleExample": 1,
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > never presses when scrolling starts before the delay > scroll before delay 1`] = `
 {
   "commits": {
     "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 1,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > presses after the delay inside a scroll container > delay elapsed 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ToggleExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 2,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 2,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > presses after the delay inside a scroll container > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "ScrollToggleExample": 1,
+    "ToggleExample": 1,
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > presses after the delay inside a scroll container > scroll after press 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ToggleExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 3,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > presses after the delay inside a scroll container > touchstart 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 1,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 1,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > produces zero renders and commits when disabled > mount disabled 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
     "total": 1,
   },
   "renders": {
@@ -108,11 +278,71 @@ exports[`createLynxParts render scenarios > produces zero renders and commits wh
   "renders": {},
   "total": {
     "commits": {
-      "nonEmpty": 0,
+      "nonEmpty": 1,
       "total": 1,
     },
     "renders": {
       "ToggleExample": 1,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > shows a short press for a tap released before the delay > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Context": 2,
+    "ScrollToggleExample": 1,
+    "ToggleExample": 1,
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > shows a short press for a tap released before the delay > pulse end 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "ToggleExample": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 4,
+      "total": 4,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 4,
+    },
+  },
+}
+`;
+
+exports[`createLynxParts render scenarios > shows a short press for a tap released before the delay > short tap 1`] = `
+{
+  "commits": {
+    "nonEmpty": 2,
+    "total": 2,
+  },
+  "renders": {
+    "ToggleExample": 2,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 3,
+      "total": 3,
+    },
+    "renders": {
+      "Context": 2,
+      "ScrollToggleExample": 1,
+      "ToggleExample": 3,
     },
   },
 }

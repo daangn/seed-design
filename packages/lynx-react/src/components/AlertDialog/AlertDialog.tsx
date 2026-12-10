@@ -39,6 +39,7 @@ import {
   getAccessibleText,
   useInsideAccessibilityElement,
 } from "../../utils/accessibility";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { OverlaySafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 import { useDialogSafeAreaStyle } from "../private/DialogSafeArea";
 
@@ -250,7 +251,9 @@ export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((pr
       })}
     >
       <scroll-view className={classNames.scrollArea} scroll-orientation="vertical">
-        <view className={classNames.scrollContent}>{children}</view>
+        <view className={classNames.scrollContent}>
+          <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+        </view>
       </scroll-view>
     </HeadlessDialogContent>
   );

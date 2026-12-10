@@ -16,6 +16,7 @@ import {
   useKeyboardAvoidingScrollViewContent,
   type UseKeyboardAvoidingScrollViewContentProps,
 } from "./useKeyboardAvoidingScrollViewContent.js";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { KeyboardAvoidingScrollViewProvider } from "./useKeyboardAvoidingScrollViewContext.js";
 import {
   useKeyboardAvoidingScrollViewFooter,
@@ -121,7 +122,7 @@ export const KeyboardAvoidingScrollViewContent: ForwardRefExoticComponent<
 
   return (
     <scroll-view {...scrollViewProps} {...nativeProps}>
-      {children}
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
       <view {...spacerViewProps} />
     </scroll-view>
   );

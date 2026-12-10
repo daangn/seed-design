@@ -7,7 +7,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
     "total": 3,
   },
   "renders": {
-    "Context": 3,
+    "Context": 4,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewFooter": 1,
     "KeyboardAvoidingScrollViewRoot": 1,
@@ -18,7 +18,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
       "total": 13,
     },
     "renders": {
-      "Context": 17,
+      "Context": 22,
       "ContextConsumer": 1,
       "KeyboardAvoidingScrollViewContent": 5,
       "KeyboardAvoidingScrollViewFooter": 5,
@@ -35,7 +35,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
     "total": 3,
   },
   "renders": {
-    "Context": 3,
+    "Context": 4,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewFooter": 1,
     "KeyboardAvoidingScrollViewRoot": 1,
@@ -46,7 +46,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
       "total": 10,
     },
     "renders": {
-      "Context": 14,
+      "Context": 18,
       "ContextConsumer": 1,
       "KeyboardAvoidingScrollViewContent": 4,
       "KeyboardAvoidingScrollViewFooter": 4,
@@ -63,7 +63,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
     "total": 6,
   },
   "renders": {
-    "Context": 6,
+    "Context": 8,
     "KeyboardAvoidingScrollViewContent": 2,
     "KeyboardAvoidingScrollViewFooter": 2,
     "KeyboardAvoidingScrollViewRoot": 2,
@@ -74,7 +74,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
       "total": 7,
     },
     "renders": {
-      "Context": 11,
+      "Context": 14,
       "ContextConsumer": 1,
       "KeyboardAvoidingScrollViewContent": 3,
       "KeyboardAvoidingScrollViewFooter": 3,
@@ -97,7 +97,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
       "total": 13,
     },
     "renders": {
-      "Context": 17,
+      "Context": 22,
       "ContextConsumer": 1,
       "KeyboardAvoidingScrollViewContent": 5,
       "KeyboardAvoidingScrollViewFooter": 5,
@@ -114,7 +114,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
     "total": 1,
   },
   "renders": {
-    "Context": 5,
+    "Context": 6,
     "ContextConsumer": 1,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewFooter": 1,
@@ -136,7 +136,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > footer offset and keyboar
       "total": 10,
     },
     "renders": {
-      "Context": 14,
+      "Context": 18,
       "ContextConsumer": 1,
       "KeyboardAvoidingScrollViewContent": 4,
       "KeyboardAvoidingScrollViewFooter": 4,
@@ -159,7 +159,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events 
       "total": 2,
     },
     "renders": {
-      "Context": 5,
+      "Context": 6,
       "KeyboardAvoidingScrollViewContent": 1,
       "KeyboardAvoidingScrollViewFooter": 1,
       "KeyboardAvoidingScrollViewRoot": 2,
@@ -175,7 +175,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events 
     "total": 1,
   },
   "renders": {
-    "Context": 3,
+    "Context": 4,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewFooter": 1,
     "KeyboardAvoidingScrollViewRoot": 1,
@@ -199,7 +199,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events 
       "total": 2,
     },
     "renders": {
-      "Context": 5,
+      "Context": 6,
       "KeyboardAvoidingScrollViewContent": 1,
       "KeyboardAvoidingScrollViewFooter": 1,
       "KeyboardAvoidingScrollViewRoot": 2,
@@ -221,7 +221,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events 
       "total": 2,
     },
     "renders": {
-      "Context": 5,
+      "Context": 6,
       "KeyboardAvoidingScrollViewContent": 1,
       "KeyboardAvoidingScrollViewFooter": 1,
       "KeyboardAvoidingScrollViewRoot": 2,
@@ -243,7 +243,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > layout and scroll events 
       "total": 2,
     },
     "renders": {
-      "Context": 5,
+      "Context": 6,
       "KeyboardAvoidingScrollViewContent": 1,
       "KeyboardAvoidingScrollViewFooter": 1,
       "KeyboardAvoidingScrollViewRoot": 2,
@@ -259,7 +259,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > option prop changes > mou
     "total": 1,
   },
   "renders": {
-    "Context": 2,
+    "Context": 3,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewRoot": 1,
   },
@@ -273,7 +273,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > option prop changes > upd
     "total": 1,
   },
   "renders": {
-    "Context": 2,
+    "Context": 3,
     "KeyboardAvoidingScrollViewContent": 1,
     "KeyboardAvoidingScrollViewRoot": 1,
   },
@@ -283,7 +283,7 @@ exports[`KeyboardAvoidingScrollView render scenarios > option prop changes > upd
       "total": 2,
     },
     "renders": {
-      "Context": 4,
+      "Context": 6,
       "KeyboardAvoidingScrollViewContent": 2,
       "KeyboardAvoidingScrollViewRoot": 2,
     },

@@ -3,13 +3,26 @@
 
 import { useEffect, useRef, useState } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import {
+  useMainThreadPress,
+  usePressTap,
+  type UsePressTapReturn,
+} from "@seed-design/lynx-react-use-press-tap";
 import type { Primitive, PrimitiveInstance } from "@seed-design/headless-core";
 
 type ViewProps = IntrinsicElements["view"];
 type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type PressProps = Omit<UsePressTapReturn, "pressed">;
+
+export interface LynxPartOptions {
+  key?: string;
+  /**
+   * Main Thread reaction to the press decision that also drives `interaction.pressed`, e.g. the
+   * `mainThreadOnPressedChange` of Scale Feedback.
+   */
+  mainThreadOnPressedChange?: (pressed: boolean) => void;
+}
 
 type SlotStateOf<Slots, Slot extends keyof Slots> = Slots[Slot] extends (
   ...args: never[]
@@ -42,6 +55,10 @@ export interface LynxRoot<Options, State, Api> {
 }
 
 export interface LynxPartInteraction {
+  /**
+   * Decided on the Main Thread: delayed and cancelled by scrolling inside scroll containers, and
+   * shown briefly for a short tap. Changes are the only press updates that reach the Background.
+   */
   pressed: boolean;
 }
 
@@ -196,7 +213,7 @@ export function createLynxParts<
     slot: Slot,
     root: LynxPartRoot<Options, State, Api>,
     props: ViewProps,
-    key = "",
+    { key = "", mainThreadOnPressedChange }: LynxPartOptions = {},
   ): LynxPart<SlotStateOf<Slots, Slot>, PartProps<Bindings[Slot]>> {
     const binding: LynxPartBinding<SlotStateOf<Slots, Slot>, Api> = bindings[slot] ?? {};
     const press = binding.press;
@@ -225,10 +242,12 @@ export function createLynxParts<
     } = props;
 
     const primitiveFirst = press?.order === "primitive-first";
+    const trackPressed = press?.trackPressed ?? true;
+    const [pressed, setPressed] = useState(false);
 
-    const { pressed, ...pressHandlers } = usePressTap({
+    const { pressed: _tapPressed, ...pressHandlers } = usePressTap({
       disabled,
-      trackPressed: press?.trackPressed ?? true,
+      trackPressed: false,
       onTap: (event: TapEvent) => {
         "background only";
         if (!primitiveFirst) bindtap?.(event);
@@ -236,9 +255,15 @@ export function createLynxParts<
         if (primitiveFirst) bindtap?.(event);
       },
       mainThreadOnTap: press ? mainThreadOnTap : undefined,
-      mainThreadOnTouchStart: press ? mainThreadOnTouchStart : undefined,
-      mainThreadOnTouchEnd: press ? mainThreadOnTouchEnd : undefined,
-      mainThreadOnTouchCancel: press ? mainThreadOnTouchCancel : undefined,
+    });
+
+    const mainThreadPressHandlers = useMainThreadPress({
+      disabled,
+      onPressedChange: press && trackPressed ? setPressed : undefined,
+      mainThreadOnPressedChange: press ? mainThreadOnPressedChange : undefined,
+      mainThreadOnTouchStart,
+      mainThreadOnTouchEnd,
+      mainThreadOnTouchCancel,
     });
 
     const native: ViewProps = { ...binding.native?.(state) };
@@ -258,15 +283,7 @@ export function createLynxParts<
           ...(pressHandlers["main-thread:bindtap"]
             ? { "main-thread:bindtap": pressHandlers["main-thread:bindtap"] }
             : {}),
-          ...(pressHandlers["main-thread:bindtouchstart"]
-            ? { "main-thread:bindtouchstart": pressHandlers["main-thread:bindtouchstart"] }
-            : {}),
-          ...(pressHandlers["main-thread:bindtouchend"]
-            ? { "main-thread:bindtouchend": pressHandlers["main-thread:bindtouchend"] }
-            : {}),
-          ...(pressHandlers["main-thread:bindtouchcancel"]
-            ? { "main-thread:bindtouchcancel": pressHandlers["main-thread:bindtouchcancel"] }
-            : {}),
+          ...mainThreadPressHandlers,
         }
       : {};
 
@@ -274,7 +291,7 @@ export function createLynxParts<
 
     return {
       state,
-      interaction: { pressed },
+      interaction: { pressed: pressed && !disabled && trackPressed },
       props: stableProps as PartProps<Bindings[Slot]>,
     };
   }
