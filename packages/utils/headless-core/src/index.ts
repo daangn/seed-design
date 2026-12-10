@@ -47,6 +47,14 @@ export {
 } from "./checkbox";
 
 export {
+  radioGroupPrimitive,
+  type RadioGroupItemSlotState,
+  type RadioGroupPrimitiveOptions,
+  type RadioGroupPrimitiveState,
+  type RadioGroupRootSlotState,
+} from "./radioGroup";
+
+export {
   clampPaginationPage,
   clampTablePaginationPage,
   createPaginationItems,
