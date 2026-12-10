@@ -113,6 +113,18 @@ export {
 } from "./positioning";
 
 export {
+  menuDismissReasons,
+  menuPrimitive,
+  type MenuContentSlotState,
+  type MenuItemSlotState,
+  type MenuOpenChangeDetails,
+  type MenuOpenChangeReason,
+  type MenuPrimitiveOptions,
+  type MenuPrimitiveState,
+  type MenuTriggerSlotState,
+} from "./menu";
+
+export {
   popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,
