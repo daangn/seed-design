@@ -125,6 +125,22 @@ describe("createPresence", () => {
     expect(snapshot()).toEqual({ mounted: false, phase: "left", openEpoch: 0 });
   });
 
+  it("keeps a settle that arrives before syncControlled commits a controlled change", () => {
+    const { instance, snapshot } = setup({ open: false });
+
+    instance.setOptions({ open: true });
+    expect(instance.api.settle(1)).toBe(true);
+    expect(snapshot()).toEqual({ mounted: true, phase: "entered", openEpoch: 1 });
+    instance.syncControlled();
+    expect(snapshot()).toEqual({ mounted: true, phase: "entered", openEpoch: 1 });
+
+    instance.setOptions({ open: false });
+    expect(instance.api.settle(1)).toBe(true);
+    expect(snapshot()).toEqual({ mounted: false, phase: "left", openEpoch: 1 });
+    instance.syncControlled();
+    expect(snapshot()).toEqual({ mounted: false, phase: "left", openEpoch: 1 });
+  });
+
   it("derives phases from controlled open before syncControlled commits", async () => {
     const { instance, snapshot } = setup({ open: false });
 

@@ -45,12 +45,16 @@ export function createPresence<Of extends string>(
       phase: base[of] ? "entering" : "left",
       openEpoch: 0,
     }),
+    // The kernel re-derives a controlled change on every read until `syncControlled`, so a phase that
+    // already moved past the edge (a settle before sync) must not restart it.
     derive: (previous, next) => {
-      if (!previous[of] && next[of]) {
+      const opening = next.phase === "entering" || next.phase === "entered";
+
+      if (!previous[of] && next[of] && !opening) {
         return { mounted: true, phase: "entering", openEpoch: previous.openEpoch + 1 };
       }
 
-      if (previous[of] && !next[of]) return { phase: "leaving" };
+      if (previous[of] && !next[of] && opening) return { phase: "leaving" };
       return undefined;
     },
     api: (context) => {
@@ -62,8 +66,9 @@ export function createPresence<Of extends string>(
         const { phase, openEpoch } = context.get();
         if (epoch !== openEpoch) return false;
 
-        if (phase === "entering") set({ phase: "entered" });
-        else if (phase === "leaving") set({ phase: "left", mounted: false });
+        // Writes `openEpoch` too because it may exist only as a derived value before `syncControlled`.
+        if (phase === "entering") set({ phase: "entered", mounted: true, openEpoch });
+        else if (phase === "leaving") set({ phase: "left", mounted: false, openEpoch });
         else return false;
 
         return true;
