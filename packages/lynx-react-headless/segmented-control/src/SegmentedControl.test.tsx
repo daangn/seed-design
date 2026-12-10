@@ -30,7 +30,7 @@ function Geometry() {
 }
 
 function styleVariable(element: HTMLElement, name: `--${string}`) {
-  // Lynx 테스트 환경은 CSS 변수를 style[key]에 넣는다.
+  // The Lynx test environment stores CSS variables under style[key].
   return (element.style as unknown as Record<string, string>)[name];
 }
 

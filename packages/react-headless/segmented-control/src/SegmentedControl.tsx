@@ -33,6 +33,7 @@ export const SegmentedControlRoot = React.forwardRef<HTMLDivElement, SegmentedCo
       form,
       name,
     });
+
     const mergedProps = mergeProps(api.rootProps, otherProps);
 
     return (
@@ -42,6 +43,7 @@ export const SegmentedControlRoot = React.forwardRef<HTMLDivElement, SegmentedCo
     );
   },
 );
+
 SegmentedControlRoot.displayName = "SegmentedControl";
 
 export interface SegmentedControlItemProps
@@ -64,6 +66,7 @@ export const SegmentedControlItem = React.forwardRef<HTMLLabelElement, Segmented
     );
   },
 );
+
 SegmentedControlItem.displayName = "SegmentedControlItem";
 
 export interface SegmentedControlItemHiddenInputProps
@@ -78,4 +81,5 @@ export const SegmentedControlItemHiddenInput = React.forwardRef<
 
   return <Primitive.input ref={ref} {...mergedProps} />;
 });
+
 SegmentedControlItemHiddenInput.displayName = "SegmentedControlItemHiddenInput";

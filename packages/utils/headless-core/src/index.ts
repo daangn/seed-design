@@ -55,6 +55,14 @@ export {
 } from "./radioGroup";
 
 export {
+  segmentedControlPrimitive,
+  type SegmentedControlItemSlotState,
+  type SegmentedControlPrimitiveOptions,
+  type SegmentedControlPrimitiveState,
+  type SegmentedControlRootSlotState,
+} from "./segmentedControl";
+
+export {
   clampPaginationPage,
   clampTablePaginationPage,
   createPaginationItems,
