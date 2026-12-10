@@ -28,6 +28,18 @@ export {
 } from "./accordion";
 
 export {
+  digitsOnly,
+  normalizeBirthDate,
+  planDistribution,
+  shouldClampMaskedCaret,
+  type DistributionPlan,
+  type MaskedSelectionCheck,
+  type NormalizeBirthDateOptions,
+  type PlanDistributionOptions,
+  type SegmentFlags,
+} from "./segmentedInput";
+
+export {
   checkboxPrimitive,
   type CheckboxPrimitiveOptions,
   type CheckboxPrimitiveState,

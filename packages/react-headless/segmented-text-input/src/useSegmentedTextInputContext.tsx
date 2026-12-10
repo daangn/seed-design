@@ -13,6 +13,7 @@ export function useSegmentedTextInputContext<T extends boolean | undefined = tru
   strict?: T;
 } = {}): T extends false ? UseSegmentedTextInputContext | null : UseSegmentedTextInputContext {
   const context = useContext(SegmentedTextInputContext);
+
   if (!context && strict) {
     throw new Error("useSegmentedTextInputContext must be used within a SegmentedTextInput");
   }

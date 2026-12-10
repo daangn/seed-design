@@ -33,6 +33,7 @@
     "@radix-ui/react-compose-refs": "^1.1.2",
     "@radix-ui/react-use-layout-effect": "^1.1.1",
     "@seed-design/dom-utils": "^2.1.0",
+    "@seed-design/headless-core": "0.0.0",
     "@seed-design/react-primitive": "^2.0.2",
     "@seed-design/react-use-controllable-state": "^2.0.1"
   },

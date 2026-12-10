@@ -53,6 +53,7 @@ export const SegmentedTextInputRoot = forwardRef<HTMLDivElement, SegmentedTextIn
     );
   },
 );
+
 SegmentedTextInputRoot.displayName = "SegmentedTextInputRoot";
 
 export interface SegmentedTextInputSegmentProps
@@ -69,6 +70,7 @@ export const SegmentedTextInputSegment = forwardRef<
   SegmentedTextInputSegmentProps
 >((props, ref) => {
   const { length, masked, inputMode, autoComplete, normalize, ...otherProps } = props;
+
   const { inputRef, inputProps } = useSegmentedTextInputSegment({
     length,
     masked,
@@ -76,17 +78,19 @@ export const SegmentedTextInputSegment = forwardRef<
     autoComplete,
     normalize,
   });
+
   const mergedProps = mergeProps(inputProps, otherProps);
 
   return <Primitive.input ref={composeRefs(inputRef, ref)} {...mergedProps} />;
 });
+
 SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 
 export interface SegmentedTextInputSeparatorProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Segment 사이의 장식용 구분자. 보조기기에서 읽지 않는다.
+ * Decorative separator between segments. Hidden from assistive technologies.
  */
 export const SegmentedTextInputSeparator = forwardRef<
   HTMLSpanElement,
@@ -97,13 +101,14 @@ export const SegmentedTextInputSeparator = forwardRef<
 
   return <Primitive.span ref={ref} {...mergedProps} />;
 });
+
 SegmentedTextInputSeparator.displayName = "SegmentedTextInputSeparator";
 
 export interface SegmentedTextInputStaticTextProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * 정적 불릿처럼 입력값이 아닌 고정 텍스트. 보조기기에서 읽지 않는다.
+ * Static non-input text such as masked bullets. Hidden from assistive technologies.
  */
 export const SegmentedTextInputStaticText = forwardRef<
   HTMLSpanElement,
@@ -114,4 +119,5 @@ export const SegmentedTextInputStaticText = forwardRef<
 
   return <Primitive.span ref={ref} {...mergedProps} />;
 });
+
 SegmentedTextInputStaticText.displayName = "SegmentedTextInputStaticText";
