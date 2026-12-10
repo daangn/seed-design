@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { segmentedControlParts } from "./segmentedControlParts.js";
 import { useSegmentedControlItemDependencies } from "./useSegmentedControlContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -9,6 +10,8 @@ type ItemAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-role-description" | "accessibility-traits"
 >;
+
+const subscribeNothing = () => () => {};
 
 export interface UseSegmentedControlItemProps
   extends
@@ -79,13 +82,19 @@ export function useSegmentedControlItem(
     valueStore,
     disabled: rootDisabled,
     registerItem,
-    setValue,
+    instance,
+    select,
   } = useSegmentedControlItemDependencies();
+
   const disabled = rootDisabled || itemDisabled;
-  const checked = useSyncExternalStore(
-    valueStore.subscribe,
+  const slot = segmentedControlParts.useSlotState("item", instance, value);
+
+  const storeChecked = useSyncExternalStore(
+    instance ? subscribeNothing : valueStore.subscribe,
     () => valueStore.getSnapshot() === value,
   );
+
+  const checked = slot ? slot.checked : storeChecked;
 
   useEffect(() => {
     "background only";
@@ -96,7 +105,7 @@ export function useSegmentedControlItem(
     disabled,
     onTap: (event: TapEvent) => {
       "background only";
-      if (!checked) setValue(value);
+      select(value);
       bindtap?.(event);
     },
     mainThreadOnTap,
@@ -115,6 +124,7 @@ export function useSegmentedControlItem(
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   } = pressHandlers;
+
   const resolvedAccessibilityTraits = disabled
     ? "disabled"
     : checked

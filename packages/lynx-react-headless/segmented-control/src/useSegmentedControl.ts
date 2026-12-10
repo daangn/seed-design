@@ -1,10 +1,6 @@
-import { useCallback, useMemo, useState } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements } from "@lynx-js/types";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { useSegmentedControlRoot } from "./segmentedControlParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type RootAccessibilityProps = Pick<
@@ -66,67 +62,5 @@ export interface UseSegmentedControlReturn {
 export function useSegmentedControl(
   props: UseSegmentedControlProps = {},
 ): UseSegmentedControlReturn {
-  const {
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    "accessibility-element": accessibilityElement = true,
-    "accessibility-role-description": accessibilityRoleDescription = "radiogroup",
-  } = props;
-  const [value, setValue] = useControllableState<string | undefined>({
-    value: valueProp,
-    defaultValue,
-    onChange(nextValue) {
-      "background only";
-      if (nextValue !== undefined) onValueChange?.(nextValue);
-    },
-  });
-  const valueStore = useValueStore(value);
-  const [items, setItems] = useState<readonly string[]>([]);
-
-  const registerItem = useCallback((itemValue: string) => {
-    "background only";
-    setItems((current) => (current.includes(itemValue) ? current : [...current, itemValue]));
-    return () => {
-      "background only";
-      setItems((current) => current.filter((item) => item !== itemValue));
-    };
-  }, []);
-
-  const segmentCount = items.length;
-  const segmentIndex = value === undefined ? -1 : items.indexOf(value);
-
-  return useMemo<UseSegmentedControlReturn>(
-    () => ({
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      items,
-      segmentCount,
-      segmentIndex,
-      registerItem,
-      rootProps: {
-        "accessibility-element": accessibilityElement,
-        "accessibility-role-description": accessibilityRoleDescription,
-        style: {
-          "--segment-count": Math.max(segmentCount, 1).toString(),
-          "--segment-index": Math.max(segmentIndex, 0).toString(),
-        } as CSSProperties,
-      },
-    }),
-    [
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      items,
-      segmentCount,
-      segmentIndex,
-      registerItem,
-      accessibilityElement,
-      accessibilityRoleDescription,
-    ],
-  );
+  return useSegmentedControlRoot(props, true);
 }

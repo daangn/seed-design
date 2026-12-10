@@ -1,10 +1,13 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 
 import { dataAttr, elementProps, inputProps, visuallyHidden } from "@seed-design/dom-utils";
+import { segmentedControlPrimitive } from "@seed-design/headless-core";
 import { useSupports } from "@seed-design/react-supports";
+import { usePrimitive } from "@seed-design/react-use-primitive";
 import * as dom from "./dom";
 import { useIsSSR } from "./useIsSSR";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
 
 interface UseSegmentedControlStateProps {
   value?: string;
@@ -14,14 +17,24 @@ interface UseSegmentedControlStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useSegmentedControlState(props: UseSegmentedControlStateProps) {
-  const [value, setValue] = useControllableState<string | undefined>({
-    prop: props.value,
-    defaultProp: props.defaultValue,
-    onChange(nextValue) {
-      if (nextValue !== undefined) props.onValueChange?.(nextValue);
-    },
+function useSegmentedControlState(props: UseSegmentedControlStateProps & { disabled?: boolean }) {
+  const { state, api, instance } = usePrimitive(segmentedControlPrimitive, {
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    disabled: props.disabled,
   });
+
+  const { value } = state;
+
+  const setValue = useCallback<SetStateFn<string | undefined>>(
+    (next) => {
+      api.setValue(typeof next === "function" ? next(instance.get().value) : next);
+    },
+    [api, instance],
+  );
+
+  const { select } = api;
 
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
@@ -33,6 +46,7 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps) {
   const segmentCount = useMemo(() => {
     return rootEl ? dom.getAllValues(rootEl).length : 0;
   }, [rootEl]);
+
   const segmentIndex = useMemo(() => {
     return value && rootEl ? dom.getSegmentIndex(value, rootEl) : -1;
   }, [value, rootEl]);
@@ -43,6 +57,7 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps) {
     },
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -79,10 +94,12 @@ export type GetItemPropsReturn = ReturnType<UseSegmentedControlReturn["getItemPr
 
 export function useSegmentedControl(props: UseSegmentedControlProps) {
   const id = useId();
+
   const {
     refs,
     value,
     setValue,
+    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -167,11 +184,13 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
           },
           onPointerDown(event) {
             if (itemState.disabled) return;
+
             // On pointerdown, the input blurs and returns focus to the `body`,
             // we need to prevent this.
             if (itemState.focused && event.pointerType === "mouse") {
               event.preventDefault();
             }
+
             setActiveValue(itemProps.value);
           },
           onPointerUp() {
@@ -188,23 +207,26 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
           value: itemProps.value,
 
           onChange(event) {
-            if (itemState.disabled) return;
+            if (itemDisabled) return;
 
             if (event.target.checked) {
-              setValue(itemProps.value);
+              select(itemProps.value);
             }
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
           },
           onBlur() {
             setFocusedValue(null);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(false);
             }
           },
           onFocus(event) {
             setFocusedValue(itemProps.value);
+
             if (isFocusVisibleSupported) {
               setIsFocusVisible(event.target.matches(":focus-visible"));
             }
