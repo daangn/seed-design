@@ -35,6 +35,7 @@ export const AccordionRoot = forwardRef<HTMLDivElement, AccordionRootProps>((pro
     </AccordionProvider>
   );
 });
+
 AccordionRoot.displayName = "AccordionRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -44,6 +45,7 @@ export interface AccordionItemProps
 
 export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>((props, ref) => {
   const { value, disabled: itemDisabled, ...rest } = props;
+
   const itemApi = useAccordionItem({
     value,
     disabled: itemDisabled,
@@ -55,6 +57,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>((pro
     </AccordionItemProvider>
   );
 });
+
 AccordionItem.displayName = "AccordionItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -80,6 +83,7 @@ export const AccordionHeader = forwardRef<HTMLHeadingElement, AccordionHeaderPro
     return <Comp ref={ref} {...props} />;
   },
 );
+
 AccordionHeader.displayName = "AccordionHeader";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -104,6 +108,7 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
     return <Primitive.button ref={ref} {...mergeProps(props, itemApi.triggerProps)} />;
   },
 );
+
 AccordionTrigger.displayName = "AccordionTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -121,4 +126,5 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
     />
   );
 });
+
 AccordionContent.displayName = "AccordionContent";

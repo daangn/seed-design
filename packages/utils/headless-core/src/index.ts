@@ -20,6 +20,14 @@ export {
 export { inheritField, type FieldStateInput } from "./field";
 
 export {
+  accordionPrimitive,
+  type AccordionItemSlotState,
+  type AccordionPrimitiveOptions,
+  type AccordionPrimitiveState,
+  type AccordionRootSlotState,
+} from "./accordion";
+
+export {
   checkboxPrimitive,
   type CheckboxPrimitiveOptions,
   type CheckboxPrimitiveState,
