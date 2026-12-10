@@ -1,6 +1,6 @@
 import * as React from "@lynx-js/react";
 import { useCollapsible, type UseCollapsibleReturn } from "@seed-design/lynx-react-collapsible";
-import { useAccordionContext } from "./useAccordionContext.js";
+import { accordionParts, getAccordionInstance, useAccordionRootContext } from "./accordionParts.js";
 
 export interface UseAccordionItemProps {
   value: string;
@@ -8,8 +8,8 @@ export interface UseAccordionItemProps {
 }
 
 /**
- * Item의 Collapsible 상태입니다. `CollapsibleProvider`에 그대로 넘길 수 있어
- * `useCollapsibleTrigger`·`useCollapsibleContent`가 Accordion 값과 연결됩니다.
+ * Collapsible state for an Accordion item. Can be passed directly to `CollapsibleProvider`
+ * so `useCollapsibleTrigger` and `useCollapsibleContent` stay bound to the Accordion state.
  */
 export interface UseAccordionItemReturn extends UseCollapsibleReturn {
   value: string;
@@ -19,13 +19,20 @@ export function useAccordionItem({
   value,
   disabled: itemDisabled = false,
 }: UseAccordionItemProps): UseAccordionItemReturn {
-  const accordion = useAccordionContext();
+  // Read Provider without subscribing to `values` and subscribe only to this item's keyed slot.
+  const accordion = useAccordionRootContext();
+
+  const open =
+    accordionParts.useSlotState("item", getAccordionInstance(accordion), value)?.open ??
+    accordion.isOpen(value);
+
   const handleOpenChange = React.useCallback(() => {
     "background only";
     accordion.toggle(value);
   }, [accordion, value]);
+
   const collapsible = useCollapsible({
-    open: accordion.isOpen(value),
+    open,
     onOpenChange: handleOpenChange,
     disabled: accordion.disabled || itemDisabled,
   });
