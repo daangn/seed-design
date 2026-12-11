@@ -31,7 +31,7 @@ export interface UseSegmentedControlItemProps
    */
   disabled?: boolean;
 
-  /** 사용자 tap handler입니다. disabled가 아니면 선택 변경 다음에 실행됩니다. */
+  /** 사용자 tap handler입니다. disabled가 아니면 선택 변경 전에 실행됩니다. */
   bindtap?: ViewProps["bindtap"];
 
   /** disabled가 아닐 때만 `itemProps`에 포함됩니다. */

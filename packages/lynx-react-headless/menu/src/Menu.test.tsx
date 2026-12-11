@@ -174,7 +174,7 @@ function TestMenu({
 }
 
 describe("Menu", () => {
-  it("toggles with the trigger, reports the change before the user tap handler, and exposes expanded state", () => {
+  it("toggles with the trigger, runs the user tap handler before reporting the change, and exposes expanded state", () => {
     const calls: string[] = [];
     render(<TestMenu calls={calls} />);
     const trigger = query(".trigger");
@@ -184,7 +184,7 @@ describe("Menu", () => {
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
 
     fireEvent.tap(trigger);
-    expect(calls).toEqual(["open:true:trigger", "trigger"]);
+    expect(calls).toEqual(["trigger", "open:true:trigger"]);
     expect(trigger).toHaveAttribute("accessibility-value", "expanded");
     expect(query(".positioner")).toBeInTheDocument();
   });
@@ -253,7 +253,7 @@ describe("Menu", () => {
     triggerBox = { left: 100, top: 100, width: 40, height: 40 };
     fireEvent.tap(query(".trigger"));
 
-    expect(calls).toEqual(["open:false:interactOutside", "open:true:trigger", "trigger"]);
+    expect(calls).toEqual(["open:false:interactOutside", "trigger", "open:true:trigger"]);
     expect(contentStyle()).toContain("visibility:hidden");
 
     await flush();
@@ -275,7 +275,7 @@ describe("Menu", () => {
     if (!proxy) throw new Error("Expected the trigger tap area to be rendered.");
     expect(styleOf(proxy)).toContain("top:280px");
     fireEvent.tap(proxy);
-    expect(calls).toEqual(["open:false:trigger", "trigger"]);
+    expect(calls).toEqual(["trigger", "open:false:trigger"]);
   });
 
   it("unmounts after closing even without an exit transition signal", async () => {

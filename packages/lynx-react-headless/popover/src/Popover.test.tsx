@@ -141,7 +141,7 @@ function Bubble({
 }
 
 describe("Popover", () => {
-  it("toggles with the trigger, reports the change before the user tap handler, and exposes expanded state", async () => {
+  it("toggles with the trigger, runs the user tap handler before reporting the change, and exposes expanded state", async () => {
     const calls: string[] = [];
 
     render(
@@ -160,7 +160,7 @@ describe("Popover", () => {
     fireEvent.tap(query(".trigger"));
     await flush();
 
-    expect(calls).toEqual(["open:true", "bindtap"]);
+    expect(calls).toEqual(["bindtap", "open:true"]);
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
     expect(query(".positioner")).toBeInTheDocument();
   });

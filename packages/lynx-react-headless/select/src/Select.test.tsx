@@ -243,7 +243,7 @@ describe("Select", () => {
     expect(query(".value")).toHaveTextContent("apple:사과:true|unknown::false");
   });
 
-  it("selects a single value, runs the item callback after the change, and closes with itemSelect", () => {
+  it("selects a single value, runs the item callback before the change, and closes with itemSelect", () => {
     const calls: string[] = [];
     render(<TestSelect calls={calls} rootProps={{ defaultValue: ["apple"] }} />);
 
@@ -255,11 +255,11 @@ describe("Select", () => {
     fireEvent.tap(query(".item-cherry"));
 
     expect(calls).toEqual([
-      "open:true:trigger",
       "trigger",
+      "open:true:trigger",
+      "item:cherry",
       "value:cherry",
       "open:false:itemSelect",
-      "item:cherry",
     ]);
 
     expect(query(".item-banana")).toHaveAttribute("accessibility-traits", "disabled");
@@ -275,7 +275,7 @@ describe("Select", () => {
     fireEvent.tap(query(".item-cherry"));
     fireEvent.tap(query(".item-apple"));
 
-    expect(calls).toEqual(["value:apple", "value:apple,cherry", "item:cherry", "value:cherry"]);
+    expect(calls).toEqual(["value:apple", "item:cherry", "value:apple,cherry", "value:cherry"]);
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
   });
 
@@ -285,7 +285,7 @@ describe("Select", () => {
 
     fireEvent.tap(query(".item-cherry"));
 
-    expect(calls).toEqual(["value:cherry", "open:false:itemSelect", "item:cherry"]);
+    expect(calls).toEqual(["item:cherry", "value:cherry", "open:false:itemSelect"]);
     expect(query(".value")).toHaveTextContent("사과");
   });
 
@@ -370,7 +370,7 @@ describe("Select", () => {
     triggerBox = { left: 20, top: 300, width: 350, height: 48 };
     fireEvent.tap(query(".trigger"));
 
-    expect(calls).toEqual(["open:false:interactOutside", "open:true:trigger", "trigger"]);
+    expect(calls).toEqual(["open:false:interactOutside", "trigger", "open:true:trigger"]);
     expect(styleOf(query(".content"))).toContain("visibility:hidden");
 
     await flush();
@@ -414,7 +414,7 @@ describe("Select", () => {
 
     if (!proxy) throw new Error("Expected the trigger tap area to be rendered.");
     fireEvent.tap(proxy);
-    expect(calls).toEqual(["open:false:trigger", "trigger"]);
+    expect(calls).toEqual(["trigger", "open:false:trigger"]);
   });
 
   it("hides the layer after closing even without an exit transition signal", async () => {
@@ -451,7 +451,7 @@ describe("Select", () => {
     expect(overlay).toHaveAttribute("visible", "true");
 
     fireNativeEvent(overlay, "requestclose");
-    expect(calls).toEqual(["open:true:trigger", "trigger", "open:false:dismiss"]);
+    expect(calls).toEqual(["trigger", "open:true:trigger", "open:false:dismiss"]);
   });
 
   it("ignores the overlay dismissal sent before an overlayLevel layer is shown", () => {

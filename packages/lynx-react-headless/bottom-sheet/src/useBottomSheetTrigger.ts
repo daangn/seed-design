@@ -6,7 +6,7 @@ import { useBottomSheetContext } from "./useBottomSheetContext.js";
 type TapHandler = NonNullable<IntrinsicElements["view"]["bindtap"]>;
 
 export interface UseBottomSheetTriggerProps {
-  /** 시트를 연 뒤 호출합니다. */
+  /** 시트를 열기 전에 호출합니다. */
   bindtap?: TapHandler;
 }
 
@@ -29,8 +29,8 @@ export function useBottomSheetTrigger(
 
   const handleTap = useMemoizedFn<TapHandler>((event, instance) => {
     "background only";
-    setOpen(true, { reason: "trigger" });
     bindtap?.(event, instance);
+    setOpen(true, { reason: "trigger" });
   });
 
   return useMemo(() => ({ triggerProps: { bindtap: handleTap } }), [handleTap]);

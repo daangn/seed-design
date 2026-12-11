@@ -164,7 +164,7 @@ export interface MenuTriggerProps extends ViewProps {
 /**
  * 탭하면 메뉴를 열고 닫는 native `<view>`입니다. 열림 상태를 `accessibility-value`의
  * `"expanded"`·`"collapsed"`로 알리고 `accessibility-traits="button"`을 기본값으로 둡니다.
- * 사용자 `bindtap`은 열림 상태를 바꾼 뒤 실행합니다.
+ * 사용자 `bindtap`을 먼저 실행한 뒤 열림 상태를 바꿉니다.
  */
 export const MenuTrigger = React.forwardRef<unknown, MenuTriggerProps>((props, ref) => {
   const { children, disabled = false, ...triggerProps } = props;

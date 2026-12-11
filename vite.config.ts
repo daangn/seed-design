@@ -410,6 +410,7 @@ export default defineConfig({
           "packages/lynx-rstest-config/**",
           "packages/react-headless/date-picker/**",
           "packages/lynx-react-headless/date-picker/**",
+          "packages/lynx-react-headless/file-upload/**",
         ],
         rules: {
           "seed/korean-jsdoc": "error",
