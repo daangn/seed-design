@@ -170,7 +170,10 @@ export function useField(props: UseFieldProps) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
-      onBlur() {
+      onBlur(event) {
+        // Controls spread these on a container; focus moving between its parts stays focused.
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+
         setIsFocused(false);
 
         if (isFocusVisibleSupported) {

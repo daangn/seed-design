@@ -9,6 +9,7 @@ import React from "react";
 import clsx from "clsx";
 import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsProps";
 import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 const { withContext, ClassNamesProvider } = createSlotRecipeContext(switchStyle);
 
@@ -34,6 +35,7 @@ export const SwitchRoot = Object.assign(
         splitMultipleVariantsProps(props, { switchmark, switch: switchStyle });
 
       const fieldState = useInheritedFieldState({ disabled, invalid, required });
+      const fieldAwareProps = useFieldInputHandlers(otherProps);
 
       const classNames = switchStyle(switchVariantProps);
 
@@ -46,7 +48,7 @@ export const SwitchRoot = Object.assign(
               disabled={fieldState.disabled}
               invalid={fieldState.invalid}
               required={fieldState.required}
-              {...otherProps}
+              {...fieldAwareProps}
             />
           </ClassNamesProvider>
         </ControlPropsProvider>

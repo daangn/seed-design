@@ -17,6 +17,7 @@ import { mergeProps } from "@seed-design/dom-utils";
 import { useFieldContext } from "@seed-design/react-field";
 import { composeRefs } from "@radix-ui/react-compose-refs";
 import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(slider);
 const { withContext: withTickContext } = createRecipeContext(sliderTick);
@@ -29,6 +30,7 @@ export interface SliderRootProps extends SliderVariantProps, Slider.RootProps {}
 const FieldAwareRoot = forwardRef<HTMLDivElement, Slider.RootProps>(
   ({ disabled, readOnly, invalid, ...otherProps }, ref) => {
     const fieldState = useInheritedFieldState({ disabled, readOnly, invalid });
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
 
     return (
       <Slider.Root
@@ -36,7 +38,7 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, Slider.RootProps>(
         disabled={fieldState.disabled}
         readOnly={fieldState.readOnly}
         invalid={fieldState.invalid}
-        {...otherProps}
+        {...fieldAwareProps}
       />
     );
   },

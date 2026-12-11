@@ -12,6 +12,7 @@ import { InternalIcon, type InternalIconProps } from "../private/Icon";
 import { composeRefs } from "@radix-ui/react-compose-refs";
 import { mergeProps } from "@seed-design/dom-utils";
 import { inheritField } from "@seed-design/headless-core";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 const { withProvider, withContext, useClassNames } = createSlotRecipeContext(textInput);
 
@@ -37,7 +38,9 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, TextField.RootProps>(
       { disabled, readOnly, invalid, required },
     );
 
-    return <TextField.Root ref={ref} {...fieldState} {...otherProps} />;
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
+
+    return <TextField.Root ref={ref} {...fieldState} {...fieldAwareProps} />;
   },
 );
 
