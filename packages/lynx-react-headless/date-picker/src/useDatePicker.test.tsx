@@ -179,6 +179,19 @@ describe("useDatePicker", () => {
     expect(result.current.value).toEqual([{ year: 2026, month: 7, day: 10 }]);
   });
 
+  it("선택 없이 multiple 모드로 바꾸면 빈 배열을 반환한다", () => {
+    const { result, rerender } = renderDatePicker();
+
+    rerender({
+      today,
+      yearRange,
+      defaultViewDate: { year: 2026, month: 7, day: 1 },
+      selectionMode: "multiple",
+    });
+
+    expect(result.current.value).toEqual([]);
+  });
+
   it("multiple 값에 중복 날짜가 있으면 거부한다", () => {
     expect(() =>
       renderDatePicker({
