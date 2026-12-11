@@ -3,7 +3,8 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
 // the sheet position after background style updates, fade the backdrop from a snap point, resolve
-// ranged fit snap points and report snap targets when they start.
+// ranged fit snap points, report snap targets when they start, and use the headless-core sheet
+// offset helpers.
 import {
   runOnBackground,
   runOnMainThread,
@@ -19,6 +20,10 @@ import { animate, useMotionValueRef, useMotionValueRefEvent } from "@lynx-js/mot
 import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 
+import { clampSheetOffset, findNearestSheetSnap } from "@seed-design/headless-core" with {
+  runtime: "shared",
+};
+
 import { useSheetController } from "./useSheetController";
 import {
   getSheetProgress,
@@ -28,8 +33,6 @@ import {
 } from "../utils/progress";
 import type { SheetSide, SheetSnapPoint, SheetTransition } from "../types";
 import {
-  clamp,
-  findNearestSnap,
   getDefaultRubberBand,
   getFitSizeRange,
   getMainAxisLayoutSize,
@@ -271,7 +274,7 @@ export function useSnap({
     const offsets = getResolvedSnapOffsets();
     const maxSnap = offsets.length > 0 ? Math.max(...offsets) : 0;
     // 내용이 짧아도 지정된 최대 스냅 지점까지 이동할 수 있어야 한다.
-    return clamp(targetY, Math.max(sheetSizeMTRef.current, maxSnap));
+    return clampSheetOffset(targetY, Math.max(sheetSizeMTRef.current, maxSnap));
   }
 
   function setSheetMTRef(el: MainThread.Element) {
@@ -367,7 +370,7 @@ export function useSnap({
     "main thread";
     const offsets = getResolvedSnapOffsets();
     const maxSnap = offsets.length > 0 ? Math.max(...offsets) : 0;
-    return findNearestSnap(value, offsets, Math.max(sheetSizeMTRef.current, maxSnap));
+    return findNearestSheetSnap(value, offsets, Math.max(sheetSizeMTRef.current, maxSnap));
   }
 
   function getTargetForSnap(index: number) {
