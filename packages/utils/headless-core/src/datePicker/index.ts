@@ -57,6 +57,16 @@ export {
   type DatePickerSelectionState,
 } from "./selection";
 
+export {
+  datePickerPrimitive,
+  getDatePickerCellState,
+  resolveDatePickerViewDate,
+  type DatePickerCellSlotState,
+  type DatePickerHeaderSlotState,
+  type DatePickerPrimitiveOptions,
+  type DatePickerPrimitiveState,
+} from "./primitive";
+
 export type {
   DatePickerConstraint,
   DatePickerConstraintContext,
