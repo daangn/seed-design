@@ -344,6 +344,7 @@ export default defineConfig({
           "packages/lynx-react-headless/time-picker/**",
           "packages/lynx-react-headless/keyboard-avoiding-scroll-view/**",
           "packages/lynx-react-headless/pull-to-refresh/**",
+          "packages/lynx-react-headless/sortable/**",
           "packages/lynx-react-headless/select/**",
           "packages/lynx-react-headless/bottom-sheet/src/*",
           "packages/utils/lynx-react-scale-feedback/**",
