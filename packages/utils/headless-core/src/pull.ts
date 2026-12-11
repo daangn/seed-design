@@ -35,7 +35,10 @@ export interface PullSession {
      */
     touching: boolean;
   };
-  /** Last scroll offset of the content. */
+  /**
+   * Last scroll offset of the content. A `resetScroll` sets it to 0 before the driver scrolls back,
+   * so it can differ from the native offset until the next scroll event.
+   */
   scrollTop: number;
 }
 

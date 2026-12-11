@@ -218,12 +218,12 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
           runOnBackground(setState)(effect.state);
           break;
         case "render":
-          applyRatio();
-
           if (effect.animate) {
+            applyRatio();
             animate();
           } else {
             stopAnimation();
+            applyRatio();
             apply(pull().context.displacement);
           }
 
