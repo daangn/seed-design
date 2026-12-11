@@ -6,6 +6,7 @@ import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-
 import * as React from "react";
 import {
   addDays,
+  addDaysWithinCalendar,
   addMonths,
   addYears,
   assertDateInMonthRange,
@@ -180,6 +181,35 @@ function validateValue(
   }
 }
 
+/**
+ * Validates a view date. Week and Two Weeks accept a date outside the range when its week overlaps
+ * the range, like the first week of the range, so a week start emitted by `onViewDateChange` can be
+ * passed back as `viewDate`.
+ */
+function assertViewDateInRange(
+  date: DatePickerDate,
+  yearRange: { start: number; end: number },
+  monthRange: DatePickerMonthRange,
+  visibleRange: DatePickerVisibleRange,
+  locale: string,
+  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined,
+  propName: string,
+) {
+  if (getVisibleWeekCount(visibleRange) !== undefined) {
+    assertValidDate(date, propName);
+    const weekStart = getWeekStart(date, locale, weekStartsOn);
+    const rangeEndMonth = { ...monthRange.end, day: 1 };
+    if (
+      compareDates(addDays(weekStart, 6), { ...monthRange.start, day: 1 }) >= 0 &&
+      compareDates(weekStart, { ...rangeEndMonth, day: getDaysInMonth(rangeEndMonth) }) <= 0
+    ) {
+      return;
+    }
+  }
+  assertDateInYearRange(date, yearRange, propName);
+  assertDateInMonthRange(date, monthRange, propName);
+}
+
 function getDefaultAriaLabels(locale: string): DatePickerAriaLabels {
   return new Intl.Locale(locale).language === "ko"
     ? DEFAULT_ARIA_LABELS.ko
@@ -335,12 +365,26 @@ export function useDatePicker(props: UseDatePickerProps) {
     );
   }
   if (props.viewDate !== undefined) {
-    assertDateInYearRange(props.viewDate, yearRange, "viewDate");
-    assertDateInMonthRange(props.viewDate, monthRange, "viewDate");
+    assertViewDateInRange(
+      props.viewDate,
+      yearRange,
+      monthRange,
+      visibleRange,
+      locale,
+      props.weekStartsOn,
+      "viewDate",
+    );
   }
   if (props.defaultViewDate !== undefined) {
-    assertDateInYearRange(props.defaultViewDate, yearRange, "defaultViewDate");
-    assertDateInMonthRange(props.defaultViewDate, monthRange, "defaultViewDate");
+    assertViewDateInRange(
+      props.defaultViewDate,
+      yearRange,
+      monthRange,
+      visibleRange,
+      locale,
+      props.weekStartsOn,
+      "defaultViewDate",
+    );
   }
 
   const defaultSelection = selectionMode === "multiple" ? [] : undefined;
@@ -378,18 +422,24 @@ export function useDatePicker(props: UseDatePickerProps) {
     locale,
     props.weekStartsOn,
   );
-  const [viewDate = normalizedDefaultView, setViewDateState] = useControllableState<DatePickerDate>(
-    {
+  const [storedViewDate = normalizedDefaultView, setViewDateState] =
+    useControllableState<DatePickerDate>({
       prop: normalizedViewProp,
       defaultProp: normalizedDefaultView,
       onChange: props.onViewDateChange,
-    },
+    });
+  // An uncontrolled stored value may follow the previous visibleRange or weekStartsOn, so the grid,
+  // header, and move bounds all use the same date normalized for the current ones.
+  const viewDate = React.useMemo(
+    () => normalizeViewDate(storedViewDate, visibleRange, locale, props.weekStartsOn),
+    [locale, props.weekStartsOn, storedViewDate, visibleRange],
   );
   const [focusedDate, setFocusedDate] = React.useState<DatePickerDate>(
     initialSelectedDate ?? viewDate,
   );
   const [isWheelOpen, setIsWheelOpen] = React.useState(false);
   const [wheelViewDate, setWheelViewDate] = React.useState<DatePickerDate>(viewDate);
+  const wheelOpenedMonthRef = React.useRef<DatePickerDate>(viewDate);
   const rootId = React.useId();
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const shouldMoveDomFocusRef = React.useRef(false);
@@ -809,8 +859,8 @@ export function useDatePicker(props: UseDatePickerProps) {
       const weeks = getMonthWeekStarts(month, locale, props.weekStartsOn).map<DatePickerWeek>(
         (weekStart) => {
           const cells = Array.from({ length: 7 }, (_, dayIndex) => {
-            const date = addDays(weekStart, dayIndex);
-            return date.month === month.month && date.year === month.year
+            const date = addDaysWithinCalendar(weekStart, dayIndex);
+            return date?.month === month.month && date.year === month.year
               ? getDateCell(date)
               : null;
           });
@@ -865,7 +915,11 @@ export function useDatePicker(props: UseDatePickerProps) {
     const firstWeekStart = getWeekStart(viewDate, locale, props.weekStartsOn);
     const weeks = Array.from({ length: visibleWeekCount }, (_, weekIndex) => {
       const weekStart = addDays(firstWeekStart, weekIndex * 7);
-      const cells = Array.from({ length: 7 }, (_, index) => getDateCell(addDays(weekStart, index)));
+      const cells = Array.from({ length: 7 }, (_, index) => {
+        // Cells after the last supported date stay empty.
+        const date = addDaysWithinCalendar(firstWeekStart, weekIndex * 7 + index);
+        return date === undefined ? null : getDateCell(date);
+      });
       return { key: dateKey(weekStart), cells };
     });
     return {
@@ -1142,23 +1196,43 @@ export function useDatePicker(props: UseDatePickerProps) {
   const closeWheel = React.useCallback(() => {
     if (!isWheelOpen) return;
     setIsWheelOpen(false);
-    // 연·월이 그대로면 현재 주를 유지합니다. Wheel 값은 항상 1일이라 그대로 반영하면 Week가 1일이 속한 주로 이동합니다.
-    if (compareYearMonths(wheelViewDate, displayMonthDate) === 0) return;
-    setViewDate(wheelViewDate);
+    // Keep the current view when the wheel value is unchanged: a `navigateToDate` made while open stays,
+    // and Week does not jump to the week of the 1st.
+    if (compareYearMonths(wheelViewDate, wheelOpenedMonthRef.current) === 0) return;
+    // The Two Weeks header shows the month of the first row's middle date. The middle date of the week
+    // containing the 4th always falls on the 1st-7th, so moving to the 4th keeps the chosen month.
+    const target =
+      visibleRange === "twoWeeks"
+        ? getDateForMonthAndDay(wheelViewDate.year, wheelViewDate.month, 4)
+        : wheelViewDate;
+    setViewDate(target);
 
     // 이전·다음 이동처럼 새 월의 첫날을 roving focus 대상으로 삼습니다. Week popover에서 Tab으로
     // 달력에 들어온 뒤 닫히면 포커스된 이전 주의 셀이 사라지므로 새 셀로 DOM 포커스를 옮깁니다.
     shouldMoveDomFocusRef.current =
       rootRef.current?.querySelector('[role="grid"]')?.contains(document.activeElement) ?? false;
-    setFocusedDate(clampDateToMonthRange(wheelViewDate, monthRange));
-  }, [displayMonthDate, isWheelOpen, monthRange, setViewDate, wheelViewDate]);
+    const targetWeekStart = getWeekStart(target, locale, props.weekStartsOn);
+    const focusTarget =
+      visibleRange === "twoWeeks" && compareDates(targetWeekStart, wheelViewDate) > 0
+        ? targetWeekStart
+        : wheelViewDate;
+    setFocusedDate(clampDateToMonthRange(focusTarget, monthRange));
+  }, [
+    isWheelOpen,
+    locale,
+    monthRange,
+    props.weekStartsOn,
+    setViewDate,
+    visibleRange,
+    wheelViewDate,
+  ]);
   const toggleWheel = React.useCallback(() => {
     if (isWheelOpen) {
       closeWheel();
       return;
     }
 
-    // Week에서 displayMonthDate는 현재 주 안의 날짜라 바꾸지 않고 닫으면 같은 주에 머뭅니다.
+    wheelOpenedMonthRef.current = displayMonthDate;
     setWheelViewDate(displayMonthDate);
     setIsWheelOpen(true);
   }, [closeWheel, displayMonthDate, isWheelOpen]);

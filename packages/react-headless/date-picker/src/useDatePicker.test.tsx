@@ -8,7 +8,12 @@ import {
   rangeDayCountAtMost,
 } from "./constraints";
 import { useDatePicker } from "./useDatePicker";
-import type { DatePickerCell, DatePickerConstraintContext, UseDatePickerProps } from "./types";
+import type {
+  DatePickerCell,
+  DatePickerConstraintContext,
+  DatePickerDate,
+  UseDatePickerProps,
+} from "./types";
 
 const today = { year: 2026, month: 7, day: 30 };
 const yearRange = { start: 2025, end: 2027 };
@@ -863,6 +868,91 @@ describe("useDatePicker", () => {
         value: { year: 2026, month: 9, day: 1 },
       }),
     ).toThrow("monthRange 안의 날짜");
+  });
+
+  it("Two Weeks에서 Wheel로 고른 월을 제목과 Wheel이 유지한다", () => {
+    const { result } = renderDatePicker({ visibleRange: "twoWeeks" });
+
+    act(() => result.current.monthYearButtonProps.onClick());
+    act(() => result.current.wheel.onMonthValueChange("8"));
+    act(() => result.current.monthYearButtonProps.onClick());
+
+    expect(result.current.headerLabel).toBe("2026년 8월");
+    act(() => result.current.monthYearButtonProps.onClick());
+    expect(result.current.wheel.monthValue).toBe("8");
+  });
+
+  it("Wheel을 연 동안 navigateToDate로 이동하면 값을 바꾸지 않고 닫아도 이동을 유지한다", () => {
+    const { result } = renderDatePicker();
+
+    act(() => result.current.monthYearButtonProps.onClick());
+    act(() => result.current.actions.navigateToDate({ year: 2026, month: 8, day: 20 }));
+    act(() => result.current.monthYearButtonProps.onClick());
+
+    expect(result.current.viewDate).toEqual({ year: 2026, month: 8, day: 1 });
+  });
+
+  it("Week에서 내보낸 범위 첫 주의 시작일을 제어 viewDate로 다시 받을 수 있다", () => {
+    const onViewDateChange = mock((_viewDate: DatePickerDate) => {});
+    const { result } = renderDatePicker({
+      visibleRange: "week",
+      defaultViewDate: { year: 2025, month: 1, day: 6 },
+      onViewDateChange,
+    });
+
+    act(() => result.current.previousButtonProps.onClick());
+    const exported = onViewDateChange.mock.calls[0]?.[0];
+    expect(exported).toEqual({ year: 2024, month: 12, day: 29 });
+    expect(result.current.previousButtonProps.disabled).toBe(true);
+
+    expect(() =>
+      renderDatePicker({ visibleRange: "week", viewDate: exported, onViewDateChange }),
+    ).not.toThrow();
+  });
+
+  it("weekStartsOn이 바뀌면 그리드와 이동 경계가 같은 주 시작일을 쓴다", () => {
+    const { result, rerender } = renderDatePicker({
+      visibleRange: "week",
+      defaultViewDate: { year: 2027, month: 12, day: 26 },
+    });
+
+    rerender({
+      today,
+      yearRange,
+      visibleRange: "week",
+      defaultViewDate: { year: 2027, month: 12, day: 26 },
+      weekStartsOn: 1,
+    });
+
+    expect(result.current.viewDate).toEqual({ year: 2027, month: 12, day: 20 });
+    expect(result.current.months[0]?.weeks[0]?.cells[0]?.date).toEqual(result.current.viewDate);
+    expect(result.current.nextButtonProps.disabled).toBe(false);
+  });
+
+  it("지원하는 마지막 날짜가 있는 주를 멈추지 않고 한 칸씩만 표시한다", () => {
+    const end = { year: 9999, month: 12, day: 31 };
+    const month = renderDatePicker({
+      yearRange: { start: 9999, end: 9999 },
+      today: end,
+      defaultViewDate: end,
+      weekStartsOn: 5,
+    });
+    const week = renderDatePicker({
+      visibleRange: "week",
+      yearRange: { start: 9999, end: 9999 },
+      today: end,
+      defaultViewDate: end,
+      selectionMode: "range",
+      defaultValue: { start: { year: 9999, month: 12, day: 27 } },
+      constraints: [excludeDates(() => false)],
+    });
+
+    for (const { result } of [month, week]) {
+      const keys = result.current.months[0]!.weeks.flatMap((row) =>
+        row.cells.flatMap((cell) => (cell ? [cell.key] : [])),
+      );
+      expect(keys.filter((key) => key === "9999-12-31")).toHaveLength(1);
+    }
   });
 
   it("today가 yearRange 밖이어도 렌더하고 표시 기준 날짜는 범위 안에 둔다", () => {
