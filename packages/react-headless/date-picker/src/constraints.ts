@@ -25,6 +25,7 @@ export function excludeDates(
 
   return (candidate, context) => {
     if (predicate(candidate)) return false;
+
     if (
       scope !== "range" ||
       context.selectionMode !== "range" ||
@@ -52,6 +53,7 @@ export function rangeDayCountAtLeast(count: number): DatePickerConstraint {
     ) {
       return true;
     }
+
     return inclusiveDayCount(context.rangeStart, candidate) >= count;
   };
 }
@@ -70,6 +72,7 @@ export function rangeDayCountAtMost(count: number): DatePickerConstraint {
     ) {
       return true;
     }
+
     return inclusiveDayCount(context.rangeStart, candidate) <= count;
   };
 }

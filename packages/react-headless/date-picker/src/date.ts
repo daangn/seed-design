@@ -62,6 +62,7 @@ export function getWeekStart(
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6,
 ) {
   const calendarDate = toCalendarDate(date);
+
   if (weekStartsOn === undefined) {
     return fromCalendarDate(startOfWeek(calendarDate, locale));
   }
@@ -79,6 +80,7 @@ export function getWeekEnd(
   if (weekStartsOn === undefined) {
     return fromCalendarDate(endOfWeek(toCalendarDate(date), locale));
   }
+
   return addDays(getWeekStart(date, locale, weekStartsOn), 6);
 }
 
@@ -93,9 +95,12 @@ export function getMonthWeekStarts(
   const lastWeek = getWeekStart(last, locale, weekStartsOn);
   const result: DatePickerDate[] = [];
 
+  // addDays stops at the last supported date (9999-12-31), so stop once the last week is pushed.
   for (let cursor = firstWeek; compareDates(cursor, lastWeek) <= 0; cursor = addDays(cursor, 7)) {
     result.push(cursor);
+    if (compareDates(cursor, lastWeek) === 0) break;
   }
+
   return result;
 }
 
@@ -147,6 +152,7 @@ export function assertValidDate(date: DatePickerDate, propName: string) {
   }
 
   let calendarDate: CalendarDate;
+
   try {
     calendarDate = toCalendarDate(date);
   } catch {
@@ -168,6 +174,7 @@ export function assertDateInYearRange(
   propName: string,
 ) {
   assertValidDate(date, propName);
+
   if (date.year < yearRange.start || date.year > yearRange.end) {
     throw new RangeError(
       `DatePicker: ${propName}.year는 ${yearRange.start} 이상 ${yearRange.end} 이하여야 합니다.`,
@@ -194,6 +201,7 @@ export function assertDateInMonthRange(
   propName: string,
 ) {
   assertValidDate(date, propName);
+
   if (
     compareYearMonths(date, monthRange.start) < 0 ||
     compareYearMonths(date, monthRange.end) > 0
@@ -203,18 +211,26 @@ export function assertDateInMonthRange(
 }
 
 export function eachDateInclusive(start: DatePickerDate, end: DatePickerDate) {
-  const result: DatePickerDate[] = [];
-  for (let cursor = start; compareDates(cursor, end) <= 0; cursor = addDays(cursor, 1)) {
-    result.push(cursor);
-  }
-  return result;
+  // addDays stops at the last supported date, so count dates instead of comparing them.
+  return Array.from({ length: inclusiveDayCount(start, end) }, (_, index) => addDays(start, index));
+}
+
+/**
+ * `addDays`와 같지만, 지원하는 마지막 날짜를 넘어 고정된 결과면 `undefined`를 돌려줍니다.
+ * 그리드가 같은 날짜를 여러 칸에 놓지 않게 합니다.
+ */
+export function addDaysWithinCalendar(date: DatePickerDate, days: number) {
+  const result = addDays(date, days);
+  return inclusiveDayCount(date, result) === days + 1 ? result : undefined;
 }
 
 export function inclusiveDayCount(start: DatePickerDate, end: DatePickerDate) {
   const startDate = toCalendarDate(start);
   const endDate = toCalendarDate(end);
+
   const difference =
     endDate.calendar.toJulianDay(endDate) - startDate.calendar.toJulianDay(startDate);
+
   return Math.max(difference + 1, 0);
 }
 
@@ -231,9 +247,11 @@ export function clampDateToMonthRange(date: DatePickerDate, monthRange: DatePick
   if (compareYearMonths(date, monthRange.start) < 0) {
     return { ...monthRange.start, day: 1 };
   }
+
   if (compareYearMonths(date, monthRange.end) > 0) {
     const end = { ...monthRange.end, day: 1 };
     return { ...end, day: getDaysInMonth(end) };
   }
+
   return date;
 }
