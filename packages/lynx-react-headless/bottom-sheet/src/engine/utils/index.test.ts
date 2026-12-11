@@ -17,7 +17,6 @@ import {
   getMainAxisLayoutSize,
   getMainAxisSize,
   getMaxSnapSize,
-  getNextMainAxisOffset,
   getSheetTransform,
   resolveSheetSide,
   toPxJS,
@@ -82,13 +81,6 @@ describe("sheet side utils", () => {
     expect(getDefaultRubberBand("bottom")).toBe(true);
     expect(getDefaultRubberBand("left")).toBe(false);
     expect(getDefaultRubberBand("right")).toBe(false);
-  });
-
-  it("applies drag deltas with the correct sign", async () => {
-    expect(await runOnMainThread(getNextMainAxisOffset)("top", 120, 30)).toBe(150);
-    expect(await runOnMainThread(getNextMainAxisOffset)("left", 120, 30)).toBe(150);
-    expect(await runOnMainThread(getNextMainAxisOffset)("right", 120, 30)).toBe(90);
-    expect(await runOnMainThread(getNextMainAxisOffset)("bottom", 120, 30)).toBe(90);
   });
 
   it("computes the expected transforms for each resolved side", async () => {

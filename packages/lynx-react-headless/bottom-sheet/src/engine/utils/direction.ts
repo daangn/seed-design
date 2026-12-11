@@ -1,10 +1,8 @@
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: internalized and adapted to the SEED workspace, and resolve ranged fit
-// snap points.
-import type { MainThread } from "@lynx-js/types";
-
+// Modified by SEED Design: internalized and adapted to the SEED workspace, resolve ranged fit snap
+// points, and move the drag axis math to the headless-core sheet drag session.
 import type { SheetSide, SheetSnapPoint } from "../types";
 
 export type SheetResolvedSide = "top" | "bottom" | "left" | "right";
@@ -133,22 +131,6 @@ export function getMaxSnapSize(snapPoints: number[], fitSize = 0) {
     }
   }
   return max;
-}
-
-export function getMainAxisTouchCoordinate(
-  side: SheetResolvedSide,
-  detail: Pick<MainThread.TouchEvent["detail"], "x" | "y">,
-) {
-  "main thread";
-  return isHorizontalSide(side) ? detail.x : detail.y;
-}
-
-export function getNextMainAxisOffset(side: SheetResolvedSide, startOffset: number, delta: number) {
-  "main thread";
-  if (side === "top" || side === "left") {
-    return startOffset + delta;
-  }
-  return startOffset - delta;
 }
 
 export function getSheetTransform(side: SheetResolvedSide, value: number) {
