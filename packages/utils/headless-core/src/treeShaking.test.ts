@@ -13,7 +13,11 @@ describe("module-level primitives", () => {
           /^(?:export )?const (\w+) = (.*)$/gm,
         ),
       ]
-        .filter(([, , init]) => /^(?:\/\*#__PURE__\*\/ )?primitive[<(]/.test(init))
+        .filter(
+          ([, , init]) =>
+            /^(?:\/\*#__PURE__\*\/ )?(?:primitive[<(]|\(\(\) =>)/.test(init) &&
+            !init.startsWith("/*#__PURE__*/ (() =>"),
+        )
         .map(([, name]) => `${file}: ${name}`),
     );
 
