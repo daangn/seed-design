@@ -58,6 +58,7 @@ describe("useDatePicker", () => {
       "금",
       "토",
     ]);
+
     expect(en.result.current.weekdayLabels[0]?.long).toBe("Sunday");
     expect(ja.result.current.weekdayLabels[0]?.long).toBe("日曜日");
     expect(ko.result.current.wheel.yearOptions[1]?.label).toBe("2026년");
@@ -77,6 +78,7 @@ describe("useDatePicker", () => {
   it("4·5·6주 월과 윤년 2월을 렌더링한다", () => {
     const february2026 = renderDatePicker({ defaultViewDate: { year: 2026, month: 2, day: 1 } });
     const august2026 = renderDatePicker({ defaultViewDate: { year: 2026, month: 8, day: 1 } });
+
     const february2028 = renderDatePicker({
       yearRange: { start: 2026, end: 2028 },
       defaultViewDate: { year: 2028, month: 2, day: 1 },
@@ -84,6 +86,7 @@ describe("useDatePicker", () => {
 
     expect(february2026.result.current.months[0]?.weeks).toHaveLength(4);
     expect(august2026.result.current.months[0]?.weeks).toHaveLength(6);
+
     expect(
       february2028.result.current.months[0]?.weeks
         .flatMap((week) => week.cells)
@@ -110,6 +113,7 @@ describe("useDatePicker", () => {
     expect(getCell(ko.result, 30).cellProps["accessibility-label"]).toBe(
       "2026년 7월 30일 목요일, 오늘",
     );
+
     expect(getCell(en.result, 1).cellProps["accessibility-label"]).toBe("Wednesday, July 1, 2026");
   });
 
@@ -131,10 +135,12 @@ describe("useDatePicker", () => {
     expect(result.current.value).toEqual({ start: { year: 2026, month: 7, day: 10 } });
 
     tap(result, 13);
+
     expect(result.current.value).toEqual({
       start: { year: 2026, month: 7, day: 10 },
       end: { year: 2026, month: 7, day: 13 },
     });
+
     expect(getCell(result, 10).isRangeStart).toBe(true);
     expect(getCell(result, 11).isInRange).toBe(true);
     expect(getCell(result, 13).isRangeEnd).toBe(true);
@@ -163,6 +169,7 @@ describe("useDatePicker", () => {
 
     tap(result, 20);
     tap(result, 10);
+
     expect(result.current.value).toEqual([
       { year: 2026, month: 7, day: 10 },
       { year: 2026, month: 7, day: 20 },
@@ -186,10 +193,12 @@ describe("useDatePicker", () => {
 
   it("constraint에 실패한 날짜는 선택할 수 없고 disabled trait를 가진다", () => {
     const onValueChange = rs.fn();
+
     const { result } = renderDatePicker({
       constraints: [dateOnOrAfter({ year: 2026, month: 7, day: 10 })],
       onValueChange,
     });
+
     const unavailable = getCell(result, 9);
 
     expect(unavailable.isUnavailable).toBe(true);
@@ -248,6 +257,7 @@ describe("useDatePicker", () => {
 
   it("읽기 전용 Range 시작일을 유지하고 종료일만 변경한다", () => {
     const onValueChange = rs.fn();
+
     const { result } = renderDatePicker({
       selectionMode: "range",
       rangeStartReadOnly: true,
@@ -266,6 +276,7 @@ describe("useDatePicker", () => {
     expect(onValueChange).not.toHaveBeenCalled();
 
     tap(result, 12);
+
     expect(onValueChange).toHaveBeenCalledWith({
       start: { year: 2026, month: 7, day: 7 },
       end: { year: 2026, month: 7, day: 12 },
@@ -274,6 +285,7 @@ describe("useDatePicker", () => {
 
   it("읽기 전용 Range 시작일은 constraint보다 우선하고 완료 후에도 context에 유지된다", () => {
     const contexts: DatePickerConstraintContext[] = [];
+
     const { result } = renderDatePicker({
       selectionMode: "range",
       rangeStartReadOnly: true,
@@ -380,9 +392,11 @@ describe("useDatePicker", () => {
     act(() => result.current.closeWheel());
 
     expect(result.current.isWheelOpen).toBe(false);
+
     expect(result.current.months[0]?.weeks[0]?.cells.some((cell) => cell?.date.month === 9)).toBe(
       true,
     );
+
     expect(onViewDateChange).toHaveBeenCalledTimes(1);
   });
 
@@ -409,11 +423,13 @@ describe("useDatePicker", () => {
 
   it("Week에서 연도를 바꿨다가 원래 연·월로 되돌려 닫으면 표시 주를 유지한다", () => {
     const onViewDateChange = rs.fn();
+
     const { result } = renderDatePicker({
       visibleRange: "week",
       defaultViewDate: { year: 2026, month: 7, day: 15 },
       onViewDateChange,
     });
+
     expect(result.current.viewDate).toEqual({ year: 2026, month: 7, day: 12 });
 
     act(() => result.current.monthYearButtonProps.bindtap?.());
@@ -429,10 +445,12 @@ describe("useDatePicker", () => {
     const { result } = renderDatePicker({ visibleRange: "twoWeeks" });
 
     expect(result.current.viewDate).toEqual({ year: 2026, month: 6, day: 28 });
+
     expect(result.current.months[0]?.weeks.map((week) => week.key)).toEqual([
       "2026-06-28",
       "2026-07-05",
     ]);
+
     expect(result.current.headerLabel).toBe("2026년 7월");
     expect(result.current.nextButtonProps["accessibility-label"]).toBe("다음 2주");
 
@@ -446,12 +464,14 @@ describe("useDatePicker", () => {
       visibleRange: "twoWeeks",
       defaultViewDate: { year: 2026, month: 7, day: 30 },
     });
+
     expect(julyMajority.result.current.headerLabel).toBe("2026년 7월");
 
     const aprilMajority = renderDatePicker({
       visibleRange: "twoWeeks",
       defaultViewDate: { year: 2026, month: 4, day: 2 },
     });
+
     expect(aprilMajority.result.current.headerLabel).toBe("2026년 4월");
 
     const outOfRange = renderDatePicker({
@@ -459,6 +479,7 @@ describe("useDatePicker", () => {
       yearRange: { start: 2026, end: 2026 },
       defaultViewDate: { year: 2026, month: 1, day: 1 },
     });
+
     expect(outOfRange.result.current.headerLabel).toBe("2026년 1월");
   });
 
@@ -477,6 +498,7 @@ describe("useDatePicker", () => {
       yearRange: { start: 2026, end: 2026 },
       defaultViewDate: { year: 2026, month: 12, day: 31 },
     });
+
     const nextYearCell = result.current.months[0]?.weeks[0]?.cells.find(
       (cell) => cell?.date.year === 2027,
     );
@@ -509,6 +531,7 @@ describe("useDatePicker", () => {
 
   it("Week에서 내보낸 범위 첫 주의 시작일을 제어 viewDate로 다시 받을 수 있다", () => {
     const onViewDateChange = rs.fn();
+
     const { result } = renderDatePicker({
       visibleRange: "week",
       defaultViewDate: { year: 2025, month: 1, day: 6 },
@@ -552,12 +575,14 @@ describe("useDatePicker", () => {
 
   it("지원하는 마지막 날짜가 있는 주를 멈추지 않고 한 칸씩만 표시한다", () => {
     const end = { year: 9999, month: 12, day: 31 };
+
     const month = renderDatePicker({
       yearRange: { start: 9999, end: 9999 },
       today: end,
       defaultViewDate: end,
       weekStartsOn: 5,
     });
+
     const week = renderDatePicker({
       visibleRange: "week",
       yearRange: { start: 9999, end: 9999 },
@@ -572,6 +597,7 @@ describe("useDatePicker", () => {
       const keys = result.current.months[0]!.weeks.flatMap((row) =>
         row.cells.flatMap((cell) => (cell ? [cell.key] : [])),
       );
+
       expect(keys.filter((key) => key === "9999-12-31")).toHaveLength(1);
     }
   });
@@ -600,7 +626,9 @@ describe("useDatePicker", () => {
     expect(() => renderDatePicker({ defaultValue: { year: 2026, month: 2, day: 30 } })).toThrow(
       "유효한 Gregorian 날짜",
     );
+
     expect(() => renderDatePicker({ yearRange: { start: 2027, end: 2026 } })).toThrow();
+
     expect(() =>
       renderDatePicker({
         monthRange: { start: { year: 2026, month: 9 }, end: { year: 2026, month: 8 } },
@@ -612,23 +640,29 @@ describe("useDatePicker", () => {
 describe("useDatePicker render scenarios", () => {
   it("uncontrolled 선택과 이동", async () => {
     let hook!: ReturnType<typeof renderDatePicker>;
+
     await expectRenderSnapshot(() => {
       hook = renderDatePicker();
     }, "mount");
+
     await expectRenderSnapshot(() => tap(hook.result, 15), "select date");
     expect(hook.result.current.value).toEqual({ year: 2026, month: 7, day: 15 });
+
     await expectRenderSnapshot(
       () => act(() => hook.result.current.nextButtonProps.bindtap()),
       "next month",
     );
+
     expect(hook.result.current.viewDate).toEqual({ year: 2026, month: 8, day: 1 });
   });
 
   it("disabled 상태의 탭", async () => {
     let hook!: ReturnType<typeof renderDatePicker>;
+
     await expectRenderSnapshot(() => {
       hook = renderDatePicker({ disabled: true });
     }, "mount");
+
     await expectRenderSnapshot(() => tap(hook.result, 15), "tap disabled date");
     expect(hook.result.current.value).toBeUndefined();
   });
