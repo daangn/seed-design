@@ -12,6 +12,7 @@ import {
   getVisibleWeekCount,
   getWeekStart,
   normalizeViewDate,
+  resolveDatePickerValue,
   resolveDatePickerViewDate,
   resolveMonthRange,
   startOfMonth,
@@ -37,7 +38,6 @@ import type {
 } from "./types";
 
 const EMPTY_CONSTRAINTS: readonly DatePickerConstraint[] = [];
-const EMPTY_DATES: readonly DatePickerDate[] = [];
 // Reuse per-date tap handlers; clear when the cache grows too large during long navigation.
 const TAP_HANDLER_CACHE_LIMIT = 400;
 
@@ -195,7 +195,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   });
 
   const { wheelOpen: isWheelOpen, wheelDate } = state;
-  const value = state.value ?? (selectionMode === "multiple" ? EMPTY_DATES : undefined);
+  const value = resolveDatePickerValue(state, options);
 
   // In uncontrolled mode, the stored value may belong to a previous visibleRange or weekStartsOn,
   // so normalize once so the grid, header, and navigation bounds all share the same anchor date.

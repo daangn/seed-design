@@ -25,6 +25,7 @@ import {
   getWeekStart,
   isSameDate,
   normalizeViewDate,
+  resolveDatePickerValue,
   resolveDatePickerViewDate,
   resolveMonthRange,
   startOfMonth,
@@ -330,7 +331,8 @@ export function useDatePicker(props: UseDatePickerProps) {
   };
 
   const { state, api } = usePrimitive(datePickerPrimitive, primitiveOptions);
-  const { value, wheelOpen: isWheelOpen, wheelDate } = state;
+  const { wheelOpen: isWheelOpen, wheelDate } = state;
+  const value = resolveDatePickerValue(state, primitiveOptions);
 
   // An uncontrolled stored value may follow the previous visibleRange or weekStartsOn, so the grid,
   // header, and move bounds all use the same date normalized for the current ones.
