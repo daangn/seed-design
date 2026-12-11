@@ -8,28 +8,27 @@ import {
 import { NativeGesture, useGesture } from "@lynx-js/gesture-runtime";
 import type { IntrinsicElements, MainThread } from "@lynx-js/types";
 import {
-  beginPull,
-  cancelPull,
-  createPullEngine,
-  ease,
-  endPull,
-  movePull,
-  settlePull,
-} from "./engine" with { runtime: "shared" };
-import type { PullEffect, PullToRefreshContext, PullToRefreshState } from "./engine";
+  createPullSession,
+  PULL_RETURN_DURATION,
+  pullReturnAt,
+  pullVisual,
+  stepPull,
+} from "@seed-design/headless-core" with { runtime: "shared" };
+import type { PullEffect, PullInput, PullSession } from "@seed-design/headless-core";
+
+export type PullToRefreshState = "idle" | "pulling" | "ready" | "loading";
+
+export interface PullToRefreshContext {
+  y0: number;
+  y: number;
+  displacement: number;
+  displacementRatio: number;
+}
 
 export interface MainThreadProgress {
   value: number;
   onChange?: (value: number) => void;
 }
-
-/**
- * Distance (px) the finger must move before the direction is decided, so jitter in the first few px
- * does not steal a horizontal swipe.
- */
-const DIRECTION_SLOP = 10;
-
-type ContactDecision = "pending" | "accepted" | "rejected";
 
 export interface UsePullToRefreshProps {
   /** 새로고침 준비 기준(px). @default 88 */
@@ -103,30 +102,11 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   const callbacks = React.useRef(currentCallbacks);
   callbacks.current = currentCallbacks;
   const [state, setState] = React.useState<PullToRefreshState>("idle");
-  const engine = useMainThreadRef(createPullEngine());
+  const session = useMainThreadRef<PullSession | null>(null);
   const contentRef = useMainThreadRef<MainThread.Element>(null);
   const indicatorRef = useMainThreadRef<MainThread.Element>(null);
   const indicatorSize = useMainThreadRef(0);
   const prevented = useMainThreadRef(false);
-  const scrollTop = useMainThreadRef(0);
-
-  /**
-   * `touching` tells whether the native gesture began again within the same touch: it is cleared on
-   * every touchstart and set on the first update. With iOS `enableMultiTouch`, the touchstart event
-   * arrives after gesture begin, so setting it on begin would clear it right away.
-   */
-  const contact = useMainThreadRef<{
-    x: number;
-    y: number;
-    decision: ContactDecision;
-    touching: boolean;
-  }>({
-    x: 0,
-    y: 0,
-    decision: "rejected",
-    touching: false,
-  });
-
   const visual = useMainThreadRef({ displacement: 0, frame: 0, from: 0, target: 0, start: 0 });
   const mainThreadProgress = useMainThreadRef<MainThreadProgress>({ value: 0 });
 
@@ -145,20 +125,23 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   const config = useMainThreadRef(currentConfig);
   const gesture = useGesture(NativeGesture);
 
+  function pull(): PullSession {
+    "main thread";
+    if (!session.current) session.current = createPullSession();
+    return session.current;
+  }
+
   function apply(displacement: number) {
     "main thread";
     visual.current.displacement = displacement;
-    contentRef.current?.setStyleProperty("transform", `translateY(${displacement}px)`);
-
-    indicatorRef.current?.setStyleProperty(
-      "transform",
-      `translateY(${Math.min(displacement - (indicatorSize.current || config.current.threshold), 0)}px)`,
-    );
+    const offsets = pullVisual(displacement, config.current);
+    contentRef.current?.setStyleProperty("transform", `translateY(${offsets.content}px)`);
+    indicatorRef.current?.setStyleProperty("transform", `translateY(${offsets.indicator}px)`);
   }
 
   function applyRatio() {
     "main thread";
-    const ratio = engine.current.context.displacementRatio;
+    const ratio = pull().context.displacementRatio;
     indicatorRef.current?.setStyleProperty("opacity", `${ratio}`);
     mainThreadProgress.current.value = ratio * 100;
     mainThreadProgress.current.onChange?.(ratio * 100);
@@ -174,9 +157,9 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     "main thread";
     const animation = visual.current;
     const elapsed = Date.now() - animation.start;
-    apply(animation.from + (animation.target - animation.from) * ease(elapsed / 300));
+    apply(pullReturnAt(animation.from, animation.target, elapsed));
 
-    if (elapsed >= 300) animation.frame = 0;
+    if (elapsed >= PULL_RETURN_DURATION) animation.frame = 0;
     else animation.frame = requestAnimationFrame(frame);
   }
 
@@ -184,19 +167,10 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     "main thread";
     stopAnimation();
     visual.current.from = visual.current.displacement;
-    visual.current.target = engine.current.context.displacement;
+    visual.current.target = pull().context.displacement;
     visual.current.start = Date.now();
     if (visual.current.from === visual.current.target) return;
     visual.current.frame = requestAnimationFrame(frame);
-  }
-
-  function settle() {
-    "main thread";
-    if (engine.current.state !== "loading") return;
-    settlePull(engine.current);
-    runOnBackground(setState)("idle");
-    applyRatio();
-    animate();
   }
 
   const refresh = React.useCallback(async () => {
@@ -207,7 +181,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     } catch {
       /* A failed refresh uses the same return transition. */
     } finally {
-      runOnMainThread(settle)();
+      runOnMainThread(send)({ type: "settle" });
     }
   }, []);
 
@@ -220,70 +194,79 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     else if (effect.type === "ready") callbacks.current.onPtrReady?.();
   }, []);
 
-  function emit(effects: PullEffect[], previous: PullToRefreshState) {
+  function send(input: PullInput, intercept?: (accepted: boolean) => void) {
     "main thread";
 
-    for (const effect of effects) {
-      if (
-        (effect.type === "start" && config.current.hasPullStart) ||
-        (effect.type === "move" && config.current.hasPullMove) ||
-        (effect.type === "end" && config.current.hasPullEnd) ||
-        (effect.type === "ready" && config.current.hasReady)
-      ) {
-        runOnBackground(notify)(effect);
+    for (const effect of stepPull(pull(), config.current, input)) {
+      switch (effect.type) {
+        case "intercept":
+          intercept?.(effect.accepted);
+          break;
+        case "start":
+          if (config.current.hasPullStart) runOnBackground(notify)(effect);
+          break;
+        case "move":
+          if (config.current.hasPullMove) runOnBackground(notify)(effect);
+          break;
+        case "end":
+          if (config.current.hasPullEnd) runOnBackground(notify)(effect);
+          break;
+        case "ready":
+          if (config.current.hasReady) runOnBackground(notify)(effect);
+          break;
+        case "state":
+          runOnBackground(setState)(effect.state);
+          break;
+        case "render":
+          if (effect.animate) {
+            applyRatio();
+            animate();
+          } else {
+            stopAnimation();
+            applyRatio();
+            apply(pull().context.displacement);
+          }
+
+          break;
+        case "refresh":
+          runOnBackground(refresh)();
+          break;
       }
-    }
-
-    if (previous !== engine.current.state) runOnBackground(setState)(engine.current.state);
-    applyRatio();
-
-    for (const effect of effects) {
-      if (effect.type === "refresh") runOnBackground(refresh)();
     }
   }
 
+  // These run on every touch and scroll. They call `stepPull` directly instead of `send`, whose
+  // `runOnBackground` targets change identity on every render and would re-send the handlers.
   function resetContact() {
     "main thread";
     prevented.current = false;
-    contact.current.touching = false;
-  }
-
-  /**
-   * A contact that ends before the decision stays pending so the next begin in the same touch
-   * continues the decision.
-   */
-  function releaseContact() {
-    "main thread";
-    if (contact.current.decision === "accepted") contact.current.decision = "rejected";
-  }
-
-  /** Returns false if native scrolling left the boundary during an accepted pull. */
-  function trackScroll(event: ScrollEvent): boolean {
-    "main thread";
-    const nextScrollTop = event.detail.scrollTop;
-
-    if (contact.current.decision === "accepted" && nextScrollTop > 0) {
-      scrollTop.current = 0;
-      return false;
-    }
-
-    scrollTop.current = nextScrollTop;
-    return true;
+    stepPull(pull(), config.current, { type: "touchstart" });
   }
 
   function handleScroll(event: ScrollEvent) {
     "main thread";
-    if (trackScroll(event)) return;
-    contentRef.current?.invoke("scrollTo", { offset: 0, index: 0, smooth: false }).catch(() => {});
+    const input: PullInput = { type: "scroll", scrollTop: event.detail.scrollTop };
+
+    for (const effect of stepPull(pull(), config.current, input)) {
+      if (effect.type !== "resetScroll") continue;
+
+      contentRef.current
+        ?.invoke("scrollTo", { offset: 0, index: 0, smooth: false })
+        .catch(() => {});
+    }
   }
 
   function handleListScroll(event: ScrollEvent) {
     "main thread";
-    if (trackScroll(event)) return;
+    const input: PullInput = { type: "scroll", scrollTop: event.detail.scrollTop };
 
-    contentRef.current
-      ?.invoke("scrollToPosition", { position: 0, alignTo: "top", offset: 0, smooth: false })
-      .catch(() => {});
+    for (const effect of stepPull(pull(), config.current, input)) {
+      if (effect.type !== "resetScroll") continue;
+
+      contentRef.current
+        ?.invoke("scrollToPosition", { position: 0, alignTo: "top", offset: 0, smooth: false })
+        .catch(() => {});
+    }
   }
 
   function handleIndicatorLayout(event: LayoutEvent) {
@@ -296,89 +279,43 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
   gesture.onBegin((event) => {
     "main thread";
 
-    // A NativeGesture that ends mid-touch begins again on the next touchmove (observed on iOS).
-    // Within the same touch, the original contact continues.
-    if (event.params.type !== "touchmove" || !contact.current.touching) {
-      contact.current = {
-        x: event.params.clientX,
-        y: event.params.clientY,
-        decision: "pending",
-        touching: false,
-      };
-    }
-
-    beginPull(engine.current, contact.current.y);
+    send({
+      type: "begin",
+      x: event.params.clientX,
+      y: event.params.clientY,
+      touchmove: event.params.type === "touchmove",
+    });
   });
 
   gesture.onUpdate((event, manager) => {
     "main thread";
-    const touch = contact.current;
-    touch.touching = true;
 
-    if (touch.decision === "pending") {
-      const dx = event.params.clientX - touch.x;
-      const dy = event.params.clientY - touch.y;
-      if (Math.hypot(dx, dy) < DIRECTION_SLOP) return;
-
-      const accepted =
-        !config.current.disabled &&
-        !prevented.current &&
-        engine.current.state === "idle" &&
-        scrollTop.current <= 0 &&
-        dy > 0 &&
-        Math.abs(dy) > Math.abs(dx);
-
-      touch.decision = accepted ? "accepted" : "rejected";
-      manager.interceptGesture(accepted);
-    }
-
-    if (touch.decision !== "accepted") return;
-    stopAnimation();
-    const previous = engine.current.state;
-
-    const effects = movePull(
-      engine.current,
-      config.current,
-      event.params.clientY,
-      scrollTop.current,
-      prevented.current,
+    send(
+      {
+        type: "move",
+        x: event.params.clientX,
+        y: event.params.clientY,
+        prevented: prevented.current,
+      },
+      (accepted) => manager.interceptGesture(accepted),
     );
-
-    emit(effects, previous);
-    apply(engine.current.context.displacement);
   });
 
   gesture.onEnd(() => {
     "main thread";
-    const previous = engine.current.state;
-    const effects = endPull(engine.current, config.current);
-    releaseContact();
-    if (!effects.length) return;
-    emit(effects, previous);
-    animate();
+    send({ type: "end" });
   });
 
   gesture.onTouchesCancel(() => {
     "main thread";
-    const previous = engine.current.state;
-    const effects = cancelPull(engine.current);
-    releaseContact();
-    if (!effects.length) return;
-    emit(effects, previous);
-    animate();
+    send({ type: "cancel" });
   });
 
   function syncConfig(next: typeof currentConfig) {
     "main thread";
     next.indicatorSize = indicatorSize.current;
     config.current = next;
-    if (!next.disabled) return;
-    const previous = engine.current.state;
-    const effects = cancelPull(engine.current);
-    releaseContact();
-    if (!effects.length) return;
-    emit(effects, previous);
-    animate();
+    if (next.disabled) send({ type: "cancel" });
   }
 
   React.useEffect(() => {
