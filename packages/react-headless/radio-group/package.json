@@ -39,6 +39,7 @@
     "@seed-design/react-use-primitive": "0.0.0"
   },
   "devDependencies": {
+    "@seed-design/headless-parity": "workspace:*",
     "@types/react": "^19.1.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

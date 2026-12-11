@@ -760,6 +760,7 @@
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
         "@rstest/core": "catalog:",
+        "@seed-design/headless-parity": "workspace:*",
         "@seed-design/lynx-rstest-config": "0.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "jsdom": "^31.0.0",
@@ -1041,6 +1042,7 @@
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
         "@rstest/core": "catalog:",
+        "@seed-design/headless-parity": "workspace:*",
         "@seed-design/lynx-rstest-config": "0.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "jsdom": "^31.0.0",
@@ -1125,6 +1127,7 @@
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
         "@rstest/core": "catalog:",
+        "@seed-design/headless-parity": "workspace:*",
         "@seed-design/lynx-rstest-config": "0.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "jsdom": "^31.0.0",
@@ -1592,6 +1595,7 @@
         "@seed-design/react-use-primitive": "0.0.0",
       },
       "devDependencies": {
+        "@seed-design/headless-parity": "workspace:*",
         "@types/react": "^19.1.6",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
@@ -1922,6 +1926,7 @@
         "@seed-design/react-use-primitive": "0.0.0",
       },
       "devDependencies": {
+        "@seed-design/headless-parity": "workspace:*",
         "@types/react": "^19.1.6",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
@@ -2061,6 +2066,7 @@
         "@seed-design/react-use-primitive": "0.0.0",
       },
       "devDependencies": {
+        "@seed-design/headless-parity": "workspace:*",
         "@types/react": "^19.1.6",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
@@ -2526,6 +2532,13 @@
     "packages/utils/headless-core": {
       "name": "@seed-design/headless-core",
       "version": "0.0.0",
+    },
+    "packages/utils/headless-parity": {
+      "name": "@seed-design/headless-parity",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@seed-design/headless-core": "workspace:*",
+      },
     },
     "packages/utils/lynx-react-scale-feedback": {
       "name": "@seed-design/lynx-react-scale-feedback",
@@ -4312,6 +4325,8 @@
     "@seed-design/figma-spec-widget": ["@seed-design/figma-spec-widget@workspace:tools/figma-spec-widget"],
 
     "@seed-design/headless-core": ["@seed-design/headless-core@workspace:packages/utils/headless-core"],
+
+    "@seed-design/headless-parity": ["@seed-design/headless-parity@workspace:packages/utils/headless-parity"],
 
     "@seed-design/lynx-css": ["@seed-design/lynx-css@workspace:packages/lynx-css"],
 

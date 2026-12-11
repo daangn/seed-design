@@ -42,6 +42,7 @@
     "@lynx-js/react": "0.125.0",
     "@lynx-js/types": "^3.7.0",
     "@rstest/core": "catalog:",
+    "@seed-design/headless-parity": "workspace:*",
     "@seed-design/lynx-rstest-config": "0.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "jsdom": "^31.0.0"
