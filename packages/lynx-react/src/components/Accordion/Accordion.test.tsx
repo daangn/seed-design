@@ -4,6 +4,8 @@ import * as React from "@lynx-js/react";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
+import { useAccordionContext } from "@seed-design/lynx-react-accordion";
+
 import { Accordion } from "./index";
 
 function getRenderedRoot() {
@@ -255,6 +257,28 @@ describe("Accordion", () => {
     );
 
     expect(items[1].querySelector(".seed-accordion__divider")).toBeNull();
+  });
+
+  it("keeps the headless root context current after an uncontrolled tap", () => {
+    function OpenValues() {
+      const { values } = useAccordionContext();
+      return <text className="open-values">{values.join(",")}</text>;
+    }
+
+    render(
+      <Accordion.Root>
+        <Accordion.Item value="first">
+          <Accordion.Trigger className="first-trigger">
+            <Accordion.Title>첫 번째</Accordion.Title>
+          </Accordion.Trigger>
+          <OpenValues />
+        </Accordion.Item>
+      </Accordion.Root>,
+    );
+
+    const root = getRenderedRoot();
+    fireEvent.tap(root.querySelector(".first-trigger") as HTMLElement);
+    expect(root.querySelector(".open-values")).toHaveTextContent("first");
   });
 
   it("tags the root with the drawn Rootage variant axes", () => {
