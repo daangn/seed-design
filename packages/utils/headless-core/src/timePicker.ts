@@ -124,55 +124,56 @@ const timePickerRootSlot = (
 };
 
 /** @internal */
-export const timePickerPrimitive = primitive<TimePickerPrimitiveOptions>("time-picker")
-  .use(createValue("value", { fallback: DEFAULT_VALUE }))
-  .define({
-    api: ({ value }, { options }) => {
-      const currentNormalized = () => {
-        const currentOptions = options();
-        const minuteStep = currentOptions.minuteStep ?? DEFAULT_MINUTE_STEP;
-        return normalizeTimePickerValue(value.get(), minuteStep);
-      };
+export const timePickerPrimitive = /*#__PURE__*/ (() =>
+  primitive<TimePickerPrimitiveOptions>("time-picker")
+    .use(createValue("value", { fallback: DEFAULT_VALUE }))
+    .define({
+      api: ({ value }, { options }) => {
+        const currentNormalized = () => {
+          const currentOptions = options();
+          const minuteStep = currentOptions.minuteStep ?? DEFAULT_MINUTE_STEP;
+          return normalizeTimePickerValue(value.get(), minuteStep);
+        };
 
-      const commitValue = (next: TimePickerValue) => {
-        const current = currentNormalized();
-        if (next.hour === current.hour && next.minute === current.minute) return false;
-        return value.set(next);
-      };
-
-      return {
-        setValue: (next: TimePickerValue) => {
-          const minuteStep = options().minuteStep ?? DEFAULT_MINUTE_STEP;
-          return commitValue(normalizeTimePickerValue(next, minuteStep));
-        },
-        setPeriod: (period: TimePickerPeriod) => {
-          if (options().disabled) return false;
+        const commitValue = (next: TimePickerValue) => {
           const current = currentNormalized();
-          if (period === getTimePickerPeriod(current.hour)) return false;
+          if (next.hour === current.hour && next.minute === current.minute) return false;
+          return value.set(next);
+        };
 
-          return value.set({
-            hour: period === "am" ? current.hour - 12 : current.hour + 12,
-            minute: current.minute,
-          });
-        },
-        setHour: (displayHour: number, details?: TimePickerColumnValueChangeDetails) => {
-          if (options().disabled) return false;
-          const current = currentNormalized();
+        return {
+          setValue: (next: TimePickerValue) => {
+            const minuteStep = options().minuteStep ?? DEFAULT_MINUTE_STEP;
+            return commitValue(normalizeTimePickerValue(next, minuteStep));
+          },
+          setPeriod: (period: TimePickerPeriod) => {
+            if (options().disabled) return false;
+            const current = currentNormalized();
+            if (period === getTimePickerPeriod(current.hour)) return false;
 
-          const nextHour = details
-            ? addHours(current.hour, details.stepDelta)
-            : getHourFromPeriod(displayHour, getTimePickerPeriod(current.hour));
+            return value.set({
+              hour: period === "am" ? current.hour - 12 : current.hour + 12,
+              minute: current.minute,
+            });
+          },
+          setHour: (displayHour: number, details?: TimePickerColumnValueChangeDetails) => {
+            if (options().disabled) return false;
+            const current = currentNormalized();
 
-          if (nextHour === current.hour) return false;
-          return value.set({ hour: nextHour, minute: current.minute });
-        },
-        setMinute: (minute: number) => {
-          if (options().disabled) return false;
-          const current = currentNormalized();
-          if (minute === current.minute) return false;
-          return value.set({ hour: current.hour, minute });
-        },
-      };
-    },
-    slots: { root: timePickerRootSlot },
-  });
+            const nextHour = details
+              ? addHours(current.hour, details.stepDelta)
+              : getHourFromPeriod(displayHour, getTimePickerPeriod(current.hour));
+
+            if (nextHour === current.hour) return false;
+            return value.set({ hour: nextHour, minute: current.minute });
+          },
+          setMinute: (minute: number) => {
+            if (options().disabled) return false;
+            const current = currentNormalized();
+            if (minute === current.minute) return false;
+            return value.set({ hour: current.hour, minute });
+          },
+        };
+      },
+      slots: { root: timePickerRootSlot },
+    }))();

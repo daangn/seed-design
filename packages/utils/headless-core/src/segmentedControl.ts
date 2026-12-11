@@ -29,7 +29,7 @@ export interface SegmentedControlItemSlotState {
 type ValueChangeCallback = NonNullable<SegmentedControlPrimitiveOptions["onValueChange"]>;
 
 // Keyed by the user callback so the accessor returns the same reference for the same options.
-const definedOnlyCallbacks = new WeakMap<
+const definedOnlyCallbacks = /*#__PURE__*/ new WeakMap<
   ValueChangeCallback,
   (value: string | undefined) => void
 >();
@@ -50,37 +50,36 @@ function ignoreUndefined(callback: ValueChangeCallback | undefined) {
 }
 
 /** @internal */
-export const segmentedControlPrimitive = primitive<SegmentedControlPrimitiveOptions>(
-  "segmented-control",
-)
-  // Item `disabled` is enforced by platform adapters because it is not a group option.
-  .use(
-    createChoice("value", {
-      locked: (options) => options.disabled ?? false,
-      onChange: (options) => ignoreUndefined(options.onValueChange),
-    }),
-  )
-  .define({
-    api: ({ value }) => ({
-      /**
-       * Programmatic path. Ignores `disabled`. `undefined` clears the selection. Returns `false` if
-       * nothing changed.
-       */
-      setValue: (next: string | undefined) => {
-        if (next !== undefined) return value.select(next);
-        const current = value.get();
-        return current === undefined ? false : value.deselect(current);
+export const segmentedControlPrimitive = /*#__PURE__*/ (() =>
+  primitive<SegmentedControlPrimitiveOptions>("segmented-control")
+    // Item `disabled` is enforced by platform adapters because it is not a group option.
+    .use(
+      createChoice("value", {
+        locked: (options) => options.disabled ?? false,
+        onChange: (options) => ignoreUndefined(options.onValueChange),
+      }),
+    )
+    .define({
+      api: ({ value }) => ({
+        /**
+         * Programmatic path. Ignores `disabled`. `undefined` clears the selection. Returns `false` if
+         * nothing changed.
+         */
+        setValue: (next: string | undefined) => {
+          if (next !== undefined) return value.select(next);
+          const current = value.get();
+          return current === undefined ? false : value.deselect(current);
+        },
+        /** User input path. No-op while `disabled`; selecting the current value never deselects it. */
+        select: value.toggle,
+      }),
+      slots: {
+        root: (state, options): SegmentedControlRootSlotState => ({
+          value: state.value,
+          disabled: options.disabled ?? false,
+        }),
+        item: (state, _options, value): SegmentedControlItemSlotState => ({
+          checked: state.value === value,
+        }),
       },
-      /** User input path. No-op while `disabled`; selecting the current value never deselects it. */
-      select: value.toggle,
-    }),
-    slots: {
-      root: (state, options): SegmentedControlRootSlotState => ({
-        value: state.value,
-        disabled: options.disabled ?? false,
-      }),
-      item: (state, _options, value): SegmentedControlItemSlotState => ({
-        checked: state.value === value,
-      }),
-    },
-  });
+    }))();

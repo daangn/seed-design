@@ -105,4 +105,7 @@ export function createSheetPrimitive<
 }
 
 /** @internal */
-export const sheetPrimitive = createSheetPrimitive(sheetDismissReasons, sheetDismissPolicy);
+export const sheetPrimitive = /*#__PURE__*/ createSheetPrimitive(
+  sheetDismissReasons,
+  sheetDismissPolicy,
+);

@@ -123,68 +123,69 @@ const rootSlot = (
 };
 
 /** @internal */
-export const quantityPickerPrimitive = primitive<QuantityPickerPrimitiveOptions>("quantity-picker")
-  .use(
-    createValue("value", {
-      defaultValue: (options) => options.defaultValue ?? options.min,
-      fallback: 0,
-    }),
-  )
-  .define({
-    api: ({ value }, { get, options }) => {
-      const current = () => rootSlot(get(), options());
+export const quantityPickerPrimitive = /*#__PURE__*/ (() =>
+  primitive<QuantityPickerPrimitiveOptions>("quantity-picker")
+    .use(
+      createValue("value", {
+        defaultValue: (options) => options.defaultValue ?? options.min,
+        fallback: 0,
+      }),
+    )
+    .define({
+      api: ({ value }, { get, options }) => {
+        const current = () => rootSlot(get(), options());
 
-      /** Programmatic path. Clamps to `min`–`max` without snapping to `step`; ignores blocking. */
-      const setValue = (next: number) => {
-        const { min, max } = options();
-        return value.set(Math.min(max, Math.max(min, next)));
-      };
+        /** Programmatic path. Clamps to `min`–`max` without snapping to `step`; ignores blocking. */
+        const setValue = (next: number) => {
+          const { min, max } = options();
+          return value.set(Math.min(max, Math.max(min, next)));
+        };
 
-      /** Calls `onRemove` without changing the value. No-op while decrement is blocked. */
-      const remove = () => {
-        const state = current();
-        if (state.decrementDisabled || state.decrementLoading) return false;
-        options().onRemove?.();
-        return true;
-      };
-
-      return {
-        setValue,
-        remove,
-        /** User input path. Adds `step` and stops at `max`. No-op while blocked. */
-        increment: () => {
+        /** Calls `onRemove` without changing the value. No-op while decrement is blocked. */
+        const remove = () => {
           const state = current();
-          if (state.incrementDisabled || state.incrementLoading) return false;
-          return setValue(state.value + (options().step ?? 1));
-        },
-        /** User input path. Subtracts `step` and stops at `min`, or removes at `min` when removable. */
-        decrement: () => {
-          const state = current();
-          if (state.isRemoveButton) return remove();
           if (state.decrementDisabled || state.decrementLoading) return false;
-          return setValue(state.value - (options().step ?? 1));
+          options().onRemove?.();
+          return true;
+        };
+
+        return {
+          setValue,
+          remove,
+          /** User input path. Adds `step` and stops at `max`. No-op while blocked. */
+          increment: () => {
+            const state = current();
+            if (state.incrementDisabled || state.incrementLoading) return false;
+            return setValue(state.value + (options().step ?? 1));
+          },
+          /** User input path. Subtracts `step` and stops at `min`, or removes at `min` when removable. */
+          decrement: () => {
+            const state = current();
+            if (state.isRemoveButton) return remove();
+            if (state.decrementDisabled || state.decrementLoading) return false;
+            return setValue(state.value - (options().step ?? 1));
+          },
+        };
+      },
+      slots: {
+        root: rootSlot,
+        decrement: (state, options): QuantityPickerButtonSlotState => {
+          const root = rootSlot(state, options);
+
+          return {
+            disabled: root.decrementDisabled,
+            loading: root.decrementLoading,
+            isRemoveButton: root.isRemoveButton,
+          };
         },
-      };
-    },
-    slots: {
-      root: rootSlot,
-      decrement: (state, options): QuantityPickerButtonSlotState => {
-        const root = rootSlot(state, options);
+        increment: (state, options): QuantityPickerButtonSlotState => {
+          const root = rootSlot(state, options);
 
-        return {
-          disabled: root.decrementDisabled,
-          loading: root.decrementLoading,
-          isRemoveButton: root.isRemoveButton,
-        };
+          return {
+            disabled: root.incrementDisabled,
+            loading: root.incrementLoading,
+            isRemoveButton: false,
+          };
+        },
       },
-      increment: (state, options): QuantityPickerButtonSlotState => {
-        const root = rootSlot(state, options);
-
-        return {
-          disabled: root.incrementDisabled,
-          loading: root.incrementLoading,
-          isRemoveButton: false,
-        };
-      },
-    },
-  });
+    }))();
