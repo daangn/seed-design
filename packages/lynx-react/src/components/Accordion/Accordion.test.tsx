@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
-import type * as React from "@lynx-js/react";
+import * as React from "@lynx-js/react";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Accordion } from "./index";
@@ -263,5 +264,103 @@ describe("Accordion", () => {
       "ios-platform-accessibility-id",
       "seed:Accordion;variant=inline;size=medium",
     );
+  });
+});
+
+// Snapshots render and commit counts across dual-thread rendering (mount includes hydration).
+describe("Accordion render scenarios", () => {
+  const threads = { enableMainThread: true, enableBackgroundThread: true };
+
+  function CountedAccordion({
+    count,
+    disabledItem,
+    ...rootProps
+  }: React.ComponentProps<typeof Accordion.Root> & { count: number; disabledItem?: string }) {
+    return (
+      <Accordion.Root {...rootProps}>
+        {Array.from({ length: count }, (_, index) => `item-${index}`).map((value) => (
+          <Accordion.Item key={value} value={value} disabled={value === disabledItem}>
+            <Accordion.Header>
+              <Accordion.Trigger className={`trigger-${value}`}>
+                <Accordion.Body>
+                  <Accordion.Title>{value}</Accordion.Title>
+                </Accordion.Body>
+                <Accordion.SuffixIcon />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content>
+              <text>{value}</text>
+            </Accordion.Content>
+          </Accordion.Item>
+        ))}
+      </Accordion.Root>
+    );
+  }
+
+  function trigger(index: number) {
+    const node = getRenderedRoot().querySelector<HTMLElement>(`.trigger-item-${index}`);
+    if (!node) throw new Error(`Missing trigger ${index}`);
+    return node;
+  }
+
+  async function mount(ui: React.ReactElement) {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = render(ui, threads);
+    }, "mount");
+
+    return view;
+  }
+
+  it.each([3, 6])("uncontrolled single with %i items", async (count) => {
+    const view = await mount(<CountedAccordion count={count} />);
+
+    await expectRenderSnapshot(() => view.rerender(<CountedAccordion count={count} />), "rerender");
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(0), {}), "open first");
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "switch to second");
+    expect(trigger(0)).toHaveAttribute("accessibility-value", "접힘");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "close second");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "접힘");
+  });
+
+  it("uncontrolled multiple", async () => {
+    await mount(<CountedAccordion count={3} multiple defaultValues={["item-0"]} />);
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "open second");
+    expect(trigger(0)).toHaveAttribute("accessibility-value", "펼쳐짐");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(0), {}), "close first");
+    expect(trigger(0)).toHaveAttribute("accessibility-value", "접힘");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
+  });
+
+  it("controlled by a parent state", async () => {
+    function Parent() {
+      const [values, setValues] = React.useState<string[]>(["item-0"]);
+      return <CountedAccordion count={3} values={values} onValuesChange={setValues} />;
+    }
+
+    await mount(<Parent />);
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "switch to second");
+    expect(trigger(0)).toHaveAttribute("accessibility-value", "접힘");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
+  });
+
+  it("controlled values prop change", async () => {
+    const view = await mount(<CountedAccordion count={3} values={[]} />);
+
+    await expectRenderSnapshot(
+      () => view.rerender(<CountedAccordion count={3} values={["item-1"]} />),
+      "open second",
+    );
+
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
+  });
+
+  it("disabled item", async () => {
+    await mount(<CountedAccordion count={3} disabledItem="item-1" />);
+    await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "tap disabled");
+    expect(trigger(1)).toHaveAttribute("accessibility-value", "접힘");
   });
 });
