@@ -84,22 +84,23 @@ const slotState = (
 });
 
 /** @internal */
-export const popoverPrimitive = primitive<PopoverPrimitiveOptions>("popover")
-  .use(
-    createToggle("open", {
-      guard: dismissGuard(popoverDismissReasons, {
-        "outside-press": closeOnInteractOutside,
-        "focus-out": closeOnInteractOutside,
+export const popoverPrimitive = /*#__PURE__*/ (() =>
+  primitive<PopoverPrimitiveOptions>("popover")
+    .use(
+      createToggle("open", {
+        guard: dismissGuard(popoverDismissReasons, {
+          "outside-press": closeOnInteractOutside,
+          "focus-out": closeOnInteractOutside,
+        }),
+        toggleDetails: { reason: "trigger" },
       }),
-      toggleDetails: { reason: "trigger" },
-    }),
-  )
-  .define({
-    api: ({ open }) => ({
-      /** Rejects `interactOutside` and `focusOut` closes while `closeOnInteractOutside` is `false`. */
-      setOpen: open.set,
-      /** Reports `{ reason: "trigger" }` unless `details` is given. */
-      toggle: open.toggle,
-    }),
-    slots: { trigger: slotState, content: slotState },
-  });
+    )
+    .define({
+      api: ({ open }) => ({
+        /** Rejects `interactOutside` and `focusOut` closes while `closeOnInteractOutside` is `false`. */
+        setOpen: open.set,
+        /** Reports `{ reason: "trigger" }` unless `details` is given. */
+        toggle: open.toggle,
+      }),
+      slots: { trigger: slotState, content: slotState },
+    }))();

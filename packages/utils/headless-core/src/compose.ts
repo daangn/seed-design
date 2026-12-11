@@ -184,7 +184,15 @@ function builder(blueprint: Blueprint): PrimitiveBuilder<any, any, any, any, any
   };
 }
 
-/** @internal */
+/**
+ * Starts a primitive builder.
+ *
+ * Wrap a module-level definition in an IIFE, `(() => primitive(...).use(...).define(...))()`, and
+ * put a `#__PURE__` annotation in front of the IIFE. SWC applies an annotation in front of a call
+ * chain to the inner `.use()` call only, so an unwrapped chain keeps every primitive in the bundle
+ * of any consumer of the package root.
+ * @internal
+ */
 export function primitive<Options>(name: string): PrimitiveBuilder<Options, {}, {}, {}> {
   return builder({ name, behaviors: [], finishes: [], slots: {} });
 }

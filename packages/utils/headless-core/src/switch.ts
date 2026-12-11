@@ -35,14 +35,15 @@ const slotState = (
 });
 
 /** @internal */
-export const switchPrimitive = primitive<SwitchPrimitiveOptions>("switch")
-  .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))
-  .define({
-    api: ({ checked }) => ({
-      /** Programmatic path. Ignores `disabled`. */
-      setChecked: checked.set,
-      /** User input path. No-op while `disabled`. */
-      toggle: checked.toggle,
-    }),
-    slots: { root: slotState, control: slotState },
-  });
+export const switchPrimitive = /*#__PURE__*/ (() =>
+  primitive<SwitchPrimitiveOptions>("switch")
+    .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))
+    .define({
+      api: ({ checked }) => ({
+        /** Programmatic path. Ignores `disabled`. */
+        setChecked: checked.set,
+        /** User input path. No-op while `disabled`. */
+        toggle: checked.toggle,
+      }),
+      slots: { root: slotState, control: slotState },
+    }))();

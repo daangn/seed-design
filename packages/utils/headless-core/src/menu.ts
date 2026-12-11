@@ -63,30 +63,31 @@ export interface MenuItemSlotState {
 }
 
 const isDisabled = (options: MenuPrimitiveOptions) => options.disabled ?? false;
-const allowDismiss = dismissGuard(menuDismissReasons, {});
+const allowDismiss = /*#__PURE__*/ dismissGuard(menuDismissReasons, {});
 
 /** @internal */
-export const menuPrimitive = primitive<MenuPrimitiveOptions>("menu")
-  .use(
-    createToggle("open", {
-      guard: (next, details, options) =>
-        next ? !isDisabled(options) : allowDismiss(next, details, options),
-      toggleDetails: { reason: "trigger" },
-    }),
-  )
-  .define({
-    api: ({ open }) => ({
-      /** Rejects opening while `disabled`. */
-      setOpen: open.set,
-      /** Reports `{ reason: "trigger" }` unless `details` is given. */
-      toggle: open.toggle,
-    }),
-    slots: {
-      trigger: (state, options): MenuTriggerSlotState => ({
-        open: state.open,
-        disabled: isDisabled(options),
+export const menuPrimitive = /*#__PURE__*/ (() =>
+  primitive<MenuPrimitiveOptions>("menu")
+    .use(
+      createToggle("open", {
+        guard: (next, details, options) =>
+          next ? !isDisabled(options) : allowDismiss(next, details, options),
+        toggleDetails: { reason: "trigger" },
       }),
-      content: (state): MenuContentSlotState => ({ open: state.open }),
-      item: (_state, options): MenuItemSlotState => ({ disabled: isDisabled(options) }),
-    },
-  });
+    )
+    .define({
+      api: ({ open }) => ({
+        /** Rejects opening while `disabled`. */
+        setOpen: open.set,
+        /** Reports `{ reason: "trigger" }` unless `details` is given. */
+        toggle: open.toggle,
+      }),
+      slots: {
+        trigger: (state, options): MenuTriggerSlotState => ({
+          open: state.open,
+          disabled: isDisabled(options),
+        }),
+        content: (state): MenuContentSlotState => ({ open: state.open }),
+        item: (_state, options): MenuItemSlotState => ({ disabled: isDisabled(options) }),
+      },
+    }))();

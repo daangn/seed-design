@@ -28,25 +28,26 @@ export interface RadioGroupItemSlotState {
 }
 
 /** @internal */
-export const radioGroupPrimitive = primitive<RadioGroupPrimitiveOptions>("radio-group")
-  // No api deselects, so `onValueChange` only receives strings. Item `disabled` is enforced by
-  // platform adapters because it is not a group option.
-  .use(createChoice("value", { locked: (options) => options.disabled ?? false }))
-  .define({
-    api: ({ value }) => ({
-      /** Programmatic path. Ignores `disabled`. Returns `false` if already selected. */
-      setValue: value.select,
-      /** User input path. No-op while `disabled`; selecting the current value never deselects it. */
-      select: value.toggle,
-    }),
-    slots: {
-      root: (state, options): RadioGroupRootSlotState => ({
-        value: state.value,
-        disabled: options.disabled ?? false,
-        invalid: options.invalid ?? false,
+export const radioGroupPrimitive = /*#__PURE__*/ (() =>
+  primitive<RadioGroupPrimitiveOptions>("radio-group")
+    // No api deselects, so `onValueChange` only receives strings. Item `disabled` is enforced by
+    // platform adapters because it is not a group option.
+    .use(createChoice("value", { locked: (options) => options.disabled ?? false }))
+    .define({
+      api: ({ value }) => ({
+        /** Programmatic path. Ignores `disabled`. Returns `false` if already selected. */
+        setValue: value.select,
+        /** User input path. No-op while `disabled`; selecting the current value never deselects it. */
+        select: value.toggle,
       }),
-      item: (state, _options, value): RadioGroupItemSlotState => ({
-        checked: state.value === value,
-      }),
-    },
-  });
+      slots: {
+        root: (state, options): RadioGroupRootSlotState => ({
+          value: state.value,
+          disabled: options.disabled ?? false,
+          invalid: options.invalid ?? false,
+        }),
+        item: (state, _options, value): RadioGroupItemSlotState => ({
+          checked: state.value === value,
+        }),
+      },
+    }))();

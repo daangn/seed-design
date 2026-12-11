@@ -38,15 +38,16 @@ const slotState = (
 });
 
 /** @internal */
-export const checkboxPrimitive = primitive<CheckboxPrimitiveOptions>("checkbox")
-  // Toggling moves to `!checked` regardless of `indeterminate`; the parent clears `indeterminate`.
-  .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))
-  .define({
-    api: ({ checked }) => ({
-      /** Programmatic path. Ignores `disabled`. */
-      setChecked: checked.set,
-      /** User input path. No-op while `disabled`. */
-      toggle: checked.toggle,
-    }),
-    slots: { root: slotState, control: slotState },
-  });
+export const checkboxPrimitive = /*#__PURE__*/ (() =>
+  primitive<CheckboxPrimitiveOptions>("checkbox")
+    // Toggling moves to `!checked` regardless of `indeterminate`; the parent clears `indeterminate`.
+    .use(createToggle("checked", { locked: (options) => options.disabled ?? false }))
+    .define({
+      api: ({ checked }) => ({
+        /** Programmatic path. Ignores `disabled`. */
+        setChecked: checked.set,
+        /** User input path. No-op while `disabled`. */
+        toggle: checked.toggle,
+      }),
+      slots: { root: slotState, control: slotState },
+    }))();
