@@ -18,7 +18,7 @@ Rootage YAML이 토큰과 컴포넌트 스키마의 원천이다. 생성 단계�
 
 - 웹: `rootage` → `qvism-preset` → `css`. `react`가 `css` Recipe와 `react-headless/*` 로직을 조합하고, 문서·registry·React 예제가 `react`를 소비한다.
 - Lynx: `rootage` → `lynx-qvism-preset` → `lynx-css`. `lynx-react`가 `lynx-css`와 `lynx-react-headless/*`를 조합하고, Lynx 문서·예제가 소비한다. Lynx는 웹과 native element·런타임 제약이 다르므로 `packages/lynx-react/AGENTS.md`의 intrinsic tag·children·ref 규칙을 먼저 본다.
-- Headless: `packages/utils/headless-core/`가 플랫폼 중립 상태 커널·빌더·기본 behavior를 제공하고, `react-headless/*`와 `lynx-react-headless/*`가 스타일 없는 상태·접근성·입력 로직을 플랫폼별 독립 패키지로 제공한다. 소비 패키지는 이들의 `lib/` 빌드를 import하므로 `utils:build`와 headless 빌드를 먼저 실행한다.
+- Headless: `packages/utils/headless-core/`가 플랫폼 중립 상태 커널·빌더·기본 behavior를 제공하고, `react-headless/*`와 `lynx-react-headless/*`가 스타일 없는 상태·접근성·입력 로직을 플랫폼별 독립 패키지로 제공한다. 소비 패키지는 이들의 `lib/` 빌드를 import하므로 `utils:build`와 headless 빌드를 먼저 실행한다. 두 플랫폼의 동작 일치는 배포하지 않는 `packages/utils/headless-parity/`의 시나리오를 각 헤드리스 패키지의 `*.parity.test.tsx`가 실행해 확인한다.
 - 문서: `docs/content/`가 문서 원천, `docs/registry/react/ui/`가 사용자가 복사하는 snippet 원천이다. 생성 registry와 vendored copy(`examples/stackflow-spa/src/seed-design/ui/`)가 따로 있다.
 - Figma: REST·Plugin 입력 → `packages/figma/src/normalizer/` → `packages/mcp/`(REST), `tools/figma-codegen/`(Plugin).
 - Rootage CDN: `tools/rootage-cdn/`이 npm에 게시된 Rootage JSON을 R2에 불변 저장하고 Worker로 공개한다. 계약과 운영 절차는 `tools/rootage-cdn/TECH.md`에 있다.

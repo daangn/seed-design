@@ -1,0 +1,4 @@
+{
+  "extends": "../../../tsconfig.headless.json",
+  "include": ["src"]
+}
