@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "bun:test";
 import type * as React from "react";
 
@@ -150,10 +150,14 @@ describe("Field focus state", () => {
       </QuantityPicker.Root>,
     );
 
-    focus(getByLabelText("Decrease"));
-    focus(getByLabelText("Increase"));
+    const decrement = getByLabelText("Decrease");
 
+    focus(decrement);
+    fireEvent.blur(decrement, { relatedTarget: getByLabelText("Increase") });
     expect(field).toHaveAttribute("data-focus");
+
+    fireEvent.blur(decrement, { relatedTarget: null });
+    expect(field).not.toHaveAttribute("data-focus");
   });
 
   it("stays focused while focus is in the open Select listbox", async () => {
