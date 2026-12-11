@@ -18,6 +18,7 @@ const sheetMocks = rs.hoisted(() => {
   return {
     contentProps: [] as Array<Record<string, unknown>>,
     viewProps: [] as Array<Record<string, unknown>>,
+    viewInstanceCount: 0,
     calls,
     engine,
     rootRef: {
@@ -39,7 +40,9 @@ const sheetMocks = rs.hoisted(() => {
 rs.mock("./engine", () => {
   const { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState } =
     actualReactLynx;
-  const MockSheetContext = createContext({ layerSize: {}, mounted: false });
+  // 엔진처럼 측정 전 레이어 크기는 같은 객체로 유지한다.
+  const layerSize = {};
+  const MockSheetContext = createContext({ layerSize, mounted: false });
 
   const SheetRoot = forwardRef<
     unknown,
@@ -68,7 +71,7 @@ rs.mock("./engine", () => {
     };
     useImperativeHandle(ref, () => sheetMocks.rootRef);
     return (
-      <MockSheetContext.Provider value={{ layerSize: {}, mounted }}>
+      <MockSheetContext.Provider value={{ layerSize, mounted }}>
         {props.children}
       </MockSheetContext.Provider>
     );
@@ -94,7 +97,9 @@ rs.mock("./engine", () => {
     SheetRoot,
     SheetContent,
     SheetView: (props: { children?: React.ReactNode }) => {
-      sheetMocks.viewProps.push(props);
+      // 같은 인스턴스는 같은 id를 유지한다. key가 바뀌어 다시 mount되면 새 id를 받는다.
+      const [instance] = useState(() => ++sheetMocks.viewInstanceCount);
+      sheetMocks.viewProps.push({ ...props, instance });
       return <>{props.children}</>;
     },
     SheetBackdrop,
@@ -109,6 +114,14 @@ function tap(label: HTMLElement) {
   const target = label.parentElement;
   if (!target) throw new Error("Expected a tappable parent element.");
   fireEvent.tap(target);
+}
+
+function requestClose() {
+  const nativeProps = sheetMocks.viewProps.at(-1)?.nativeProps as
+    | { bindrequestclose?: (event: unknown) => void }
+    | undefined;
+  if (!nativeProps?.bindrequestclose) throw new Error("Expected a close request handler.");
+  nativeProps.bindrequestclose({});
 }
 
 function recordOpenChange() {
@@ -387,6 +400,34 @@ describe("BottomSheet", () => {
     });
     expect(viewLayer?.style).toEqual({ top: "0px" });
   });
+  it("closes with the dismiss reason on a native overlay close request without clickToClose", () => {
+    const onOpenChange = recordOpenChange();
+    const bindrequestclose = rs.fn(() => sheetMocks.calls.push("bindrequestclose"));
+    render(
+      <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
+        <BottomSheet.Positioner container="window" nativeProps={{ bindrequestclose }}>
+          <BottomSheet.Backdrop clickToClose={false} />
+        </BottomSheet.Positioner>
+      </BottomSheet.Root>,
+    );
+
+    act(() => requestClose());
+
+    expect(sheetMocks.calls).toEqual(["bindrequestclose", "close", "onOpenChange:false:dismiss"]);
+  });
+
+  it("only reports a native overlay close request when open is controlled", () => {
+    const onOpenChange = recordOpenChange();
+    render(
+      <BottomSheet.Root open onOpenChange={onOpenChange}>
+        <BottomSheet.Positioner container="window" />
+      </BottomSheet.Root>,
+    );
+
+    act(() => requestClose());
+
+    expect(sheetMocks.calls).toEqual(["onOpenChange:false:dismiss"]);
+  });
 });
 
 // 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
@@ -399,13 +440,16 @@ describe("BottomSheet render scenarios", () => {
     for (const method of Object.values(sheetMocks.rootRef)) method.mockClear();
   });
 
-  function Example(props: BottomSheet.RootProps) {
+  function Example(
+    props: BottomSheet.RootProps & { container?: BottomSheet.PositionerProps["container"] },
+  ) {
+    const { container, ...rootProps } = props;
     return (
-      <BottomSheet.Root {...props}>
+      <BottomSheet.Root {...rootProps}>
         <BottomSheet.Trigger>
           <text>Open sheet</text>
         </BottomSheet.Trigger>
-        <BottomSheet.Positioner>
+        <BottomSheet.Positioner container={container}>
           <BottomSheet.Backdrop>
             <text>Backdrop</text>
           </BottomSheet.Backdrop>
@@ -467,6 +511,30 @@ describe("BottomSheet render scenarios", () => {
       "onOpenChange:false:drag",
     ]);
     expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("uncontrolled native overlay close request", async () => {
+    const onOpenChange = recordOpenChange();
+    const view = await mount(
+      <Example container="window" defaultOpen onOpenChange={onOpenChange} />,
+    );
+    await expectRenderSnapshot(() => act(() => requestClose()), "close request");
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+    expect(sheetMocks.calls).toEqual([
+      "close",
+      "onOpenChange:false:dismiss",
+      "open",
+      "onOpenChange:true:trigger",
+    ]);
+  });
+
+  it("forceMount native overlay close request", async () => {
+    const view = await mount(<Example container="window" defaultOpen forceMount />);
+    const instance = sheetMocks.viewProps.at(-1)?.instance;
+    await expectRenderSnapshot(() => act(() => requestClose()), "close request");
+    expect(sheetMocks.viewProps.at(-1)?.instance).not.toBe(instance);
+    await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+    expect(sheetMocks.calls).toEqual(["close", "open"]);
   });
 
   it("controlled by a parent state", async () => {
