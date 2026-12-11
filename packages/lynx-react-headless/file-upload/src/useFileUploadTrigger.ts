@@ -12,7 +12,7 @@ type MainThreadTouchProps = Pick<
 >;
 
 export interface UseFileUploadTriggerProps extends TriggerAccessibilityProps, MainThreadTouchProps {
-  /** 파일 선택을 시작한 뒤 호출합니다. */
+  /** 파일 선택을 시작하기 전에 호출합니다. */
   bindtap?: ViewProps["bindtap"];
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }

@@ -6,7 +6,7 @@ import { useBottomSheetContext } from "./useBottomSheetContext.js";
 type TapHandler = NonNullable<IntrinsicElements["view"]["bindtap"]>;
 
 export interface UseBottomSheetCloseButtonProps {
-  /** 시트를 닫은 뒤 호출합니다. */
+  /** 시트를 닫기 전에 호출합니다. */
   bindtap?: TapHandler;
 }
 
