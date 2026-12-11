@@ -261,6 +261,39 @@ describe("usePullToRefresh callbacks", () => {
     expect(onPtrPullMove).toHaveBeenCalledTimes(1);
   });
 
+  it("calls onPtrPullStart once when moves arrive before a re-render", () => {
+    const onPtrPullStart = mock((_ctx: PullContext) => {});
+    const onPtrPullMove = mock((_ctx: PullContext) => {});
+
+    const { root } = setup({
+      threshold: 100,
+      displacementMultiplier: 1,
+      onPtrPullStart,
+      onPtrPullMove,
+    });
+
+    press(root, 100);
+
+    act(() => {
+      root.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, buttons: 1, clientY: 110 }),
+      );
+
+      root.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, buttons: 1, clientY: 130 }),
+      );
+    });
+
+    expect(onPtrPullStart).toHaveBeenCalledTimes(1);
+
+    expect(onPtrPullMove).toHaveBeenLastCalledWith({
+      y0: 110,
+      y: 130,
+      displacement: 20,
+      displacementRatio: 0.2,
+    });
+  });
+
   it("calls onPtrPullMove on every move while pulling and while ready", () => {
     const onPtrPullMove = mock((_ctx: PullContext) => {});
     const { root } = setup({ threshold: 100, displacementMultiplier: 1, onPtrPullMove });
@@ -768,6 +801,25 @@ describe("usePullToRefresh disabled transition", () => {
     movePointer(root, 210);
 
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
+  });
+
+  it("lets the same contact pull again after disabled is toggled off and on", () => {
+    const onPtrPullStart = mock((_ctx: PullContext) => {});
+    const base = { threshold: 100, displacementMultiplier: 1, onPtrPullStart };
+    const { root, rerenderWith } = setup({ ...base, disabled: false });
+
+    press(root, 100);
+    movePointer(root, 110);
+    expect(root).toHaveAttribute("data-ptr-state", "pulling");
+
+    rerenderWith({ ...base, disabled: true });
+    expect(root).toHaveAttribute("data-ptr-state", "idle");
+
+    rerenderWith({ ...base, disabled: false });
+    movePointer(root, 120);
+
+    expect(root).toHaveAttribute("data-ptr-state", "pulling");
+    expect(onPtrPullStart).toHaveBeenCalledTimes(2);
   });
 
   it("drops the origin of a gesture that was released while disabled", () => {
