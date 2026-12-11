@@ -8,7 +8,10 @@ import { defineScenarios } from "./index";
 export const RADIO_GROUP_ITEMS = ["a", "b", "c"] as const;
 
 export const radioGroupScenarios = defineScenarios<
-  Pick<RadioGroupPrimitiveOptions, "value" | "defaultValue" | "disabled" | "invalid"> & {
+  Pick<
+    RadioGroupPrimitiveOptions,
+    "value" | "defaultValue" | "onValueChange" | "disabled" | "invalid"
+  > & {
     /** `disabled`로 렌더링할 Item 값입니다. 그룹은 `RADIO_GROUP_ITEMS`를 렌더링합니다. */
     disabledItems?: string[];
   },

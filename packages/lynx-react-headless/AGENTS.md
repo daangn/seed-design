@@ -28,3 +28,4 @@
 - 시나리오마다 `it` 하나로 mount부터 전이까지 이어서 잰다. 같은 `it`에서 `render()`를 두 번 하지 않는다 → 앞 트리 정리가 두 번째 mount에 섞인다. 다른 시작 상태가 필요하면 `it`을 나눈다.
 - 측정 뒤에 결과 상태(선택됨, checked 등)를 단언해 상호작용이 실제로 일어났는지 확인한다.
 - `render`·`renderHook`을 쓰는 다른 테스트 파일(hook 테스트, `*.main-thread.test.tsx` 등)도 파일마다 대표 전이를 하나 이상 `expectRenderSnapshot`으로 잰다. 기존 테스트의 상호작용 한 줄(`act(...)`, `fireEvent...` 뒤 `await waitSchedule()`)을 `await expectRenderSnapshot(() => ..., "<hint>")`로 감싸고 단언은 바꾸지 않는다. Main Thread만 움직여야 하는 입력(drag offset 등)은 렌더·commit이 0인지 보이도록 잰다.
+- `<Component>.parity.test.tsx`는 렌더 스냅숏을 재지 않는다 → 같은 전이를 주 테스트의 render scenarios가 재고, parity 파일은 두 플랫폼의 동작 비교만 맡는다.

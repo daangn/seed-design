@@ -10,7 +10,7 @@ import { defineScenarios } from "./index";
 export const POPOVER_EXIT_MS = 200;
 
 export const popoverScenarios = defineScenarios<
-  Pick<PopoverPrimitiveOptions, "open" | "defaultOpen" | "closeOnInteractOutside">,
+  Pick<PopoverPrimitiveOptions, "open" | "defaultOpen" | "onOpenChange" | "closeOnInteractOutside">,
   {
     trigger: Pick<PopoverSlotState, "open">;
     content: Pick<PopoverSlotState, "open"> & Pick<PresenceState, "mounted">;

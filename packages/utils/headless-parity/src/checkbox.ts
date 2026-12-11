@@ -9,7 +9,10 @@ const REACT_FIELD =
   "React headless Checkbox does not read Field; the styled Checkbox resolves it with useInheritedFieldState";
 
 export const checkboxScenarios = defineScenarios<
-  Pick<CheckboxPrimitiveOptions, "checked" | "defaultChecked" | "indeterminate" | "disabled"> & {
+  Pick<
+    CheckboxPrimitiveOptions,
+    "checked" | "defaultChecked" | "onCheckedChange" | "indeterminate" | "disabled"
+  > & {
     /** 이 props로 만든 Field 안에 Checkbox를 렌더링합니다. */
     field?: Pick<FieldStateInput, "disabled">;
   },

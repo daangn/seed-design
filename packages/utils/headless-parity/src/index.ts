@@ -6,11 +6,20 @@ export type SlotTarget<Part extends string> = Part | `${Part}:${string}`;
 /** 기록한 콜백 호출입니다. prop 이름 뒤에 정규화한 인자가 옵니다. */
 export type Call = readonly [name: string, ...args: unknown[]];
 
-/** 콜백 인자를 시나리오가 비교할 플랫폼 중립 값으로 바꿉니다. */
-export type CallbackNormalizers = Record<string, (...args: never[]) => readonly unknown[]>;
+type CallbackKey<Props> = {
+  [Key in keyof Props]-?: NonNullable<Props[Key]> extends (...args: never[]) => unknown
+    ? Key
+    : never;
+}[keyof Props];
 
-export type CallbackProps<Callbacks extends CallbackNormalizers> = {
-  [Name in keyof Callbacks]: (...args: Parameters<Callbacks[Name]>) => void;
+/** 콜백 prop을 뺀 시나리오 props입니다. 콜백은 실행기가 기록용 함수로 채웁니다. */
+export type ScenarioProps<Props> = Omit<Props, CallbackKey<Props>>;
+
+/** 콜백 prop마다 인자를 시나리오가 비교할 플랫폼 중립 값으로 바꿉니다. */
+export type CallbackNormalizers<Props> = {
+  [Key in CallbackKey<Props>]: NonNullable<Props[Key]> extends (...args: infer Args) => unknown
+    ? (...args: Args) => readonly unknown[]
+    : never;
 };
 
 export type SlotExpectations<Slots> = {
@@ -20,7 +29,7 @@ export type SlotExpectations<Slots> = {
 export type Step<Props, Slots, Reason extends string> =
   | { press: SlotTarget<keyof Slots & string> }
   | { dismiss: Reason }
-  | { setProps: Partial<Props> }
+  | { setProps: Partial<ScenarioProps<Props>> }
   | { advance: number }
   | {
       expect: {
@@ -33,20 +42,15 @@ export type Step<Props, Slots, Reason extends string> =
 
 export interface Scenario<Props, Slots, Reason extends string> {
   name: string;
-  props?: Props;
+  props?: ScenarioProps<Props>;
   steps: Step<Props, Slots, Reason>[];
   /** 플랫폼별로 시나리오를 건너뜁니다. 값에는 두 플랫폼이 다른 이유를 씁니다. */
   skip?: Partial<Record<Platform, string>>;
 }
 
-export interface ScenarioSuite<
-  Props,
-  Slots,
-  Reason extends string,
-  Callbacks extends CallbackNormalizers,
-> {
+export interface ScenarioSuite<Props, Slots, Reason extends string> {
   name: string;
-  callbacks: Callbacks;
+  callbacks: CallbackNormalizers<Props>;
   scenarios: Scenario<Props, Slots, Reason>[];
 }
 
@@ -72,22 +76,18 @@ export interface TestApi {
 }
 
 export type SuiteProps<Suite> =
-  Suite extends ScenarioSuite<infer Props, unknown, string, infer Callbacks>
-    ? Props & CallbackProps<Callbacks>
-    : never;
+  Suite extends ScenarioSuite<infer Props, infer _Slots, infer _Reason> ? Props : never;
 
-export function defineScenarios<
-  Props,
-  Slots,
-  Reason extends string = never,
-  Callbacks extends CallbackNormalizers = CallbackNormalizers,
->(
+/**
+ * 시나리오 묶음을 정의합니다. `Props`에는 비교할 콜백 prop까지 넣고, `callbacks`에서 그 인자를 정규화합니다.
+ */
+export function defineScenarios<Props, Slots, Reason extends string = never>(
   name: string,
   definition: {
-    callbacks: Callbacks;
+    callbacks: CallbackNormalizers<Props>;
     scenarios: Scenario<Props, Slots, Reason>[];
   },
-): ScenarioSuite<Props, Slots, Reason, Callbacks> {
+): ScenarioSuite<Props, Slots, Reason> {
   return { name, ...definition };
 }
 
@@ -113,14 +113,9 @@ function missing(platform: Platform, step: string): never {
   throw new Error(`The ${platform} harness does not implement \`${step}\`.`);
 }
 
-export function runScenarios<
-  Props,
-  Slots,
-  Reason extends string,
-  Callbacks extends CallbackNormalizers,
->(
-  suite: ScenarioSuite<Props, Slots, Reason, Callbacks>,
-  harness: Harness<Props & CallbackProps<Callbacks>, Reason>,
+export function runScenarios<Props, Slots, Reason extends string>(
+  suite: ScenarioSuite<Props, Slots, Reason>,
+  harness: Harness<Props, Reason>,
   { describe, it, expect }: TestApi,
 ): void {
   describe(`${suite.name} parity (${harness.platform})`, () => {
@@ -137,13 +132,16 @@ export function runScenarios<
 
         const callbacks: Record<string, (...args: never[]) => void> = {};
 
-        for (const [name, normalize] of Object.entries(suite.callbacks)) {
+        const normalizers: Record<string, (...args: never[]) => readonly unknown[]> =
+          suite.callbacks;
+
+        for (const [name, normalize] of Object.entries(normalizers)) {
           callbacks[name] = (...args) => {
             calls.push([name, ...normalize(...args)]);
           };
         }
 
-        let props = { ...scenario.props, ...callbacks } as Props & CallbackProps<Callbacks>;
+        let props = { ...scenario.props, ...callbacks } as Props;
         const session = await harness.render(props);
 
         for (const step of scenario.steps) {
