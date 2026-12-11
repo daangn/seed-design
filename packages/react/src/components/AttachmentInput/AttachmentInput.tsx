@@ -16,6 +16,7 @@ import { ariaAttr, mergeProps } from "@seed-design/dom-utils";
 import { inheritField } from "@seed-design/headless-core";
 import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 /** @internal */
 export const { withProvider, withContext } = createSlotRecipeContext(attachmentInput);
@@ -41,7 +42,9 @@ const FieldAwareRoot = React.forwardRef<HTMLDivElement, FileUploadPrimitive.Root
       { disabled, readOnly, invalid, required },
     );
 
-    return <FileUploadPrimitive.Root ref={ref} {...fieldState} {...otherProps} />;
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
+
+    return <FileUploadPrimitive.Root ref={ref} {...fieldState} {...fieldAwareProps} />;
   },
 );
 

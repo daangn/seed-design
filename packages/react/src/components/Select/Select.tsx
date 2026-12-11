@@ -22,6 +22,7 @@ import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsPro
 import { withContentScale } from "../../utils/withContentScale";
 import { InternalIcon, type InternalIconProps } from "../private/Icon";
 import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 // A select-only combobox spans three specs — the trigger, the floating listbox
 // container, and the option rows — each with its own independent states and its own
@@ -113,6 +114,7 @@ export const SelectTrigger = withContentScale(
 
     const classNames = selectTrigger({ ...rootProps, ...variantProps });
     const fieldContext = useFieldContext({ strict: false });
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
 
     // Pull only the field's labelledby/describedby: `useSelect` owns the
     // combobox's aria-invalid/required and native disabled, so we don't merge
@@ -125,7 +127,7 @@ export const SelectTrigger = withContentScale(
             "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
           }
         : {},
-      otherProps,
+      fieldAwareProps,
     );
 
     if (
@@ -240,13 +242,15 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
   ({ className, ...otherProps }, ref) => {
     const classNames = useContentClassNames();
     const fieldContext = useFieldContext({ strict: false });
+    // DOM focus moves into the listbox while open, so the Field stays focused through it.
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
 
     // Label the listbox popup with the same field label (APG combobox pattern).
     const mergedProps = mergeProps(
       fieldContext
         ? { "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"] }
         : {},
-      otherProps,
+      fieldAwareProps,
     );
 
     return (
