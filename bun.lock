@@ -1229,6 +1229,9 @@
     "packages/lynx-react-headless/sortable": {
       "name": "@seed-design/lynx-react-sortable",
       "version": "1.0.1",
+      "dependencies": {
+        "@seed-design/headless-core": "0.0.0",
+      },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
