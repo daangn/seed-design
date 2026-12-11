@@ -38,6 +38,28 @@ describe("datePickerPrimitive", () => {
     expect(instance.get().value).toEqual([]);
   });
 
+  it("reads an empty selection kept from single mode as an empty multiple selection", () => {
+    const contextValues: unknown[] = [];
+    const date = { year: 2026, month: 3, day: 2 };
+    const instance = datePickerPrimitive.create(createOptions());
+
+    const options = createOptions({
+      selectionMode: "multiple",
+      constraints: [
+        (_date, context) => {
+          contextValues.push(context.value);
+          return true;
+        },
+      ],
+    });
+
+    instance.setOptions(options);
+    expect(cell(instance.get(), options, "2026-03-02").isUnavailable).toBe(false);
+    expect(instance.api.select(date)).toBe(true);
+    expect(contextValues.slice(0, 2)).toEqual([[], []]);
+    expect(instance.get().value).toEqual([date]);
+  });
+
   it("stores an uncontrolled selection before calling onValueChange", () => {
     const instance = datePickerPrimitive.create(
       createOptions({

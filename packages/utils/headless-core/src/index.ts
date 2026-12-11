@@ -344,6 +344,7 @@ export {
   normalizeViewDate,
   rangeDayCountAtLeast,
   rangeDayCountAtMost,
+  resolveDatePickerValue,
   resolveDatePickerViewDate,
   resolveMonthRange,
   startOfMonth,
