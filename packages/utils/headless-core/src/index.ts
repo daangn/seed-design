@@ -67,6 +67,20 @@ export {
 } from "./sheetDrag";
 
 export {
+  createSortSession,
+  sortOffsets,
+  sortTargetIndex,
+  stepSort,
+  type SortConfig,
+  type SortEffect,
+  type SortInput,
+  type SortLayout,
+  type SortRect,
+  type SortSession,
+  type SortTargetInput,
+} from "./sortable";
+
+export {
   accordionPrimitive,
   type AccordionItemSlotState,
   type AccordionPrimitiveOptions,

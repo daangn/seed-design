@@ -29,6 +29,9 @@
     "lint:publish": "bun publint"
   },
   "license": "Apache-2.0",
+  "dependencies": {
+    "@seed-design/headless-core": "0.0.0"
+  },
   "peerDependencies": {
     "@lynx-js/react": ">=0.117.0",
     "@lynx-js/types": ">=3.7.0"

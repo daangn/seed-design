@@ -1,6 +1,8 @@
 import * as React from "@lynx-js/react";
 import { runOnBackground, runOnMainThread, useCallback, useMainThreadRef } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
+import { createSortSession, stepSort } from "@seed-design/headless-core" with { runtime: "shared" };
+import type { SortInput, SortRect, SortSession } from "@seed-design/headless-core";
 
 type ViewProps = IntrinsicElements["view"];
 type TouchDragEvent = Parameters<NonNullable<ViewProps["main-thread:bindtouchmove"]>>[0];
@@ -22,9 +24,8 @@ function composeMainThreadHandlers<Args extends unknown[]>(
   };
 }
 
-type Rect = { left: number; top: number; width: number; height: number };
-type DragLayout = { itemId: string; generation: number; rect: Rect; offsetX: number };
-type RectMeasurement = Partial<Rect>;
+type DragLayout = { itemId: string; generation: number; rect: SortRect; offsetX: number };
+type RectMeasurement = Partial<SortRect>;
 type ScrollByResult = {
   consumedX?: number;
   unconsumedX?: number;
@@ -33,17 +34,9 @@ type ScrollByResult = {
 type ScrollInfo = { scrollX?: number; scrollY?: number; scrollRange?: number };
 type DragState = {
   activeId: string;
-  from: number;
-  target: number;
-  startX: number;
-  pointerX: number;
-  scrollLeft: number;
-  scrollCompensation: number;
   lastMoveTimestamp: number;
   generation: number;
   pendingMeasurements: number;
-  ready: boolean;
-  dragging: boolean;
 };
 
 export interface SortableRootRenderProps {
@@ -434,20 +427,13 @@ export function SortableRoot<T>({
   const boundaryId = scrollableBoundaryId;
   const state = useMainThreadRef<DragState>({
     activeId: "",
-    from: -1,
-    target: -1,
-    startX: 0,
-    pointerX: 0,
-    scrollLeft: 0,
-    scrollCompensation: 0,
     lastMoveTimestamp: -1,
     generation: 0,
     pendingMeasurements: 0,
-    ready: false,
-    dragging: false,
   });
-  const rects = useMainThreadRef<Record<string, Rect>>({});
-  const boundary = useMainThreadRef<Rect | null>(null);
+  const session = useMainThreadRef<SortSession | null>(null);
+  const rects = useMainThreadRef<Record<string, SortRect>>({});
+  const boundary = useMainThreadRef<SortRect | null>(null);
   const activeIds = useMainThreadRef<string[]>([]);
   const autoScrollOffset = useMainThreadRef(0);
   const autoScrollActive = useMainThreadRef(false);
@@ -479,13 +465,19 @@ export function SortableRoot<T>({
     [onDragStateChangeJS, onReorder],
   );
   const setDragLayoutJS = useCallback(
-    (itemId: string, generation: number, rect: Rect, offsetX: number) => {
+    (itemId: string, generation: number, rect: SortRect, offsetX: number) => {
       "background only";
       if (generation === dragGeneration.current)
         setDragLayout({ itemId, generation, rect, offsetX });
     },
     [],
   );
+
+  const sort = useCallback(() => {
+    "main thread";
+    if (!session.current) session.current = createSortSession();
+    return session.current;
+  }, [session]);
 
   const stopAutoScroll = useCallback(() => {
     "main thread";
@@ -496,21 +488,22 @@ export function SortableRoot<T>({
   const finishDrag = useCallback(
     (cancelled: boolean) => {
       "main thread";
+      const [effect] = stepSort(
+        sort(),
+        { edgeOffset: scrollEdgeOffset },
+        { type: cancelled ? "cancel" : "end" },
+      );
+      if (!effect) return;
       const current = state.current;
-      if (!current.dragging) return;
-      const fromIndex = current.from;
-      const toIndex = current.target;
       const activeItemId = current.activeId;
       const ids = activeIds.current;
-      current.dragging = false;
-      current.ready = false;
       current.pendingMeasurements = 0;
       current.generation += 1;
       stopAutoScroll();
-      if (!cancelled && sameIds(ids, itemIds) && fromIndex !== toIndex && toIndex >= 0) {
+      if (effect.type === "drop" && sameIds(ids, itemIds)) {
         // Commit the visual order before the background render removes the drag layout.
-        commitItemOrder(rootId, ids, fromIndex, toIndex);
-        runOnBackground(onReorderJS)(fromIndex, toIndex, activeItemId, current.generation);
+        commitItemOrder(rootId, ids, effect.from, effect.to);
+        runOnBackground(onReorderJS)(effect.from, effect.to, activeItemId, current.generation);
       } else {
         resetItemTransforms(rootId, ids, activeItemId);
         runOnBackground(onDragStateChangeJS)(false, activeItemId, current.generation);
@@ -525,6 +518,8 @@ export function SortableRoot<T>({
       onDragStateChangeJS,
       onReorderJS,
       rootId,
+      scrollEdgeOffset,
+      sort,
       state,
       stopAutoScroll,
     ],
@@ -533,29 +528,28 @@ export function SortableRoot<T>({
   const onMeasurementFailure = useCallback(
     (generation: number) => {
       "main thread";
-      if (state.current.dragging && state.current.generation === generation) finishDrag(true);
+      if (sort().dragging && state.current.generation === generation) finishDrag(true);
     },
-    [finishDrag, state],
+    [finishDrag, sort, state],
   );
   const acceptMeasurement = useCallback(
-    (generation: number, itemId: string, rect: Rect, isBoundary: boolean) => {
+    (generation: number, itemId: string, rect: SortRect, isBoundary: boolean) => {
       "main thread";
-      if (!state.current.dragging || state.current.generation !== generation) return;
+      if (!sort().dragging || state.current.generation !== generation) return;
       if (isBoundary) boundary.current = rect;
       else rects.current[itemId] = rect;
       state.current.pendingMeasurements -= 1;
       if (state.current.pendingMeasurements === 0) {
-        const current = state.current;
-        const activeRect = rects.current[current.activeId];
+        const activeId = state.current.activeId;
         runOnBackground(setDragLayoutJS)(
-          current.activeId,
+          activeId,
           generation,
-          activeRect,
-          current.pointerX - current.startX,
+          rects.current[activeId],
+          sort().pointerX - sort().startX,
         );
       }
     },
-    [boundary, rects, setDragLayoutJS, state],
+    [boundary, rects, setDragLayoutJS, sort, state],
   );
   const measureInBackground = useCallback(
     (
@@ -611,88 +605,41 @@ export function SortableRoot<T>({
   const onScroll = useCallback(
     (event: ScrollEvent) => {
       "main thread";
-      const nextScrollLeft = event.detail.scrollLeft;
-      const current = state.current;
-      if (current.dragging) current.scrollCompensation += nextScrollLeft - current.scrollLeft;
-      current.scrollLeft = nextScrollLeft;
+      stepSort(
+        sort(),
+        { edgeOffset: scrollEdgeOffset },
+        { type: "scroll", scrollLeft: event.detail.scrollLeft },
+      );
     },
-    [state],
+    [scrollEdgeOffset, sort],
   );
 
   const applyDragPosition = useCallback(
-    (pageX: number) => {
+    (input: SortInput) => {
       "main thread";
-      const current = state.current;
-      if (!current.dragging || !current.ready || !sameIds(activeIds.current, itemIds)) return;
-      const activeRect = rects.current[current.activeId];
-      if (!activeRect) return;
-      const deltaX = pageX - current.startX;
-      const logicalOffset = deltaX + current.scrollCompensation;
-      const activeCenter = activeRect.left + activeRect.width / 2 + logicalOffset;
-      let target = current.from;
-      if (logicalOffset > 0) {
-        for (
-          let candidate = current.from + 1;
-          candidate < activeIds.current.length;
-          candidate += 1
-        ) {
-          const rect = rects.current[activeIds.current[candidate]];
-          if (rect && activeCenter > rect.left + rect.width / 2) target = candidate;
-        }
-      } else if (logicalOffset < 0) {
-        for (let candidate = current.from - 1; candidate >= 0; candidate -= 1) {
-          const rect = rects.current[activeIds.current[candidate]];
-          if (rect && activeCenter < rect.left + rect.width / 2) target = candidate;
-        }
-      }
-      const edgeBoundary = boundary.current;
-      let offset = 0;
-      if (edgeBoundary) {
-        const leftEdge = edgeBoundary.left + scrollEdgeOffset;
-        const rightEdge = edgeBoundary.left + edgeBoundary.width - scrollEdgeOffset;
-        offset =
-          pageX < leftEdge && logicalOffset < 0
-            ? -12
-            : pageX > rightEdge && logicalOffset > 0
-              ? 12
-              : 0;
-      }
-      autoScrollOffset.current = offset;
-      autoScrollActive.current = offset !== 0;
-      const targetChanged = current.target !== target;
-      current.target = target;
-      setItemTransform(
-        getItemDomId(rootId, current.activeId),
-        activeRect.left + deltaX,
-        activeRect.top,
-      );
-      if (!targetChanged) return;
-      for (let candidate = 0; candidate < activeIds.current.length; candidate += 1) {
-        if (candidate === current.from) continue;
-        const candidateId = activeIds.current[candidate];
-        const currentRect = rects.current[candidateId];
-        if (current.from < target && candidate > current.from && candidate <= target) {
-          const previousRect = rects.current[activeIds.current[candidate - 1]];
-          if (currentRect && previousRect)
-            setItemTransform(
-              getItemDomId(rootId, candidateId),
-              previousRect.left - currentRect.left,
-            );
-        } else if (target < current.from && candidate >= target && candidate < current.from) {
-          const nextRect = rects.current[activeIds.current[candidate + 1]];
-          if (currentRect && nextRect)
-            setItemTransform(getItemDomId(rootId, candidateId), nextRect.left - currentRect.left);
-        } else {
-          setItemTransform(getItemDomId(rootId, candidateId), 0);
+      const effects = stepSort(sort(), { edgeOffset: scrollEdgeOffset }, input);
+      const ids = activeIds.current;
+      if (!sameIds(ids, itemIds)) return;
+      for (const effect of effects) {
+        if (effect.type === "autoScroll") {
+          autoScrollOffset.current = effect.offset;
+          autoScrollActive.current = effect.offset !== 0;
+        } else if (effect.type === "drag") {
+          setItemTransform(getItemDomId(rootId, state.current.activeId), effect.x, effect.y);
+        } else if (effect.type === "shift") {
+          for (let index = 0; index < ids.length; index += 1) {
+            if (index === sort().from) continue;
+            setItemTransform(getItemDomId(rootId, ids[index]), effect.offsets[index]);
+          }
         }
       }
     },
-    [activeIds, itemIds, rects, rootId, scrollEdgeOffset, state],
+    [activeIds, autoScrollActive, autoScrollOffset, itemIds, rootId, scrollEdgeOffset, sort, state],
   );
 
   const runAutoScrollFrame = useCallback(() => {
     "main thread";
-    if (!autoScrollActive.current || !state.current.dragging) return;
+    if (!autoScrollActive.current || !sort().dragging) return;
     const offset = autoScrollOffset.current;
     if (offset === 0) {
       autoScrollActive.current = false;
@@ -701,56 +648,50 @@ export function SortableRoot<T>({
     const generation = state.current.generation;
     const element = lynx.querySelector(`#${escapeSelectorId(boundaryId)}`);
     if (!element) return;
-    const previousScrollLeft = state.current.scrollLeft;
+    const previousScrollLeft = sort().scrollLeft;
+    const scrollTo = (scrollLeft: number) => {
+      "main thread";
+      stepSort(sort(), { edgeOffset: scrollEdgeOffset }, { type: "scroll", scrollLeft });
+      applyDragPosition({ type: "move", x: sort().pointerX });
+      if (autoScrollActive.current && autoScrollFrame.current)
+        setTimeout(autoScrollFrame.current, 8);
+    };
     element.invoke("scrollBy", { offset }).then((result: ScrollByResult | null) => {
       "main thread";
-      if (!state.current.dragging || state.current.generation !== generation) return;
+      if (!sort().dragging || state.current.generation !== generation) return;
       const nextScrollLeft = getScrollAfter(result, previousScrollLeft);
       if (nextScrollLeft === null) {
         element.invoke("getScrollInfo").then((info: ScrollInfo | null) => {
           "main thread";
-          if (!state.current.dragging || state.current.generation !== generation) return;
+          if (!sort().dragging || state.current.generation !== generation) return;
           const measuredScrollLeft = info?.scrollX;
           if (typeof measuredScrollLeft !== "number") {
             autoScrollActive.current = false;
             return;
           }
-          const currentScrollLeft = state.current.scrollLeft;
-          state.current.scrollCompensation += measuredScrollLeft - currentScrollLeft;
-          state.current.scrollLeft = measuredScrollLeft;
-          applyDragPosition(state.current.pointerX);
-          if (autoScrollActive.current && autoScrollFrame.current)
-            setTimeout(autoScrollFrame.current, 8);
+          scrollTo(measuredScrollLeft);
         });
         return;
       }
-      const currentScrollLeft = state.current.scrollLeft;
-      state.current.scrollCompensation += nextScrollLeft - currentScrollLeft;
-      state.current.scrollLeft = nextScrollLeft;
-      applyDragPosition(state.current.pointerX);
-      if (autoScrollActive.current && autoScrollFrame.current)
-        setTimeout(autoScrollFrame.current, 8);
+      scrollTo(nextScrollLeft);
     });
-  }, [applyDragPosition, boundaryId, state]);
+  }, [applyDragPosition, boundaryId, scrollEdgeOffset, sort, state]);
 
   const onDragStart = useCallback(
     (itemId: string, index: number, event: DragPointEvent) => {
       "main thread";
-      if (sortingDisabled || state.current.dragging || index < 0 || index >= itemIds.length) return;
+      if (sortingDisabled || sort().dragging || index < 0 || index >= itemIds.length) return;
       const generation = state.current.generation + 1;
+      stepSort(
+        sort(),
+        { edgeOffset: scrollEdgeOffset },
+        { type: "start", index, x: getPageX(event) },
+      );
       state.current = {
         activeId: itemId,
-        from: index,
-        target: index,
-        startX: getPageX(event),
-        pointerX: getPageX(event),
-        scrollLeft: state.current.scrollLeft,
-        scrollCompensation: 0,
         lastMoveTimestamp: -1,
         generation,
         pendingMeasurements: itemIds.length + 1,
-        ready: false,
-        dragging: true,
       };
       activeIds.current = [...itemIds];
       rects.current = {};
@@ -768,6 +709,8 @@ export function SortableRoot<T>({
       onDragStateChangeJS,
       rects,
       rootId,
+      scrollEdgeOffset,
+      sort,
       sortingDisabled,
       state,
     ],
@@ -777,35 +720,48 @@ export function SortableRoot<T>({
     (event: DragPointEvent) => {
       "main thread";
       const current = state.current;
-      if (sortingDisabled || !current.dragging || event.timestamp === current.lastMoveTimestamp)
+      if (sortingDisabled || !sort().dragging || event.timestamp === current.lastMoveTimestamp)
         return;
       current.lastMoveTimestamp = event.timestamp;
-      current.pointerX = getPageX(event);
       autoScrollFrame.current = runAutoScrollFrame;
       const wasAutoScrolling = autoScrollActive.current;
-      applyDragPosition(current.pointerX);
+      applyDragPosition({ type: "move", x: getPageX(event) });
       if (!wasAutoScrolling && autoScrollActive.current) setTimeout(runAutoScrollFrame, 8);
     },
-    [applyDragPosition, autoScrollFrame, runAutoScrollFrame, sortingDisabled, state],
+    [applyDragPosition, autoScrollFrame, runAutoScrollFrame, sort, sortingDisabled, state],
   );
   const onDragReady = useCallback(
     (itemId: string, generation: number) => {
       "main thread";
       const current = state.current;
       if (
-        !current.dragging ||
-        current.ready ||
+        !sort().dragging ||
+        sort().layout ||
+        !boundary.current ||
         current.activeId !== itemId ||
         current.generation !== generation ||
         current.pendingMeasurements !== 0
       )
         return;
-      current.ready = true;
       autoScrollFrame.current = runAutoScrollFrame;
-      applyDragPosition(current.pointerX);
+      applyDragPosition({
+        type: "layout",
+        rects: activeIds.current.map((id) => rects.current[id]),
+        boundary: boundary.current,
+      });
       if (autoScrollActive.current) setTimeout(runAutoScrollFrame, 8);
     },
-    [applyDragPosition, autoScrollActive, autoScrollFrame, runAutoScrollFrame, state],
+    [
+      activeIds,
+      applyDragPosition,
+      autoScrollActive,
+      autoScrollFrame,
+      boundary,
+      rects,
+      runAutoScrollFrame,
+      sort,
+      state,
+    ],
   );
   const onDragEnd = useCallback(() => {
     "main thread";
