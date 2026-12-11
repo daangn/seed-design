@@ -39,7 +39,12 @@ export const popoverScenarios = defineScenarios<
       name: "starts from defaultOpen",
       props: { defaultOpen: true },
       steps: [
-        { expect: { slots: { trigger: { open: true }, content: { open: true, mounted: true } } } },
+        {
+          expect: {
+            calls: [],
+            slots: { trigger: { open: true }, content: { open: true, mounted: true } },
+          },
+        },
       ],
     },
     {

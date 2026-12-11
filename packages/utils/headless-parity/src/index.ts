@@ -99,7 +99,13 @@ function parseTarget(target: string): [part: string, key: string | undefined] {
     : [target.slice(0, separator), target.slice(separator + 1)];
 }
 
-function pick(actual: Record<string, unknown>, keys: string[]) {
+function pick(platform: Platform, target: string, actual: Record<string, unknown>, keys: string[]) {
+  const unread = keys.filter((key) => !(key in actual));
+
+  if (unread.length > 0) {
+    throw new Error(`The ${platform} harness does not read ${unread.join(", ")} of \`${target}\`.`);
+  }
+
   return Object.fromEntries(keys.map((key) => [key, actual[key]]));
 }
 
@@ -163,7 +169,10 @@ export function runScenarios<
             for (const [target, expected] of Object.entries(slots ?? {})) {
               const actual = await session.readSlot(...parseTarget(target));
               const keys = Object.keys(expected as object);
-              expect({ [target]: pick(actual, keys) }).toEqual({ [target]: expected });
+
+              expect({ [target]: pick(harness.platform, target, actual, keys) }).toEqual({
+                [target]: expected,
+              });
             }
           }
         }

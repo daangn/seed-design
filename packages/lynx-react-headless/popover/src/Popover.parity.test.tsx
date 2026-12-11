@@ -117,7 +117,7 @@ runScenarios(
           } else {
             const positioner = query(".positioner") as Element & { eventMap?: object };
 
-            // Without a listener the page tap reaches nothing.
+            // The Positioner binds `global-bindtap` only while `closeOnInteractOutside` is on, so without it the tap reaches nothing.
             if (positioner.eventMap && "global-bindEvent:tap" in positioner.eventMap) {
               fireEvent.tap(positioner, {
                 eventType: "global-bindEvent",

@@ -59,6 +59,8 @@ runScenarios(
           if (reason === "closeButton") await user.click(getByText("Close"));
           else if (reason === "escapeKeyDown") await user.keyboard("{Escape}");
           else await user.click(getByText("Outside"));
+
+          await wait(10);
         },
         advance: wait,
         readSlot(part) {

@@ -14,12 +14,19 @@ import {
   RadioGroupItemHiddenInput,
   RadioGroupRoot,
 } from "./RadioGroup";
+import { useRadioGroupContext } from "./useRadioGroupContext";
 
 type Props = SuiteProps<typeof radioGroupScenarios>;
+
+function State() {
+  const { value } = useRadioGroupContext();
+  return <span data-testid="state">{JSON.stringify({ value: value ?? null })}</span>;
+}
 
 function RadioGroup({ disabledItems = [], ...props }: Props) {
   return (
     <RadioGroupRoot data-testid="root" {...props}>
+      <State />
       {RADIO_GROUP_ITEMS.map((value) => (
         <RadioGroupItem
           key={value}
@@ -56,11 +63,10 @@ runScenarios(
           }
 
           const root = getByTestId("root");
+          const { value } = JSON.parse(getByTestId("state").textContent ?? "");
 
           return {
-            value: RADIO_GROUP_ITEMS.find((value) =>
-              getByTestId(`item-${value}`).hasAttribute("data-checked"),
-            ),
+            value: value ?? undefined,
             disabled: root.hasAttribute("data-disabled"),
             invalid: root.hasAttribute("data-invalid"),
           };

@@ -19,7 +19,7 @@ function query(selector: string) {
 
 function State() {
   const { value, invalid } = useRadioGroupContext();
-  return <text className="state">{JSON.stringify({ value, invalid })}</text>;
+  return <text className="state">{JSON.stringify({ value: value ?? null, invalid })}</text>;
 }
 
 function Harness({ disabledItems = [], ...props }: Props) {
@@ -61,8 +61,11 @@ runScenarios(
             };
           }
 
+          const { value, invalid } = JSON.parse(query(".state").textContent ?? "");
+
           return {
-            ...JSON.parse(query(".state").textContent ?? ""),
+            value: value ?? undefined,
+            invalid,
             disabled: query(".root").getAttribute("accessibility-traits") === "disabled",
           };
         },

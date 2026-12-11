@@ -43,7 +43,9 @@ export const radioGroupScenarios = defineScenarios<
     {
       name: "starts from defaultValue",
       props: { defaultValue: "a" },
-      steps: [{ expect: { slots: { root: { value: "a" }, "item:a": { checked: true } } } }],
+      steps: [
+        { expect: { calls: [], slots: { root: { value: "a" }, "item:a": { checked: true } } } },
+      ],
     },
     {
       name: "keeps the selection when the selected item is pressed again",

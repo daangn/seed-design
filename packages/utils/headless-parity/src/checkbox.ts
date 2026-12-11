@@ -30,7 +30,7 @@ export const checkboxScenarios = defineScenarios<
     {
       name: "starts from defaultChecked",
       props: { defaultChecked: true },
-      steps: [{ expect: { slots: { root: { checked: true } } } }],
+      steps: [{ expect: { calls: [], slots: { root: { checked: true } } } }],
     },
     {
       name: "reports a controlled press without changing the value",
