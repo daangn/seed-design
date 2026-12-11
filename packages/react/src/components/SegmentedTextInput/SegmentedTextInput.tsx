@@ -6,6 +6,7 @@ import {
 import { dataAttr, mergeProps } from "@seed-design/dom-utils";
 import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/react-field";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 import { Primitive, type PrimitiveProps } from "@seed-design/react-primitive";
 import {
   SegmentedTextInput as SegmentedTextInputPrimitive,
@@ -43,13 +44,15 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.Ro
       { disabled, readOnly, invalid, required },
     );
 
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
+
     return (
       <SegmentedTextInputPrimitive.Root
         ref={ref}
         // Field label names the entire group.
         aria-labelledby={fieldContext?.inputAriaAttributes["aria-labelledby"]}
         {...fieldState}
-        {...otherProps}
+        {...fieldAwareProps}
       />
     );
   },

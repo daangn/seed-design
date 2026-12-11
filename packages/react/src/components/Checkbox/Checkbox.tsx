@@ -11,6 +11,7 @@ import { createWithStateProps } from "../../utils/createWithStateProps";
 import { withScaleFeedback } from "../../utils/withScaleFeedback";
 import { InternalIcon } from "../private/Icon";
 import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 import { createRecipeContext } from "../../utils/createRecipeContext";
 import {
   checkboxGroup,
@@ -49,6 +50,7 @@ export const CheckboxRoot = Object.assign(
         splitMultipleVariantsProps(props, { checkbox, checkmark });
 
       const fieldState = useInheritedFieldState({ disabled, invalid, required });
+      const fieldAwareProps = useFieldInputHandlers(otherProps);
 
       const classNames = checkbox(checkboxVariantProps);
 
@@ -61,7 +63,7 @@ export const CheckboxRoot = Object.assign(
               disabled={fieldState.disabled}
               invalid={fieldState.invalid}
               required={fieldState.required}
-              {...otherProps}
+              {...fieldAwareProps}
             />
           </ClassNamesProvider>
         </CheckmarkPropsProvider>
