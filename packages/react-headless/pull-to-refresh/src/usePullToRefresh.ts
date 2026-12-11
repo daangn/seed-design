@@ -109,6 +109,7 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
         displacement,
         displacementRatio: Math.min(displacement / threshold, 1),
       });
+
       rootRef.current?.style.setProperty("--ptr-displacement", `${displacement}px`);
     },
     [contextStore, threshold],
@@ -204,18 +205,22 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
     if (state === "pulling" || state === "ready") {
       onPtrPullEnd?.(contextStore.getState());
     }
+
     if (state === "ready" && isPtrRefreshProvided) {
       setState("loading");
       setContext({ y0: 0, y: -1, displacement: threshold });
+
       // Settle on rejection too. `end` and `cancel` both no-op while loading, so
       // an unhandled rejection would leave the state stuck at `loading` forever.
       const settle = () => {
         setState("idle");
         setContext({ y0: 0, y: -1, displacement: 0 });
       };
+
       onPtrRefresh().then(settle, settle);
       return;
     }
+
     if (state === "ready" || state === "pulling") {
       setState("idle");
       setContext({ y0: 0, y: -1, displacement: 0 });
@@ -288,6 +293,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
   const { state, threshold, refs, events, contextStore } = usePullToRefreshState(props);
 
   const isDragging = state === "pulling" || state === "ready";
+
   const stateProps = elementProps({
     "data-ptr-state": state,
     "data-ptr-dragging": dataAttr(isDragging),
@@ -349,6 +355,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
         () => contextStore.getState(),
         () => contextStore.getState(),
       );
+
       return {
         minValue: 0,
         maxValue: 100,

@@ -27,6 +27,7 @@ export const PullToRefreshRoot = forwardRef<HTMLDivElement, PullToRefreshRootPro
       onPtrRefresh,
       ...otherProps
     } = props;
+
     const api = usePullToRefresh({
       displacementMultiplier,
       threshold,
@@ -48,6 +49,7 @@ export const PullToRefreshRoot = forwardRef<HTMLDivElement, PullToRefreshRootPro
     );
   },
 );
+
 PullToRefreshRoot.displayName = "PullToRefreshRoot";
 
 export interface PullToRefreshIndicatorProps extends Omit<
@@ -60,6 +62,7 @@ export interface PullToRefreshIndicatorProps extends Omit<
 export const PullToRefreshIndicator = (props: PullToRefreshIndicatorProps) => {
   const { children, ...otherProps } = props;
   const { indicatorProps, getIndicatorRenderProps } = usePullToRefreshContext();
+
   return (
     <div {...mergeProps(indicatorProps, otherProps)}>{children(getIndicatorRenderProps())}</div>
   );
@@ -74,4 +77,5 @@ export const PullToRefreshContent = forwardRef<HTMLDivElement, PullToRefreshCont
     return <Primitive.div ref={ref} {...mergeProps(contentProps, props)} />;
   },
 );
+
 PullToRefreshContent.displayName = "PullToRefreshContent";

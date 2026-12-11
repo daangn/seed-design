@@ -20,6 +20,7 @@ const isScrollableY = (el: Element) =>
  * pinned at 0, which would read as "at the top" no matter how far the real
  * scroller had travelled. Falls back to `root` when nothing scrolls, where a
  * pull is unambiguous.
+ * @internal
  */
 export function findScroller(from: Element, root: Element): Element {
   let el: Element | null = from;
