@@ -20,9 +20,11 @@ describe("date utilities", () => {
     expect(
       inclusiveDayCount({ year: 2024, month: 2, day: 28 }, { year: 2024, month: 3, day: 1 }),
     ).toBe(3);
+
     expect(
       inclusiveDayCount({ year: 2026, month: 7, day: 30 }, { year: 2026, month: 7, day: 30 }),
     ).toBe(1);
+
     expect(
       inclusiveDayCount({ year: 2026, month: 7, day: 31 }, { year: 2026, month: 7, day: 30 }),
     ).toBe(0);
@@ -35,11 +37,13 @@ describe("date utilities", () => {
     };
 
     expect(compareYearMonths(monthRange.start, monthRange.end)).toBeLessThan(0);
+
     expect(clampDateToMonthRange({ year: 2026, month: 11, day: 15 }, monthRange)).toEqual({
       year: 2026,
       month: 12,
       day: 1,
     });
+
     expect(clampDateToMonthRange({ year: 2027, month: 3, day: 15 }, monthRange)).toEqual({
       year: 2027,
       month: 2,
@@ -54,6 +58,7 @@ describe("date utilities", () => {
 
         for (let month = 1; month <= 12; month++) {
           const date = { year: 2026, month, day: 1 };
+
           expect(getMonthWeekCount(date, resolvedWeekStartsOn)).toBe(
             getMonthWeekStarts(date, locale, weekStartsOn).length,
           );
