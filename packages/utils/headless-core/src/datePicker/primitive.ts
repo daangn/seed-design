@@ -112,6 +112,17 @@ export function resolveDatePickerViewDate(
   return normalizeViewDate(state.viewDate, options.visibleRange, options.weekStartsOn);
 }
 
+/**
+ * @internal Selected value for the current `selectionMode`. The stored value may follow a previous
+ * mode, so an empty `multiple` selection reads as an empty array.
+ */
+export function resolveDatePickerValue(
+  state: Pick<DatePickerPrimitiveState, "value">,
+  options: Pick<DatePickerPrimitiveOptions, "selectionMode">,
+) {
+  return state.value ?? (options.selectionMode === "multiple" ? EMPTY_DATES : undefined);
+}
+
 /** @internal Semantic state of one date cell. */
 export function getDatePickerCellState(
   state: Pick<DatePickerPrimitiveState, "value">,
@@ -128,15 +139,15 @@ export function getDatePickerCellState(
   date: DatePickerDate,
 ): DatePickerCellSlotState {
   const { selectionMode, rangeStartReadOnly, monthRange, constraints } = options;
-  const selection = getCellSelectionState(selectionMode, state.value, date);
+  const value = resolveDatePickerValue(state, options);
+  const selection = getCellSelectionState(selectionMode, value, date);
 
   return {
     ...selection,
     isRangeComplete:
-      selectionMode === "range" &&
-      (state.value as DatePickerRangeValue | undefined)?.end !== undefined,
+      selectionMode === "range" && (value as DatePickerRangeValue | undefined)?.end !== undefined,
     isUnavailable: isDateUnavailable(
-      { selectionMode, value: state.value, rangeStartReadOnly, monthRange, constraints },
+      { selectionMode, value, rangeStartReadOnly, monthRange, constraints },
       date,
     ),
     isRangeStartReadOnly: rangeStartReadOnly && selection.isRangeStart,
@@ -280,7 +291,7 @@ export const datePickerPrimitive = /*#__PURE__*/ (() =>
             const next = getNextSelectionValue(
               {
                 selectionMode: currentOptions.selectionMode,
-                value: state.value,
+                value: resolveDatePickerValue(state, currentOptions),
                 rangeStartReadOnly: currentOptions.rangeStartReadOnly,
               },
               date,

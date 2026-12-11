@@ -60,6 +60,7 @@ export {
 export {
   datePickerPrimitive,
   getDatePickerCellState,
+  resolveDatePickerValue,
   resolveDatePickerViewDate,
   type DatePickerCellSlotState,
   type DatePickerHeaderSlotState,
