@@ -1626,6 +1626,7 @@
         "@radix-ui/react-use-controllable-state": "^1.2.2",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.1.0",
+        "@seed-design/headless-core": "0.0.0",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
