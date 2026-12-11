@@ -6,7 +6,7 @@ import {
   maxSelectionCount,
   rangeDayCountAtLeast,
   rangeDayCountAtMost,
-} from "./constraints";
+} from "./index";
 import { useDatePicker } from "./useDatePicker";
 import type {
   DatePickerCell,
