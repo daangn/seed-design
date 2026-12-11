@@ -17,7 +17,7 @@ verified_at: "2026-12-11"
 ## 발생 근거와 적용 조건
 
 - 측정: `examples/lynx-spa`에 임시 화면과 rspeedy 설정을 두고 production build(`DEBUG=rspeedy`로 `.lynx/<entry>/main-thread.js` 확인)를 비교했다. core 없는 기준 48.7KB, 루트 shared import(lib) 66.0KB, `src/index.ts` shared import 50.2KB, `src/slider.ts` shared import 50.2KB, 속성 없는 import 66.1KB였다. 속성 없는 import는 background 번들에도 core 전체가 들어갔다(48.0KB → 66.3KB).
-- 기기: 당근 앱 alpha의 Lynx 렌더러로 iOS 시뮬레이터와 Android 에뮬레이터에서 같은 bundle을 열고 수평 드래그를 두 번 보냈다. shared import 변형은 모두 값이 터치 위치를 따라 바뀌고 session 생성 1회, commit 2회였다. 속성 없는 변형은 두 플랫폼 모두 `typeof createSliderDrag`가 `undefined`였다.
+- 기기: host 앱의 Lynx 렌더러로 iOS 시뮬레이터와 Android 에뮬레이터에서 같은 bundle을 열고 수평 드래그를 두 번 보냈다. shared import 변형은 모두 값이 터치 위치를 따라 바뀌고 session 생성 1회, commit 2회였다. 속성 없는 변형은 두 플랫폼 모두 `typeof createSliderDrag`가 `undefined`였다.
 - rstest: `createLynxRstestConfig`의 dual-thread render에서 `fireEvent.touchstart`·`touchmove`·`touchend`로 같은 결과를 재현했다. 테스트도 core `lib/`를 해석한다.
 - 적용 조건: `@lynx-js/react` catalog 버전과 core `package.json`의 `exports`가 `lib/index.js` 하나일 때다. core 빌드가 모듈을 보존하거나 하위 경로 export가 생기면 크기 항목을 다시 잰다.
 
