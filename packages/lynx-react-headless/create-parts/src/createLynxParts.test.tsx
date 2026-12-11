@@ -148,52 +148,27 @@ describe("createLynxParts", () => {
     expect(result.current.interaction.pressed).toBe(false);
   });
 
-  it("respects user-first and primitive-first press order", () => {
+  it("runs user bindtap before the press transition", () => {
     const order: string[] = [];
 
-    const primitiveFirstParts = createLynxParts(togglePrimitive, {
-      trigger: {
-        press: {
-          onPress: ({ api }) => {
-            order.push("primitive");
-            api.toggle();
-          },
-          order: "primitive-first",
-        },
-      },
-    });
-
-    const { result: userFirst } = renderHook(() => {
+    const { result } = renderHook(() => {
       const root = toggleParts.useRoot({
-        onPressedChange: () => order.push("primitive"),
+        onPressedChange: (pressed) => order.push(`primitive:${pressed}`),
       });
 
-      return toggleParts.usePart("trigger", root, {
-        bindtap: () => order.push("user"),
-      });
+      return {
+        root,
+        part: toggleParts.usePart("trigger", root, {
+          bindtap: () => order.push(`user:${root.instance.get().pressed}`),
+        }),
+      };
     });
 
     act(() => {
-      userFirst.current.props.bindtap(fakeEvent);
+      result.current.part.props.bindtap(fakeEvent);
     });
 
-    expect(order).toEqual(["user", "primitive"]);
-
-    order.length = 0;
-
-    const { result: primFirst } = renderHook(() => {
-      const root = primitiveFirstParts.useRoot({});
-
-      return primitiveFirstParts.usePart("trigger", root, {
-        bindtap: () => order.push("user"),
-      });
-    });
-
-    act(() => {
-      primFirst.current.props.bindtap(fakeEvent);
-    });
-
-    expect(order).toEqual(["primitive", "user"]);
+    expect(order).toEqual(["user:false", "primitive:true"]);
   });
 
   it("does not rerender a subscribe: false root on state transitions", () => {

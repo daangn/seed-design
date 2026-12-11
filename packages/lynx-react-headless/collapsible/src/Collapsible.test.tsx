@@ -117,7 +117,7 @@ describe("Collapsible", () => {
     expect(node(".content")).toHaveStyle({ height: "0px" });
   });
 
-  it("toggles before invoking the user's bindtap", () => {
+  it("invokes the user's bindtap before toggling", () => {
     const order: string[] = [];
 
     render(
@@ -127,7 +127,7 @@ describe("Collapsible", () => {
     );
 
     fireEvent.tap(node(".trigger"));
-    expect(order).toEqual(["toggle", "user"]);
+    expect(order).toEqual(["user", "toggle"]);
   });
 
   it("forwards native refs and merges user touch handlers", () => {

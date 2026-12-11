@@ -92,7 +92,7 @@ describe("QuantityPicker", () => {
     fireEvent.tap(increment());
     fireEvent.tap(decrement());
     expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
-    expect(calls).toEqual(["3", "increment-tap", "4", "increment-tap", "2", "decrement-tap"]);
+    expect(calls).toEqual(["increment-tap", "3", "increment-tap", "4", "decrement-tap", "2"]);
   });
 
   it("shows only the value the controlled parent passes back", () => {
@@ -126,7 +126,8 @@ describe("QuantityPicker", () => {
   });
 
   it("turns decrement into remove at min only when removable", () => {
-    const onRemove = rs.fn();
+    const calls: string[] = [];
+    const onRemove = rs.fn(() => calls.push("remove"));
     const onValueChange = rs.fn();
 
     const view = render(
@@ -135,6 +136,7 @@ describe("QuantityPicker", () => {
         max={5}
         removable
         removeAccessibilityLabel="상품 삭제"
+        calls={calls}
         onRemove={onRemove}
         onValueChange={onValueChange}
       />,
@@ -143,6 +145,7 @@ describe("QuantityPicker", () => {
     expect(decrement()).toHaveAttribute("accessibility-label", "상품 삭제");
     expect(decrement()).toHaveAttribute("accessibility-traits", "button");
     fireEvent.tap(decrement());
+    expect(calls).toEqual(["decrement-tap", "remove"]);
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(onValueChange).not.toHaveBeenCalled();
     expect(valueDisplay()).toHaveAttribute("accessibility-value", "1");

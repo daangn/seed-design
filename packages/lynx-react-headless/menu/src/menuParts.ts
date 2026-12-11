@@ -30,7 +30,6 @@ export const menuParts = createLynxParts(lynxMenuPrimitive, {
         api.toggle(details);
       },
       disabled: (state) => state.disabled,
-      order: "primitive-first",
       // The trigger has no pressed style, so touches must not re-render it.
       trackPressed: false,
     },

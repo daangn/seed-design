@@ -47,8 +47,8 @@ export interface UseSelectTriggerReturn {
 /**
  * @platform Lynx
  *
- * Trigger의 tap·눌림 상태·접근성·ref를 연결합니다. 탭하면 열림 상태를 `"trigger"` reason으로 바꾼 뒤 사용자
- * `bindtap`을 실행합니다. 열림 상태를 `accessibility-value`의 `"expanded"`·`"collapsed"`로 알리고
+ * Trigger의 tap·눌림 상태·접근성·ref를 연결합니다. 탭하면 사용자 `bindtap`을 먼저 실행한 뒤 열림 상태를
+ * `"trigger"` reason으로 바꿉니다. 열림 상태를 `accessibility-value`의 `"expanded"`·`"collapsed"`로 알리고
  * `accessibility-traits="button"`을 기본값으로 둡니다. Root가 `disabled`·`readOnly`이면 열지 않습니다.
  */
 export function useSelectTrigger(props: UseSelectTriggerProps = {}): UseSelectTriggerReturn {
@@ -73,8 +73,8 @@ export function useSelectTrigger(props: UseSelectTriggerProps = {}): UseSelectTr
     (event, instance) => {
       "background only";
       const details: SelectOpenChangeDetails = { reason: "trigger", event };
-      api.toggle(details);
       bindtap?.(event, instance);
+      api.toggle(details);
     },
     [api, bindtap],
   );

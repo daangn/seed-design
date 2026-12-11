@@ -26,7 +26,6 @@ export const quantityPickerParts = createLynxParts(quantityPickerPrimitive, {
         api.decrement();
       },
       disabled: blocked,
-      order: "primitive-first",
     },
     native: buttonNative,
   },
@@ -36,7 +35,6 @@ export const quantityPickerParts = createLynxParts(quantityPickerPrimitive, {
         api.increment();
       },
       disabled: blocked,
-      order: "primitive-first",
     },
     native: buttonNative,
   },

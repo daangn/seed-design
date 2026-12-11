@@ -14,7 +14,6 @@ export const segmentedControlParts = createLynxParts(segmentedControlPrimitive, 
       onPress: ({ api, key }) => {
         api.select(key);
       },
-      order: "primitive-first",
     },
   },
 });
