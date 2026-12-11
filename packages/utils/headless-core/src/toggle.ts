@@ -29,14 +29,15 @@ const slotState = (
 });
 
 /** @internal */
-export const togglePrimitive = primitive<TogglePrimitiveOptions>("toggle")
-  .use(createToggle("pressed", { locked: (options) => options.disabled ?? false }))
-  .define({
-    api: ({ pressed }) => ({
-      /** Programmatic path. Ignores `disabled`. */
-      setPressed: pressed.set,
-      /** User input path. No-op while `disabled`. */
-      toggle: pressed.toggle,
-    }),
-    slots: { root: slotState },
-  });
+export const togglePrimitive = /*#__PURE__*/ (() =>
+  primitive<TogglePrimitiveOptions>("toggle")
+    .use(createToggle("pressed", { locked: (options) => options.disabled ?? false }))
+    .define({
+      api: ({ pressed }) => ({
+        /** Programmatic path. Ignores `disabled`. */
+        setPressed: pressed.set,
+        /** User input path. No-op while `disabled`. */
+        toggle: pressed.toggle,
+      }),
+      slots: { root: slotState },
+    }))();

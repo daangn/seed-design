@@ -146,43 +146,44 @@ const paginationRootSlot = (
 };
 
 /** @internal */
-export const paginationPrimitive = primitive<PaginationPrimitiveOptions>("pagination")
-  .use(createValue("page", { fallback: 1 }))
-  .define({
-    api: ({ page }, { options }) => {
-      const changePage = (
-        nextPage: number,
-        reason: Exclude<PaginationChangeReason, "constraint">,
-      ) => {
-        const currentOptions = options();
-        if (currentOptions.disabled) return false;
-        assertSafeInteger(nextPage, "Pagination", "page");
-        const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
-        const constrainedPage = clampPaginationPage(nextPage, currentOptions.totalPages);
-        if (constrainedPage === currentPage) return false;
-        return page.set(constrainedPage, { reason, previousPage: currentPage });
-      };
+export const paginationPrimitive = /*#__PURE__*/ (() =>
+  primitive<PaginationPrimitiveOptions>("pagination")
+    .use(createValue("page", { fallback: 1 }))
+    .define({
+      api: ({ page }, { options }) => {
+        const changePage = (
+          nextPage: number,
+          reason: Exclude<PaginationChangeReason, "constraint">,
+        ) => {
+          const currentOptions = options();
+          if (currentOptions.disabled) return false;
+          assertSafeInteger(nextPage, "Pagination", "page");
+          const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
+          const constrainedPage = clampPaginationPage(nextPage, currentOptions.totalPages);
+          if (constrainedPage === currentPage) return false;
+          return page.set(constrainedPage, { reason, previousPage: currentPage });
+        };
 
-      return {
-        /** Programmatic path used by constraint effects. */
-        setPage: page.set,
-        goToPage: (nextPage: number) => changePage(nextPage, "page-item"),
-        goToPreviousPage: () => {
-          const currentOptions = options();
-          const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
-          if (currentPage <= 1) return false;
-          return changePage(currentPage - 1, "previous");
-        },
-        goToNextPage: () => {
-          const currentOptions = options();
-          const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
-          if (currentPage >= currentOptions.totalPages) return false;
-          return changePage(currentPage + 1, "next");
-        },
-      };
-    },
-    slots: { root: paginationRootSlot },
-  });
+        return {
+          /** Programmatic path used by constraint effects. */
+          setPage: page.set,
+          goToPage: (nextPage: number) => changePage(nextPage, "page-item"),
+          goToPreviousPage: () => {
+            const currentOptions = options();
+            const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
+            if (currentPage <= 1) return false;
+            return changePage(currentPage - 1, "previous");
+          },
+          goToNextPage: () => {
+            const currentOptions = options();
+            const currentPage = clampPaginationPage(page.get(), currentOptions.totalPages);
+            if (currentPage >= currentOptions.totalPages) return false;
+            return changePage(currentPage + 1, "next");
+          },
+        };
+      },
+      slots: { root: paginationRootSlot },
+    }))();
 
 const DEFAULT_TABLE_PAGINATION_VALUE: TablePaginationValue = { page: 1, pageSize: 10 };
 
@@ -281,53 +282,52 @@ function resolveTablePaginationState(
 }
 
 /** @internal */
-export const tablePaginationPrimitive = primitive<TablePaginationPrimitiveOptions>(
-  "table-pagination",
-)
-  .use(createValue("value", { fallback: DEFAULT_TABLE_PAGINATION_VALUE }))
-  .define({
-    api: ({ value }, { options }) => {
-      const changePage = (nextPage: number, reason: "previous" | "next" | "page-range") => {
-        const currentOptions = options();
-        if (currentOptions.disabled) return false;
-        assertSafeInteger(nextPage, "TablePagination", "page");
-        const current = resolveTablePaginationState(value.get(), currentOptions);
-        const constrainedPage = clampTablePaginationPage(nextPage, current.totalPages);
-        if (constrainedPage === current.page) return false;
-
-        return value.set(
-          { page: constrainedPage, pageSize: current.pageSize },
-          { reason, previousValue: current.value },
-        );
-      };
-
-      return {
-        /** Programmatic path used by constraint effects. */
-        setValue: value.set,
-        goToPage: (nextPage: number) => changePage(nextPage, "page-range"),
-        setPageSize: (nextPageSize: number) => {
+export const tablePaginationPrimitive = /*#__PURE__*/ (() =>
+  primitive<TablePaginationPrimitiveOptions>("table-pagination")
+    .use(createValue("value", { fallback: DEFAULT_TABLE_PAGINATION_VALUE }))
+    .define({
+      api: ({ value }, { options }) => {
+        const changePage = (nextPage: number, reason: "previous" | "next" | "page-range") => {
           const currentOptions = options();
           if (currentOptions.disabled) return false;
-          assertPositiveInteger(nextPageSize, "TablePagination", "pageSize");
+          assertSafeInteger(nextPage, "TablePagination", "page");
           const current = resolveTablePaginationState(value.get(), currentOptions);
-          if (nextPageSize === current.pageSize) return false;
+          const constrainedPage = clampTablePaginationPage(nextPage, current.totalPages);
+          if (constrainedPage === current.page) return false;
 
           return value.set(
-            { page: 1, pageSize: nextPageSize },
-            { reason: "page-size", previousValue: current.value },
+            { page: constrainedPage, pageSize: current.pageSize },
+            { reason, previousValue: current.value },
           );
-        },
-        goToPreviousPage: () => {
-          const current = resolveTablePaginationState(value.get(), options());
-          if (!current.hasPreviousPage) return false;
-          return changePage(current.page - 1, "previous");
-        },
-        goToNextPage: () => {
-          const current = resolveTablePaginationState(value.get(), options());
-          if (!current.hasNextPage) return false;
-          return changePage(current.page + 1, "next");
-        },
-      };
-    },
-    slots: { root: (state, options) => resolveTablePaginationState(state.value, options) },
-  });
+        };
+
+        return {
+          /** Programmatic path used by constraint effects. */
+          setValue: value.set,
+          goToPage: (nextPage: number) => changePage(nextPage, "page-range"),
+          setPageSize: (nextPageSize: number) => {
+            const currentOptions = options();
+            if (currentOptions.disabled) return false;
+            assertPositiveInteger(nextPageSize, "TablePagination", "pageSize");
+            const current = resolveTablePaginationState(value.get(), currentOptions);
+            if (nextPageSize === current.pageSize) return false;
+
+            return value.set(
+              { page: 1, pageSize: nextPageSize },
+              { reason: "page-size", previousValue: current.value },
+            );
+          },
+          goToPreviousPage: () => {
+            const current = resolveTablePaginationState(value.get(), options());
+            if (!current.hasPreviousPage) return false;
+            return changePage(current.page - 1, "previous");
+          },
+          goToNextPage: () => {
+            const current = resolveTablePaginationState(value.get(), options());
+            if (!current.hasNextPage) return false;
+            return changePage(current.page + 1, "next");
+          },
+        };
+      },
+      slots: { root: (state, options) => resolveTablePaginationState(state.value, options) },
+    }))();

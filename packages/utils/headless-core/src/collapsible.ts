@@ -29,14 +29,15 @@ const slotState = (
 });
 
 /** @internal */
-export const collapsiblePrimitive = primitive<CollapsiblePrimitiveOptions>("collapsible")
-  .use(createToggle("open", { locked: (options) => options.disabled ?? false }))
-  .define({
-    api: ({ open }) => ({
-      /** Programmatic path. Ignores `disabled`. */
-      setOpen: open.set,
-      /** User input path. No-op while `disabled`. */
-      toggle: open.toggle,
-    }),
-    slots: { root: slotState, trigger: slotState, content: slotState },
-  });
+export const collapsiblePrimitive = /*#__PURE__*/ (() =>
+  primitive<CollapsiblePrimitiveOptions>("collapsible")
+    .use(createToggle("open", { locked: (options) => options.disabled ?? false }))
+    .define({
+      api: ({ open }) => ({
+        /** Programmatic path. Ignores `disabled`. */
+        setOpen: open.set,
+        /** User input path. No-op while `disabled`. */
+        toggle: open.toggle,
+      }),
+      slots: { root: slotState, trigger: slotState, content: slotState },
+    }))();
