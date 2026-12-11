@@ -98,7 +98,12 @@ export const popoverScenarios = defineScenarios<
       steps: [
         { press: "trigger" },
         { advance: POPOVER_EXIT_MS },
-        { expect: { slots: { content: { open: false, mounted: false } } } },
+        {
+          expect: {
+            calls: [["onOpenChange", false]],
+            slots: { content: { open: false, mounted: false } },
+          },
+        },
       ],
     },
     {

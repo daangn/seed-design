@@ -96,7 +96,7 @@ export const radioGroupScenarios = defineScenarios<
     {
       name: "exposes invalid on the root",
       props: { invalid: true },
-      steps: [{ expect: { slots: { root: { invalid: true } } } }],
+      steps: [{ expect: { calls: [], slots: { root: { invalid: true } } } }],
     },
   ],
 });

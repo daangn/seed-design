@@ -63,7 +63,7 @@ export const checkboxScenarios = defineScenarios<
           },
         },
         { setProps: { checked: false, indeterminate: false } },
-        { expect: { slots: { root: { checked: false, indeterminate: false } } } },
+        { expect: { calls: [], slots: { root: { checked: false, indeterminate: false } } } },
       ],
     },
     {
@@ -79,7 +79,7 @@ export const checkboxScenarios = defineScenarios<
       name: "stays disabled inside a disabled Field when disabled={false}",
       props: { disabled: false, field: { disabled: true } },
       skip: { react: REACT_FIELD },
-      steps: [{ expect: { slots: { root: { disabled: true } } } }],
+      steps: [{ expect: { calls: [], slots: { root: { disabled: true } } } }],
     },
   ],
 });
