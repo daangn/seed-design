@@ -1,12 +1,13 @@
 import "@testing-library/jest-dom";
-import { fireEvent, render } from "@lynx-js/react/testing-library";
+import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { MainThread } from "@lynx-js/types";
 import * as React from "@lynx-js/react";
 import * as actualReactLynx from "@lynx-js/react" with { rstest: "importActual" };
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
 
 import type { LynxIconElementProps } from "../../types";
-import { DatePicker } from "./index";
+import { DatePicker, maxSelectionCount } from "./index";
 
 const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => {
   const { className, style, ...rest } = props;
@@ -41,7 +42,10 @@ function renderWheel({ rootProps, columns }: DatePicker.WheelRenderProps) {
   );
 }
 
-function TestDatePicker(props: Partial<DatePicker.RootProps>) {
+function TestDatePicker({
+  wheel = renderWheel,
+  ...props
+}: Partial<DatePicker.RootProps> & { wheel?: typeof renderWheel }) {
   return (
     <DatePicker.Root
       visibleRange="month"
@@ -54,7 +58,7 @@ function TestDatePicker(props: Partial<DatePicker.RootProps>) {
         rightIcon={<MockIcon />}
         headerIcon={<MockIcon />}
       />
-      <DatePicker.Wheel>{renderWheel}</DatePicker.Wheel>
+      <DatePicker.Wheel>{wheel}</DatePicker.Wheel>
       <DatePicker.Calendar />
     </DatePicker.Root>
   );
@@ -183,6 +187,51 @@ describe("DatePicker", () => {
     expect(getCells(container)[14]?.querySelector(".price")).toBeTruthy();
   });
 
+  it("다른 날짜를 선택해 maxSelectionCount에 도달하면 나머지 날짜를 선택할 수 없게 표시한다", () => {
+    const { container } = render(
+      <TestDatePicker selectionMode="multiple" constraints={[maxSelectionCount(1)]} />,
+    );
+
+    expect(getCells(container)[11]).toHaveAttribute("accessibility-traits", "button");
+
+    fireEvent.tap(getCells(container)[9]!);
+
+    expect(getCells(container)[9]).toHaveAttribute("accessibility-traits", "selected");
+    expect(getCells(container)[11]).toHaveAttribute("accessibility-traits", "disabled");
+  });
+
+  it("선택한 뒤 disabled로 바꾸면 모든 날짜를 비활성으로 표시한다", () => {
+    const { container, rerender } = render(<TestDatePicker />);
+
+    fireEvent.tap(getCells(container)[14]!);
+    rerender(<TestDatePicker disabled />);
+
+    expect(getCells(container)[14]).toHaveAttribute("accessibility-traits", "disabled");
+    expect(getCells(container)[15]).toHaveAttribute("accessibility-traits", "disabled");
+  });
+
+  it("Wheel 열을 돌리면 열 값을 바꾸고 닫을 때 고른 월을 표시한다", () => {
+    let columns: readonly DatePicker.WheelColumn[] = [];
+
+    const { container } = render(
+      <TestDatePicker
+        wheel={(props) => {
+          columns = props.columns;
+          return renderWheel(props);
+        }}
+      />,
+    );
+
+    fireEvent.tap(getByLabel(container, "2026년 7월"));
+    expect(columns.map((column) => column.value)).toEqual(["2026", "7"]);
+
+    act(() => columns[1]!.onValueChange("9"));
+    expect(columns.map((column) => column.value)).toEqual(["2026", "9"]);
+
+    fireEvent.tap(getByLabel(container, "2026년 7월"));
+    expect(getByLabel(container, "2026년 9월")).toHaveClass("seed-date-picker__headerLabel");
+  });
+
   it("disabled면 날짜를 탭해도 선택하지 않는다", () => {
     const onValueChange = rs.fn();
     const { container } = render(<TestDatePicker disabled onValueChange={onValueChange} />);
@@ -191,5 +240,133 @@ describe("DatePicker", () => {
 
     expect(onValueChange).not.toHaveBeenCalled();
     expect(getCells(container)[14]).toHaveAttribute("accessibility-traits", "disabled");
+  });
+});
+
+describe("DatePicker render scenarios", () => {
+  function renderDualThread(ui: Parameters<typeof render>[0]) {
+    return render(ui, { enableMainThread: true, enableBackgroundThread: true });
+  }
+
+  function tapDay(container: HTMLElement, day: number) {
+    fireEvent.tap(getCells(container)[day - 1]!);
+  }
+
+  function isSelected(container: HTMLElement, day: number) {
+    return getCells(container)[day - 1]?.getAttribute("accessibility-traits") === "selected";
+  }
+
+  it("uncontrolled single 선택·이동·Wheel", async () => {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(<TestDatePicker />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => view.rerender(<TestDatePicker />), "rerender");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 15), "select date");
+    expect(isSelected(view.container, 15)).toBe(true);
+
+    await expectRenderSnapshot(() => tapDay(view.container, 20), "change selection");
+    expect(isSelected(view.container, 15)).toBe(false);
+    expect(isSelected(view.container, 20)).toBe(true);
+
+    await expectRenderSnapshot(
+      () => fireEvent.tap(getByLabel(view.container, "다음 달")),
+      "next month",
+    );
+
+    expect(getByLabel(view.container, "2026년 8월")).toBeTruthy();
+
+    await expectRenderSnapshot(
+      () => fireEvent.tap(getByLabel(view.container, "2026년 8월")),
+      "open wheel",
+    );
+
+    expect(view.container.querySelector(".test-wheel")).toBeTruthy();
+
+    await expectRenderSnapshot(
+      () => fireEvent.tap(getByLabel(view.container, "2026년 8월")),
+      "close wheel",
+    );
+
+    expect(view.container.querySelector(".test-wheel")).toBe(null);
+  });
+
+  it("range 선택", async () => {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(<TestDatePicker selectionMode="range" />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 10), "select start");
+    await expectRenderSnapshot(() => tapDay(view.container, 12), "select end");
+
+    expect(
+      getCells(view.container)[10]?.querySelector(".seed-date-picker-cell__rangeBackground"),
+    ).toHaveClass("seed-date-picker-cell__rangeBackground--rangeBackground_full");
+  });
+
+  it("multiple 선택", async () => {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(<TestDatePicker selectionMode="multiple" />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 10), "select first");
+    await expectRenderSnapshot(() => tapDay(view.container, 12), "select second");
+    await expectRenderSnapshot(() => tapDay(view.container, 10), "deselect first");
+
+    expect(isSelected(view.container, 10)).toBe(false);
+    expect(isSelected(view.container, 12)).toBe(true);
+  });
+
+  it("multiple 선택이 maxSelectionCount에 도달", async () => {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(
+        <TestDatePicker selectionMode="multiple" constraints={[maxSelectionCount(1)]} />,
+      );
+    }, "mount");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 10), "reach limit");
+    expect(getCells(view.container)[11]).toHaveAttribute("accessibility-traits", "disabled");
+  });
+
+  it("controlled 선택", async () => {
+    function ControlledDatePicker() {
+      const [value, setValue] = React.useState<DatePicker.RootProps["value"]>(undefined);
+
+      return (
+        <TestDatePicker
+          value={value}
+          onValueChange={(next: DatePicker.RootProps["value"]) => setValue(next)}
+        />
+      );
+    }
+
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(<ControlledDatePicker />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 15), "select date");
+    expect(isSelected(view.container, 15)).toBe(true);
+  });
+
+  it("disabled 상태의 탭", async () => {
+    let view!: ReturnType<typeof render>;
+
+    await expectRenderSnapshot(() => {
+      view = renderDualThread(<TestDatePicker disabled />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => tapDay(view.container, 15), "tap disabled date");
+    expect(isSelected(view.container, 15)).toBe(false);
   });
 });
