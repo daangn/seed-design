@@ -156,10 +156,12 @@ function isAcceptedType(file: NativeFile, accept?: string | string[]): boolean {
   return patterns.some((pattern) => {
     if (pattern.startsWith(".")) return fileName.endsWith(pattern);
     if (pattern.endsWith("/*")) return fileType.startsWith(pattern.slice(0, -1));
+
     if (pattern.includes("*")) {
       const [type] = pattern.split("/");
       return fileType.startsWith(`${type}/`);
     }
+
     return fileType === pattern;
   });
 }
@@ -179,6 +181,7 @@ const IMAGE_EXTENSIONS = [
 function getAcceptType(accept?: string | string[]): FileAcceptType {
   if (!accept) return undefined;
   const patterns = parseAccept(accept);
+
   return patterns.length > 0 &&
     patterns.every((pattern) => pattern.startsWith("image/") || IMAGE_EXTENSIONS.includes(pattern))
     ? "image"
@@ -210,16 +213,20 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     onSelectFiles,
     onSelectError,
   } = props;
+
   const maxFiles = Math.max(1, maxFilesProp);
+
   const [acceptedFileEntries, setAcceptedFileEntries] = useControllableState<FileEntry[]>({
     value,
     defaultValue: defaultAcceptedFileEntries ?? [],
     onChange: onAcceptedFileEntriesChange,
   });
+
   const acceptedFileEntriesStore = useValueStore(acceptedFileEntries);
   const entries = acceptedFileEntries ?? [];
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
+
   const options = {
     disabled,
     readOnly,
@@ -233,11 +240,13 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     onFileAccept,
     onFileReject,
   };
+
   const optionsRef = useRef(options);
   optionsRef.current = options;
   const idCounterRef = useRef(0);
   const pickerRequestRef = useRef(0);
   const mountedRef = useRef(true);
+
   useEffect(() => {
     return () => {
       mountedRef.current = false;
@@ -261,6 +270,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
   const updateFileEntryStatus = useCallback(
     (id: string, details: FileStatusDetails) => {
       "background only";
+
       commit(
         entriesRef.current.map((entry) => (entry.id === id ? { ...entry, ...details } : entry)),
       );
@@ -276,11 +286,14 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
 
       const accepted: FileEntry[] = [];
       const rejected: FileRejection[] = [];
+
       for (const file of files) {
         const errors: FileError[] = [];
+
         if (entriesRef.current.length + accepted.length >= current.maxFiles) {
           errors.push("TOO_MANY_FILES");
         }
+
         if (!isAcceptedType(file, current.accept)) errors.push("INVALID_TYPE");
         if (file.size > current.maxFileSize) errors.push("FILE_TOO_LARGE");
         if (file.size < current.minFileSize) errors.push("FILE_TOO_SMALL");
@@ -303,6 +316,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
         commit(current.maxFiles > 1 ? [...entriesRef.current, ...accepted] : acceptedForCallback);
         current.onFileAccept?.(acceptedForCallback, { updateFileEntryStatus });
       }
+
       if (rejected.length > 0) current.onFileReject?.(rejected);
     },
     [commit, updateFileEntryStatus],
@@ -311,14 +325,17 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
   const openFilePicker = useCallback(() => {
     "background only";
     const current = optionsRef.current;
+
     if (current.disabled || current.readOnly || entriesRef.current.length >= current.maxFiles) {
       return;
     }
+
     const picker = current.onSelectFiles;
     if (!picker) return;
 
     const requestId = ++pickerRequestRef.current;
     let result: NativeFile[] | Promise<NativeFile[]>;
+
     try {
       result = picker();
     } catch (error) {
@@ -359,6 +376,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       "background only";
       if (optionsRef.current.disabled || optionsRef.current.readOnly) return;
       const current = entriesRef.current;
+
       if (
         fromIndex < 0 ||
         toIndex < 0 ||
@@ -368,6 +386,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       ) {
         return;
       }
+
       const next = [...current];
       const [entry] = next.splice(fromIndex, 1);
       next.splice(toIndex, 0, entry);

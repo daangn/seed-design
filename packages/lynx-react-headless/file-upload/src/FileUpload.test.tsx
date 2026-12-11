@@ -37,7 +37,7 @@ async function flush() {
   });
 }
 
-// `dependencies`는 읽지 않지만 props로 받아 Root 상태가 바뀌면 목록과 같은 commit에서 다시 렌더링되게 한다.
+// `dependencies` is unused but taken as a prop so Root state changes re-render items in the list's commit.
 const Item = memo(function Item({
   fileEntry,
 }: {
@@ -45,6 +45,7 @@ const Item = memo(function Item({
   dependencies: FileUploadDependencies;
 }) {
   const item = useFileUploadItem(fileEntry);
+
   return (
     <FileUploadItemProvider value={item}>
       <view className={`item item-${fileEntry.id}`}>
@@ -62,12 +63,14 @@ const Item = memo(function Item({
 
 function Upload(props: UseFileUploadProps & { onApi?: (api: UseFileUploadContext) => void }) {
   const { onApi, ...rootProps } = props;
+
   return (
     <FileUpload.Root className="root" {...rootProps}>
       <FileUpload.Trigger className="trigger" accessibility-label="파일 선택" />
       <FileUpload.Context>
         {(api) => {
           onApi?.(api);
+
           return api.acceptedFileEntries.map((current) => (
             <Item key={current.id} fileEntry={current} dependencies={api.dependencies} />
           ));
@@ -85,6 +88,7 @@ describe("FileUpload picker", () => {
   it("adds validated files from an async picker and reports rejections", async () => {
     const onFileAccept = rs.fn();
     const onFileReject = rs.fn();
+
     render(
       <Upload
         maxFiles={3}
@@ -114,10 +118,12 @@ describe("FileUpload picker", () => {
     await flush();
 
     expect(names()).toEqual(["kept.txt", "a.txt", "photo.png"]);
+
     expect(onFileAccept.mock.calls[0][0].map((e: FileEntry) => [e.file.name, e.status])).toEqual([
       ["a.txt", "pending"],
       ["photo.png", "pending"],
     ]);
+
     expect(
       onFileReject.mock.calls[0][0].map((r: { file: NativeFile; errors: string[] }) => [
         r.file.name,
@@ -130,12 +136,14 @@ describe("FileUpload picker", () => {
       ["bad.txt", ["TOO_MANY_FILES", "CUSTOM"]],
       ["overflow.txt", ["TOO_MANY_FILES"]],
     ]);
+
     expect(element(".trigger")).toHaveAttribute("accessibility-traits", "disabled");
     expect(element(".root")).toHaveAttribute("data-disabled", "true");
   });
 
   it("keeps entries when the picker throws, rejects, or is cancelled", async () => {
     const onSelectError = rs.fn();
+
     const results: Array<() => NativeFile[] | Promise<NativeFile[]>> = [
       () => {
         throw new Error("sync");
@@ -143,6 +151,7 @@ describe("FileUpload picker", () => {
       () => Promise.reject(new Error("async")),
       () => [],
     ];
+
     render(
       <Upload
         maxFiles={3}
@@ -161,12 +170,14 @@ describe("FileUpload picker", () => {
       "sync",
       "async",
     ]);
+
     expect(names()).toEqual(["kept.txt"]);
   });
 
   it("ignores a stale request and results that arrive after unmount", async () => {
     const pending: Array<PromiseWithResolvers<NativeFile[]>> = [];
     const onSelectError = rs.fn();
+
     const { unmount } = render(
       <Upload
         maxFiles={3}
@@ -196,6 +207,7 @@ describe("FileUpload picker", () => {
   it("clamps maxFiles to 1 and replaces the entry in single mode", () => {
     let api: UseFileUploadContext | undefined;
     const onFileReject = rs.fn();
+
     render(
       <Upload
         maxFiles={0}
@@ -270,6 +282,7 @@ describe("FileUpload guards", () => {
 
   it("updates status regardless of disabled and readOnly", () => {
     let api: UseFileUploadContext | undefined;
+
     render(
       <Upload
         disabled
@@ -288,6 +301,7 @@ describe("FileUpload guards", () => {
 
   it("blocks remove and clear only when readOnly", () => {
     let api: UseFileUploadContext | undefined;
+
     const { rerender } = render(
       <Upload
         readOnly
@@ -314,6 +328,7 @@ describe("FileUpload guards", () => {
         }}
       />,
     );
+
     fireEvent.tap(element(".remove-a"));
     expect(names()).toEqual(["b.txt", "c.txt"]);
     act(() => api?.clearFileEntries());
@@ -323,6 +338,7 @@ describe("FileUpload guards", () => {
   it("reorders only valid, distinct indices while editable", () => {
     let api: UseFileUploadContext | undefined;
     const onChange = rs.fn();
+
     const props = {
       maxFiles: 3,
       defaultAcceptedFileEntries: entries(),
@@ -331,16 +347,19 @@ describe("FileUpload guards", () => {
         api = value;
       },
     };
+
     const { rerender } = render(<Upload {...props} disabled />);
     act(() => api?.reorderFileEntry(0, 2));
     rerender(<Upload {...props} readOnly />);
     act(() => api?.reorderFileEntry(0, 2));
     rerender(<Upload {...props} />);
+
     act(() => {
       api?.reorderFileEntry(1, 1);
       api?.reorderFileEntry(-1, 0);
       api?.reorderFileEntry(0, 3);
     });
+
     expect(onChange).not.toHaveBeenCalled();
 
     act(() => api?.reorderFileEntry(0, 2));
@@ -383,19 +402,22 @@ describe("useFileUploadContext", () => {
       useFileUploadContext();
       return null;
     }
+
     function Optional() {
       return (
         <text className="optional">{useFileUploadContext({ strict: false }) ? "y" : "n"}</text>
       );
     }
+
     expect(() => render(<Strict />)).toThrow();
     render(<Optional />);
     expect(element(".optional")).toHaveTextContent("n");
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
-// 항목 수를 바꿔 같은 상호작용을 재면 항목 수에 비례하는 렌더·commit이 스냅숏 차이로 드러난다.
+// Snapshot render and commit counts. Renders on both threads like a device; mount includes hydration.
+// Repeating the interactions with a different item count exposes per-item renders and commits as a
+// snapshot difference.
 describe("FileUpload render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -407,15 +429,18 @@ describe("FileUpload render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("list interactions with %i files", async (count) => {
     let api: UseFileUploadContext | undefined;
     const defaults = initialEntries(count);
+
     const props: UseFileUploadProps & { onApi: (value: UseFileUploadContext) => void } = {
       maxFiles: count + 2,
       defaultAcceptedFileEntries: defaults,
@@ -424,6 +449,7 @@ describe("FileUpload render scenarios", () => {
         api = value;
       },
     };
+
     const view = await mount(<Upload {...props} />);
     await expectRenderSnapshot(() => view.rerender(<Upload {...props} />), "rerender");
 
@@ -435,6 +461,7 @@ describe("FileUpload render scenarios", () => {
       () => api?.updateFileEntryStatus("item-0", { status: "error" }),
       "update status",
     );
+
     expect(element(".item-item-0 .backdrop")).toHaveTextContent("error");
 
     await expectRenderSnapshot(() => api?.reorderFileEntry(0, 1), "reorder");
@@ -449,6 +476,7 @@ describe("FileUpload render scenarios", () => {
 
   it("disabled and readOnly", async () => {
     const onSelectFiles = rs.fn(() => [file("added.txt")]);
+
     await mount(
       <Upload
         disabled
@@ -458,11 +486,14 @@ describe("FileUpload render scenarios", () => {
         onSelectFiles={onSelectFiles}
       />,
     );
+
     await expectRenderSnapshot(() => fireEvent.tap(element(".trigger")), "tap trigger disabled");
+
     await expectRenderSnapshot(
       () => fireEvent.tap(element(".remove-item-0")),
       "tap remove readOnly",
     );
+
     expect(onSelectFiles).not.toHaveBeenCalled();
     expect(names()).toHaveLength(3);
   });

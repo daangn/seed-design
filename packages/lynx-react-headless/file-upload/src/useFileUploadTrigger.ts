@@ -5,6 +5,7 @@ import { useFileUploadDependencies } from "./useFileUploadContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TriggerAccessibilityProps = Pick<ViewProps, "accessibility-element" | "accessibility-traits">;
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -53,8 +54,10 @@ export function useFileUploadTrigger(
     "accessibility-element": accessibilityElement = true,
     "accessibility-traits": accessibilityTraitsProp,
   } = props;
+
   const { triggerDisabled: disabled, openFilePicker } = useFileUploadDependencies();
   const accessibilityTraits = accessibilityTraitsProp ?? (disabled ? "disabled" : "button");
+
   const {
     pressed,
     bindtap: handleTap,

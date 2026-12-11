@@ -52,6 +52,7 @@ export const FileUploadRoot = React.forwardRef<NodesRef, FileUploadRootProps>((p
     onSelectError,
     ...nativeProps
   } = props;
+
   const api = useFileUpload({
     acceptedFileEntries,
     defaultAcceptedFileEntries,
@@ -79,6 +80,7 @@ export const FileUploadRoot = React.forwardRef<NodesRef, FileUploadRootProps>((p
     </FileUploadProvider>
   );
 });
+
 FileUploadRoot.displayName = "FileUploadRoot";
 
 export interface FileUploadTriggerProps
@@ -102,6 +104,7 @@ export const FileUploadTrigger = React.forwardRef<NodesRef, FileUploadTriggerPro
       bindtouchcancel,
       ...nativeProps
     } = props;
+
     const { triggerProps } = useFileUploadTrigger({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
@@ -109,6 +112,7 @@ export const FileUploadTrigger = React.forwardRef<NodesRef, FileUploadTriggerPro
       "main-thread:bindtouchend": mainThreadBindtouchend,
       "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     });
+
     const {
       bindtouchstart: pressStart,
       bindtouchend: pressEnd,
@@ -138,6 +142,7 @@ export const FileUploadTrigger = React.forwardRef<NodesRef, FileUploadTriggerPro
     );
   },
 );
+
 FileUploadTrigger.displayName = "FileUploadTrigger";
 
 export interface FileUploadItemNameProps extends TextProps {}
@@ -155,6 +160,7 @@ export const FileUploadItemName = React.forwardRef<NodesRef, FileUploadItemNameP
     );
   },
 );
+
 FileUploadItemName.displayName = "FileUploadItemName";
 
 export interface FileUploadItemSizeProps extends TextProps {
@@ -178,6 +184,7 @@ export const FileUploadItemSize = React.forwardRef<NodesRef, FileUploadItemSizeP
     );
   },
 );
+
 FileUploadItemSize.displayName = "FileUploadItemSize";
 
 export interface FileUploadItemImageProps extends ImageProps {}
@@ -204,6 +211,7 @@ export const FileUploadItemImage = React.forwardRef<NodesRef, FileUploadItemImag
     );
   },
 );
+
 FileUploadItemImage.displayName = "FileUploadItemImage";
 
 export interface FileUploadItemBackdropProps extends Omit<ViewProps, "children"> {
@@ -226,6 +234,7 @@ export const FileUploadItemBackdrop = React.forwardRef<NodesRef, FileUploadItemB
     );
   },
 );
+
 FileUploadItemBackdrop.displayName = "FileUploadItemBackdrop";
 
 export interface FileUploadItemRemoveButtonProps extends ViewProps {}
@@ -250,8 +259,10 @@ export const FileUploadItemRemoveButton = React.forwardRef<
     bindtouchcancel,
     ...nativeProps
   } = props;
+
   const { id } = useFileUploadItemContext();
   const { readOnly, removeFileEntry } = useFileUploadDependencies();
+
   const {
     pressed: _pressed,
     bindtouchstart: pressStart,
@@ -294,6 +305,7 @@ export const FileUploadItemRemoveButton = React.forwardRef<
     </view>
   );
 });
+
 FileUploadItemRemoveButton.displayName = "FileUploadItemRemoveButton";
 
 export interface FileUploadContextProps {
