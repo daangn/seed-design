@@ -9,6 +9,7 @@
 - 정적 import가 기본이다. lazy loading, plugin 경계, 런타임 선택이 필요할 때만 동적 import를 쓴다.
 - export한 선언과 그 멤버의 JSDoc(`/** */`)은 한국어로 쓴다. 문서 사이트 prop 표가 JSDoc을 그대로 읽는다. 일반 주석(`//`, `/* */`)과 그 밖의 JSDoc은 영어로 쓴다.
 - 패키지 entry에서 사용자에게 제공하지 않는 export에는 `@internal`을 붙이고 JSDoc을 영어로 쓴다. 공개 타입이 상속하거나 참조하는 선언은 사용자에게 보이므로 `@internal`을 붙이지 않는다.
+- styled 패키지에만 필요한 헤드리스 경로(`subscribe: false`, selector, source처럼 공개 API로 얻을 수 없는 구독 제어)는 헤드리스에 `@internal` export로 둔다. 공개 API는 사용자가 직접 조합할 때 필요한 것만 늘린다. `subscribe: false`로 도는 공개 Root가 있으면 styled는 상태를 구독하는 `useX` 훅 대신 그 Root를 쓴다.
 - 루트 `vite.config.ts`의 headless-core lint override 경로에서는 `seed/korean-jsdoc`과 `seed/no-korean-comment`가 위 두 규칙을 막는다. `@internal`이 필요한지는 lint가 판정하지 않는다.
 - 주석은 코드만 보고 놓치기 쉬운 불변 조건과 외부 제약(워크어라운드 포함)에만 남긴다. 런타임에 확인할 수 있는 불변 조건이면 assert를 우선한다.
 - 변경 사항이나 경위를 설명하는 주석은 쓰지 않는다 → 변경 이유와 배경은 커밋 메시지와 PR 본문에 쓰고, 주석과 문서는 코드의 최종 형태만 설명한다.
