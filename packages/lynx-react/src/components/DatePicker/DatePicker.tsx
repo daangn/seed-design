@@ -11,13 +11,17 @@ import {
 } from "@seed-design/lynx-css/recipes/date-picker-cell";
 import { datePicker as vars } from "@seed-design/lynx-css/vars/component";
 import {
-  useDatePicker,
+  useDatePickerRoot,
+  useDatePickerSelection,
+  useDatePickerWheelValue,
   type DatePickerActions,
   type DatePickerCell,
   type DatePickerCellState,
   type DatePickerRangeValue,
+  type DatePickerSource,
   type DatePickerVisibleRange,
   type UseDatePickerProps,
+  type UseDatePickerReturn,
 } from "@seed-design/lynx-react-date-picker";
 import {
   PopoverAnchor,
@@ -105,7 +109,9 @@ export type DatePickerRootProps = DatePickerBehaviorProps &
   };
 
 interface DatePickerContextValue {
-  api: ReturnType<typeof useDatePicker>;
+  /** Selection and wheel values are as of the last root render; Calendar and Wheel subscribe to them. */
+  api: UseDatePickerReturn;
+  source: DatePickerSource;
   classNames: ReturnType<typeof datePicker>;
   renderDateCellContent: DatePickerRootProps["renderDateCellContent"];
   renderDateCellSupplement: DatePickerRootProps["renderDateCellSupplement"];
@@ -151,7 +157,7 @@ export const DatePickerRoot = React.forwardRef<NodesRef, DatePickerRootProps>(
       ...nativeProps
     } = props;
 
-    const api = useDatePicker(props);
+    const { api, source } = useDatePickerRoot(props, { subscribe: false });
     const weekLayout = isWeekLayout(api.visibleRange);
 
     const popover = usePopover({
@@ -181,8 +187,8 @@ export const DatePickerRoot = React.forwardRef<NodesRef, DatePickerRootProps>(
     React.useImperativeHandle(actionsRef, () => api.actions, [api.actions]);
 
     const context = React.useMemo(
-      () => ({ api, classNames, renderDateCellContent, renderDateCellSupplement }),
-      [api, classNames, renderDateCellContent, renderDateCellSupplement],
+      () => ({ api, source, classNames, renderDateCellContent, renderDateCellSupplement }),
+      [api, source, classNames, renderDateCellContent, renderDateCellSupplement],
     );
 
     return (
@@ -318,8 +324,9 @@ export interface DatePickerWheelProps extends Pick<
  */
 export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
   ({ children, container, overlayLevel, overlayViewProps }, ref) => {
-    const { api, classNames } = useDatePickerContext();
+    const { api, source, classNames } = useDatePickerContext();
     const popover = usePopoverContext();
+    const wheelValue = useDatePickerWheelValue(source);
     const weekLayout = isWeekLayout(api.visibleRange);
 
     // There is no close animation, so tear down the layer as soon as it closes.
@@ -335,7 +342,7 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
         id: "year",
         "accessibility-label": api.accessibilityLabels.yearWheel,
         options: api.wheel.yearOptions,
-        value: api.wheel.yearValue,
+        value: wheelValue.yearValue,
         onValueChange: api.wheel.onYearValueChange,
         loop: false,
       },
@@ -343,7 +350,7 @@ export const DatePickerWheel = React.forwardRef<NodesRef, DatePickerWheelProps>(
         id: "month",
         "accessibility-label": api.accessibilityLabels.monthWheel,
         options: api.wheel.monthOptions,
-        value: api.wheel.monthValue,
+        value: wheelValue.monthValue,
         onValueChange: api.wheel.onMonthValueChange,
         loop: true,
       },
@@ -493,11 +500,13 @@ export interface DatePickerCalendarProps extends Omit<LynxHostProps<"view">, "ch
 
 export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarProps>(
   ({ className, ...nativeProps }, ref) => {
-    const { api, classNames, renderDateCellContent, renderDateCellSupplement } =
+    const { api, source, classNames, renderDateCellContent, renderDateCellSupplement } =
       useDatePickerContext();
 
+    const { value, getDateCell } = useDatePickerSelection(source);
+
     const range =
-      api.selectionMode === "range" ? (api.value as DatePickerRangeValue | undefined) : undefined;
+      api.selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
 
     const rangeComplete = range?.end !== undefined;
     const month = api.months[0];
@@ -527,10 +536,17 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
         <view key={month?.key}>
           {month?.weeks.map((week) => (
             <view key={week.key} className={classNames.weekRow}>
-              {week.cells.map((cell, index) =>
-                cell === null ? (
-                  <view key={`${week.key}-empty-${index}`} className={classNames.emptyCell} />
-                ) : (
+              {week.cells.map((weekCell, index) => {
+                if (weekCell === null) {
+                  return (
+                    <view key={`${week.key}-empty-${index}`} className={classNames.emptyCell} />
+                  );
+                }
+
+                // The root built `weekCell` from the same value unless the selection changed since.
+                const cell = value === api.value ? weekCell : getDateCell(weekCell.date);
+
+                return (
                   <DateCellView
                     key={cell.key}
                     cell={cell}
@@ -542,8 +558,8 @@ export const DatePickerCalendar = React.forwardRef<NodesRef, DatePickerCalendarP
                     renderDateCellContent={renderDateCellContent}
                     renderDateCellSupplement={renderDateCellSupplement}
                   />
-                ),
-              )}
+                );
+              })}
             </view>
           ))}
         </view>

@@ -77,6 +77,27 @@ export type UseDatePickerReturn = ReturnType<typeof useDatePicker>;
  * 제공하지 않습니다. 날짜 셀은 탭과 `accessibility-*` props를 받습니다.
  */
 export function useDatePicker(props: UseDatePickerProps) {
+  return useDatePickerRoot(props, { subscribe: true }).api;
+}
+
+/**
+ * @internal Lets a root rendered with `subscribe: false` hand the selection and the wheel values to
+ * the parts that show them; read them through `useDatePickerSelection` and `useDatePickerWheelValue`.
+ */
+export interface DatePickerSource {
+  instance: NonNullable<ReturnType<typeof datePickerParts.getInstance>>;
+  getDateCell: (date: DatePickerDate, value: DatePickerValue) => DatePickerCell;
+}
+
+/**
+ * @internal Shared by `useDatePicker` and the styled DatePicker root. With `subscribe: false`, the
+ * root re-renders only when the view date or the wheel open state changes, so `value`, the cell
+ * selection in `months`, and the `wheel` values are only as fresh as the last render.
+ */
+export function useDatePickerRoot(
+  props: UseDatePickerProps,
+  { subscribe }: { subscribe: boolean },
+) {
   const selectionMode: DatePickerSelectionMode = props.selectionMode ?? "single";
   const visibleRange: DatePickerVisibleRange = props.visibleRange ?? "month";
   const visibleWeekCount = getVisibleWeekCount(visibleRange);
@@ -175,24 +196,31 @@ export function useDatePicker(props: UseDatePickerProps) {
   const readOnly = props.readOnly ?? false;
   const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
 
-  const { api, options, state } = datePickerParts.useRoot({
-    selectionMode,
-    value: props.value,
-    defaultValue: props.defaultValue,
-    onValueChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
-    viewDate: normalizedViewProp,
-    defaultViewDate: props.defaultViewDate,
-    onViewDateChange: props.onViewDateChange,
-    visibleRange,
-    weekStartsOn,
-    yearRange,
-    monthRange,
-    constraints,
-    today,
-    disabled,
-    readOnly,
-    rangeStartReadOnly,
-  });
+  const { instance, api, options, state } = datePickerParts.useRoot(
+    {
+      selectionMode,
+      value: props.value,
+      defaultValue: props.defaultValue,
+      onValueChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
+      viewDate: normalizedViewProp,
+      defaultViewDate: props.defaultViewDate,
+      onViewDateChange: props.onViewDateChange,
+      visibleRange,
+      weekStartsOn,
+      yearRange,
+      monthRange,
+      constraints,
+      today,
+      disabled,
+      readOnly,
+      rangeStartReadOnly,
+    },
+    { subscribe },
+  );
+
+  const viewInstance = subscribe ? undefined : instance;
+  datePickerParts.useSelector(viewInstance, (current) => current.viewDate);
+  datePickerParts.useSelector(viewInstance, (current) => current.wheelOpen);
 
   const { wheelOpen: isWheelOpen, wheelDate } = state;
   const value = resolveDatePickerValue(state, options);
@@ -269,8 +297,8 @@ export function useDatePicker(props: UseDatePickerProps) {
 
   const ios = isIOS();
 
-  const getDateCell = useCallback(
-    (date: DatePickerDate): DatePickerCell => {
+  const getDateCellForValue = useCallback(
+    (date: DatePickerDate, currentValue: DatePickerValue): DatePickerCell => {
       const {
         isSelected,
         isRangeStart,
@@ -280,7 +308,7 @@ export function useDatePicker(props: UseDatePickerProps) {
         isRangeStartReadOnly,
         isToday,
       } = getDatePickerCellState(
-        { value },
+        { value: currentValue },
         {
           selectionMode,
           rangeStartReadOnly,
@@ -342,8 +370,12 @@ export function useDatePicker(props: UseDatePickerProps) {
       today.day,
       today.month,
       today.year,
-      value,
     ],
+  );
+
+  const getDateCell = useCallback(
+    (date: DatePickerDate) => getDateCellForValue(date, value),
+    [getDateCellForValue, value],
   );
 
   const createMonth = useCallback(
@@ -480,7 +512,12 @@ export function useDatePicker(props: UseDatePickerProps) {
     [api],
   );
 
-  return {
+  const source: DatePickerSource = useMemo(
+    () => ({ instance, getDateCell: getDateCellForValue }),
+    [getDateCellForValue, instance],
+  );
+
+  const result = {
     selectionMode,
     visibleRange,
     value,
@@ -524,4 +561,29 @@ export function useDatePicker(props: UseDatePickerProps) {
       ...(disabled ? {} : { bindtap: handlers.toggleWheel }),
     },
   };
+
+  return { api: result, source };
+}
+
+/**
+ * @internal Current selection and date cells, for a root rendered with `subscribe: false`. Re-renders
+ * the caller once per selection change, so cells below it update in a single commit.
+ */
+export function useDatePickerSelection(source: DatePickerSource) {
+  const value = datePickerParts.useSelector(source.instance, resolveDatePickerValue);
+  const { getDateCell } = source;
+
+  const getCurrentDateCell = useCallback(
+    (date: DatePickerDate) => getDateCell(date, value),
+    [getDateCell, value],
+  );
+
+  return { value, getDateCell: getCurrentDateCell };
+}
+
+/** @internal Current wheel column values, for a root rendered with `subscribe: false`. */
+export function useDatePickerWheelValue(source: DatePickerSource) {
+  const wheelDate = datePickerParts.useSelector(source.instance, (state) => state.wheelDate);
+  if (!wheelDate) throw new Error("DatePicker: the wheel requires a primitive instance.");
+  return { yearValue: String(wheelDate.year), monthValue: String(wheelDate.month) };
 }

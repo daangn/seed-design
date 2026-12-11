@@ -33,4 +33,11 @@ export {
   type UseDatePickerProps,
 } from "./types";
 
-export { useDatePicker, type UseDatePickerReturn } from "./useDatePicker";
+export {
+  useDatePicker,
+  useDatePickerRoot,
+  useDatePickerSelection,
+  useDatePickerWheelValue,
+  type DatePickerSource,
+  type UseDatePickerReturn,
+} from "./useDatePicker";
