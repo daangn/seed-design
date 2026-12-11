@@ -23,6 +23,7 @@ function movePointer(root: HTMLElement, clientY: number, { scrollTop = 0, button
 
 function renderPullToRefresh(props: PullToRefreshRootProps = {}) {
   const values: Array<number | undefined> = [];
+
   const utils = render(
     <PullToRefreshRoot data-testid="root" threshold={100} displacementMultiplier={1} {...props}>
       <PullToRefreshIndicator data-testid="indicator">
@@ -80,6 +81,7 @@ describe("PullToRefreshRoot", () => {
         <PullToRefreshContent data-testid="content">child</PullToRefreshContent>
       </PullToRefreshRoot>,
     );
+
     const root = getByTestId("root");
 
     press(root, 100);
@@ -100,6 +102,7 @@ describe("PullToRefreshRoot", () => {
         </section>
       </PullToRefreshRoot>,
     );
+
     const root = getByTestId("root");
 
     expect(root.tagName).toBe("SECTION");
@@ -190,6 +193,7 @@ describe("PullToRefreshContent", () => {
         </PullToRefreshContent>
       </PullToRefreshRoot>,
     );
+
     const content = getByTestId("content");
 
     expect(content.tagName).toBe("SECTION");
@@ -215,6 +219,7 @@ describe("usePullToRefreshContext", () => {
     }
 
     const consoleError = spyOn(console, "error").mockImplementation(() => {});
+
     try {
       expect(() => render(<StrictProbe />)).toThrow(
         "usePullToRefreshContext must be used within a PullToRefresh",
@@ -226,6 +231,7 @@ describe("usePullToRefreshContext", () => {
 
   it("returns null outside a PullToRefreshRoot when strict is false", () => {
     const onContext = mock((_context: UsePullToRefreshContext | null) => {});
+
     function LooseProbe() {
       onContext(usePullToRefreshContext({ strict: false }));
 
@@ -239,6 +245,7 @@ describe("usePullToRefreshContext", () => {
 
   it("returns the api inside a PullToRefreshRoot", () => {
     const onContext = mock((_context: UsePullToRefreshContext) => {});
+
     function Probe() {
       onContext(usePullToRefreshContext());
 
@@ -259,12 +266,14 @@ describe("usePullToRefreshContext", () => {
 describe("PullToRefresh composition", () => {
   it("drives every part through a full refresh gesture", async () => {
     let settle = () => {};
+
     const onPtrRefresh = mock(
       () =>
         new Promise<void>((resolve) => {
           settle = () => resolve();
         }),
     );
+
     const { root, getByTestId, values } = renderPullToRefresh({ onPtrRefresh });
     const content = getByTestId("content");
 

@@ -373,6 +373,63 @@ describe("시나리오", () => {
   });
 });
 
+describe("drag", () => {
+  function drag(session: PullSession, y: number, options: Partial<PullConfig> = {}) {
+    return stepPull(session, { ...config, ...options }, { type: "drag", y });
+  }
+
+  it("방향 판정 없이 origin 아래로 1px만 움직여도 당김을 시작한다", () => {
+    const session = createPullSession();
+    stepPull(session, config, { type: "begin", x: 0, y: 100, touchmove: false });
+    expect(drag(session, 90)).toEqual([]);
+
+    expect(drag(session, 101)).toEqual([
+      { type: "start", context: { y0: 101, y: 101, displacement: 0, displacementRatio: 0 } },
+      { type: "state", state: "pulling" },
+      { type: "render", animate: false },
+    ]);
+
+    expect(types(drag(session, 121))).toEqual(["move", "render"]);
+    expect(session.context.displacement).toBe(15);
+  });
+
+  it("origin이 없거나, 스크롤이 내려가 있거나, disabled이면 시작하지 않는다", () => {
+    const noOrigin = createPullSession();
+    expect(drag(noOrigin, 300)).toEqual([]);
+
+    const scrolled = createPullSession();
+    stepPull(scrolled, config, { type: "begin", x: 0, y: 100, touchmove: false });
+    stepPull(scrolled, config, { type: "scroll", scrollTop: 1 });
+    expect(drag(scrolled, 300)).toEqual([]);
+
+    const disabled = createPullSession();
+    stepPull(disabled, config, { type: "begin", x: 0, y: 100, touchmove: false });
+    expect(drag(disabled, 300, { disabled: true })).toEqual([]);
+  });
+
+  it("contact 판정을 바꾸지 않고, loading 중에는 무시한다", () => {
+    const session = createPullSession();
+    stepPull(session, config, { type: "begin", x: 0, y: 0, touchmove: false });
+    drag(session, 10);
+    expect(drag(session, 200).some((effect) => effect.type === "intercept")).toBe(false);
+    expect(session.contact.decision).toBe("pending");
+
+    stepPull(session, config, { type: "end" });
+    expect(session.state).toBe("loading");
+    expect(drag(session, 300)).toEqual([]);
+  });
+
+  it("주어진 rubberBand로 limit 너머를 계산한다", () => {
+    const session = createPullSession();
+    const linear = { rubberBand: (excess: number) => excess, displacementMultiplier: 1 };
+    stepPull(session, config, { type: "begin", x: 0, y: 0, touchmove: false });
+    drag(session, 10, linear);
+    drag(session, 210, linear);
+    expect(session.context.displacement).toBe(200);
+    expect(session.state).toBe("ready");
+  });
+});
+
 describe("표시", () => {
   it("Indicator는 content 위에 걸려 있다가 제자리에서 멈춘다", () => {
     expect(pullVisual(30, config)).toEqual({ content: 30, indicator: -58 });

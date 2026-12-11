@@ -67,6 +67,8 @@ export type PullInput =
   /** The native gesture begins. `touchmove` tells that a touchmove event began it. */
   | { type: "begin"; x: number; y: number; touchmove: boolean }
   | { type: "move"; x: number; y: number; prevented: boolean }
+  /** Pulls to `y` without the contact's direction slop or decision, for platforms that own scrolling. */
+  | { type: "drag"; y: number }
   | { type: "end" }
   /** The touch is canceled, or the pull is aborted because it was disabled. */
   | { type: "cancel" }
@@ -153,6 +155,11 @@ export function stepPull(session: PullSession, config: PullConfig, input: PullIn
       return scroll(session, input.scrollTop);
     case "move":
       effects = move(session, config, input);
+      break;
+    case "drag":
+      effects = [];
+      pull(session, config, input.y, false, effects);
+      if (effects.length > 0) effects.push({ type: "render", animate: false });
       break;
     case "end":
       effects = end(session, config);
