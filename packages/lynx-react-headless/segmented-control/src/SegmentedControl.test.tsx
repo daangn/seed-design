@@ -40,7 +40,7 @@ function geometry() {
 }
 
 describe("SegmentedControl", () => {
-  it("selects an uncontrolled item before the consumer tap handler", () => {
+  it("runs the consumer tap handler before selecting an uncontrolled item", () => {
     const calls: string[] = [];
 
     render(
@@ -60,12 +60,12 @@ describe("SegmentedControl", () => {
 
     tap("new");
 
-    expect(calls).toEqual(["change:new", "tap"]);
+    expect(calls).toEqual(["tap", "change:new"]);
     expect(geometry()).toBe("value=new items=hot,new count=2 index=1");
     expect(item("new")).toHaveAttribute("accessibility-value", "selected");
 
     tap("new");
-    expect(calls).toEqual(["change:new", "tap", "tap"]);
+    expect(calls).toEqual(["tap", "change:new", "tap"]);
   });
 
   it("keeps the controlled value until the parent updates it", () => {

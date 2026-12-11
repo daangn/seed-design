@@ -31,7 +31,6 @@ export const popoverParts = createLynxParts(lynxPopoverPrimitive, {
       onPress: ({ api }) => {
         api.toggle();
       },
-      order: "primitive-first",
       // The trigger has no pressed style, so touches must not re-render it.
       trackPressed: false,
     },

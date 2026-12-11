@@ -261,8 +261,8 @@ export const FileUploadItemRemoveButton = React.forwardRef<
   } = usePressTap({
     disabled: readOnly,
     onTap: (event) => {
-      removeFileEntry(id);
       bindtap?.(event);
+      removeFileEntry(id);
     },
     mainThreadOnTap: mainThreadBindtap,
     mainThreadOnTouchStart,

@@ -136,7 +136,7 @@ describe("BottomSheet", () => {
     for (const method of Object.values(sheetMocks.rootRef)) method.mockClear();
   });
 
-  it("opens from Trigger with the trigger reason before calling the consumer tap", () => {
+  it("calls the consumer tap before opening from Trigger with the trigger reason", () => {
     const onOpenChange = recordOpenChange();
 
     const { getByText } = render(
@@ -149,7 +149,7 @@ describe("BottomSheet", () => {
 
     tap(getByText("Open sheet") as HTMLElement);
 
-    expect(sheetMocks.calls).toEqual(["open", "onOpenChange:true:trigger", "bindtap"]);
+    expect(sheetMocks.calls).toEqual(["bindtap", "open", "onOpenChange:true:trigger"]);
   });
 
   it("opens without animation from Trigger when Root skips animation", () => {
@@ -205,7 +205,7 @@ describe("BottomSheet", () => {
     expect(firstTap).not.toHaveBeenCalled();
   });
 
-  it("closes from CloseButton and Backdrop with their reasons before consumer handlers", () => {
+  it("calls consumer handlers before closing from CloseButton and Backdrop with their reasons", () => {
     const onOpenChange = recordOpenChange();
 
     const { getByText } = render(
@@ -227,14 +227,14 @@ describe("BottomSheet", () => {
     tap(getByText("Backdrop") as HTMLElement);
 
     expect(sheetMocks.calls).toEqual([
+      "bindtap",
       "close",
       "onOpenChange:false:closeButton",
-      "bindtap",
       "open",
       "onOpenChange:true:trigger",
+      "onClick",
       "close",
       "onOpenChange:false:interactOutside",
-      "onClick",
     ]);
   });
 

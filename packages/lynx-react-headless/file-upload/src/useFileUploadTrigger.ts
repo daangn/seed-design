@@ -68,8 +68,8 @@ export function useFileUploadTrigger(
   } = usePressTap({
     disabled,
     onTap: (event) => {
-      openFilePicker();
       bindtap?.(event);
+      openFilePicker();
     },
     mainThreadOnTap: mainThreadBindtap,
     mainThreadOnTouchStart,

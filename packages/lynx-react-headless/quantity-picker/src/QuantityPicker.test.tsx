@@ -92,7 +92,7 @@ describe("QuantityPicker", () => {
     fireEvent.tap(increment());
     fireEvent.tap(decrement());
     expect(valueDisplay()).toHaveAttribute("accessibility-value", "2");
-    expect(calls).toEqual(["3", "increment-tap", "4", "increment-tap", "2", "decrement-tap"]);
+    expect(calls).toEqual(["increment-tap", "3", "increment-tap", "4", "decrement-tap", "2"]);
   });
 
   it("shows only the value the controlled parent passes back", () => {

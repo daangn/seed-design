@@ -41,8 +41,6 @@ export interface LynxPartBinding<SlotState, Api> {
   press?: {
     onPress: (context: { api: Api; event: TapEvent; key: string; state: SlotState }) => void;
     disabled?: (state: SlotState) => boolean;
-    /** Execution order of user `bindtap` and `onPress`. @default "user-first" */
-    order?: "user-first" | "primitive-first";
     /** @default true */
     trackPressed?: boolean;
   };
@@ -254,7 +252,6 @@ export function createLynxParts<
       ...rest
     } = props;
 
-    const primitiveFirst = press?.order === "primitive-first";
     const trackPressed = press?.trackPressed ?? true;
     const [pressed, setPressed] = useState(false);
 
@@ -263,9 +260,8 @@ export function createLynxParts<
       trackPressed: false,
       onTap: (event: TapEvent) => {
         "background only";
-        if (!primitiveFirst) bindtap?.(event);
+        bindtap?.(event);
         press?.onPress({ api: root.api, event, key, state });
-        if (primitiveFirst) bindtap?.(event);
       },
       mainThreadOnTap: press ? mainThreadOnTap : undefined,
     });

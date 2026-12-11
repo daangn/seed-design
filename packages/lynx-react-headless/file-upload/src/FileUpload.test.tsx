@@ -214,6 +214,53 @@ describe("FileUpload picker", () => {
   });
 });
 
+describe("FileUpload tap order", () => {
+  it("runs the consumer bindtap before opening the picker and before removing", () => {
+    const calls: string[] = [];
+
+    function RemoveButton({ fileEntry }: { fileEntry: FileEntry }) {
+      const item = useFileUploadItem(fileEntry);
+
+      return (
+        <FileUploadItemProvider value={item}>
+          <FileUpload.ItemRemoveButton
+            className={`remove-${fileEntry.id}`}
+            bindtap={() => calls.push(`remove-tap:${fileEntry.id}`)}
+          />
+        </FileUploadItemProvider>
+      );
+    }
+
+    render(
+      <FileUpload.Root
+        maxFiles={3}
+        defaultAcceptedFileEntries={[entry("a", file("a.txt"))]}
+        onSelectFiles={() => {
+          calls.push("pick");
+          return [];
+        }}
+        onAcceptedFileEntriesChange={(entries) =>
+          calls.push(`entries:${entries.map((current) => current.id).join(",")}`)
+        }
+      >
+        <FileUpload.Trigger className="trigger" bindtap={() => calls.push("trigger-tap")} />
+        <FileUpload.Context>
+          {(api) =>
+            api.acceptedFileEntries.map((current) => (
+              <RemoveButton key={current.id} fileEntry={current} />
+            ))
+          }
+        </FileUpload.Context>
+      </FileUpload.Root>,
+    );
+
+    fireEvent.tap(element(".trigger"));
+    fireEvent.tap(element(".remove-a"));
+
+    expect(calls).toEqual(["trigger-tap", "pick", "remove-tap:a", "entries:"]);
+  });
+});
+
 describe("FileUpload guards", () => {
   const entries = () => [
     entry("a", file("a.txt")),

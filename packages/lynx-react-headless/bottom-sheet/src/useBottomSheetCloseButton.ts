@@ -29,8 +29,8 @@ export function useBottomSheetCloseButton(
 
   const handleTap = useMemoizedFn<TapHandler>((event, instance) => {
     "background only";
-    setOpen(false, { reason: "closeButton" });
     bindtap?.(event, instance);
+    setOpen(false, { reason: "closeButton" });
   });
 
   return useMemo(() => ({ closeButtonProps: { bindtap: handleTap } }), [handleTap]);

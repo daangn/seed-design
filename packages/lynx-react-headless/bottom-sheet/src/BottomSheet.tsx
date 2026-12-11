@@ -323,7 +323,7 @@ export interface BottomSheetBackdropProps extends SheetBackdropProps {}
 
 /**
  * lynx-ui `SheetBackdrop`입니다. `clickToClose`(기본 `true`)이면 tap으로 시트를 닫고 `onOpenChange`에
- * `"interactOutside"` reason을 전달합니다. `onClick`은 닫기 여부와 관계없이 그 뒤에 호출합니다.
+ * `"interactOutside"` reason을 전달합니다. `onClick`은 닫기 여부와 관계없이 닫기 전에 호출합니다.
  */
 export function BottomSheetBackdrop(props: BottomSheetBackdropProps): React.ReactElement {
   const { clickToClose = true, onClick, ...backdropProps } = props;
@@ -331,8 +331,8 @@ export function BottomSheetBackdrop(props: BottomSheetBackdropProps): React.Reac
 
   const handleClick = useMemoizedFn(() => {
     "background only";
-    if (clickToClose) setOpen(false, { reason: "interactOutside" });
     onClick?.();
+    if (clickToClose) setOpen(false, { reason: "interactOutside" });
   });
 
   return <SheetBackdrop {...backdropProps} clickToClose={false} onClick={handleClick} />;

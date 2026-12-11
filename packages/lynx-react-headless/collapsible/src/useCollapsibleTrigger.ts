@@ -49,7 +49,7 @@ export interface UseCollapsibleTriggerReturn {
 
 /**
  * 가까운 Collapsible의 열림 상태를 tap으로 전환하고 press·접근성 값을 제공하는 훅입니다.
- * 소비자 `bindtap`은 전환 뒤에 호출합니다.
+ * 소비자 `bindtap`을 먼저 호출한 뒤 전환합니다.
  */
 export function useCollapsibleTrigger({
   bindtap,
@@ -69,8 +69,8 @@ export function useCollapsibleTrigger({
   const handleTap = React.useCallback<NonNullable<ViewProps["bindtap"]>>(
     (event) => {
       "background only";
-      context.toggle();
       bindtap?.(event);
+      context.toggle();
     },
     [bindtap, context],
   );
