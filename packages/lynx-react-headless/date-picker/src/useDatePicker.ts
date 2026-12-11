@@ -1,28 +1,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "@lynx-js/react";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 import {
   addDays,
   addDaysWithinCalendar,
-  addMonths,
   assertDateInMonthRange,
   assertDateInYearRange,
   assertValidDate,
-  assertValidYearMonth,
+  assertViewDateInRange,
   clampDateToMonthRange,
-  compareDates,
   compareYearMonths,
   dateKey,
+  getCellSelectionState as getCoreCellSelectionState,
+  getDateForMonthAndDay,
   getDayOfWeek,
-  getDaysInMonth,
-  getLocalToday,
+  getDisplayMonthDate,
+  getInitialSelectedDate,
   getMonthWeekStarts,
+  getNextSelectionValue,
+  getViewMoveAvailability,
+  getViewMoveTarget,
   getVisibleWeekCount,
   getWeekStart,
+  isDateUnavailable,
   isSameDate,
   normalizeViewDate,
+  resolveMonthRange,
   startOfMonth,
-  type WeekStartsOn,
-} from "./date";
+  validateValue,
+  validateYearRange,
+  type DatePickerWeekStartsOn,
+} from "@seed-design/headless-core";
+import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 import { getLocaleData, resolveLanguage } from "./locale";
 import type {
   DatePickerAccessibilityLabels,
@@ -30,11 +37,8 @@ import type {
   DatePickerCell,
   DatePickerCellProps,
   DatePickerConstraint,
-  DatePickerConstraintContext,
   DatePickerDate,
   DatePickerMonth,
-  DatePickerMonthRange,
-  DatePickerRangeValue,
   DatePickerSelectionMode,
   DatePickerValue,
   DatePickerVisibleRange,
@@ -52,6 +56,11 @@ type LynxAccessibilityAnnounce = (options: { content: string }, callback: () => 
 declare const SystemInfo: LynxSystemInfo | undefined;
 declare const lynx: { accessibilityAnnounce?: LynxAccessibilityAnnounce } | undefined;
 
+function getLocalToday(): DatePickerDate {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+}
+
 function isIOS() {
   const systemInfo =
     (globalThis as typeof globalThis & { SystemInfo?: LynxSystemInfo }).SystemInfo ??
@@ -68,131 +77,6 @@ function announce(content: string) {
   lynx.accessibilityAnnounce({ content }, () => {});
 }
 
-function getInitialSelectedDate(mode: DatePickerSelectionMode, value: DatePickerValue) {
-  if (mode === "single") return value as DatePickerDate | undefined;
-  if (mode === "range") return (value as DatePickerRangeValue | undefined)?.start;
-  return [...((value as readonly DatePickerDate[] | undefined) ?? [])].sort(compareDates)[0];
-}
-
-function validateYearRange(yearRange: { start: number; end: number }) {
-  if (
-    !Number.isInteger(yearRange.start) ||
-    !Number.isInteger(yearRange.end) ||
-    yearRange.start > yearRange.end
-  ) {
-    throw new RangeError(
-      "DatePicker: yearRange.start와 yearRange.end는 start <= end인 정수여야 합니다.",
-    );
-  }
-}
-
-function resolveMonthRange(
-  yearRange: { start: number; end: number },
-  monthRange: DatePickerMonthRange | undefined,
-): DatePickerMonthRange {
-  const resolved =
-    monthRange ??
-    ({
-      start: { year: yearRange.start, month: 1 },
-      end: { year: yearRange.end, month: 12 },
-    } satisfies DatePickerMonthRange);
-
-  assertValidYearMonth(resolved.start, "monthRange.start");
-  assertValidYearMonth(resolved.end, "monthRange.end");
-
-  if (compareYearMonths(resolved.start, resolved.end) > 0) {
-    throw new RangeError("DatePicker: monthRange.start는 monthRange.end보다 늦을 수 없습니다.");
-  }
-
-  if (resolved.start.year < yearRange.start || resolved.end.year > yearRange.end) {
-    throw new RangeError("DatePicker: monthRange는 yearRange 안에 있어야 합니다.");
-  }
-
-  return resolved;
-}
-
-function validateValue(
-  mode: DatePickerSelectionMode,
-  value: DatePickerValue,
-  yearRange: { start: number; end: number },
-  monthRange: DatePickerMonthRange,
-  propName: "value" | "defaultValue",
-) {
-  if (value === undefined) return;
-
-  if (mode === "single") {
-    assertDateInYearRange(value as DatePickerDate, yearRange, propName);
-    assertDateInMonthRange(value as DatePickerDate, monthRange, propName);
-    return;
-  }
-
-  if (mode === "range") {
-    const range = value as DatePickerRangeValue;
-    assertDateInYearRange(range.start, yearRange, `${propName}.start`);
-    assertDateInMonthRange(range.start, monthRange, `${propName}.start`);
-
-    if (range.end !== undefined) {
-      assertDateInYearRange(range.end, yearRange, `${propName}.end`);
-      assertDateInMonthRange(range.end, monthRange, `${propName}.end`);
-
-      if (compareDates(range.start, range.end) > 0) {
-        throw new RangeError(`DatePicker: ${propName}.start는 end보다 늦을 수 없습니다.`);
-      }
-    }
-
-    return;
-  }
-
-  const dates = value as readonly DatePickerDate[];
-  const keys = new Set<string>();
-
-  for (const [index, date] of dates.entries()) {
-    assertDateInYearRange(date, yearRange, `${propName}[${index}]`);
-    assertDateInMonthRange(date, monthRange, `${propName}[${index}]`);
-    const key = dateKey(date);
-
-    if (keys.has(key)) {
-      throw new RangeError(`DatePicker: ${propName}에는 중복 날짜를 전달할 수 없습니다.`);
-    }
-
-    keys.add(key);
-  }
-}
-
-/**
- * Validates the view anchor date. In Week and Two Weeks, a week whose start falls outside the range
- * is accepted if the week overlaps the range, so a week start emitted via `onViewDateChange` can be passed back.
- */
-function assertViewDateInRange(
-  date: DatePickerDate,
-  yearRange: { start: number; end: number },
-  monthRange: DatePickerMonthRange,
-  visibleRange: DatePickerVisibleRange,
-  weekStartsOn: WeekStartsOn,
-  propName: string,
-) {
-  if (getVisibleWeekCount(visibleRange) !== undefined) {
-    assertValidDate(date, propName);
-    const weekStart = getWeekStart(date, weekStartsOn);
-    const rangeEndMonth = { ...monthRange.end, day: 1 };
-
-    if (
-      compareDates(addDays(weekStart, 6), { ...monthRange.start, day: 1 }) >= 0 &&
-      compareDates(weekStart, { ...rangeEndMonth, day: getDaysInMonth(rangeEndMonth) }) <= 0
-    ) {
-      return;
-    }
-  }
-
-  assertDateInYearRange(date, yearRange, propName);
-  assertDateInMonthRange(date, monthRange, propName);
-}
-
-function getDateForMonthAndDay(year: number, month: number, preferredDay: number) {
-  const first = { year, month, day: 1 };
-  return { ...first, day: Math.min(preferredDay, getDaysInMonth(first)) };
-}
-
 export type UseDatePickerReturn = ReturnType<typeof useDatePicker>;
 
 /**
@@ -207,7 +91,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   const visibleWeekCount = getVisibleWeekCount(visibleRange);
   const language = resolveLanguage(props.locale);
   const localeData = getLocaleData(language);
-  const weekStartsOn: WeekStartsOn = props.weekStartsOn ?? 0;
+  const weekStartsOn: DatePickerWeekStartsOn = props.weekStartsOn ?? 0;
   const today = props.today ?? getLocalToday();
   const yearRangeStart = props.yearRange?.start ?? today.year - 100;
   const yearRangeEnd = props.yearRange?.end ?? today.year + 100;
@@ -360,56 +244,13 @@ export function useDatePicker(props: UseDatePickerProps) {
     [localeData, weekStartsOn],
   );
 
-  const getConstraintContext = useCallback(
-    (candidate: DatePickerDate): DatePickerConstraintContext => {
-      const multipleValue =
-        selectionMode === "multiple" ? (value as readonly DatePickerDate[]) : undefined;
-
-      const rangeValue =
-        selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
-
-      const action =
-        multipleValue?.some((selectedDate) => isSameDate(selectedDate, candidate)) === true
-          ? "deselect"
-          : "select";
-
-      return {
-        selectionMode,
-        value,
-        rangeStart:
-          rangeStartReadOnly || rangeValue?.end === undefined ? rangeValue?.start : undefined,
-        action,
-      };
-    },
-    [rangeStartReadOnly, selectionMode, value],
-  );
-
   const isUnavailable = useCallback(
-    (date: DatePickerDate) => {
-      if (
-        compareYearMonths(date, monthRange.start) < 0 ||
-        compareYearMonths(date, monthRange.end) > 0
-      ) {
-        return true;
-      }
-
-      const rangeValue =
-        selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
-
-      if (rangeStartReadOnly && isSameDate(date, rangeValue?.start)) return false;
-
-      if (
-        rangeStartReadOnly &&
-        rangeValue?.start !== undefined &&
-        compareDates(date, rangeValue.start) < 0
-      ) {
-        return true;
-      }
-
-      const context = getConstraintContext(date);
-      return constraints.some((constraint) => !constraint(date, context));
-    },
-    [constraints, getConstraintContext, monthRange, rangeStartReadOnly, selectionMode, value],
+    (date: DatePickerDate) =>
+      isDateUnavailable(
+        { selectionMode, value, rangeStartReadOnly, monthRange, constraints },
+        date,
+      ),
+    [constraints, monthRange, rangeStartReadOnly, selectionMode, value],
   );
 
   const setViewDate = useCallback(
@@ -442,37 +283,9 @@ export function useDatePicker(props: UseDatePickerProps) {
     (date: DatePickerDate) => {
       if (disabled || readOnly || isUnavailable(date)) return;
 
-      if (selectionMode === "single") {
-        if (!isSameDate(value as DatePickerDate | undefined, date)) setValue(date);
-        return;
-      }
+      const nextValue = getNextSelectionValue({ selectionMode, value, rangeStartReadOnly }, date);
 
-      if (selectionMode === "multiple") {
-        const current = [...((value as readonly DatePickerDate[] | undefined) ?? [])];
-        const selectedIndex = current.findIndex((selectedDate) => isSameDate(selectedDate, date));
-
-        if (selectedIndex >= 0) current.splice(selectedIndex, 1);
-        else current.push(date);
-
-        current.sort(compareDates);
-        setValue(current);
-        return;
-      }
-
-      const range = value as DatePickerRangeValue | undefined;
-
-      if (rangeStartReadOnly) {
-        if (range === undefined || compareDates(date, range.start) <= 0) return;
-        if (isSameDate(date, range.end)) return;
-        setValue({ start: range.start, end: date });
-        return;
-      }
-
-      if (range === undefined || range.end !== undefined || compareDates(date, range.start) < 0) {
-        setValue({ start: date });
-      } else {
-        setValue({ start: range.start, end: date });
-      }
+      if (nextValue !== undefined) setValue(nextValue);
     },
     [disabled, isUnavailable, rangeStartReadOnly, readOnly, selectionMode, setValue, value],
   );
@@ -498,35 +311,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   }, []);
 
   const getCellSelectionState = useCallback(
-    (date: DatePickerDate) => {
-      if (selectionMode === "single" || selectionMode === "multiple") {
-        const isSelected =
-          selectionMode === "single"
-            ? isSameDate(value as DatePickerDate | undefined, date)
-            : ((value as readonly DatePickerDate[] | undefined) ?? []).some((selectedDate) =>
-                isSameDate(selectedDate, date),
-              );
-
-        return { isSelected, isRangeStart: false, isRangeEnd: false, isInRange: false };
-      }
-
-      const range = value as DatePickerRangeValue | undefined;
-      const isRangeStart = isSameDate(range?.start, date);
-      const isRangeEnd = isSameDate(range?.end, date);
-
-      const isInRange =
-        range?.end !== undefined &&
-        compareDates(date, range.start) > 0 &&
-        compareDates(date, range.end) < 0;
-
-      const isSelected =
-        range !== undefined &&
-        (range.end === undefined
-          ? isRangeStart
-          : compareDates(date, range.start) >= 0 && compareDates(date, range.end) <= 0);
-
-      return { isSelected, isRangeStart, isRangeEnd, isInRange };
-    },
+    (date: DatePickerDate) => getCoreCellSelectionState(selectionMode, value, date),
     [selectionMode, value],
   );
 
@@ -611,23 +396,10 @@ export function useDatePicker(props: UseDatePickerProps) {
     [formatMonth, getDateCell, weekStartsOn],
   );
 
-  // Month shown in the header and wheel picker. When a Week spans two months, prefer the next month
-  // unless it falls outside monthRange. In Two Weeks, use the middle (4th) day of the first row
-  // (the month with more days in the first row), clamping to the in-range end if outside monthRange.
-  const displayMonthDate = useMemo(() => {
-    if (visibleWeekCount === undefined) return viewDate;
-    const weekStart = getWeekStart(viewDate, weekStartsOn);
-    const weekEnd = addDays(weekStart, 6);
-
-    if (visibleRange === "twoWeeks") {
-      const weekMiddle = addDays(weekStart, 3);
-      if (compareYearMonths(weekMiddle, monthRange.start) < 0) return weekEnd;
-      if (compareYearMonths(weekMiddle, monthRange.end) > 0) return weekStart;
-      return weekMiddle;
-    }
-
-    return compareYearMonths(weekEnd, monthRange.end) > 0 ? weekStart : weekEnd;
-  }, [monthRange, viewDate, visibleRange, visibleWeekCount, weekStartsOn]);
+  const displayMonthDate = useMemo(
+    () => getDisplayMonthDate(viewDate, visibleRange, weekStartsOn, monthRange),
+    [monthRange, viewDate, visibleRange, weekStartsOn],
+  );
 
   const months = useMemo<readonly DatePickerMonth[]>(() => {
     if (visibleWeekCount === undefined) return [createMonth(viewDate)];
@@ -667,15 +439,9 @@ export function useDatePicker(props: UseDatePickerProps) {
   const moveView = useCallback(
     (direction: -1 | 1) => {
       if (isWheelOpen) return;
-
-      const next =
-        visibleWeekCount === undefined
-          ? addMonths(viewDate, direction)
-          : addDays(viewDate, direction * 7 * visibleWeekCount);
-
-      setViewDate(clampDateToMonthRange(next, monthRange));
+      setViewDate(getViewMoveTarget(viewDate, visibleRange, direction, monthRange));
     },
-    [isWheelOpen, monthRange, setViewDate, viewDate, visibleWeekCount],
+    [isWheelOpen, monthRange, setViewDate, viewDate, visibleRange],
   );
 
   const headerLabel = formatMonth(displayMonthDate);
@@ -704,22 +470,11 @@ export function useDatePicker(props: UseDatePickerProps) {
         ? accessibilityLabels.nextTwoWeeks
         : accessibilityLabels.nextMonth;
 
-  const monthRangeStartDate = { ...monthRange.start, day: 1 };
-
-  const monthRangeEndDate = {
-    ...monthRange.end,
-    day: getDaysInMonth({ ...monthRange.end, day: 1 }),
-  };
-
-  const canMovePrevious =
-    visibleWeekCount === undefined
-      ? compareYearMonths(viewDate, monthRange.start) > 0
-      : compareDates(viewDate, monthRangeStartDate) > 0;
-
-  const canMoveNext =
-    visibleWeekCount === undefined
-      ? compareYearMonths(viewDate, monthRange.end) < 0
-      : compareDates(addDays(viewDate, visibleWeekCount * 7 - 1), monthRangeEndDate) < 0;
+  const { previous: canMovePrevious, next: canMoveNext } = getViewMoveAvailability(
+    viewDate,
+    visibleRange,
+    monthRange,
+  );
 
   const yearOptions = useMemo(
     () =>
@@ -801,7 +556,8 @@ export function useDatePicker(props: UseDatePickerProps) {
     months,
     headerLabel,
     isWheelOpen,
-    // Commit the year/month chosen in the wheel picker and close it; no-op when already closed.
+    // oxlint-disable-next-line seed/no-korean-comment -- part of exported UseDatePickerReturn
+    /** 연·월 Wheel Picker에서 고른 월을 표시 날짜에 반영하고 닫습니다. 닫혀 있으면 아무것도 하지 않습니다. */
     closeWheel,
     accessibilityLabels,
     actions,

@@ -814,7 +814,7 @@
       "name": "@seed-design/lynx-react-date-picker",
       "version": "0.0.0",
       "dependencies": {
-        "@internationalized/date": "^3.12.2",
+        "@seed-design/headless-core": "0.0.0",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.1",
       },
       "devDependencies": {
