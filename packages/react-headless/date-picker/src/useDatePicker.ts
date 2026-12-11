@@ -42,7 +42,6 @@ import {
   CONTINUOUS_WEEKDAY_HEIGHT,
   DEFAULT_DATE_CELL_HEIGHT,
   getLocalToday,
-  resolveWeekStartsOn,
   toCalendarDate,
 } from "./date";
 import type {
@@ -219,7 +218,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   const visibleRange: DatePickerVisibleRange = props.visibleRange ?? "month";
   const visibleWeekCount = getVisibleWeekCount(visibleRange);
   const locale = getCanonicalLocale(props.locale);
-  const weekStartsOn = resolveWeekStartsOn(locale, props.weekStartsOn);
+  const weekStartsOn: DatePickerWeekStartsOn = props.weekStartsOn ?? 0;
   const today = props.today ?? getLocalToday();
   const yearRangeStart = props.yearRange?.start ?? today.year - 100;
   const yearRangeEnd = props.yearRange?.end ?? today.year + 100;

@@ -75,6 +75,16 @@ describe("useDatePicker", () => {
     expect(result.current.months[0]?.weeks[0]?.key).toBe("2026-06-29");
   });
 
+  it("월요일 시작 locale에서도 weekStartsOn을 생략하면 일요일, 1을 넘기면 월요일로 시작한다", () => {
+    const omitted = renderDatePicker({ locale: "en-GB" });
+    const mondayFirst = renderDatePicker({ locale: "en-GB", weekStartsOn: 1 });
+
+    expect(omitted.result.current.weekdayLabels[0]?.long).toBe("Sunday");
+    expect(omitted.result.current.months[0]?.weeks[0]?.key).toBe("2026-06-28");
+    expect(mondayFirst.result.current.weekdayLabels[0]?.long).toBe("Monday");
+    expect(mondayFirst.result.current.months[0]?.weeks[0]?.key).toBe("2026-06-29");
+  });
+
   it("4·5·6주 월과 윤년 2월을 렌더링한다", () => {
     const february2026 = renderDatePicker({ defaultViewDate: { year: 2026, month: 2, day: 1 } });
     const august2026 = renderDatePicker({ defaultViewDate: { year: 2026, month: 8, day: 1 } });

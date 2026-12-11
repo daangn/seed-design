@@ -44,7 +44,7 @@ function clickCell(cell: DatePickerCell) {
 }
 
 describe("useDatePicker", () => {
-  it("locale의 주 시작일과 월의 실제 주 수를 사용한다", () => {
+  it("locale의 표기와 월의 실제 주 수를 사용한다", () => {
     const ko = renderDatePicker({ locale: "ko-KR" });
     const en = renderDatePicker({ locale: "en-US" });
 
@@ -54,6 +54,23 @@ describe("useDatePicker", () => {
     expect(en.result.current.wheel.yearOptions[1]?.label).toBe("2026");
     expect(ko.result.current.months[0]?.weeks).toHaveLength(5);
   });
+
+  it.each([
+    ["en-GB", "Sunday", "Monday"],
+    ["de-DE", "Sonntag", "Montag"],
+    ["fr-FR", "dimanche", "lundi"],
+  ])(
+    "%s에서 weekStartsOn을 생략하면 일요일, 1을 넘기면 월요일로 시작한다",
+    (locale, sunday, monday) => {
+      const omitted = renderDatePicker({ locale });
+      const mondayFirst = renderDatePicker({ locale, weekStartsOn: 1 });
+
+      expect(omitted.result.current.weekdayLabels[0]?.long).toBe(sunday);
+      expect(omitted.result.current.months[0]?.weeks[0]?.key).toBe("2026-06-28");
+      expect(mondayFirst.result.current.weekdayLabels[0]?.long).toBe(monday);
+      expect(mondayFirst.result.current.months[0]?.weeks[0]?.key).toBe("2026-06-29");
+    },
+  );
 
   it("single 모드에서 날짜를 선택한다", () => {
     const onValueChange = mock(() => {});

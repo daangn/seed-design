@@ -127,6 +127,7 @@ export interface DatePickerCommonProps {
   locale?: string | string[];
   /**
    * 주 시작 요일입니다. 0은 일요일, 6은 토요일입니다.
+   * 생략하면 locale과 관계없이 일요일로 시작합니다. 다른 요일이 필요하면 `weekStartsOn`을 넘깁니다.
    *
    * @default 0
    */
