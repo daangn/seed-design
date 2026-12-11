@@ -484,6 +484,46 @@ describe("Popover", () => {
     expect(positionerStyle()).toContain("top: 540px");
   });
 
+  it("measures the content again when a re-render discards the first content measurement", async () => {
+    const pending: Array<() => void> = [];
+    let held = false;
+    const measure = geometry.getRectByRef.getMockImplementation()!;
+    geometry.getRectByRef.mockImplementation((ref: { current: unknown }) => {
+      if (held || !elementForRef(ref.current)?.classList.contains("content")) return measure(ref);
+      held = true;
+      const { promise, resolve } = Promise.withResolvers<void>();
+      pending.push(resolve);
+      return promise.then(() => measure(ref));
+    });
+    function PositionedProbe() {
+      const { positioned } = usePopoverContext();
+      return <view className="probe" data-positioned={String(positioned)} />;
+    }
+    function Example({ gutter }: { gutter: number }) {
+      return (
+        <Popover.Root defaultOpen gutter={gutter}>
+          <Popover.Trigger>
+            <text>열기</text>
+          </Popover.Trigger>
+          <PositionedProbe />
+          <Bubble withArrow={false} />
+        </Popover.Root>
+      );
+    }
+
+    const { rerender } = render(<Example gutter={0} />);
+    await flush(2);
+    expect(pending).toHaveLength(1);
+
+    rerender(<Example gutter={4} />);
+    await act(async () => {
+      for (const resolve of pending.splice(0)) resolve();
+    });
+    await flush();
+
+    expect(query(".probe")).toHaveAttribute("data-positioned", "true");
+  });
+
   it("renders into a native overlay with layer coordinates when a container is given", async () => {
     const onOpenChange = rs.fn();
     render(

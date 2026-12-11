@@ -411,7 +411,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
   const contentNodeRef = React.useRef<NodesRef | null>(null);
-  const [measurementRevision, setMeasurementRevision] = React.useState(0);
   const [intrinsicSize, setIntrinsicSize] = React.useState<{
     width: number;
     height: number;
@@ -518,7 +517,6 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           setWidthConstraint(constrainedWidth);
           setIntrinsicSize(null);
           resetPosition();
-          setMeasurementRevision((current) => current + 1);
         }
         return;
       }
@@ -569,17 +567,28 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     setWidthConstraint(null);
     setIntrinsicSize(null);
     resetPosition();
-    setMeasurementRevision((current) => current + 1);
   }, [resetPosition, style]);
+  const hasIntrinsicSize =
+    intrinsicSize?.epoch === openEpoch && intrinsicSize.config === measurementConfigRef.current;
   React.useEffect(() => {
     "background only";
-    if (!open) return;
-    const frame = requestAnimationFrame(() => {
+    if (!open || hasIntrinsicSize) return;
+    // A later measurement or a tracking restart can discard this one, and a reopen during the exit
+    // transition sends no new `layoutchange`, so retry every frame until a size lands.
+    let disposed = false;
+    let frame: number | undefined;
+    const measure = () => {
       "background only";
-      void measureIntrinsicSize();
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [open, openEpoch, measureIntrinsicSize, measurementRevision]);
+      void measureIntrinsicSize().finally(() => {
+        if (!disposed) frame = requestAnimationFrame(measure);
+      });
+    };
+    frame = requestAnimationFrame(measure);
+    return () => {
+      disposed = true;
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [open, hasIntrinsicSize, measureIntrinsicSize]);
   React.useEffect(() => {
     "background only";
     if (!open) return;
