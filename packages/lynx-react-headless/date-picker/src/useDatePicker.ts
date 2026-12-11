@@ -43,7 +43,7 @@ import type {
 } from "./types";
 
 const EMPTY_CONSTRAINTS: readonly DatePickerConstraint[] = [];
-// 날짜마다 만드는 탭 handler를 재사용합니다. 오래 이동하면 쌓이므로 이 수를 넘으면 비웁니다.
+// Reuse per-date tap handlers; clear when the cache grows too large during long navigation.
 const TAP_HANDLER_CACHE_LIMIT = 400;
 
 type LynxSystemInfo = { platform?: string };
@@ -56,14 +56,15 @@ function isIOS() {
   const systemInfo =
     (globalThis as typeof globalThis & { SystemInfo?: LynxSystemInfo }).SystemInfo ??
     (typeof SystemInfo === "undefined" ? undefined : SystemInfo);
+
   return systemInfo?.platform === "iOS";
 }
 
 function announce(content: string) {
   "background only";
-  // `@lynx-js/types`에 아직 선언이 없어 런타임에 있는지 확인한 뒤 호출합니다.
+  // `@lynx-js/types` does not declare this yet, so check at runtime before calling.
   if (typeof lynx === "undefined" || typeof lynx.accessibilityAnnounce !== "function") return;
-  // Android native module은 callback 인자가 없으면 인자 개수 오류를 냅니다.
+  // The Android native module throws an argument-count error if the callback is omitted.
   lynx.accessibilityAnnounce({ content }, () => {});
 }
 
@@ -98,12 +99,15 @@ function resolveMonthRange(
 
   assertValidYearMonth(resolved.start, "monthRange.start");
   assertValidYearMonth(resolved.end, "monthRange.end");
+
   if (compareYearMonths(resolved.start, resolved.end) > 0) {
     throw new RangeError("DatePicker: monthRange.start는 monthRange.end보다 늦을 수 없습니다.");
   }
+
   if (resolved.start.year < yearRange.start || resolved.end.year > yearRange.end) {
     throw new RangeError("DatePicker: monthRange는 yearRange 안에 있어야 합니다.");
   }
+
   return resolved;
 }
 
@@ -126,32 +130,38 @@ function validateValue(
     const range = value as DatePickerRangeValue;
     assertDateInYearRange(range.start, yearRange, `${propName}.start`);
     assertDateInMonthRange(range.start, monthRange, `${propName}.start`);
+
     if (range.end !== undefined) {
       assertDateInYearRange(range.end, yearRange, `${propName}.end`);
       assertDateInMonthRange(range.end, monthRange, `${propName}.end`);
+
       if (compareDates(range.start, range.end) > 0) {
         throw new RangeError(`DatePicker: ${propName}.start는 end보다 늦을 수 없습니다.`);
       }
     }
+
     return;
   }
 
   const dates = value as readonly DatePickerDate[];
   const keys = new Set<string>();
+
   for (const [index, date] of dates.entries()) {
     assertDateInYearRange(date, yearRange, `${propName}[${index}]`);
     assertDateInMonthRange(date, monthRange, `${propName}[${index}]`);
     const key = dateKey(date);
+
     if (keys.has(key)) {
       throw new RangeError(`DatePicker: ${propName}에는 중복 날짜를 전달할 수 없습니다.`);
     }
+
     keys.add(key);
   }
 }
 
 /**
- * 표시 기준 날짜를 검증합니다. Week·Two Weeks는 범위의 첫 주처럼 시작일이 범위 밖이어도
- * 그 주가 범위와 겹치면 받습니다. `onViewDateChange`로 내보낸 주 시작일을 그대로 돌려줄 수 있게 합니다.
+ * Validates the view anchor date. In Week and Two Weeks, a week whose start falls outside the range
+ * is accepted if the week overlaps the range, so a week start emitted via `onViewDateChange` can be passed back.
  */
 function assertViewDateInRange(
   date: DatePickerDate,
@@ -165,6 +175,7 @@ function assertViewDateInRange(
     assertValidDate(date, propName);
     const weekStart = getWeekStart(date, weekStartsOn);
     const rangeEndMonth = { ...monthRange.end, day: 1 };
+
     if (
       compareDates(addDays(weekStart, 6), { ...monthRange.start, day: 1 }) >= 0 &&
       compareDates(weekStart, { ...rangeEndMonth, day: getDaysInMonth(rangeEndMonth) }) <= 0
@@ -172,6 +183,7 @@ function assertViewDateInRange(
       return;
     }
   }
+
   assertDateInYearRange(date, yearRange, propName);
   assertDateInMonthRange(date, monthRange, propName);
 }
@@ -199,16 +211,19 @@ export function useDatePicker(props: UseDatePickerProps) {
   const today = props.today ?? getLocalToday();
   const yearRangeStart = props.yearRange?.start ?? today.year - 100;
   const yearRangeEnd = props.yearRange?.end ?? today.year + 100;
+
   const yearRange = useMemo(
     () => ({ start: yearRangeStart, end: yearRangeEnd }),
     [yearRangeEnd, yearRangeStart],
   );
+
   validateYearRange(yearRange);
 
   const monthRangeStartYear = props.monthRange?.start.year;
   const monthRangeStartMonth = props.monthRange?.start.month;
   const monthRangeEndYear = props.monthRange?.end.year;
   const monthRangeEndMonth = props.monthRange?.end.month;
+
   const monthRange = useMemo(
     () =>
       resolveMonthRange(
@@ -226,10 +241,11 @@ export function useDatePicker(props: UseDatePickerProps) {
     [monthRangeEndMonth, monthRangeEndYear, monthRangeStartMonth, monthRangeStartYear, yearRange],
   );
 
-  // 오늘은 표시 범위 밖이어도 됩니다. 범위 안의 날짜인지는 오늘 표시에만 영향을 줍니다.
+  // `today` may fall outside the visible range; range containment only affects the today indicator.
   assertValidDate(today, "today");
   validateValue(selectionMode, props.value, yearRange, monthRange, "value");
   validateValue(selectionMode, props.defaultValue, yearRange, monthRange, "defaultValue");
+
   if (
     selectionMode === "range" &&
     props.rangeStartReadOnly === true &&
@@ -240,6 +256,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       "DatePicker: rangeStartReadOnly가 true이면 value 또는 defaultValue가 필요합니다.",
     );
   }
+
   if (props.viewDate !== undefined) {
     assertViewDateInRange(
       props.viewDate,
@@ -250,6 +267,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       "viewDate",
     );
   }
+
   if (props.defaultViewDate !== undefined) {
     assertViewDateInRange(
       props.defaultViewDate,
@@ -262,6 +280,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   }
 
   const defaultSelection = selectionMode === "multiple" ? [] : undefined;
+
   const [value = defaultSelection, setValue] = useControllableState<DatePickerValue>({
     value: props.value,
     defaultValue: props.defaultValue ?? defaultSelection,
@@ -272,43 +291,52 @@ export function useDatePicker(props: UseDatePickerProps) {
     selectionMode,
     props.value ?? props.defaultValue,
   );
+
   const initialViewSource = clampDateToMonthRange(
     props.viewDate ?? props.defaultViewDate ?? initialSelectedDate ?? today,
     monthRange,
   );
+
   const viewDateYear = props.viewDate?.year;
   const viewDateMonth = props.viewDate?.month;
   const viewDateDay = props.viewDate?.day;
+
   const normalizedViewProp = useMemo(() => {
     if (viewDateYear === undefined || viewDateMonth === undefined || viewDateDay === undefined) {
       return undefined;
     }
+
     return normalizeViewDate(
       { year: viewDateYear, month: viewDateMonth, day: viewDateDay },
       visibleRange,
       weekStartsOn,
     );
   }, [viewDateDay, viewDateMonth, viewDateYear, visibleRange, weekStartsOn]);
+
   const [storedViewDate, setViewDateState] = useControllableState<DatePickerDate>({
     value: normalizedViewProp,
     defaultValue: normalizeViewDate(initialViewSource, visibleRange, weekStartsOn),
     onChange: props.onViewDateChange,
   });
-  // 제어하지 않을 때 저장된 값은 이전 visibleRange·weekStartsOn 기준일 수 있으므로,
-  // 그리드·제목·이동 경계가 모두 현재 기준으로 정규화한 같은 날짜를 쓰게 합니다.
+
+  // In uncontrolled mode, the stored value may belong to a previous visibleRange or weekStartsOn,
+  // so normalize once so the grid, header, and navigation bounds all share the same anchor date.
   const viewDate = useMemo(
     () => normalizeViewDate(storedViewDate, visibleRange, weekStartsOn),
     [storedViewDate, visibleRange, weekStartsOn],
   );
+
   const [isWheelOpen, setIsWheelOpen] = useState(false);
   const [wheelViewDate, setWheelViewDate] = useState<DatePickerDate>(viewDate);
   const wheelOpenedMonthRef = useRef<DatePickerDate>(viewDate);
   const constraints = props.constraints ?? EMPTY_CONSTRAINTS;
   const accessibilityLabelsProp = props.accessibilityLabels;
+
   const accessibilityLabels: DatePickerAccessibilityLabels = useMemo(
     () => ({ ...localeData.accessibilityLabels, ...accessibilityLabelsProp }),
     [accessibilityLabelsProp, localeData],
   );
+
   const disabled = props.disabled ?? false;
   const readOnly = props.readOnly ?? false;
   const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
@@ -322,6 +350,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     () =>
       Array.from({ length: 7 }, (_, index) => {
         const dayOfWeek = (weekStartsOn + index) % 7;
+
         return {
           key: String(dayOfWeek),
           short: localeData.weekdayShort[dayOfWeek]!,
@@ -335,12 +364,15 @@ export function useDatePicker(props: UseDatePickerProps) {
     (candidate: DatePickerDate): DatePickerConstraintContext => {
       const multipleValue =
         selectionMode === "multiple" ? (value as readonly DatePickerDate[]) : undefined;
+
       const rangeValue =
         selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
+
       const action =
         multipleValue?.some((selectedDate) => isSameDate(selectedDate, candidate)) === true
           ? "deselect"
           : "select";
+
       return {
         selectionMode,
         value,
@@ -360,9 +392,12 @@ export function useDatePicker(props: UseDatePickerProps) {
       ) {
         return true;
       }
+
       const rangeValue =
         selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
+
       if (rangeStartReadOnly && isSameDate(date, rangeValue?.start)) return false;
+
       if (
         rangeStartReadOnly &&
         rangeValue?.start !== undefined &&
@@ -370,6 +405,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       ) {
         return true;
       }
+
       const context = getConstraintContext(date);
       return constraints.some((constraint) => !constraint(date, context));
     },
@@ -414,20 +450,24 @@ export function useDatePicker(props: UseDatePickerProps) {
       if (selectionMode === "multiple") {
         const current = [...((value as readonly DatePickerDate[] | undefined) ?? [])];
         const selectedIndex = current.findIndex((selectedDate) => isSameDate(selectedDate, date));
+
         if (selectedIndex >= 0) current.splice(selectedIndex, 1);
         else current.push(date);
+
         current.sort(compareDates);
         setValue(current);
         return;
       }
 
       const range = value as DatePickerRangeValue | undefined;
+
       if (rangeStartReadOnly) {
         if (range === undefined || compareDates(date, range.start) <= 0) return;
         if (isSameDate(date, range.end)) return;
         setValue({ start: range.start, end: date });
         return;
       }
+
       if (range === undefined || range.end !== undefined || compareDates(date, range.start) < 0) {
         setValue({ start: date });
       } else {
@@ -437,19 +477,22 @@ export function useDatePicker(props: UseDatePickerProps) {
     [disabled, isUnavailable, rangeStartReadOnly, readOnly, selectionMode, setValue, value],
   );
 
-  // 날짜 셀의 탭 handler를 날짜마다 고정해, 선택 상태가 그대로인 셀이 다시 렌더되지 않게 합니다.
+  // Keep a stable tap handler per date so cells whose selection state did not change do not re-render.
   const selectDateRef = useRef(selectDate);
   selectDateRef.current = selectDate;
   const tapHandlersRef = useRef(new Map<string, () => void>());
+
   const getTapHandler = useCallback((key: string, date: DatePickerDate) => {
     const handlers = tapHandlersRef.current;
     const existing = handlers.get(key);
     if (existing) return existing;
     if (handlers.size >= TAP_HANDLER_CACHE_LIMIT) handlers.clear();
+
     const handler = () => {
       "background only";
       selectDateRef.current(date);
     };
+
     handlers.set(key, handler);
     return handler;
   }, []);
@@ -463,21 +506,25 @@ export function useDatePicker(props: UseDatePickerProps) {
             : ((value as readonly DatePickerDate[] | undefined) ?? []).some((selectedDate) =>
                 isSameDate(selectedDate, date),
               );
+
         return { isSelected, isRangeStart: false, isRangeEnd: false, isInRange: false };
       }
 
       const range = value as DatePickerRangeValue | undefined;
       const isRangeStart = isSameDate(range?.start, date);
       const isRangeEnd = isSameDate(range?.end, date);
+
       const isInRange =
         range?.end !== undefined &&
         compareDates(date, range.start) > 0 &&
         compareDates(date, range.end) < 0;
+
       const isSelected =
         range !== undefined &&
         (range.end === undefined
           ? isRangeStart
           : compareDates(date, range.start) >= 0 && compareDates(date, range.end) <= 0);
+
       return { isSelected, isRangeStart, isRangeEnd, isInRange };
     },
     [selectionMode, value],
@@ -497,9 +544,10 @@ export function useDatePicker(props: UseDatePickerProps) {
       const labelParts = [
         localeData.formatFullDate(date, localeData.weekdayLong[getDayOfWeek(date)]!),
       ];
+
       if (isToday) labelParts.push(accessibilityLabels.today);
       if (isRangeStartReadOnly) labelParts.push(accessibilityLabels.readOnlyRangeStart);
-      // iOS는 traits로 선택·비활성 상태를 읽고, Android는 traits를 읽지 않아 문구로 알립니다.
+      // iOS reads selected/disabled state from traits; Android does not, so include them in the label.
       if (!ios && selectionState.isSelected) labelParts.push(accessibilityLabels.selected);
       if (!ios && (disabled || unavailable)) labelParts.push(accessibilityLabels.unavailable);
 
@@ -545,33 +593,39 @@ export function useDatePicker(props: UseDatePickerProps) {
   const createMonth = useCallback(
     (monthDate: DatePickerDate): DatePickerMonth => {
       const month = startOfMonth(monthDate);
+
       const weeks = getMonthWeekStarts(month, weekStartsOn).map<DatePickerWeek>((weekStart) => {
         const cells = Array.from({ length: 7 }, (_, dayIndex) => {
           const date = addDaysWithinCalendar(weekStart, dayIndex);
+
           return date !== undefined && date.month === month.month && date.year === month.year
             ? getDateCell(date)
             : null;
         });
+
         return { key: dateKey(weekStart), cells };
       });
+
       return { key: dateKey(month), date: month, label: formatMonth(month), weeks };
     },
     [formatMonth, getDateCell, weekStartsOn],
   );
 
-  // 제목과 Wheel Picker가 가리키는 월입니다. Week가 두 달에 걸치면 다음 달을 쓰고,
-  // 다음 달이 이동 가능한 월 범위 밖이면 이전 달을 씁니다. Two Weeks는 첫 줄의 가운데(4번째) 날짜,
-  // 즉 첫 줄에서 더 많은 날짜를 차지하는 월을 쓰고, 그 월이 범위 밖이면 첫 줄의 범위 쪽 끝 날짜를 씁니다.
+  // Month shown in the header and wheel picker. When a Week spans two months, prefer the next month
+  // unless it falls outside monthRange. In Two Weeks, use the middle (4th) day of the first row
+  // (the month with more days in the first row), clamping to the in-range end if outside monthRange.
   const displayMonthDate = useMemo(() => {
     if (visibleWeekCount === undefined) return viewDate;
     const weekStart = getWeekStart(viewDate, weekStartsOn);
     const weekEnd = addDays(weekStart, 6);
+
     if (visibleRange === "twoWeeks") {
       const weekMiddle = addDays(weekStart, 3);
       if (compareYearMonths(weekMiddle, monthRange.start) < 0) return weekEnd;
       if (compareYearMonths(weekMiddle, monthRange.end) > 0) return weekStart;
       return weekMiddle;
     }
+
     return compareYearMonths(weekEnd, monthRange.end) > 0 ? weekStart : weekEnd;
   }, [monthRange, viewDate, visibleRange, visibleWeekCount, weekStartsOn]);
 
@@ -579,15 +633,19 @@ export function useDatePicker(props: UseDatePickerProps) {
     if (visibleWeekCount === undefined) return [createMonth(viewDate)];
 
     const firstWeekStart = getWeekStart(viewDate, weekStartsOn);
+
     const weeks = Array.from({ length: visibleWeekCount }, (_, weekIndex) => {
       const weekStart = addDays(firstWeekStart, weekIndex * 7);
+
       const cells = Array.from({ length: 7 }, (_, index) => {
-        // 지원하는 마지막 날짜 뒤의 칸은 비웁니다.
+        // Leave slots after the last supported date empty.
         const date = addDaysWithinCalendar(firstWeekStart, weekIndex * 7 + index);
         return date === undefined ? null : getDateCell(date);
       });
+
       return { key: dateKey(weekStart), cells };
     });
+
     return [
       {
         key: dateKey(firstWeekStart),
@@ -609,10 +667,12 @@ export function useDatePicker(props: UseDatePickerProps) {
   const moveView = useCallback(
     (direction: -1 | 1) => {
       if (isWheelOpen) return;
+
       const next =
         visibleWeekCount === undefined
           ? addMonths(viewDate, direction)
           : addDays(viewDate, direction * 7 * visibleWeekCount);
+
       setViewDate(clampDateToMonthRange(next, monthRange));
     },
     [isWheelOpen, monthRange, setViewDate, viewDate, visibleWeekCount],
@@ -620,8 +680,9 @@ export function useDatePicker(props: UseDatePickerProps) {
 
   const headerLabel = formatMonth(displayMonthDate);
 
-  // 이전·다음 버튼이나 Wheel로 표시 월이 바뀌면 스크린 리더에 새 제목을 알립니다.
+  // Announce the new header label to screen readers when navigation or the wheel changes the displayed month.
   const announcedHeaderLabelRef = useRef(headerLabel);
+
   useEffect(() => {
     "background only";
     if (announcedHeaderLabelRef.current === headerLabel) return;
@@ -635,21 +696,26 @@ export function useDatePicker(props: UseDatePickerProps) {
       : visibleRange === "twoWeeks"
         ? accessibilityLabels.previousTwoWeeks
         : accessibilityLabels.previousMonth;
+
   const nextLabel =
     visibleRange === "week"
       ? accessibilityLabels.nextWeek
       : visibleRange === "twoWeeks"
         ? accessibilityLabels.nextTwoWeeks
         : accessibilityLabels.nextMonth;
+
   const monthRangeStartDate = { ...monthRange.start, day: 1 };
+
   const monthRangeEndDate = {
     ...monthRange.end,
     day: getDaysInMonth({ ...monthRange.end, day: 1 }),
   };
+
   const canMovePrevious =
     visibleWeekCount === undefined
       ? compareYearMonths(viewDate, monthRange.start) > 0
       : compareDates(viewDate, monthRangeStartDate) > 0;
+
   const canMoveNext =
     visibleWeekCount === undefined
       ? compareYearMonths(viewDate, monthRange.end) < 0
@@ -663,6 +729,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       }),
     [localeData, yearRange],
   );
+
   const monthOptions = useMemo(
     () =>
       Array.from({ length: 12 }, (_, index) => ({
@@ -676,30 +743,36 @@ export function useDatePicker(props: UseDatePickerProps) {
     "background only";
     setWheelViewDate((current) => getDateForMonthAndDay(Number(yearValue), current.month, 1));
   }, []);
+
   const changeWheelMonth = useCallback((monthValue: string) => {
     "background only";
     setWheelViewDate((current) => getDateForMonthAndDay(current.year, Number(monthValue), 1));
   }, []);
+
   const closeWheel = useCallback(() => {
     if (!isWheelOpen) return;
     setIsWheelOpen(false);
-    // Wheel 값을 바꾸지 않았으면 현재 표시를 유지합니다. 연 동안 `navigateToDate`로 이동했어도 되돌리지 않고,
-    // Week에서는 1일이 속한 주로 옮겨 가지 않습니다.
+    // Keep the current view if the wheel selection did not change, preserving any `navigateToDate`
+    // call made while open and avoiding jumping to the week of the 1st in Week mode.
     if (compareYearMonths(wheelViewDate, wheelOpenedMonthRef.current) === 0) return;
-    // Two Weeks 제목은 첫 줄 가운데 날짜의 월입니다. 4일이 속한 주의 가운데 날짜는 항상 그 달 1–7일이므로
-    // 4일로 이동해야 제목과 Wheel이 고른 월을 유지합니다.
+
+    // Two Weeks uses the middle day of the first row for its header month; the week containing the 4th
+    // always has its middle day within days 1-7 of that month, keeping the header and wheel in sync.
     setViewDate(
       visibleRange === "twoWeeks"
         ? getDateForMonthAndDay(wheelViewDate.year, wheelViewDate.month, 4)
         : wheelViewDate,
     );
   }, [isWheelOpen, setViewDate, visibleRange, wheelViewDate]);
+
   const toggleWheel = useCallback(() => {
     "background only";
+
     if (isWheelOpen) {
       closeWheel();
       return;
     }
+
     wheelOpenedMonthRef.current = displayMonthDate;
     setWheelViewDate(displayMonthDate);
     setIsWheelOpen(true);
@@ -709,6 +782,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     "background only";
     moveView(-1);
   }, [moveView]);
+
   const moveNext = useCallback(() => {
     "background only";
     moveView(1);
@@ -727,7 +801,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     months,
     headerLabel,
     isWheelOpen,
-    /** 연·월 Wheel Picker에서 고른 월을 표시 날짜에 반영하고 닫습니다. 닫혀 있으면 아무것도 하지 않습니다. */
+    // Commit the year/month chosen in the wheel picker and close it; no-op when already closed.
     closeWheel,
     accessibilityLabels,
     actions,

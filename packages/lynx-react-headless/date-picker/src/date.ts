@@ -6,8 +6,8 @@ import type {
   DatePickerYearMonth,
 } from "./types";
 
-// Lynx에는 `Intl`이 없으므로 `@internationalized/date`의 locale 기반 함수(`startOfWeek`,
-// `getDayOfWeek`, `today`, `DateFormatter` 등)는 쓰지 않고 `CalendarDate` 연산만 씁니다.
+// Lynx has no `Intl`, so avoid locale-based functions from `@internationalized/date`
+// (`startOfWeek`, `getDayOfWeek`, `today`, `DateFormatter`, etc.) and use `CalendarDate` arithmetic only.
 
 export type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -59,7 +59,7 @@ export function getDaysInMonth(date: DatePickerDate) {
 
 /** 0은 일요일, 6은 토요일입니다. */
 export function getDayOfWeek(date: DatePickerDate) {
-  // Julian day 0은 월요일입니다.
+  // Julian day 0 is Monday.
   return ((toJulianDay(date) + 1) % 7) as WeekStartsOn;
 }
 
@@ -75,11 +75,12 @@ export function getMonthWeekStarts(month: DatePickerDate, weekStartsOn: WeekStar
   const lastWeek = getWeekStart(last, weekStartsOn);
   const result: DatePickerDate[] = [];
 
-  // 지원하는 마지막 날짜(9999-12-31)에서는 addDays가 더 나아가지 않으므로 마지막 주를 넣으면 멈춥니다.
+  // At the last supported date (9999-12-31), addDays does not advance further, so stop once the last week is added.
   for (let cursor = firstWeek; compareDates(cursor, lastWeek) <= 0; cursor = addDays(cursor, 7)) {
     result.push(cursor);
     if (compareDates(cursor, lastWeek) === 0) break;
   }
+
   return result;
 }
 
@@ -115,6 +116,7 @@ export function assertValidDate(date: DatePickerDate, propName: string) {
   }
 
   let calendarDate: CalendarDate;
+
   try {
     calendarDate = toCalendarDate(date);
   } catch {
@@ -136,6 +138,7 @@ export function assertDateInYearRange(
   propName: string,
 ) {
   assertValidDate(date, propName);
+
   if (date.year < yearRange.start || date.year > yearRange.end) {
     throw new RangeError(
       `DatePicker: ${propName}.year는 ${yearRange.start} 이상 ${yearRange.end} 이하여야 합니다.`,
@@ -162,6 +165,7 @@ export function assertDateInMonthRange(
   propName: string,
 ) {
   assertValidDate(date, propName);
+
   if (
     compareYearMonths(date, monthRange.start) < 0 ||
     compareYearMonths(date, monthRange.end) > 0
@@ -171,7 +175,7 @@ export function assertDateInMonthRange(
 }
 
 export function eachDateInclusive(start: DatePickerDate, end: DatePickerDate) {
-  // addDays는 지원하는 마지막 날짜에서 멈추므로 비교 대신 날짜 수만큼 만듭니다.
+  // addDays stops at the last supported date, so iterate by day count instead of comparing dates.
   return Array.from({ length: inclusiveDayCount(start, end) }, (_, index) => addDays(start, index));
 }
 
@@ -192,9 +196,11 @@ export function clampDateToMonthRange(date: DatePickerDate, monthRange: DatePick
   if (compareYearMonths(date, monthRange.start) < 0) {
     return { ...monthRange.start, day: 1 };
   }
+
   if (compareYearMonths(date, monthRange.end) > 0) {
     const end = { ...monthRange.end, day: 1 };
     return { ...end, day: getDaysInMonth(end) };
   }
+
   return date;
 }
