@@ -1,35 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "@lynx-js/react";
+import { useCallback, useEffect, useMemo, useRef } from "@lynx-js/react";
 import {
   addDays,
   addDaysWithinCalendar,
-  assertDateInMonthRange,
-  assertDateInYearRange,
   assertValidDate,
   assertViewDateInRange,
-  clampDateToMonthRange,
-  compareYearMonths,
   dateKey,
-  getCellSelectionState as getCoreCellSelectionState,
-  getDateForMonthAndDay,
+  datePickerPrimitive,
+  getDatePickerCellState,
   getDayOfWeek,
-  getDisplayMonthDate,
-  getInitialSelectedDate,
   getMonthWeekStarts,
-  getNextSelectionValue,
-  getViewMoveAvailability,
-  getViewMoveTarget,
   getVisibleWeekCount,
   getWeekStart,
-  isDateUnavailable,
-  isSameDate,
   normalizeViewDate,
+  resolveDatePickerViewDate,
   resolveMonthRange,
   startOfMonth,
   validateValue,
   validateYearRange,
   type DatePickerWeekStartsOn,
 } from "@seed-design/headless-core";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { datePickerParts } from "./datePickerParts";
 import { getLocaleData, resolveLanguage } from "./locale";
 import type {
   DatePickerAccessibilityLabels,
@@ -163,24 +153,6 @@ export function useDatePicker(props: UseDatePickerProps) {
     );
   }
 
-  const defaultSelection = selectionMode === "multiple" ? [] : undefined;
-
-  const [value = defaultSelection, setValue] = useControllableState<DatePickerValue>({
-    value: props.value,
-    defaultValue: props.defaultValue ?? defaultSelection,
-    onChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
-  });
-
-  const initialSelectedDate = getInitialSelectedDate(
-    selectionMode,
-    props.value ?? props.defaultValue,
-  );
-
-  const initialViewSource = clampDateToMonthRange(
-    props.viewDate ?? props.defaultViewDate ?? initialSelectedDate ?? today,
-    monthRange,
-  );
-
   const viewDateYear = props.viewDate?.year;
   const viewDateMonth = props.viewDate?.month;
   const viewDateDay = props.viewDate?.day;
@@ -197,33 +169,47 @@ export function useDatePicker(props: UseDatePickerProps) {
     );
   }, [viewDateDay, viewDateMonth, viewDateYear, visibleRange, weekStartsOn]);
 
-  const [storedViewDate, setViewDateState] = useControllableState<DatePickerDate>({
-    value: normalizedViewProp,
-    defaultValue: normalizeViewDate(initialViewSource, visibleRange, weekStartsOn),
-    onChange: props.onViewDateChange,
+  const constraints = props.constraints ?? EMPTY_CONSTRAINTS;
+  const disabled = props.disabled ?? false;
+  const readOnly = props.readOnly ?? false;
+  const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
+
+  const { api, options, state } = datePickerParts.useRoot({
+    selectionMode,
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
+    viewDate: normalizedViewProp,
+    defaultViewDate: props.defaultViewDate,
+    onViewDateChange: props.onViewDateChange,
+    visibleRange,
+    weekStartsOn,
+    yearRange,
+    monthRange,
+    constraints,
+    today,
+    disabled,
+    readOnly,
+    rangeStartReadOnly,
   });
+
+  const { value, wheelOpen: isWheelOpen, wheelDate } = state;
 
   // In uncontrolled mode, the stored value may belong to a previous visibleRange or weekStartsOn,
   // so normalize once so the grid, header, and navigation bounds all share the same anchor date.
   const viewDate = useMemo(
-    () => normalizeViewDate(storedViewDate, visibleRange, weekStartsOn),
-    [storedViewDate, visibleRange, weekStartsOn],
+    () => resolveDatePickerViewDate({ viewDate: state.viewDate }, { visibleRange, weekStartsOn }),
+    [state.viewDate, visibleRange, weekStartsOn],
   );
 
-  const [isWheelOpen, setIsWheelOpen] = useState(false);
-  const [wheelViewDate, setWheelViewDate] = useState<DatePickerDate>(viewDate);
-  const wheelOpenedMonthRef = useRef<DatePickerDate>(viewDate);
-  const constraints = props.constraints ?? EMPTY_CONSTRAINTS;
+  const header = datePickerPrimitive.definition.slots.header(state, options);
+
   const accessibilityLabelsProp = props.accessibilityLabels;
 
   const accessibilityLabels: DatePickerAccessibilityLabels = useMemo(
     () => ({ ...localeData.accessibilityLabels, ...accessibilityLabelsProp }),
     [accessibilityLabelsProp, localeData],
   );
-
-  const disabled = props.disabled ?? false;
-  const readOnly = props.readOnly ?? false;
-  const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
 
   const formatMonth = useCallback(
     (date: DatePickerDate) => localeData.formatYearMonth(date.year, date.month),
@@ -244,86 +230,68 @@ export function useDatePicker(props: UseDatePickerProps) {
     [localeData, weekStartsOn],
   );
 
-  const isUnavailable = useCallback(
-    (date: DatePickerDate) =>
-      isDateUnavailable(
-        { selectionMode, value, rangeStartReadOnly, monthRange, constraints },
-        date,
-      ),
-    [constraints, monthRange, rangeStartReadOnly, selectionMode, value],
-  );
-
-  const setViewDate = useCallback(
-    (date: DatePickerDate) => {
-      const clamped = clampDateToMonthRange(date, monthRange);
-      const normalized = normalizeViewDate(clamped, visibleRange, weekStartsOn);
-      if (!isSameDate(normalized, viewDate)) setViewDateState(normalized);
-    },
-    [monthRange, setViewDateState, viewDate, visibleRange, weekStartsOn],
-  );
-
   useEffect(() => {
     if (props.viewDate !== undefined) return;
-    const clampedViewDate = clampDateToMonthRange(viewDate, monthRange);
-    if (!isSameDate(clampedViewDate, viewDate)) setViewDate(clampedViewDate);
-  }, [monthRange, props.viewDate, setViewDate, viewDate]);
+    api.setViewDate(viewDate);
+  }, [api, monthRange, props.viewDate, viewDate]);
 
-  const navigateToDate = useCallback(
-    (date: DatePickerDate) => {
-      assertDateInYearRange(date, yearRange, "actions.navigateToDate(date)");
-      assertDateInMonthRange(date, monthRange, "actions.navigateToDate(date)");
-      setViewDate(date);
-    },
-    [monthRange, setViewDate, yearRange],
-  );
-
-  const actions: DatePickerActions = useMemo(() => ({ navigateToDate }), [navigateToDate]);
-
-  const selectDate = useCallback(
-    (date: DatePickerDate) => {
-      if (disabled || readOnly || isUnavailable(date)) return;
-
-      const nextValue = getNextSelectionValue({ selectionMode, value, rangeStartReadOnly }, date);
-
-      if (nextValue !== undefined) setValue(nextValue);
-    },
-    [disabled, isUnavailable, rangeStartReadOnly, readOnly, selectionMode, setValue, value],
+  const actions: DatePickerActions = useMemo(
+    () => ({
+      navigateToDate: (date: DatePickerDate) => {
+        api.navigateToDate(date);
+      },
+    }),
+    [api],
   );
 
   // Keep a stable tap handler per date so cells whose selection state did not change do not re-render.
-  const selectDateRef = useRef(selectDate);
-  selectDateRef.current = selectDate;
   const tapHandlersRef = useRef(new Map<string, () => void>());
 
-  const getTapHandler = useCallback((key: string, date: DatePickerDate) => {
-    const handlers = tapHandlersRef.current;
-    const existing = handlers.get(key);
-    if (existing) return existing;
-    if (handlers.size >= TAP_HANDLER_CACHE_LIMIT) handlers.clear();
+  const getTapHandler = useCallback(
+    (key: string, date: DatePickerDate) => {
+      const handlers = tapHandlersRef.current;
+      const existing = handlers.get(key);
+      if (existing) return existing;
+      if (handlers.size >= TAP_HANDLER_CACHE_LIMIT) handlers.clear();
 
-    const handler = () => {
-      "background only";
-      selectDateRef.current(date);
-    };
+      const handler = () => {
+        "background only";
+        api.select(date);
+      };
 
-    handlers.set(key, handler);
-    return handler;
-  }, []);
-
-  const getCellSelectionState = useCallback(
-    (date: DatePickerDate) => getCoreCellSelectionState(selectionMode, value, date),
-    [selectionMode, value],
+      handlers.set(key, handler);
+      return handler;
+    },
+    [api],
   );
 
   const ios = isIOS();
 
   const getDateCell = useCallback(
     (date: DatePickerDate): DatePickerCell => {
-      const selectionState = getCellSelectionState(date);
-      const unavailable = isUnavailable(date);
-      const isToday = isSameDate(today, date);
+      const {
+        isSelected,
+        isRangeStart,
+        isRangeEnd,
+        isInRange,
+        isUnavailable: unavailable,
+        isRangeStartReadOnly,
+        isToday,
+      } = getDatePickerCellState(
+        { value },
+        {
+          selectionMode,
+          rangeStartReadOnly,
+          monthRange,
+          constraints,
+          today: { year: today.year, month: today.month, day: today.day },
+          disabled,
+          readOnly,
+        },
+        date,
+      );
+
       const key = dateKey(date);
-      const isRangeStartReadOnly = rangeStartReadOnly && selectionState.isRangeStart;
       const inactive = disabled || unavailable || isRangeStartReadOnly;
 
       const labelParts = [
@@ -333,18 +301,14 @@ export function useDatePicker(props: UseDatePickerProps) {
       if (isToday) labelParts.push(accessibilityLabels.today);
       if (isRangeStartReadOnly) labelParts.push(accessibilityLabels.readOnlyRangeStart);
       // iOS reads selected/disabled state from traits; Android does not, so include them in the label.
-      if (!ios && selectionState.isSelected) labelParts.push(accessibilityLabels.selected);
+      if (!ios && isSelected) labelParts.push(accessibilityLabels.selected);
       if (!ios && (disabled || unavailable)) labelParts.push(accessibilityLabels.unavailable);
 
       const cellProps: DatePickerCellProps = {
         bindtap: getTapHandler(key, date),
         "accessibility-element": true,
         "accessibility-label": labelParts.join(", "),
-        "accessibility-traits": inactive
-          ? "disabled"
-          : selectionState.isSelected
-            ? "selected"
-            : "button",
+        "accessibility-traits": inactive ? "disabled" : isSelected ? "selected" : "button",
       };
 
       return {
@@ -352,7 +316,10 @@ export function useDatePicker(props: UseDatePickerProps) {
         key,
         formattedDay: String(date.day),
         isToday,
-        ...selectionState,
+        isSelected,
+        isRangeStart,
+        isRangeEnd,
+        isInRange,
         isUnavailable: unavailable,
         isRangeStartReadOnly,
         interactive: !inactive && !readOnly,
@@ -361,17 +328,19 @@ export function useDatePicker(props: UseDatePickerProps) {
     },
     [
       accessibilityLabels,
+      constraints,
       disabled,
-      getCellSelectionState,
       getTapHandler,
       ios,
-      isUnavailable,
       localeData,
+      monthRange,
       rangeStartReadOnly,
       readOnly,
+      selectionMode,
       today.day,
       today.month,
       today.year,
+      value,
     ],
   );
 
@@ -397,8 +366,8 @@ export function useDatePicker(props: UseDatePickerProps) {
   );
 
   const displayMonthDate = useMemo(
-    () => getDisplayMonthDate(viewDate, visibleRange, weekStartsOn, monthRange),
-    [monthRange, viewDate, visibleRange, weekStartsOn],
+    () => ({ year: header.displayYear, month: header.displayMonth, day: 1 }),
+    [header.displayMonth, header.displayYear],
   );
 
   const months = useMemo<readonly DatePickerMonth[]>(() => {
@@ -436,14 +405,6 @@ export function useDatePicker(props: UseDatePickerProps) {
     weekStartsOn,
   ]);
 
-  const moveView = useCallback(
-    (direction: -1 | 1) => {
-      if (isWheelOpen) return;
-      setViewDate(getViewMoveTarget(viewDate, visibleRange, direction, monthRange));
-    },
-    [isWheelOpen, monthRange, setViewDate, viewDate, visibleRange],
-  );
-
   const headerLabel = formatMonth(displayMonthDate);
 
   // Announce the new header label to screen readers when navigation or the wheel changes the displayed month.
@@ -470,12 +431,6 @@ export function useDatePicker(props: UseDatePickerProps) {
         ? accessibilityLabels.nextTwoWeeks
         : accessibilityLabels.nextMonth;
 
-  const { previous: canMovePrevious, next: canMoveNext } = getViewMoveAvailability(
-    viewDate,
-    visibleRange,
-    monthRange,
-  );
-
   const yearOptions = useMemo(
     () =>
       Array.from({ length: yearRange.end - yearRange.start + 1 }, (_, index) => {
@@ -494,54 +449,34 @@ export function useDatePicker(props: UseDatePickerProps) {
     [localeData],
   );
 
-  const changeWheelYear = useCallback((yearValue: string) => {
-    "background only";
-    setWheelViewDate((current) => getDateForMonthAndDay(Number(yearValue), current.month, 1));
-  }, []);
-
-  const changeWheelMonth = useCallback((monthValue: string) => {
-    "background only";
-    setWheelViewDate((current) => getDateForMonthAndDay(current.year, Number(monthValue), 1));
-  }, []);
-
-  const closeWheel = useCallback(() => {
-    if (!isWheelOpen) return;
-    setIsWheelOpen(false);
-    // Keep the current view if the wheel selection did not change, preserving any `navigateToDate`
-    // call made while open and avoiding jumping to the week of the 1st in Week mode.
-    if (compareYearMonths(wheelViewDate, wheelOpenedMonthRef.current) === 0) return;
-
-    // Two Weeks uses the middle day of the first row for its header month; the week containing the 4th
-    // always has its middle day within days 1-7 of that month, keeping the header and wheel in sync.
-    setViewDate(
-      visibleRange === "twoWeeks"
-        ? getDateForMonthAndDay(wheelViewDate.year, wheelViewDate.month, 4)
-        : wheelViewDate,
-    );
-  }, [isWheelOpen, setViewDate, visibleRange, wheelViewDate]);
-
-  const toggleWheel = useCallback(() => {
-    "background only";
-
-    if (isWheelOpen) {
-      closeWheel();
-      return;
-    }
-
-    wheelOpenedMonthRef.current = displayMonthDate;
-    setWheelViewDate(displayMonthDate);
-    setIsWheelOpen(true);
-  }, [closeWheel, displayMonthDate, isWheelOpen]);
-
-  const movePrevious = useCallback(() => {
-    "background only";
-    moveView(-1);
-  }, [moveView]);
-
-  const moveNext = useCallback(() => {
-    "background only";
-    moveView(1);
-  }, [moveView]);
+  const handlers = useMemo(
+    () => ({
+      changeWheelYear: (yearValue: string) => {
+        "background only";
+        api.setWheelYear(Number(yearValue));
+      },
+      changeWheelMonth: (monthValue: string) => {
+        "background only";
+        api.setWheelMonth(Number(monthValue));
+      },
+      closeWheel: () => {
+        api.closeWheel();
+      },
+      toggleWheel: () => {
+        "background only";
+        api.toggleWheel();
+      },
+      movePrevious: () => {
+        "background only";
+        api.movePrevious();
+      },
+      moveNext: () => {
+        "background only";
+        api.moveNext();
+      },
+    }),
+    [api],
+  );
 
   return {
     selectionMode,
@@ -558,33 +493,33 @@ export function useDatePicker(props: UseDatePickerProps) {
     isWheelOpen,
     // oxlint-disable-next-line seed/no-korean-comment -- part of exported UseDatePickerReturn
     /** 연·월 Wheel Picker에서 고른 월을 표시 날짜에 반영하고 닫습니다. 닫혀 있으면 아무것도 하지 않습니다. */
-    closeWheel,
+    closeWheel: handlers.closeWheel,
     accessibilityLabels,
     actions,
     wheel: {
       yearOptions,
       monthOptions,
-      yearValue: String(wheelViewDate.year),
-      monthValue: String(wheelViewDate.month),
-      onYearValueChange: changeWheelYear,
-      onMonthValueChange: changeWheelMonth,
+      yearValue: String(wheelDate.year),
+      monthValue: String(wheelDate.month),
+      onYearValueChange: handlers.changeWheelYear,
+      onMonthValueChange: handlers.changeWheelMonth,
     },
     previousButtonProps: {
       "accessibility-label": previousLabel,
-      disabled: disabled || isWheelOpen || !canMovePrevious,
-      bindtap: movePrevious,
+      disabled: disabled || isWheelOpen || !header.canMovePrevious,
+      bindtap: handlers.movePrevious,
     },
     nextButtonProps: {
       "accessibility-label": nextLabel,
-      disabled: disabled || isWheelOpen || !canMoveNext,
-      bindtap: moveNext,
+      disabled: disabled || isWheelOpen || !header.canMoveNext,
+      bindtap: handlers.moveNext,
     },
     monthYearButtonProps: {
       "accessibility-element": true as const,
       "accessibility-label": headerLabel,
       "accessibility-traits": disabled ? ("disabled" as const) : ("button" as const),
       "accessibility-value": isWheelOpen ? "expanded" : "collapsed",
-      ...(disabled ? {} : { bindtap: toggleWheel }),
+      ...(disabled ? {} : { bindtap: handlers.toggleWheel }),
     },
   };
 }
