@@ -340,6 +340,7 @@ export default defineConfig({
           "packages/lynx-react/src/components/Select/**",
           "packages/lynx-react/src/components/AttachmentInput/**",
           "packages/react-headless/pagination/**",
+          "packages/react-headless/pull-to-refresh/**",
           "packages/react-headless/time-picker/**",
           "packages/lynx-react-headless/time-picker/**",
           "packages/lynx-react-headless/keyboard-avoiding-scroll-view/**",

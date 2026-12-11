@@ -15,6 +15,7 @@ export class Store<T> {
   // Update the state and notify subscribers
   setState(newState: Partial<T>) {
     this.state = { ...this.state, ...newState };
+
     this.listeners.forEach((listener) => {
       listener();
     });

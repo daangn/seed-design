@@ -38,9 +38,11 @@ function Harness({ onRender, ...hookProps }: HarnessProps) {
 
 function setup(props: UsePullToRefreshProps = {}) {
   const snapshots: Array<{ api: UsePullToRefreshReturn; indicator: IndicatorRenderProps }> = [];
+
   const record = (api: UsePullToRefreshReturn, indicator: IndicatorRenderProps) => {
     snapshots.push({ api, indicator });
   };
+
   const utils = render(<Harness {...props} onRender={record} />);
 
   return {
@@ -100,6 +102,7 @@ function makeScrollable(el: HTMLElement, { scrollTop = 0 } = {}) {
 function createDeferredRefresh() {
   let settle = () => {};
   let reject = () => {};
+
   const onPtrRefresh = mock(
     () =>
       new Promise<void>((resolve, rejectPromise) => {
@@ -229,6 +232,7 @@ describe("usePullToRefresh callbacks", () => {
   it("calls onPtrPullStart once on entry and skips onPtrPullMove for that same move", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
     const onPtrPullMove = mock((_ctx: PullContext) => {});
+
     const { root } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -242,17 +246,52 @@ describe("usePullToRefresh callbacks", () => {
 
     movePointer(root, 110);
     expect(onPtrPullStart).toHaveBeenCalledTimes(1);
+
     expect(onPtrPullStart).toHaveBeenCalledWith({
       y0: 110,
       y: 110,
       displacement: 0,
       displacementRatio: 0,
     });
+
     expect(onPtrPullMove).not.toHaveBeenCalled();
 
     movePointer(root, 150);
     expect(onPtrPullStart).toHaveBeenCalledTimes(1);
     expect(onPtrPullMove).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onPtrPullStart once when moves arrive before a re-render", () => {
+    const onPtrPullStart = mock((_ctx: PullContext) => {});
+    const onPtrPullMove = mock((_ctx: PullContext) => {});
+
+    const { root } = setup({
+      threshold: 100,
+      displacementMultiplier: 1,
+      onPtrPullStart,
+      onPtrPullMove,
+    });
+
+    press(root, 100);
+
+    act(() => {
+      root.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, buttons: 1, clientY: 110 }),
+      );
+
+      root.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, buttons: 1, clientY: 130 }),
+      );
+    });
+
+    expect(onPtrPullStart).toHaveBeenCalledTimes(1);
+
+    expect(onPtrPullMove).toHaveBeenLastCalledWith({
+      y0: 110,
+      y: 130,
+      displacement: 20,
+      displacementRatio: 0.2,
+    });
   });
 
   it("calls onPtrPullMove on every move while pulling and while ready", () => {
@@ -305,6 +344,7 @@ describe("usePullToRefresh callbacks", () => {
     releasePointer(root);
 
     expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
+
     expect(onPtrPullEnd).toHaveBeenCalledWith({
       y0: 110,
       y: 250,
@@ -323,6 +363,7 @@ describe("usePullToRefresh callbacks", () => {
     releasePointer(root);
 
     expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
+
     expect(onPtrPullEnd).toHaveBeenCalledWith({
       y0: 110,
       y: 150,
@@ -438,6 +479,7 @@ describe("usePullToRefresh entry guards", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
     const onPtrPullMove = mock((_ctx: PullContext) => {});
     const onPtrPullEnd = mock((_ctx: PullContext) => {});
+
     const { root } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -462,11 +504,13 @@ describe("usePullToRefresh entry guards", () => {
 describe("usePullToRefresh nested scroller", () => {
   it("reads the position of the scroller the touch belongs to, not the root", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
+
     const { root, getByTestId } = setup({
       threshold: 100,
       displacementMultiplier: 1,
       onPtrPullStart,
     });
+
     const inner = getByTestId("inner-scroller");
     const item = getByTestId("inner-item");
 
@@ -518,6 +562,7 @@ describe("usePullToRefresh rootProps filters", () => {
       buttons: 1,
       clientY: 110,
     });
+
     prevented.preventDefault();
     fireEvent(root, prevented);
 
@@ -535,6 +580,7 @@ describe("usePullToRefresh rootProps filters", () => {
       buttons: 1,
       clientY: 100,
     });
+
     prevented.preventDefault();
     fireEvent(root, prevented);
 
@@ -556,6 +602,7 @@ describe("usePullToRefresh rootProps filters", () => {
 
   it("ignores a contact that started inside a preventPull subtree", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
+
     const { root, getByTestId } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -571,6 +618,7 @@ describe("usePullToRefresh rootProps filters", () => {
 
   it("ignores a move that crossed into a preventPull subtree", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
+
     const { root, getByTestId } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -682,6 +730,7 @@ describe("usePullToRefresh disabled transition", () => {
 
   it("leaves loading alone and lets onPtrRefresh finish the transition", async () => {
     const { onPtrRefresh, finish } = createDeferredRefresh();
+
     const { root, rerenderWith } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -704,6 +753,7 @@ describe("usePullToRefresh disabled transition", () => {
   it("calls onPtrPullEnd so the interrupted pull is still paired with its start", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
     const onPtrPullEnd = mock((_ctx: PullContext) => {});
+
     const { root, rerenderWith } = setup({
       threshold: 100,
       displacementMultiplier: 1,
@@ -726,6 +776,7 @@ describe("usePullToRefresh disabled transition", () => {
     });
 
     expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
+
     expect(onPtrPullEnd).toHaveBeenCalledWith({
       y0: 0,
       y: -1,
@@ -750,6 +801,25 @@ describe("usePullToRefresh disabled transition", () => {
     movePointer(root, 210);
 
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
+  });
+
+  it("lets the same contact pull again after disabled is toggled off and on", () => {
+    const onPtrPullStart = mock((_ctx: PullContext) => {});
+    const base = { threshold: 100, displacementMultiplier: 1, onPtrPullStart };
+    const { root, rerenderWith } = setup({ ...base, disabled: false });
+
+    press(root, 100);
+    movePointer(root, 110);
+    expect(root).toHaveAttribute("data-ptr-state", "pulling");
+
+    rerenderWith({ ...base, disabled: true });
+    expect(root).toHaveAttribute("data-ptr-state", "idle");
+
+    rerenderWith({ ...base, disabled: false });
+    movePointer(root, 120);
+
+    expect(root).toHaveAttribute("data-ptr-state", "pulling");
+    expect(onPtrPullStart).toHaveBeenCalledTimes(2);
   });
 
   it("drops the origin of a gesture that was released while disabled", () => {
@@ -808,6 +878,7 @@ describe("usePullToRefresh props output", () => {
 
     // `data-ptr-dragging` is always a key; only its value drops to undefined.
     expect(Object.keys(last().api.stateProps)).toEqual(["data-ptr-state", "data-ptr-dragging"]);
+
     expect(last().api.rootProps.style).toEqual({
       overscrollBehaviorY: "none",
       overflowY: "auto",
@@ -845,6 +916,7 @@ describe("usePullToRefresh props output", () => {
 
     press(root, 100);
     movePointer(root, 110);
+
     expect(last().api.contentProps.style).toEqual({
       transform: "translateY(var(--ptr-displacement, 0))",
       transition: "none",
@@ -852,12 +924,14 @@ describe("usePullToRefresh props output", () => {
 
     movePointer(root, 250);
     releasePointer(root);
+
     expect(last().api.contentProps.style).toEqual({
       transform: "translateY(var(--ptr-displacement, 0))",
       transition: "transform var(--ptr-transition-duration, 0.3s)",
     });
 
     await finish();
+
     expect(last().api.contentProps.style).toEqual({
       transform: undefined,
       transition: "transform var(--ptr-transition-duration, 0.3s)",
@@ -976,6 +1050,7 @@ describe("usePullToRefresh negative displacement", () => {
 
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
     expect(displacementVar(root)).toBe("0px");
+
     expect(last().indicator).toEqual({
       minValue: 0,
       maxValue: 100,
@@ -1054,6 +1129,7 @@ describe("usePullToRefresh cancelled gestures", () => {
     expect(root).toHaveAttribute("data-ptr-state", "idle");
     expect(displacementVar(root)).toBe("0px");
     expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
+
     expect(onPtrPullEnd).toHaveBeenCalledWith({
       y0: 0,
       y: -1,
