@@ -10,7 +10,7 @@
 ## 규칙
 
 - `@seed-design/headless-core`로 옮긴 컴포넌트는 `@seed-design/lynx-react-create-parts`의 `createLynxParts`로 연결한다. 어댑터는 props만 반환하며, intrinsic 요소는 각 컴포넌트 파일이 리터럴 JSX로 렌더링한다.
-- 항목 상태 구독 → 한 상호작용이 바꾸는 항목이 2개 이하이고 사용자가 항목을 children으로 넘기면 항목이 keyed slot(`useSlotState(slot, instance, key)`)을 구독한다. 바뀌는 항목 수가 데이터에 따라 커지고(최대 선택 수 도달, 범위 선택) 컴포넌트가 항목을 직접 그리면, 부모 하나가 구독하고 memo 항목에 prop으로 넘긴다. ReactLynx는 다시 렌더된 컴포넌트마다 commit을 따로 보내므로 keyed slot은 바뀐 항목 수와 그 안에서 상태를 읽는 하위 파트 수만큼 commit이 는다.
+- 항목 상태 구독 → 한 상호작용이 바꾸는 항목이 2개 이하이고 사용자가 항목을 children으로 넘기면 항목이 keyed slot(`useSlotState(slot, instance, key)`)을 구독한다. 바뀌는 항목 수가 데이터에 따라 커지고(최대 선택 수 도달, 범위 선택) 컴포넌트가 항목을 직접 그리면, 부모 하나가 구독하고 memo 항목에 prop으로 넘긴다. ReactLynx는 구독·context로 따로 다시 렌더되는 컴포넌트마다 commit을 따로 보낸다(부모 렌더 안에서 함께 렌더된 자식은 한 commit에 묶인다). 그래서 keyed slot은 바뀐 항목 수와 그 안에서 상태를 읽는 하위 파트 수만큼 commit이 는다.
 - floating 레이어(Menu·Select·HelpBubble 등)를 렌더링하는 패키지는 raw `<overlay>`를 쓰지 않는다 → [`packages/lynx-react/AGENTS.md`의 floating 레이어 규칙](../lynx-react/AGENTS.md#floating-레이어)대로 `@lynx-js/lynx-ui-overlay`의 `OverlayView`를 직접 쓴다.
 
 ### 렌더 시나리오
