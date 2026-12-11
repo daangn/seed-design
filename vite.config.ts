@@ -405,6 +405,7 @@ export default defineConfig({
           "packages/lynx-react-headless/menu/**",
           "packages/lynx-react-headless/radio-group/**",
           "packages/lynx-rstest-config/**",
+          "packages/react-headless/date-picker/**",
         ],
         rules: {
           "seed/korean-jsdoc": "error",
