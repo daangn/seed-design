@@ -120,7 +120,7 @@ function useSliderState({
         if (allowedValues && allowedValues.length > 0)
           return getClosestAllowedValue(value, allowedValues);
 
-        const decimalCount = getDecimalCount(step);
+        const decimalCount = Math.max(getDecimalCount(step), getDecimalCount(min));
         const snapToStep = roundValue(Math.round((value - min) / step) * step + min, decimalCount);
 
         return clamp(snapToStep, [min, max]);
