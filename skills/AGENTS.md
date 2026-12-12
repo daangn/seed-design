@@ -12,8 +12,13 @@ SEED를 쓰는 외부 프로젝트에 배포하는 공개 Skill의 원천이다.
 
 - 이 디렉터리에는 외부 사용자용 공개 Skill만 둔다. 저장소 작업 절차를 담은 Skill을 추가하지 않는다 → 저장소 규칙은 가장 좁은 경로의 `AGENTS.md`에 둔다.
 - Skill 디렉터리는 kebab-case로 만들고 `SKILL.md`를 둔다. 부가 자료는 해당 Skill의 `references/`, `rules/`, `assets/`에 두고 상대 경로는 Skill 디렉터리 기준으로 쓴다.
-- `seed-design`은 `docs/content/ai-integration/skill/`에 그대로 노출되고 `npx skills add`로 배포된다. 저장소의 학습 경로나 저장소 내부 절차를 넣지 않는다 → 외부 프로젝트에서 그대로 성립하는 내용만 쓴다.
+- `seed-design*` Skill은 `docs/content/ai-integration/skill/`에 그대로 노출되고 `npx skills add`로 배포된다. 저장소의 학습 경로나 저장소 내부 절차를 넣지 않는다 → 외부 프로젝트에서 그대로 성립하는 내용만 쓴다.
 - 말투는 합니다체다. 공개 문서와 함께 노출되기 때문이다.
+
+### Skill 경계
+
+- `seed-design*` Skill은 사용자의 목적으로 나눈다. 설치된 SEED 버전을 바꾸거나 바꿀 계획을 세우면 `seed-design-upgrade`, 아니면서 결과물이 프로젝트 상태 판정이면 `seed-design-doctor`, 둘 다 아니면 `seed-design`이다. 새 내용은 이 기준으로 한 Skill에만 둔다.
+- 사용자는 Skill 하나만 설치할 수 있고 Skill은 자기 디렉터리 밖을 읽지 못한다. 그래서 플랫폼 판별과 공식 문서 읽기 규칙은 각 `SKILL.md`에 따로 적는다 → 이 규칙을 바꾸면 세 `SKILL.md`를 같은 커밋에서 함께 고친다. 다른 Skill의 이름이나 파일을 가리키지 않는다.
 
 ### `SKILL.md`
 

@@ -23,4 +23,4 @@ CLI 옵션·동작을 바꾸면 같은 변경에서 실제로 영향받는 문�
 
 - 명령·옵션 → `docs/content/react/getting-started/cli/commands.mdx`
 - `seed-design.json` 설정 → `docs/content/react/getting-started/cli/configuration.mdx`
-- `skills/seed-design/`의 `SKILL.md`나 `rules/*.md`가 바뀐 명령·설정을 인용함 → 해당 Skill 파일. 그 밖에는 Skill을 건드리지 않는다.
+- `skills/seed-design*/`의 `SKILL.md`나 `rules/*.md`가 바뀐 명령·설정을 인용함 → 해당 Skill 파일. 그 밖에는 Skill을 건드리지 않는다.
