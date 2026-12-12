@@ -34,6 +34,7 @@ export const config = defineConfig({
     { route: "/nested-bottom-sheet", name: "ActivityNestedBottomSheet" },
     { route: "/checkbox", name: "ActivityCheckbox" },
     { route: "/chip-button", name: "ActivityChipButton" },
+    { route: "/chip-tabs-swipe-disabled", name: "ActivityChipTabsSwipeDisabled" },
     { route: "/chip-toggle", name: "ActivityChipToggle" },
     { route: "/codegen-test", name: "ActivityCodegenTest" },
     { route: "/detail", name: "ActivityDetail" },

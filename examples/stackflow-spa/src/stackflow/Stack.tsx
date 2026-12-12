@@ -66,6 +66,9 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivityNestedBottomSheet: lazy(() => import("../activities/ActivityNestedBottomSheet")),
     ActivityCheckbox: lazy(() => import("../activities/ActivityCheckbox")),
     ActivityChipButton: lazy(() => import("../activities/ActivityChipButton")),
+    ActivityChipTabsSwipeDisabled: lazy(
+      () => import("../activities/ActivityChipTabsSwipeDisabled"),
+    ),
     ActivityChipToggle: lazy(() => import("../activities/ActivityChipToggle")),
     ActivityCodegenTest: lazy(() => import("../activities/ActivityCodegenTest")),
     ActivityDetail: lazy(() => import("../activities/ActivityDetail")),
