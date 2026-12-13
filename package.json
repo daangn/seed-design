@@ -19,7 +19,7 @@
     "@lynx-js/react": "0.125.0",
     "@lynx-js/react-rsbuild-plugin": "0.20.4",
     "@lynx-js/rspeedy": "0.18.1",
-    "@rslib/core": "1.1.0",
+    "@rslib/core": "1.1.2",
     "@rstest/core": "0.12.6"
   },
   "scripts": {
