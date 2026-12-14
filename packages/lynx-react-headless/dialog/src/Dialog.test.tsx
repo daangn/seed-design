@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "@lynx-js/react";
-import { act, fireEvent, render } from "@lynx-js/react/testing-library";
+import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
@@ -26,6 +26,40 @@ function flushPresence() {
       rs.advanceTimersByTime(500);
     });
   }
+}
+
+function fireRequestClose(element: Element) {
+  const init = { eventType: "bindEvent", eventName: "requestclose", detail: {} };
+  const event = createEvent("bindEvent:requestclose", element, init);
+  Object.assign(event, init);
+  lynxTestingEnv.switchToBackgroundThread();
+  act(() => {
+    element.dispatchEvent(event);
+  });
+}
+
+function renderOverlayDialog(props: Dialog.RootProps) {
+  const onRequestClose = rs.fn();
+  const view = render(
+    <Dialog.Root {...props}>
+      <Dialog.Trigger>
+        <text>Open</text>
+      </Dialog.Trigger>
+      <Dialog.Positioner container="window" dialogViewProps={{ bindrequestclose: onRequestClose }}>
+        <Dialog.Backdrop clickToClose={false} />
+        <Dialog.Content className="content" />
+      </Dialog.Positioner>
+    </Dialog.Root>,
+  );
+  const overlay = () => view.container.querySelector("overlay");
+  const requestClose = () => {
+    const element = overlay();
+    if (!element) throw new Error("Expected the native overlay to be rendered.");
+    fireRequestClose(element);
+    flushPresence();
+  };
+
+  return { ...view, overlay, requestClose, onRequestClose };
 }
 
 function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps = {}) {
@@ -127,6 +161,48 @@ describe("Dialog", () => {
     expect(viewLayer?.style.position).toBe("fixed");
   });
 
+  it("closes on a native overlay close request even when Backdrop does not close", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderOverlayDialog({ defaultOpen: true, onOpenChange });
+    flushPresence();
+
+    dialog.requestClose();
+
+    expect(dialog.onRequestClose).toHaveBeenCalledTimes(1);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(dialog.overlay()).toBeNull();
+
+    const trigger = dialog.container.querySelector("view");
+    if (!trigger) throw new Error("Expected Trigger to be rendered.");
+    fireEvent.tap(trigger);
+    flushPresence();
+
+    expect(onOpenChange.mock.calls).toEqual([[false], [true]]);
+    expect(dialog.container.querySelector("overlay .content")).not.toBeNull();
+  });
+
+  it("only requests the close on a native overlay close request in controlled mode", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderOverlayDialog({ open: true, onOpenChange });
+    flushPresence();
+
+    dialog.requestClose();
+
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(dialog.overlay()).not.toBeNull();
+  });
+
+  it("replaces the native overlay closed by a close request when forceMount keeps it mounted", () => {
+    const dialog = renderOverlayDialog({ defaultOpen: true, forceMount: true });
+    flushPresence();
+    const overlay = dialog.overlay();
+
+    dialog.requestClose();
+
+    expect(dialog.overlay()).not.toBeNull();
+    expect(dialog.overlay()).not.toBe(overlay);
+  });
+
   it("marks Title as an accessibility heading unless overridden", () => {
     const { container } = render(
       <Dialog.Root defaultOpen>
@@ -208,13 +284,14 @@ describe("Dialog", () => {
 describe("Dialog render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
-  function Example(props: Dialog.RootProps) {
+  function Example(props: Dialog.RootProps & { container?: Dialog.PositionerProps["container"] }) {
+    const { container, ...rootProps } = props;
     return (
-      <Dialog.Root {...props}>
+      <Dialog.Root {...rootProps}>
         <Dialog.Trigger className="trigger">
           <text>Open</text>
         </Dialog.Trigger>
-        <Dialog.Positioner>
+        <Dialog.Positioner container={container}>
           <Dialog.Backdrop className="backdrop" />
           <Dialog.Content className="content">
             <Dialog.Title>Title</Dialog.Title>
@@ -276,6 +353,16 @@ describe("Dialog render scenarios", () => {
     expect(view.container.querySelector(".content")).not.toBeNull();
     await expectRenderSnapshot(() => view.rerender(<Example open={false} />), "close");
     expect(view.container.querySelector(".content")).toBeNull();
+  });
+
+  it("uncontrolled native overlay close request", async () => {
+    const view = await mount(<Example container="window" defaultOpen />);
+    const overlay = view.container.querySelector("overlay");
+    if (!overlay) throw new Error("Expected the native overlay to be rendered.");
+    await expectRenderSnapshot(() => fireRequestClose(overlay), "close request");
+    expect(view.container.querySelector(".content")).toBeNull();
+    await expectRenderSnapshot(() => tap(view.container, ".trigger"), "reopen");
+    expect(view.container.querySelector("overlay .content")).not.toBeNull();
   });
 
   it("skipAnimation open and close", async () => {

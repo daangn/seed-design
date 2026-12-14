@@ -13,7 +13,7 @@ import {
   type DialogTriggerProps as LynxDialogTriggerProps,
   type DialogViewProps as LynxDialogViewProps,
 } from "@lynx-js/lynx-ui-dialog";
-import type { IntrinsicElements } from "@lynx-js/types";
+import type { BaseEvent, IntrinsicElements, OverlayProps } from "@lynx-js/types";
 import { DialogProvider, useDialogContext } from "./useDialogContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -78,8 +78,9 @@ export interface DialogRootProps extends Omit<
    */
   defaultOpen?: boolean;
   /**
-   * Called once with the next open state when Trigger, CloseButton or Backdrop requests a change.
-   * Internally mapped to `onShowChange`. The close reason is not provided.
+   * Called once with the next open state when Trigger, CloseButton, Backdrop or a native overlay close
+   * request (Android back press with `container`) changes it. Internally mapped to `onShowChange`.
+   * The close reason is not provided.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -96,16 +97,41 @@ export interface DialogRootProps extends Omit<
  * ref, focus 관리, Escape 닫힘, `asChild`, 닫힘 원인은 제공하지 않습니다.
  */
 export function DialogRoot(props: DialogRootProps): React.ReactElement {
-  const { open, defaultOpen, onOpenChange, skipAnimation = false, children, ...rootProps } = props;
-  const context = React.useMemo(() => ({ skipAnimation }), [skipAnimation]);
+  const {
+    open,
+    defaultOpen = false,
+    onOpenChange,
+    skipAnimation = false,
+    forceMount = false,
+    children,
+    ...rootProps
+  } = props;
+  // lynx-ui keeps the uncontrolled state private, so a native close request could not close it.
+  // Keep the state here and always pass `show`.
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isControlled = open !== undefined;
+  const actualOpen = isControlled ? open : uncontrolledOpen;
+  const latestRef = React.useRef({ actualOpen, isControlled, onOpenChange });
+  latestRef.current = { actualOpen, isControlled, onOpenChange };
+  const setOpen = React.useCallback((nextOpen: boolean) => {
+    "background only";
+    const latest = latestRef.current;
+    if (nextOpen === latest.actualOpen) return;
+    latest.onOpenChange?.(nextOpen);
+    if (!latest.isControlled) setUncontrolledOpen(nextOpen);
+  }, []);
+  const context = React.useMemo(
+    () => ({ skipAnimation, forceMount, setOpen }),
+    [skipAnimation, forceMount, setOpen],
+  );
 
   return (
     <DialogProvider value={context}>
       <LynxDialogRoot
         {...rootProps}
-        show={open}
-        defaultShow={defaultOpen}
-        onShowChange={onOpenChange}
+        forceMount={forceMount}
+        show={actualOpen}
+        onShowChange={setOpen}
       >
         {children}
       </LynxDialogRoot>
@@ -174,17 +200,37 @@ export interface DialogPositionerProps extends Omit<
  * `container`를 지정하면 native overlay에, 아니면 `position: fixed` view에 렌더링합니다.
  * overlay 모드에서는 `style`이 `<overlay>` 안의 `position: relative` view에 붙어 inset으로 크기가
  * 정해지지 않으므로 `width`·`height`를 `100%`로 채웁니다. `style`로 덮어쓸 수 있습니다.
+ * overlay 모드에서 native overlay가 닫힘을 요청하면(Android 뒤로 가기) Backdrop의 `clickToClose`와
+ * 관계없이 닫습니다. native가 overlay를 이미 닫았기 때문입니다.
  */
 export function DialogPositioner(props: DialogPositionerProps): React.ReactElement {
-  const { transition, container, style, ...viewProps } = props;
+  const { transition, container, style, dialogViewProps, ...viewProps } = props;
+  const { forceMount, setOpen } = useDialogContext();
+  // Android dismisses the native overlay itself on back press and only sends `requestclose`. That
+  // `<overlay>` does not show again, so a layer kept mounted by `forceMount` gets a new one.
+  const [overlayKey, setOverlayKey] = React.useState(0);
+  const bindrequestclose = (dialogViewProps as OverlayProps | undefined)?.bindrequestclose;
+  const handleRequestClose = React.useCallback(
+    (event: BaseEvent) => {
+      "background only";
+      bindrequestclose?.(event);
+      setOpen(false);
+      if (forceMount) setOverlayKey((key) => key + 1);
+    },
+    [bindrequestclose, forceMount, setOpen],
+  );
   const positionerStyle = container ? { width: "100%", height: "100%", ...style } : style;
 
   return (
     <LynxDialogView
       {...viewProps}
+      key={overlayKey}
       container={container}
       style={positionerStyle}
       transition={useResolvedTransition(transition)}
+      dialogViewProps={
+        container ? { ...dialogViewProps, bindrequestclose: handleRequestClose } : dialogViewProps
+      }
     />
   );
 }

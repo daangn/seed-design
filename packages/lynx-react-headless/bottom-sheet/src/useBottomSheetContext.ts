@@ -4,8 +4,14 @@ import type { SheetLayerSize, SheetRootRef } from "./engine";
 /**
  * 사용자 동작으로 열림 상태가 바뀐 원인입니다. Trigger는 `"trigger"`, CloseButton은 `"closeButton"`,
  * Backdrop 탭은 `"interactOutside"`, 시트를 끌어 닫거나 닫히는 중에 다시 끌어 올리면 `"drag"`입니다.
+ * `container`를 지정한 native overlay가 닫힘을 요청하면(Android 뒤로 가기) `"dismiss"`입니다.
  */
-export type BottomSheetOpenChangeReason = "trigger" | "closeButton" | "interactOutside" | "drag";
+export type BottomSheetOpenChangeReason =
+  | "trigger"
+  | "closeButton"
+  | "interactOutside"
+  | "drag"
+  | "dismiss";
 
 export interface BottomSheetOpenChangeDetails {
   reason: BottomSheetOpenChangeReason;
@@ -18,6 +24,8 @@ export interface UseBottomSheetContext {
   rootRef: RefObject<SheetRootRef | null>;
   /** Root의 `skipAnimation` 값입니다. */
   skipAnimation: boolean;
+  /** Root의 `forceMount` 값입니다. */
+  forceMount: boolean;
   /**
    * 사용자 동작으로 열림 상태를 바꿉니다. 상태가 바뀌면 `details`와 함께 `onOpenChange`를 한 번 호출합니다.
    * `open`을 제어하면 `onOpenChange`만 호출하고 시트는 바뀐 `open` 값을 따릅니다.

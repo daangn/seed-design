@@ -19,7 +19,7 @@
     "@lynx-js/react": "0.125.0",
     "@lynx-js/react-rsbuild-plugin": "0.20.4",
     "@lynx-js/rspeedy": "0.18.1",
-    "@rslib/core": "1.1.0",
+    "@rslib/core": "1.1.2",
     "@rstest/core": "0.12.6"
   },
   "scripts": {
@@ -77,7 +77,7 @@
     "@changesets/cli": "^3.0.3",
     "@figma/rest-api-spec": "^0.47.0",
     "@happy-dom/global-registrator": "^21.0.0",
-    "@lynx-js/skill-lynx-devtool": "0.16.1",
+    "@lynx-js/skill-lynx-devtool": "0.16.4",
     "@seed-design/figma-extractor": "workspace:*",
     "@seed-design/rootage-cli": "workspace:*",
     "@testing-library/dom": "^10.4.0",

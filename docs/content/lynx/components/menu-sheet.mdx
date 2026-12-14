@@ -141,7 +141,7 @@ Group이나 Item의 `labelAlign`으로 상위 정렬을 덮어쓸 수 있습니�
 
 ### `onOpenChange` Details
 
-`onOpenChange`의 두 번째 인자는 `{ reason }`입니다. 열릴 때는 `"trigger"`이고, 닫힐 때는 `"closeButton"`, `"interactOutside"`, `"drag"` 중 하나입니다. 닫히는 중에 시트를 다시 끌어 올리면 `open`이 `true`인 `"drag"`가 전달됩니다. Item 탭, Root ref의 메서드, `open` prop으로 바꾼 상태에는 호출되지 않습니다.
+`onOpenChange`의 두 번째 인자는 `{ reason }`입니다. 열릴 때는 `"trigger"`이고, 닫힐 때는 `"closeButton"`, `"interactOutside"`, `"drag"`, `"dismiss"` 중 하나입니다. `"dismiss"`는 `container`로 띄운 시트를 Android 뒤로 가기로 닫은 경우입니다. 닫히는 중에 시트를 다시 끌어 올리면 `open`이 `true`인 `"drag"`가 전달됩니다. Item 탭, Root ref의 메서드, `open` prop으로 바꾼 상태에는 호출되지 않습니다.
 
 <LynxComponentExample name="lynx/menu-sheet/open-change-reason" height={520} />
 

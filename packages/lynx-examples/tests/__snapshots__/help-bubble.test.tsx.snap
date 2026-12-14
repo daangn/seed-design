@@ -2810,7 +2810,7 @@ exports[`help-bubble > width > set maxWidth none 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 2,
+    "total": 1,
   },
   "renders": {
     "AccessibilityElementScope": 6,
@@ -2830,7 +2830,7 @@ exports[`help-bubble > width > set maxWidth none 1`] = `
     "OverlayView": 1,
     "PopoverAnchor": 1,
     "PopoverArrow": 1,
-    "PopoverContent": 2,
+    "PopoverContent": 1,
     "PopoverPositioner": 1,
     "PopoverProvider": 1,
     "SafeAreaProbe": 1,
@@ -2847,7 +2847,7 @@ exports[`help-bubble > width > set maxWidth none 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 3,
-      "total": 6,
+      "total": 4,
     },
     "renders": {
       "AccessibilityElementScope": 24,
@@ -2867,7 +2867,7 @@ exports[`help-bubble > width > set maxWidth none 1`] = `
       "OverlayView": 4,
       "PopoverAnchor": 4,
       "PopoverArrow": 4,
-      "PopoverContent": 6,
+      "PopoverContent": 4,
       "PopoverPositioner": 4,
       "PopoverProvider": 4,
       "SafeAreaProbe": 4,
@@ -2889,7 +2889,7 @@ exports[`help-bubble > width > set width 300px 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 2,
+    "total": 1,
   },
   "renders": {
     "AccessibilityElementScope": 6,
@@ -2909,7 +2909,7 @@ exports[`help-bubble > width > set width 300px 1`] = `
     "OverlayView": 1,
     "PopoverAnchor": 1,
     "PopoverArrow": 1,
-    "PopoverContent": 2,
+    "PopoverContent": 1,
     "PopoverPositioner": 1,
     "PopoverProvider": 1,
     "SafeAreaProbe": 1,
@@ -2926,7 +2926,7 @@ exports[`help-bubble > width > set width 300px 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 4,
+      "total": 3,
     },
     "renders": {
       "AccessibilityElementScope": 18,
@@ -2946,7 +2946,7 @@ exports[`help-bubble > width > set width 300px 1`] = `
       "OverlayView": 3,
       "PopoverAnchor": 3,
       "PopoverArrow": 3,
-      "PopoverContent": 4,
+      "PopoverContent": 3,
       "PopoverPositioner": 3,
       "PopoverProvider": 3,
       "SafeAreaProbe": 3,

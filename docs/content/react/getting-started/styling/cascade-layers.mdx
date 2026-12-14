@@ -58,6 +58,14 @@ Tailwind CSS 4 등 CSS Cascade Layer를 사용하는 CSS 프레임워크와 SEED
 
 Tailwind CSS 4 사용 시 유틸리티 클래스를 사용하여 SEED 컴포넌트 스타일을 오버라이드하려면, `@layer` 선언에서 Tailwind `utilities` 레이어가 `seed-components` 레이어보다 높은 우선순위를 가지도록 설정해야 합니다.
 
+Tailwind CSS `>=4.1.2`에서는 `properties` 레이어를 맨 앞에 선언합니다.
+
+```css
+@layer properties, theme, base, seed-base, components, seed-components, utilities;
+```
+
+Tailwind CSS `>=4.0.0 <4.1.2`에서는 `properties` 없이 선언합니다.
+
 ```css
 @layer theme, base, seed-base, components, seed-components, utilities;
 ```
@@ -163,7 +171,7 @@ export default defineConfig({
             tag: "style", // [!code highlight]
             // [!code highlight]
             children:
-              "@layer theme, base, seed-base, components, seed-components, utilities;", // [!code highlight]
+              "@layer properties, theme, base, seed-base, components, seed-components, utilities;", // [!code highlight]
             injectTo: "head-prepend", // [!code highlight]
           },
         ];
@@ -190,7 +198,7 @@ export default defineConfig({
         tag: "style", // [!code highlight]
         // [!code highlight]
         children:
-          "@layer theme, base, seed-base, components, seed-components, utilities;", // [!code highlight]
+          "@layer properties, theme, base, seed-base, components, seed-components, utilities;", // [!code highlight]
         append: false, // [!code highlight]
       },
     ],
@@ -208,7 +216,7 @@ HTML 템플릿의 `<head>` 최상단에 `<style>` 태그를 추가합니다.
 ```html title="index.html"
 <head>
   <style>
-    @layer theme, base, seed-base, components, seed-components, utilities;
+    @layer properties, theme, base, seed-base, components, seed-components, utilities;
   </style>
 </head>
 ```
