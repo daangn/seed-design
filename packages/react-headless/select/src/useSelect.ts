@@ -8,9 +8,9 @@ import {
   visuallyHidden,
 } from "@seed-design/dom-utils";
 import {
-  selectPrimitive,
+  createSelectPrimitive,
   type DismissDetails,
-  type SelectDismissReason,
+  type DismissReason,
   type SelectPrimitiveOptions,
 } from "@seed-design/headless-core";
 import { createReactParts } from "@seed-design/react-create-parts";
@@ -55,6 +55,9 @@ export type SelectOpenChangeDetails = {
 
 type SelectOpenChangeReason = keyof SelectOpenChangeReasonToDetailMap;
 
+// `keyboard-close`: Enter or Space closed the list while no item was highlighted.
+type SelectDismissReason = DismissReason | "keyboard-close";
+
 const coreReasons = {
   trigger: "trigger",
   itemSelect: "item-select",
@@ -93,16 +96,18 @@ function toPublicDetails(details: DismissDetails<SelectDismissReason>): SelectOp
 const NO_DETAILS: DismissDetails<SelectDismissReason> = {};
 
 const reactSelectPrimitive = /*#__PURE__*/ (() =>
-  selectPrimitive.extend("react-select").define({
-    api: (_uses, context) => ({
-      /**
-       * Replaces the value even while `disabled` or `readOnly`, for the hidden native select and
-       * closed-trigger typeahead. Ignores a value with the same entries in the same order.
-       */
-      setValue: (next: string[]) =>
-        !isSameValue(context.get().value, next) && context.change("value", next),
-    }),
-  }))();
+  createSelectPrimitive<"keyboard-close">()
+    .extend("react-select")
+    .define({
+      api: (_uses, context) => ({
+        /**
+         * Replaces the value even while `disabled` or `readOnly`, for the hidden native select and
+         * closed-trigger typeahead. Ignores a value with the same entries in the same order.
+         */
+        setValue: (next: string[]) =>
+          !isSameValue(context.get().value, next) && context.change("value", next),
+      }),
+    }))();
 
 const selectParts = /*#__PURE__*/ (() =>
   createReactParts(reactSelectPrimitive, {
@@ -169,7 +174,7 @@ export function useSelect(props: UseSelectProps) {
     onOpenChange,
   } = props;
 
-  const primitiveOptions: SelectPrimitiveOptions = {
+  const primitiveOptions: SelectPrimitiveOptions<SelectDismissReason> = {
     value: props.value,
     defaultValue: props.defaultValue,
     onValueChange: props.onValueChange,

@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { selectPrimitive } from "./select";
+import { createSelectPrimitive, selectPrimitive } from "./select";
 
 describe("selectPrimitive", () => {
   it("rejects opening while disabled or readOnly but still closes", () => {
@@ -37,6 +37,34 @@ describe("selectPrimitive", () => {
     expect(instance.api.select("b")).toBe(true);
     expect(instance.get()).toEqual({ value: ["b"], open: false });
     expect(onValueChange).toHaveBeenCalledWith(["b"]);
+  });
+
+  it("reports the value before the close when selecting in a single select", () => {
+    for (const controlled of [{}, { open: true }, { value: [] }, { open: true, value: [] }]) {
+      const calls: string[] = [];
+
+      const instance = selectPrimitive.create({
+        defaultOpen: true,
+        ...controlled,
+        onValueChange: () => calls.push("value"),
+        onOpenChange: () => calls.push("open"),
+      });
+
+      instance.api.select("a");
+      expect(calls).toEqual(["value", "open"]);
+    }
+  });
+
+  it("reports a platform-only close reason passed to createSelectPrimitive", () => {
+    const onOpenChange = mock(() => {});
+
+    const instance = createSelectPrimitive<"keyboard-close">().create({
+      defaultOpen: true,
+      onOpenChange,
+    });
+
+    expect(instance.api.setOpen(false, { reason: "keyboard-close" })).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "keyboard-close" });
   });
 
   it("toggles values and stays open in a multiple select", () => {

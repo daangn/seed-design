@@ -6,15 +6,8 @@ import {
 } from "./behaviors";
 import { primitive } from "./compose";
 
-/**
- * `keyboard-close`: Enter or Space closed the list while no item was highlighted, without
- * selecting.
- * @internal
- */
-export type SelectDismissReason = DismissReason | "keyboard-close";
-
 /** @internal */
-export interface SelectPrimitiveOptions {
+export interface SelectPrimitiveOptions<Reason extends string = DismissReason> {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
@@ -22,7 +15,7 @@ export interface SelectPrimitiveOptions {
   multiple?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: DismissDetails<SelectDismissReason>) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails<Reason>) => void;
   /** Blocks opening and selecting; an open list can still close. @default false */
   disabled?: boolean;
   /** Same as `disabled` for opening and selecting. @default false */
@@ -53,14 +46,20 @@ export interface SelectItemSlotState {
   disabled: boolean;
 }
 
-const isLocked = (options: SelectPrimitiveOptions) =>
+const isLocked = (options: Pick<SelectPrimitiveOptions, "disabled" | "readOnly">) =>
   (options.disabled ?? false) || (options.readOnly ?? false);
 
-const isMultiple = (options: SelectPrimitiveOptions) => options.multiple ?? false;
+const isMultiple = (options: Pick<SelectPrimitiveOptions, "multiple">) => options.multiple ?? false;
 
-/** @internal */
-export const selectPrimitive = /*#__PURE__*/ (() =>
-  primitive<SelectPrimitiveOptions>("select")
+/**
+ * Builds a select primitive. A platform with a close reason only it reports passes it as
+ * `ExtraReason` instead of joining `DismissReason`.
+ * @internal
+ */
+export function createSelectPrimitive<ExtraReason extends string = never>() {
+  type Reason = DismissReason | ExtraReason;
+
+  return primitive<SelectPrimitiveOptions<Reason>>("select")
     .use(
       createToggle("open", {
         guard: (next, _details, options) => !next || !isLocked(options),
@@ -86,7 +85,7 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
          * with `details` (`{ reason: "item-select" }` by default) even when the value stays the same.
          * Does nothing while `disabled` or `readOnly`. Returns whether the value changed.
          */
-        select: (item: string, details?: DismissDetails<SelectDismissReason>) => {
+        select: (item: string, details?: DismissDetails<Reason>) => {
           const options = context.options();
           if (isLocked(options)) return false;
           const changed = value.toggle(item);
@@ -105,4 +104,8 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
           disabled: isLocked(options),
         }),
       },
-    }))();
+    });
+}
+
+/** @internal */
+export const selectPrimitive = /*#__PURE__*/ createSelectPrimitive();

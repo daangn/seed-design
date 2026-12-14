@@ -151,9 +151,9 @@ export {
 } from "./menu";
 
 export {
+  createSelectPrimitive,
   selectPrimitive,
   type SelectContentSlotState,
-  type SelectDismissReason,
   type SelectItemSlotState,
   type SelectPrimitiveOptions,
   type SelectPrimitiveState,
