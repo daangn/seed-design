@@ -166,6 +166,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
         <AccessibilityElementScope>
           <view accessibility-elements-hidden={true} className={classes.itemBackground} />
           <view accessibility-elements-hidden={true} className={classes.itemSelectedBackground} />
+          <view accessibility-elements-hidden={true} className={classes.itemMinWidth} />
           <view className={classes.itemContent} {...scaleFeedbackTargetProps}>
             {notification ? (
               <HStack position="relative" align="flex-start">

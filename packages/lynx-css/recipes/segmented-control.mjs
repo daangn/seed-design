@@ -19,6 +19,10 @@ const segmentedControlSlotNames = [
     "seed-segmented-control__itemContent"
   ],
   [
+    "itemMinWidth",
+    "seed-segmented-control__itemMinWidth"
+  ],
+  [
     "itemBackground",
     "seed-segmented-control__itemBackground"
   ],
