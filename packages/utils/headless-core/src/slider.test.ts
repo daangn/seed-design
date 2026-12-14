@@ -213,6 +213,25 @@ describe("sliderPrimitive", () => {
     expect(onValuesChange.mock.calls).toEqual([[[30, 80]], [[40, 80]]]);
   });
 
+  it("builds on its own values until a controlled parent passes another values array", async () => {
+    const { instance, api, onValuesChange, onValuesCommit } = create({ values: [50] });
+    api.beginPress(0.5);
+
+    for (const ratio of [0.6, 0.7, 0.72]) {
+      api.movePress(ratio);
+      await Promise.resolve();
+    }
+
+    api.endPress();
+    expect(instance.get().values).toEqual([50]);
+    expect(onValuesChange.mock.calls).toEqual([[[60]], [[70]]]);
+    expect(onValuesCommit.mock.calls).toEqual([[[70]]]);
+
+    instance.setOptions({ ...instance.options(), values: [20] });
+    api.stepBy(0, 1);
+    expect(onValuesCommit.mock.calls.at(-1)).toEqual([[30]]);
+  });
+
   it("tracks the pressed thumb across crossings and commits once when the press ends", () => {
     const { instance, api, onValuesCommit } = create({ defaultValues: [20, 80] });
 

@@ -470,12 +470,34 @@ export const sliderPrimitive = /*#__PURE__*/ (() =>
         const locked = () => Boolean(options().disabled || options().readOnly);
         const commit = (next: number[]) => options().onValuesCommit?.(next);
 
+        // A controlled change stays pending only until its microtask flush. Input after that builds
+        // on the values set last, until the parent passes another `values` array as its answer.
+        let latest: { values: number[]; source: number[] } | null = null;
+
+        const current = (): readonly number[] => {
+          const source = options().values;
+          return source !== undefined && latest?.source === source ? latest.values : get().values;
+        };
+
+        const setValues = (next: number[]) => {
+          const before = latest;
+          const source = options().values;
+          latest = source === undefined ? null : { values: next, source };
+
+          try {
+            values.set(next);
+          } catch (error) {
+            latest = before;
+            throw error;
+          }
+        };
+
         const drag = createSliderDrag(
           {
-            values: () => get().values,
+            values: current,
             setValues: (next, index) => {
               activeThumbIndex.set(index);
-              values.set(next);
+              setValues(next);
             },
             commit,
           },
@@ -491,9 +513,9 @@ export const sliderPrimitive = /*#__PURE__*/ (() =>
           index: number,
           { commit: shouldCommit = false }: { commit?: boolean } = {},
         ): SliderValuesChange | null => {
-          const change = setSliderValueAt(get().values, value, index, options());
+          const change = setSliderValueAt(current(), value, index, options());
           if (!change) return null;
-          values.set(change.values);
+          setValues(change.values);
           if (!shouldCommit) return change;
           drag.markCommitted();
           commit(change.values);
@@ -508,17 +530,17 @@ export const sliderPrimitive = /*#__PURE__*/ (() =>
           setValueAt,
           /** User input path. Moves the thumb by `multiplier` steps; see `stepSliderValue`. */
           stepBy: (index: number, direction: 1 | -1, multiplier = 1) => {
-            const current = get().values[index];
-            if (current === undefined) return null;
-            return input(stepSliderValue(current, direction, multiplier, options()), index);
+            const value = current()[index];
+            if (value === undefined) return null;
+            return input(stepSliderValue(value, direction, multiplier, options()), index);
           },
           /** User input path. Moves the first thumb to the lowest value it can take. */
           setToStart: () => input(options().min, 0),
           /** User input path. Moves the last thumb to the highest value it can take. */
-          setToEnd: () => input(options().max, get().values.length - 1),
+          setToEnd: () => input(options().max, current().length - 1),
           /** The thumb nearest to a horizontal ratio of the root. */
           thumbIndexAt: (ratio: number) =>
-            nearestSliderValueIndex(get().values, sliderValueAtRatio(ratio, options())),
+            nearestSliderValueIndex(current(), sliderValueAtRatio(ratio, options())),
           /**
            * Starts a press and returns the thumb it moves; see `SliderDrag.begin`. A no-op that
            * returns `null` while `disabled` or `readOnly`.
