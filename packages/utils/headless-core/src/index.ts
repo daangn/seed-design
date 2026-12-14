@@ -285,6 +285,16 @@ export {
 } from "./timePicker";
 
 export {
+  getWheelPickerValueText,
+  wheelPickerPrimitive,
+  type WheelPickerColumnSlotState,
+  type WheelPickerItem,
+  type WheelPickerPrimitiveOptions,
+  type WheelPickerPrimitiveState,
+  type WheelPickerValueChangeDetails,
+} from "./wheelPicker";
+
+export {
   progressPercent,
   progressPrimitive,
   type ProgressPercent,
