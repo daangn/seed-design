@@ -79,17 +79,13 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>((pro
       <DismissibleLayer
         enabled={api.open}
         onEscapeKeyDown={(e) => {
-          if (!api.closeOnEscape) return;
           api.setOpen(false, { reason: "escapeKeyDown", event: e });
         }}
         onPressOutside={(e) => {
-          if (!api.closeOnInteractOutside) return;
           api.setOpen(false, { reason: "interactOutside", event: e });
         }}
         onFocusOutside={() => {
-          // focus trapping is handled by FocusScope — nothing to do here
-
-          if (!api.closeOnInteractOutside) return; // not actually going to happen; FocusScope will work regardless
+          // Focus leaving never closes a dialog; FocusScope keeps it inside while modal.
         }}
         onCascadeDismiss={({ dismissedParent }) => {
           api.setOpen(false, { reason: "cascadeDismiss", dismissedParent });
