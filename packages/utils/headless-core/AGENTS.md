@@ -1,6 +1,6 @@
 # packages/utils/headless-core
 
-React·Lynx 헤드리스 패키지가 함께 쓰는 컴포넌트의 논리 상태(primitive)와 플랫폼 중립 순수 계산을 제공한다. 렌더링·이벤트·접근성 표현·플랫폼 UI 라이브러리 연결은 `packages/react-headless/*`와 `packages/lynx-react-headless/*`가 맡는다.
+React·Lynx 헤드리스 패키지 컴포넌트의 논리 상태(primitive)와 플랫폼 중립 순수 계산을 제공한다. 렌더링·이벤트·접근성 표현·플랫폼 UI 라이브러리 연결은 `packages/react-headless/*`와 `packages/lynx-react-headless/*`가 맡는다.
 
 ## 검증
 
@@ -12,7 +12,7 @@ React·Lynx 헤드리스 패키지가 함께 쓰는 컴포넌트의 논리 상�
 
 ### core에 두는 것
 
-- 컴포넌트가 가질 수 있는 논리 상태와 그 전이 → `primitive(name).use(...).define(...)`로 primitive를 만든다. 상태 조각(`createToggle`·`createValue`·`createSelection`·`createChoice`·`createPresence`)은 `src/behaviors/`에 둔다. 이 조각은 상태 cell이며 키보드·포인터·포커스 같은 인터랙션 behavior가 아니다. 조각을 미리 설정한 helper는 그것을 쓰는 primitive 옆에 둔다. 예: `field.ts`의 `createFocused`(Field·TextField·SegmentedTextInput의 `focused`).
+- 컴포넌트가 가질 수 있는 논리 상태와 그 전이 → `primitive(name).use(...).define(...)`로 primitive를 만든다. 한 플랫폼에만 있는 컴포넌트도 같다(`sideNavigationPrimitive`, `tooltipPrimitive`, `loopScrollPrimitive`). 다른 플랫폼이 그대로 쓸 수 있게 플랫폼 중립으로 쓴다. 상태 조각(`createToggle`·`createValue`·`createSelection`·`createChoice`·`createPresence`)은 `src/behaviors/`에 둔다. 이 조각은 상태 cell이며 키보드·포인터·포커스 같은 인터랙션 behavior가 아니다. 조각을 미리 설정한 helper는 그것을 쓰는 primitive 옆에 둔다. 예: `field.ts`의 `createFocused`(Field·TextField·SegmentedTextInput의 `focused`).
 - 플랫폼 중립 순수 계산(날짜 정책, pagination 항목, slider 값, 제스처 step 함수 등) → 두 플랫폼이 함께 쓰거나 함께 쓸 계산만 둔다. 한 플랫폼만 쓰는 계산은 그 플랫폼 헤드리스 패키지에 둔다.
 - 슬롯은 논리 상태(`{ open, disabled }`, `{ selected }`)만 반환한다. ARIA·`data-*`·`accessibility-*`·이벤트 핸들러는 플랫폼 어댑터(`@seed-design/react-create-parts`, `@seed-design/lynx-react-create-parts`)의 바인딩과 각 컴포넌트가 만든다.
 
@@ -20,7 +20,8 @@ React·Lynx 헤드리스 패키지가 함께 쓰는 컴포넌트의 논리 상�
 
 - DOM·React·Lynx API와 타입, 플랫폼 UI 라이브러리(floating-ui, Radix, UI SDK, Lynx UI) → 헤드리스 패키지에서 쓴다. 타이머처럼 플랫폼마다 다른 스케줄러는 `Schedule` 같은 인자로 주입받는다.
 - 플랫폼 공개 API의 이름(공개 reason 문자열, 공개 details 필드) → core는 `DismissReason` 같은 core 어휘만 알고, 공개 이름과의 매핑은 플랫폼 헤드리스 패키지가 한다.
-- 한 플랫폼에만 필요한 상태 → core primitive를 `.extend()`해 플랫폼 패키지에서 덧붙인다. 예: `lynx-react-headless/menu/src/menuParts.ts`의 `lynxMenuPrimitive`.
+- 두 플랫폼에 있는 컴포넌트에서 한 플랫폼에만 필요한 상태 → core primitive를 `.extend()`해 플랫폼 패키지에서 덧붙인다. 예: `lynx-react-headless/menu/src/menuParts.ts`의 `lynxMenuPrimitive`.
+- 논리 상태가 없는 컴포넌트(측정값, 호출자가 소유한 데이터, 순수 파생만 있음)의 빈 primitive → 만들지 않는다. 예: Sortable의 순서는 호출자가 `onReorder`로 소유하고, 드래그 중인 항목은 main thread 정렬 session의 상태다.
 - 한 플랫폼·컴포넌트에만 있는 닫힘 reason, 플랫폼 파일·항목 타입 → `DismissReason`이나 core 타입에 합치지 않고 factory의 타입 인자로 받는다. 예: React Select의 `createSelectPrimitive<"keyboard-close">()`, React Drawer의 `createSheetPrimitive<DrawerDismissReason>(policy)`, `createFileUploadPrimitive<File>()`.
 
 ### 상태 소유
