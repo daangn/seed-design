@@ -4,7 +4,9 @@ import type { CSSProperties, IntrinsicElements, OverlayProps } from "@lynx-js/ty
 import { dialogDismissPolicy } from "@seed-design/headless-core";
 import {
   createDialogPresence,
+  DialogContext,
   dialogParts,
+  DialogRootContext,
   groupPhase,
   isBusy,
   memberPhase,
@@ -13,28 +15,20 @@ import {
   type DialogPresence,
   type DialogPresenceCallbacks,
   type DialogPresenceStatus,
+  type DialogRootContextValue,
   type LynxDialogInstance,
   type PresenceHandlerKey,
 } from "./dialogParts.js";
-import { DialogProvider, useDialogContext, type UseDialogContext } from "./useDialogContext.js";
+import { useDialogContext } from "./useDialogContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TextProps = IntrinsicElements["text"];
 
-interface DialogInternals {
-  instance: LynxDialogInstance;
-  presence: DialogPresence;
-  forceMount: boolean;
-}
-
-// Keyed on the public context value so that `UseDialogContext` stays `{ skipAnimation }`.
-const internals = /*#__PURE__*/ new WeakMap<UseDialogContext, DialogInternals>();
-
-function useDialogInternals(): DialogInternals & UseDialogContext {
-  const context = useDialogContext();
-  const value = internals.get(context);
-  if (!value) throw new Error("Dialog parts must be rendered within a DialogRoot");
-  return { ...value, skipAnimation: context.skipAnimation };
+function useDialogInternals(): DialogRootContextValue {
+  const root = React.useContext(DialogRootContext);
+  if (!root) throw new Error("Dialog parts must be rendered within a DialogRoot");
+  const { skipAnimation } = useDialogContext();
+  return skipAnimation === root.skipAnimation ? root : { ...root, skipAnimation };
 }
 
 function resolveTransition(skipAnimation: boolean, transition: boolean | undefined) {
@@ -140,19 +134,19 @@ export function DialogRoot(props: DialogRootProps): React.ReactElement {
   const [presence] = React.useState(() => createDialogPresence(instance, callbacks));
   React.useEffect(() => presence.start(), [presence]);
 
-  const context = React.useMemo(() => {
-    const value: UseDialogContext = { skipAnimation };
-    internals.set(value, { instance, presence, forceMount });
-    return value;
-  }, [instance, presence, forceMount, skipAnimation]);
+  const outer = React.useContext(DialogContext);
+  const context = React.useMemo(
+    (): DialogRootContextValue => ({ instance, presence, forceMount, skipAnimation, outer }),
+    [instance, presence, forceMount, skipAnimation, outer],
+  );
 
   const renderStatus = typeof children === "function";
   const phase = dialogParts.useSelector(renderStatus ? instance : undefined, groupPhase);
 
   return (
-    <DialogProvider value={context}>
+    <DialogRootContext.Provider value={context}>
       {typeof children === "function" ? children(presenceStatus(phase ?? "left", true)) : children}
-    </DialogProvider>
+    </DialogRootContext.Provider>
   );
 }
 DialogRoot.displayName = "DialogRoot";

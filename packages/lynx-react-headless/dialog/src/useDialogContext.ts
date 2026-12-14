@@ -1,11 +1,10 @@
-import { createContext, useContext, type Provider } from "@lynx-js/react";
+import { useContext, type Provider } from "@lynx-js/react";
+import { DialogContext, DialogRootContext } from "./dialogParts.js";
 
 export interface UseDialogContext {
   /** Root의 `skipAnimation` 값입니다. `true`이면 하위 부품의 `transition`을 끕니다. */
   skipAnimation: boolean;
 }
-
-const DialogContext = createContext<UseDialogContext | null>(null);
 
 export const DialogProvider: Provider<UseDialogContext | null> = DialogContext.Provider;
 
@@ -18,7 +17,9 @@ export function useDialogContext<T extends boolean | undefined = true>({
 }: {
   strict?: T;
 } = {}): T extends false ? UseDialogContext | null : UseDialogContext {
-  const context = useContext(DialogContext);
+  const root = useContext(DialogRootContext);
+  const provided = useContext(DialogContext);
+  const context = root && provided === root.outer ? root : provided;
   if (!context && strict) {
     throw new Error("useDialogContext must be used within a DialogRoot");
   }

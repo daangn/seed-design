@@ -1,3 +1,4 @@
+import { createContext, type Context } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
 import {
   createPresence,
@@ -6,6 +7,7 @@ import {
   type PresencePhase,
 } from "@seed-design/headless-core";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { UseDialogContext } from "./useDialogContext.js";
 
 // Internal module; not exported from the package entry point.
 
@@ -301,3 +303,29 @@ export function createDialogPresence(
 
 /** @internal */
 export type DialogPresence = ReturnType<typeof createDialogPresence>;
+
+/**
+ * Context behind the public `DialogProvider`.
+ * @internal
+ */
+export const DialogContext: Context<UseDialogContext | null> =
+  /*#__PURE__*/ createContext<UseDialogContext | null>(null);
+
+/**
+ * Value that DialogRoot provides.
+ * @internal
+ */
+export interface DialogRootContextValue extends UseDialogContext {
+  instance: LynxDialogInstance;
+  presence: DialogPresence;
+  forceMount: boolean;
+  /**
+   * `DialogContext` value around the Root. A part takes a `DialogProvider` value only when it differs
+   * from this one, that is when the provider sits between the part and its Root.
+   */
+  outer: UseDialogContext | null;
+}
+
+/** @internal */
+export const DialogRootContext: Context<DialogRootContextValue | null> =
+  /*#__PURE__*/ createContext<DialogRootContextValue | null>(null);

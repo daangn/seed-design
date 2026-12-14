@@ -3,7 +3,7 @@ import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
-import { Dialog } from "./index.js";
+import { Dialog, DialogProvider } from "./index.js";
 
 // Dialog presence counts frames with `lynx.requestAnimationFrame`, which the testing environment
 // does not provide. Frames run on fake timers so each test can finish
@@ -304,6 +304,21 @@ describe("Dialog", () => {
     fireEvent.transitionend(dialog.get(".content"));
 
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a nested DialogProvider override only skipAnimation", () => {
+    const view = render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Positioner>
+          <DialogProvider value={{ skipAnimation: true }}>
+            <Dialog.Content className="content" transition />
+          </DialogProvider>
+        </Dialog.Positioner>
+      </Dialog.Root>,
+    );
+    advanceFrames(8);
+
+    expect(view.container.querySelector(".content")?.className).toBe("content ui-open");
   });
 
   it("ignores Trigger, CloseButton and Backdrop taps while opening or closing", () => {
