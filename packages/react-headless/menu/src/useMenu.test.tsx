@@ -15,6 +15,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   type MenuRootProps,
+  useMenuContext,
 } from "./index";
 
 const actualFloatingUI = { ...FloatingUI };
@@ -283,6 +284,48 @@ describe("useMenu", () => {
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       expect(onOpenChange).toHaveBeenCalledWith(true);
+    });
+
+    it("never commits a rejected controlled open while the parent re-renders", async () => {
+      const user = userEvent.setup();
+      const committed: boolean[] = [];
+
+      function OpenProbe() {
+        const { open } = useMenuContext();
+
+        React.useLayoutEffect(() => {
+          committed.push(open);
+        });
+
+        return null;
+      }
+
+      function Rejecting() {
+        const [, setTick] = React.useState(0);
+
+        return (
+          <Menu open={false} onOpenChange={() => setTick((tick) => tick + 1)}>
+            <OpenProbe />
+            <MenuTrigger>Open Menu</MenuTrigger>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem>Item 1</MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </Menu>
+        );
+      }
+
+      const { getByText, getByRole } = render(<Rejecting />);
+      await waitForPositioning();
+      committed.length = 0;
+
+      await user.click(getByText("Open Menu"));
+      await waitForFocus();
+
+      expect(committed).not.toContain(true);
+      expect(getByRole("menu", { hidden: true })).not.toHaveAttribute("data-open");
+      expect(getByText("Open Menu")).toHaveFocus();
     });
 
     it("supports uncontrolled with defaultOpen", async () => {

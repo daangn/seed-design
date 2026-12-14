@@ -293,6 +293,68 @@ describe("useSelect open/close", () => {
     expect(getByRole("combobox")).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("never commits a rejected controlled open or value while the parent re-renders", async () => {
+    const user = userEvent.setup();
+    const committed: Array<{ open: boolean; value: string[] }> = [];
+
+    function StateProbe() {
+      const { open, value } = useSelectContext();
+
+      React.useLayoutEffect(() => {
+        committed.push({ open, value });
+      });
+
+      return null;
+    }
+
+    function Rejecting({ open }: { open: boolean }) {
+      const [, setTick] = React.useState(0);
+      const rerender = () => setTick((tick) => tick + 1);
+
+      return (
+        <SelectRoot open={open} onOpenChange={rerender} value={["apple"]} onValueChange={rerender}>
+          <StateProbe />
+          <SelectTrigger aria-label="Fruit">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPositioner>
+            <SelectContent>
+              <SelectItem value="apple" label="Apple">
+                Apple
+              </SelectItem>
+              <SelectItem value="banana" label="Banana">
+                Banana
+              </SelectItem>
+            </SelectContent>
+          </SelectPositioner>
+        </SelectRoot>
+      );
+    }
+
+    const { getByRole, getAllByRole, rerender } = render(<Rejecting open={false} />);
+    await waitForPositioning();
+    committed.length = 0;
+
+    const trigger = getByRole("combobox");
+    await user.click(trigger);
+    await waitForPositioning();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(committed.map((entry) => entry.open)).not.toContain(true);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+
+    rerender(<Rejecting open />);
+    await waitForPositioning();
+    committed.length = 0;
+
+    await user.click(getAllByRole("option")[1]);
+    await waitForPositioning();
+
+    expect(committed.map((entry) => entry.value)).not.toContainEqual(["banana"]);
+    expect(trigger).toHaveTextContent("Apple");
+  });
+
   // controlled open that actually tracks onOpenChange (the counterpart to the
   // pinned case above): the listbox opens and closes as the parent state flips.
   it("opens and closes when a controlled open prop tracks onOpenChange", async () => {
