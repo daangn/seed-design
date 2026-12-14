@@ -1,15 +1,11 @@
-import { createToggle, type DismissDetails } from "./behaviors";
+import { createToggle } from "./behaviors";
 import { primitive } from "./compose";
 
 /** @internal */
 export interface TooltipPrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
-  /**
-   * `details` carries the core reason of a close (`escape`, `outside-press`, `focus-out`). Opening,
-   * and closing because the pointer left, report no reason.
-   */
-  onOpenChange?: (open: boolean, details?: DismissDetails) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** @internal */
@@ -22,8 +18,6 @@ export interface TooltipSlotState {
   open: boolean;
 }
 
-const slotState = (state: TooltipPrimitiveState): TooltipSlotState => ({ open: state.open });
-
 /**
  * Open state of a tooltip. Every close is allowed: a tooltip has no dismiss switches. Open and close
  * delays and delay groups belong to the platform's pointer handling.
@@ -34,5 +28,5 @@ export const tooltipPrimitive = /*#__PURE__*/ (() =>
     .use(createToggle("open"))
     .define({
       api: ({ open }) => ({ setOpen: open.set }),
-      slots: { trigger: slotState, content: slotState },
+      slots: { content: (state): TooltipSlotState => ({ open: state.open }) },
     }))();
