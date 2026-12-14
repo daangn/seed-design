@@ -37,6 +37,30 @@ type SlotStateOf<Slots, Slot extends keyof Slots> = Slots[Slot] extends (
   : never;
 
 /** @internal */
+export interface LynxPartContext<Api> {
+  api: Api;
+  /** The key passed to `usePart`, such as an item value. Empty for unkeyed parts. */
+  key: string;
+}
+
+type EventPropKey =
+  | `bind${string}`
+  | `catch${string}`
+  | `capture-bind${string}`
+  | `capture-catch${string}`
+  | `global-bind${string}`
+  | `main-thread:${string}`;
+
+/**
+ * Native attributes of a part, such as `accessibility-*` and `flatten`. Event props are excluded:
+ * the `press` binding composes them with user handlers and keeps them referentially stable.
+ * @internal
+ */
+export type LynxPartAttrs = {
+  [Key in keyof ViewProps as Key extends EventPropKey ? never : Key]?: ViewProps[Key];
+} & { [Key in EventPropKey]?: never };
+
+/** @internal */
 export interface LynxPartBinding<SlotState, Api> {
   press?: {
     onPress: (context: { api: Api; event: TapEvent; key: string; state: SlotState }) => void;
@@ -44,8 +68,8 @@ export interface LynxPartBinding<SlotState, Api> {
     /** @default true */
     trackPressed?: boolean;
   };
-  /** Default native props derived from slot state; user props with the same key take precedence. */
-  native?: (state: SlotState) => Partial<ViewProps>;
+  /** Default attributes derived from slot state; user props with the same key take precedence. */
+  attrs?: (state: SlotState, context: LynxPartContext<Api>) => LynxPartAttrs;
 }
 
 /** @internal */
@@ -276,12 +300,12 @@ export function createLynxParts<
       mainThreadOnTouchCancel,
     });
 
-    const native: ViewProps = { ...binding.native?.(state) };
+    const attrs: ViewProps = { ...binding.attrs?.(state, { api: root.api, key }) };
     const userProps = press ? rest : props;
 
     for (const propKey of Object.keys(userProps)) {
       const value = Reflect.get(userProps, propKey);
-      if (value !== undefined) Reflect.set(native, propKey, value);
+      if (value !== undefined) Reflect.set(attrs, propKey, value);
     }
 
     const eventProps: ViewProps = press
@@ -297,7 +321,7 @@ export function createLynxParts<
         }
       : {};
 
-    const stableProps = useShallowStable({ ...eventProps, ...native });
+    const stableProps = useShallowStable({ ...eventProps, ...attrs });
 
     return {
       state,

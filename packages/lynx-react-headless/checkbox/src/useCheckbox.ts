@@ -89,7 +89,7 @@ const checkboxParts = createLynxParts(checkboxPrimitive, {
       },
       disabled: (state) => state.disabled,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-role-description": "checkbox",
       "accessibility-traits": state.disabled ? "disabled" : undefined,
