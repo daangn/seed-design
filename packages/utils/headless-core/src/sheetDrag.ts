@@ -2,16 +2,17 @@
 export type SheetDragSide = "top" | "bottom" | "left" | "right";
 
 /**
- * Who owns the current gesture, as children of the sheet content decide it.
+ * Who owns the current gesture, as the driver reads it from the touch target.
+ * - `block`: the target never drags the sheet.
+ * - `pending`: a child is still deciding. The sheet waits without starting the scroll lock.
+ * - `child`: a scrolled or scrolling child owns the gesture.
+ * - `sheet`, `none`: nothing under the touch claims the gesture.
  * @internal
  */
-export type SheetDragOwner = "none" | "pending" | "child" | "sheet";
+export type SheetDragOwner = "none" | "pending" | "child" | "block" | "sheet";
 
-/**
- * `false` disables the rubber band, a number sets its coefficient.
- * @internal
- */
-export type SheetRubberBand = boolean | number | { coeff?: number; max?: number };
+/** @internal */
+export type SheetDragPointer = "touch" | "mouse";
 
 /** @internal */
 export interface SheetDragRelease {
@@ -21,7 +22,7 @@ export interface SheetDragRelease {
   offset: number;
   /** `offset` minus the offset at touchstart. Positive opens further. */
   delta: number;
-  /** Velocity (px/s) at release. Positive opens further. */
+  /** Average main axis pointer velocity (px/s) from touchstart to release. Positive opens. */
   velocity: number;
   canceled: boolean;
 }
@@ -35,35 +36,48 @@ export type SheetDragReleaseDecision = { snap: number } | { close: true } | unde
 /** @internal */
 export interface SheetDragConfig {
   side: SheetDragSide;
-  /**
-   * Angle ranges (degrees of the touch delta, `atan2(dy, dx)`) the sheet claims. A range whose start
-   * is greater than its end wraps around ±180.
-   */
-  claimedAngles: [number, number][];
   disabled: boolean;
-  /** Resolved snap offsets (px). `-1` marks a fit point that is not measured yet. */
+  /**
+   * Resolved snap offsets (px) in ascending order. `-1` marks a fit point that is not measured yet.
+   * One offset drags the sheet in single snap mode, more drag it in snap mode.
+   */
   snapOffsets: number[];
   /** Snap target index the sheet is at or animating to. */
   snapIndex: number;
-  /** Measured sheet size (px) on the main axis. */
+  /**
+   * Measured sheet size (px) on the main axis. The sheet is fully open at the larger of this and
+   * the highest snap offset, and a sheet below that position is displaced.
+   */
   sheetSize: number;
+  /** Viewport size (px) on the main axis. */
   viewportSize: number;
-  rubberBand: SheetRubberBand;
-  enableDragToClose: boolean;
-  /** Fraction of `viewportSize` below the lowest snap point that closes the sheet on release. */
-  dismissThreshold: number;
-  flingEnabled: boolean;
-  /** px/s² */
-  flingDeceleration: number;
-  /** px/s */
-  flingMinVelocity: number;
+  /**
+   * Whether a drag can close the sheet. In single snap mode a sheet that cannot close does not
+   * drag.
+   */
+  closable: boolean;
+  /**
+   * Fraction of `min(snap offset, viewportSize)` a slow release must travel toward closing to close
+   * the sheet in single snap mode.
+   */
+  closeThreshold: number;
+  /** A fast release in snap mode moves at most one snap point. */
+  sequential: boolean;
+  /** Time (ms) after a blocked drag during which a fully open sheet keeps blocking drags. */
+  scrollLockTimeout: number;
+  /**
+   * Input `time` from which a vertical sheet waits `SHEET_OPEN_LOCK_MS` before it drags: when the
+   * sheet last started opening or snapped to its highest point.
+   */
+  openedAt: number | null;
   /** Called on release before the default target. */
   resolveRelease?: (release: SheetDragRelease) => SheetDragReleaseDecision;
 }
 
 /**
- * Whether the contact drags the sheet. A contact stays `pending` until it moves past the slop in a
- * claimed direction, and stays `rejected` until it ends.
+ * - `pending`: the contact has not passed the direction test or the drag gate yet.
+ * - `accepted`: the contact passed both and drags the sheet.
+ * - `rejected`: the contact failed the direction test past the slop and is ignored until it ends.
  * @internal
  */
 export type SheetDragDecision = "pending" | "accepted" | "rejected";
@@ -73,24 +87,43 @@ export interface SheetDragSession {
   /** Touch position at touchstart. */
   x: number;
   y: number;
+  /** Input `time` at touchstart. */
+  startTime: number;
   /** Sheet offset at touchstart. */
   startOffset: number;
+  /** `snapIndex` when the drag started. */
+  startIndex: number;
+  pointer: SheetDragPointer;
   decision: SheetDragDecision;
+  /** Stays `true` until the contact ends once the direction test passes. */
+  directionPassed: boolean;
   /**
    * Set when an accepted contact starts dragging and cleared only by a release, so a contact that a
    * new touchstart interrupts still releases on the next end.
    */
   dragging: boolean;
-  /** `snapIndex` when the drag started. */
-  startIndex: number;
+  /** Main axis pointer displacement of the last drag move. Positive opens further. */
+  delta: number;
+  /** Last offset the session emitted. */
+  offset: number;
+  /** Input `time` the drag gate last recorded a blocked drag. Kept across contacts. */
+  preventedAt: number | null;
 }
 
 /** @internal */
 export type SheetDragInput =
-  | { type: "start"; x: number; y: number; offset: number }
-  | { type: "move"; x: number; y: number; owner: SheetDragOwner }
-  /** `offset` and `velocity` are read from the sheet position at release. */
-  | { type: "end"; offset: number; velocity: number; canceled: boolean };
+  | {
+      type: "start";
+      x: number;
+      y: number;
+      time: number;
+      offset: number;
+      pointer: SheetDragPointer;
+      /** The contact started on a handle that skips the direction test. */
+      handle: boolean;
+    }
+  | { type: "move"; x: number; y: number; time: number; owner: SheetDragOwner }
+  | { type: "end"; time: number; canceled: boolean };
 
 /**
  * Effects in the order the driver runs them.
@@ -105,13 +138,47 @@ export type SheetDragEffect =
   | { type: "snap"; index: number }
   | { type: "close" };
 
-/** @internal */
-export type SheetReleaseTarget = Extract<SheetDragEffect, { type: "snap" | "close" }>;
+/**
+ * Default `closeThreshold`.
+ * @internal
+ */
+export const SHEET_CLOSE_THRESHOLD = 0.25;
 
-/** Distance (px) the finger must move before the direction is decided. */
-const DRAG_SLOP = 8;
+/**
+ * Default `scrollLockTimeout` (ms).
+ * @internal
+ */
+export const SHEET_SCROLL_LOCK_TIMEOUT = 100;
 
-const CLOSED_OFFSET = 0;
+/**
+ * Main axis distance (px) toward closing within which the direction test checks the angle.
+ * @internal
+ */
+export const SHEET_SLOP: Record<SheetDragPointer, number> = { touch: 10, mouse: 2 };
+
+/**
+ * Time (ms) after `openedAt` during which a vertical sheet does not drag.
+ * @internal
+ */
+export const SHEET_OPEN_LOCK_MS = 500;
+
+/**
+ * Release speed (px/s) above which the sheet closes in single snap mode or moves one snap point.
+ * @internal
+ */
+export const SHEET_STEP_VELOCITY = 400;
+
+/**
+ * Release speed (px/s) above which a snap mode sheet jumps to its highest point or closes.
+ * @internal
+ */
+export const SHEET_JUMP_VELOCITY = 2000;
+
+/**
+ * Fraction of `viewportSize` below which a fast release moves one snap point.
+ * @internal
+ */
+export const SHEET_STEP_DISTANCE = 0.4;
 
 /**
  * A sheet drag session. It holds no platform objects, so it can live in a main thread ref; the
@@ -119,7 +186,20 @@ const CLOSED_OFFSET = 0;
  * @internal
  */
 export function createSheetDrag(): SheetDragSession {
-  return { x: 0, y: 0, startOffset: 0, decision: "pending", dragging: false, startIndex: 0 };
+  return {
+    x: 0,
+    y: 0,
+    startTime: 0,
+    startOffset: 0,
+    startIndex: 0,
+    pointer: "touch",
+    decision: "pending",
+    directionPassed: false,
+    dragging: false,
+    delta: 0,
+    offset: 0,
+    preventedAt: null,
+  };
 }
 
 /** @internal */
@@ -132,8 +212,13 @@ export function stepSheetDrag(
     case "start":
       session.x = input.x;
       session.y = input.y;
+      session.startTime = input.time;
       session.startOffset = input.offset;
+      session.offset = input.offset;
+      session.delta = 0;
+      session.pointer = input.pointer;
       session.decision = "pending";
+      session.directionPassed = input.handle;
       return [];
     case "move":
       return move(session, config, input);
@@ -143,107 +228,12 @@ export function stepSheetDrag(
 }
 
 /**
- * Sheet offset for a drag of `delta` px along the main axis from `startOffset`, resisted past the
- * highest snap point and, when the drag cannot close the sheet, below the lowest one.
- * @internal
- */
-export function sheetDragOffset(
-  config: Pick<
-    SheetDragConfig,
-    "side" | "snapOffsets" | "sheetSize" | "viewportSize" | "rubberBand" | "enableDragToClose"
-  >,
-  startOffset: number,
-  delta: number,
-): number {
-  let next = nextSheetOffset(config.side, startOffset, delta);
-  const valid = config.snapOffsets.filter((offset) => offset !== -1);
-  const min = valid.length > 0 ? Math.min(...valid) : 0;
-  const maxSnap = valid.length > 0 ? Math.max(...valid) : 0;
-  const max = clampSheetOffset(maxSnap, Math.max(config.sheetSize, maxSnap));
-  const rubberBand = resolveRubberBand(config.rubberBand, config.viewportSize, max);
-
-  if (next > max) {
-    next = rubberBand ? max + sheetRubberEffect(next - max, rubberBand.max, rubberBand.coeff) : max;
-  }
-
-  if (next < min && !config.enableDragToClose) {
-    next = rubberBand ? min + sheetRubberEffect(next - min, rubberBand.max, rubberBand.coeff) : min;
-  }
-
-  return next;
-}
-
-/**
- * Where a released drag goes: close below the dismiss line, otherwise the snap point nearest to the
- * release offset or, for a fling, to the projected offset. When the chosen point has the same offset
- * as the one the drag started from, the start index wins.
- * @internal
- */
-export function selectSheetReleaseTarget(
-  config: Pick<
-    SheetDragConfig,
-    | "snapOffsets"
-    | "sheetSize"
-    | "viewportSize"
-    | "enableDragToClose"
-    | "dismissThreshold"
-    | "flingEnabled"
-    | "flingDeceleration"
-    | "flingMinVelocity"
-  >,
-  release: { index: number; offset: number; velocity: number },
-): SheetReleaseTarget {
-  const offsets = config.snapOffsets;
-  const { offset, velocity } = release;
-  const valid = offsets.filter((value) => value !== -1);
-  const min = valid.length > 0 ? Math.min(...valid) : 0;
-  const dismissLine = Math.max(min - config.dismissThreshold * config.viewportSize, CLOSED_OFFSET);
-
-  if (config.enableDragToClose && offset <= dismissLine) return { type: "close" };
-
-  const keepStartOnTie = (index: number): SheetReleaseTarget => {
-    const start = release.index;
-    if (start < 0 || start >= offsets.length) return { type: "snap", index };
-    return { type: "snap", index: offsets[start] === offsets[index] ? start : index };
-  };
-
-  if (!config.flingEnabled || Math.abs(velocity) < config.flingMinVelocity) {
-    const nearest = findNearestSheetSnap(
-      offset,
-      offsets,
-      Math.max(config.sheetSize, Math.max(...valid, 0)),
-    );
-
-    return keepStartOnTie(nearest.index);
-  }
-
-  const travel = (velocity * velocity) / (2 * config.flingDeceleration);
-  const maxSnap = valid.length > 0 ? Math.max(...valid) : 0;
-  const max = clampSheetOffset(maxSnap, Math.max(config.sheetSize, maxSnap));
-  const projected = Math.min(Math.max(offset + Math.sign(velocity) * travel, 0), max);
-  const candidates = config.enableDragToClose ? [...offsets, CLOSED_OFFSET] : offsets;
-  const nearest = findNearestSheetSnap(projected, candidates, Math.max(config.sheetSize, maxSnap));
-  if (nearest.value === CLOSED_OFFSET) return { type: "close" };
-  return keepStartOnTie(nearest.index);
-}
-
-/**
  * Offset (px) for a drag of `delta` px from `startOffset`. Moving toward the screen edge the sheet
  * is attached to closes it.
  * @internal
  */
 export function nextSheetOffset(side: SheetDragSide, startOffset: number, delta: number): number {
   return side === "top" || side === "left" ? startOffset + delta : startOffset - delta;
-}
-
-/**
- * Resists `original` px past a bound, approaching `max` asymptotically.
- * @internal
- */
-export function sheetRubberEffect(original: number, max: number, coeff = 0.3): number {
-  if (original === 0 || max === 0) return 0;
-  const target = (1 - 1 / ((Math.abs(original) * coeff) / max + 1)) * max;
-  return Math.sign(original) * target;
 }
 
 /**
@@ -278,8 +268,33 @@ export function findNearestSheetSnap(
   return { index, value: clampSheetOffset(snapOffsets[index], sheetSize) };
 }
 
+function isHorizontal(side: SheetDragSide): boolean {
+  return side === "left" || side === "right";
+}
+
+function lowestSnap(snapOffsets: number[]): number {
+  let lowest = Number.POSITIVE_INFINITY;
+
+  for (const offset of snapOffsets) {
+    if (offset !== -1 && offset < lowest) lowest = offset;
+  }
+
+  return lowest;
+}
+
+function highestSnap(snapOffsets: number[]): number {
+  let highest = Number.NEGATIVE_INFINITY;
+
+  for (const offset of snapOffsets) {
+    if (offset !== -1 && offset > highest) highest = offset;
+  }
+
+  return highest;
+}
+
 function draggable(config: SheetDragConfig): boolean {
-  return !config.disabled && config.snapOffsets.length > 0;
+  if (config.disabled || highestSnap(config.snapOffsets) === Number.NEGATIVE_INFINITY) return false;
+  return config.snapOffsets.length > 1 || config.closable;
 }
 
 function move(
@@ -287,38 +302,76 @@ function move(
   config: SheetDragConfig,
   input: Extract<SheetDragInput, { type: "move" }>,
 ): SheetDragEffect[] {
-  if (session.decision === "rejected") return [];
+  if (session.decision === "rejected" || !draggable(config)) return [];
 
-  // A child that is still deciding or owns the gesture holds the decision regardless of distance.
-  if (session.decision === "pending" && (input.owner === "pending" || input.owner === "child")) {
-    return [];
-  }
-
-  const effects: SheetDragEffect[] = [];
   const dx = input.x - session.x;
   const dy = input.y - session.y;
+  const horizontal = isHorizontal(config.side);
+  const delta = nextSheetOffset(config.side, 0, horizontal ? dx : dy);
 
-  if (session.decision === "pending" && Math.sqrt(dx * dx + dy * dy) > DRAG_SLOP) {
-    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  if (session.decision === "pending") {
+    if (!session.directionPassed) {
+      const slop = SHEET_SLOP[session.pointer];
+      const main = Math.abs(horizontal ? dx : dy);
+      const cross = Math.abs(horizontal ? dy : dx);
 
-    if (!isAngleInRanges(angle, config.claimedAngles)) {
-      session.decision = "rejected";
-      return effects;
+      if (delta > 0 || main > slop || (horizontal ? main > cross : main >= cross)) {
+        session.directionPassed = true;
+      } else {
+        if (cross > slop) session.decision = "rejected";
+        return [];
+      }
     }
 
+    if (!allowed(session, config, input, delta)) return [];
     session.decision = "accepted";
-
-    if (draggable(config)) {
-      session.dragging = true;
-      session.startIndex = config.snapIndex;
-      effects.push({ type: "dragStart" });
-    }
+    session.dragging = true;
+    session.startIndex = config.snapIndex;
+    session.delta = delta;
+    session.offset = dragOffset(config, session.startOffset, delta);
+    return [{ type: "dragStart" }, { type: "offset", offset: session.offset }];
   }
 
-  if (session.decision !== "accepted" || !draggable(config)) return effects;
-  const delta = config.side === "left" || config.side === "right" ? dx : dy;
-  effects.push({ type: "offset", offset: sheetDragOffset(config, session.startOffset, delta) });
-  return effects;
+  session.delta = delta;
+  session.offset = dragOffset(config, session.startOffset, delta);
+  return [{ type: "offset", offset: session.offset }];
+}
+
+/** The drag gate. It runs on each move until it passes once for the contact. */
+function allowed(
+  session: SheetDragSession,
+  config: SheetDragConfig,
+  input: Extract<SheetDragInput, { type: "move" }>,
+  delta: number,
+): boolean {
+  if (input.owner === "block") return false;
+  if (isHorizontal(config.side)) return true;
+  if (config.openedAt !== null && input.time - config.openedAt < SHEET_OPEN_LOCK_MS) return false;
+
+  const fullOpen = Math.max(config.sheetSize, highestSnap(config.snapOffsets));
+  if (session.startOffset < fullOpen) return true;
+  if (input.owner === "pending") return false;
+
+  if (
+    (session.preventedAt !== null && input.time - session.preventedAt < config.scrollLockTimeout) ||
+    delta > 0 ||
+    input.owner === "child"
+  ) {
+    session.preventedAt = input.time;
+    return false;
+  }
+
+  return true;
+}
+
+function dragOffset(config: SheetDragConfig, startOffset: number, delta: number): number {
+  if (config.snapOffsets.length === 1) {
+    if (delta <= 0) return Math.max(0, startOffset + delta);
+    return startOffset + Math.max(0, 8 * (Math.log(delta + 1) - 2));
+  }
+
+  const min = config.closable ? 0 : lowestSnap(config.snapOffsets);
+  return Math.min(Math.max(startOffset + delta, min), highestSnap(config.snapOffsets));
 }
 
 function end(
@@ -326,17 +379,19 @@ function end(
   config: SheetDragConfig,
   input: Extract<SheetDragInput, { type: "end" }>,
 ): SheetDragEffect[] {
-  const rejected = session.decision === "rejected";
   session.decision = "pending";
-  if (rejected || !session.dragging) return [];
+  if (!session.dragging) return [];
   session.dragging = false;
   if (!draggable(config)) return [];
 
+  const duration = input.time - session.startTime;
+  const velocity = duration > 0 ? (1000 * session.delta) / duration : 0;
+
   const decision = config.resolveRelease?.({
     index: session.startIndex,
-    offset: input.offset,
-    delta: input.offset - session.startOffset,
-    velocity: input.velocity,
+    offset: session.offset,
+    delta: session.offset - session.startOffset,
+    velocity,
     canceled: input.canceled,
   });
 
@@ -344,36 +399,53 @@ function end(
     return ["close" in decision ? { type: "close" } : { type: "snap", index: decision.snap }];
   }
 
-  return [
-    selectSheetReleaseTarget(config, {
-      index: session.startIndex,
-      offset: input.offset,
-      velocity: input.velocity,
-    }),
-  ];
+  return [release(config, session.startIndex, session.startOffset, session.delta, velocity)];
 }
 
-function isAngleInRanges(angle: number, ranges: [number, number][]): boolean {
-  return ranges.some(([start, end]) =>
-    start <= end ? angle >= start && angle <= end : angle >= start || angle <= end,
-  );
+function release(
+  config: SheetDragConfig,
+  index: number,
+  startOffset: number,
+  delta: number,
+  velocity: number,
+): SheetDragEffect {
+  const offsets = config.snapOffsets;
+  const last = offsets.length - 1;
+  const speed = Math.abs(velocity);
+
+  if (offsets.length === 1) {
+    if (delta > 0) return { type: "snap", index: 0 };
+    if (speed > SHEET_STEP_VELOCITY) return { type: "close" };
+    const distance = config.closeThreshold * Math.min(offsets[0], config.viewportSize);
+    return -delta >= distance ? { type: "close" } : { type: "snap", index: 0 };
+  }
+
+  if (!config.sequential && speed > SHEET_JUMP_VELOCITY) {
+    if (delta > 0) return { type: "snap", index: last };
+    return config.closable ? { type: "close" } : { type: "snap", index: 0 };
+  }
+
+  if (speed > SHEET_STEP_VELOCITY && Math.abs(delta) < SHEET_STEP_DISTANCE * config.viewportSize) {
+    if (delta > 0) return { type: "snap", index: Math.min(index + 1, last) };
+    if (index > 0) return { type: "snap", index: index - 1 };
+    return config.closable ? { type: "close" } : { type: "snap", index: 0 };
+  }
+
+  return { type: "snap", index: nearestSnap(offsets, startOffset + delta, index) };
 }
 
-function resolveRubberBand(
-  rubberBand: SheetRubberBand,
-  viewportSize: number,
-  maxOffset: number,
-): { coeff: number; max: number } | null {
-  if (rubberBand === false) return null;
+/** The first measured snap nearest to `value`, or `startIndex` when it has the same offset. */
+function nearestSnap(snapOffsets: number[], value: number, startIndex: number): number {
+  let index = -1;
+  let best = Number.POSITIVE_INFINITY;
 
-  const coeff =
-    typeof rubberBand === "number"
-      ? rubberBand
-      : typeof rubberBand === "object"
-        ? (rubberBand.coeff ?? 0.5)
-        : 0.5;
+  for (let i = 0; i < snapOffsets.length; i++) {
+    if (snapOffsets[i] === -1) continue;
+    const distance = Math.abs(snapOffsets[i] - value);
+    if (distance >= best) continue;
+    best = distance;
+    index = i;
+  }
 
-  const defaultMax = Math.max(0, Math.min(80, viewportSize - maxOffset));
-  const max = typeof rubberBand === "object" ? (rubberBand.max ?? defaultMax) : defaultMax;
-  return { coeff, max };
+  return snapOffsets[startIndex] === snapOffsets[index] ? startIndex : index;
 }
