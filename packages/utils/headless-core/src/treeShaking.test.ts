@@ -15,6 +15,12 @@ function findUnwrappedPrimitives(source: string) {
     .map(([, name]) => name);
 }
 
+function findUnannotatedConstructions(source: string) {
+  return [...source.matchAll(/^(?:export )?(?:const|let) (\w+)(?:: [^=]+)? = new /gm)].map(
+    ([, name]) => name,
+  );
+}
+
 describe("module-level primitives", () => {
   it("wraps every module-level primitive chain in a pure-annotated IIFE", () => {
     const unwrapped = sourceFiles.flatMap((file) =>
@@ -35,5 +41,28 @@ describe("module-level primitives", () => {
     ].join("\n");
 
     expect(findUnwrappedPrimitives(source)).toEqual(["bare", "annotatedChain", "unannotated"]);
+  });
+});
+
+describe("module-level constructions", () => {
+  it("annotates every module-level `new` expression as pure", () => {
+    const unannotated = sourceFiles.flatMap((file) =>
+      findUnannotatedConstructions(readFileSync(`${import.meta.dir}/${file}`, "utf8")).map(
+        (name) => `${file}: ${name}`,
+      ),
+    );
+
+    expect(unannotated).toEqual([]);
+  });
+
+  it("flags `new` without the annotation", () => {
+    const source = [
+      "const annotated = /*#__PURE__*/ new WeakMap<object, number>();",
+      "const bare = new WeakMap<object, number>();",
+      "export const typed: Map<string, number> = new Map();",
+      "function f() {\n  const local = new Set();\n}",
+    ].join("\n");
+
+    expect(findUnannotatedConstructions(source)).toEqual(["bare", "typed"]);
   });
 });

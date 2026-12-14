@@ -29,6 +29,6 @@ React·Lynx 헤드리스 패키지가 함께 쓰는 컴포넌트의 논리 상�
 
 ### 작성
 
-- 모듈 최상위 primitive는 `/*#__PURE__*/ (() => primitive(...).use(...).define(...))()` 형태로 감싼다. 감싸지 않으면 패키지 루트를 import하는 모든 소비자 번들에 남는다(`src/treeShaking.test.ts`).
+- 모듈 최상위 primitive는 `/*#__PURE__*/ (() => primitive(...).use(...).define(...))()` 형태로 감싼다. 모듈 최상위 `new` 식(`new WeakMap()` 등)에도 `/*#__PURE__*/`를 붙인다. 빠뜨리면 패키지 루트를 import하는 모든 소비자 번들에 남는다(`src/treeShaking.test.ts`).
 - Lynx main thread 함수가 부르는 계산은 클로저 없이 입력·출력만 쓰는 step 함수로 만든다. import 방식과 증상은 `.agents/learnings/entries/lynx-main-thread-headless-core-import.md`를 따른다.
 - 비동기 flush는 `queueMicrotask` 대신 `Promise.resolve().then`을 쓴다 → Lynx 이중 스레드 런타임에서 동작한다.

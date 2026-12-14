@@ -393,7 +393,7 @@ interface NormalizedValues {
   result: number[];
 }
 
-const normalizedControlledValues = new WeakMap<readonly number[], NormalizedValues>();
+const normalizedControlledValues = /*#__PURE__*/ new WeakMap<readonly number[], NormalizedValues>();
 
 /**
  * Keeps one normalized array per controlled array and value options, so the controlled accessor
