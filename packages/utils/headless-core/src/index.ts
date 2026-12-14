@@ -17,7 +17,26 @@ export {
   type SlotFn,
 } from "./compose";
 
-export { inheritField, type FieldStateInput } from "./field";
+export {
+  fieldPrimitive,
+  inheritField,
+  type FieldPrimitiveOptions,
+  type FieldPrimitiveState,
+  type FieldSlotState,
+  type FieldStateInput,
+} from "./field";
+
+export {
+  resolveGraphemes,
+  textFieldPrimitive,
+  type GraphemeCount,
+  type GraphemeSplitter,
+  type ResolvedGraphemes,
+  type TextFieldClearButtonSlotState,
+  type TextFieldPrimitiveOptions,
+  type TextFieldPrimitiveState,
+  type TextFieldSlotState,
+} from "./textField";
 
 export {
   createPullSession,
@@ -81,6 +100,14 @@ export {
   type PlanDistributionOptions,
   type SegmentFlags,
 } from "./segmentedInput";
+
+export {
+  segmentedTextInputPrimitive,
+  type SegmentedTextInputPrimitiveOptions,
+  type SegmentedTextInputPrimitiveState,
+  type SegmentedTextInputRootSlotState,
+  type SegmentedTextInputSegmentSlotState,
+} from "./segmentedTextInput";
 
 export {
   checkboxPrimitive,

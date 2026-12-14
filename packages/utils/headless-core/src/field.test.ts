@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import { inheritField, type FieldStateInput } from "./field";
+import { describe, expect, mock, test } from "bun:test";
+import { fieldPrimitive, inheritField, type FieldStateInput } from "./field";
 
 type FieldKey = keyof FieldStateInput;
 type FieldState = boolean | undefined | "absent";
@@ -94,6 +94,31 @@ describe("inheritField", () => {
       readOnly: true,
       invalid: false,
       required: true,
+    });
+  });
+});
+
+describe("fieldPrimitive", () => {
+  const { slots } = fieldPrimitive.definition;
+
+  test("keeps focus reported by the control, which no option overrides", () => {
+    const instance = fieldPrimitive.create({ disabled: true });
+    const listener = mock(() => {});
+    instance.subscribe(listener);
+
+    expect(instance.api.setFocused(true)).toBe(true);
+    expect(instance.api.setFocused(true)).toBe(false);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    instance.setOptions({ disabled: false });
+    instance.syncControlled();
+
+    expect(slots.root(instance.get(), instance.options())).toEqual({
+      disabled: false,
+      readOnly: false,
+      invalid: false,
+      required: false,
+      focused: true,
     });
   });
 });
