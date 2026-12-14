@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { DismissReason } from "./behaviors";
-import { dialogPrimitive } from "./dialog";
+import { dialogDismissPolicy, dialogPrimitive } from "./dialog";
 
 const { slots } = dialogPrimitive.definition;
 
@@ -33,6 +33,13 @@ describe("dialogPrimitive", () => {
     expect(closeWith("focus-out", options)).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(closeWith("escape", options)).toBe(true);
+  });
+
+  it("allows a part's outside press unless its closeOnInteractOutside is false", () => {
+    const outsidePress = dialogDismissPolicy["outside-press"];
+
+    expect(outsidePress({})).toBe(true);
+    expect(outsidePress({ closeOnInteractOutside: false })).toBe(false);
   });
 
   it("keeps trigger, close button, cascade, and reason-less closes while both rules are off", () => {

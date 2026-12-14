@@ -220,6 +220,7 @@ export {
 } from "./popover";
 
 export {
+  dialogDismissPolicy,
   dialogPrimitive,
   type DialogContentSlotState,
   type DialogPrimitiveOptions,

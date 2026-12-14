@@ -1,4 +1,4 @@
-import { createToggle, dismissGuard, type DismissDetails } from "./behaviors";
+import { createToggle, dismissGuard, type DismissDetails, type DismissPolicy } from "./behaviors";
 import { primitive } from "./compose";
 
 /** @internal */
@@ -33,21 +33,24 @@ const closeOnEscape = (options: DialogPrimitiveOptions) => options.closeOnEscape
 const closeOnInteractOutside = (options: DialogPrimitiveOptions) =>
   options.closeOnInteractOutside ?? true;
 
+/**
+ * Close rules of every dialog. A platform whose outside-press switch lives on a part judges that
+ * part's request with the `outside-press` rule.
+ * @internal
+ */
+export const dialogDismissPolicy = {
+  escape: closeOnEscape,
+  back: closeOnEscape,
+  "outside-press": closeOnInteractOutside,
+  "focus-out": closeOnInteractOutside,
+} satisfies DismissPolicy<DialogPrimitiveOptions>;
+
 const slotState = (state: DialogPrimitiveState): DialogSlotState => ({ open: state.open });
 
 /** @internal */
 export const dialogPrimitive = /*#__PURE__*/ (() =>
   primitive<DialogPrimitiveOptions>("dialog")
-    .use(
-      createToggle("open", {
-        guard: dismissGuard({
-          escape: closeOnEscape,
-          back: closeOnEscape,
-          "outside-press": closeOnInteractOutside,
-          "focus-out": closeOnInteractOutside,
-        }),
-      }),
-    )
+    .use(createToggle("open", { guard: dismissGuard(dialogDismissPolicy) }))
     .define({
       api: ({ open }) => ({
         /**
