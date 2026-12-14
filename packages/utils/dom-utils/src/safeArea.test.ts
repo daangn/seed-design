@@ -2,8 +2,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, mock } from "bun:
 
 import { observeSafeAreaInsets, readSafeAreaInsets } from "./safeArea";
 
-// happy-dom은 layout이 없어서, sentinel 자식의 크기를 여기에 두고 `getBoundingClientRect`와
-// 가짜 observer의 보고가 모두 이 값을 읽게 해요.
+// happy-dom has no layout, so the sentinel children's sizes live here, and both
+// `getBoundingClientRect` and the fake observer's reports read them.
 const sizes = new Map<Element, { width: number; height: number }>();
 const sizeOf = (target: Element) => sizes.get(target) ?? { width: 0, height: 0 };
 
@@ -48,7 +48,7 @@ const reportAll = () => {
 
 const getSentinels = () => document.body.querySelectorAll(":scope > [aria-hidden='true']");
 
-// 첫 번째 자식의 높이가 top inset이에요.
+// The first child's height is the top inset.
 function setTopInset(height: number) {
   const [start] = getSentinels()[0]?.children ?? [];
   if (!start) throw new Error("no sentinel");

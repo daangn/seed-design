@@ -51,11 +51,12 @@ function createSentinel() {
 
 function startObserving() {
   sentinel ??= createSentinel();
-  // 앱이 body를 다시 그리면 남겨 둔 sentinel이 떨어져 나갈 수 있어요.
+  // The sentinel left in place can be detached when the app re-renders body.
   if (!sentinel.isConnected) document.body.append(sentinel);
 
   const targets = Array.from(sentinel.children);
-  // observe 직후 첫 보고가 오기 전에 inset이 바뀔 수 있어서, 첫 보고도 버리지 않고 지금 크기와 비교해요.
+  // Insets can change between observe() and the first report, so compare the first report with
+  // the current size instead of discarding it.
   const sizes = new Map(
     targets.map((target) => {
       const { width, height } = target.getBoundingClientRect();
@@ -92,7 +93,7 @@ function startObserving() {
 export function observeSafeAreaInsets(listener: () => void) {
   if (typeof document === "undefined" || typeof ResizeObserver === "undefined") return () => {};
 
-  // 같은 함수로 두 번 구독해도 Set에서 서로 다른 항목으로 남게 감싸요.
+  // Wrapped so that subscribing the same function twice keeps two entries in the Set.
   const entry = () => listener();
   listeners.add(entry);
   stopObserving ??= startObserving();
@@ -101,7 +102,7 @@ export function observeSafeAreaInsets(listener: () => void) {
     listeners.delete(entry);
     if (listeners.size > 0) return;
 
-    // 다음 구독 때 다시 만들지 않도록 sentinel은 남기고 관찰만 멈춰요.
+    // Keep the sentinel so the next subscription doesn't recreate it; only stop observing.
     stopObserving?.();
     stopObserving = undefined;
   };
