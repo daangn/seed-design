@@ -132,6 +132,8 @@ export interface UseDrawerProps {
   /**
    * Drawer를 닫을 기준이 되는 0과 1 사이의 비율입니다.
    * 예를 들어 0.5면 Drawer 높이의 50% 이상 스와이프했을 때 닫힙니다.
+   * `snapPoints`가 없거나 하나일 때만 씁니다. snap point가 하나면 Drawer 높이 대신 그 snap point 높이를 기준으로
+   * 하고, 기준 높이는 화면 높이를 넘지 않습니다.
    * @default 0.25
    */
   closeThreshold?: number;

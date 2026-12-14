@@ -1,6 +1,10 @@
 ---
 "@seed-design/headless-core": patch
-"@seed-design/lynx-react-bottom-sheet": patch
 ---
 
-Internal change: Lynx `BottomSheet` drag math (direction decision, sheet offset and rubber band, dismiss line, fling projection and snap target on release) now comes from the sheet drag session in `@seed-design/headless-core`. Behavior and public API are unchanged.
+Internal change: the sheet drag session (`createSheetDrag`, `stepSheetDrag`) implements one set of drag rules that React Drawer and Lynx BottomSheet both use, the rules of the web Drawer. Each platform only converts its pointer or touch events and applies the session's effects.
+
+- One snap offset uses the single snap rules: the sheet follows the pointer toward closing and resists opening, and a release closes it above 400 px/s or past `closeThreshold` of `min(snap offset, viewportSize)`. Two or more snap offsets use the snap rules: a release above 2000 px/s goes to the highest snap or closes unless `sequential`, a release above 400 px/s that moved less than 40% of `viewportSize` moves one snap, and any other release goes to the nearest snap.
+- A drag starts after a direction test (10px slop for touch, 2px for mouse; handles skip it) and a drag gate (no-drag areas, a 500ms lock after `openedAt`, a sheet below its fully open position wins, then the scroll lock and a scrolled child).
+- Inputs carry the time and the pointer kind, and the session computes the release velocity as the average since touchstart in px/s.
+- The rubber band, fling projection and angle range options and their exports are removed. `SHEET_CLOSE_THRESHOLD` (0.25) and `SHEET_SCROLL_LOCK_TIMEOUT` (100ms) are exported as driver defaults.

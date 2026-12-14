@@ -91,6 +91,8 @@ export function App() {
 
 `MenuSheetTrigger`를 탭하면 시트가 열립니다. 열린 상태는 배경 탭, 아래 방향 드래그, 또는 `showCloseButton`으로 표시한 닫기 버튼으로 닫을 수 있습니다.
 
+아래로 시트 높이의 `closeThreshold`(기본값 `0.25`) 이상 끌어 놓거나 400px/s보다 빠르게 아래로 놓으면 닫히고, 그 밖에는 원래 높이로 돌아갑니다. 기준 높이는 화면 높이를 넘지 않습니다. 위로는 저항을 받아 조금만 끌립니다. 시트가 열리기 시작한 뒤 500ms 동안은 끌리지 않습니다. `enableDragToClose={false}`이면 시트가 드래그되지 않습니다.
+
 <LynxComponentExample name="lynx/menu-sheet/preview" height={520} />
 
 ### Controlled
@@ -159,7 +161,7 @@ Group이나 Item의 `labelAlign`으로 상위 정렬을 덮어쓸 수 있습니�
 
 ## 웹 버전과의 차이
 
-- Lynx `MenuSheet`는 React의 `SwipeableMenuSheet`에 해당합니다.
+- Lynx `MenuSheet`는 React의 `SwipeableMenuSheet`에 해당합니다. 드래그로 닫는 규칙도 같습니다.
 - Trigger는 자식을 native `<view>`로 감싸며 `asChild`를 제공하지 않습니다.
 - Item은 native `bindtap`을 사용하며 탭해도 자동으로 닫히지 않습니다.
 - ESC 키와 상위 레이어 연쇄 닫힘이 없어 `escapeKeyDown`과 `cascadeDismiss` reason을 제공하지 않습니다.

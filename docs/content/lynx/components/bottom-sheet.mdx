@@ -149,7 +149,7 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 ### Snap Points
 
-`snapPoints`에는 픽셀 숫자, 백분율, 콘텐츠 크기에 맞추는 `"fit"`을 사용할 수 있습니다. 백분율은 시트가 그려지는 `BottomSheetPositioner` 레이어의 높이를 기준으로 하고, `screenHeight`를 지정하면 그 값을 기준으로 합니다. 레이어는 `container`가 없으면 LynxView, `container="window"`이면 window를 채우므로, 내용 높이로 삽입된 LynxView에서도 시트 높이가 줄어들지 않습니다. 백분율 snap point는 레이어를 측정한 뒤 열리기 시작합니다. 배열 순서가 snap index가 되며, `initialSnap`으로 처음 열릴 높이를 정합니다.
+`snapPoints`에는 픽셀 숫자, 백분율, 콘텐츠 크기에 맞추는 `"fit"`을 사용할 수 있습니다. 백분율은 시트가 그려지는 `BottomSheetPositioner` 레이어의 높이를 기준으로 하고, `screenHeight`를 지정하면 그 값을 기준으로 합니다. 레이어는 `container`가 없으면 LynxView, `container="window"`이면 window를 채우므로, 내용 높이로 삽입된 LynxView에서도 시트 높이가 줄어들지 않습니다. 백분율 snap point는 레이어를 측정한 뒤 열리기 시작합니다. 배열 순서가 snap index가 되므로 작은 높이부터 순서대로 넘기세요. `initialSnap`으로 처음 열릴 높이를 정합니다.
 
 `onSnapChange`에서는 현재 index와 픽셀로 계산된 높이를 받을 수 있습니다. ref의 `snapTo` 메서드를 사용하면 원하는 높이로 이동할 수 있습니다.
 
@@ -202,7 +202,7 @@ Trigger 외의 방식으로 Bottom Sheet를 열고 닫으려면 `open`과 `onOpe
 
 ### Dismissible
 
-Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismissible` prop이 없습니다. `enableDragToClose={false}`로 드래그 닫기만 막을 수 있으며, Registry에서는 배경 탭 닫기를 끌 수 없습니다. ESC 키 닫기도 지원하지 않습니다. 닫기 동작을 막았다면 Footer 등에 닫기 버튼을 제공하세요.
+Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismissible` prop이 없습니다. `enableDragToClose={false}`로 드래그 닫기만 막을 수 있습니다. 이때 snap point가 하나인 시트는 드래그되지 않고, snap point가 둘 이상인 시트는 가장 낮은 snap point 아래로 끌리지 않습니다. Registry에서는 배경 탭 닫기를 끌 수 없습니다. ESC 키 닫기도 지원하지 않습니다. 닫기 동작을 막았다면 Footer 등에 닫기 버튼을 제공하세요.
 
 ### With Scroll Fog
 
@@ -214,9 +214,14 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
 
 ### Drag Release
 
-드래그를 놓으면 기본으로 놓은 속도만큼 위치를 투사해 가장 가까운 snap point로 가거나, 닫힘 기준선을 지나면 닫힙니다. `flingEnabled={false}`를 전달하면 속도를 무시하고 놓은 위치에서 가장 가까운 snap point로 갑니다.
+드래그를 놓았을 때의 결과는 snap point 개수에 따라 다릅니다.
 
-`resolveRelease`로 놓았을 때의 결과를 직접 정할 수 있습니다. main thread에서 실행되므로 함수 첫 줄에 `"main thread"` directive가 있어야 합니다. 드래그를 시작할 때의 snap index(`index`), 놓은 위치(`offset`), 시작 위치에서의 변화(`delta`), 속도(`velocity`), touchcancel 여부(`canceled`)를 받습니다. `delta`와 `velocity`는 양수가 더 열리는 방향입니다. `{ snap: index }`를 반환하면 그 snap point로 가고, `{ close: true }`를 반환하면 닫히며, `undefined`를 반환하면 기본 판정을 따릅니다.
+- snap point가 하나면(기본값 `["fit"]`) 닫는 방향으로 시트 높이의 `closeThreshold`(기본값 `0.25`) 이상 끌었을 때 닫힙니다. 기준 높이는 화면 높이를 넘지 않습니다. 닫는 방향으로 400px/s보다 빠르게 놓아도 닫힙니다. 그 밖에는 원래 높이로 돌아갑니다. 여는 방향으로는 저항을 받아 조금만 끌립니다.
+- snap point가 둘 이상이면 놓은 위치에서 가장 가까운 snap point로 가며, 천천히 끌어서는 닫히지 않습니다. 화면 높이의 40%보다 짧게 끌고 400px/s보다 빠르게 놓으면 한 칸 움직이고, 가장 낮은 snap point에서 아래로 놓았으면 닫힙니다. 2000px/s보다 빠르게 놓으면 위로는 가장 높은 snap point로 가고 아래로는 닫힙니다. `snapToSequentialPoint`를 전달하면 2000px/s보다 빠르게 놓아도 한 칸 이동 규칙을 따릅니다. `enableDragToClose={false}`이면 닫히는 대신 가장 낮은 snap point로 갑니다. 가장 높은 snap point 위로는 끌리지 않습니다.
+
+여는 방향으로 끌거나 닫는 방향으로 10px 넘게 끌면 각도와 관계없이 드래그가 시작됩니다. 닫는 방향으로 10px 안에서는 시트 축 방향으로 더 많이 움직여야 시작하고, 그 전에 축과 수직으로 10px 넘게 움직인 터치는 시트를 움직이지 않습니다. 세로 시트는 열리기 시작한 뒤 500ms 동안 끌리지 않습니다. snap point가 둘 이상이면 가장 높은 snap point로 간 뒤 500ms 동안도 끌리지 않습니다.
+
+`resolveRelease`로 놓았을 때의 결과를 직접 정할 수 있습니다. main thread에서 실행되므로 함수 첫 줄에 `"main thread"` directive가 있어야 합니다. 드래그를 시작할 때의 snap index(`index`), 놓은 위치(`offset`), 시작 위치에서의 변화(`delta`), 속도(`velocity`), touchcancel 여부(`canceled`)를 받습니다. `delta`와 `velocity`는 양수가 더 열리는 방향이고, `velocity`는 터치를 시작한 뒤 놓을 때까지의 평균 속도(px/s)입니다. `{ snap: index }`를 반환하면 그 snap point로 가고, `{ close: true }`를 반환하면 닫히며, `undefined`를 반환하면 기본 판정을 따릅니다.
 
 ```tsx
 <BottomSheetRoot
@@ -253,9 +258,9 @@ const listMTRef = useMainThreadRef<MainThread.Element>(null);
 
 ### Scroll Handoff
 
-`BottomSheetBody`는 스크롤 영역과 시트 드래그를 조정합니다. 목록이 스크롤된 상태에서 시작한 제스처와 맨 위에서 위로 미는 제스처는 목록이 스크롤하고, 맨 위에서 아래로 끄는 제스처는 시트를 끕니다.
+`BottomSheetBody`는 스크롤 영역과 시트 드래그를 조정합니다. 시트가 완전히 열려 있으면 목록이 스크롤된 상태에서 시작한 제스처와 맨 위에서 위로 미는 제스처는 목록이 스크롤하고, 맨 위에서 아래로 끄는 제스처는 시트를 끕니다. 목록이 제스처를 가져간 뒤 100ms 동안은 시트가 끌리지 않습니다. 시트가 가장 높은 snap point보다 낮게 있으면 목록 위에서 시작한 제스처도 시트가 받습니다. 가로 시트는 목록과 관계없이 제스처를 받습니다.
 
-Body 밖에 직접 둔 `<scroll-view>`나 `<list>`에는 `useBottomSheetScrollHandoff()`가 돌려준 props를 펼쳐 같은 동작을 줍니다. `scrollEnabled: false`를 넘기면 목록이 스크롤하지 않고 세로 제스처를 시트가 모두 받습니다. `topThreshold`는 맨 위로 볼 `scrollTop` 값입니다. 슬라이더처럼 시트 드래그를 막아야 하는 영역에는 `useBottomSheetNoDrag()`가 돌려준 props를 펼치세요. 그 영역에서 시작한 제스처는 시트가 받지 않습니다. 두 훅은 `BottomSheetContent` 안에서만 판정하며, 그 밖에서는 `useBottomSheetScrollHandoff()`가 `enable-scroll`만 돌려줍니다.
+Body 밖에 직접 둔 `<scroll-view>`나 `<list>`에는 `useBottomSheetScrollHandoff()`가 돌려준 props를 펼쳐 같은 동작을 줍니다. `scrollEnabled: false`를 넘기면 목록이 스크롤하지 않고 세로 제스처를 시트가 모두 받습니다. `topThreshold`는 맨 위로 볼 `scrollTop` 값입니다. 슬라이더처럼 시트 드래그를 막아야 하는 영역에는 `useBottomSheetNoDrag()`가 돌려준 props를 펼치세요. 그 영역에서 시작한 제스처는 시트 위치와 방향에 관계없이 시트가 받지 않습니다. 두 훅은 `BottomSheetContent` 안에서만 판정하며, 그 밖에서는 `useBottomSheetScrollHandoff()`가 `enable-scroll`만 돌려줍니다.
 
 ```tsx
 function Notifications() {
@@ -270,7 +275,7 @@ function Notifications() {
 
 ### Handle Only
 
-`<BottomSheetRoot>`에 `handleOnly`를 전달하면 Bottom Sheet를 움직이는 세로 제스처 영역이 Handle로 제한됩니다. 이 옵션은 `<BottomSheetContent showHandle>`과 함께 사용하세요. 본문이 길 때는 Body 안의 스크롤 영역과 시트 드래그가 겹치지 않도록 이 조합을 권장합니다.
+`<BottomSheetRoot>`에 `handleOnly`를 전달하면 Bottom Sheet를 움직이는 세로 제스처 영역이 Handle로 제한됩니다. Handle에서 시작한 드래그는 [Drag Release](#drag-release)의 방향 판정을 거치지 않습니다. 이 옵션은 `<BottomSheetContent showHandle>`과 함께 사용하세요. 본문이 길 때는 Body 안의 스크롤 영역과 시트 드래그가 겹치지 않도록 이 조합을 권장합니다.
 
 <LynxComponentExample name="lynx/bottom-sheet/handle-only" height={520} />
 
@@ -293,3 +298,9 @@ function Notifications() {
 - Root ref의 `open`, `close`, `snapTo`, `expand`, `collapse`로 시트를 제어할 수 있습니다. ref로 바꾼 상태는 `onOpenChange`로 알리지 않습니다.
 - `container`와 `overlayLevel`로 native overlay의 위치와 표시 순서를 지정합니다.
 - Registry에서는 `lazyMount`와 `unmountOnExit`을 지원하지 않습니다.
+- 드래그와 놓았을 때의 판정은 웹 버전과 같은 규칙을 따릅니다. 다음은 다릅니다.
+  - `snapPoints`의 숫자는 px이고, 백분율은 레이어 높이(또는 `screenHeight`)를 기준으로 합니다. 웹 버전은 숫자가 비율이고 문자열이 px이며, `"fit"`이 없습니다.
+  - 드래그 닫기는 `dismissible` 대신 `enableDragToClose`로 막습니다.
+  - 목록이 제스처를 가져간 뒤 시트가 끌리지 않는 시간은 100ms로 고정되어 있습니다. 웹 버전은 `scrollLockTimeout`으로 정합니다.
+  - 움직이는 시트를 잡으면 지금 그려진 위치에서 드래그를 시작합니다. 웹 버전은 목표 snap point에서 시작합니다.
+  - `resolveRelease`로 놓았을 때의 결과를 직접 정할 수 있습니다.
