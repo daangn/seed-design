@@ -290,7 +290,6 @@ export {
 
 export type {
   AttachmentEntry,
-  AttachmentItemRemoveButtonSlotState,
   AttachmentRootSlotState,
   AttachmentStatusDetails,
 } from "./attachment";

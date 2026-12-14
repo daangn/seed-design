@@ -26,12 +26,6 @@ export interface AttachmentRootSlotState extends Required<FieldStateInput> {
   triggerDisabled: boolean;
 }
 
-/** @internal */
-export interface AttachmentItemRemoveButtonSlotState {
-  /** `true` while `readOnly`. `disabled` still lets held entries be removed. */
-  disabled: boolean;
-}
-
 /**
  * Clamps a max entry count to at least 1. 1 is single mode, where an add replaces the entry.
  * @internal
@@ -63,13 +57,6 @@ export function attachmentRootSlotState(
     full,
     triggerDisabled: isAttachmentAddLocked(options) || full,
   };
-}
-
-/** @internal */
-export function attachmentItemRemoveButtonSlotState(
-  options: FieldStateInput,
-): AttachmentItemRemoveButtonSlotState {
-  return { disabled: options.readOnly ?? false };
 }
 
 function withStatus<Entry extends AttachmentEntry>(

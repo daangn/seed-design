@@ -2,7 +2,6 @@
 // Used under the MIT License: https://opensource.org/licenses/MIT
 
 import {
-  attachmentItemRemoveButtonSlotState,
   attachmentListApi,
   attachmentRootSlotState,
   isAttachmentAddLocked,
@@ -289,7 +288,6 @@ export function createFileUploadPrimitive<F extends FileLike = FileLike>() {
             acceptType: getFileAcceptType(options.accept),
           };
         },
-        itemRemoveButton: (_state, options) => attachmentItemRemoveButtonSlotState(options),
       },
     });
 }
