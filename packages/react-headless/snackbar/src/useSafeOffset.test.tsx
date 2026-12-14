@@ -24,7 +24,7 @@ class FakeResizeObserver implements ResizeObserver {
     observers.delete(this);
   }
 
-  // 보고할 때마다 크기를 바꿔서, sentinel이 inset 변화로 받아들이게 해요.
+  // Change the size on every report so the sentinel reads it as an inset change.
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
@@ -41,8 +41,8 @@ class FakeResizeObserver implements ResizeObserver {
   }
 }
 
-// region 높이도 ResizeObserver로 재므로, safe area sentinel(body 바로 아래 aria-hidden 요소의
-// 자식)을 관찰하는 observer에게만 보고해요.
+// The region height is also measured with ResizeObserver, so report only to the observer
+// watching the safe area sentinel (the children of the aria-hidden element directly under body).
 function reportSafeAreaSentinel() {
   for (const observer of observers) {
     const watchesSentinel = observer.targets.some(
@@ -54,7 +54,7 @@ function reportSafeAreaSentinel() {
   }
 }
 
-// bottom: 0에 고정된 높이 120의 요소처럼, env()를 따라 움직이지 않는 영역을 흉내 내요.
+// Stands in for a region that doesn't follow env(), like a 120px-tall element pinned to bottom: 0.
 const AVOIDED_HEIGHT = 120;
 
 function Probe() {
@@ -72,7 +72,7 @@ function Probe() {
 
   return (
     <>
-      {/* region의 env() 선언 대신 테스트가 --seed-safe-area-bottom을 직접 정해요. */}
+      {/* The test sets --seed-safe-area-bottom directly instead of the region's env() declaration. */}
       <div
         ref={(node) => {
           regionRef.current = node;

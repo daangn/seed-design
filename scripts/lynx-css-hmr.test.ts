@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 const PLUGIN = "@lynx-js/css-extract-webpack-plugin";
 const RELOAD_APP = "@lynx-js/webpack-dev-transport/reloadApp";
 
-// lynx-spa가 실제로 쓰는 사본을 고른다. 루트에는 이 패키지가 hoist되지 않는다.
+// Resolve the copy lynx-spa actually uses; this package isn't hoisted to the root.
 const reactPluginDir = dirname(
   Bun.resolveSync(
     "@lynx-js/react-rsbuild-plugin",

@@ -85,8 +85,8 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   // indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // positioner는 `safeAreaInsetStyle`로 inset을 다시 선언해요. host는 resize 없이 inset을
-  // 바꿀 수 있어서, 위치를 계산할 때마다 그 값을 새로 읽어요.
+  // The positioner re-declares the insets with `safeAreaInsetStyle`. The host can change them
+  // without a resize, so read them on every position computation.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -133,8 +133,8 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     onOpenChange: handleOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options by `toString()`, so values a closure reads must be
+    // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
       flip(

@@ -97,7 +97,7 @@ export function useSafeOffset() {
     [],
   );
 
-  // host는 resize 없이 bottom inset을 바꿀 수 있어서, inset이 바뀌면 offset을 다시 계산해요.
+  // The host can change the bottom inset without a resize, so recompute the offset when it does.
   useEffect(() => observeSafeAreaInsets(overlapTracker.forceUpdate), [overlapTracker]);
 
   return {

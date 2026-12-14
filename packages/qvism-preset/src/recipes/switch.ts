@@ -42,12 +42,12 @@ const switchRecipe = defineSlotRecipe({
           gap: vars.size32.enabled.root.gap,
 
           // TODO: use `1lh` here once browser support allows.
-          "--switchmark-margin-top": `calc((${vars.size32.enabled.root.height} - ${markVars.size32.enabled.root.height}) / 2)`, // 수직 위치 보정
+          "--switchmark-margin-top": `calc((${vars.size32.enabled.root.height} - ${markVars.size32.enabled.root.height}) / 2)`,
         },
         label: {
           fontSize: vars.size32.enabled.label.fontSize,
           lineHeight: vars.size32.enabled.label.lineHeight,
-          marginTop: `calc(${vars.size32.enabled.root.height} / 2 - ${vars.size32.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.size32.enabled.root.height} / 2 - ${vars.size32.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`,
         },
       },
       24: {
@@ -55,12 +55,12 @@ const switchRecipe = defineSlotRecipe({
           minHeight: vars.size24.enabled.root.height,
           gap: vars.size24.enabled.root.gap,
 
-          "--switchmark-margin-top": `calc((${vars.size24.enabled.root.height} - ${markVars.size24.enabled.root.height}) / 2)`, // 수직 위치 보정
+          "--switchmark-margin-top": `calc((${vars.size24.enabled.root.height} - ${markVars.size24.enabled.root.height}) / 2)`,
         },
         label: {
           fontSize: vars.size24.enabled.label.fontSize,
           lineHeight: vars.size24.enabled.label.lineHeight,
-          marginTop: `calc(${vars.size24.enabled.root.height} / 2 - ${vars.size24.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.size24.enabled.root.height} / 2 - ${vars.size24.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`,
         },
       },
       16: {
@@ -68,12 +68,12 @@ const switchRecipe = defineSlotRecipe({
           minHeight: vars.size16.enabled.root.height,
           gap: vars.size16.enabled.root.gap,
 
-          "--switchmark-margin-top": `calc((${vars.size16.enabled.root.height} - ${markVars.size16.enabled.root.height}) / 2)`, // 수직 위치 보정
+          "--switchmark-margin-top": `calc((${vars.size16.enabled.root.height} - ${markVars.size16.enabled.root.height}) / 2)`,
         },
         label: {
           fontSize: vars.size16.enabled.label.fontSize,
           lineHeight: vars.size16.enabled.label.lineHeight,
-          marginTop: `calc(${vars.size16.enabled.root.height} / 2 - ${vars.size16.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.size16.enabled.root.height} / 2 - ${vars.size16.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`,
         },
       },
     },

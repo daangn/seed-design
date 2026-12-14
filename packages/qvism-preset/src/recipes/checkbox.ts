@@ -47,25 +47,25 @@ const checkbox = defineSlotRecipe({
         root: {
           minHeight: vars.sizeLarge.enabled.root.minHeight,
           // TODO: use `1lh` here once browser support allows.
-          "--checkmark-margin-top": `calc((${vars.sizeLarge.enabled.root.minHeight} - ${checkmarkVars.sizeLarge.enabled.root.size}) / 2)`, // 수직 위치 보정
+          "--checkmark-margin-top": `calc((${vars.sizeLarge.enabled.root.minHeight} - ${checkmarkVars.sizeLarge.enabled.root.size}) / 2)`,
         },
         label: {
           fontSize: vars.sizeLarge.enabled.label.fontSize,
           lineHeight: vars.sizeLarge.enabled.label.lineHeight,
 
-          marginTop: `calc(${vars.sizeLarge.enabled.root.minHeight} / 2 - ${vars.sizeLarge.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.sizeLarge.enabled.root.minHeight} / 2 - ${vars.sizeLarge.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`,
         },
       },
       medium: {
         root: {
           minHeight: vars.sizeMedium.enabled.root.minHeight,
-          "--checkmark-margin-top": `calc((${vars.sizeMedium.enabled.root.minHeight} - ${checkmarkVars.sizeMedium.enabled.root.size}) / 2)`, // 수직 위치 보정
+          "--checkmark-margin-top": `calc((${vars.sizeMedium.enabled.root.minHeight} - ${checkmarkVars.sizeMedium.enabled.root.size}) / 2)`,
         },
         label: {
           fontSize: vars.sizeMedium.enabled.label.fontSize,
           lineHeight: vars.sizeMedium.enabled.label.lineHeight,
 
-          marginTop: `calc(${vars.sizeMedium.enabled.root.minHeight} / 2 - ${vars.sizeMedium.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`, // 수직 위치 보정
+          marginTop: `calc(${vars.sizeMedium.enabled.root.minHeight} / 2 - ${vars.sizeMedium.enabled.label.lineHeight} * var(--seed-static-font-scale, 1) / 2)`,
         },
       },
     },
