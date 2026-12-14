@@ -27,9 +27,16 @@ type StyledViewProps = Omit<ViewProps, "style"> & { style?: CSSProperties };
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
 type TouchHandler = NonNullable<ViewProps["bindtouchstart"]>;
 type LayoutHandler = NonNullable<ViewProps["bindlayoutchange"]>;
+type GlobalTouchHandler = NonNullable<ViewProps["global-bindtouchstart"]>;
 
 /** 닫힘 전환이 끝났다는 신호가 없을 때 Positioner를 unmount하기까지 기다리는 시간입니다. */
 const EXIT_FALLBACK_MS = 200;
+
+/**
+ * 위치가 이 횟수만큼 연속으로 같게 측정되면 추적을 멈춥니다. 탭 직후 시작하는 애니메이션처럼 조금 늦게 움직이는
+ * 기준 요소도 따라가도록 여유를 둡니다.
+ */
+const SETTLED_MEASUREMENTS = 10;
 
 function toPixel(value: number) {
   return `${value}px`;
@@ -261,6 +268,7 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
   const { setOpen, layerRef, safeAreaRef, positionStore } = api;
   const position = usePopoverPosition((snapshot) => snapshot.position);
   const layerRect = usePopoverPosition((snapshot) => snapshot.layerRect);
+  const rootRect = usePopoverPosition((snapshot) => snapshot.rootRect);
   const handleGlobalTap = React.useCallback<TapHandler>(
     (event, instance) => {
       "background only";
@@ -303,6 +311,9 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
         : {};
 
   if (!container) {
+    // `position: fixed`는 Lynx view 기준이므로, Lynx view가 화면 원점에 있지 않으면 screen 좌표에서 root를 뺍니다.
+    const rootLeft = rootRect?.left ?? 0;
+    const rootTop = rootRect?.top ?? 0;
     return (
       <OverlayView overlayViewProps={overlayViewProps}>
         <SafeAreaProbeFallback nodesRef={safeAreaRef} position="fixed" />
@@ -311,8 +322,8 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
           className={className}
           style={{
             position: "fixed",
-            left: toPixel(snapToDevicePixel(position?.left ?? 0)),
-            top: toPixel(snapToDevicePixel(position?.top ?? 0)),
+            left: toPixel(snapToDevicePixel((position?.left ?? 0) - rootLeft)),
+            top: toPixel(snapToDevicePixel((position?.top ?? 0) - rootTop)),
             width: position ? toPixel(position.width) : undefined,
             ...style,
           }}
@@ -372,7 +383,9 @@ export interface PopoverContentProps extends StyledViewProps {}
 /**
  * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. Positioner 안에 둡니다.
  *
- * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정하고 매 frame 위치를 추적합니다. 다시
+ * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정하고 위치가 안정될 때까지 매 frame
+ * 추적합니다. 페이지 터치(`global-bindtouchstart`·`global-bindtouchend`·`global-bindtouchcancel`), 기준 요소·콘텐츠의
+ * layout 변화, `requestPositionUpdate`가 추적을 다시 시작하고, 터치하는 동안은 멈추지 않습니다. 다시
  * 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 숨긴 뒤 다시 측정합니다. 따라서 `positioned` 같은 상태로
  * Content의 `style`을 바꾸지 말고, 표시 전환은 Positioner나 바깥 요소에 적용하세요. `className`은
  * 다시 측정하는 기준으로 쓰지 않습니다. 좌우 배치는 기준 요소 쪽으로 밀지 않고 가용 너비를 제한해 다시
@@ -380,7 +393,16 @@ export interface PopoverContentProps extends StyledViewProps {}
  * 닫힌 뒤 `finishClose`가 호출되지 않으면 200ms 뒤 정리합니다.
  */
 export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((props, ref) => {
-  const { children, className, style, bindlayoutchange, ...nativeProps } = props;
+  const {
+    children,
+    className,
+    style,
+    bindlayoutchange,
+    "global-bindtouchstart": globalBindTouchStart,
+    "global-bindtouchend": globalBindTouchEnd,
+    "global-bindtouchcancel": globalBindTouchCancel,
+    ...nativeProps
+  } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
   const api = usePopoverContext();
   const {
@@ -390,6 +412,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     isOpenRef,
     openEpochRef,
     positionRevisionRef,
+    positionTrackerRef,
+    positionStore,
     anchorRef,
     triggerRef,
     layerRef,
@@ -411,6 +435,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
   const contentNodeRef = React.useRef<NodesRef | null>(null);
+  const touchingRef = React.useRef(false);
   const [intrinsicSize, setIntrinsicSize] = React.useState<{
     width: number;
     height: number;
@@ -460,7 +485,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     }
   }, [isOpenRef, open, openEpoch, openEpochRef]);
 
-  const measurePosition = React.useCallback(async () => {
+  /** 위치가 아직 움직일 수 있으면 `true`를 반환합니다. 측정할 수 없었으면 `false`입니다. */
+  const measurePosition = React.useCallback(async (): Promise<boolean> => {
     "background only";
     const referenceNode = anchorRef.current ?? triggerRef.current;
     const layerNode = layerRef.current;
@@ -472,7 +498,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       intrinsicSize.epoch !== openEpoch ||
       intrinsicSize.config !== measurementConfigRef.current
     ) {
-      return;
+      return false;
     }
     const version = ++measurementVersionRef.current;
     const isCurrent = () =>
@@ -488,7 +514,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         // TODO(next major): Provider가 없을 때의 probe 경로를 제거합니다.
         safeAreaInsets ? null : measureFloatingBoundary(safeAreaRef.current, boundaryRef.current),
       ]);
-      if (!isCurrent()) return;
+      if (!isCurrent()) return true;
       boundaryRef.current = legacyBoundary;
       // view 모드는 레이어 없이 page의 `position: fixed`로 그리므로 inset 기준이 root입니다.
       const boundary =
@@ -510,7 +536,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         },
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
-      if (!isCurrent()) return;
+      if (!isCurrent()) return true;
       if (nextPosition.availableWidth < width) {
         const constrainedWidth = nextPosition.availableWidth;
         if (widthConstraint !== constrainedWidth) {
@@ -518,12 +544,15 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           setIntrinsicSize(null);
           resetPosition();
         }
-        return;
+        return true;
       }
+      const previous = positionStore.getSnapshot();
       setPosition(nextPosition, reference, root, layer);
+      return positionStore.getSnapshot() !== previous;
     } catch {
       // A native ref can disappear while an async selector query is in flight.
       // The current epoch stays unpositioned and therefore hidden.
+      return false;
     }
   }, [
     anchorRef,
@@ -540,6 +569,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     overflowPadding,
     placement,
     positionRevisionRef,
+    positionStore,
     resetPosition,
     safeAreaInsets,
     safeAreaRef,
@@ -594,20 +624,37 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     if (!open) return;
     let disposed = false;
     let frame: number | undefined;
+    let measuring = false;
+    let settledCount = 0;
     const trackPosition = () => {
-      void measurePosition().finally(() => {
-        if (!disposed && isOpenRef.current) {
+      "background only";
+      frame = undefined;
+      measuring = true;
+      void measurePosition().then((moving) => {
+        measuring = false;
+        settledCount = moving ? 0 : settledCount + 1;
+        if (disposed || !isOpenRef.current) return;
+        if (touchingRef.current || settledCount < SETTLED_MEASUREMENTS) {
           frame = requestAnimationFrame(trackPosition);
         }
       });
     };
+    const resumeTracking = () => {
+      "background only";
+      settledCount = 0;
+      if (!disposed && !measuring && frame === undefined) {
+        frame = requestAnimationFrame(trackPosition);
+      }
+    };
+    positionTrackerRef.current = resumeTracking;
     trackPosition();
     return () => {
       disposed = true;
       measurementVersionRef.current += 1;
+      if (positionTrackerRef.current === resumeTracking) positionTrackerRef.current = null;
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [isOpenRef, open, openEpoch, measurePosition]);
+  }, [isOpenRef, open, openEpoch, measurePosition, positionTrackerRef]);
   React.useEffect(() => {
     "background only";
     if (open) {
@@ -632,6 +679,35 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       assignNodeRef(ref, node);
     },
     [ref],
+  );
+  // 조상 스크롤은 기준 요소의 layoutchange를 보내지 않으므로, 페이지 터치로 추적을 다시 시작합니다.
+  const handleGlobalTouchStart = React.useCallback<GlobalTouchHandler>(
+    (...args) => {
+      "background only";
+      touchingRef.current = true;
+      positionTrackerRef.current?.();
+      globalBindTouchStart?.(...args);
+    },
+    [globalBindTouchStart, positionTrackerRef],
+  );
+  // 터치가 끝난 뒤의 관성 스크롤은 위치가 안정될 때까지 추적합니다.
+  const handleGlobalTouchEnd = React.useCallback<GlobalTouchHandler>(
+    (...args) => {
+      "background only";
+      touchingRef.current = false;
+      positionTrackerRef.current?.();
+      globalBindTouchEnd?.(...args);
+    },
+    [globalBindTouchEnd, positionTrackerRef],
+  );
+  const handleGlobalTouchCancel = React.useCallback<GlobalTouchHandler>(
+    (...args) => {
+      "background only";
+      touchingRef.current = false;
+      positionTrackerRef.current?.();
+      globalBindTouchCancel?.(...args);
+    },
+    [globalBindTouchCancel, positionTrackerRef],
   );
   const handleLayoutChange = React.useCallback<LayoutHandler>(
     (event) => {
@@ -658,9 +734,10 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           };
         });
       }
+      positionTrackerRef.current?.();
       bindlayoutchange?.(event);
     },
-    [bindlayoutchange, open, openEpoch],
+    [bindlayoutchange, open, openEpoch, positionTrackerRef],
   );
 
   return (
@@ -672,6 +749,9 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         ...style,
       }}
       bindlayoutchange={handleLayoutChange}
+      global-bindtouchstart={handleGlobalTouchStart}
+      global-bindtouchend={handleGlobalTouchEnd}
+      global-bindtouchcancel={handleGlobalTouchCancel}
       {...nativeProps}
     >
       {children}

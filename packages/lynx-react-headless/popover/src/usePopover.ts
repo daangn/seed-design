@@ -103,8 +103,9 @@ export interface UsePopoverReturn {
    */
   finishClose: () => void;
   /**
-   * 기준 요소의 크기·위치가 바뀌었을 때 다시 측정하도록 요청합니다. 진행 중인 측정을 버리고, 열린 동안 매 frame 도는
-   * 측정이 다음 frame에 다시 잽니다. 다시 렌더링하지 않습니다.
+   * 기준 요소의 크기·위치가 바뀌었을 때 다시 측정하도록 요청합니다. 진행 중인 측정을 버리고 다음 frame부터 위치가
+   * 안정될 때까지 다시 잽니다. 스크롤·터치 없이 기준 요소를 옮기는 애니메이션이나 프로그램 스크롤 뒤에 호출하세요.
+   * 다시 렌더링하지 않습니다.
    */
   requestPositionUpdate: () => void;
   /** 열릴 때마다 1씩 늘어납니다. 늦게 끝난 측정을 버리는 데 씁니다. */
@@ -128,6 +129,8 @@ export interface UsePopoverReturn {
   isOpenRef: MutableRefObject<boolean>;
   openEpochRef: MutableRefObject<number>;
   positionRevisionRef: MutableRefObject<number>;
+  /** `PopoverContent`가 열린 동안 등록하는 함수입니다. 멈춘 위치 추적을 다시 시작합니다. */
+  positionTrackerRef: MutableRefObject<(() => void) | null>;
   setPosition: (
     position: Position,
     referenceRect: Rect,
@@ -226,6 +229,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
   const layerRef = useRef<NodesRef | null>(null);
   const safeAreaRef = useRef<SafeAreaProbeNodes>({ start: null, end: null });
   const arrowRef = useRef<PopoverArrowGeometry | null>(null);
+  const positionTrackerRef = useRef<(() => void) | null>(null);
 
   if (open && !isOpenRef.current) openEpochRef.current += 1;
   isOpenRef.current = open;
@@ -297,10 +301,11 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     },
     [positionStore, setPositionSnapshot],
   );
-  // 열린 동안 PopoverContent가 매 frame 위치를 다시 재므로, 진행 중인 측정만 버린다. state를 바꾸면 측정값이 같아도
-  // context를 구독한 부품마다 빈 commit이 생긴다.
+  // state를 바꾸면 측정값이 같아도 context를 구독한 부품마다 빈 commit이 생기므로, 진행 중인 측정을 버리고
+  // PopoverContent의 위치 추적만 깨운다.
   const requestPositionUpdate = useCallback(() => {
     positionRevisionRef.current += 1;
+    positionTrackerRef.current?.();
   }, []);
   const side = (measuredPlacement ?? placement).split("-")[0] as Side;
   // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
@@ -332,6 +337,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       isOpenRef,
       openEpochRef,
       positionRevisionRef,
+      positionTrackerRef,
       setPosition,
       resetPosition,
     }),

@@ -77,6 +77,13 @@ function tapPageAt(listener: Element, x: number, y: number) {
   fireEvent.tap(listener, { eventType: "global-bindEvent", detail: { x, y } });
 }
 
+// 페이지 터치는 global-bind로 모든 listener에 전달되므로, 위치 추적을 깨우는 Content마다 직접 보냅니다.
+function touchPage(type: "touchstart" | "touchend" | "touchcancel") {
+  for (const content of elementTree.root?.querySelectorAll(".content") ?? []) {
+    fireEvent[type](content, { eventType: "global-bindEvent" });
+  }
+}
+
 beforeEach(() => {
   frames.length = 0;
   referenceBox = { left: 100, top: 300, width: 40, height: 40 };
@@ -318,11 +325,11 @@ describe("Popover", () => {
     expect(positionerStyle()).toContain(`top: ${expectedTop}px`);
   });
 
-  it("applies new safe area insets when the root size changes while tracking", async () => {
+  it("applies new safe area insets when the root size changes the reference layout", async () => {
     referenceBox = { left: 48, top: 300, width: 40, height: 40 };
     render(
       <Popover.Root defaultOpen placement="bottom">
-        <Popover.Anchor>
+        <Popover.Anchor className="anchor">
           <text>기준</text>
         </Popover.Anchor>
         <Bubble withArrow={false} />
@@ -332,14 +339,15 @@ describe("Popover", () => {
     // 너비 120인 콘텐츠가 왼쪽 경계 0 + overflowPadding 8까지 밀립니다.
     expect(positionerStyle()).toContain("left: 8px");
 
-    // 가로 회전: root 크기와 함께 왼쪽 inset 47이 생깁니다.
+    // 가로 회전: root 크기와 함께 왼쪽 inset 47이 생기고, 다시 배치된 기준 요소가 layoutchange를 보냅니다.
     rootBox = { left: 0, top: 0, width: 844, height: 390 };
     safeAreaBox = { left: 47, top: 0, width: 750, height: 369 };
+    fireEvent.layoutchange(query(".anchor"), { detail: { width: 40, height: 40 } });
     await flush();
     expect(positionerStyle()).toContain("left: 55px");
   });
 
-  it("applies new safe area insets from the provider while tracking without a probe", async () => {
+  it("applies new safe area insets from the provider without a probe", async () => {
     referenceBox = { left: 48, top: 300, width: 40, height: 40 };
     // probe를 측정했다면 쓰였을 값입니다. Provider가 있으면 probe를 그리지 않습니다.
     safeAreaBox = { left: 100, top: 0, width: 290, height: 844 };
@@ -391,9 +399,12 @@ describe("Popover", () => {
     const rendersAfterOpen = contextRenders;
     geometry.getRectByRef.mockClear();
 
-    // 가로 스크롤처럼 기준 요소만 움직입니다.
+    // 가로 스크롤처럼 터치하는 동안 기준 요소만 움직입니다.
+    touchPage("touchstart");
+    await flush();
     referenceBox = { ...referenceBox, left: 60 };
     await flush();
+    touchPage("touchend");
 
     expect(positionerStyle()).toContain("left: 20px");
     expect(contextRenders).toBe(rendersAfterOpen);
@@ -404,6 +415,66 @@ describe("Popover", () => {
     // 같은 frame에 측정하는 두 Popover가 root 측정 하나를 함께 씁니다.
     expect(referenceCalls.length).toBeGreaterThanOrEqual(2);
     expect(rootCalls.length * 2).toBe(referenceCalls.length);
+  });
+
+  it("places a view mode layer in Lynx view coordinates when the Lynx view is offset from the screen", async () => {
+    // 화면 원점에서 떨어진 Lynx view(예: 내비게이션 바 아래, 창 안의 Lynx view)입니다.
+    rootBox = { left: 30, top: 100, width: 390, height: 744 };
+    referenceBox = { left: 130, top: 400, width: 40, height: 40 };
+    render(
+      <Popover.Root defaultOpen placement="bottom">
+        <Popover.Anchor>
+          <text>기준</text>
+        </Popover.Anchor>
+        <Bubble withArrow={false} />
+      </Popover.Root>,
+    );
+    await flush();
+    // screen 기준 left 90·top 440에서 Lynx view 위치를 뺀 값입니다.
+    expect(positionerStyle()).toContain("left: 60px");
+    expect(positionerStyle()).toContain("top: 340px");
+  });
+
+  it("stops measuring once the position settles and resumes on a page touch or a position update request", async () => {
+    let api!: ReturnType<typeof usePopoverContext>;
+    function ApiReader() {
+      api = usePopoverContext();
+      return null;
+    }
+    render(
+      <Popover.Root defaultOpen placement="bottom">
+        <Popover.Anchor>
+          <text>기준</text>
+        </Popover.Anchor>
+        <ApiReader />
+        <Bubble withArrow={false} />
+      </Popover.Root>,
+    );
+    await flush(30);
+    expect(positionerStyle()).toContain("left: 60px");
+    // 위치가 안정되면 다음 frame을 예약하지 않습니다.
+    expect(frames).toHaveLength(0);
+    geometry.getRectByRef.mockClear();
+    await flush();
+    expect(geometry.getRectByRef).not.toHaveBeenCalled();
+
+    // 터치하는 동안은 위치가 같아도 추적합니다.
+    touchPage("touchstart");
+    await flush(30);
+    expect(frames).toHaveLength(1);
+    // 관성 스크롤처럼 터치가 끝난 뒤에 움직여도 따라갑니다.
+    touchPage("touchend");
+    referenceBox = { ...referenceBox, left: 20 };
+    await flush(30);
+    expect(positionerStyle()).toContain("left: 8px");
+    expect(frames).toHaveLength(0);
+
+    // 스크롤·터치 없이 움직였으면 소비자가 요청합니다.
+    referenceBox = { ...referenceBox, left: 100 };
+    api.requestPositionUpdate();
+    await flush(30);
+    expect(positionerStyle()).toContain("left: 60px");
+    expect(frames).toHaveLength(0);
   });
 
   it("closes on a page tap outside the reference and content only when closeOnInteractOutside is enabled", async () => {
@@ -603,7 +674,10 @@ describe("Popover render scenarios", () => {
     }, "open");
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
     await expectRenderSnapshot(async () => {
+      touchPage("touchstart");
       referenceBox = { ...referenceBox, left: 60 };
+      await flush();
+      touchPage("touchend");
       await flush();
     }, "reference move");
     expect(positionerStyle()).toContain("left: 20px");
