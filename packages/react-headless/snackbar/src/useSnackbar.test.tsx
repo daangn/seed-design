@@ -277,6 +277,22 @@ describe("useSnackbar", () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it("should keep the exit deadline when a snackbar is created during the exit", () => {
+      const onClose = mock(() => {});
+      setUp();
+
+      act(() =>
+        snackbarApi.create(createSnackbar("First", { onClose, timeout: 1000, removeDelay: 200 })),
+      );
+      act(() => jest.advanceTimersByTime(1000));
+      act(() => jest.advanceTimersByTime(150));
+      act(() => snackbarApi.create(createSnackbar("Second")));
+      act(() => jest.advanceTimersByTime(50));
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("Second")).toBeInTheDocument();
+    });
+
     it("should clear queue on replacement", () => {
       setUp({ strategy: "queued" });
 
@@ -378,6 +394,17 @@ describe("useSnackbar", () => {
 
       expect(screen.queryByText("First")).not.toBeInTheDocument();
       expect(screen.getByText("Second")).toBeInTheDocument();
+    });
+
+    it("should keep the current timeout when another snackbar is queued", () => {
+      setUp({ strategy: "queued" });
+
+      act(() => snackbarApi.create(createSnackbar("First", { timeout: 1000 })));
+      act(() => jest.advanceTimersByTime(900));
+      act(() => snackbarApi.create(createSnackbar("Second")));
+      act(() => jest.advanceTimersByTime(100));
+
+      expect(snackbarApi.visible).toBe(false);
     });
   });
 
