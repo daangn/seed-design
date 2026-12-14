@@ -141,6 +141,17 @@ export {
 } from "./segmentedControl";
 
 export {
+  stepTabsValue,
+  tabsContentValues,
+  tabsEnabledValues,
+  tabsPrimitive,
+  type TabsItemSlotState,
+  type TabsPrimitiveOptions,
+  type TabsPrimitiveState,
+  type TabsTrigger,
+} from "./tabs";
+
+export {
   clampPaginationPage,
   clampTablePaginationPage,
   createPaginationItems,
