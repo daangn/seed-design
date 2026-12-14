@@ -1,4 +1,5 @@
 ---
+"@seed-design/lynx-react": patch
 "@seed-design/lynx-react-dialog": patch
 "@seed-design/lynx-react-bottom-sheet": patch
 ---
