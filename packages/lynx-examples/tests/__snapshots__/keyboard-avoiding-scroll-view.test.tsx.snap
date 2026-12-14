@@ -640,7 +640,7 @@ exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment bl
   "total": {
     "commits": {
       "nonEmpty": 13,
-      "total": 23,
+      "total": 22,
     },
     "renders": {
       "ClassNamesProvider": 9,
@@ -660,7 +660,7 @@ exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment bl
       "SegmentedTextInputProvider": 5,
       "SegmentedTextInputRoot": 5,
       "SegmentedTextInputSegment": 4,
-      "SegmentedTextInputSegmentControl": 11,
+      "SegmentedTextInputSegmentControl": 10,
       "SegmentedTextInputSeparator": 4,
       "StaticContent": 4,
     },
@@ -725,7 +725,7 @@ exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment in
 {
   "commits": {
     "nonEmpty": 0,
-    "total": 3,
+    "total": 2,
   },
   "renders": {
     "ClassNamesProvider": 1,
@@ -735,12 +735,12 @@ exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment in
     "SegmentedTextInputInputSegment": 1,
     "SegmentedTextInputProvider": 1,
     "SegmentedTextInputRoot": 1,
-    "SegmentedTextInputSegmentControl": 2,
+    "SegmentedTextInputSegmentControl": 1,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 14,
+      "total": 13,
     },
     "renders": {
       "ClassNamesProvider": 8,
@@ -760,7 +760,7 @@ exports[`keyboard-avoiding-scroll-view > segmented-text-input > first segment in
       "SegmentedTextInputProvider": 4,
       "SegmentedTextInputRoot": 4,
       "SegmentedTextInputSegment": 4,
-      "SegmentedTextInputSegmentControl": 8,
+      "SegmentedTextInputSegmentControl": 7,
       "SegmentedTextInputSeparator": 3,
       "StaticContent": 3,
     },

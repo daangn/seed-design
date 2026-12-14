@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ForwardedRef,
 } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
@@ -17,8 +16,11 @@ import {
   type UseTextFieldInputReturn,
   type UseTextFieldReturn,
 } from "@seed-design/lynx-react-text-field";
-import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import { digitsOnly, normalizeBirthDate } from "./normalize.js";
+import {
+  segmentedTextInputParts,
+  type SegmentedTextInputInstance,
+} from "./segmentedTextInputParts.js";
 import { useSegmentedTextInputSegmentDependencies } from "./useSegmentedTextInputContext.js";
 
 const noop = () => {};
@@ -28,8 +30,8 @@ const identity = (value: string) => value;
 const NATIVE_TEXT_MAX_LENGTH_UNLIMITED = 2_147_483_647;
 
 /** Subscribes only to the value at `index` so this segment does not rerender when other segments change. */
-function useSegmentValue(valuesStore: ValueStore<string[]>, index: number): string {
-  return useSyncExternalStore(valuesStore.subscribe, () => valuesStore.getSnapshot()[index] ?? "");
+function useSegmentValue(instance: SegmentedTextInputInstance, index: number): string {
+  return segmentedTextInputParts.useSelector(instance, (state) => state.value[index] ?? "") ?? "";
 }
 
 export interface UseSegmentedTextInputSegmentProps {
@@ -56,7 +58,8 @@ export function useSegmentedTextInputSegment({
   const ctx = useSegmentedTextInputSegmentDependencies();
   const [segmentKey] = useState(() => ({}));
   const index = ctx.claimSegment(segmentKey);
-  const value = useSegmentValue(ctx.valuesStore, index);
+  const slot = segmentedTextInputParts.useSlotState("segment", ctx.instance, String(index));
+  const value = slot?.value ?? "";
 
   const { releaseSegment, setSegmentFocused } = ctx;
   useEffect(() => () => releaseSegment(segmentKey), [releaseSegment, segmentKey]);
@@ -77,11 +80,11 @@ export function useSegmentedTextInputSegment({
       value,
       controlled: true,
       nativeInsertionMaxLength,
-      required: ctx.required,
-      disabled: ctx.disabled,
-      readOnly: ctx.readOnly,
-      invalid: ctx.invalid,
-      focused: ctx.focused,
+      required: slot?.required ?? false,
+      disabled: slot?.disabled ?? false,
+      readOnly: slot?.readOnly ?? false,
+      invalid: slot?.invalid ?? false,
+      focused: slot?.focused ?? false,
       setValue: noop,
       setFocused,
     }),
@@ -89,11 +92,11 @@ export function useSegmentedTextInputSegment({
       ctx.rootRef,
       value,
       nativeInsertionMaxLength,
-      ctx.required,
-      ctx.disabled,
-      ctx.readOnly,
-      ctx.invalid,
-      ctx.focused,
+      slot?.required,
+      slot?.disabled,
+      slot?.readOnly,
+      slot?.invalid,
+      slot?.focused,
       setFocused,
     ],
   );
@@ -188,7 +191,7 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
 
   const ctx = useSegmentedTextInputSegmentDependencies();
   const index = ctx.getSegmentIndex(segmentKey);
-  const value = useSegmentValue(ctx.valuesStore, index);
+  const value = useSegmentValue(ctx.instance, index);
   const normalize = normalizeProp ?? (type === "text" || type === "email" ? identity : digitsOnly);
   const isBirthDate = autoComplete?.split(/\s+/).includes("bday") ?? false;
 

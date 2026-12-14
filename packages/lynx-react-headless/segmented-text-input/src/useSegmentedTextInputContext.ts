@@ -7,15 +7,33 @@ import {
   type Provider,
   type ProviderProps,
 } from "@lynx-js/react";
+import {
+  getSegmentedTextInputInstance,
+  type SegmentedTextInputInstance,
+} from "./segmentedTextInputParts.js";
 import type { UseSegmentedTextInputReturn } from "./useSegmentedTextInput.js";
 
 export interface UseSegmentedTextInputContext extends UseSegmentedTextInputReturn {}
 
 const SegmentedTextInputContext = createContext<UseSegmentedTextInputContext | null>(null);
 
-type SegmentDependencies = Omit<UseSegmentedTextInputContext, "values">;
+/**
+ * Holds the primitive instance instead of the values and flags so the object stays the same when
+ * they change; each segment subscribes to its own slot.
+ */
+type SegmentDependencies = Pick<
+  UseSegmentedTextInputContext,
+  | "rootRef"
+  | "claimSegment"
+  | "releaseSegment"
+  | "getSegmentIndex"
+  | "updateSegment"
+  | "setSegmentValues"
+  | "distribute"
+  | "focusSegment"
+  | "setSegmentFocused"
+> & { instance: SegmentedTextInputInstance };
 
-/** Keeps a stable object identity across value updates so segments do not rerender when another segment changes. */
 const SegmentDependenciesContext = createContext<SegmentDependencies | null>(null);
 
 export const SegmentedTextInputProvider: Provider<UseSegmentedTextInputContext | null> = memo(
@@ -37,12 +55,6 @@ function SegmentDependenciesProvider({
 }: ProviderProps<UseSegmentedTextInputContext | null>) {
   const {
     rootRef,
-    valuesStore,
-    focused,
-    required,
-    disabled,
-    readOnly,
-    invalid,
     claimSegment,
     releaseSegment,
     getSegmentIndex,
@@ -53,18 +65,15 @@ function SegmentDependenciesProvider({
     setSegmentFocused,
   } = value ?? {};
 
-  const dependencies = useMemo<SegmentDependencies | null>(() => {
-    if (!valuesStore) return null;
+  const instance = value ? getSegmentedTextInputInstance(value) : undefined;
 
-    // All fields originate from the same `value`, so if `valuesStore` exists the rest are defined.
+  const dependencies = useMemo<SegmentDependencies | null>(() => {
+    if (!instance) return null;
+
+    // All fields originate from the same `value`, so if `instance` exists the rest are defined.
     return {
+      instance,
       rootRef,
-      valuesStore,
-      focused,
-      required,
-      disabled,
-      readOnly,
-      invalid,
       claimSegment,
       releaseSegment,
       getSegmentIndex,
@@ -75,13 +84,8 @@ function SegmentDependenciesProvider({
       setSegmentFocused,
     } as SegmentDependencies;
   }, [
+    instance,
     rootRef,
-    valuesStore,
-    focused,
-    required,
-    disabled,
-    readOnly,
-    invalid,
     claimSegment,
     releaseSegment,
     getSegmentIndex,
