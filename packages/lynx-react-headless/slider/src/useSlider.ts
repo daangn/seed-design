@@ -7,12 +7,15 @@ import {
   inheritField,
   sliderPercent,
   sliderPrimitive,
+  type SliderPrimitiveOptions,
+  type SliderPrimitiveState,
 } from "@seed-design/headless-core";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import { clampRatio, eventPageX, geometryFromRect, thumbOffsetRatio } from "./utils.js";
 
 const sliderParts = /*#__PURE__*/ (() => createLynxParts(sliderPrimitive, {}))();
+const { slots } = sliderPrimitive.definition;
 
 type ViewProps = IntrinsicElements["view"];
 type LayoutChangeHandler = NonNullable<ViewProps["bindlayoutchange"]>;
@@ -205,6 +208,23 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   });
 
   const { values, dragging: isDragging, activeThumbIndex } = state;
+
+  // Stable inputs for the slot reads, so the getters keep their identity across same-props renders.
+  const slotState = useMemo<SliderPrimitiveState>(
+    () => ({ values, dragging: isDragging, activeThumbIndex }),
+    [activeThumbIndex, isDragging, values],
+  );
+
+  const slotOptions = useMemo<SliderPrimitiveOptions>(
+    () => ({ min, max, dir, disabled, readOnly, invalid }),
+    [dir, disabled, invalid, max, min, readOnly],
+  );
+
+  const physicalPercent = useCallback(
+    (percent: number) => (dir === "ltr" ? percent : 100 - percent),
+    [dir],
+  );
+
   const [valueIndicatorEverShown, setValueIndicatorEverShown] = useState(false);
 
   const pressedThumbRef = useRef<number | null>(null);
@@ -505,12 +525,11 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     [begin, cancel, finish, handleRootLayoutChange, move],
   );
 
+  const { startPercent, endPercent } = slots.range(slotState, slotOptions);
+
   const rangeProps = useMemo(() => {
-    const percentages = values.map((value) => sliderPercent(value, min, max));
-    const end = values.length > 1 ? Math.max(...percentages) : (percentages[0] ?? 0);
-    const start = values.length > 1 ? Math.min(...percentages) : 0;
-    const left = dir === "ltr" ? start : 100 - end;
-    const width = Math.max(0, end - start);
+    const left = dir === "ltr" ? startPercent : 100 - endPercent;
+    const width = Math.max(0, endPercent - startPercent);
 
     return {
       style: {
@@ -518,20 +537,12 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         "--slider-range-width": `${width}%`,
       } as CSSProperties,
     };
-  }, [dir, max, min, values]);
-
-  const physicalPercentFor = useCallback(
-    (value: number) => {
-      const percent = sliderPercent(value, min, max);
-      return dir === "ltr" ? percent : 100 - percent;
-    },
-    [dir, max, min],
-  );
+  }, [dir, endPercent, startPercent]);
 
   const getThumbProps = useCallback(
     (thumbIndex: number): UseSliderThumbProps => {
-      const value = values[thumbIndex] ?? min;
-      const physicalPercent = physicalPercentFor(value);
+      const { value, percent } = slots.thumb(slotState, slotOptions, `${thumbIndex}`);
+      const thumbPercent = physicalPercent(percent);
 
       return {
         "accessibility-element": true,
@@ -542,8 +553,8 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
           `minimum ${min}, maximum ${max}, current ${value}`,
         "accessibility-traits": disabled ? "disabled" : undefined,
         style: {
-          "--slider-thumb-left": `${physicalPercent}%`,
-          "--slider-thumb-offset-ratio": thumbOffsetRatio(physicalPercent),
+          "--slider-thumb-left": `${thumbPercent}%`,
+          "--slider-thumb-offset-ratio": thumbOffsetRatio(thumbPercent),
         } as CSSProperties,
         bindtouchstart: () => {
           "background only";
@@ -557,63 +568,65 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       getAccessibilityValueText,
       max,
       min,
-      physicalPercentFor,
-      values,
+      physicalPercent,
+      slotOptions,
+      slotState,
     ],
   );
 
   const getTickProps = useCallback(
     (value: number): UseSliderDecorationProps => {
-      const physicalPercent = physicalPercentFor(value);
+      const tickPercent = physicalPercent(sliderPercent(value, min, max));
 
       return {
         style: {
-          "--slider-tick-left": `${physicalPercent}%`,
-          "--slider-tick-offset-ratio": thumbOffsetRatio(physicalPercent),
+          "--slider-tick-left": `${tickPercent}%`,
+          "--slider-tick-offset-ratio": thumbOffsetRatio(tickPercent),
         } as CSSProperties,
         "accessibility-elements-hidden": true,
       };
     },
-    [physicalPercentFor],
+    [max, min, physicalPercent],
   );
 
   const getMarkerProps = useCallback(
     (value: number): UseSliderDecorationProps => {
       const percent = sliderPercent(value, min, max);
-      const physicalPercent = physicalPercentFor(value);
+      const markerPercent = physicalPercent(percent);
 
       return {
         style: {
-          "--slider-marker-left": `${physicalPercent}%`,
+          "--slider-marker-left": `${markerPercent}%`,
           "--slider-marker-offset-ratio":
-            percent === 0 || percent === 100 ? 0 : thumbOffsetRatio(physicalPercent),
+            percent === 0 || percent === 100 ? 0 : thumbOffsetRatio(markerPercent),
         } as CSSProperties,
         "accessibility-elements-hidden": true,
       };
     },
-    [max, min, physicalPercentFor],
+    [max, min, physicalPercent],
   );
 
   const getValueIndicatorProps = useCallback(
     (thumbIndex: number): UseSliderValueIndicatorProps => {
-      const value = values[thumbIndex] ?? min;
-      const physicalPercent = physicalPercentFor(value);
+      const thumb = slots.thumb(slotState, slotOptions, `${thumbIndex}`);
+      const { value } = thumb;
+      const indicatorPercent = physicalPercent(thumb.percent);
 
       const indicatorOffset = getStickyLabelOffset(
         indicatorWidths[thumbIndex] ?? 0,
-        physicalPercent,
+        indicatorPercent,
         thumbWidth,
         rootWidth,
         1,
       );
 
       return {
-        isShown: !disabled && !readOnly && isDragging && activeThumbIndex === thumbIndex,
+        isShown: !thumb.disabled && !thumb.readOnly && thumb.dragging && thumb.active,
         rootProps: {
           style: {
-            "--slider-value-indicator-left": `${physicalPercent}%`,
+            "--slider-value-indicator-left": `${indicatorPercent}%`,
             "--slider-value-indicator-offset": `${indicatorOffset}px`,
-            "--slider-thumb-offset": `${getThumbInBoundsOffset(thumbWidth, physicalPercent, 1)}px`,
+            "--slider-thumb-offset": `${getThumbInBoundsOffset(thumbWidth, indicatorPercent, 1)}px`,
           } as CSSProperties,
           "accessibility-elements-hidden": true,
           bindlayoutchange: (event) => {
@@ -627,19 +640,15 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       };
     },
     [
-      activeThumbIndex,
-      disabled,
       getIndicatorRef,
       getValueIndicatorLabel,
       indicatorWidths,
-      isDragging,
-      min,
-      physicalPercentFor,
-      readOnly,
+      physicalPercent,
       rootWidth,
+      slotOptions,
+      slotState,
       thumbWidth,
       updateIndicatorWidth,
-      values,
     ],
   );
 
