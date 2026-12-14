@@ -11,7 +11,7 @@ description: Webpack 프로젝트에서 SEED를 설치하고 사용하는 방법
 필요한 의존성들을 설치해요.
 
 ```package-install
-@seed-design/react @seed-design/css @seed-design/webpack-plugin
+@seed-design/react @seed-design/css @seed-design/webpack-plugin html-webpack-plugin
 ```
 
 </Step>
@@ -30,15 +30,23 @@ import "@seed-design/css/base.css";
 
 ### Webpack config 설정하기
 
-```ts title="webpack.config.ts"
-+import { SeedDesignPlugin } from '@seed-design/webpack-plugin';
+`SeedDesignPlugin`은 `html-webpack-plugin`이 만드는 HTML에 theming 스크립트와 `color-scheme` 메타 태그를 넣어요. `plugins`에 `HtmlWebpackPlugin`도 함께 추가하세요.
 
-export default defineConfig({
+```ts title="webpack.config.ts"
+import HtmlWebpackPlugin from "html-webpack-plugin"; // [!code highlight]
+import { SeedDesignPlugin } from "@seed-design/webpack-plugin"; // [!code highlight]
+
+export default {
   plugins: [
-+    new SeedDesignPlugin()
-  ]
-})
+    new HtmlWebpackPlugin({ template: "./index.html" }), // [!code highlight]
+    new SeedDesignPlugin(), // [!code highlight]
+  ],
+};
 ```
+
+<Callout type="warn">
+`html-webpack-plugin`을 설치하지 않았거나 `plugins`에 `HtmlWebpackPlugin`이 없으면, 빌드는 경고 없이 성공하지만 theming 스크립트가 HTML에 들어가지 않아요. HTML을 Webpack 밖에서 직접 관리한다면 [Manual](/react/getting-started/installation/manual) 문서를 따르세요.
+</Callout>
 
 #### 플러그인 옵션
 
