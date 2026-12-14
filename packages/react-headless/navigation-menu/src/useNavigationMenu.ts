@@ -97,7 +97,7 @@ export function useNavigationMenu({
     [propValue, defaultValue, onValueChange],
   );
 
-  const { api, state } = navigationMenuParts.useRoot(options);
+  const { instance, api, state } = navigationMenuParts.useRoot(options);
   const { value } = state;
 
   const setValue = useCallback(
@@ -107,23 +107,28 @@ export function useNavigationMenu({
     [api],
   );
 
-  // Latest value, read synchronously inside the hover delay callback so that
-  // moving between sibling triggers skips the open delay.
-  const valueRef = useRef(value);
-  valueRef.current = value;
+  const valueRef = useMemo(
+    () => ({
+      get current() {
+        return instance.get().value;
+      },
+    }),
+    [instance],
+  );
 
   return useMemo(
     () => ({
       /** @internal */
-      root: { api, options, state },
+      root: { instance, api, options, state },
       value,
       setValue,
+      /** The open value at the moment of reading, for callbacks that run between renders. */
       valueRef,
       placement,
       openDelay,
       closeDelay,
     }),
-    [api, options, state, value, setValue, placement, openDelay, closeDelay],
+    [instance, api, options, state, value, setValue, valueRef, placement, openDelay, closeDelay],
   );
 }
 
@@ -174,8 +179,8 @@ export function useNavigationMenuRoot(
     strategy = "absolute",
   } = props;
 
-  const { root: menu, valueRef, placement: rootPlacement, openDelay, closeDelay } = root;
-  const { api } = menu;
+  const { root: menu, placement: rootPlacement, openDelay, closeDelay } = root;
+  const { instance, api } = menu;
 
   const { open } = navigationMenuParts.getPart("item", menu, { key: itemValue }).state;
 
@@ -326,7 +331,7 @@ export function useNavigationMenuRoot(
     delay: useGroupDelay
       ? () => group.delayRef.current
       : () =>
-          valueRef.current != null
+          instance.get().value != null
             ? { open: 0, close: closeDelay ?? DEFAULT_CLOSE_DELAY }
             : {
                 open: openDelay ?? DEFAULT_OPEN_DELAY,
