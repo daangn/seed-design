@@ -1,0 +1,8 @@
+---
+"@seed-design/react-file-upload": patch
+"@seed-design/react": patch
+---
+
+FileUpload, AttachmentInput, and AttachmentField: `maxFiles` below 1 now counts as 1, as in Lynx. The hidden input is no longer `multiple`, the trigger stays enabled while empty, and `maxFiles` from `useFileUploadContext()` is `1`. Before, every file was rejected with `TOO_MANY_FILES` and the trigger stayed disabled. With `maxFiles` of 1, an accepted file now replaces the held entry, such as a file dropped while one is held; before, it was rejected with `TOO_MANY_FILES`. `accept` now matches MIME types ignoring case, as extensions already did, and ignores empty patterns, so `"image/*,"` no longer accepts files without a type and an empty `accept` array no longer makes `acceptType` `"image"`. `updateFileEntryStatus` now replaces the status fields, so `progress` no longer stays on an entry after `"uploading"`. `onAcceptedFileEntriesChange` is no longer called when nothing changes, such as `reorderFileEntry` with the same index, `removeFileEntry` or `updateFileEntryStatus` with an unknown id, or `clearFileEntries` on an empty list. Calls in one tick now build on the latest list, also in controlled mode: `updateFileEntryStatus` inside `onFileAccept` keeps the added entries, and files added right after another add count toward `maxFiles`.
+
+Internal change: React FileUpload entries and validation now come from `fileUploadPrimitive` in `@seed-design/headless-core`. Uncontrolled `onAcceptedFileEntriesChange` is now called synchronously on each change, before `onFileAccept`, instead of in an effect after commit.

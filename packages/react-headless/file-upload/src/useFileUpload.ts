@@ -1,4 +1,3 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import {
   ariaAttr,
   dataAttr,
@@ -7,10 +6,26 @@ import {
   buttonProps,
   visuallyHidden,
 } from "@seed-design/dom-utils";
+import { createFileUploadPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { FileRejection, FileError, FileEntry, FileStatusDetails } from "./types";
-import { getFileAcceptType } from "./accept-utils";
 import { useFileUploadContext } from "./useFileUploadContext";
+
+const fileUploadParts = /*#__PURE__*/ (() =>
+  createReactParts(createFileUploadPrimitive<File>(), {
+    root: {
+      attrs: ({ triggerDisabled, readOnly, invalid }) => ({
+        "data-disabled": dataAttr(triggerDisabled),
+        "data-readonly": dataAttr(readOnly),
+        "data-invalid": dataAttr(invalid),
+      }),
+    },
+    trigger: {
+      slot: "root",
+      attrs: ({ triggerDisabled }) => ({ type: "button", disabled: triggerDisabled }),
+    },
+  }))();
 
 function syncInputFiles(inputEl: HTMLInputElement, files: File[]) {
   const dataTransfer = new DataTransfer();
@@ -31,26 +46,6 @@ interface UseFileUploadStateProps {
     acceptedEntries: FileEntry[],
     helpers: { updateFileEntryStatus: (id: string, details: FileStatusDetails) => void },
   ) => void;
-}
-
-function useFileUploadState(props: UseFileUploadStateProps) {
-  const [acceptedFileEntries, setAcceptedFileEntries] = useControllableState<FileEntry[]>({
-    prop: props.acceptedFileEntries,
-    defaultProp: props.defaultAcceptedFileEntries ?? [],
-    onChange: (filesWithStatus) => {
-      props.onAcceptedFileEntriesChange?.(filesWithStatus);
-    },
-  });
-
-  const [isDragging, setIsDragging] = useState(false);
-
-  return {
-    acceptedFileEntries: acceptedFileEntries ?? [],
-    isDragging,
-
-    setAcceptedFileEntries,
-    setIsDragging,
-  };
 }
 
 export interface UseFileUploadProps extends UseFileUploadStateProps {
@@ -78,6 +73,7 @@ export interface UseFileUploadProps extends UseFileUploadStateProps {
   readOnly?: boolean;
 
   /**
+   * Values below 1 count as 1. At 1, an accepted file replaces the held entry.
    * @default 1
    */
   maxFiles?: number;
@@ -113,9 +109,9 @@ export function useFileUpload({
   required = false,
   invalid = false,
   readOnly = false,
-  maxFiles = 1,
-  maxFileSize = Number.POSITIVE_INFINITY,
-  minFileSize = 0,
+  maxFiles,
+  maxFileSize,
+  minFileSize,
   name,
   validate,
   preventDocumentDrop = true,
@@ -125,89 +121,31 @@ export function useFileUpload({
 }: UseFileUploadProps = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dropzoneRef = useRef<HTMLDivElement>(null);
-  const idCounterRef = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const { acceptedFileEntries, isDragging, setAcceptedFileEntries, setIsDragging } =
-    useFileUploadState(props);
-
-  const multiple = maxFiles > 1;
-  const maxFilesReached = acceptedFileEntries.length >= maxFiles;
-  const triggerDisabled = disabled || maxFilesReached || readOnly;
+  const root = fileUploadParts.useRoot({
+    acceptedFileEntries: props.acceptedFileEntries,
+    defaultAcceptedFileEntries: props.defaultAcceptedFileEntries,
+    onAcceptedFileEntriesChange: props.onAcceptedFileEntriesChange,
+    onFileAccept,
+    onFileReject,
+    accept,
+    maxFiles,
+    maxFileSize,
+    minFileSize,
+    validate,
+    disabled,
+    invalid,
+    readOnly,
+    required,
+  });
+  const { api } = root;
+  const { acceptedFileEntries } = root.state;
+  const rootPart = fileUploadParts.getPart("root", root);
+  const triggerPart = fileUploadParts.getPart("trigger", root);
+  const { triggerDisabled, multiple, acceptType } = rootPart.state;
 
   const acceptString = Array.isArray(accept) ? accept.join(",") : accept;
-
-  const acceptType = getFileAcceptType(accept);
-
-  const isValidFileType = useCallback(
-    (file: File): boolean => {
-      if (!accept) return true;
-
-      const acceptList = Array.isArray(accept) ? accept : accept.split(",").map((s) => s.trim());
-
-      return acceptList.some((acceptPattern) => {
-        // .pdf
-        if (acceptPattern.startsWith("."))
-          return file.name.toLowerCase().endsWith(acceptPattern.toLowerCase());
-
-        // image/* or image/png
-        if (acceptPattern.includes("*")) {
-          const [type] = acceptPattern.split("/");
-
-          return file.type.startsWith(`${type}/`);
-        }
-
-        return file.type === acceptPattern;
-      });
-    },
-    [accept],
-  );
-
-  const validateFiles = useCallback(
-    (files: File[]): { accepted: File[]; rejected: FileRejection[] } => {
-      const accepted: File[] = [];
-      const rejected: FileRejection[] = [];
-
-      const currentCount = acceptedFileEntries.length;
-      let addedCount = 0;
-
-      for (const file of files) {
-        const errors: FileError[] = [];
-
-        if (currentCount + addedCount >= maxFiles) {
-          errors.push("TOO_MANY_FILES");
-        }
-
-        if (!isValidFileType(file)) {
-          errors.push("INVALID_TYPE");
-        }
-
-        if (file.size > maxFileSize) {
-          errors.push("FILE_TOO_LARGE");
-        }
-
-        if (file.size < minFileSize) {
-          errors.push("FILE_TOO_SMALL");
-        }
-
-        if (validate) {
-          const customErrors = validate(file);
-          if (customErrors) {
-            errors.push(...customErrors);
-          }
-        }
-
-        if (errors.length > 0) {
-          rejected.push({ file, errors });
-        } else {
-          accepted.push(file);
-          addedCount++;
-        }
-      }
-
-      return { accepted, rejected };
-    },
-    [maxFileSize, minFileSize, maxFiles, acceptedFileEntries.length, validate, isValidFileType],
-  );
 
   const openFilePicker = useCallback(() => {
     if (triggerDisabled) return;
@@ -219,70 +157,12 @@ export function useFileUpload({
     inputRef.current.click();
   }, [triggerDisabled]);
 
-  const updateFileEntryStatus = useCallback(
-    (id: string, details: FileStatusDetails) => {
-      setAcceptedFileEntries((prev) =>
-        (prev ?? []).map((f) => (f.id === id ? { ...f, ...details } : f)),
-      );
-    },
-    [setAcceptedFileEntries],
-  );
-
-  const setFileEntries = useCallback(
-    (files: File[]) => {
-      if (disabled || readOnly) return;
-
-      const { accepted, rejected } = validateFiles(files);
-
-      const acceptedEntries: FileEntry[] = accepted.map((file) => ({
-        id: `file-${Date.now()}-${++idCounterRef.current}`,
-        file,
-        status: "pending",
-      }));
-
-      if (acceptedEntries.length > 0) {
-        const finalEntries = multiple ? acceptedEntries : [acceptedEntries[0]];
-        if (multiple) {
-          setAcceptedFileEntries((prev) => [...(prev ?? []), ...finalEntries]);
-        } else {
-          setAcceptedFileEntries(finalEntries);
-        }
-        onFileAccept?.(finalEntries, { updateFileEntryStatus });
-      }
-
-      if (rejected.length > 0) {
-        onFileReject?.(rejected);
-      }
-    },
-    [
-      disabled,
-      readOnly,
-      multiple,
-      validateFiles,
-      setAcceptedFileEntries,
-      onFileReject,
-      onFileAccept,
-      updateFileEntryStatus,
-    ],
-  );
-
-  const reorderFileEntry = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      if (disabled || readOnly) return;
-      setAcceptedFileEntries((prev) => {
-        const files = [...(prev ?? [])];
-
-        if (fromIndex < 0 || fromIndex >= files.length) return prev;
-        if (toIndex < 0 || toIndex >= files.length) return prev;
-
-        const [removed] = files.splice(fromIndex, 1);
-        files.splice(toIndex, 0, removed);
-
-        return files;
-      });
-    },
-    [disabled, readOnly, setAcceptedFileEntries],
-  );
+  const setFileEntries: (files: File[]) => void = api.addFiles;
+  const reorderFileEntry: (fromIndex: number, toIndex: number) => void = api.reorderFileEntry;
+  const updateFileEntryStatus: (id: string, details: FileStatusDetails) => void =
+    api.updateFileEntryStatus;
+  const removeFileEntry: (id: string) => void = api.removeFileEntry;
+  const clearFileEntries: () => void = api.clearFileEntries;
 
   const createFileUrl = useCallback((file: File, callback: (url: string) => void) => {
     const url = URL.createObjectURL(file);
@@ -290,26 +170,9 @@ export function useFileUpload({
     return () => URL.revokeObjectURL(url);
   }, []);
 
-  // Root `disabled` intentionally does NOT block removal — disabled trigger should still allow
-  // pruning what's already accepted. Root `readOnly` does block it: readOnly preserves the form value.
-  const removeFileEntry = useCallback(
-    (id: string) => {
-      if (readOnly) return;
-      setAcceptedFileEntries((prev) => (prev ?? []).filter((f) => f.id !== id));
-    },
-    [readOnly, setAcceptedFileEntries],
-  );
-
-  const clearFileEntries = useCallback(() => {
-    if (readOnly) return;
-    setAcceptedFileEntries([]);
-  }, [readOnly, setAcceptedFileEntries]);
-
   const stateProps = elementProps({
     "data-dragging-over": dataAttr(isDragging),
-    "data-disabled": dataAttr(triggerDisabled),
-    "data-readonly": dataAttr(readOnly),
-    "data-invalid": dataAttr(invalid),
+    ...rootPart.props,
   });
 
   useEffect(() => {
@@ -358,8 +221,8 @@ export function useFileUpload({
     readOnly,
     invalid,
     required,
-    maxFiles,
-    currentFileEntryCount: acceptedFileEntries.length,
+    maxFiles: rootPart.state.max,
+    currentFileEntryCount: rootPart.state.count,
     acceptType,
 
     openFilePicker,
@@ -420,9 +283,7 @@ export function useFileUpload({
 
     triggerProps: buttonProps({
       ...stateProps,
-
-      type: "button",
-      disabled: triggerDisabled,
+      ...triggerPart.props,
       onClick: openFilePicker,
 
       // escape hatch: triggerProps is meant to be spread on ActionButton,
