@@ -42,12 +42,6 @@ export interface PullSession {
   scrollTop: number;
 }
 
-/**
- * Maps the part of a displacement beyond `limit` to the resisted part beyond `limit`.
- * @internal
- */
-export type PullRubberBand = (excess: number, limit: number) => number;
-
 /** @internal */
 export interface PullConfig {
   threshold: number;
@@ -56,8 +50,6 @@ export interface PullConfig {
   indicatorSize: number;
   disabled: boolean;
   hasRefresh: boolean;
-  /** Defaults to `pullRubberBand`. */
-  rubberBand?: PullRubberBand;
 }
 
 /** @internal */
@@ -117,7 +109,7 @@ function pullContext(y0 = 0, y = -1, displacement = 0, threshold = 88): PullCont
 }
 
 /**
- * Approaches `limit` asymptotically.
+ * Resisted part of a displacement beyond `limit`; approaches `limit` asymptotically.
  * @internal
  */
 export function pullRubberBand(excess: number, limit: number): number {
@@ -314,8 +306,7 @@ function pull(
 
   const raw = (y - session.context.y0) * config.displacementMultiplier;
   const limit = Math.max(config.indicatorSize, config.threshold);
-  const rubberBand = config.rubberBand ?? pullRubberBand;
-  const displacement = raw <= limit ? raw : limit + rubberBand(raw - limit, limit);
+  const displacement = raw <= limit ? raw : limit + pullRubberBand(raw - limit, limit);
 
   session.context = pullContext(
     displacement <= 0 ? y : session.context.y0,

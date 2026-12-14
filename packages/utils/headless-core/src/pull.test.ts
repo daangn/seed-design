@@ -4,6 +4,7 @@ import {
   ease,
   PULL_RETURN_DURATION,
   pullReturnAt,
+  pullRubberBand,
   pullVisual,
   stepPull,
   type PullConfig,
@@ -269,15 +270,6 @@ describe("당김 행동", () => {
     expect(session.context.displacement).toBeLessThan(90);
     expect(session.context.displacementRatio).toBe(1);
   });
-
-  it("rubberBand를 바꾸면 한계 위의 저항만 그 함수로 계산한다", () => {
-    const session = pulling();
-    const options = { displacementMultiplier: 1, rubberBand: (excess: number) => excess / 2 };
-    move(session, 198, options);
-    expect(session.context.displacement).toBe(88);
-    move(session, 238, options);
-    expect(session.context.displacement).toBe(108);
-  });
 });
 
 describe("스크롤 경계", () => {
@@ -419,13 +411,13 @@ describe("drag", () => {
     expect(drag(session, 300)).toEqual([]);
   });
 
-  it("주어진 rubberBand로 limit 너머를 계산한다", () => {
+  it("move와 같은 저항으로 limit 너머를 계산한다", () => {
     const session = createPullSession();
-    const linear = { rubberBand: (excess: number) => excess, displacementMultiplier: 1 };
+    const options = { displacementMultiplier: 1 };
     stepPull(session, config, { type: "begin", x: 0, y: 0, touchmove: false });
-    drag(session, 10, linear);
-    drag(session, 210, linear);
-    expect(session.context.displacement).toBe(200);
+    drag(session, 10, options);
+    drag(session, 210, options);
+    expect(session.context.displacement).toBe(88 + pullRubberBand(112, 88));
     expect(session.state).toBe("ready");
   });
 });

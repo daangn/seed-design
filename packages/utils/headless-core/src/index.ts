@@ -50,7 +50,6 @@ export {
   type PullDecision,
   type PullEffect,
   type PullInput,
-  type PullRubberBand,
   type PullSession,
   type PullState,
   type PullVisual,

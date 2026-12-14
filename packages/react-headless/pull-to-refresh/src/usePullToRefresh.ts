@@ -81,10 +81,6 @@ interface PullToRefreshContext {
 
 export type PullToRefreshState = "idle" | "pulling" | "ready" | "loading";
 
-function linearRubberBand(excess: number): number {
-  return excess;
-}
-
 function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const threshold = props.threshold ?? 88;
   const displacementMultiplier = props.displacementMultiplier ?? 0.75;
@@ -115,7 +111,6 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
       indicatorSize: 0,
       disabled,
       hasRefresh: isPtrRefreshProvided,
-      rubberBand: linearRubberBand,
     }),
     [threshold, displacementMultiplier, disabled, isPtrRefreshProvided],
   );
