@@ -6,9 +6,9 @@ export interface DialogPrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, details?: DismissDetails) => void;
-  /** Allows `escape` and `back` closes. @default true */
+  /** Allows `escape` closes. @default true */
   closeOnEscape?: boolean;
-  /** Allows `outside-press` and `focus-out` closes. @default true */
+  /** Allows `outside-press` closes. @default true */
   closeOnInteractOutside?: boolean;
 }
 
@@ -40,9 +40,7 @@ const closeOnInteractOutside = (options: DialogPrimitiveOptions) =>
  */
 export const dialogDismissPolicy = {
   escape: closeOnEscape,
-  back: closeOnEscape,
   "outside-press": closeOnInteractOutside,
-  "focus-out": closeOnInteractOutside,
 } satisfies DismissPolicy<DialogPrimitiveOptions>;
 
 const slotState = (state: DialogPrimitiveState): DialogSlotState => ({ open: state.open });
@@ -54,9 +52,9 @@ export const dialogPrimitive = /*#__PURE__*/ (() =>
     .define({
       api: ({ open }) => ({
         /**
-         * Rejects `escape` and `back` closes while `closeOnEscape` is `false`, and `outside-press`
-         * and `focus-out` closes while `closeOnInteractOutside` is `false`. Other reasons and
-         * reason-less closes always pass.
+         * Rejects `escape` closes while `closeOnEscape` is `false`, and `outside-press` closes
+         * while `closeOnInteractOutside` is `false`. Other reasons and reason-less closes always
+         * pass.
          */
         setOpen: open.set,
       }),

@@ -14,23 +14,21 @@ function closeWith(reason: DismissReason | undefined, options = {}) {
 
 describe("dialogPrimitive", () => {
   it("closes for every reason by default", () => {
-    for (const reason of ["escape", "back", "outside-press", "focus-out", "cascade"] as const) {
+    for (const reason of ["escape", "outside-press", "cascade"] as const) {
       expect(closeWith(reason)).toBe(true);
     }
   });
 
-  it("rejects escape and back closes while closeOnEscape is false", () => {
+  it("rejects escape closes while closeOnEscape is false", () => {
     expect(closeWith("escape", { closeOnEscape: false })).toBe(false);
-    expect(closeWith("back", { closeOnEscape: false })).toBe(false);
     expect(closeWith("outside-press", { closeOnEscape: false })).toBe(true);
   });
 
-  it("rejects outside closes while closeOnInteractOutside is false", () => {
+  it("rejects outside-press closes while closeOnInteractOutside is false", () => {
     const onOpenChange = mock(() => {});
     const options = { closeOnInteractOutside: false, onOpenChange };
 
     expect(closeWith("outside-press", options)).toBe(false);
-    expect(closeWith("focus-out", options)).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(closeWith("escape", options)).toBe(true);
   });
