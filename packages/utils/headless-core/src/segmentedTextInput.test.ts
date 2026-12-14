@@ -45,20 +45,4 @@ describe("segmentedTextInputPrimitive", () => {
     expect(plan).toEqual({ updates: { 0: "12", 1: "34" }, focusIndex: 2, focusCaret: 0 });
     expect(instance.get().value).toEqual(["12", "34", ""]);
   });
-
-  it("merges the Field flags with inheritField", () => {
-    const instance = segmentedTextInputPrimitive.create({
-      disabled: false,
-      required: false,
-      field: { disabled: true, readOnly: true, invalid: true, required: true },
-    });
-
-    expect(slots.root(instance.get(), instance.options())).toEqual({
-      disabled: true,
-      readOnly: true,
-      invalid: true,
-      required: false,
-      focused: false,
-    });
-  });
 });

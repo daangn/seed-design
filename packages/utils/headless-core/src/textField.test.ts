@@ -1,5 +1,4 @@
 import { describe, expect, it, mock } from "bun:test";
-import type { FieldSlotState } from "./field";
 import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "./textField";
 
 const { slots } = textFieldPrimitive.definition;
@@ -17,22 +16,14 @@ describe("textFieldPrimitive", () => {
     expect(onValueChange.mock.calls).toEqual([["a"]]);
   });
 
-  it("merges the Field flags with inheritField and keeps its own focus apart from the Field", () => {
-    const field: FieldSlotState = {
-      disabled: true,
-      readOnly: true,
-      invalid: true,
-      required: true,
-      focused: true,
-    };
-
-    const instance = textFieldPrimitive.create({ disabled: false, invalid: false, field });
+  it("disables the clear button while readOnly and keeps focus the input reports", () => {
+    const instance = textFieldPrimitive.create({ readOnly: true, required: true });
 
     expect(slots.input(instance.get(), instance.options())).toEqual({
       value: "",
       empty: true,
       focused: false,
-      disabled: true,
+      disabled: false,
       readOnly: true,
       invalid: false,
       required: true,

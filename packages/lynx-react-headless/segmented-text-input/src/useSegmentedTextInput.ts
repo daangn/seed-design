@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
-import { segmentedTextInputPrimitive } from "@seed-design/headless-core";
+import { inheritField, segmentedTextInputPrimitive } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import { segmentedTextInputParts } from "./segmentedTextInputParts.js";
@@ -90,11 +90,7 @@ export function useSegmentedTextInput(
     value: props.value,
     defaultValue: props.defaultValue,
     onValueChange: props.onValueChange,
-    required: props.required,
-    disabled: props.disabled,
-    readOnly: props.readOnly,
-    invalid: props.invalid,
-    field: fieldContext,
+    ...inheritField(fieldContext, props),
   });
 
   useState(() => segmentedTextInputParts.attachInstance(rootRef, instance));

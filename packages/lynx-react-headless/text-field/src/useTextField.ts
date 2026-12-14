@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, type RefObject } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
-import { textFieldPrimitive } from "@seed-design/headless-core";
+import { inheritField, textFieldPrimitive } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import { textFieldParts } from "./textFieldParts.js";
 
@@ -116,11 +116,7 @@ export function useTextField(props: UseTextFieldProps = {}): UseTextFieldReturn 
     value: props.value,
     defaultValue: props.defaultValue,
     onValueChange: props.onValueChange,
-    required: props.required,
-    disabled: props.disabled,
-    readOnly: props.readOnly,
-    invalid: props.invalid,
-    field: fieldContext,
+    ...inheritField(fieldContext, props),
   });
 
   const { value, focused, required, disabled, readOnly, invalid } =

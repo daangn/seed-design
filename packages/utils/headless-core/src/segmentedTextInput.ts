@@ -1,6 +1,6 @@
 import { createValue } from "./behaviors";
 import { primitive } from "./compose";
-import { createFocused, inheritField, type FieldStateInput } from "./field";
+import { createFocused, type FieldStateInput } from "./field";
 import {
   planDistribution,
   type DistributionPlan,
@@ -14,8 +14,6 @@ export interface SegmentedTextInputPrimitiveOptions extends FieldStateInput {
   /** @default [] */
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
-  /** The enclosing Field, merged with the own flags through `inheritField`. Pass a stable object. */
-  field?: FieldStateInput | null;
 }
 
 /** @internal */
@@ -46,7 +44,10 @@ const rootSlot = (
   state: SegmentedTextInputPrimitiveState,
   options: SegmentedTextInputPrimitiveOptions,
 ): SegmentedTextInputRootSlotState => ({
-  ...inheritField(options.field, options),
+  disabled: options.disabled ?? false,
+  readOnly: options.readOnly ?? false,
+  invalid: options.invalid ?? false,
+  required: options.required ?? false,
   focused: state.focused,
 });
 

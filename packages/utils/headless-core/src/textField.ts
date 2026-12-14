@@ -1,6 +1,6 @@
 import { createValue } from "./behaviors";
 import { primitive } from "./compose";
-import { createFocused, inheritField, type FieldStateInput } from "./field";
+import { createFocused, type FieldStateInput } from "./field";
 
 /**
  * Splits a value into graphemes, the units a user sees as one character.
@@ -74,8 +74,6 @@ export interface TextFieldPrimitiveOptions extends FieldStateInput {
   /** @default "" */
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** The enclosing Field, merged with the own flags through `inheritField`. Pass a stable object. */
-  field?: FieldStateInput | null;
   /** The max the `characterCount` slot measures against. */
   maxGraphemeCount?: number;
   /** Required to read the `characterCount` slot, which calls it on every read. */
@@ -106,7 +104,10 @@ const slotState = (
   state: TextFieldPrimitiveState,
   options: TextFieldPrimitiveOptions,
 ): TextFieldSlotState => ({
-  ...inheritField(options.field, options),
+  disabled: options.disabled ?? false,
+  readOnly: options.readOnly ?? false,
+  invalid: options.invalid ?? false,
+  required: options.required ?? false,
   value: state.value,
   empty: state.value === "",
   focused: state.focused,
