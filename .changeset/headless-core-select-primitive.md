@@ -2,4 +2,4 @@
 "@seed-design/headless-core": patch
 ---
 
-Add internal `selectPrimitive`.
+Add internal `selectPrimitive` and `SelectDismissReason`.

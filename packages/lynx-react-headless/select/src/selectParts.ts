@@ -3,6 +3,7 @@ import {
   selectPrimitive,
   type DismissDetails,
   type DismissReason,
+  type SelectDismissReason,
 } from "@seed-design/headless-core";
 import { createLynxParts, scheduleTimeout } from "@seed-design/lynx-react-create-parts";
 import type {
@@ -41,7 +42,9 @@ export function toCoreDetails(details: SelectOpenChangeDetails) {
  * Maps core details back onto public details.
  * @internal
  */
-export function toPublicDetails(details: DismissDetails | undefined): SelectOpenChangeDetails {
+export function toPublicDetails(
+  details: DismissDetails<SelectDismissReason> | undefined,
+): SelectOpenChangeDetails {
   // Every open change reaches the primitive through `toCoreDetails`.
   const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
   return { reason: publicReasons[reason], ...rest };

@@ -80,7 +80,9 @@ describe("selectPrimitive", () => {
 
     expect(slots.trigger(state, { readOnly: true })).toEqual({ open: true, disabled: true });
     expect(slots.content(state)).toEqual({ open: true });
-    expect(slots.item(state, {}, "a")).toEqual({ selected: true });
-    expect(slots.item(state, {}, "b")).toEqual({ selected: false });
+    expect(slots.item(state, {}, "a")).toEqual({ selected: true, disabled: false });
+    expect(slots.item(state, {}, "b")).toEqual({ selected: false, disabled: false });
+    expect(slots.item(state, { disabled: true }, "a")).toEqual({ selected: true, disabled: true });
+    expect(slots.item(state, { readOnly: true }, "b")).toEqual({ selected: false, disabled: true });
   });
 });

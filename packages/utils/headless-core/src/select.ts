@@ -1,5 +1,17 @@
-import { createSelection, createToggle, type DismissDetails } from "./behaviors";
+import {
+  createSelection,
+  createToggle,
+  type DismissDetails,
+  type DismissReason,
+} from "./behaviors";
 import { primitive } from "./compose";
+
+/**
+ * `keyboard-close`: Enter or Space closed the list while no item was highlighted, without
+ * selecting.
+ * @internal
+ */
+export type SelectDismissReason = DismissReason | "keyboard-close";
 
 /** @internal */
 export interface SelectPrimitiveOptions {
@@ -10,7 +22,7 @@ export interface SelectPrimitiveOptions {
   multiple?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: DismissDetails) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails<SelectDismissReason>) => void;
   /** Blocks opening and selecting; an open list can still close. @default false */
   disabled?: boolean;
   /** Same as `disabled` for opening and selecting. @default false */
@@ -37,6 +49,8 @@ export interface SelectContentSlotState {
 /** @internal */
 export interface SelectItemSlotState {
   selected: boolean;
+  /** `true` while the root is `disabled` or `readOnly`. */
+  disabled: boolean;
 }
 
 const isLocked = (options: SelectPrimitiveOptions) =>
@@ -72,7 +86,7 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
          * with `details` (`{ reason: "item-select" }` by default) even when the value stays the same.
          * Does nothing while `disabled` or `readOnly`. Returns whether the value changed.
          */
-        select: (item: string, details?: DismissDetails) => {
+        select: (item: string, details?: DismissDetails<SelectDismissReason>) => {
           const options = context.options();
           if (isLocked(options)) return false;
           const changed = value.toggle(item);
@@ -86,8 +100,9 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
           disabled: isLocked(options),
         }),
         content: (state): SelectContentSlotState => ({ open: state.open }),
-        item: (state, _options, key): SelectItemSlotState => ({
+        item: (state, options, key): SelectItemSlotState => ({
           selected: state.value.includes(key),
+          disabled: isLocked(options),
         }),
       },
     }))();
