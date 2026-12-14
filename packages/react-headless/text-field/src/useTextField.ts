@@ -1,13 +1,42 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { ariaAttr, buttonProps, dataAttr, elementProps, inputProps } from "@seed-design/dom-utils";
+import { textFieldPrimitive, type TextFieldSlotState } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
+  useCallback,
   useId,
   useRef,
   useState,
-  type TextareaHTMLAttributes,
+  type Dispatch,
   type InputHTMLAttributes,
+  type SetStateAction,
+  type TextareaHTMLAttributes,
 } from "react";
 import { useSupports } from "@seed-design/react-supports";
+
+const stateAttrs = (state: TextFieldSlotState) => ({
+  "data-focus": dataAttr(state.focused),
+  "data-readonly": dataAttr(state.readOnly),
+  "data-disabled": dataAttr(state.disabled),
+  "data-invalid": dataAttr(state.invalid),
+  "data-empty": dataAttr(state.empty),
+});
+
+const textFieldParts = /*#__PURE__*/ (() =>
+  createReactParts(textFieldPrimitive, {
+    root: { attrs: stateAttrs },
+    input: {
+      attrs: (state) => ({
+        ...stateAttrs(state),
+        "aria-required": ariaAttr(state.required),
+        "aria-invalid": ariaAttr(state.invalid),
+        disabled: state.disabled,
+        readOnly: state.readOnly,
+      }),
+    },
+    clearButton: {
+      attrs: (state) => ({ disabled: state.disabled, hidden: state.disabled }),
+    },
+  }))();
 
 interface UseTextFieldStateProps {
   value?: string;
@@ -15,29 +44,36 @@ interface UseTextFieldStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useTextFieldState({
-  value: __value,
-  defaultValue,
-  onValueChange,
-}: UseTextFieldStateProps) {
-  const [value, setValue] = useControllableState({
-    prop: __value,
-    defaultProp: defaultValue ?? "",
-    onChange: onValueChange,
+function useTextFieldState(props: UseTextFieldProps) {
+  const root = textFieldParts.useRoot({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    invalid: props.invalid,
+    required: props.required,
   });
+
+  const { api, instance } = root;
+
+  const setIsFocused = useCallback<Dispatch<SetStateAction<boolean>>>(
+    (next) => {
+      api.setFocused(typeof next === "function" ? next(instance.get().focused) : next);
+    },
+    [api, instance],
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
   const [isFocusVisible, setIsFocusVisible] = useState(false);
 
   return {
-    value,
+    root,
     isHovered,
     isActive,
-    isFocused,
     isFocusVisible,
 
-    setValue,
     setIsHovered,
     setIsActive,
     setIsFocused,
@@ -83,49 +119,37 @@ function clearInputValue(input: HTMLInputElement | HTMLTextAreaElement) {
 
 export function useTextField(props: UseTextFieldProps) {
   const id = useId();
-  const {
-    value: propValue,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    invalid = false,
-    readOnly = false,
-    required = false,
-  } = props;
+  const { defaultValue } = props;
 
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
   const {
-    value: stateValue,
+    root,
     isHovered,
     isActive,
-    isFocused,
     isFocusVisible,
-    setValue,
     setIsHovered,
     setIsActive,
     setIsFocused,
     setIsFocusVisible,
-  } = useTextFieldState({
-    value: propValue,
-    defaultValue,
-    onValueChange,
-  });
+  } = useTextFieldState(props);
 
-  const isUncontrolled = propValue === undefined;
+  const { api } = root;
+  const rootPart = textFieldParts.getPart("root", root);
+  const { value: stateValue, focused: isFocused, invalid, required } = rootPart.state;
+
+  // Keeps an uncontrolled DOM input uncontrolled, so a form reset restores `defaultValue`.
+  const isUncontrolled = props.value === undefined;
 
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
 
-  const stateProps = elementProps({
+  const interactionAttrs = {
     "data-hover": dataAttr(isHovered),
     "data-active": dataAttr(isActive),
-    "data-focus": dataAttr(isFocused),
     "data-focus-visible": dataAttr(isFocusVisible),
-    "data-readonly": dataAttr(readOnly),
-    "data-disabled": dataAttr(disabled),
-    "data-invalid": dataAttr(invalid),
-    "data-empty": dataAttr(stateValue === ""),
-  });
+  };
+
+  const stateProps = elementProps({ ...interactionAttrs, ...rootPart.props });
 
   return {
     value: stateValue,
@@ -159,17 +183,14 @@ export function useTextField(props: UseTextFieldProps) {
     }),
 
     inputProps: inputProps({
-      ...stateProps,
+      ...interactionAttrs,
+      ...textFieldParts.getPart("input", root).props,
       ...(isUncontrolled && defaultValue && { defaultValue }),
       ...(!isUncontrolled && { value: stateValue }),
-      "aria-required": ariaAttr(required),
-      "aria-invalid": ariaAttr(invalid),
-      disabled,
-      readOnly,
       name: props.name || id,
 
       onChange: (event) => {
-        setValue(event.target.value);
+        api.setValue(event.target.value);
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
@@ -190,8 +211,7 @@ export function useTextField(props: UseTextFieldProps) {
 
     clearButtonProps: buttonProps({
       type: "button",
-      disabled: disabled || readOnly,
-      hidden: disabled || readOnly,
+      ...textFieldParts.getPart("clearButton", root).props,
 
       // Keep the focus where it is: a focused input stays focused, and an unfocused one stays unfocused.
       onMouseDown(event) {

@@ -353,6 +353,21 @@ describe("useTextField", () => {
       expect(input).toHaveValue("new value");
     });
 
+    it("should restore defaultValue on form reset in uncontrolled mode", async () => {
+      const { getByRole, container, user } = setUp(
+        <form>
+          <TextField defaultValue="initial" />
+        </form>,
+      );
+
+      const input = getByRole("textbox");
+
+      await user.type(input, " typed");
+      container.querySelector("form")?.reset();
+
+      expect(input).toHaveValue("initial");
+    });
+
     it("should work as controlled component with value", async () => {
       const ControlledTextField = () => {
         const [value, setValue] = React.useState("controlled");
