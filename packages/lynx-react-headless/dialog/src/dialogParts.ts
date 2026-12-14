@@ -253,6 +253,8 @@ export function createDialogPresence(
 
     function start(kind: keyof DialogPresenceMember["animating"]) {
       "background only";
+      // A member that the start wait already settled stays settled for this phase.
+      if (wait?.expired && member.finished) return;
       member.animating[kind] = true;
       member.started = true;
       member.finished = false;

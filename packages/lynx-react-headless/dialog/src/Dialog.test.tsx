@@ -292,6 +292,20 @@ describe("Dialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("does not wait for a part that starts animating after the start wait", () => {
+    const onOpen = rs.fn();
+    const dialog = renderDialog({ onOpen });
+
+    dialog.trigger();
+    advanceFrames(8);
+    fireEvent.transitionstart(dialog.get(".content"));
+    advanceFrames(24);
+    fireEvent.transitionstart(dialog.get(".backdrop"));
+    fireEvent.transitionend(dialog.get(".content"));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores Trigger, CloseButton and Backdrop taps while opening or closing", () => {
     const onOpenChange = rs.fn();
     const dialog = renderDialog({ onOpenChange });
