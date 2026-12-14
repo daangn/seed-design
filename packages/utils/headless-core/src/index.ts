@@ -57,6 +57,14 @@ export {
 } from "./pull";
 
 export {
+  pullIndicatorValue,
+  pullToRefreshPrimitive,
+  type PullToRefreshPrimitiveOptions,
+  type PullToRefreshPrimitiveState,
+  type PullToRefreshSlotState,
+} from "./pullToRefresh";
+
+export {
   clampSheetOffset,
   createSheetDrag,
   SHEET_CLOSE_THRESHOLD,
@@ -226,7 +234,15 @@ export {
   type TimePickerValue,
 } from "./timePicker";
 
-export { progressPercent, type ProgressPercent, type ProgressPercentInput } from "./progress";
+export {
+  progressPercent,
+  progressPrimitive,
+  type ProgressPercent,
+  type ProgressPercentInput,
+  type ProgressPhase,
+  type ProgressPrimitiveOptions,
+  type ProgressRootSlotState,
+} from "./progress";
 
 export {
   assertQuantityPickerOptions,
@@ -295,11 +311,18 @@ export {
   normalizeSliderValues,
   setSliderValueAt,
   sliderPercent,
+  sliderPrimitive,
   sliderValueAtRatio,
   snapSliderValue,
   stepSliderValue,
   type SliderDrag,
   type SliderDragContext,
+  type SliderMarkSlotState,
+  type SliderPrimitiveOptions,
+  type SliderPrimitiveState,
+  type SliderRangeSlotState,
+  type SliderRootSlotState,
+  type SliderThumbSlotState,
   type SliderValueOptions,
   type SliderValuesChange,
 } from "./slider";

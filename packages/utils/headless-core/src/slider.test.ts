@@ -6,9 +6,12 @@ import {
   normalizeSliderValues,
   setSliderValueAt,
   sliderPercent,
+  sliderPrimitive,
   sliderValueAtRatio,
   snapSliderValue,
   stepSliderValue,
+  type SliderPrimitiveOptions,
+  type SliderRootSlotState,
   type SliderValueOptions,
 } from "./slider";
 
@@ -166,5 +169,154 @@ describe("createSliderDrag", () => {
     const { drag, setValues } = setup();
     expect(drag.update(0.5)).toBe(false);
     expect(setValues).not.toHaveBeenCalled();
+  });
+});
+
+describe("sliderPrimitive", () => {
+  const { slots } = sliderPrimitive.definition;
+
+  const create = (options: Partial<SliderPrimitiveOptions> = {}) => {
+    const onValuesChange = mock((_values: number[]) => {});
+    const onValuesCommit = mock((_values: number[]) => {});
+
+    const instance = sliderPrimitive.create({
+      ...range,
+      step: 10,
+      onValuesChange,
+      onValuesCommit,
+      ...options,
+    });
+
+    return { instance, api: instance.api, onValuesChange, onValuesCommit };
+  };
+
+  it("snaps and sorts default and controlled values, keeping one reference per controlled array", () => {
+    expect(create({ min: 0, max: 5, step: 1 }).instance.get().values).toEqual([3]);
+    expect(create({ defaultValues: [72, 18] }).instance.get().values).toEqual([20, 70]);
+
+    const unsorted = [72, 18];
+    const { instance } = create({ values: unsorted });
+    expect(instance.get().values).toEqual([20, 70]);
+
+    expect(instance.get().values).toBe(
+      instance.resolve({ ...range, step: 10, values: unsorted }).values,
+    );
+
+    const normalized = [20, 70];
+    expect(create({ values: normalized }).instance.get().values).toBe(normalized);
+  });
+
+  it("reads values set earlier in the same tick before a controlled parent applies them", () => {
+    const { api, onValuesChange } = create({ values: [20, 80] });
+    api.setValueAt(30, 0);
+    api.stepBy(0, 1);
+    expect(onValuesChange.mock.calls).toEqual([[[30, 80]], [[40, 80]]]);
+  });
+
+  it("tracks the pressed thumb across crossings and commits once when the press ends", () => {
+    const { instance, api, onValuesCommit } = create({ defaultValues: [20, 80] });
+
+    expect(api.beginPress(0.1)).toBe(0);
+    expect(instance.get()).toMatchObject({ activeThumbIndex: 0, dragging: false });
+    api.startDragging();
+    api.movePress(0.9);
+    expect(instance.get()).toEqual({ values: [80, 90], activeThumbIndex: 1, dragging: true });
+
+    api.endPress();
+    expect(instance.get()).toEqual({ values: [80, 90], activeThumbIndex: null, dragging: false });
+    expect(onValuesCommit.mock.calls).toEqual([[[80, 90]]]);
+
+    api.beginPress(0.9);
+    api.movePress(0.5);
+    api.endPress(true);
+    expect(onValuesCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("only starts dragging inside a press", () => {
+    const { instance, api } = create();
+    api.startDragging();
+    expect(instance.get().dragging).toBe(false);
+  });
+
+  it("blocks user input while disabled or readOnly but not the programmatic path", () => {
+    for (const lock of [{ disabled: true }, { readOnly: true }]) {
+      const { instance, api, onValuesCommit } = create({ ...lock, defaultValues: [50] });
+
+      expect(api.beginPress(0.2)).toBeNull();
+      expect(api.isPressing()).toBe(false);
+      expect(api.stepBy(0, 1)).toBeNull();
+      expect(api.setToStart()).toBeNull();
+      expect(api.setToEnd()).toBeNull();
+      expect(api.setValueAt(10, 0)).toEqual({ values: [10], index: 0 });
+      expect(instance.get().values).toEqual([10]);
+      expect(onValuesCommit).not.toHaveBeenCalled();
+    }
+  });
+
+  it("stops moving and ends without a commit when it becomes disabled during a press", () => {
+    const { instance, api, onValuesCommit } = create({ defaultValues: [50] });
+    api.beginPress(0.5);
+    api.movePress(0.2);
+
+    instance.setOptions({ ...instance.options(), disabled: true });
+    expect(api.movePress(0.9)).toBe(false);
+    api.endPress();
+
+    expect(instance.get()).toEqual({ values: [20], activeThumbIndex: null, dragging: false });
+    expect(onValuesCommit).not.toHaveBeenCalled();
+  });
+
+  it("commits keyboard-style input and does not commit it again when the press ends", () => {
+    const { api, onValuesCommit } = create({ defaultValues: [50] });
+    api.beginPress(null, 0);
+    api.movePress(0.6);
+    expect(api.stepBy(0, 1, 2)).toEqual({ values: [80], index: 0 });
+    api.endPress();
+    expect(onValuesCommit.mock.calls).toEqual([[[80]]]);
+  });
+
+  it("moves the outer thumbs to the lowest and highest allowed values in any order", () => {
+    const { instance, api } = create({ allowedValues: [60, 10, 90, 40], defaultValues: [40, 60] });
+    api.setToStart();
+    api.setToEnd();
+    expect(instance.get().values).toEqual([10, 90]);
+  });
+
+  it("derives thumb, range and mark slots from logical percents", () => {
+    const { instance, api } = create({ defaultValues: [20, 80], dir: "rtl", invalid: true });
+    api.beginPress(null, 1);
+    api.startDragging();
+    const [state, options] = [instance.get(), instance.options()];
+
+    const root: SliderRootSlotState = {
+      disabled: false,
+      readOnly: false,
+      invalid: true,
+      dragging: true,
+      dir: "rtl",
+    };
+
+    expect(slots.root(state, options)).toEqual(root);
+
+    expect(slots.thumb(state, options, "1")).toEqual({
+      ...root,
+      index: 1,
+      value: 80,
+      min: 0,
+      max: 100,
+      percent: 80,
+      active: true,
+    });
+
+    expect(slots.thumb(state, options, "0").active).toBe(false);
+    expect(slots.range(state, options)).toEqual({ ...root, startPercent: 20, endPercent: 80 });
+    expect(slots.mark(state, options, "30")).toEqual({ ...root, value: 30, percent: 30 });
+
+    const single = create({ defaultValues: [70] }).instance;
+
+    expect(slots.range(single.get(), single.options())).toMatchObject({
+      startPercent: 0,
+      endPercent: 70,
+    });
   });
 });
