@@ -1,4 +1,3 @@
-import { DialogRoot as LynxDialogRoot } from "@lynx-js/lynx-ui-dialog";
 import { type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
@@ -6,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { Dialog } from "./index.js";
 
-// lynx-ui-presence advances open/close states with `lynx.requestAnimationFrame`, which the
-// testing environment does not provide. Frames run on fake timers so each test can finish
+// Dialog presence counts frames with `lynx.requestAnimationFrame`, which the testing environment
+// does not provide. Frames run on fake timers so each test can finish
 // the enter/exit lifecycle explicitly.
 function installAnimationFrames() {
   const frames = {
@@ -29,6 +28,12 @@ function flushPresence() {
   }
 }
 
+function advanceFrames(count: number) {
+  act(() => {
+    rs.advanceTimersByTime(16 * count);
+  });
+}
+
 function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps = {}) {
   const view = render(
     <Dialog.Root {...props}>
@@ -47,13 +52,14 @@ function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps
     </Dialog.Root>,
   );
   const query = (selector: string) => view.container.querySelector(selector);
-  const tap = (selector: string) => {
+  const get = (selector: string) => {
     const element = query(selector);
     if (!element) throw new Error(`Expected ${selector} to be rendered.`);
-    fireEvent.tap(element);
+    return element;
   };
+  const tap = (selector: string) => fireEvent.tap(get(selector));
 
-  return { ...view, query, tap, trigger: () => tap("view") };
+  return { ...view, query, get, tap, trigger: () => tap("view") };
 }
 
 describe("Dialog", () => {
@@ -64,12 +70,6 @@ describe("Dialog", () => {
 
   afterEach(() => {
     rs.useRealTimers();
-  });
-
-  it("relies on a lynx-ui DialogRoot that is a plain function component", () => {
-    // Dialog.Root calls it directly, which breaks if lynx-ui wraps it in memo, forwardRef or a class.
-    expect(typeof LynxDialogRoot).toBe("function");
-    expect(LynxDialogRoot.prototype?.isReactComponent).toBeUndefined();
   });
 
   it("opens from Trigger and closes from CloseButton in uncontrolled mode", () => {
@@ -243,6 +243,98 @@ describe("Dialog", () => {
     expect(onBackdropClick).toHaveBeenCalledTimes(1);
     expect(onOpenChange.mock.calls).toEqual([[false]]);
     expect(view.container.querySelector(".content")).toBeNull();
+  });
+  it("unmounts only after both Backdrop and Content finish their exit", () => {
+    const onClose = rs.fn();
+    const dialog = renderDialog({ defaultOpen: true, onClose });
+    flushPresence();
+
+    dialog.tap(".close");
+    fireEvent.transitionstart(dialog.get(".backdrop"));
+    fireEvent.animationstart(dialog.get(".content"));
+    flushPresence();
+
+    expect(dialog.get(".content").classList.contains("ui-closed")).toBe(true);
+
+    fireEvent.transitionend(dialog.get(".backdrop"));
+    flushPresence();
+
+    expect(dialog.query(".content")).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.animationend(dialog.get(".content"));
+
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("reveals the parts after 8 frames and settles 24 frames later without animations", () => {
+    const onOpen = rs.fn();
+    const onClose = rs.fn();
+    const dialog = renderDialog({ onOpen, onClose });
+
+    dialog.trigger();
+    expect(dialog.get(".content").classList.contains("ui-closed")).toBe(true);
+
+    advanceFrames(8);
+    expect(dialog.get(".content").classList.contains("ui-open")).toBe(true);
+
+    advanceFrames(23);
+    expect(onOpen).not.toHaveBeenCalled();
+    advanceFrames(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    dialog.tap(".close");
+    advanceFrames(23);
+    expect(dialog.query(".content")).not.toBeNull();
+    advanceFrames(1);
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores Trigger, CloseButton and Backdrop taps while opening or closing", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderDialog({ onOpenChange });
+
+    dialog.trigger();
+    advanceFrames(8);
+
+    expect(dialog.get(".close").className).toBe("close ui-open ui-busy ui-disabled");
+    dialog.tap(".close");
+    dialog.tap(".backdrop");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+
+    flushPresence();
+    expect(dialog.get(".close").className).toBe("close ui-open");
+    dialog.tap(".close");
+    dialog.trigger();
+    dialog.tap(".backdrop");
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("unmounts at once when closed before Backdrop and Content are revealed", () => {
+    const onClose = rs.fn();
+    const dialog = renderDialog({ onClose });
+
+    dialog.trigger();
+    dialog.tap(".backdrop");
+
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the parts mounted and closed while closed with forceMount", () => {
+    const dialog = renderDialog({ forceMount: true });
+    expect(dialog.get(".content").className).toBe("content ui-closed");
+
+    dialog.trigger();
+    flushPresence();
+    expect(dialog.get(".content").className).toBe("content ui-open");
+
+    dialog.tap(".close");
+    flushPresence();
+    expect(dialog.get(".content").className).toBe("content ui-closed");
   });
 });
 
