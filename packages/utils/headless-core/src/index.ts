@@ -219,8 +219,6 @@ export {
   createSelection,
   createToggle,
   createValue,
-  dismissGuard,
-  selectedKeys,
   type ChangeDetailsOf,
   type ChoiceApi,
   type ChoiceSpec,

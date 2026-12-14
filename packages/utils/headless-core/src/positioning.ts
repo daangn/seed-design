@@ -32,8 +32,7 @@ const KEYWORD_X: Record<string, string> = {
 
 /**
  * Computes CSS `transform-origin` from a floating placement.
- * Keyword format preserves the web fallback (top side) for unknown sides;
- * percent format preserves the Lynx fallback (right side) for unknown sides.
+ * Unknown sides fall back to the top side in keyword format and to the right side in percent format.
  * @internal
  */
 export function getTransformOrigin(
@@ -74,7 +73,7 @@ export interface FlipInput {
 /** @internal */
 export interface PositioningInput {
   placement?: Placement;
-  /** Web passes `Placement[]` as fallbacks, Lynx passes an object. Both are accepted. */
+  /** Fallback placements as `Placement[]`, or a `FlipInput` object. */
   flip?: boolean | Placement[] | FlipInput;
 }
 
