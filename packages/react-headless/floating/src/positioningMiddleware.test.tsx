@@ -99,7 +99,7 @@ describe("usePositionedFloating middleware options", () => {
   });
 
   it("passes fallback placements with the bestFit strategy", async () => {
-    expect((await resolveOptions({ flip: ["top", "left"] })).middleware.flip).toEqual({
+    expect((await resolveOptions({ flip: ["top", "left"] })).middleware["flip"]).toEqual({
       fallbackStrategy: "bestFit",
       fallbackPlacements: ["top", "left"],
       padding: padding(8),
