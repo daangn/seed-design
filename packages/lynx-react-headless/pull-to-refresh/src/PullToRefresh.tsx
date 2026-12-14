@@ -7,6 +7,7 @@ import {
   type Ref,
 } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements, MainThread, NodesRef } from "@lynx-js/types";
+import { pullIndicatorValue } from "@seed-design/headless-core";
 import {
   usePullToRefresh,
   type PullToRefreshIndicatorRenderProps,
@@ -202,7 +203,7 @@ export const PullToRefreshIndicator: ForwardRefExoticComponent<
       {children({
         minValue: 0,
         maxValue: 100,
-        value: state === "loading" ? undefined : 0,
+        value: pullIndicatorValue(state, 0),
         mainThreadProgress,
       })}
     </view>

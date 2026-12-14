@@ -14,7 +14,8 @@ import {
   pullVisual,
   stepPull,
 } from "@seed-design/headless-core" with { runtime: "shared" };
-import type { PullEffect, PullInput, PullSession } from "@seed-design/headless-core";
+import type { PullEffect, PullInput, PullSession, PullState } from "@seed-design/headless-core";
+import { pullToRefreshParts } from "./pullToRefreshParts";
 
 export type PullToRefreshState = "idle" | "pulling" | "ready" | "loading";
 
@@ -101,7 +102,16 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   const callbacks = React.useRef(currentCallbacks);
   callbacks.current = currentCallbacks;
-  const [state, setState] = React.useState<PullToRefreshState>("idle");
+  const { api, state } = pullToRefreshParts.useRoot({ disabled });
+
+  const syncPhase = React.useCallback(
+    (phase: PullState) => {
+      "background only";
+      api.syncPhase(phase);
+    },
+    [api],
+  );
+
   const session = useMainThreadRef<PullSession | null>(null);
   const contentRef = useMainThreadRef<MainThread.Element>(null);
   const indicatorRef = useMainThreadRef<MainThread.Element>(null);
@@ -215,7 +225,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
           if (config.current.hasReady) runOnBackground(notify)(effect);
           break;
         case "state":
-          runOnBackground(setState)(effect.state);
+          runOnBackground(syncPhase)(effect.state);
           break;
         case "render":
           if (effect.animate) {
@@ -338,9 +348,11 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
     [],
   );
 
+  const phase: PullToRefreshState = state.phase;
+
   return React.useMemo(
     () => ({
-      state,
+      state: phase,
       threshold,
       contentRef,
       indicatorRef,
@@ -354,7 +366,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
       handleIndicatorLayout,
     }),
     [
-      state,
+      phase,
       threshold,
       contentRef,
       indicatorRef,
