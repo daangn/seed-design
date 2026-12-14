@@ -287,6 +287,38 @@ export {
   type ToggleSlotState,
 } from "./toggle";
 
+export type {
+  AttachmentEntry,
+  AttachmentItemRemoveButtonSlotState,
+  AttachmentRootSlotState,
+  AttachmentStatusDetails,
+} from "./attachment";
+
+export {
+  attachmentDisplayPrimitive,
+  createAttachmentDisplayPrimitive,
+  type AttachmentDisplayPrimitiveOptions,
+  type AttachmentDisplayPrimitiveState,
+} from "./attachmentDisplay";
+
+export {
+  createFileUploadPrimitive,
+  fileUploadPrimitive,
+  getFileAcceptType,
+  matchesAccept,
+  validateFiles,
+  type FileAcceptType,
+  type FileLike,
+  type FileUploadEntry,
+  type FileUploadError,
+  type FileUploadPrimitiveOptions,
+  type FileUploadPrimitiveState,
+  type FileUploadRejection,
+  type FileUploadRootSlotState,
+  type FileValidationOptions,
+  type FileValidationResult,
+} from "./fileUpload";
+
 export {
   resolveFieldSlots,
   type FieldDescriptionSlot,
