@@ -1622,6 +1622,21 @@
         "react-dom": ">=18.0.0",
       },
     },
+    "packages/react-headless/create-parts": {
+      "name": "@seed-design/react-create-parts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@seed-design/headless-core": "0.0.0",
+      },
+      "devDependencies": {
+        "@types/react": "^19.1.6",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0",
+      },
+      "peerDependencies": {
+        "react": ">=18.0.0",
+      },
+    },
     "packages/react-headless/date-picker": {
       "name": "@seed-design/react-date-picker",
       "version": "1.4.0",
@@ -4428,6 +4443,8 @@
     "@seed-design/react-checkbox": ["@seed-design/react-checkbox@workspace:packages/react-headless/checkbox"],
 
     "@seed-design/react-collapsible": ["@seed-design/react-collapsible@workspace:packages/react-headless/collapsible"],
+
+    "@seed-design/react-create-parts": ["@seed-design/react-create-parts@workspace:packages/react-headless/create-parts"],
 
     "@seed-design/react-date-picker": ["@seed-design/react-date-picker@workspace:packages/react-headless/date-picker"],
 
