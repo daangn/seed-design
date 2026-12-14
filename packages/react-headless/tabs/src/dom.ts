@@ -1,3 +1,5 @@
+import type { TabsTrigger } from "@seed-design/headless-core";
+
 /* ID -----------------------------------------------------------------------
 -------------------------------------------------------------------------------- */
 
@@ -12,12 +14,19 @@ export const getTriggerByValue = (listEl: HTMLElement, value: string): HTMLEleme
   return listEl.querySelector(`[data-value="${value}"]`);
 };
 
-export const getEnabledValues = (el: HTMLElement) => {
-  if (!el) return [];
-  return Array.from(el.children)
-    .filter((child) => !child.hasAttribute("aria-disabled"))
-    .map((child) => child.getAttribute("data-value"))
-    .filter(Boolean);
+export const getTriggers = (listEl: HTMLElement): TabsTrigger[] =>
+  Array.from(listEl.children).flatMap((child) => {
+    const value = child.getAttribute("data-value");
+    return value ? [{ value, disabled: child.hasAttribute("aria-disabled") }] : [];
+  });
+
+/** Values of the tab panels the list owns, in document order. */
+export const getContentValues = (listEl: HTMLElement, listId: string): string[] => {
+  const root = listEl.getRootNode() as Document | ShadowRoot;
+  return Array.from(root.querySelectorAll('[role="tabpanel"]')).flatMap((panel) => {
+    const value = panel.getAttribute("data-value");
+    return value && panel.getAttribute("data-ownedby") === listId ? [value] : [];
+  });
 };
 
 /* Prevent Drag -----------------------------------------------------------------------

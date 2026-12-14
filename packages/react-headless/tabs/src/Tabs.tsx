@@ -103,12 +103,14 @@ export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>((props, 
   });
 
   // Outside a carousel, an unmounted tab renders nothing at all.
-  // Inside a carousel, every tab must keep its slide slot even while unmounted:
-  // the carousel syncs by numeric index, so collapsing the slide set (returning
-  // null for lazy/exited tabs) makes embla's snap index drift from the tab's
-  // logical index, and clicking/swiping to a far tab lands on the wrong one.
-  // We keep the slot but still honor lazyMount/unmountOnExit for the children,
-  // so expensive content stays lazy — only the empty slide wrapper persists.
+  // Inside a carousel, the carousel syncs by the content index, which counts the
+  // contents whose trigger is not disabled. A disabled tab's content is therefore
+  // not a slide, and every other tab must keep its slide slot even while unmounted:
+  // collapsing the slide set (returning null for lazy/exited tabs) makes embla's
+  // snap index drift from the content index, and clicking/swiping to a far tab
+  // lands on the wrong one. We keep the slot but still honor lazyMount/unmountOnExit
+  // for the children, so expensive content stays lazy — only the empty slide wrapper persists.
+  if (inCarousel && api.isTriggerDisabled(value)) return null;
   if (unmounted && !inCarousel) return null;
 
   return (

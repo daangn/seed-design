@@ -32,9 +32,10 @@
   "dependencies": {
     "@radix-ui/react-compose-refs": "^1.1.2",
     "@radix-ui/react-use-callback-ref": "^1.1.1",
-    "@radix-ui/react-use-controllable-state": "1.3.0",
     "@radix-ui/react-use-size": "^1.1.1",
     "@seed-design/dom-utils": "^2.0.1",
+    "@seed-design/headless-core": "0.0.0",
+    "@seed-design/react-create-parts": "0.0.0",
     "@seed-design/react-primitive": "^2.0.1",
     "@seed-design/react-supports": "^1.0.1",
     "embla-carousel-auto-height": "^8.6.0",
