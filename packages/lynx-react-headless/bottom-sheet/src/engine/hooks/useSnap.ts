@@ -3,8 +3,8 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
 // the sheet position after background style updates, fade the backdrop from a snap point, resolve
-// ranged fit snap points, report snap targets when they start, and use the headless-core sheet
-// offset helpers.
+// ranged fit snap points, report snap targets when they start, use the headless-core sheet
+// offset helpers, and draw horizontal sheets past their opened size.
 import {
   runOnBackground,
   runOnMainThread,
@@ -33,7 +33,6 @@ import {
 } from "../utils/progress";
 import type { SheetSide, SheetSnapPoint, SheetTransition } from "../types";
 import {
-  getDefaultRubberBand,
   getFitSizeRange,
   getMainAxisLayoutSize,
   getMainAxisSize,
@@ -62,7 +61,6 @@ export interface SnapOptions {
   screenWidth?: number;
   /** true인 동안 snap 요청을 보관했다가 `resolvePendingSnapMT`에서 실행한다. */
   waitForViewport?: boolean;
-  rubberBand?: boolean | number | { coeff?: number; max?: number };
   /** 이 snap 지점 이상에서 배경 농도를 1, 그 아래 snap 지점 이하에서 0으로 둔다. 없으면 열린 크기를 기준으로 한다. */
   fadeFromIndex?: number;
   onSnapChange?: (index: number, value: number) => void;
@@ -89,7 +87,6 @@ export function useSnap({
   screenHeight: userScreenHeight,
   screenWidth: userScreenWidth,
   waitForViewport = false,
-  rubberBand,
   fadeFromIndex,
   onSnapChange = noop,
   onActiveSnapChange = noop,
@@ -115,8 +112,6 @@ export function useSnap({
   presenceStateMTRef: presenceStateMTRefProp,
 }: SnapOptions) {
   const resolvedSide = resolveSheetSide(side, enableRTL);
-  const effectiveRubberBand = rubberBand ?? getDefaultRubberBand(resolvedSide);
-  const allowOverDrag = effectiveRubberBand !== false;
   const sheetMTRef = useMainThreadRef<MainThread.Element | null>(null);
   const contentMTRef = useMainThreadRef<MainThread.Element | null>(null);
   const yRef = useMotionValueRef<number>(0);
@@ -303,30 +298,23 @@ export function useSnap({
     }
   }
 
-  /** 시트 view에 위치를 적용하고 실제로 적용한 위치를 돌려준다. 시트 view가 없으면 `undefined`다. */
+  /** 시트 view에 위치를 적용한다. 시트 view가 없으면 false다. */
   function applySheetTransformMT(v: number) {
     "main thread";
     const el = sheetMTRef.current;
-    if (!el) return undefined;
-    const offsets = getResolvedSnapOffsets();
-    const maxSnap = offsets.length > 0 ? Math.max(...offsets) : 0;
-    const opened = Math.max(sheetSizeMTRef.current, maxSnap);
-    const transformValue =
-      isHorizontalSide(resolvedSide) && !allowOverDrag ? Math.min(v, opened) : v;
+    if (!el) return false;
     el.setStyleProperties({
-      transform: getSheetTransform(resolvedSide, transformValue),
+      transform: getSheetTransform(resolvedSide, v),
       transition: "none",
     });
-    return transformValue;
+    return true;
   }
 
   useMotionValueRefEvent(yRef, "change", (v) => {
     "main thread";
-    const applied = applySheetTransformMT(v);
-    if (applied === undefined) return;
+    if (!applySheetTransformMT(v)) return;
     sheetProgress?.current?.set(getSheetProgress(v, progressMappingMTRef.current));
-    // 가로 시트는 열린 크기를 넘는 위치를 잘라 그리므로, 화면과 같은 값을 넘긴다.
-    onPositionChange?.(applied);
+    onPositionChange?.(v);
   });
 
   /** background가 시트 view의 인라인 style을 다시 쓴 뒤 현재 위치를 되살린다. */
@@ -593,6 +581,7 @@ export function useSnap({
     onDragEndSnapMT: controller.onDragEndSnapMT,
     onDragEndCloseMT: controller.onDragEndCloseMT,
     snapIndexMTRef: controller.snapIndexMTRef,
+    openedAtMTRef: controller.openedAtMTRef,
     fitSizeLimits,
   };
 }

@@ -13,7 +13,6 @@ beforeEach(async () => {
 });
 
 import {
-  getDefaultRubberBand,
   getMainAxisLayoutSize,
   getMainAxisSize,
   getMaxSnapSize,
@@ -74,13 +73,6 @@ describe("sheet side utils", () => {
     expect(getMaxSnapSize([400, 800])).toBe(800);
     expect(getMaxSnapSize([400, -1, 800], 520)).toBe(800);
     expect(getMaxSnapSize([400, -1, 800], 920)).toBe(920);
-  });
-
-  it("enables rubber band by default only for vertical sheets", () => {
-    expect(getDefaultRubberBand("top")).toBe(true);
-    expect(getDefaultRubberBand("bottom")).toBe(true);
-    expect(getDefaultRubberBand("left")).toBe(false);
-    expect(getDefaultRubberBand("right")).toBe(false);
   });
 
   it("computes the expected transforms for each resolved side", async () => {
