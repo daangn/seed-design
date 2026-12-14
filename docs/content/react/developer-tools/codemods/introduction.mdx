@@ -38,8 +38,9 @@ nvm install 20.19
 - `--list`
   - 사용 가능한 transform 목록을 보여줘요.
 - `--log`
-  - 로그를 파일로 저장해요.
-  - `./`에 `combined.log`와 `warnings.log` 파일이 생성돼요.
+  - `replace-react-icon` transform의 로그를 파일로 저장해요.
+  - `./`에 `migrate-icons-combined.log`와 `migrate-icons-warnings.log` 파일이 생성돼요.
+  - 다른 transform은 이 옵션과 관계없이 [로그 파일](#로그-파일)을 남겨요.
 - `--parser`
   - jscodeshift가 사용할 파서를 지정해요
   - `babel` | `babylon` | `flow` | `ts` | `tsx`
@@ -52,3 +53,62 @@ nvm install 20.19
 - `--ignore-config`
   - 변환하지 않을 파일 패턴이 정의된 파일을 지정해요.
   - 예시: `--ignore-config=".gitignore"`
+
+## 로그 파일
+
+`replace-react-icon`을 제외한 transform은 실행 경로의 `.report` 폴더에 transform별 로그 파일을 남겨요. 변경사항을 추적하고 확인이 필요한 곳을 찾는 데 써요.
+
+<Files>
+  <Folder name=".report" defaultOpen>
+    <File name="{transform_name}-debug.log" />
+    <File name="{transform_name}-issues.log" />
+    <File name="{transform_name}-success.log" />
+  </Folder>
+</Files>
+
+### debug.log
+
+- 디버깅 정보를 기록합니다.
+- 변경 시도한 파일 경로와 시간을 기록합니다.
+
+```log title="debug.log"
+2025-03-28 19:17:36 [DEBUG]: Starting transformation of /Project/src/component1.tsx
+2025-03-28 19:17:36 [DEBUG]: Starting transformation of /Project/src/component2.tsx
+2025-03-28 19:17:36 [DEBUG]: Starting transformation of /Project/src/component3.tsx
+2025-03-28 19:17:36 [DEBUG]: Starting transformation of /Project/src/component4.tsx
+```
+
+### issues.log
+
+- 확인이 필요한 변경사항을 기록합니다.
+- 문제가 있는 파일 경로와 라인 번호를 기록합니다.
+- 문제가 있는 이유를 기록합니다.
+- 매핑이 없는 경우를 제외하고는 이미 변경된 상태입니다.
+
+```log title="issues.log"
+2025-03-28 18:46:55 [WARN]: /Project/src/component1.tsx (line: 171)
+ ↳ reason: $gray900-static static에서 palette로 변경되는 색상으로 용도 파악 필요
+2025-03-28 18:46:55 [WARN]: /Project/src/component2.tsx (line: 194)
+ ↳ reason: $gray900-static static에서 palette로 변경되는 색상으로 용도 파악 필요
+2025-03-28 18:46:55 [WARN]: /Project/src/component3.tsx (line: 147)
+ ↳ reason: $gray900-static static에서 palette로 변경되는 색상으로 용도 파악 필요
+2025-03-28 18:46:56 [WARN]: /Project/src/component4.tsx (line: 242)
+ ↳ reason: $gray900-static static에서 palette로 변경되는 색상으로 용도 파악 필요
+```
+
+자주 발생하는 문제들은 마이그레이션 가이드의 [issues.log 파일에 생긴 문제들은 어떻게 해결해야 하나요?](/react/migration/guide#issueslog-파일에-생긴-문제들은-어떻게-해결해야-하나요)에 정리해두었습니다.
+
+### success.log
+
+- 변경사항 추적에 도움을 줍니다.
+- 변경된 파일 경로와 라인 번호를 기록합니다
+- 변경된 토큰을 기록합니다.
+- CSS 파일을 변경하는 transform의 경우는 토큰을 일일이 기록하지 않습니다.
+- tailwind 같은 경우는 변경된 className을 기록합니다.
+
+```log title="success.log"
+2025-03-28 18:46:54 /Project/src/hooks/hook1.tsx (line: 149): $gray900 → $palette-gray-1000 (line 149)
+2025-03-28 18:46:54 /Project/src/hooks/hook2.tsx (line: 155): $gray700 → $palette-gray-800 (line 155)
+2025-03-28 18:46:54 /Project/src/components/component1.tsx (line: 54): $divider1-semantic → $stroke-neutral-muted (line 54)
+2025-03-28 18:46:54 /Project/src/components/component2.tsx (line: 60): $paperDefault-semantic → $bg-layer-default (line 60)
+```
