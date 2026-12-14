@@ -76,19 +76,15 @@ export class SeedDesignPlugin {
   }
 
   private transformHtml(input: string): string {
-    let html = input;
+    const colorSchemeTag = this.injectColorSchemeTag
+      ? `\n<meta name="color-scheme" content="${this.colorScheme}">`
+      : "";
 
-    // 1) <meta name="color-scheme">
-    // 2) Theming script
-    if (this.injectColorSchemeTag) {
-      html = html.replace(
-        /<head(\s[^>]*)?>/i,
-        (_m, attrs) =>
-          `<head${attrs || ""}>\n<meta name="color-scheme" content="${this.colorScheme}">\n<script>${this.themingScript}</script>`,
-      );
-    }
-
-    return html;
+    return input.replace(
+      /<head(\s[^>]*)?>/i,
+      (_m, attrs) =>
+        `<head${attrs || ""}>${colorSchemeTag}\n<script>${this.themingScript}</script>`,
+    );
   }
 
   apply(compiler: Compiler | RspackCompiler) {
