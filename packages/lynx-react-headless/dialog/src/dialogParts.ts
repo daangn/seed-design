@@ -7,6 +7,7 @@ import {
   type PresencePhase,
 } from "@seed-design/headless-core";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { DialogStatus } from "./Dialog.jsx";
 import type { UseDialogContext } from "./useDialogContext.js";
 
 // Internal module; not exported from the package entry point.
@@ -78,21 +79,12 @@ export function isBusy(phase: PresencePhase): boolean {
   return phase === "entering" || phase === "leaving";
 }
 
-/** @internal */
-export interface DialogPresenceStatus {
-  open: boolean;
-  closed: boolean;
-  entering: boolean;
-  leaving: boolean;
-  animating: boolean;
-}
-
 /**
  * A grouped status stays open while leaving so that a layer keeps its children until every part
  * has left.
  * @internal
  */
-export function presenceStatus(phase: PresencePhase, grouped: boolean): DialogPresenceStatus {
+export function presenceStatus(phase: PresencePhase, grouped: boolean): DialogStatus {
   const entering = phase === "entering";
   const leaving = phase === "leaving";
   const open = entering || phase === "entered" || (grouped && leaving);
@@ -120,7 +112,7 @@ export function presenceClassName(
   return classes.join(" ");
 }
 
-/** Native events that Backdrop and Content bind to follow their enter and exit animations. */
+/** Backdrop과 Content가 열림·닫힘 animation을 따라가려고 bind하는 native 이벤트입니다. */
 export type PresenceHandlerKey =
   | "bindanimationstart"
   | "bindanimationend"

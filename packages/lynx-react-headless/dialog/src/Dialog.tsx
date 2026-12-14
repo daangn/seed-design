@@ -14,7 +14,6 @@ import {
   presenceStatus,
   type DialogPresence,
   type DialogPresenceCallbacks,
-  type DialogPresenceStatus,
   type DialogRootContextValue,
   type LynxDialogInstance,
   type PresenceHandlerKey,
@@ -41,8 +40,19 @@ function usePresenceHandlers(presence: DialogPresence) {
   return member.handlers;
 }
 
-/** Status of the dialog passed to render-function children. */
-export interface DialogStatus extends DialogPresenceStatus {}
+/** 함수 children이 받는 Dialog 상태입니다. */
+export interface DialogStatus {
+  /** 열려 있는지 여부입니다. Root는 닫힘 전환이 끝날 때까지 `true`로 둡니다. */
+  open: boolean;
+  /** `open`의 반대 값입니다. */
+  closed: boolean;
+  /** 열림 전환 중인지 여부입니다. */
+  entering: boolean;
+  /** 닫힘 전환 중인지 여부입니다. */
+  leaving: boolean;
+  /** 열림 또는 닫힘 전환 중인지 여부입니다. */
+  animating: boolean;
+}
 
 interface StyledProps {
   className?: string;
@@ -55,44 +65,44 @@ interface StyledProps {
 
 export interface DialogRootProps {
   /**
-   * Content of the dialog. A function receives the status of the whole dialog, which stays `open`
-   * until every part has left.
+   * Dialog 내용입니다. 함수이면 Dialog 전체 상태를 받으며, 이 상태는 모든 부품의 닫힘 전환이 끝날
+   * 때까지 `open`입니다.
    */
   children?: React.ReactNode | ((status: DialogStatus) => React.ReactNode);
   /**
-   * Whether the dialog is open (controlled mode).
+   * Dialog가 열려 있는지 여부입니다(제어 모드).
    */
   open?: boolean;
   /**
-   * Whether the dialog is open by default (uncontrolled mode).
+   * 처음에 Dialog가 열려 있는지 여부입니다(비제어 모드).
    * @defaultValue false
    */
   defaultOpen?: boolean;
   /**
-   * Called once with the next open state when Trigger, CloseButton or Backdrop changes it. A request
-   * for the current state does not call it. The close reason is not provided.
+   * Trigger, CloseButton, Backdrop이 open 상태를 바꿀 때 다음 값으로 한 번 호출됩니다. 지금 상태와
+   * 같은 값을 요청하면 호출되지 않습니다. 닫힘 원인은 전달하지 않습니다.
    */
   onOpenChange?: (open: boolean) => void;
   /**
-   * Turns off `transition` on every part so that open and close finish without transition classes.
+   * 모든 부품의 `transition`을 꺼서 전환 class 없이 열림·닫힘을 마칩니다.
    * @defaultValue false
    */
   skipAnimation?: boolean;
   /**
-   * Keeps the Positioner and its parts mounted while closed. They carry `ui-closed` then.
+   * 닫혀 있는 동안에도 Positioner와 부품을 mount해 둡니다. 이때 부품은 `ui-closed`를 가집니다.
    * @defaultValue false
    */
   forceMount?: boolean;
   /**
-   * Called when the dialog has opened and the enter animations of Backdrop and Content ended.
+   * Dialog가 열리고 Backdrop과 Content의 열림 animation이 끝나면 호출됩니다.
    */
   onOpen?: () => void;
   /**
-   * Called when the dialog has closed and the exit animations of Backdrop and Content ended.
+   * Dialog가 닫히고 Backdrop과 Content의 닫힘 animation이 끝나면 호출됩니다.
    */
   onClose?: () => void;
   /**
-   * Accepted for compatibility. Logs nothing.
+   * 효과가 없습니다.
    */
   debugLog?: boolean;
 }
@@ -155,28 +165,28 @@ DialogRoot.displayName = "DialogRoot";
 // Trigger / CloseButton
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** Status passed to render-function children of Trigger and CloseButton. */
+/** Trigger와 CloseButton의 함수 children이 받는 상태입니다. */
 export interface DialogButtonStatus {
-  /** Whether the button is pressed and not disabled. */
+  /** 눌려 있고 tap이 막히지 않았는지 여부입니다. */
   active: boolean;
-  /** Whether the dialog is opening or closing, which blocks taps. */
+  /** Dialog가 열림·닫힘 전환 중이라 tap을 막는지 여부입니다. */
   busy: boolean;
-  /** Whether taps are blocked, by `busy` or by `disabled`. */
+  /** `busy`나 `disabled` 때문에 tap이 막혔는지 여부입니다. */
   disabled: boolean;
 }
 
 interface DialogButtonProps extends StyledProps {
   /**
-   * Content of the button. A function receives the press and busy status.
+   * 버튼 내용입니다. 함수이면 눌림·전환 상태를 받습니다.
    */
   children: React.ReactNode | ((status: DialogButtonStatus) => React.ReactNode);
   /**
-   * Blocks taps.
+   * tap을 막습니다.
    * @defaultValue false
    */
   disabled?: boolean;
   /**
-   * Adds `ui-entering`, `ui-leaving` and `ui-animating` to the class while the dialog opens or closes.
+   * Dialog가 열림·닫힘 전환 중일 때 class에 `ui-entering`, `ui-leaving`, `ui-animating`을 더합니다.
    */
   transition?: boolean;
 }
@@ -281,35 +291,35 @@ DialogCloseButton.displayName = "DialogCloseButton";
 
 export interface DialogPositionerProps extends StyledProps {
   /**
-   * Content of the layer. A function receives the status of Backdrop and Content, which is closed
-   * while they leave.
+   * 레이어 내용입니다. 함수이면 Backdrop과 Content의 상태를 받으며, 이 상태는 닫힘 전환 중에
+   * `closed`입니다.
    */
   children: React.ReactNode | ((status: DialogStatus) => React.ReactNode);
   /**
-   * Accepted for compatibility. Not forwarded.
+   * 효과가 없습니다. native 요소에 전달하지 않습니다.
    */
   id?: string;
   /**
-   * Adds `ui-entering`, `ui-leaving` and `ui-animating` to the class while the dialog opens or closes.
+   * Dialog가 열림·닫힘 전환 중일 때 class에 `ui-entering`, `ui-leaving`, `ui-animating`을 더합니다.
    */
   transition?: boolean;
   /**
-   * Accepted for compatibility. Logs nothing.
+   * 효과가 없습니다.
    */
   debugLog?: boolean;
   /**
-   * Native container name such as `"window"`. When set, the layer renders into a native
-   * `<overlay>` that can cover host UI outside the Lynx view. Otherwise it renders as a
-   * `position: fixed` `<view>` inside the Lynx view.
+   * `"window"` 같은 native container 이름입니다. 지정하면 Lynx view 밖의 host UI도 덮을 수 있는
+   * native `<overlay>`에 레이어를 렌더링합니다. 지정하지 않으면 Lynx view 안의 `position: fixed`
+   * `<view>`로 렌더링합니다.
    */
   container?: OverlayViewProps["container"];
   /**
-   * Display level among native overlays. Only applies when `container` is set.
+   * native overlay 사이의 표시 순서입니다. `container`를 지정했을 때만 적용됩니다.
    */
   overlayLevel?: OverlayViewProps["overlayLevel"];
   /**
-   * Native props spread onto the layer host, the same as `overlayViewProps` of lynx-ui `OverlayView`.
-   * They go to the `<overlay>` when `container` is set, and to the layer `<view>` otherwise.
+   * 레이어 host에 펼치는 native props입니다. lynx-ui `OverlayView`의 `overlayViewProps`와 같습니다.
+   * `container`를 지정하면 `<overlay>`에, 아니면 레이어 `<view>`에 붙습니다.
    */
   dialogViewProps?: OverlayProps | ViewProps;
 }
@@ -365,11 +375,11 @@ DialogPositioner.displayName = "DialogPositioner";
 interface DialogMemberProps extends StyledProps {
   children?: React.ReactNode;
   /**
-   * Accepted for compatibility. Has no effect.
+   * 효과가 없습니다.
    */
   delayed?: boolean;
   /**
-   * Adds `ui-entering`, `ui-leaving` and `ui-animating` to the class while the dialog opens or closes.
+   * Dialog가 열림·닫힘 전환 중일 때 class에 `ui-entering`, `ui-leaving`, `ui-animating`을 더합니다.
    */
   transition?: boolean;
 }
@@ -388,18 +398,18 @@ function useMemberClassName(
 
 export interface DialogBackdropProps extends DialogMemberProps {
   /**
-   * Whether a tap on the backdrop closes the dialog.
+   * Backdrop을 tap하면 Dialog를 닫을지 여부입니다.
    * @defaultValue true
    */
   clickToClose?: boolean;
   /**
-   * Called after a backdrop tap requests the close. It does not fire while `clickToClose` is `false`
-   * or while the dialog is opening or closing.
+   * Backdrop tap이 닫힘을 요청한 뒤 호출됩니다. `clickToClose`가 `false`이거나 Dialog가 열림·닫힘
+   * 전환 중이면 호출되지 않습니다.
    */
   onClick?: () => void;
   /**
-   * Native view props spread onto the backdrop.
-   * Presence handlers and `bindtap` are reserved for the dialog.
+   * Backdrop에 펼치는 native view props입니다.
+   * presence 이벤트 handler와 `bindtap`은 Dialog가 사용합니다.
    */
   dialogBackdropProps?: Omit<ViewProps, PresenceHandlerKey | "bindtap">;
 }
@@ -445,8 +455,8 @@ DialogBackdrop.displayName = "DialogBackdrop";
 
 export interface DialogContentProps extends DialogMemberProps {
   /**
-   * Native view props spread onto the content view.
-   * Presence handlers are reserved for the dialog.
+   * Content view에 펼치는 native view props입니다.
+   * presence 이벤트 handler는 Dialog가 사용합니다.
    */
   dialogContentProps?: Omit<ViewProps, PresenceHandlerKey>;
 }
