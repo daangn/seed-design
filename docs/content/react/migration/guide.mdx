@@ -18,56 +18,34 @@ Sprout에서 SEED로 넘어가기 위해서는 크게 아래와 같은 순서로
 
 ## SEED 설치
 
-SEED를 사용하기 위한 기반 작업들을 먼저 진행합니다.
-아래 작업들이 끝나면 SEED 사용이 가능합니다.
+SEED 설치는 프로젝트 환경에 맞는 Installation 문서를 따르세요. 번들러 플러그인을 쓸 수 있다면 플러그인으로 설치하세요.
 
-<Steps>
+<Cards>
+  <Card title="Vite" href="/react/getting-started/installation/vite">
+    Vite 프로젝트에 SEED를 설치합니다.
+  </Card>
+  <Card title="Rsbuild" href="/react/getting-started/installation/rsbuild">
+    Rsbuild 프로젝트에 SEED를 설치합니다.
+  </Card>
+  <Card title="Webpack" href="/react/getting-started/installation/webpack">
+    Webpack 프로젝트에 SEED를 설치합니다.
+  </Card>
+  <Card title="Manual" href="/react/getting-started/installation/manual">
+    번들러 플러그인을 쓸 수 없는 환경에 SEED를 설치합니다.
+  </Card>
+</Cards>
 
-<Step>
-### 의존성 설치
+아래는 Sprout에서 넘어올 때만 알아 둘 내용입니다.
 
-필요한 의존성들을 설치해요.
+### 패키지 대체
 
-```package-install
-@seed-design/react @seed-design/css
-```
-
-- `@seed-design/react`는 리액트 컴포넌트 라이브러리가 전부 포함되어 있습니다.
-  - 기존 `sprout` 패키지들을 대체합니다.
+- `@seed-design/react`는 기존 `sprout` 패키지들을 대체합니다.
   - 컴포넌트 마이그레이션 전까지는 기존 패키지들을 사용해주세요.
-- `@seed-design/css`는 스타일 관련된 모든 것이 포함되어 있습니다. (vars, theming, recipe, css, etc.)
-  - 기존 `@seed-design/stylesheet` 라이브러리를 대체합니다.
-  - 기존 `@seed-design/design-token` 라이브러리를 대체합니다.
+- `@seed-design/css`는 기존 `@seed-design/stylesheet`, `@seed-design/design-token` 패키지를 대체합니다.
   - 파운데이션 마이그레이션 전까지는 기존 패키지들을 사용해주세요.
+  - SEED 스타일시트는 Sprout `@seed-design/stylesheet` 패키지의 `global.css`와 함께 사용할 수 있습니다.
 
-</Step>
-
-{/* ----------------------------------------------------------------------- */}
-{/* ----------------------------------------------------------------------- */}
-
-<Step>
-### CSS import
-
-<Callout>
-Sprout `@seed-design/stylesheet` 패키지의 `global.css`와 상호운용이 가능합니다.
-</Callout>
-
-<Callout type="warn">
-번들러 플러그인([webpack](https://github.com/daangn/seed-design/tree/dev/packages/webpack-plugin), [vite](https://github.com/daangn/seed-design/tree/dev/packages/vite-plugin), [rsbuild](https://github.com/daangn/seed-design/tree/dev/packages/rsbuild-plugin))을 사용하는 경우에는 `all.css` 대신 `base.css`를 사용해주세요.
-</Callout>
-
-```ts title="index.tsx"
-import "@seed-design/css/all.css"; // [!code ++]
-```
-
-SEED 스타일시트 사용법은 [Installation의 css import](/react/getting-started/installation/manual#allcss-import하기) 설명을 참고해주세요.
-
-</Step>
-
-<Step>
-### Theme 적용
-
-#### 변경사항
+### 테마 속성 변경
 
 기존 Sprout에서 사용되던 data-attribute가 바뀌었습니다.
 
@@ -78,12 +56,7 @@ SEED 스타일시트 사용법은 [Installation의 css import](/react/getting-st
 <html data-seed data-seed-color-mode="system" data-seed-user-color-scheme="light" />
 ```
 
-- `data-seed`: SEED 전역 테마 적용 (SEED에서 그대로 유지)
-- `data-seed-color-mode`: SEED 테마 강제 적용
-  - `light-only`, `dark-only`, `system` 중 하나를 선택할 수 있습니다.
-- `data-seed-user-color-scheme`: 유저 기기의 설정
-  - `light`, `dark` 중 하나의 값을 가집니다.
-  - Sprout에서 `data-seed-scale-color` 속성을 사용하던 코드가 있다면 `data-seed-user-color-scheme` 속성으로 변경해주세요.
+Sprout에서 `data-seed-scale-color` 속성을 사용하던 코드가 있다면 `data-seed-user-color-scheme` 속성으로 변경해주세요. 이 속성들은 설치 과정에서 넣는 theming 스크립트가 설정합니다.
 
 <Card
   title="Theming"
@@ -92,108 +65,6 @@ SEED 스타일시트 사용법은 [Installation의 css import](/react/getting-st
 >
   테마 속성에 대한 자세한 설명과 활용 방법을 확인하세요.
 </Card>
-
-해당 속성들을 직접 적용하는 방법도 있지만 `플러그인 적용` 방식을 권장합니다.
-지원되지 않는 번들러를 사용하는 경우 직접 `스크립트 적용` 방식을 사용해서 적용해주세요.
-
-#### 플러그인 적용
-
-Vite, Rsbuild, Webpack 등의 번들러를 사용하는 프로젝트에서는 플러그인을 추가하면 바로 Theming을 적용할 수 있습니다.
-
-Vite 사용 시
-
-- [@seed-design/vite-plugin](https://github.com/daangn/seed-design/tree/dev/packages/vite-plugin)
-
-```package-install
-@seed-design/vite-plugin
-```
-
-Rsbuild 사용 시
-
-- [@seed-design/rsbuild-plugin](https://github.com/daangn/seed-design/tree/dev/packages/rsbuild-plugin)
-
-```package-install
-@seed-design/rsbuild-plugin
-```
-
-Webpack 사용 시
-
-- [@seed-design/webpack-plugin](https://github.com/daangn/seed-design/tree/dev/packages/webpack-plugin)
-
-```package-install
-@seed-design/webpack-plugin
-```
-
-#### 스크립트 적용
-
-`@seed-design/css/theming` 패키지에서 제공하는 `generateThemingScript` 함수를 사용해서 스크립트를 생성해요.
-
-```ts title="index.tsx"
-import { generateThemingScript } from "@seed-design/css/theming";
-```
-
-생성된 스크립트를 직접 적용해주세요.
-
-```html
-<script>
-  {generateThemingScript({ mode: "system | light-only | dark-only" })}
-</script>
-```
-
-혹은 직접 스크립트를 작성하실 수도 있습니다.
-
-<Accordions type="single">
-  <Accordion title="스크립트 적용">
-```html
-<html>
-  <head>
-    <script>
-      (function applyTheming(mode) {
-        try {
-          document.documentElement.dataset.seed = '';
-          document.documentElement.dataset.seedColorMode = mode;
-        } catch (e) {}
- 
-        try {
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
- 
-          if ('addEventListener' in prefersDark) {
-            prefersDark.addEventListener('change', apply);
-          } else if ('addListener' in prefersDark) {
-            prefersDark.addListener(apply);
-          }
- 
-          if (prefersDark.matches) {
-            document.documentElement.dataset.seedUserColorScheme = 'dark';
-          } else {
-            document.documentElement.dataset.seedUserColorScheme = 'light';
-          }
- 
-          function apply() {
-            document.documentElement.dataset.seedUserColorScheme = prefersDark.matches ? 'dark' : 'light';
-          }
-        } catch (e) {}
- 
-        try {
-          if (typeof window.AndroidFunction !== 'undefined') {
-            document.documentElement.dataset.seedPlatform = 'android';
-          } else if (typeof window.webkit !== 'undefined' && typeof window.webkit.messageHandlers !== 'undefined') {
-            document.documentElement.dataset.seedPlatform = 'ios';
-          } else {
-            document.documentElement.dataset.seedPlatform = 'ios';
-          }
-        } catch (e) {}
-      })('system');
-    </script>
-  </head>
-</html>
-```
-  </Accordion>
-</Accordions>
-
-</Step>
-
-</Steps>
 
 ## 파운데이션 마이그레이션
 
@@ -280,11 +151,11 @@ export const typography = Object.entries(typographyVars).reduce(
 
 ### Codemod
 
-기본적으로 마이그레이션은 [Codemod](/react/developer-tools/codemods/introduction)를 이용해 진행합니다.
+기본적으로 마이그레이션은 Codemod를 이용해 진행합니다.
 
-```package-install
-npx @seed-design/codemod@latest <transform> <target_path> <옵션>
-```
+<Card title="Codemod" icon={<IconTerminal />} href="/react/developer-tools/codemods/introduction">
+  Codemod 실행 방법과 옵션, 로그 파일을 확인합니다.
+</Card>
 
 - Codemod는 기본적으로 `color`와 `typography` transform을 분리해서 제공합니다.
 - 현재는 Tailwind CSS, Stitches 혹은 Emotion, Vanilla Extract CSS와 같은 CSS-in-JS 라이브러리에 대한 transform을 제공합니다.
