@@ -1059,6 +1059,7 @@
       "version": "1.0.1",
       "dependencies": {
         "@seed-design/headless-core": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.0",
       },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",

@@ -9,6 +9,7 @@ import {
 } from "@lynx-js/react";
 import type { MainThread } from "@lynx-js/types";
 import clsx from "clsx";
+import { progressPercent } from "@seed-design/headless-core" with { runtime: "shared" };
 import {
   progressCircle,
   progressCircleSeedTagSpec,
@@ -357,10 +358,7 @@ function DeterminateRange({
   function updateFromMainThread(value: number) {
     "main thread";
     cancelAnimation();
-    const normalized =
-      maxValue === minValue
-        ? 0
-        : Math.max(0, Math.min(1, (value - minValue) / (maxValue - minValue)));
+    const normalized = progressPercent({ value, minValue, maxValue }).percent / 100;
     prevProgressRef.current = normalized;
     applyProgress(normalized);
   }
