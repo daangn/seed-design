@@ -231,6 +231,17 @@ export {
 } from "./tooltip";
 
 export {
+  createSnackbarPrimitive,
+  type SnackbarItem,
+  type SnackbarPhase,
+  type SnackbarPrimitiveOptions,
+  type SnackbarPrimitiveState,
+  type SnackbarRegionSlotState,
+  type SnackbarRootSlotState,
+  type SnackbarStrategy,
+} from "./snackbar";
+
+export {
   dialogDismissPolicy,
   dialogPrimitive,
   type DialogContentSlotState,
