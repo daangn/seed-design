@@ -9,11 +9,14 @@ import {
   type DialogRootProps,
   DialogTitle,
   DialogTrigger,
+  type UseDialogContext,
   useDialogContext,
 } from "./index";
 
+type OnOpenChange = NonNullable<DialogRootProps["onOpenChange"]>;
+
 function renderDialog(props: Omit<DialogRootProps, "children">) {
-  let context!: ReturnType<typeof useDialogContext>;
+  let context!: UseDialogContext;
 
   function ReadContext() {
     context = useDialogContext();
@@ -39,7 +42,7 @@ const waitForLayer = () => act(() => new Promise((resolve) => setTimeout(resolve
 describe("useDialog (open state)", () => {
   it("reports public reasons with the event", async () => {
     const user = userEvent.setup();
-    const onOpenChange = mock(() => {});
+    const onOpenChange = mock<OnOpenChange>(() => {});
     const { getByText } = renderDialog({ onOpenChange });
 
     await user.click(getByText("Open"));
@@ -54,7 +57,7 @@ describe("useDialog (open state)", () => {
 
   it("keeps the dialog open on Escape while closeOnEscape is false", async () => {
     const user = userEvent.setup();
-    const onOpenChange = mock(() => {});
+    const onOpenChange = mock<OnOpenChange>(() => {});
     const { getByText, context } = renderDialog({
       defaultOpen: true,
       closeOnEscape: false,
@@ -75,7 +78,7 @@ describe("useDialog (open state)", () => {
   });
 
   it("rejects an outside close from the context while closeOnInteractOutside is false", () => {
-    const onOpenChange = mock(() => {});
+    const onOpenChange = mock<OnOpenChange>(() => {});
     const { context } = renderDialog({
       defaultOpen: true,
       closeOnInteractOutside: false,
