@@ -1,5 +1,30 @@
 # @seed-design/lynx-react
 
+## 1.7.1
+
+### Patch Changes
+
+- 14ff9c4: 닫힘 전환 중에 Popover(HelpBubble)를 빠르게 다시 열면 열린 상태인데 위치가 정해지지 않아 콘텐츠가 보이지 않던 문제를 고쳤습니다. 콘텐츠 크기 측정이 진행 중일 때 다시 렌더링되면 그 결과가 버려지고 다시 측정하지 않았습니다. 이제 크기가 정해질 때까지 frame마다 다시 측정합니다.
+- 42e719e: `Popover`와 `HelpBubble`이 열려 있는 동안 화면이 멈춰 있어도 매 frame 위치를 다시 측정하던 문제를 고칩니다. 위치가 연속으로 같게 측정되면 추적을 멈추고, 페이지를 터치하거나 기준 요소·콘텐츠의 layout이 바뀌거나 `requestPositionUpdate`를 호출하면 다시 추적합니다. 터치하는 동안과 터치가 끝난 뒤의 관성 스크롤은 계속 따라갑니다.
+  
+  - 스크롤·터치 없이 기준 요소를 옮기는 애니메이션이나 프로그램 스크롤 뒤에는 `usePopoverContext().requestPositionUpdate()`를 호출하세요.
+  - `container` 없이 연 `Popover`·`HelpBubble`이 Lynx view가 화면 원점에서 시작하지 않는 host(내비게이션 바 아래에 Lynx view를 두는 화면, 창 안에 Lynx view를 그리는 데스크톱 host 등)에서 Lynx view의 위치만큼 어긋나거나 화면 밖에 그려지던 문제를 고칩니다.
+- 063eac5: SegmentedControl이 scroll-view 안에 있을 때 항목 라벨이 스크롤을 따라가지 않던 문제를 수정합니다.
+- 839058a: `container`를 지정한 Select를 Android 뒤로 가기로 닫은 뒤 다시 열면 Trigger만 열린 상태가 되고 목록이 보이지 않던 문제를 고쳤습니다. 뒤로 가기는 native overlay를 직접 닫고, 같은 overlay는 다시 보이게 해도 나타나지 않습니다. 그래서 뒤로 가기로 닫히면 exit transition 없이 바로 닫고, 다음에 열 때는 overlay를 새로 만듭니다.
+- e4fcae6: `container`를 지정한 Dialog·Alert Dialog·Bottom Sheet·Menu Sheet를 Android 뒤로 가기로 닫은 뒤 다시 열 수 없던 문제를 고쳤습니다. 뒤로 가기는 native overlay를 직접 닫는데, 컴포넌트는 열린 상태로 남아 있었습니다.
+  
+  이제 뒤로 가기로 overlay가 닫히면 컴포넌트도 닫히고 `onOpenChange(false)`가 호출됩니다. Backdrop의 `clickToClose`가 `false`여도(Alert Dialog 기본값) 닫힙니다. native가 overlay를 이미 닫았기 때문이며, React 버전에서 Escape 키로 닫히는 것과 같습니다. Bottom Sheet·Menu Sheet의 `onOpenChange` reason은 새 값 `"dismiss"`입니다. reason을 직접 나열한 타입(`"trigger" | "closeButton" | "interactOutside" | "drag"`)을 쓰고 있다면 `BottomSheetOpenChangeReason`이나 `MenuSheetOpenChangeReason`으로 바꾸세요. `forceMount`로 overlay를 남겨 두는 경우에는 다음에 열 때 보이도록 overlay를 새로 만듭니다.
+- Updated dependencies [14ff9c4]
+- Updated dependencies [42e719e]
+- Updated dependencies [063eac5]
+- Updated dependencies [839058a]
+- Updated dependencies [e4fcae6]
+  - @seed-design/lynx-react-popover@1.1.4
+  - @seed-design/lynx-css@1.7.1
+  - @seed-design/lynx-react-select@1.2.1
+  - @seed-design/lynx-react-dialog@1.0.2
+  - @seed-design/lynx-react-bottom-sheet@1.3.2
+
 ## 1.7.0
 
 ### Minor Changes
