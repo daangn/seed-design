@@ -28,13 +28,34 @@ describe("wheelPickerPrimitive", () => {
     expect(onValueChange.mock.calls).toEqual([["c", { stepDelta: -1 }]]);
   });
 
-  it.each([{ disabled: true }, { readOnly: true }])("rejects a settle while %o", (lock) => {
-    const onValueChange = mock(() => {});
-    const instance = wheelPickerPrimitive.create({ items, onValueChange, ...lock });
+  it("reports a passed item with its value", () => {
+    const onIndexChange = mock((_index: number, _value: string) => {});
+    const instance = wheelPickerPrimitive.create({ items, onIndexChange });
 
-    expect(instance.api.settle(1, { stepDelta: 1 })).toBe(false);
-    expect(onValueChange).not.toHaveBeenCalled();
+    expect(instance.api.pass(3)).toBe(false);
+    expect(instance.api.pass(1)).toBe(true);
+    expect(onIndexChange.mock.calls).toEqual([[1, "b"]]);
   });
+
+  it.each([{ disabled: true }, { readOnly: true }])(
+    "rejects settles and passes while %o",
+    (lock) => {
+      const onValueChange = mock(() => {});
+      const onIndexChange = mock(() => {});
+
+      const instance = wheelPickerPrimitive.create({
+        items,
+        onValueChange,
+        onIndexChange,
+        ...lock,
+      });
+
+      expect(instance.api.settle(1, { stepDelta: 1 })).toBe(false);
+      expect(instance.api.pass(1)).toBe(false);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onIndexChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("marks a column without items disabled", () => {
     const instance = wheelPickerPrimitive.create({ items: [] });

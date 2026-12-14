@@ -20,6 +20,8 @@ export interface WheelPickerPrimitiveOptions {
   /** Falls back to the first item when it is not one of `items`. */
   defaultValue?: string;
   onValueChange?: (value: string, details: WheelPickerValueChangeDetails) => void;
+  /** Each item that passes the center during user input, before the column settles. */
+  onIndexChange?: (index: number, value: string) => void;
   disabled?: boolean;
   readOnly?: boolean;
 }
@@ -36,6 +38,11 @@ export interface WheelPickerColumnSlotState {
   /** `true` while `disabled` or without items. */
   disabled: boolean;
   readOnly: boolean;
+}
+
+/** A disabled or read-only column takes no user input: no settle and no passed items. */
+function isLocked({ disabled, readOnly }: WheelPickerPrimitiveOptions) {
+  return (disabled ?? false) || (readOnly ?? false);
 }
 
 function indexOf(items: readonly WheelPickerItem[], value: string | undefined) {
@@ -67,7 +74,7 @@ export function getWheelPickerValueText(
 
 /**
  * Value of one wheel picker column. Scrolling stays platform input handling: a locked column may
- * still move visually, but `settle` rejects the value.
+ * still move visually, but `settle` rejects the value and `pass` reports nothing.
  * @internal
  */
 export const wheelPickerPrimitive = /*#__PURE__*/ (() =>
@@ -85,11 +92,22 @@ export const wheelPickerPrimitive = /*#__PURE__*/ (() =>
          * `readOnly`, for an index outside `items`, or when the item is already the value.
          */
         settle: (index: number, details: WheelPickerValueChangeDetails) => {
-          const { items, disabled, readOnly } = options();
-          const item = items[index];
-          if (disabled || readOnly || item === undefined) return false;
-          if (index === indexOf(items, value.get())) return false;
+          const current = options();
+          const item = current.items[index];
+          if (isLocked(current) || item === undefined) return false;
+          if (index === indexOf(current.items, value.get())) return false;
           return value.select(item.value, details);
+        },
+        /**
+         * User input path: the item at `index` passed the center. Reports it through
+         * `onIndexChange` unless the column is locked or the index is outside `items`.
+         */
+        pass: (index: number) => {
+          const current = options();
+          const item = current.items[index];
+          if (isLocked(current) || item === undefined) return false;
+          current.onIndexChange?.(index, item.value);
+          return true;
         },
       }),
       slots: {
