@@ -106,6 +106,41 @@ describe("Dialog", () => {
     expect(opened.query(".content")).not.toBeNull();
   });
 
+  it("does not report a request for the current open state", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderDialog({ defaultOpen: true, onOpenChange });
+    flushPresence();
+
+    dialog.trigger();
+    flushPresence();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dialog.query(".content")).not.toBeNull();
+  });
+
+  it("keeps the dialog open on a Backdrop tap without clickToClose", () => {
+    const onOpenChange = rs.fn();
+    const onClick = rs.fn();
+    const view = render(
+      <Dialog.Root defaultOpen onOpenChange={onOpenChange}>
+        <Dialog.Positioner>
+          <Dialog.Backdrop className="backdrop" clickToClose={false} onClick={onClick} />
+          <Dialog.Content className="content" />
+        </Dialog.Positioner>
+      </Dialog.Root>,
+    );
+    flushPresence();
+
+    const backdrop = view.container.querySelector(".backdrop");
+    if (!backdrop) throw new Error("Expected backdrop to be rendered.");
+    fireEvent.tap(backdrop);
+    flushPresence();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(view.container.querySelector(".content")).not.toBeNull();
+  });
+
   it("fills the native overlay with the layer view only in container mode", () => {
     const view = render(
       <Dialog.Root defaultOpen>

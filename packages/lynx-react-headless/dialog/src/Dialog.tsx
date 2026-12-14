@@ -14,7 +14,11 @@ import {
   type DialogViewProps as LynxDialogViewProps,
 } from "@lynx-js/lynx-ui-dialog";
 import type { IntrinsicElements } from "@lynx-js/types";
+import { dialogDismissPolicy, dialogPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import { DialogProvider, useDialogContext } from "./useDialogContext.js";
+
+const dialogParts = /*#__PURE__*/ (() => createLynxParts(dialogPrimitive, {}))();
 
 type ViewProps = IntrinsicElements["view"];
 type TextProps = IntrinsicElements["text"];
@@ -68,18 +72,16 @@ export interface DialogRootProps extends Omit<
 > {
   /**
    * Whether the dialog is open (controlled mode).
-   * Internally mapped to `show` of `@lynx-js/lynx-ui-dialog`.
    */
   open?: boolean;
   /**
    * Whether the dialog is open by default (uncontrolled mode).
-   * Internally mapped to `defaultShow`.
    * @defaultValue false
    */
   defaultOpen?: boolean;
   /**
-   * Called once with the next open state when Trigger, CloseButton or Backdrop requests a change.
-   * Internally mapped to `onShowChange`. The close reason is not provided.
+   * Called once with the next open state when Trigger, CloseButton or Backdrop changes it. A request
+   * for the current state does not call it. The close reason is not provided.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -92,24 +94,37 @@ export interface DialogRootProps extends Omit<
 /**
  * @platform Lynx
  *
- * `@lynx-js/lynx-ui-dialog`의 `DialogRoot`에 open 상태 이름과 `skipAnimation`을 연결합니다.
- * ref, focus 관리, Escape 닫힘, `asChild`, 닫힘 원인은 제공하지 않습니다.
+ * open 상태를 `@seed-design/headless-core`의 `dialogPrimitive`에 두고, `@lynx-js/lynx-ui-dialog`의
+ * `DialogRoot`를 controlled로 연결합니다. ref, focus 관리, Escape 닫힘, `asChild`, 닫힘 원인은 제공하지 않습니다.
  */
 export function DialogRoot(props: DialogRootProps): React.ReactElement {
   const { open, defaultOpen, onOpenChange, skipAnimation = false, children, ...rootProps } = props;
+  const { api, state } = dialogParts.useRoot({
+    open,
+    defaultOpen,
+    onOpenChange: onOpenChange && ((nextOpen) => onOpenChange(nextOpen)),
+  });
   const context = React.useMemo(() => ({ skipAnimation }), [skipAnimation]);
+  // Kept as the same element across open changes so the Provider does not re-render with the Root.
+  const content = React.useMemo(
+    () =>
+      typeof children === "function" ? (
+        (status: Parameters<typeof children>[0]) => (
+          <DialogProvider value={context}>{children(status)}</DialogProvider>
+        )
+      ) : (
+        <DialogProvider value={context}>{children}</DialogProvider>
+      ),
+    [context, children],
+  );
 
   return (
-    <DialogProvider value={context}>
-      <LynxDialogRoot
-        {...rootProps}
-        show={open}
-        defaultShow={defaultOpen}
-        onShowChange={onOpenChange}
-      >
-        {children}
-      </LynxDialogRoot>
-    </DialogProvider>
+    // lynx-ui reports Trigger, CloseButton, and Backdrop requests alike without a reason, so they
+    // reach the primitive as reason-less changes. A Backdrop judges its tap by the outside-press
+    // rule before lynx-ui requests the close.
+    <LynxDialogRoot {...rootProps} show={state.open} onShowChange={api.setOpen}>
+      {content}
+    </LynxDialogRoot>
   );
 }
 DialogRoot.displayName = "DialogRoot";
@@ -203,11 +218,13 @@ export interface DialogBackdropProps extends Omit<LynxDialogBackdropProps, "dial
  * lynx-ui `DialogBackdrop`입니다. `clickToClose`(기본 `true`)이면 tap으로 Dialog를 닫습니다.
  */
 export function DialogBackdrop(props: DialogBackdropProps): React.ReactElement {
-  const { transition, dialogBackdropProps, ...backdropProps } = props;
+  const { transition, clickToClose, dialogBackdropProps, ...backdropProps } = props;
 
   return (
     <LynxDialogBackdrop
       {...backdropProps}
+      // A Backdrop tap is the only outside press in Lynx, so `clickToClose` is its `closeOnInteractOutside`.
+      clickToClose={dialogDismissPolicy["outside-press"]({ closeOnInteractOutside: clickToClose })}
       transition={useResolvedTransition(transition)}
       dialogBackdropProps={omitReservedHandlers(dialogBackdropProps, BACKDROP_HANDLER_KEYS)}
     />
