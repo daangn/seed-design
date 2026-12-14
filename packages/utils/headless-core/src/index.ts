@@ -100,7 +100,6 @@ export {
 export {
   digitsOnly,
   normalizeBirthDate,
-  planDistribution,
   shouldClampMaskedCaret,
   type DistributionPlan,
   type MaskedSelectionCheck,
@@ -309,9 +308,6 @@ export {
 export {
   createFileUploadPrimitive,
   fileUploadPrimitive,
-  getFileAcceptType,
-  matchesAccept,
-  validateFiles,
   type FileAcceptType,
   type FileLike,
   type FileUploadEntry,
@@ -321,7 +317,6 @@ export {
   type FileUploadRejection,
   type FileUploadRootSlotState,
   type FileValidationOptions,
-  type FileValidationResult,
 } from "./fileUpload";
 
 export {
@@ -360,19 +355,10 @@ export {
 } from "./behaviors";
 
 export {
-  createSliderDrag,
   getStickyLabelOffset,
   getThumbInBoundsOffset,
-  nearestSliderValueIndex,
-  normalizeSliderValues,
-  setSliderValueAt,
   sliderPercent,
   sliderPrimitive,
-  sliderValueAtRatio,
-  snapSliderValue,
-  stepSliderValue,
-  type SliderDrag,
-  type SliderDragContext,
   type SliderMarkSlotState,
   type SliderPrimitiveOptions,
   type SliderPrimitiveState,
