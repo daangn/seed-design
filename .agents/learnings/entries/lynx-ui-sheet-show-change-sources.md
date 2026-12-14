@@ -1,6 +1,6 @@
 ---
 id: lynx-ui-sheet-show-change-sources
-description: "`@seed-design/lynx-react-bottom-sheet` 내부 엔진(`src/engine/`, lynx-ui-sheet 3.133.1에서 가져옴) 기반 Lynx BottomSheet·MenuSheet의 `onOpenChange`에 reason을 붙이거나, ref 호출·controlled `open`·Backdrop 탭을 사용자 동작과 구분해야 하거나, 닫은 뒤 `onOpenChange(false)`가 한 번 더 오거나 이전 동작의 reason이 다음 drag에 섞일 때 읽는다. 엔진이 모든 열림 변경을 하나의 `onShowChange`로 보내는 경로와 호출 시점, reason을 남기고 지우는 기준, ref 변경을 알리지 않는 방법을 다룬다. lynx-ui-dialog 기반 Dialog·AlertDialog나 presence 테스트 frame 문제에는 적용하지 않는다."
+description: "`@seed-design/lynx-react-bottom-sheet` 내부 엔진(`src/engine/`, lynx-ui-sheet 3.133.1에서 가져옴) 기반 Lynx BottomSheet·MenuSheet의 `onOpenChange`에 reason을 붙이거나, ref 호출·controlled `open`·Backdrop 탭을 사용자 동작과 구분해야 하거나, 닫은 뒤 `onOpenChange(false)`가 한 번 더 오거나 이전 동작의 reason이 다음 drag에 섞일 때 읽는다. 엔진이 모든 열림 변경을 하나의 `onShowChange`로 보내는 경로와 호출 시점, reason을 남기고 지우는 기준, ref 변경을 알리지 않는 방법을 다룬다. Lynx Dialog·AlertDialog나 presence 테스트 frame 문제에는 적용하지 않는다."
 scope: ["packages/lynx-react-headless/**", "packages/lynx-react/src/components/**"]
 status: active
 related: ["lynx-headless-tree-parity"]
@@ -24,11 +24,11 @@ verified_at: "2026-10-01"
 ## 발생 근거와 적용 조건
 
 - 근거 소스: `packages/lynx-react-headless/bottom-sheet/src/engine/`의 `SheetRoot/index.tsx`(`handleShowChange`, imperative handle), `SheetContent/index.tsx`(`handleBeforeDismiss`, `handleResurrected`), `hooks/useSheetPresence.ts`(`Leaving` 전이), `SheetBackdrop/index.tsx`(`handleClick`). 기록 당시에는 원본인 `@lynx-js/lynx-ui-sheet` 3.133.1의 같은 파일을 읽었고, 내부 엔진은 #2494에서 이 소스를 가져왔다.
-- DES-2634 이전 SwipeableMenuSheet는 reason을 ref에 남겨 두고 다음 `onShowChange`에서 소비했다. lynx-ui-sheet처럼 값이 같으면 알리지 않는 mock 엔진으로 재현했을 때, 열린 상태에서 Trigger를 탭한 뒤 drag로 닫으면 `"trigger"`가 보고됐다. ref의 `open()`·`close()`는 `"drag"`로 보고됐다.
+- MenuSheet reason 분리 이전 SwipeableMenuSheet는 reason을 ref에 남겨 두고 다음 `onShowChange`에서 소비했다. lynx-ui-sheet처럼 값이 같으면 알리지 않는 mock 엔진으로 재현했을 때, 열린 상태에서 Trigger를 탭한 뒤 drag로 닫으면 `"trigger"`가 보고됐다. ref의 `open()`·`close()`는 `"drag"`로 보고됐다.
 - 수정 뒤 headless `BottomSheet.test.tsx`가 위 경우와 ref 닫힘 뒤의 `Leaving` 알림을 확인한다. iOS 시뮬레이터 PlayLynx(SDK 1.4.0) production bundle에서도 확인했다. `lynx/menu-sheet/open-change-reason`의 Item 탭·닫기 버튼·Backdrop·drag reason, `lynx/bottom-sheet/controlled`의 Backdrop·drag 닫힘과 재열림, `lynx/bottom-sheet/snap-points`의 비제어 ref `snapTo`·`close`가 변경 전 bundle과 같았다.
 - 적용 조건: 내부 엔진의 `onShowChange`에 원인 인자가 없을 때. 이제 엔진을 SEED가 소유하므로, 엔진에 원인을 넘기도록 바꾸면 이 우회를 다시 검토한다.
 
 ## 변경 이력
 
-- 2026-10-01: DES-2634 MenuSheet reason 분리에서 기록했다.
+- 2026-10-01: MenuSheet reason 분리에서 기록했다.
 - 2026-10-22: Lynx 1.0 dev 병합 후 브랜치 전제·낡은 참조를 정리했다. 실행 재검증은 하지 않았다. #2494의 엔진 내부화에 맞춰 제목·description·근거 소스·적용 조건의 엔진 출처를 고쳤다.
