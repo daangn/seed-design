@@ -102,6 +102,11 @@ const segmentedControl = defineSlotRecipe({
         color: itemVars.base.disabled.label.color,
       },
 
+      // `--segment-count` is 0 until mount, so the root's min-width can't hold the items yet
+      "[data-ssr] > &": {
+        minWidth: itemVars.base.enabled.root.minWidth,
+      },
+
       // stands in for the indicator, which stays hidden until the selected segment is located after mount
       [`[data-ssr] > ${pseudo(checked)}`]: {
         backgroundColor: indicatorVars.base.enabled.root.color,
