@@ -1,6 +1,10 @@
 import { ariaAttr, buttonProps, dataAttr, elementProps, inputProps } from "@seed-design/dom-utils";
-import { assertQuantityPickerOptions, quantityPickerPrimitive } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import {
+  assertQuantityPickerOptions,
+  quantityPickerPrimitive,
+  type QuantityPickerRootSlotState,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useMemo, type ReactNode } from "react";
 
 export type QuantityPickerLoading =
@@ -13,6 +17,90 @@ export type QuantityPickerLoading =
 export type QuantityPickerGetValueText = (valueText: string, value: number | string) => ReactNode;
 
 const defaultGetValueText: QuantityPickerGetValueText = (valueText) => valueText;
+
+const stateAttrs = (state: QuantityPickerRootSlotState) =>
+  elementProps({
+    "data-disabled": dataAttr(state.disabled),
+    "data-invalid": dataAttr(state.invalid),
+    "data-loading": dataAttr(state.decrementLoading || state.incrementLoading),
+    "data-max": dataAttr(state.isAtMax),
+    "data-min": dataAttr(state.isAtMin),
+    "data-readonly": dataAttr(state.readOnly),
+  });
+
+// Every part reads the root slot: the button slots lack the shared state attributes.
+const quantityPickerParts = /*#__PURE__*/ (() =>
+  createReactParts(quantityPickerPrimitive, {
+    root: {
+      attrs: (state) =>
+        elementProps({
+          ...stateAttrs(state),
+          role: "group",
+          "aria-disabled": ariaAttr(state.disabled),
+        }),
+    },
+    decrementButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        buttonProps({
+          ...stateAttrs(state),
+          type: "button",
+          // Keep readOnly buttons focusable: native `disabled` excludes readOnly while
+          // `aria-disabled` includes it.
+          disabled: state.disabled || (!state.isRemoveButton && state.isAtMin),
+          "aria-busy": ariaAttr(state.decrementLoading),
+          "aria-disabled": ariaAttr(state.decrementDisabled || state.decrementLoading),
+          "data-disabled": dataAttr(state.decrementDisabled),
+          "data-loading": dataAttr(state.decrementLoading),
+          "data-remove": dataAttr(state.isRemoveButton),
+          onClick(event) {
+            if (event.defaultPrevented) return;
+            api.decrement();
+          },
+        }),
+    },
+    incrementButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        buttonProps({
+          ...stateAttrs(state),
+          type: "button",
+          disabled: state.disabled || state.isAtMax,
+          "aria-busy": ariaAttr(state.incrementLoading),
+          "aria-disabled": ariaAttr(state.incrementDisabled || state.incrementLoading),
+          "data-disabled": dataAttr(state.incrementDisabled),
+          "data-loading": dataAttr(state.incrementLoading),
+          onClick(event) {
+            if (event.defaultPrevented) return;
+            api.increment();
+          },
+        }),
+    },
+    decrementIcon: {
+      slot: "root",
+      attrs: (state) => ({ "data-disabled": dataAttr(state.decrementDisabled) }),
+    },
+    incrementIcon: {
+      slot: "root",
+      attrs: (state) => ({ "data-disabled": dataAttr(state.incrementDisabled) }),
+    },
+    valueDisplay: {
+      slot: "root",
+      attrs: (state) =>
+        elementProps({ ...stateAttrs(state), "aria-atomic": "true", "aria-live": "polite" }),
+    },
+    hiddenInput: {
+      slot: "root",
+      attrs: (state) =>
+        inputProps({
+          ...stateAttrs(state),
+          type: "hidden",
+          value: String(state.value),
+          disabled: state.disabled,
+          readOnly: state.readOnly,
+        }),
+    },
+  }))();
 
 interface UseQuantityPickerBaseProps {
   /** Current quantity when controlled. */
@@ -110,6 +198,7 @@ export function useQuantityPicker(props: UseQuantityPickerProps) {
     max,
     step,
     disabled,
+    invalid,
     readOnly,
     loading,
     removable,
@@ -117,7 +206,9 @@ export function useQuantityPicker(props: UseQuantityPickerProps) {
   };
 
   assertQuantityPickerOptions(options);
-  const { state, api } = usePrimitive(quantityPickerPrimitive, options);
+  const root = quantityPickerParts.useRoot(options);
+  const { api } = root;
+  const rootPart = quantityPickerParts.getPart("root", root);
 
   const {
     value,
@@ -128,7 +219,7 @@ export function useQuantityPicker(props: UseQuantityPickerProps) {
     incrementDisabled,
     decrementLoading,
     incrementLoading,
-  } = quantityPickerPrimitive.definition.slots.root(state, options);
+  } = rootPart.state;
 
   const { increment, decrement, remove } = useMemo(
     () => ({
@@ -145,20 +236,8 @@ export function useQuantityPicker(props: UseQuantityPickerProps) {
     [api],
   );
 
-  // Keep readOnly buttons focusable: native `disabled` excludes readOnly while `aria-disabled` includes it.
-  const decrementNativeDisabled = disabled || (!isRemoveButton && isAtMin);
-  const incrementNativeDisabled = disabled || isAtMax;
-  const decrementBlocked = decrementDisabled || decrementLoading;
-  const incrementBlocked = incrementDisabled || incrementLoading;
-
-  const stateProps = elementProps({
-    "data-disabled": dataAttr(disabled),
-    "data-invalid": dataAttr(invalid),
-    "data-loading": dataAttr(decrementLoading || incrementLoading),
-    "data-max": dataAttr(isAtMax),
-    "data-min": dataAttr(isAtMin),
-    "data-readonly": dataAttr(readOnly),
-  });
+  const decrementButtonProps = quantityPickerParts.getPart("decrementButton", root)
+    .props as ReturnType<typeof buttonProps>;
 
   return {
     value,
@@ -181,61 +260,29 @@ export function useQuantityPicker(props: UseQuantityPickerProps) {
     increment,
     decrement,
     remove,
-    stateProps,
+    stateProps: stateAttrs(rootPart.state),
     getValueText,
 
-    rootProps: elementProps({
-      ...stateProps,
-      role: "group",
-      dir,
-      "aria-disabled": ariaAttr(disabled),
-    }),
+    rootProps: elementProps({ ...rootPart.props, dir }),
     decrementButtonProps: buttonProps({
-      ...stateProps,
-      type: "button",
-      disabled: decrementNativeDisabled,
-      "aria-busy": ariaAttr(decrementLoading),
-      "aria-disabled": ariaAttr(decrementBlocked),
+      ...decrementButtonProps,
       "aria-label": isRemoveButton ? removeAriaLabel : undefined,
-      "data-disabled": dataAttr(decrementDisabled),
-      "data-loading": dataAttr(decrementLoading),
-      "data-remove": dataAttr(isRemoveButton),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        decrement();
-      },
     }),
-    incrementButtonProps: buttonProps({
-      ...stateProps,
-      type: "button",
-      disabled: incrementNativeDisabled,
-      "aria-busy": ariaAttr(incrementLoading),
-      "aria-disabled": ariaAttr(incrementBlocked),
-      "data-disabled": dataAttr(incrementDisabled),
-      "data-loading": dataAttr(incrementLoading),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        increment();
-      },
-    }),
-    decrementIconProps: {
-      "data-disabled": dataAttr(decrementDisabled),
+    incrementButtonProps: quantityPickerParts.getPart("incrementButton", root).props as ReturnType<
+      typeof buttonProps
+    >,
+    decrementIconProps: quantityPickerParts.getPart("decrementIcon", root).props as {
+      "data-disabled": "" | undefined;
     },
-    incrementIconProps: {
-      "data-disabled": dataAttr(incrementDisabled),
+    incrementIconProps: quantityPickerParts.getPart("incrementIcon", root).props as {
+      "data-disabled": "" | undefined;
     },
     valueDisplayProps: elementProps({
-      ...stateProps,
-      "aria-atomic": "true",
-      "aria-live": "polite",
+      ...quantityPickerParts.getPart("valueDisplay", root).props,
       children: getValueText(String(value), value),
     }),
-    hiddenInputProps: inputProps({
-      ...stateProps,
-      type: "hidden",
-      value: String(value),
-      disabled,
-      readOnly,
-    }),
+    hiddenInputProps: quantityPickerParts.getPart("hiddenInput", root).props as ReturnType<
+      typeof inputProps
+    >,
   };
 }

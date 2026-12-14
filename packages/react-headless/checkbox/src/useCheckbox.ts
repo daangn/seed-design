@@ -15,10 +15,35 @@ import {
   visuallyHidden,
 } from "@seed-design/dom-utils";
 import { useSupports } from "@seed-design/react-supports";
-import { checkboxPrimitive } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { checkboxPrimitive, type CheckboxSlotState } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 
 type SetStateFn<T> = Dispatch<SetStateAction<T>>;
+
+const stateAttrs = (state: CheckboxSlotState) => ({
+  "data-checked": dataAttr(state.checked),
+  "data-indeterminate": dataAttr(state.indeterminate),
+  "data-disabled": dataAttr(state.disabled),
+  "data-invalid": dataAttr(state.invalid),
+  "data-required": dataAttr(state.required),
+});
+
+const checkboxParts = /*#__PURE__*/ (() =>
+  createReactParts(checkboxPrimitive, {
+    root: { attrs: stateAttrs },
+    control: { attrs: (state) => ({ ...stateAttrs(state), "aria-hidden": true }) },
+    hiddenInput: {
+      slot: "control",
+      attrs: (state) => ({
+        type: "checkbox",
+        role: "checkbox",
+        disabled: state.disabled,
+        required: state.required,
+        style: visuallyHidden,
+        ...stateAttrs(state),
+      }),
+    },
+  }))();
 
 interface UseCheckboxStateProps {
   checked?: boolean;
@@ -30,16 +55,20 @@ interface UseCheckboxStateProps {
   indeterminate?: boolean;
 }
 
-function useCheckboxState(props: UseCheckboxStateProps & { disabled?: boolean }) {
-  const { state, api, instance } = usePrimitive(checkboxPrimitive, {
+function useCheckboxState(props: UseCheckboxProps) {
+  const root = checkboxParts.useRoot({
     checked: props.checked,
     defaultChecked: props.defaultChecked,
     onCheckedChange: props.onCheckedChange,
     indeterminate: props.indeterminate,
     disabled: props.disabled,
+    invalid: props.invalid,
+    required: props.required,
   });
 
-  const isChecked = state.checked;
+  const { api, instance } = root;
+
+  const isChecked = root.state.checked;
 
   const setIsChecked = useCallback<SetStateFn<boolean>>(
     (next) => {
@@ -72,6 +101,7 @@ function useCheckboxState(props: UseCheckboxStateProps & { disabled?: boolean })
   }, [props.indeterminate]);
 
   return {
+    root,
     refs: { input: inputRef },
     isIndeterminate: props.indeterminate ?? false,
     isChecked,
@@ -100,6 +130,7 @@ export type UseCheckboxReturn = ReturnType<typeof useCheckbox>;
 
 export function useCheckbox(props: UseCheckboxProps) {
   const {
+    root,
     refs,
     isIndeterminate,
     setIsChecked,
@@ -116,16 +147,16 @@ export function useCheckbox(props: UseCheckboxProps) {
 
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
-  const stateProps = elementProps({
-    "data-checked": dataAttr(isChecked),
-    "data-indeterminate": dataAttr(isIndeterminate),
+  const interactionAttrs = {
     "data-hover": dataAttr(isHovered),
     "data-active": dataAttr(isActive),
     "data-focus": dataAttr(isFocused),
     "data-focus-visible": dataAttr(isFocusVisible),
-    "data-disabled": dataAttr(props.disabled),
-    "data-invalid": dataAttr(props.invalid),
-    "data-required": dataAttr(props.required),
+  };
+
+  const stateProps = elementProps({
+    ...checkboxParts.getPart("root", root).props,
+    ...interactionAttrs,
   });
 
   const isControlled = props.checked != null;
@@ -159,20 +190,17 @@ export function useCheckbox(props: UseCheckboxProps) {
     }),
 
     controlProps: elementProps({
-      ...stateProps,
-      "aria-hidden": true,
+      ...checkboxParts.getPart("control", root).props,
+      ...interactionAttrs,
     }),
 
     hiddenInputProps: inputProps({
-      type: "checkbox",
-      role: "checkbox",
+      ...checkboxParts.getPart("hiddenInput", root).props,
       checked: isControlled ? isChecked : undefined,
       defaultChecked: !isControlled ? isChecked : undefined,
-      disabled: props.disabled,
-      required: props.required,
+      // The slot normalizes `invalid` to a boolean, but `invalid={false}` renders `aria-invalid="false"`.
       "aria-invalid": props.invalid,
-      style: visuallyHidden,
-      ...stateProps,
+      ...interactionAttrs,
       onChange(event) {
         setIsChecked(event.currentTarget.checked);
 

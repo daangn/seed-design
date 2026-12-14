@@ -1,8 +1,15 @@
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { accordionPrimitive, selectedKeys } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { accordionPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useId, useMemo } from "react";
 import * as dom from "./dom";
+
+const accordionParts = /*#__PURE__*/ (() =>
+  createReactParts(accordionPrimitive, {
+    root: {
+      attrs: ({ disabled }) => ({ "data-disabled": dataAttr(disabled) }),
+    },
+  }))();
 
 export interface UseAccordionProps {
   values?: string[];
@@ -20,7 +27,7 @@ export function useAccordion(props: UseAccordionProps) {
   const disabled = props.disabled ?? false;
   const rootId = dom.getRootId(accordionId);
 
-  const { state, api } = usePrimitive(accordionPrimitive, {
+  const root = accordionParts.useRoot({
     values: props.values,
     defaultValues: props.defaultValues,
     onValuesChange: props.onValuesChange,
@@ -28,7 +35,17 @@ export function useAccordion(props: UseAccordionProps) {
     multiple: isMultiple,
   });
 
-  const values = useMemo(() => selectedKeys(state.values, isMultiple), [isMultiple, state.values]);
+  const { api, state } = root;
+
+  // The root slot reads no options besides `disabled` and `multiple`, so the part stays stable
+  // across renders that only pass a new `onValuesChange`.
+  const rootPart = useMemo(
+    () =>
+      accordionParts.getPart("root", { api, state, options: { disabled, multiple: isMultiple } }),
+    [api, state, disabled, isMultiple],
+  );
+
+  const { values } = rootPart.state;
 
   const isOpen = useCallback((itemValue: string) => values.includes(itemValue), [values]);
 
@@ -112,7 +129,7 @@ export function useAccordion(props: UseAccordionProps) {
       rootProps: elementProps({
         id: rootId,
         "data-accordion-root": rootId,
-        "data-disabled": dataAttr(disabled),
+        ...rootPart.props,
       }),
     }),
     [
@@ -124,6 +141,7 @@ export function useAccordion(props: UseAccordionProps) {
       focusPrev,
       isOpen,
       rootId,
+      rootPart.props,
       toggle,
       values,
     ],

@@ -1,12 +1,8 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import {
-  clampTablePaginationPage,
-  getTablePaginationTotalPages,
-  tablePaginationPrimitive,
-} from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { tablePaginationPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 const DEFAULT_VALUE: TablePaginationValue = { page: 1, pageSize: 10 };
@@ -190,6 +186,44 @@ function createAutoPageOptions(page: number, totalPages: number) {
   return [1, ...Array.from({ length: windowSize }, (_, index) => windowStart + index), totalPages];
 }
 
+const navigationButtonAttrs = (disabled: boolean, onClick: () => void) =>
+  buttonProps({
+    type: "button",
+    disabled,
+    "aria-disabled": ariaAttr(disabled),
+    "data-disabled": dataAttr(disabled),
+    onClick(event) {
+      if (event.defaultPrevented) return;
+      onClick();
+    },
+  });
+
+const tablePaginationParts = /*#__PURE__*/ (() =>
+  createReactParts(tablePaginationPrimitive, {
+    root: {
+      attrs: (state) =>
+        elementProps({
+          role: "group",
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-disabled": dataAttr(state.disabled),
+        }),
+    },
+    previousButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasPreviousPage, () => {
+          api.goToPreviousPage();
+        }),
+    },
+    nextButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasNextPage, () => {
+          api.goToNextPage();
+        }),
+    },
+  }))();
+
 function validateProps(props: UseTablePaginationProps) {
   validateValue(props.value, "value");
   validateValue(props.defaultValue, "defaultValue");
@@ -245,7 +279,7 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
   const isTotalKnown = props.totalItems !== undefined;
   const totalItems = isTotalKnown ? props.totalItems : undefined;
 
-  const { state, api } = usePrimitive(tablePaginationPrimitive, {
+  const root = tablePaginationParts.useRoot({
     value: valueProp,
     defaultValue,
     onValueChange,
@@ -255,15 +289,9 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     disabled,
   });
 
-  const rawValue = state.value;
-
-  const totalPages =
-    totalItems === undefined
-      ? undefined
-      : getTablePaginationTotalPages(totalItems, rawValue.pageSize);
-
-  const page = clampTablePaginationPage(rawValue.page, totalPages);
-  const pageSize = rawValue.pageSize;
+  const { api } = root;
+  const rootPart = tablePaginationParts.getPart("root", root);
+  const { rawValue, page, pageSize, totalPages, hasPreviousPage, hasNextPage } = rootPart.state;
 
   const value = useMemo(
     () => (rawValue.page === page ? rawValue : { page, pageSize }),
@@ -306,19 +334,13 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
   }, [page, pageSize, props.pageOptions, totalItems, totalPages]);
 
   let range: { start: number; end: number };
-  let hasPreviousPage: boolean;
-  let hasNextPage: boolean;
 
   if (totalItems !== undefined && totalPages !== undefined) {
     range = createKnownRange(page, pageSize, totalItems);
-    hasPreviousPage = totalItems > 0 && page > 1;
-    hasNextPage = totalItems > 0 && page < totalPages;
   } else {
     const unknownProps = props as UseTablePaginationUnknownProps;
     const currentPageItemCount = Math.min(unknownProps.currentPageItemCount ?? pageSize, pageSize);
     range = createRange(page, pageSize, currentPageItemCount);
-    hasPreviousPage = page > 1 && unknownProps.hasPreviousPage;
-    hasNextPage = unknownProps.hasNextPage;
   }
 
   const goToPage = useCallback(
@@ -343,8 +365,6 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     api.goToNextPage();
   }, [api]);
 
-  const previousDisabled = disabled || !hasPreviousPage;
-  const nextDisabled = disabled || !hasNextPage;
   const pageRangeSelectDisabled = !isTotalKnown || disabled || pageRangeOptions.length <= 1;
 
   const common = {
@@ -361,31 +381,13 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     setPageSize,
     goToPreviousPage,
     goToNextPage,
-    rootProps: elementProps({
-      role: "group",
-      "aria-disabled": ariaAttr(disabled),
-      "data-disabled": dataAttr(disabled),
-    }),
-    previousButtonProps: buttonProps({
-      type: "button",
-      disabled: previousDisabled,
-      "aria-disabled": ariaAttr(previousDisabled),
-      "data-disabled": dataAttr(previousDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToPreviousPage();
-      },
-    }),
-    nextButtonProps: buttonProps({
-      type: "button",
-      disabled: nextDisabled,
-      "aria-disabled": ariaAttr(nextDisabled),
-      "data-disabled": dataAttr(nextDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToNextPage();
-      },
-    }),
+    rootProps: rootPart.props as ReturnType<typeof elementProps>,
+    previousButtonProps: tablePaginationParts.getPart("previousButton", root).props as ReturnType<
+      typeof buttonProps
+    >,
+    nextButtonProps: tablePaginationParts.getPart("nextButton", root).props as ReturnType<
+      typeof buttonProps
+    >,
   };
 
   if (totalItems !== undefined && totalPages !== undefined) {

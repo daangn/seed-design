@@ -20,6 +20,7 @@ export interface QuantityPickerPrimitiveOptions {
   /** @default 1 */
   step?: number;
   disabled?: boolean;
+  invalid?: boolean;
   readOnly?: boolean;
   loading?: QuantityPickerPrimitiveLoading;
   /** Turns decrement at `min` into remove. */
@@ -40,6 +41,7 @@ export interface QuantityPickerRootSlotState {
   /** `removable` and `value` is `min`: decrement calls `onRemove` instead of changing the value. */
   isRemoveButton: boolean;
   disabled: boolean;
+  invalid: boolean;
   readOnly: boolean;
   /** `disabled`, `readOnly`, or at `min` without remove. Excludes loading. */
   decrementDisabled: boolean;
@@ -101,7 +103,17 @@ const rootSlot = (
   options: QuantityPickerPrimitiveOptions,
 ): QuantityPickerRootSlotState => {
   const { value } = state;
-  const { min, max, disabled = false, readOnly = false, removable = false, loading } = options;
+
+  const {
+    min,
+    max,
+    disabled = false,
+    invalid = false,
+    readOnly = false,
+    removable = false,
+    loading,
+  } = options;
+
   const isAtMin = value === min;
   const isAtMax = value === max;
   const isRemoveButton = removable && isAtMin;
@@ -114,6 +126,7 @@ const rootSlot = (
     isAtMax,
     isRemoveButton,
     disabled,
+    invalid,
     readOnly,
     decrementDisabled: disabled || readOnly || (!isRemoveButton && isAtMin),
     incrementDisabled: disabled || readOnly || isAtMax,

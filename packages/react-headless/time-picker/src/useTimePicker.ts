@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  getTimePickerDisplayHour,
   getTimePickerMinuteValues,
-  getTimePickerPeriod,
   normalizeTimePickerValue,
   TIME_PICKER_HOUR_VALUES,
   timePickerPrimitive,
   VALID_MINUTE_STEPS,
 } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createReactParts } from "@seed-design/react-create-parts";
 import * as React from "react";
 
 const DEFAULT_LOCALE = "ko-KR";
 const DEFAULT_MINUTE_STEP = 5;
+
+const timePickerParts = /*#__PURE__*/ (() => createReactParts(timePickerPrimitive, { root: {} }))();
 
 export interface TimePickerValue {
   /**
@@ -181,13 +181,16 @@ export function useTimePicker({
   if (valueProp !== undefined) assertValidValue(valueProp, "value");
   if (defaultValue !== undefined) assertValidValue(defaultValue, "defaultValue");
 
-  const { state, api } = usePrimitive(timePickerPrimitive, {
+  const root = timePickerParts.useRoot({
     value: valueProp,
     defaultValue,
     onValueChange,
     minuteStep,
     disabled,
   });
+
+  const { state, api } = root;
+  const slot = timePickerParts.getPart("root", root).state;
 
   const value = React.useMemo(
     () => normalizeTimePickerValue(state.value, minuteStep),
@@ -232,7 +235,7 @@ export function useTimePicker({
   const periodColumn: TimePickerColumn = {
     type: "period",
     options: periodOptions,
-    value: getTimePickerPeriod(value.hour),
+    value: slot.period,
     loop: false,
     onValueChange: (period) => {
       if (period === "am" || period === "pm") {
@@ -244,7 +247,7 @@ export function useTimePicker({
   const hourColumn: TimePickerColumn = {
     type: "hour",
     options: hourOptions,
-    value: String(getTimePickerDisplayHour(value.hour)),
+    value: String(slot.displayHour),
     loop: true,
     onValueChange: (hour, details) => {
       api.setHour(Number(hour), details);
@@ -254,7 +257,7 @@ export function useTimePicker({
   const minuteColumn: TimePickerColumn = {
     type: "minute",
     options: minuteOptions,
-    value: String(value.minute),
+    value: String(slot.minute),
     loop: true,
     onValueChange: (minute) => {
       api.setMinute(Number(minute));

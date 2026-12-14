@@ -9,6 +9,7 @@ import {
 import { buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
 import {
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   useCallback,
   useEffect,
   useId,
@@ -27,7 +28,7 @@ import {
   type DismissReason,
   type PopoverPrimitiveOptions,
 } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { getDescriptionId, getTitleId } from "./dom";
 
 interface PopoverReasonToDetailMap {
@@ -94,6 +95,23 @@ function getFloatingChangeDetails(
   return { reason: "trigger", event };
 }
 
+const popoverParts = /*#__PURE__*/ (() =>
+  createReactParts(popoverPrimitive, {
+    trigger: {
+      attrs: ({ open }) => ({ "aria-haspopup": "dialog", "aria-expanded": open }),
+    },
+    closeButton: {
+      slot: "content",
+      attrs: (_, { api }) => ({
+        onClick: (e: ReactMouseEvent) => {
+          if (e.defaultPrevented) return;
+
+          api.setOpen(false, toCoreDetails({ reason: "closeButton", event: e.nativeEvent }));
+        },
+      }),
+    },
+  }))();
+
 export interface UsePopoverProps extends UsePositionedFloatingProps<PopoverChangeDetails> {
   /**
    * Popover 바깥을 누르거나 포커스가 바깥으로 나갔을 때 Popover를 닫을지 정합니다.
@@ -145,12 +163,12 @@ export function usePopover({
     closeOnInteractOutside: closeOnInteractOutsideProp,
   };
 
-  const { state, api } = usePrimitive(popoverPrimitive, primitiveOptions);
+  const root = popoverParts.useRoot(primitiveOptions);
+  const { api } = root;
 
-  const { open, closeOnInteractOutside } = popoverPrimitive.definition.slots.content(
-    state,
-    primitiveOptions,
-  );
+  const { open, closeOnInteractOutside } = popoverParts.getPart("content", root).state;
+  const triggerPart = popoverParts.getPart("trigger", root);
+  const closeButtonPart = popoverParts.getPart("closeButton", root);
 
   // The single write path for open state: floating-ui interactions, the close button, and the
   // layer-stack callbacks in Popover.tsx all pass through the primitive's dismiss guard.
@@ -253,8 +271,7 @@ export function usePopover({
       stateProps,
       anchorProps: elementProps({ ...anchorInteractions.getReferenceProps(), ...stateProps }),
       triggerProps: elementProps({
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
+        ...triggerPart.props,
         ...triggerInteractions.getReferenceProps(),
         ...stateProps,
       }),
@@ -287,17 +304,15 @@ export function usePopover({
       }),
       closeButtonProps: buttonProps({
         ...stateProps,
-        onClick: (e) => {
-          if (e.defaultPrevented) return;
-
-          setOpen(false, { reason: "closeButton", event: e.nativeEvent });
-        },
+        ...closeButtonPart.props,
       }),
     }),
     [
       open,
       setOpen,
       closeOnInteractOutside,
+      triggerPart,
+      closeButtonPart,
       autoFocus,
       lazyMount,
       unmountOnExit,

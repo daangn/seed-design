@@ -40,6 +40,6 @@
   },
   "dependencies": {
     "@seed-design/headless-core": "0.0.0",
-    "@seed-design/react-use-primitive": "0.0.0"
+    "@seed-design/react-create-parts": "0.0.0"
   }
 }

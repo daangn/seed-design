@@ -1,13 +1,69 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import {
-  clampPaginationPage,
-  createPaginationItems,
-  paginationPrimitive,
-} from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createPaginationItems, paginationPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+
+const navigationButtonAttrs = (disabled: boolean, onClick: () => void) =>
+  buttonProps({
+    type: "button",
+    disabled,
+    "aria-disabled": ariaAttr(disabled),
+    "data-disabled": dataAttr(disabled),
+    onClick(event) {
+      if (event.defaultPrevented) return;
+      onClick();
+    },
+  });
+
+const paginationParts = /*#__PURE__*/ (() =>
+  createReactParts(paginationPrimitive, {
+    root: {
+      attrs: (state) =>
+        elementProps({
+          role: "navigation",
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-disabled": dataAttr(state.disabled),
+        }),
+    },
+    previousButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasPreviousPage, () => {
+          api.goToPreviousPage();
+        }),
+    },
+    nextButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasNextPage, () => {
+          api.goToNextPage();
+        }),
+    },
+    // Keyed by the page number of the button.
+    pageButton: {
+      slot: "root",
+      attrs: (state, { api, key }) => {
+        const itemPage = Number(key);
+        const current = itemPage === state.page;
+
+        return buttonProps({
+          type: "button",
+          disabled: state.disabled,
+          "aria-current": current ? "page" : undefined,
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-current": dataAttr(current),
+          "data-selected": dataAttr(current),
+          "data-disabled": dataAttr(state.disabled),
+          onClick(event) {
+            if (event.defaultPrevented || current) return;
+            api.goToPage(itemPage);
+          },
+        });
+      },
+    },
+  }))();
 
 export type PaginationVisibleItemCount = 7 | 9;
 
@@ -93,7 +149,7 @@ export function usePagination({
 }: UsePaginationProps): UsePaginationReturn {
   validateProps({ page: pageProp, defaultPage, totalPages, visibleItemCount });
 
-  const { state, api } = usePrimitive(paginationPrimitive, {
+  const root = paginationParts.useRoot({
     page: pageProp,
     defaultPage,
     onPageChange,
@@ -102,8 +158,9 @@ export function usePagination({
     disabled,
   });
 
-  const rawPage = state.page;
-  const page = clampPaginationPage(rawPage, totalPages);
+  const { api } = root;
+  const rootPart = paginationParts.getPart("root", root);
+  const { page, rawPage, hasPreviousPage, hasNextPage } = rootPart.state;
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
 
@@ -124,9 +181,6 @@ export function usePagination({
     [page, totalPages, visibleItemCount],
   );
 
-  const hasPreviousPage = page > 1;
-  const hasNextPage = page < totalPages;
-
   const goToPage = useCallback(
     (nextPage: number) => {
       api.goToPage(nextPage);
@@ -142,37 +196,18 @@ export function usePagination({
     api.goToNextPage();
   }, [api]);
 
-  const getPageButtonProps = useCallback(
-    (itemPage: number) => {
-      assertSafeInteger(itemPage, "getPageButtonProps의 page");
+  const getPageButtonProps = (itemPage: number) => {
+    assertSafeInteger(itemPage, "getPageButtonProps의 page");
 
-      if (itemPage < 1 || itemPage > totalPages) {
-        throw new RangeError(
-          "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
-        );
-      }
+    if (itemPage < 1 || itemPage > totalPages) {
+      throw new RangeError(
+        "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
+      );
+    }
 
-      const current = itemPage === page;
-
-      return buttonProps({
-        type: "button",
-        disabled,
-        "aria-current": current ? "page" : undefined,
-        "aria-disabled": ariaAttr(disabled),
-        "data-current": dataAttr(current),
-        "data-selected": dataAttr(current),
-        "data-disabled": dataAttr(disabled),
-        onClick(event) {
-          if (event.defaultPrevented || current) return;
-          goToPage(itemPage);
-        },
-      });
-    },
-    [disabled, goToPage, page, totalPages],
-  );
-
-  const previousDisabled = disabled || !hasPreviousPage;
-  const nextDisabled = disabled || !hasNextPage;
+    return paginationParts.getPart("pageButton", root, { key: String(itemPage) })
+      .props as ReturnType<UsePaginationReturn["getPageButtonProps"]>;
+  };
 
   return {
     page,
@@ -184,31 +219,11 @@ export function usePagination({
     goToPage,
     goToPreviousPage,
     goToNextPage,
-    rootProps: elementProps({
-      role: "navigation",
-      "aria-disabled": ariaAttr(disabled),
-      "data-disabled": dataAttr(disabled),
-    }),
-    previousButtonProps: buttonProps({
-      type: "button",
-      disabled: previousDisabled,
-      "aria-disabled": ariaAttr(previousDisabled),
-      "data-disabled": dataAttr(previousDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToPreviousPage();
-      },
-    }),
-    nextButtonProps: buttonProps({
-      type: "button",
-      disabled: nextDisabled,
-      "aria-disabled": ariaAttr(nextDisabled),
-      "data-disabled": dataAttr(nextDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToNextPage();
-      },
-    }),
+    rootProps: rootPart.props as UsePaginationReturn["rootProps"],
+    previousButtonProps: paginationParts.getPart("previousButton", root)
+      .props as UsePaginationReturn["previousButtonProps"],
+    nextButtonProps: paginationParts.getPart("nextButton", root)
+      .props as UsePaginationReturn["nextButtonProps"],
     getPageButtonProps,
   };
 }

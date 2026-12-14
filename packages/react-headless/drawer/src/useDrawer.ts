@@ -5,7 +5,7 @@ import {
   type DismissReason,
   type SheetPrimitiveOptions,
 } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
 import type React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -93,10 +93,14 @@ function toSnapPoint(snapPoints: (number | string)[] | undefined, snapIndex: num
   return snapIndex === null ? null : (snapPoints?.[snapIndex] ?? null);
 }
 
-const drawerPrimitive = createSheetPrimitive<DrawerDismissReason>({
-  ...sheetDismissPolicy,
-  "handle-press": (options) => options.dismissible ?? true,
-});
+const drawerParts = /*#__PURE__*/ (() =>
+  createReactParts(
+    createSheetPrimitive<DrawerDismissReason>({
+      ...sheetDismissPolicy,
+      "handle-press": (options) => options.dismissible ?? true,
+    }),
+    {},
+  ))();
 
 export interface UseDrawerProps {
   activeSnapPoint?: number | string | null;
@@ -262,7 +266,7 @@ export function useDrawer(props: UseDrawerProps) {
     closeOnInteractOutside,
   };
 
-  const { instance, api, state } = usePrimitive(drawerPrimitive, primitiveOptions);
+  const { instance, api, state } = drawerParts.useRoot(primitiveOptions);
   const isOpen = state.open;
   const { phase, openEpoch } = state;
   const hasAnimationDone = phase === "entered";

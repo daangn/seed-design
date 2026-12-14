@@ -318,7 +318,6 @@ export default defineConfig({
       {
         files: [
           "packages/utils/headless-core/**",
-          "packages/react-headless/use-primitive/**",
           "packages/react-headless/create-parts/**",
           "packages/react-headless/checkbox/**",
           "packages/react-headless/accordion/**",
