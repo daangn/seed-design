@@ -195,6 +195,19 @@ describe("useSelect rendering & ARIA", () => {
     expect(options[0]).not.toHaveAttribute("data-disabled");
   });
 
+  it.each([{ disabled: true }, { readOnly: true }])(
+    "marks every item disabled while the root is %o",
+    async (lock) => {
+      const { getAllByRole } = render(<BasicSelect {...lock} defaultOpen />);
+      await waitForPositioning();
+
+      for (const option of getAllByRole("option")) {
+        expect(option).toHaveAttribute("aria-disabled", "true");
+        expect(option).toHaveAttribute("data-disabled");
+      }
+    },
+  );
+
   it("carries presence-style state attributes on the trigger", async () => {
     const user = userEvent.setup();
     const { getByRole, rerender } = render(<BasicSelect />);
@@ -624,6 +637,20 @@ describe("useSelect onOpenChange details", () => {
       false,
       expect.objectContaining({ reason: "keyboardClose" }),
     );
+  });
+
+  it("reports no details when selectValue commits without an event", async () => {
+    const apiRef = createApiRef();
+    const onOpenChange = jest.fn();
+    render(<BasicSelect apiRef={apiRef} defaultOpen onOpenChange={onOpenChange} />);
+    await waitForPositioning();
+
+    await act(async () => {
+      apiRef.current?.selectValue("banana");
+    });
+
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(apiRef.current?.value).toEqual(["banana"]);
   });
 
   it("reports reason 'escapeKeyDown' when closed by Escape", async () => {
@@ -2170,6 +2197,24 @@ describe("useSelect hidden select", () => {
     fireEvent.change(hidden, { target: { value: "" } });
     await waitForPositioning();
     expect(getByRole("combobox")).not.toHaveTextContent("Cherry");
+  });
+
+  // Autofill and form restore write through the hidden select, which bypasses the
+  // disabled/readOnly guard that blocks user selection.
+  it("propagates native change events while readOnly", async () => {
+    const onValueChange = jest.fn();
+
+    const { container } = render(
+      <BasicSelectWithHiddenSelect name="fruit" readOnly onValueChange={onValueChange} />,
+    );
+
+    await waitForPositioning();
+
+    const hidden = container.querySelector("select");
+    if (!hidden) throw new Error("hidden select not rendered");
+
+    fireEvent.change(hidden, { target: { value: "cherry" } });
+    expect(onValueChange).toHaveBeenCalledWith(["cherry"]);
   });
 
   it("propagates native change events back into the component (multiple)", async () => {
