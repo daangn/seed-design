@@ -733,30 +733,39 @@ describe("WheelPicker", () => {
     jest.useRealTimers();
   });
 
-  it("disabled와 readOnly에서는 값 변경을 차단한다", () => {
+  it("disabled와 readOnly에서는 값 변경과 통과 항목 알림을 차단한다", () => {
     jest.useFakeTimers();
     const disabledChange = mock(() => {});
     const readOnlyChange = mock(() => {});
+    const readOnlyIndexChange = mock(() => {});
     const { getAllByRole } = render(
       <>
         <TestWheelPicker disabled onValueChange={disabledChange} />
-        <TestWheelPicker readOnly onValueChange={readOnlyChange} />
+        <TestWheelPicker
+          readOnly
+          onValueChange={readOnlyChange}
+          onIndexChange={readOnlyIndexChange}
+        />
       </>,
     );
     const [disabledColumn, readOnlyColumn] = getAllByRole("spinbutton");
 
     expect(disabledColumn).toHaveAttribute("tabindex", "-1");
     expect(disabledColumn).toHaveAttribute("aria-disabled", "true");
+    expect(readOnlyColumn).toHaveAttribute("tabindex", "0");
     expect(readOnlyColumn).toHaveAttribute("aria-readonly", "true");
 
     fireEvent.keyDown(disabledColumn, { key: "ArrowDown" });
     fireEvent.keyDown(readOnlyColumn, { key: "ArrowDown" });
+    fireEvent.touchStart(readOnlyColumn, { touches: [{ clientY: 100 }] });
     readOnlyColumn.scrollTop = 40;
     fireEvent.scroll(readOnlyColumn);
+    fireEvent.touchEnd(readOnlyColumn, { touches: [] });
     act(() => jest.advanceTimersByTime(120));
 
     expect(disabledChange).not.toHaveBeenCalled();
     expect(readOnlyChange).not.toHaveBeenCalled();
+    expect(readOnlyIndexChange).not.toHaveBeenCalled();
     expect(readOnlyColumn.scrollTop).toBe(0);
     jest.useRealTimers();
   });
