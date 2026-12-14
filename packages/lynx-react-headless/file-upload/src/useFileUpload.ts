@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef } from "@lynx-js/react";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import { useCallback, useEffect, useMemo, useRef, useState } from "@lynx-js/react";
+import { createFileUploadPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import type {
   FileAcceptType,
   FileEntry,
@@ -12,6 +10,10 @@ import type {
   FileStatusDetails,
   NativeFile,
 } from "./types.js";
+
+const fileUploadPrimitive = /*#__PURE__*/ createFileUploadPrimitive<NativeFile>();
+
+const fileUploadParts = /*#__PURE__*/ (() => createLynxParts(fileUploadPrimitive, {}))();
 
 export interface UseFileUploadStateProps {
   /** 제어 모드의 첨부 목록입니다. */
@@ -140,54 +142,6 @@ export interface UseFileUploadReturn extends UseFileUploadProps {
   reorderFileEntry: (fromIndex: number, toIndex: number) => void;
 }
 
-function parseAccept(accept: string | string[]): string[] {
-  return (Array.isArray(accept) ? accept : accept.split(","))
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-function isAcceptedType(file: NativeFile, accept?: string | string[]): boolean {
-  if (!accept) return true;
-
-  const patterns = parseAccept(accept);
-  const fileName = file.name.toLowerCase();
-  const fileType = file.type.toLowerCase();
-
-  return patterns.some((pattern) => {
-    if (pattern.startsWith(".")) return fileName.endsWith(pattern);
-    if (pattern.endsWith("/*")) return fileType.startsWith(pattern.slice(0, -1));
-
-    if (pattern.includes("*")) {
-      const [type] = pattern.split("/");
-      return fileType.startsWith(`${type}/`);
-    }
-
-    return fileType === pattern;
-  });
-}
-
-const IMAGE_EXTENSIONS = [
-  ".avif",
-  ".bmp",
-  ".gif",
-  ".heic",
-  ".heif",
-  ".jpeg",
-  ".jpg",
-  ".png",
-  ".webp",
-];
-
-function getAcceptType(accept?: string | string[]): FileAcceptType {
-  if (!accept) return undefined;
-  const patterns = parseAccept(accept);
-
-  return patterns.length > 0 &&
-    patterns.every((pattern) => pattern.startsWith("image/") || IMAGE_EXTENSIONS.includes(pattern))
-    ? "image"
-    : undefined;
-}
-
 /**
  * @platform Lynx
  *
@@ -206,7 +160,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     required = false,
     invalid = false,
     readOnly = false,
-    maxFiles: maxFilesProp = 1,
+    maxFiles: maxFilesProp,
     maxFileSize,
     minFileSize,
     validate,
@@ -214,36 +168,39 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     onSelectError,
   } = props;
 
-  const maxFiles = Math.max(1, maxFilesProp);
-
-  const [acceptedFileEntries, setAcceptedFileEntries] = useControllableState<FileEntry[]>({
-    value,
-    defaultValue: defaultAcceptedFileEntries ?? [],
-    onChange: onAcceptedFileEntriesChange,
-  });
-
-  const acceptedFileEntriesStore = useValueStore(acceptedFileEntries);
-  const entries = acceptedFileEntries ?? [];
-  const entriesRef = useRef(entries);
-  entriesRef.current = entries;
-
-  const options = {
-    disabled,
-    readOnly,
-    accept,
-    maxFiles,
-    maxFileSize: maxFileSize ?? Number.POSITIVE_INFINITY,
-    minFileSize: minFileSize ?? 0,
-    validate,
-    onSelectFiles,
-    onSelectError,
+  const { instance, api, options, state } = fileUploadParts.useRoot({
+    acceptedFileEntries: value,
+    defaultAcceptedFileEntries,
+    onAcceptedFileEntriesChange,
     onFileAccept,
     onFileReject,
-  };
+    accept,
+    maxFiles: maxFilesProp,
+    maxFileSize,
+    minFileSize,
+    validate,
+    disabled,
+    invalid,
+    readOnly,
+    required,
+  });
 
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
-  const idCounterRef = useRef(0);
+  const entries = state.acceptedFileEntries;
+
+  const {
+    max: maxFiles,
+    multiple,
+    acceptType,
+    triggerDisabled,
+  } = fileUploadPrimitive.definition.slots.root(state, options);
+
+  const [acceptedFileEntriesStore] = useState<ValueStore<FileEntry[]>>(() => ({
+    getSnapshot: () => instance.get().acceptedFileEntries,
+    subscribe: instance.subscribe,
+  }));
+
+  const pickerRef = useRef({ onSelectFiles, onSelectError });
+  pickerRef.current = { onSelectFiles, onSelectError };
   const pickerRequestRef = useRef(0);
   const mountedRef = useRef(true);
 
@@ -254,83 +211,16 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     };
   }, []);
 
-  const multiple = maxFiles > 1;
-  const triggerDisabled = disabled || readOnly || entries.length >= maxFiles;
-  const acceptType = getAcceptType(accept);
-
-  const commit = useCallback(
-    (next: FileEntry[]) => {
-      "background only";
-      entriesRef.current = next;
-      setAcceptedFileEntries(next);
-    },
-    [setAcceptedFileEntries],
-  );
-
-  const updateFileEntryStatus = useCallback(
-    (id: string, details: FileStatusDetails) => {
-      "background only";
-
-      commit(
-        entriesRef.current.map((entry) => (entry.id === id ? { ...entry, ...details } : entry)),
-      );
-    },
-    [commit],
-  );
-
-  const setFileEntries = useCallback(
-    (files: NativeFile[]) => {
-      "background only";
-      const current = optionsRef.current;
-      if (current.disabled || current.readOnly) return;
-
-      const accepted: FileEntry[] = [];
-      const rejected: FileRejection[] = [];
-
-      for (const file of files) {
-        const errors: FileError[] = [];
-
-        if (entriesRef.current.length + accepted.length >= current.maxFiles) {
-          errors.push("TOO_MANY_FILES");
-        }
-
-        if (!isAcceptedType(file, current.accept)) errors.push("INVALID_TYPE");
-        if (file.size > current.maxFileSize) errors.push("FILE_TOO_LARGE");
-        if (file.size < current.minFileSize) errors.push("FILE_TOO_SMALL");
-        const customErrors = current.validate?.(file);
-        if (customErrors) errors.push(...customErrors);
-
-        if (errors.length > 0) {
-          rejected.push({ file, errors });
-        } else {
-          accepted.push({
-            id: `attachment-${Date.now()}-${++idCounterRef.current}`,
-            file,
-            status: "pending",
-          });
-        }
-      }
-
-      if (accepted.length > 0) {
-        const acceptedForCallback = current.maxFiles > 1 ? accepted : [accepted[0]];
-        commit(current.maxFiles > 1 ? [...entriesRef.current, ...accepted] : acceptedForCallback);
-        current.onFileAccept?.(acceptedForCallback, { updateFileEntryStatus });
-      }
-
-      if (rejected.length > 0) current.onFileReject?.(rejected);
-    },
-    [commit, updateFileEntryStatus],
-  );
-
   const openFilePicker = useCallback(() => {
     "background only";
-    const current = optionsRef.current;
 
-    if (current.disabled || current.readOnly || entriesRef.current.length >= current.maxFiles) {
+    if (
+      fileUploadPrimitive.definition.slots.root(instance.get(), instance.options()).triggerDisabled
+    ) {
       return;
     }
 
-    const picker = current.onSelectFiles;
+    const picker = pickerRef.current.onSelectFiles;
     if (!picker) return;
 
     const requestId = ++pickerRequestRef.current;
@@ -339,7 +229,7 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
     try {
       result = picker();
     } catch (error) {
-      current.onSelectError?.(error);
+      pickerRef.current.onSelectError?.(error);
       return;
     }
 
@@ -347,53 +237,23 @@ export function useFileUpload(props: UseFileUploadProps = {}): UseFileUploadRetu
       .then((files) => {
         if (!mountedRef.current || requestId !== pickerRequestRef.current) return;
         if (!Array.isArray(files) || files.length === 0) return;
-        setFileEntries(files);
+        instance.api.addFiles(files);
       })
       .catch((error: unknown) => {
         if (mountedRef.current && requestId === pickerRequestRef.current) {
-          optionsRef.current.onSelectError?.(error);
+          pickerRef.current.onSelectError?.(error);
         }
       });
-  }, [setFileEntries]);
+  }, [instance]);
 
-  const removeFileEntry = useCallback(
-    (id: string) => {
-      "background only";
-      if (optionsRef.current.readOnly) return;
-      commit(entriesRef.current.filter((entry) => entry.id !== id));
-    },
-    [commit],
-  );
+  const setFileEntries: (files: NativeFile[]) => void = api.addFiles;
 
-  const clearFileEntries = useCallback(() => {
-    "background only";
-    if (optionsRef.current.readOnly) return;
-    commit([]);
-  }, [commit]);
+  const updateFileEntryStatus: (id: string, details: FileStatusDetails) => void =
+    api.updateFileEntryStatus;
 
-  const reorderFileEntry = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      "background only";
-      if (optionsRef.current.disabled || optionsRef.current.readOnly) return;
-      const current = entriesRef.current;
-
-      if (
-        fromIndex < 0 ||
-        toIndex < 0 ||
-        fromIndex >= current.length ||
-        toIndex >= current.length ||
-        fromIndex === toIndex
-      ) {
-        return;
-      }
-
-      const next = [...current];
-      const [entry] = next.splice(fromIndex, 1);
-      next.splice(toIndex, 0, entry);
-      commit(next);
-    },
-    [commit],
-  );
+  const removeFileEntry: (id: string) => void = api.removeFileEntry;
+  const clearFileEntries: () => void = api.clearFileEntries;
+  const reorderFileEntry: (fromIndex: number, toIndex: number) => void = api.reorderFileEntry;
 
   const dependencies = useMemo<FileUploadDependencies>(
     () => ({

@@ -223,6 +223,10 @@ describe("FileUpload picker", () => {
     act(() => api?.setFileEntries([file("a.txt"), file("b.txt")]));
     expect(names()).toEqual(["a.txt"]);
     expect(onFileReject.mock.calls[0][0][0].errors).toEqual(["TOO_MANY_FILES"]);
+
+    act(() => api?.setFileEntries([file("c.txt")]));
+    expect(names()).toEqual(["c.txt"]);
+    expect(onFileReject).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -892,6 +892,8 @@
       "name": "@seed-design/lynx-react-file-upload",
       "version": "1.0.2",
       "dependencies": {
+        "@seed-design/headless-core": "0.0.0",
+        "@seed-design/lynx-react-create-parts": "0.0.0",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.1",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
       },
