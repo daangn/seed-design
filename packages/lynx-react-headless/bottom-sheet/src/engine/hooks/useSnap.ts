@@ -3,8 +3,8 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
 // the sheet position after background style updates, fade the backdrop from a snap point, resolve
-// ranged fit snap points, report snap targets when they start, and use the headless-core sheet
-// offset helpers.
+// ranged fit snap points, report snap targets when they start, and use the sheet drag offset
+// helpers.
 import {
   runOnBackground,
   runOnMainThread,
@@ -20,7 +20,7 @@ import { animate, useMotionValueRef, useMotionValueRefEvent } from "@lynx-js/mot
 import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 
-import { clampSheetOffset, findNearestSheetSnap } from "@seed-design/headless-core" with {
+import { clampSheetOffset, findNearestSheetSnap } from "../utils/sheetDrag" with {
   runtime: "shared",
 };
 

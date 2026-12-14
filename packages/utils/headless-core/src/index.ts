@@ -38,28 +38,6 @@ export {
 } from "./pull";
 
 export {
-  clampSheetOffset,
-  createSheetDrag,
-  findNearestSheetSnap,
-  nextSheetOffset,
-  selectSheetReleaseTarget,
-  sheetDragOffset,
-  sheetRubberEffect,
-  stepSheetDrag,
-  type SheetDragConfig,
-  type SheetDragDecision,
-  type SheetDragEffect,
-  type SheetDragInput,
-  type SheetDragOwner,
-  type SheetDragRelease,
-  type SheetDragReleaseDecision,
-  type SheetDragSession,
-  type SheetDragSide,
-  type SheetReleaseTarget,
-  type SheetRubberBand,
-} from "./sheetDrag";
-
-export {
   accordionPrimitive,
   type AccordionItemSlotState,
   type AccordionPrimitiveOptions,

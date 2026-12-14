@@ -1,3 +1,6 @@
+// Shared module: main thread functions import it with `with { runtime: "shared" }`, so it must not
+// use main-thread-only APIs or module-level state.
+
 /** @internal */
 export type SheetDragSide = "top" | "bottom" | "left" | "right";
 
