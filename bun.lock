@@ -606,7 +606,7 @@
         "clsx": "^2.1.1",
       },
       "devDependencies": {
-        "@lynx-js/lynx-ui-dialog": "^3.133.1",
+        "@lynx-js/lynx-ui-overlay": "^3.133.1",
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.9.0",
         "@rslib/core": "catalog:",
@@ -3531,11 +3531,7 @@
 
     "@lynx-js/lynx-core": ["@lynx-js/lynx-core@0.1.4", "", {}, "sha512-JxpAoDhpR8dJ6PFR2KOsFQyWt6SKiU+Bp701/miy5exqZHd+SlCd3UCfMtJy3nRlz3gy1O1xsObK7+x+jArdAQ=="],
 
-    "@lynx-js/lynx-ui-button": ["@lynx-js/lynx-ui-button@3.133.1", "", { "dependencies": { "@lynx-js/lynx-ui-common": "3.133.1", "@lynx-js/react-use": "0.1.3", "clsx": "^2.1.1" }, "peerDependencies": { "@lynx-js/react": ">=0.100.0", "@lynx-js/types": "*", "@types/react": "^18" } }, "sha512-HhncNSI+PWFIDBYYT+4sEBZhJbDr6ra7Ppdoys12XxKWydjsphnzKHG0Klh+VPbNRu7VUGo3WZ3ymm6K/ehw3g=="],
-
     "@lynx-js/lynx-ui-common": ["@lynx-js/lynx-ui-common@3.133.1", "", { "dependencies": { "@lynx-js/gesture-runtime": "2.1.1", "@lynx-js/react-use": "0.1.3" }, "peerDependencies": { "@lynx-js/react": ">=0.100.0", "@lynx-js/types": "*", "@types/react": "^18" } }, "sha512-xV+GoixE/FK4DvjqYNJxZBeF+Jk1lCrUwvj7rd9cTzQV+xXiPDcP6BNnAu8q4jYDE5WKD/hgfHn9quUTcWvccQ=="],
-
-    "@lynx-js/lynx-ui-dialog": ["@lynx-js/lynx-ui-dialog@3.133.1", "", { "dependencies": { "@lynx-js/lynx-ui-button": "3.133.1", "@lynx-js/lynx-ui-common": "3.133.1", "@lynx-js/lynx-ui-overlay": "3.133.1", "@lynx-js/lynx-ui-presence": "3.133.1", "clsx": "^2.1.1" }, "peerDependencies": { "@lynx-js/react": ">=0.100.0", "@lynx-js/types": "*", "@types/react": "^18" } }, "sha512-UrTKEePoA9KFyU4D15wFePxNswnU1RcPGgqShzYeDGJ2Cq/ua9Ddz+Bo5mPcIXTVAPNkSVs2DaEcbsNtZoULHQ=="],
 
     "@lynx-js/lynx-ui-overlay": ["@lynx-js/lynx-ui-overlay@3.133.1", "", { "dependencies": { "@lynx-js/lynx-ui-common": "3.133.1" }, "peerDependencies": { "@lynx-js/react": ">=0.100.0", "@lynx-js/types": "*", "@types/react": "^18" } }, "sha512-PCfjmAUheL5USYCaJUZQVf8M+g6we0h7yOdi0Z0+5RJgjzn0WNuAQU6oNisId+H4W0tGmTlRvtXs1gZJ4+KcoQ=="],
 

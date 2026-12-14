@@ -54,7 +54,7 @@ type LynxForwardRefComponent<T, Props> = ForwardRefExoticComponent<
 const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(alertDialog);
 
 // SEED recipe animates the `ui-entering`/`ui-open`/`ui-closed` classes, so parts opt into
-// lynx-ui transition classes by default. Root `skipAnimation` turns them off in the headless parts.
+// transition classes by default. Root `skipAnimation` turns them off in the headless parts.
 // Alert semantics are defaults on top of `@seed-design/lynx-react-dialog` options:
 // Backdrop `clickToClose` and Content native accessibility. Title heading comes from the headless part.
 
@@ -117,8 +117,8 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
           );
         }
 
-        // lynx-ui DialogButton does not forward native accessibility props, so the inner view owns
-        // the semantics.
+        // The headless Trigger takes no native accessibility props, so the inner view owns the
+        // semantics.
         const viewProps = {
           flatten: false,
           "accessibility-element": true,
@@ -161,7 +161,7 @@ function AlertDialogPositionerLayer(props: AlertDialogPositionerProps) {
 }
 
 /**
- * @platform Lynx — `DialogView`에 대응하며 ref를 지원하지 않는다.
+ * @platform Lynx — headless 레이어를 렌더링하며 ref를 지원하지 않는다.
  *
  * `container`를 지정하면 `SeedProvider`의 `windowSafeAreaInsets`가 있을 때 그 값으로 padding을 정한다.
  */
@@ -364,7 +364,7 @@ AlertDialogFooter.displayName = "AlertDialogFooter";
 
 export interface AlertDialogActionProps extends HeadlessDialogCloseButtonProps {}
 
-/** @platform Lynx — `DialogClose`에 대응하며 `asChild`와 ref를 지원하지 않는다. */
+/** @platform Lynx — headless `CloseButton`에 대응하며 `asChild`와 ref를 지원하지 않는다. */
 export const AlertDialogAction = forwardRef<never, AlertDialogActionProps>((props, _ref) => {
   const { className, transition = true, ...closeProps } = props;
   const classNames = useClassNames();
