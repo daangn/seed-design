@@ -29,8 +29,11 @@ const segmentedControl = defineSlotRecipe({
 
       backgroundColor: vars.base.enabled.root.color,
 
+      // Holds the item min-width so the equal tracks shrink inside the root; the indicator's percentage geometry assumes they never overflow it.
+      minWidth: `min(100%, calc(${itemVars.base.enabled.root.minWidth} * var(--segment-count) + ${vars.base.enabled.root.padding} * 2))`,
+
       gridAutoFlow: "column",
-      gridAutoColumns: "1fr",
+      gridAutoColumns: "minmax(0, 1fr)",
       gridAutoRows: "1fr",
 
       alignItems: "center",
@@ -68,7 +71,7 @@ const segmentedControl = defineSlotRecipe({
       boxSizing: "border-box",
       overflowWrap: "break-word",
 
-      minWidth: itemVars.base.enabled.root.minWidth,
+      minWidth: 0,
       minHeight: itemVars.base.enabled.root.minHeight,
 
       gap: itemVars.base.enabled.root.gap,
@@ -97,6 +100,11 @@ const segmentedControl = defineSlotRecipe({
       [pseudo(disabled)]: {
         cursor: "not-allowed",
         color: itemVars.base.disabled.label.color,
+      },
+
+      // `--segment-count` is 0 until mount, so the root's min-width can't hold the items yet
+      "[data-ssr] > &": {
+        minWidth: itemVars.base.enabled.root.minWidth,
       },
 
       // stands in for the indicator, which stays hidden until the selected segment is located after mount
