@@ -13,8 +13,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
-import { createMeasureSession, normalizePositioning } from "@seed-design/headless-core";
-import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
+import { normalizePositioning } from "@seed-design/headless-core";
+import { createMeasureSession, scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { usePopover, type UsePopoverProps } from "./usePopover.js";

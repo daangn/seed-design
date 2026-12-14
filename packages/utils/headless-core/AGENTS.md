@@ -18,7 +18,7 @@ React·Lynx 헤드리스 패키지가 함께 쓰는 컴포넌트의 논리 상�
 
 ### core에 두지 않는 것
 
-- DOM·React·Lynx API와 타입, 플랫폼 UI 라이브러리(floating-ui, Radix, UI SDK, Lynx UI) → 헤드리스 패키지에서 쓴다. 타이머·프레임처럼 플랫폼마다 다른 스케줄러는 `Schedule`·`ScheduleFrame` 인자로 주입받는다.
+- DOM·React·Lynx API와 타입, 플랫폼 UI 라이브러리(floating-ui, Radix, UI SDK, Lynx UI) → 헤드리스 패키지에서 쓴다. 타이머처럼 플랫폼마다 다른 스케줄러는 `Schedule` 같은 인자로 주입받는다.
 - 플랫폼 공개 API의 이름(공개 reason 문자열, 공개 details 필드) → core는 `DismissReason` 같은 core 어휘만 알고, 공개 이름과의 매핑은 플랫폼 헤드리스 패키지가 한다.
 - 한 플랫폼에만 필요한 상태 → core primitive를 `.extend()`해 플랫폼 패키지에서 덧붙인다. 예: `lynx-react-headless/menu/src/menuParts.ts`의 `lynxMenuPrimitive`.
 

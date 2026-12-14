@@ -1,5 +1,6 @@
-import { describe, expect, it } from "bun:test";
-import { createMeasureSession, type ScheduleFrame } from "./measureSession";
+import { describe, expect, it } from "@rstest/core";
+import { createMeasureSession } from "./measureSession";
+import type { ScheduleFrame } from "./scheduleFrame";
 
 function createFakeFrames() {
   let queue: { callback: () => void; cancelled: boolean }[] = [];

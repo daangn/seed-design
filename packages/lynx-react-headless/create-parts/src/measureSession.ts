@@ -1,8 +1,4 @@
-/**
- * Runs `callback` on the next frame and returns a function that cancels it.
- * @internal
- */
-export type ScheduleFrame = (callback: () => void) => () => void;
+import type { ScheduleFrame } from "./scheduleFrame";
 
 /** @internal */
 export interface MeasureSessionOptions {

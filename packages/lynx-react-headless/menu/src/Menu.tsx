@@ -18,8 +18,7 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
-import { createMeasureSession } from "@seed-design/headless-core";
-import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
+import { createMeasureSession, scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { getMenuInstance, menuParts } from "./menuParts.js";
