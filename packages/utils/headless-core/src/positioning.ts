@@ -75,6 +75,12 @@ export interface PositioningInput {
   placement?: Placement;
   /** Fallback placements as `Placement[]`, or a `FlipInput` object. */
   flip?: boolean | Placement[] | FlipInput;
+  /** Gap between the reference and the floating element, before the arrow tip length. */
+  gutter?: number;
+  /** Minimum gap kept from the boundary edges. */
+  overflowPadding?: number;
+  /** Minimum gap between the arrow and the floating element's corners. */
+  arrowPadding?: number;
 }
 
 /** @internal */
@@ -88,27 +94,32 @@ export interface NormalizedFlip {
 export interface NormalizedPositioning {
   placement: Placement;
   flip: false | NormalizedFlip;
+  gutter: number;
+  overflowPadding: number;
+  arrowPadding: number;
+}
+
+function normalizeFlip(flip: boolean | Placement[] | FlipInput): false | NormalizedFlip {
+  if (flip === false) return false;
+  if (flip === true) return { fallbackStrategy: "bestFit" };
+  if (Array.isArray(flip)) return { fallbackStrategy: "bestFit", fallbackPlacements: flip };
+
+  const { fallbackStrategy = "bestFit", fallbackPlacements } = flip;
+
+  return fallbackPlacements ? { fallbackStrategy, fallbackPlacements } : { fallbackStrategy };
 }
 
 /**
- * Applies the defaults shared by both platforms: `bottom`, flip on with `bestFit`.
+ * Applies the defaults shared by both platforms: `bottom`, flip on with `bestFit`, gutter 0,
+ * overflowPadding 8, arrowPadding 4. An option passed as `undefined` takes its default.
  * @internal
  */
 export function normalizePositioning({
   placement = "bottom",
   flip = true,
+  gutter = 0,
+  overflowPadding = 8,
+  arrowPadding = 4,
 }: PositioningInput): NormalizedPositioning {
-  if (flip === false) return { placement, flip: false };
-  if (flip === true) return { placement, flip: { fallbackStrategy: "bestFit" } };
-
-  if (Array.isArray(flip)) {
-    return { placement, flip: { fallbackStrategy: "bestFit", fallbackPlacements: flip } };
-  }
-
-  const { fallbackStrategy = "bestFit", fallbackPlacements } = flip;
-
-  return {
-    placement,
-    flip: fallbackPlacements ? { fallbackStrategy, fallbackPlacements } : { fallbackStrategy },
-  };
+  return { placement, flip: normalizeFlip(flip), gutter, overflowPadding, arrowPadding };
 }

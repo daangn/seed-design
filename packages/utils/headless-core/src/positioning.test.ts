@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { getTransformOrigin, normalizePositioning, type Placement } from "./positioning";
+import {
+  getTransformOrigin,
+  normalizePositioning,
+  type NormalizedPositioning,
+  type Placement,
+} from "./positioning";
 
 describe("getTransformOrigin", () => {
   const keywordCases: Array<[Placement, string]> = [
@@ -60,18 +65,40 @@ describe("getTransformOrigin", () => {
 });
 
 describe("normalizePositioning", () => {
-  it("defaults to bottom with bestFit flip", () => {
-    expect(normalizePositioning({})).toEqual({
-      placement: "bottom",
-      flip: { fallbackStrategy: "bestFit" },
-    });
+  const defaults: NormalizedPositioning = {
+    placement: "bottom",
+    flip: { fallbackStrategy: "bestFit" },
+    gutter: 0,
+    overflowPadding: 8,
+    arrowPadding: 4,
+  };
+
+  it("defaults to bottom with bestFit flip, gutter 0, overflowPadding 8, arrowPadding 4", () => {
+    expect(normalizePositioning({})).toEqual(defaults);
   });
 
-  it("disables flip", () => {
-    expect(normalizePositioning({ placement: "top", flip: false })).toEqual({
-      placement: "top",
-      flip: false,
-    });
+  it("treats explicitly undefined options as their defaults", () => {
+    expect(
+      normalizePositioning({
+        placement: undefined,
+        flip: undefined,
+        gutter: undefined,
+        overflowPadding: undefined,
+        arrowPadding: undefined,
+      }),
+    ).toEqual(defaults);
+  });
+
+  it("keeps given values, including 0", () => {
+    expect(
+      normalizePositioning({
+        placement: "top",
+        flip: false,
+        gutter: 4,
+        overflowPadding: 0,
+        arrowPadding: 0,
+      }),
+    ).toEqual({ placement: "top", flip: false, gutter: 4, overflowPadding: 0, arrowPadding: 0 });
   });
 
   it("reads web fallback placements", () => {

@@ -14,6 +14,7 @@ import type {
   SafeAreaProbeNodes,
   Side,
 } from "@seed-design/lynx-react-floating";
+import { normalizePositioning } from "@seed-design/headless-core";
 import { popoverParts } from "./popoverParts.js";
 
 export interface UsePopoverProps {
@@ -206,13 +207,11 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     open: openProp,
     defaultOpen,
     onOpenChange,
-    placement = "bottom",
-    gutter = 0,
-    overflowPadding = 8,
-    arrowPadding = 4,
     flip = true,
     closeOnInteractOutside = true,
   } = props;
+
+  const { placement, gutter, overflowPadding, arrowPadding } = normalizePositioning(props);
 
   const { instance, api, state } = popoverParts.useRoot({
     open: openProp,

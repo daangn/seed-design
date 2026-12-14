@@ -25,6 +25,7 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { normalizePositioning, type NormalizedFlip } from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 
@@ -41,6 +42,7 @@ export interface PositioningOptions {
   placement?: Placement;
   /**
    * The gutter between the floating element and the reference element
+   * @default 0
    */
   gutter?: number;
   /**
@@ -66,52 +68,40 @@ export interface PositioningOptions {
   arrowPadding?: number;
 }
 
-const defaultPositioningOptions: PositioningOptions = {
-  strategy: "absolute",
-  placement: "bottom",
-  flip: true,
-  slide: true,
-  overflowPadding: 8,
-  arrowPadding: 4,
-};
-
 type DerivePadding = (state: MiddlewareState) => Padding;
 
-function getArrowMiddleware(arrowElement: HTMLElement | null, opts: PositioningOptions) {
+function getArrowMiddleware(arrowElement: HTMLElement | null, arrowPadding: number) {
   if (!arrowElement) return;
-  return arrow({ element: arrowElement, padding: opts.arrowPadding });
+  return arrow({ element: arrowElement, padding: arrowPadding });
 }
 
-function getOffsetMiddleware(arrowOffset: number, opts: PositioningOptions) {
-  const offsetMainAxis = (opts.gutter ?? 0) + arrowOffset;
-  return offset(offsetMainAxis);
-}
-
-function getFlipMiddleware(opts: PositioningOptions, padding: DerivePadding) {
-  if (!opts.flip) return;
-
-  const fallbackPlacements = opts.flip === true ? undefined : opts.flip;
+function getFlipMiddleware(
+  options: NormalizedFlip | false,
+  overflowPadding: number,
+  padding: DerivePadding,
+) {
+  if (!options) return;
 
   return flip(
-    (state) => ({ padding: padding(state), fallbackPlacements }),
-    [fallbackPlacements, opts.overflowPadding],
+    (state) => ({ ...options, padding: padding(state) }),
+    [options.fallbackStrategy, options.fallbackPlacements, overflowPadding],
   );
 }
 
-function getShiftMiddleware(opts: PositioningOptions, padding: DerivePadding) {
-  if (!opts.slide) return;
+function getShiftMiddleware(slide: boolean, overflowPadding: number, padding: DerivePadding) {
+  if (!slide) return;
 
   return shift(
     (state) => ({
-      mainAxis: opts.slide,
+      mainAxis: true,
       padding: padding(state),
       limiter: limitShift(),
     }),
-    [opts.slide, opts.overflowPadding],
+    [overflowPadding],
   );
 }
 
-function getSizeMiddleware(opts: PositioningOptions, padding: DerivePadding) {
+function getSizeMiddleware(overflowPadding: number, padding: DerivePadding) {
   return size(
     (state) => ({
       padding: padding(state),
@@ -126,7 +116,7 @@ function getSizeMiddleware(opts: PositioningOptions, padding: DerivePadding) {
         );
       },
     }),
-    [opts.overflowPadding],
+    [overflowPadding],
   );
 }
 
@@ -205,7 +195,8 @@ export function usePositionedFloating<
     reason: OpenChangeReason | undefined,
   ) => Details | undefined,
 ): UsePositionedFloatingReturn<RT, Details> {
-  const options = { ...defaultPositioningOptions, ...props };
+  const { strategy = "absolute", slide = true } = props;
+  const { placement, flip, gutter, overflowPadding, arrowPadding } = normalizePositioning(props);
 
   const [open, onOpenChange] = useControllableState<boolean, Details>({
     prop: props.open,
@@ -232,7 +223,6 @@ export function usePositionedFloating<
 
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap from
   // what's visible whether or not an edge has an inset.
-  const overflowPadding = options.overflowPadding ?? 0;
   // host는 resize 없이 inset을 바꿀 수 있어서, 위치를 계산할 때마다 positioner의 inset을
   // 새로 읽어요.
   const collisionPadding: DerivePadding = ({ elements }) => {
@@ -253,18 +243,18 @@ export function usePositionedFloating<
     middlewareData,
     isPositioned,
   } = useFloating<RT>({
-    strategy: options.strategy,
+    strategy,
     open,
-    placement: options.placement,
+    placement,
     onOpenChange: handleFloatingOpenChange,
     // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
     // 바뀐 값으로 middleware가 교체돼요.
     middleware: [
-      getOffsetMiddleware(arrowTipOffset, options),
-      getFlipMiddleware(options, collisionPadding),
-      getShiftMiddleware(options, collisionPadding),
-      getSizeMiddleware(options, collisionPadding),
-      getArrowMiddleware(arrowEl, options),
+      offset(gutter + arrowTipOffset),
+      getFlipMiddleware(flip, overflowPadding, collisionPadding),
+      getShiftMiddleware(slide, overflowPadding, collisionPadding),
+      getSizeMiddleware(overflowPadding, collisionPadding),
+      getArrowMiddleware(arrowEl, arrowPadding),
       rectMiddleware,
     ],
     // instead of defining `whileElementsMounted` here, we use an effect below
