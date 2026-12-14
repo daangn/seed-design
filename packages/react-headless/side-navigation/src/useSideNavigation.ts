@@ -51,7 +51,10 @@ export function useSideNavigation(props: UseSideNavigationProps) {
   }
 
   const stateProps = useMemo(
-    () => elementProps({ ...sideNavigationParts.getPart("root", { api, options, state }).props }),
+    () =>
+      sideNavigationParts.getPart("root", { api, options, state }).props as ReturnType<
+        typeof elementProps
+      >,
     [api, options, state],
   );
 

@@ -98,7 +98,7 @@ export function useAttachmentDisplay({
   const updateEntryStatus: (id: string, details: DisplayItemStatusDetails) => void =
     api.updateEntryStatus;
 
-  const stateProps = elementProps({ ...rootPart.props });
+  const stateProps = rootPart.props as ReturnType<typeof elementProps>;
 
   return {
     entries,

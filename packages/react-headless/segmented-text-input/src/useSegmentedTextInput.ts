@@ -100,7 +100,7 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
     [api, segmentIds.length],
   );
 
-  const stateProps = elementProps(rootPart.props);
+  const stateProps = rootPart.props as ReturnType<typeof elementProps>;
 
   return {
     /** @internal */
