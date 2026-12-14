@@ -2039,6 +2039,7 @@
         "@radix-ui/react-use-callback-ref": "^1.1.1",
         "@seed-design/dom-utils": "^2.0.1",
         "@seed-design/headless-core": "0.0.0",
+        "@seed-design/react-create-parts": "0.0.0",
         "@seed-design/react-primitive": "^2.0.1",
       },
       "devDependencies": {

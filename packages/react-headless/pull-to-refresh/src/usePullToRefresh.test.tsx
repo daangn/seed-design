@@ -807,7 +807,7 @@ describe("usePullToRefresh disabled transition", () => {
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
   });
 
-  it("lets the same contact pull again after disabled is toggled off and on", () => {
+  it("cancels the contact too, so only a new contact pulls after disabled turns back off", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
     const base = { threshold: 100, displacementMultiplier: 1, onPtrPullStart };
     const { root, rerenderWith } = setup({ ...base, disabled: false });
@@ -821,7 +821,11 @@ describe("usePullToRefresh disabled transition", () => {
 
     rerenderWith({ ...base, disabled: false });
     movePointer(root, 120);
+    expect(root).toHaveAttribute("data-ptr-state", "idle");
+    expect(onPtrPullStart).toHaveBeenCalledTimes(1);
 
+    press(root, 200);
+    movePointer(root, 210);
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
     expect(onPtrPullStart).toHaveBeenCalledTimes(2);
   });
