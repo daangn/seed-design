@@ -1,6 +1,6 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { progressPrimitive, type ProgressPhase } from "@seed-design/headless-core";
+import { progressPrimitive } from "@seed-design/headless-core";
 import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 
 const progressParts = /*#__PURE__*/ (() => createLynxParts(progressPrimitive, {}))();
@@ -24,6 +24,12 @@ export interface UseProgressProps {
   maxValue?: number;
 }
 
+/**
+ * 진행 단계입니다. `value`가 숫자가 아니면 `"indeterminate"`, `value`가 `maxValue`와 같으면 범위 밖이어도
+ * `"complete"`, 그 밖에는 `"loading"`입니다.
+ */
+export type ProgressPhase = "indeterminate" | "loading" | "complete";
+
 export type ProgressRootNativeProps = Required<
   Pick<
     ViewProps,
@@ -43,10 +49,7 @@ export interface UseProgressReturn {
    * indeterminate이면 -1입니다.
    */
   percent: number;
-  /**
-   * 진행 단계입니다. `value`가 숫자가 아니면 `"indeterminate"`, `value`가 `maxValue`와 같으면
-   * 범위 밖이어도 `"complete"`, 그 밖에는 `"loading"`입니다.
-   */
+  /** 진행 단계입니다. */
   phase: ProgressPhase;
   /** Root native view에 펼칩니다. 뒤에 펼친 접근성 props가 기본값을 덮어씁니다. */
   rootProps: ProgressRootNativeProps;
