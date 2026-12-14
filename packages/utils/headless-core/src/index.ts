@@ -231,6 +231,14 @@ export {
 } from "./tooltip";
 
 export {
+  navigationMenuPrimitive,
+  type NavigationMenuItemSlotState,
+  type NavigationMenuPrimitiveOptions,
+  type NavigationMenuPrimitiveState,
+  type NavigationMenuValueUpdate,
+} from "./navigationMenu";
+
+export {
   createSnackbarPrimitive,
   type SnackbarItem,
   type SnackbarPhase,
