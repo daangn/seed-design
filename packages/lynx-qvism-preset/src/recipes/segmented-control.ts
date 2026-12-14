@@ -17,6 +17,7 @@ const segmentedControl = defineSlotRecipe({
     "indicator",
     "item",
     "itemContent",
+    "itemMinWidth",
     "itemBackground",
     "itemSelectedBackground",
     "label",
@@ -25,7 +26,7 @@ const segmentedControl = defineSlotRecipe({
     root: {
       display: "grid",
       gridAutoFlow: "column",
-      gridAutoColumns: "1fr",
+      gridAutoColumns: "minmax(0, 1fr)",
       gridAutoRows: "1fr",
       position: "relative",
       // Lynx는 z-index가 있는 자식을 가장 가까운 stacking context로 올린다. root가 stacking context가
@@ -37,7 +38,7 @@ const segmentedControl = defineSlotRecipe({
       padding: vars.base.enabled.root.padding,
       borderRadius: vars.base.enabled.root.cornerRadius,
       backgroundColor: vars.base.enabled.root.color,
-      // Item과 Indicator가 같은 최소 폭을 쓴다. 좁은 항목이 필요하면 Root style에서 이 변수를 바꾼다.
+      // Override this variable in Root style for narrower items.
       "--segment-min-width": itemVars.base.enabled.root.minWidth,
     },
     indicator: {
@@ -47,8 +48,6 @@ const segmentedControl = defineSlotRecipe({
       left: vars.base.enabled.root.padding,
       zIndex: 0,
       width: `calc((100% - ${vars.base.enabled.root.padding} * 2) / var(--segment-count, 1))`,
-      // 좁은 root에서 grid track이 최소 폭을 유지할 때 Indicator도 같은 폭으로 이동한다.
-      minWidth: "var(--segment-min-width)",
       borderRadius: indicatorVars.base.enabled.root.cornerRadius,
       backgroundColor: indicatorVars.base.enabled.root.color,
       // iOS Lynx는 inset box-shadow를 흐리게 그린다. 크기가 위치로 정해지므로 border를 직접 쓴다.
@@ -62,15 +61,23 @@ const segmentedControl = defineSlotRecipe({
     },
     item: {
       display: "flex",
-      flexDirection: "row",
+      flexDirection: "column",
       position: "relative",
       zIndex: 1,
       alignItems: "center",
       justifyContent: "center",
-      minWidth: "var(--segment-min-width)",
+      minWidth: 0,
       minHeight: itemVars.base.enabled.root.minHeight,
       height: "100%",
       borderRadius: itemVars.base.enabled.root.cornerRadius,
+    },
+    // An empty, zero-height child carries the minimum width: Lynx lets max-width win over min-width,
+    // but lays out a box's children at its unclamped min-width, so the minimum can't sit on the item.
+    itemMinWidth: {
+      width: "var(--segment-min-width)",
+      maxWidth: "100%",
+      height: 0,
+      flexShrink: 0,
     },
     itemContent: {
       display: "flex",
