@@ -1158,10 +1158,12 @@ describe("scroll handoff", () => {
     return {
       position,
       query,
-      drag(selector: string, moves: number[]) {
+      /** `duration` (ms) passes between the last move and the release. */
+      drag(selector: string, moves: number[], duration = 0) {
         const target = query(selector);
         touch(target, "touchstart", 0);
         for (const y of moves) touch(target, "touchmove", y);
+        advance(duration);
         touch(target, "touchend", moves.at(-1) ?? 0);
       },
     };
@@ -1189,6 +1191,10 @@ describe("scroll handoff", () => {
     expect(sheet.position.get()).toBe(500);
 
     // A blocked move restarts the lock.
+    advance(2);
+    sheet.drag(".sheet-outer", [10, 50]);
+    expect(sheet.position.get()).toBe(500);
+
     advance(100);
     sheet.drag(".sheet-outer", [10, 50]);
     expect(sheet.position.get()).toBe(450);
@@ -1223,12 +1229,12 @@ describe("scroll handoff", () => {
   it("drags a displaced sheet with any gesture on the list, but not one in a no-drag area", async () => {
     const sheet = await renderSheet({}, { initialSnap: 0 });
     scrollTo(sheet.query(".list"), 120);
-    sheet.drag(".list-item", [10, 50]);
+    sheet.drag(".list-item", [10, 50], 1000);
     expect(sheet.position.get()).toBe(250);
 
     await settle();
     scrollTo(sheet.query(".list"), 0);
-    sheet.drag(".list-item", [-10, -50]);
+    sheet.drag(".list-item", [-10, -50], 1000);
     expect(sheet.position.get()).toBe(350);
 
     await settle();
@@ -1273,6 +1279,47 @@ describe("scroll handoff", () => {
 
     drag(".no-drag", [10, 50]);
     expect(values()).toEqual([300, 400]);
+  });
+
+  it("does not drag an outer sheet with a gesture on a handle-only inner sheet's list or no-drag area", async () => {
+    const { container } = render(
+      <SheetRoot defaultShow snapPoints={[300, 500]} screenHeight={800}>
+        <SheetContent>
+          <SheetRoot defaultShow handleOnly snapPoints={[200, 400]} screenHeight={800}>
+            <SheetContent>
+              <List />
+              <NoDrag />
+            </SheetContent>
+          </SheetRoot>
+        </SheetContent>
+      </SheetRoot>,
+      { enableMainThread: true, enableBackgroundThread: true },
+    );
+    await waitSchedule();
+    const positions = [...pending.keys()];
+    expect(positions).toHaveLength(2);
+    await settle();
+    await waitSchedule();
+    advance(OPEN_LOCK);
+    const query = (selector: string) => container.querySelector(selector)!;
+    const values = () => positions.map((position) => position.get()).sort((a, b) => a - b);
+    function drag(selector: string, moves: number[]) {
+      const target = query(selector);
+      touch(target, "touchstart", 0);
+      for (const y of moves) touch(target, "touchmove", y);
+      touch(target, "touchend", moves.at(-1) ?? 0);
+    }
+
+    scrollTo(query(".list"), 120);
+    drag(".list-item", [10, 50]);
+    expect(values()).toEqual([200, 300]);
+
+    scrollTo(query(".list"), 0);
+    drag(".list-item", [10, 50]);
+    expect(values()).toEqual([200, 300]);
+
+    drag(".no-drag", [10, 50]);
+    expect(values()).toEqual([200, 300]);
   });
 
   it("drags only a displaced inner sheet with a gesture on its list", async () => {
@@ -1479,6 +1526,7 @@ describe("sheet layer measurement", () => {
     advance(OPEN_LOCK);
     fireEvent.touchstart(outer, { detail: { x: 0, y: 0 } });
     fireEvent.touchmove(outer, { detail: { x: 0, y: 30 } });
+    advance(1000);
     fireEvent.touchend(outer, { detail: { x: 0, y: 30 } });
     await waitSchedule();
     expect(targets.at(-1)).toBe(320);

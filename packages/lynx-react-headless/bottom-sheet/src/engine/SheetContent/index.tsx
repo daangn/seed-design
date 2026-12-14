@@ -202,6 +202,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
   const contextValue = useMemo(
     () => ({
       gestureOwnerMTRef,
+      handleOnly,
       dragHandlers: {
         handleTouchStartMT,
         handleTouchMoveMT,
@@ -211,6 +212,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     }),
     [
       gestureOwnerMTRef,
+      handleOnly,
       handleTouchStartMT,
       handleTouchMoveMT,
       handleTouchEndMT,

@@ -189,9 +189,10 @@ export interface SheetRootProps extends ComponentBasicProps {
    * - `'fit'`은 측정한 내용 크기(세로 시트는 높이, 가로 시트는 너비)다.
    * - `{ fit: true, min, max }`는 측정한 내용 크기를 `min`·`max` 사이로 맞춘다.
    *
-   * 지점이 하나면 닫는 방향으로 `closeThreshold`만큼 끌었거나 빠르게 놓았을 때 닫히고, 여는 방향으로는 저항을
-   * 받아 조금만 끌린다. 지점이 둘 이상이면 놓은 위치에서 가장 가까운 지점으로 간다. 빠르게 놓으면 한 칸 움직이고,
-   * 아주 빠르게 놓으면 가장 큰 지점으로 가거나 닫힌다(`snapToSequentialPoint` 참고). 천천히 끌어서는 닫히지 않는다.
+   * 지점이 하나면 닫는 방향으로 `closeThreshold`만큼 끌었거나 빠르게 놓았을 때 닫히고, 지점 위로는 저항을 받아
+   * 조금만 끌린다. 지점이 둘 이상이면 놓은 위치에서 가장 가까운 지점으로 간다. 빠르게 놓으면 한 칸 위나 아래의
+   * 크기로 움직이고, 아주 빠르게 놓으면 가장 큰 지점으로 가거나 닫힌다(`snapToSequentialPoint` 참고). 천천히
+   * 끌어서는 닫히지 않는다. 완전히 열린 채 멈춘 세로 시트는 여는 방향으로 끌리지 않는다.
    * @defaultValue ['fit']
    * @example snapPoints={['fit', '80%']} // 첫 지점은 내용 크기, 둘째 지점은 화면의 80%
    * @example snapPoints={[{ fit: true, min: 320, max: '50%' }, { fit: true, min: 320, max: 640 }]}

@@ -90,6 +90,8 @@ export type SheetGestureOwner = "none" | "block" | "pending" | "child" | "sheet"
 export interface SheetDragContextValue {
   /** SheetContent 안에서만 있다. */
   gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
+  /** 시트 내용에 touch 핸들러가 없다. 자식이 정한 제스처는 자식이 바깥 시트로 전파되지 않게 막는다. */
+  handleOnly?: boolean;
   dragHandlers: {
     handleTouchStartMT: (e: MainThread.TouchEvent) => void;
     handleTouchMoveMT: (e: MainThread.TouchEvent) => void;

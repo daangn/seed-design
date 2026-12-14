@@ -20,9 +20,7 @@ import { animate, useMotionValueRef, useMotionValueRefEvent } from "@lynx-js/mot
 import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
 
-import { clampSheetOffset, findNearestSheetSnap } from "@seed-design/headless-core" with {
-  runtime: "shared",
-};
+import { clampSheetOffset } from "@seed-design/headless-core" with { runtime: "shared" };
 
 import { useSheetController } from "./useSheetController";
 import {
@@ -173,9 +171,6 @@ export function useSnap({
     };
   }, [snapPoints, viewportSize]);
 
-  const validOffsets = snapOffsets.filter((o) => o !== -1);
-  const minOffset = validOffsets.length > 0 ? Math.min(...validOffsets) : 0;
-  const maxOffset = validOffsets.length > 0 ? Math.max(...validOffsets) : 0;
   const maxSnapSize = getMaxSnapSize(snapPointValues);
 
   function getResolvedSnapOffsets() {
@@ -352,13 +347,6 @@ export function useSnap({
         ease: finalConfig.ease ?? ((t) => t),
       }).then(cb);
     }
-  }
-
-  function nearestSnapMT(value: number) {
-    "main thread";
-    const offsets = getResolvedSnapOffsets();
-    const maxSnap = offsets.length > 0 ? Math.max(...offsets) : 0;
-    return findNearestSheetSnap(value, offsets, Math.max(sheetSizeMTRef.current, maxSnap));
   }
 
   function getTargetForSnap(index: number) {
@@ -560,14 +548,9 @@ export function useSnap({
     screenHeight,
     screenWidth,
     viewportSize,
-    snapOffsets,
-    snapPointValues,
-    minOffset,
-    maxOffset,
     maxSnapSize,
     getClampedValueMT,
     animateToMT,
-    nearestSnapMT,
     onSnapChangeMT,
     sheetHeightMTRef: sheetSizeMTRef,
     sheetSizeMTRef,

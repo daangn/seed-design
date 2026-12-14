@@ -139,7 +139,7 @@ export function useSheetController(
     const defaultConfig = opts?.isEntry ? enterAnimation : undefined;
 
     const clampedIndex = Math.max(0, Math.min(index, values.length - 1));
-    if (opening || (values.length > 1 && clampedIndex === values.length - 1)) {
+    if (opening || (values.length > 1 && values[clampedIndex] === Math.max(...values))) {
       openedAtMTRef.current = Date.now();
     }
     // 같은 목표로 다시 snap하면(같은 지점으로 놓은 drag, fit 재측정) 알리지 않는다.
