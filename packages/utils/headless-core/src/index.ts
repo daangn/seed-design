@@ -209,6 +209,14 @@ export {
 } from "./popover";
 
 export {
+  dialogPrimitive,
+  type DialogContentSlotState,
+  type DialogPrimitiveOptions,
+  type DialogPrimitiveState,
+  type DialogSlotState,
+} from "./dialog";
+
+export {
   createSheetPrimitive,
   sheetDismissPolicy,
   sheetPrimitive,
