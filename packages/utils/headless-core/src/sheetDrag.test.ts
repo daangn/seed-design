@@ -266,7 +266,7 @@ describe("허용 판정", () => {
     expect(step(move(249, { y: 30 }))).toEqual(accepted(370));
   });
 
-  it("scroll lock은 완전히 열린 위치에 정확히 그려진 시트에만 적용한다", () => {
+  it("scroll lock은 완전히 열린 위치에 그려진 시트에만 적용한다", () => {
     const session = createSheetDrag();
     const step = (input: SheetDragInput) => stepSheetDrag(session, single, input);
 
@@ -276,6 +276,33 @@ describe("허용 판정", () => {
 
     step(start(400, { time: 100, drawn: 405 }));
     expect(step(move(120, { y: 20 }))).toEqual(accepted(380));
+  });
+
+  it("측정한 크기와 1px 안으로 다른 위치는 완전히 열린 위치로 보고, 1px을 넘게 낮으면 밀린 시트다", () => {
+    // 90% of an 844px viewport is 759.6px, and a 3x screen lays a view of that size out at 759.667px.
+    const highest = (90 / 100) * 844;
+
+    const rounded: SheetDragConfig = {
+      ...snap,
+      snapOffsets: [(45 / 100) * 844, highest],
+      sheetSize: 2279 / 3,
+    };
+
+    const session = createSheetDrag();
+    const step = (input: SheetDragInput) => stepSheetDrag(session, rounded, input);
+
+    step(start(highest));
+    expect(step(move(50, { y: 20, owner: "child" }))).toEqual([]);
+    step(end(60));
+
+    step(start(highest, { time: 100 }));
+    expect(step(move(149, { y: 20 }))).toEqual([]);
+
+    const displaced = { ...rounded, sheetSize: highest + 1.1 };
+
+    expect(run(displaced, [start(highest), move(100, { y: 20, owner: "child" })])[1]).toEqual(
+      accepted(highest - 20),
+    );
   });
 
   it("가로 시트는 open lock, scroll lock, 판정 중인 자식, 자식 owner, 열리는 쪽을 보지 않는다", () => {

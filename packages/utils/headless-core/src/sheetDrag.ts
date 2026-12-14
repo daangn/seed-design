@@ -47,7 +47,8 @@ export interface SheetDragConfig {
   snapIndex: number;
   /**
    * Measured sheet size (px) on the main axis. The sheet is fully open at the larger of this and
-   * the highest snap offset, and a sheet below that position is displaced.
+   * the highest snap offset, and a sheet drawn more than `SHEET_LAYOUT_TOLERANCE` below that
+   * position is displaced.
    */
   sheetSize: number;
   /** Viewport size (px) on the main axis. */
@@ -65,8 +66,8 @@ export interface SheetDragConfig {
   /** A fast release in snap mode moves at most one snap point. */
   sequential: boolean;
   /**
-   * Time (ms) after a blocked drag during which a sheet drawn exactly at its fully open position keeps
-   * blocking drags.
+   * Time (ms) after a blocked drag during which a sheet drawn at its fully open position, within
+   * `SHEET_LAYOUT_TOLERANCE`, keeps blocking drags.
    */
   scrollLockTimeout: number;
   /**
@@ -161,6 +162,13 @@ export const SHEET_CLOSE_THRESHOLD = 0.25;
  * @internal
  */
 export const SHEET_SCROLL_LOCK_TIMEOUT = 100;
+
+/**
+ * Distance (px) within which a drawn offset counts as the fully open position. Layout rounds a
+ * measured `sheetSize` to device pixels while snap offsets such as `90%` of the viewport are
+ * computed, so a sheet drawn at its highest snap can measure up to one device pixel larger.
+ */
+const SHEET_LAYOUT_TOLERANCE = 1;
 
 /** Main axis distance (px) toward closing within which the direction test checks the angle. */
 const SHEET_SLOP: Record<SheetDragPointer, number> = { touch: 10, mouse: 2 };
@@ -325,13 +333,13 @@ function allowed(
   if (isHorizontal(config.side)) return true;
   if (config.openedAt !== null && input.time - config.openedAt < SHEET_OPEN_LOCK_MS) return false;
 
-  const fullOpen = Math.max(config.sheetSize, highestSnap(config.snapOffsets));
-  if (session.drawnOffset < fullOpen) return true;
+  const gap = Math.max(config.sheetSize, highestSnap(config.snapOffsets)) - session.drawnOffset;
+  if (gap > SHEET_LAYOUT_TOLERANCE) return true;
   if (input.owner === "pending") return false;
 
   if (
     (session.preventedAt !== null &&
-      session.drawnOffset === fullOpen &&
+      gap >= -SHEET_LAYOUT_TOLERANCE &&
       input.time - session.preventedAt < config.scrollLockTimeout) ||
     delta > 0 ||
     input.owner === "child"

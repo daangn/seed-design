@@ -10,7 +10,12 @@ import { SheetRoot } from "../SheetRoot";
 import { SheetContent } from "../SheetContent";
 import { SheetHandle } from "../SheetHandle";
 import { SheetView } from "../SheetView";
-import type { SheetReleaseDecision, SheetReleaseInfo, SheetRootRef } from "../types";
+import type {
+  SheetReleaseDecision,
+  SheetReleaseInfo,
+  SheetRootRef,
+  SheetSnapPoint,
+} from "../types";
 import { resetDeprecatedSheetPropWarnings } from "../utils";
 import { BottomSheetContent, BottomSheetRoot } from "../../BottomSheet";
 import {
@@ -1130,14 +1135,23 @@ describe("scroll handoff", () => {
     })();
   }
 
-  // snapPoints [300, 500]. The sheet is fully open at 500 and displaced at 300.
+  // By default snapPoints [300, 500]. The sheet is fully open at 500 and displaced at 300.
   async function renderSheet(
     options: UseBottomSheetScrollHandoffOptions = {},
-    { initialSnap = 1 }: { initialSnap?: number } = {},
+    {
+      initialSnap = 1,
+      snapPoints = [300, 500],
+      screenHeight = 800,
+    }: { initialSnap?: number; snapPoints?: SheetSnapPoint[]; screenHeight?: number } = {},
   ) {
     const { container } = render(
-      <SheetRoot defaultShow snapPoints={[300, 500]} initialSnap={initialSnap} screenHeight={800}>
-        <SheetContent className="sheet-outer">
+      <SheetRoot
+        defaultShow
+        snapPoints={snapPoints}
+        initialSnap={initialSnap}
+        screenHeight={screenHeight}
+      >
+        <SheetContent className="sheet-outer" innerClassName="sheet-inner">
           <List {...options} />
           <NoDrag />
         </SheetContent>
@@ -1198,6 +1212,20 @@ describe("scroll handoff", () => {
     advance(100);
     sheet.drag(".sheet-outer", [10, 50]);
     expect(sheet.position.get()).toBe(450);
+  });
+
+  it("leaves a scrolled list the gesture at the highest snap point when the layout rounds the sheet size up", async () => {
+    const sheet = await renderSheet({}, { snapPoints: ["45%", "90%"], screenHeight: 844 });
+    const highest = (90 / 100) * 844;
+    expect(sheet.position.get()).toBe(highest);
+
+    // A 3x screen lays the 759.6px content view out at 759.667px.
+    fireEvent.layoutchange(sheet.query(".sheet-inner"), {
+      detail: { width: 390, height: 2279 / 3 },
+    });
+    scrollTo(sheet.query(".list"), 120);
+    sheet.drag(".list-item", [10, 50]);
+    expect(sheet.position.get()).toBe(highest);
   });
 
   it("drags the sheet down from a list at its top", async () => {
