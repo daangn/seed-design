@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, type ForwardedRef } from "@lynx-js/rea
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
-import { getSelectInstance } from "./selectParts.js";
-import type { SelectOpenChangeDetails } from "./useSelect.js";
+import { getSelectInstance, toCoreDetails } from "./selectParts.js";
 import { useSelectContext } from "./useSelectContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -72,9 +71,8 @@ export function useSelectTrigger(props: UseSelectTriggerProps = {}): UseSelectTr
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
       "background only";
-      const details: SelectOpenChangeDetails = { reason: "trigger", event };
       bindtap?.(event, instance);
-      api.toggle(details);
+      api.toggle(toCoreDetails({ reason: "trigger", event }));
     },
     [api, bindtap],
   );

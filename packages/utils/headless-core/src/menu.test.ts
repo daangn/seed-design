@@ -12,16 +12,16 @@ describe("menuPrimitive", () => {
 
     const open = menuPrimitive.create({ defaultOpen: true, disabled: true, onOpenChange });
 
-    expect(open.api.setOpen(false, { reason: "interactOutside" })).toBe(true);
-    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "interactOutside" });
+    expect(open.api.setOpen(false, { reason: "outside-press" })).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "outside-press" });
   });
 
   it("closes on item selection regardless of how the menu opened", () => {
     const onOpenChange = mock(() => {});
     const instance = menuPrimitive.create({ defaultOpen: true, onOpenChange });
 
-    expect(instance.api.setOpen(false, { reason: "itemClick" })).toBe(true);
-    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "itemClick" });
+    expect(instance.api.setOpen(false, { reason: "item-select" })).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "item-select" });
     expect(instance.get().open).toBe(false);
   });
 

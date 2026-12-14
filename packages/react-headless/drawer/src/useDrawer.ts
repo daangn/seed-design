@@ -1,7 +1,7 @@
 import {
   createSheetPrimitive,
   sheetDismissPolicy,
-  sheetDismissReasons,
+  type DismissDetails,
   type DismissReason,
   type SheetPrimitiveOptions,
 } from "@seed-design/headless-core";
@@ -44,6 +44,41 @@ type DrawerChangeDetails = {
 
 type DrawerOpenChangeReason = keyof DrawerReasonToDetailMap;
 
+type DrawerDismissReason = DismissReason | "handle-press";
+
+const coreReasons = {
+  trigger: "trigger",
+  closeButton: "close-button",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  drag: "drag",
+  handleClickOnLastSnapPoint: "handle-press",
+  cascadeDismiss: "cascade",
+} as const satisfies Record<DrawerOpenChangeReason, DrawerDismissReason>;
+
+type DrawerCoreReason = (typeof coreReasons)[DrawerOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "close-button": "closeButton",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  drag: "drag",
+  "handle-press": "handleClickOnLastSnapPoint",
+  cascade: "cascadeDismiss",
+} as const satisfies Record<DrawerCoreReason, DrawerOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: DrawerChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails<DrawerDismissReason>): DrawerChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { ...rest, reason: reason && publicReasons[reason] } as DrawerChangeDetails;
+}
+
 type SetStateFn<T, M = undefined> = (value: T | ((prev: T) => T), details?: M) => void;
 
 function toSnapIndex(
@@ -58,13 +93,10 @@ function toSnapPoint(snapPoints: (number | string)[] | undefined, snapIndex: num
   return snapIndex === null ? null : (snapPoints?.[snapIndex] ?? null);
 }
 
-const drawerPrimitive = createSheetPrimitive<
-  DrawerOpenChangeReason,
-  DismissReason | "handle-press"
->(
-  { ...sheetDismissReasons, handleClickOnLastSnapPoint: "handle-press" },
-  { ...sheetDismissPolicy, "handle-press": (options) => options.dismissible ?? true },
-);
+const drawerPrimitive = createSheetPrimitive<DrawerDismissReason>({
+  ...sheetDismissPolicy,
+  "handle-press": (options) => options.dismissible ?? true,
+});
 
 export interface UseDrawerProps {
   activeSnapPoint?: number | string | null;
@@ -212,11 +244,15 @@ export function useDrawer(props: UseDrawerProps) {
   const titleId = `${drawerId}-title`;
   const descriptionId = `${drawerId}-description`;
 
-  const primitiveOptions: SheetPrimitiveOptions<DrawerOpenChangeReason> = {
+  const primitiveOptions: SheetPrimitiveOptions<DrawerDismissReason> = {
     open: openProp,
     defaultOpen,
-    // The primitive forwards `details` untouched, so callers still receive the event.
-    onOpenChange: onOpenChange as SheetPrimitiveOptions<DrawerOpenChangeReason>["onOpenChange"],
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
     snapIndex:
       activeSnapPointProp === undefined ? undefined : toSnapIndex(snapPoints, activeSnapPointProp),
     defaultSnapIndex: snapPoints?.length ? 0 : null,
@@ -239,7 +275,10 @@ export function useDrawer(props: UseDrawerProps) {
 
   const setIsOpen = useCallback<SetStateFn<boolean, DrawerChangeDetails>>(
     (next, details) => {
-      api.setOpen(typeof next === "function" ? next(instance.get().open) : next, details);
+      api.setOpen(
+        typeof next === "function" ? next(instance.get().open) : next,
+        details && toCoreDetails(details),
+      );
     },
     [api, instance],
   );

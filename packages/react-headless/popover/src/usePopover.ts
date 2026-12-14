@@ -23,6 +23,8 @@ import {
 import {
   getTransformOrigin,
   popoverPrimitive,
+  type DismissDetails,
+  type DismissReason,
   type PopoverPrimitiveOptions,
 } from "@seed-design/headless-core";
 import { usePrimitive } from "@seed-design/react-use-primitive";
@@ -44,6 +46,39 @@ type PopoverChangeDetails = {
     reason?: R;
   } & PopoverReasonToDetailMap[R];
 }[keyof PopoverReasonToDetailMap];
+
+type PopoverOpenChangeReason = keyof PopoverReasonToDetailMap;
+
+const coreReasons = {
+  trigger: "trigger",
+  closeButton: "close-button",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  focusOut: "focus-out",
+  cascadeDismiss: "cascade",
+} as const satisfies Record<PopoverOpenChangeReason, DismissReason>;
+
+type PopoverCoreReason = (typeof coreReasons)[PopoverOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "close-button": "closeButton",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  "focus-out": "focusOut",
+  cascade: "cascadeDismiss",
+} as const satisfies Record<PopoverCoreReason, PopoverOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: PopoverChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails): PopoverChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { ...rest, reason: reason && publicReasons[reason] } as PopoverChangeDetails;
+}
 
 function getFloatingChangeDetails(
   event: Event | undefined,
@@ -101,8 +136,12 @@ export function usePopover({
   const primitiveOptions: PopoverPrimitiveOptions = {
     open: openProp,
     defaultOpen,
-    // The primitive forwards `details` untouched, so web callers still receive the event.
-    onOpenChange: onOpenChange as PopoverPrimitiveOptions["onOpenChange"],
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
     closeOnInteractOutside: closeOnInteractOutsideProp,
   };
 
@@ -117,7 +156,7 @@ export function usePopover({
   // layer-stack callbacks in Popover.tsx all pass through the primitive's dismiss guard.
   const setOpen = useCallback(
     (nextOpen: boolean, details?: PopoverChangeDetails) => {
-      api.setOpen(nextOpen, details);
+      api.setOpen(nextOpen, details && toCoreDetails(details));
     },
     [api],
   );

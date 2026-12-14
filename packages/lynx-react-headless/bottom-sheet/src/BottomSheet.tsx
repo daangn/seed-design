@@ -16,13 +16,13 @@ import {
   useSheetContext,
 } from "./engine";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { bottomSheetParts } from "./bottomSheetParts.js";
+import type { DismissReason } from "@seed-design/headless-core";
+import { bottomSheetParts, toCoreReason, toPublicReason } from "./bottomSheetParts.js";
 import { useBottomSheetCloseButton } from "./useBottomSheetCloseButton.js";
 import {
   BottomSheetProvider,
   useBottomSheetContext,
   type BottomSheetOpenChangeDetails,
-  type BottomSheetOpenChangeReason,
   type UseBottomSheetContext,
 } from "./useBottomSheetContext.js";
 import { useBottomSheetTrigger } from "./useBottomSheetTrigger.js";
@@ -103,7 +103,7 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
         defaultOpen,
         onOpenChange: (nextOpen, details) => {
           // A reason-less change is programmatic (Root ref), which `onOpenChange` does not report.
-          if (details?.reason) onOpenChange?.(nextOpen, { reason: details.reason });
+          if (details?.reason) onOpenChange?.(nextOpen, { reason: toPublicReason(details.reason) });
         },
       },
       { subscribe: false },
@@ -114,7 +114,7 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
     // CloseButton and Backdrop keep a reason only while they call the engine, and ref calls keep the
     // requested open value so that change goes without a reason. With neither, the engine changed the
     // state itself, which is a drag.
-    const pendingReasonRef = React.useRef<BottomSheetOpenChangeReason | null>(null);
+    const pendingReasonRef = React.useRef<DismissReason | null>(null);
     const imperativeOpenRef = React.useRef<boolean | null>(null);
 
     const [handle] = React.useState<SheetRootRef>(() => {
@@ -154,14 +154,14 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
       imperativeOpenRef.current = null;
 
       if (open !== undefined) {
-        api.setOpen(nextOpen, details);
+        api.setOpen(nextOpen, { reason: toCoreReason(details.reason) });
         return;
       }
 
       const engine = engineRef.current;
       if (!engine) return;
       const options = skipAnimation ? { animate: false } : undefined;
-      pendingReasonRef.current = details.reason;
+      pendingReasonRef.current = toCoreReason(details.reason);
 
       try {
         if (nextOpen) engine.open(options);

@@ -1,42 +1,11 @@
-import { createToggle, dismissGuard, type DismissReason } from "./behaviors";
+import { createToggle, type DismissDetails } from "./behaviors";
 import { primitive } from "./compose";
-
-/**
- * Each platform emits only the subset of reasons it can detect.
- * @internal
- */
-export type MenuOpenChangeReason =
-  | "trigger"
-  | "interactOutside"
-  | "itemClick"
-  | "escapeKeyDown"
-  | "cascadeDismiss"
-  | "dismiss";
-
-/**
- * Maps the public Menu reasons of both platforms onto core reasons.
- * @internal
- */
-export const menuDismissReasons = {
-  trigger: "trigger",
-  interactOutside: "outside-press",
-  itemClick: "item-select",
-  escapeKeyDown: "escape",
-  cascadeDismiss: "cascade",
-  // Lynx reports the native overlay close request, such as Android back, as `dismiss`.
-  dismiss: "back",
-} as const satisfies Record<MenuOpenChangeReason, DismissReason>;
-
-/** @internal */
-export interface MenuOpenChangeDetails {
-  reason?: MenuOpenChangeReason;
-}
 
 /** @internal */
 export interface MenuPrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: MenuOpenChangeDetails) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails) => void;
   /** Blocks opening; an open menu can still close. @default false */
   disabled?: boolean;
 }
@@ -63,15 +32,13 @@ export interface MenuItemSlotState {
 }
 
 const isDisabled = (options: MenuPrimitiveOptions) => options.disabled ?? false;
-const allowDismiss = /*#__PURE__*/ dismissGuard(menuDismissReasons, {});
 
 /** @internal */
 export const menuPrimitive = /*#__PURE__*/ (() =>
   primitive<MenuPrimitiveOptions>("menu")
     .use(
       createToggle("open", {
-        guard: (next, details, options) =>
-          next ? !isDisabled(options) : allowDismiss(next, details, options),
+        guard: (next, _details, options) => !next || !isDisabled(options),
         toggleDetails: { reason: "trigger" },
       }),
     )

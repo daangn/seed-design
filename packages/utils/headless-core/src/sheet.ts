@@ -3,46 +3,17 @@ import {
   createToggle,
   createValue,
   dismissGuard,
+  type DismissDetails,
   type DismissPolicy,
   type DismissReason,
 } from "./behaviors";
 import { primitive } from "./compose";
 
-/**
- * Each platform emits only the subset of reasons it can detect.
- * @internal
- */
-export type SheetOpenChangeReason =
-  | "trigger"
-  | "closeButton"
-  | "escapeKeyDown"
-  | "interactOutside"
-  | "drag"
-  | "cascadeDismiss";
-
-/**
- * Maps the public sheet reasons of both platforms onto core reasons.
- * @internal
- */
-export const sheetDismissReasons = {
-  trigger: "trigger",
-  closeButton: "close-button",
-  escapeKeyDown: "escape",
-  interactOutside: "outside-press",
-  drag: "drag",
-  cascadeDismiss: "cascade",
-} as const satisfies Record<SheetOpenChangeReason, DismissReason>;
-
 /** @internal */
-export interface SheetOpenChangeDetails<Reason extends string = SheetOpenChangeReason> {
-  reason?: Reason;
-}
-
-/** @internal */
-export interface SheetPrimitiveOptions<Reason extends string = SheetOpenChangeReason> {
+export interface SheetPrimitiveOptions<Reason extends string = DismissReason> {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: SheetOpenChangeDetails<Reason>) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails<Reason>) => void;
   /** Index into the platform's snap points. `null` when no snap point is active. */
   snapIndex?: number | null;
   defaultSnapIndex?: number | null;
@@ -79,19 +50,15 @@ export const sheetDismissPolicy = {
 } satisfies DismissPolicy<SheetDismissOptions>;
 
 /**
- * Builds a sheet primitive whose open guard judges `reasons` with `policy`. A platform with a
- * reason only it reports widens `Reason` and `CoreReason` instead of joining `DismissReason`.
+ * Builds a sheet primitive whose open guard judges closes with `policy`. A component with a reason
+ * only it reports widens `Reason` instead of joining `DismissReason`.
  * @internal
  */
-export function createSheetPrimitive<
-  Reason extends string,
-  CoreReason extends string = DismissReason,
->(
-  reasons: Record<Reason, Exclude<CoreReason, "programmatic">>,
-  policy: DismissPolicy<SheetPrimitiveOptions<Reason>, CoreReason>,
+export function createSheetPrimitive<Reason extends string = DismissReason>(
+  policy: DismissPolicy<SheetPrimitiveOptions<Reason>, Reason>,
 ) {
   return primitive<SheetPrimitiveOptions<Reason>>("sheet")
-    .use(createToggle("open", { guard: dismissGuard(reasons, policy) }))
+    .use(createToggle("open", { guard: dismissGuard(policy) }))
     .use(createValue("snapIndex", { fallback: null as number | null }))
     .use(createPresence("open"))
     .define({
@@ -105,7 +72,4 @@ export function createSheetPrimitive<
 }
 
 /** @internal */
-export const sheetPrimitive = /*#__PURE__*/ createSheetPrimitive(
-  sheetDismissReasons,
-  sheetDismissPolicy,
-);
+export const sheetPrimitive = /*#__PURE__*/ createSheetPrimitive(sheetDismissPolicy);

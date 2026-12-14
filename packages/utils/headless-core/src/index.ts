@@ -146,37 +146,28 @@ export {
 } from "./positioning";
 
 export {
-  menuDismissReasons,
   menuPrimitive,
   type MenuContentSlotState,
   type MenuItemSlotState,
-  type MenuOpenChangeDetails,
-  type MenuOpenChangeReason,
   type MenuPrimitiveOptions,
   type MenuPrimitiveState,
   type MenuTriggerSlotState,
 } from "./menu";
 
 export {
-  selectDismissReasons,
   selectPrimitive,
   type SelectContentSlotState,
   type SelectItemSlotState,
-  type SelectOpenChangeDetails,
-  type SelectOpenChangeReason,
   type SelectPrimitiveOptions,
   type SelectPrimitiveState,
   type SelectTriggerSlotState,
 } from "./select";
 
 export {
-  popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,
   type NormalizedPopoverPositioning,
   type PopoverFlipInput,
-  type PopoverOpenChangeDetails,
-  type PopoverOpenChangeReason,
   type PopoverPlacement,
   type PopoverPositioningInput,
   type PopoverPrimitiveOptions,
@@ -188,10 +179,7 @@ export {
 export {
   createSheetPrimitive,
   sheetDismissPolicy,
-  sheetDismissReasons,
   sheetPrimitive,
-  type SheetOpenChangeDetails,
-  type SheetOpenChangeReason,
   type SheetPrimitiveOptions,
   type SheetPrimitiveState,
 } from "./sheet";

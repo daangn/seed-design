@@ -262,7 +262,7 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
       );
 
       if (tappedInside) return;
-      popover.api.setOpen(false, { reason: "interactOutside" });
+      popover.api.setOpen(false, { reason: "outside-press" });
     },
     [api.closeOnInteractOutside, api.open, globalBindtap, popover, positionStore],
   );

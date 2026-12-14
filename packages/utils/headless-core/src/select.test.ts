@@ -12,8 +12,8 @@ describe("selectPrimitive", () => {
 
       const open = selectPrimitive.create({ ...lock, defaultOpen: true, onOpenChange });
 
-      expect(open.api.setOpen(false, { reason: "interactOutside" })).toBe(true);
-      expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "interactOutside" });
+      expect(open.api.setOpen(false, { reason: "outside-press" })).toBe(true);
+      expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "outside-press" });
     }
   });
 
@@ -31,7 +31,7 @@ describe("selectPrimitive", () => {
     expect(instance.api.select("a")).toBe(false);
     expect(instance.get()).toEqual({ value: ["a"], open: false });
     expect(onValueChange).not.toHaveBeenCalled();
-    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "itemSelect" });
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "item-select" });
 
     instance.api.setOpen(true);
     expect(instance.api.select("b")).toBe(true);

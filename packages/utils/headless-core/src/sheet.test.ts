@@ -1,31 +1,21 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { DismissReason } from "./behaviors";
-import {
-  createSheetPrimitive,
-  sheetDismissPolicy,
-  sheetDismissReasons,
-  sheetPrimitive,
-  type SheetOpenChangeReason,
-} from "./sheet";
+import { createSheetPrimitive, sheetDismissPolicy, sheetPrimitive } from "./sheet";
 
 describe("sheetPrimitive", () => {
   it("rejects escape, outside, and drag closes while not dismissible", () => {
     const onOpenChange = mock(() => {});
     const instance = sheetPrimitive.create({ defaultOpen: true, dismissible: false, onOpenChange });
 
-    expect(instance.api.setOpen(false, { reason: "escapeKeyDown" })).toBe(false);
-    expect(instance.api.setOpen(false, { reason: "interactOutside" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "escape" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(false);
     expect(instance.api.setOpen(false, { reason: "drag" })).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(instance.get().open).toBe(true);
   });
 
   it("allows close button, cascade, and reason-less closes while not dismissible", () => {
-    for (const details of [
-      { reason: "closeButton" },
-      { reason: "cascadeDismiss" },
-      undefined,
-    ] as const) {
+    for (const details of [{ reason: "close-button" }, { reason: "cascade" }, undefined] as const) {
       const instance = sheetPrimitive.create({ defaultOpen: true, dismissible: false });
 
       expect(instance.api.setOpen(false, details)).toBe(true);
@@ -40,8 +30,8 @@ describe("sheetPrimitive", () => {
       closeOnInteractOutside: false,
     });
 
-    expect(instance.api.setOpen(false, { reason: "escapeKeyDown" })).toBe(false);
-    expect(instance.api.setOpen(false, { reason: "interactOutside" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "escape" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(false);
     expect(instance.api.setOpen(false, { reason: "drag" })).toBe(true);
   });
 
@@ -71,18 +61,15 @@ describe("sheetPrimitive", () => {
 });
 
 describe("createSheetPrimitive", () => {
-  it("judges a platform-only reason with the widened policy", () => {
-    const handlePrimitive = createSheetPrimitive<
-      SheetOpenChangeReason | "handleClick",
-      DismissReason | "handle-press"
-    >(
-      { ...sheetDismissReasons, handleClick: "handle-press" },
-      { ...sheetDismissPolicy, "handle-press": (options) => options.dismissible ?? true },
-    );
+  it("judges a component-only reason with the widened policy", () => {
+    const handlePrimitive = createSheetPrimitive<DismissReason | "handle-press">({
+      ...sheetDismissPolicy,
+      "handle-press": (options) => options.dismissible ?? true,
+    });
 
     const instance = handlePrimitive.create({ defaultOpen: true, dismissible: false });
 
-    expect(instance.api.setOpen(false, { reason: "handleClick" })).toBe(false);
-    expect(instance.api.setOpen(false, { reason: "closeButton" })).toBe(true);
+    expect(instance.api.setOpen(false, { reason: "handle-press" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "close-button" })).toBe(true);
   });
 });
