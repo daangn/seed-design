@@ -96,7 +96,7 @@ interface UseSliderStateProps {
    */
   minStepsBetweenThumbs?: number;
 
-  /** Snapped to the step grid or `allowedValues` and sorted. */
+  /** Snapped to the step grid or `allowedValues` and sorted. An empty array becomes `[(min + max) / 2]`. */
   values?: number[];
   /**
    * Snapped to the step grid or `allowedValues` and sorted.

@@ -193,6 +193,7 @@ describe("sliderPrimitive", () => {
   it("snaps and sorts default and controlled values, keeping one reference per controlled array", () => {
     expect(create({ min: 0, max: 5, step: 1 }).instance.get().values).toEqual([3]);
     expect(create({ defaultValues: [72, 18] }).instance.get().values).toEqual([20, 70]);
+    expect(create({ values: [] }).instance.get().values).toEqual([50]);
 
     const unsorted = [72, 18];
     const { instance } = create({ values: unsorted });
