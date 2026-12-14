@@ -95,8 +95,8 @@ export interface UseSnackbarProps extends UseSnackbarStateProps {}
 export type UseSnackbarReturn = ReturnType<typeof useSnackbar>;
 
 export function useSnackbar({ pauseOnInteraction, strategy }: UseSnackbarProps) {
-  const root = snackbarParts.useRoot({ pauseOnInteraction, strategy });
-  const { api, state } = root;
+  const options = useMemo(() => ({ pauseOnInteraction, strategy }), [pauseOnInteraction, strategy]);
+  const { api, state } = snackbarParts.useRoot(options);
   const { phase, current, queue } = state;
 
   // `advance` schedules what the new phase waits for and returns its cancel, so StrictMode's extra
@@ -107,8 +107,7 @@ export function useSnackbar({ pauseOnInteraction, strategy }: UseSnackbarProps) 
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
   return useMemo(() => {
-    // The slots read no options.
-    const partRoot = { api, state, options: {} };
+    const partRoot = { api, state, options };
     const region = snackbarParts.getPart("region", partRoot);
     const rootPart = snackbarParts.getPart("root", partRoot);
 
@@ -171,6 +170,7 @@ export function useSnackbar({ pauseOnInteraction, strategy }: UseSnackbarProps) 
   }, [
     api,
     state,
+    options,
     queue,
     current,
     safeOffset,
