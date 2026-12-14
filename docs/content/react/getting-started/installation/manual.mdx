@@ -3,6 +3,9 @@ title: Manual
 description: SEED를 번들러 통합 없이 설치하고 사용하는 방법을 알아봅니다.
 ---
 
+<Callout type="warn">
+Vite, Rsbuild, Webpack을 쓴다면 [Vite](/react/getting-started/installation/vite), [Rsbuild](/react/getting-started/installation/rsbuild), [Webpack](/react/getting-started/installation/webpack) 설치 방법을 따르세요. 번들러 플러그인이 theming 스크립트 주입과 컴포넌트 스타일시트 로드를 대신 해 줘요. 이 문서의 방법은 플러그인을 쓸 수 없는 환경에서만 사용하세요.
+</Callout>
 
 <Steps>
 <Step>
@@ -19,10 +22,9 @@ description: SEED를 번들러 통합 없이 설치하고 사용하는 방법을
 
 <Step>
 
-### index.html 수정하기
+### theming 스크립트 넣기
 
-SEED의 컬러 토큰은 `<html />` 태그의 `data-seed-color-mode`, `data-seed-user-color-scheme`
-속성을 통해 라이트/다크모드 전환을 해요.
+SEED는 `<html />` 태그의 속성으로 색상 모드, 플랫폼, 글자 크기 배율을 정해요. 이 속성들은 `@seed-design/css/theming`의 `generateThemingScript()`가 만드는 스크립트가 설정해요.
 
 <Card
   title="Theming"
@@ -32,73 +34,42 @@ SEED의 컬러 토큰은 `<html />` 태그의 `data-seed-color-mode`, `data-seed
   테마 속성에 대한 자세한 설명과 활용 방법을 확인합니다.
 </Card>
 
-<Tabs items={['system', 'light only', 'dark only']}>
-  <Tab value="system">
-    ```tsx title="index.html" 
-    <html
-      data-seed // [!code highlight]
-      data-seed-color-mode="system" // [!code highlight]
-      data-seed-user-color-scheme="light" // [!code highlight]
-    >
-      <head>
-        <!-- [!code highlight] -->
-        <meta name="color-scheme" content="light dark" />
-        <script>
-        /* user-color-scheme 설정 스크립트, 필요에 따라 수정하세요 */
-        try {
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+HTML을 만드는 코드에서 `generateThemingScript()`를 호출하고, 반환된 문자열을 `<head>` 맨 앞의 인라인 `<script>`에 넣으세요. `color-scheme` 메타 태그도 함께 넣어요.
 
-          if ('addEventListener' in prefersDark) {
-            prefersDark.addEventListener('change', apply);
-          } else if ('addListener' in prefersDark) {
-            prefersDark.addListener(apply);
-          }
+```ts
+import { generateThemingScript } from "@seed-design/css/theming";
 
-          if (prefersDark.matches) {
-            document.documentElement.dataset.seedUserColorScheme = 'dark';
-          } else {
-            document.documentElement.dataset.seedUserColorScheme = 'light';
-          }
+const themingScript = generateThemingScript({ mode: "system" });
+```
 
-          function apply() {
-            document.documentElement.dataset.seedUserColorScheme = prefersDark.matches ? 'dark' : 'light';
-          }
-        } catch (e) {}
-        </script>
-      </head>
-    </html>
-    ```
+```html title="index.html"
+<html>
+  <head>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* themingScript 문자열 */
+    </script>
+    <!-- ... -->
+  </head>
+</html>
+```
 
-  </Tab>
-  <Tab value="light only">
-    ```tsx title="index.html"
-    <html
-      data-seed // [!code highlight]
-      data-seed-color-mode="light-only" // [!code highlight]
-    >
-      <head>
-        <!-- [!code highlight] -->
-        <meta name="color-scheme" content="light" />
-        <!-- ... -->
-      </head>
-    </html>
-    ```
-  </Tab>
-  <Tab value="dark only">
-    ```tsx title="index.html"
-    <html
-      data-seed // [!code highlight]
-      data-seed-color-mode="dark-only" // [!code highlight]
-    >
-      <head>
-        <!-- [!code highlight] -->
-        <meta name="color-scheme" content="dark" />
-        <!-- ... -->
-      </head>
-    </html>
-    ```
-  </Tab>
-</Tabs>
+| 옵션 | 타입 | 기본값 | 설명 |
+| --- | --- | --- | --- |
+| `mode` | `"system" \| "light-only" \| "dark-only"` | `"system"` | 전역 색상 모드. `system`은 사용자의 OS 설정을 따릅니다 |
+| `fontScaling` | `boolean` | `false` | iOS에서 사용자의 시스템 글자 크기 설정에 따라 텍스트를 확대·축소할지 여부 |
+
+`color-scheme` 메타 태그의 `content`는 `mode`에 맞춰 정해요.
+
+| `mode` | `content` |
+| --- | --- |
+| `system` | `light dark` |
+| `light-only` | `light` |
+| `dark-only` | `dark` |
+
+<Callout type="warn">
+스크립트 내용을 복사해 HTML에 붙여 넣지 마세요. 스크립트는 SEED 버전에 따라 바뀌어서, 복사한 스크립트는 새 버전의 동작을 따라가지 못해요.
+</Callout>
 
 </Step>
 
