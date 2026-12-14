@@ -48,7 +48,6 @@ const stateAttrs = (state: CollapsibleSlotState) =>
 
 const collapsibleParts = /*#__PURE__*/ (() =>
   createReactParts(reactCollapsiblePrimitive, {
-    root: { attrs: stateAttrs },
     trigger: {
       attrs: (state, { api }) =>
         elementProps({
@@ -146,12 +145,13 @@ export function useCollapsible(props: UseCollapsibleProps) {
 
   const panelHeight = open ? `${height}px` : "0px";
 
+  const stateProps = useMemo(
+    () => stateAttrs({ open, disabled: disabled ?? false }),
+    [open, disabled],
+  );
+
   return useMemo(() => {
     const root = { api, state, options };
-
-    const stateProps = collapsibleParts.getPart("root", root).props as ReturnType<
-      typeof elementProps
-    >;
 
     const { onClick, ...triggerAttrs } = collapsibleParts.getPart("trigger", root)
       .props as React.HTMLAttributes<HTMLElement>;
@@ -193,6 +193,7 @@ export function useCollapsible(props: UseCollapsibleProps) {
     open,
     setOpen,
     disabled,
+    stateProps,
     api,
     state,
     options,

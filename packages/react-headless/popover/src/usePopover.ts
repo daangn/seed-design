@@ -164,11 +164,9 @@ export function usePopover({
   };
 
   const root = popoverParts.useRoot(primitiveOptions);
-  const { api } = root;
+  const { api, state } = root;
 
   const { open, closeOnInteractOutside } = popoverParts.getPart("content", root).state;
-  const triggerPart = popoverParts.getPart("trigger", root);
-  const closeButtonPart = popoverParts.getPart("closeButton", root);
 
   // The single write path for open state: floating-ui interactions, the close button, and the
   // layer-stack callbacks in Popover.tsx all pass through the primitive's dismiss guard.
@@ -245,8 +243,15 @@ export function usePopover({
     [side, alignment, isPositioned, status],
   );
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    // Slots read only `closeOnInteractOutside` from the options, whose object changes every render.
+    const partRoot = {
+      api,
+      state,
+      options: { closeOnInteractOutside: closeOnInteractOutsideProp },
+    };
+
+    return {
       open,
       setOpen,
       // Handed back rather than consumed here: the outside-press listener lives on the
@@ -271,7 +276,7 @@ export function usePopover({
       stateProps,
       anchorProps: elementProps({ ...anchorInteractions.getReferenceProps(), ...stateProps }),
       triggerProps: elementProps({
-        ...triggerPart.props,
+        ...popoverParts.getPart("trigger", partRoot).props,
         ...triggerInteractions.getReferenceProps(),
         ...stateProps,
       }),
@@ -304,32 +309,32 @@ export function usePopover({
       }),
       closeButtonProps: buttonProps({
         ...stateProps,
-        ...closeButtonPart.props,
+        ...popoverParts.getPart("closeButton", partRoot).props,
       }),
-    }),
-    [
-      open,
-      setOpen,
-      closeOnInteractOutside,
-      triggerPart,
-      closeButtonPart,
-      autoFocus,
-      lazyMount,
-      unmountOnExit,
-      context,
-      floatingContext,
-      id,
-      isTitleRendered,
-      isDescriptionRendered,
-      titleRef,
-      descriptionRef,
-      refs,
-      stateProps,
-      triggerInteractions,
-      anchorInteractions,
-      floatingStyles,
-      arrowStyles,
-      rects,
-    ],
-  );
+    };
+  }, [
+    api,
+    state,
+    closeOnInteractOutsideProp,
+    open,
+    setOpen,
+    closeOnInteractOutside,
+    autoFocus,
+    lazyMount,
+    unmountOnExit,
+    context,
+    floatingContext,
+    id,
+    isTitleRendered,
+    isDescriptionRendered,
+    titleRef,
+    descriptionRef,
+    refs,
+    stateProps,
+    triggerInteractions,
+    anchorInteractions,
+    floatingStyles,
+    arrowStyles,
+    rects,
+  ]);
 }

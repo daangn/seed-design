@@ -158,7 +158,7 @@ export function usePagination({
     disabled,
   });
 
-  const { api } = root;
+  const { api, state } = root;
   const rootPart = paginationParts.getPart("root", root);
   const { page, rawPage, hasPreviousPage, hasNextPage } = rootPart.state;
 
@@ -196,18 +196,24 @@ export function usePagination({
     api.goToNextPage();
   }, [api]);
 
-  const getPageButtonProps = (itemPage: number) => {
-    assertSafeInteger(itemPage, "getPageButtonProps의 page");
+  const getPageButtonProps = useCallback(
+    (itemPage: number) => {
+      assertSafeInteger(itemPage, "getPageButtonProps의 page");
 
-    if (itemPage < 1 || itemPage > totalPages) {
-      throw new RangeError(
-        "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
-      );
-    }
+      if (itemPage < 1 || itemPage > totalPages) {
+        throw new RangeError(
+          "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
+        );
+      }
 
-    return paginationParts.getPart("pageButton", root, { key: String(itemPage) })
-      .props as ReturnType<UsePaginationReturn["getPageButtonProps"]>;
-  };
+      // The slot reads only these options, while the options object changes every render.
+      const partRoot = { api, state, options: { totalPages, visibleItemCount, disabled } };
+
+      return paginationParts.getPart("pageButton", partRoot, { key: String(itemPage) })
+        .props as ReturnType<UsePaginationReturn["getPageButtonProps"]>;
+    },
+    [api, state, totalPages, visibleItemCount, disabled],
+  );
 
   return {
     page,
