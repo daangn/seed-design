@@ -59,7 +59,6 @@ describe("attachmentDisplayPrimitive", () => {
     expect(disabled.api.reorderEntry(0, 1)).toBe(false);
     expect(disabled.api.removeEntry("a")).toBe(true);
     expect(disabled.api.clearEntries()).toBe(true);
-    expect(slots.itemRemoveButton(disabled.get(), disabled.options())).toEqual({ disabled: false });
 
     const readOnly = attachmentDisplayPrimitive.create({
       readOnly: true,
@@ -72,7 +71,6 @@ describe("attachmentDisplayPrimitive", () => {
     expect(readOnly.api.removeEntry("a")).toBe(false);
     expect(readOnly.api.clearEntries()).toBe(false);
     expect(readOnly.api.updateEntryStatus("a", { status: "error" })).toBe(true);
-    expect(slots.itemRemoveButton(readOnly.get(), readOnly.options())).toEqual({ disabled: true });
   });
 
   it("reports nothing for an operation that changes nothing", () => {

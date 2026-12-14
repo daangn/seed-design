@@ -1,5 +1,4 @@
 import {
-  attachmentItemRemoveButtonSlotState,
   attachmentListApi,
   attachmentRootSlotState,
   isAttachmentAddLocked,
@@ -67,7 +66,6 @@ export function createAttachmentDisplayPrimitive<
       slots: {
         root: (state, options) =>
           attachmentRootSlotState(options, state.entries.length, maxOf(options)),
-        itemRemoveButton: (_state, options) => attachmentItemRemoveButtonSlotState(options),
       },
     });
 }
