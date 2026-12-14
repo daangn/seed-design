@@ -3,15 +3,17 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: internalized and adapted to the SEED workspace, let the consumer decide a
 // release, keep the dragged snap point when another one has the same position, wait for a child
-// that owns the gesture, report canceled gestures, and move the drag math to the sheet drag
-// session.
+// that owns the gesture, report canceled gestures, and move the drag math to the headless-core
+// sheet drag session.
 import { useMainThreadRef } from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
 
 import type { MotionValue } from "@lynx-js/motion/mini";
 import type { MainThread } from "@lynx-js/types";
-import { createSheetDrag, stepSheetDrag } from "../utils/sheetDrag" with { runtime: "shared" };
-import type { SheetDragConfig, SheetDragInput, SheetDragSession } from "../utils/sheetDrag";
+import { createSheetDrag, stepSheetDrag } from "@seed-design/headless-core" with {
+  runtime: "shared",
+};
+import type { SheetDragConfig, SheetDragInput, SheetDragSession } from "@seed-design/headless-core";
 
 import { getDefaultClaimedGestureAngles, getDefaultRubberBand, resolveSheetSide } from "../utils";
 import type { SnappingOptions } from "./useSnap";

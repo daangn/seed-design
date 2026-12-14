@@ -2,7 +2,7 @@
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: internalized and adapted to the SEED workspace, and move the drag math
-// to the sheet drag session.
+// to the headless-core sheet drag session.
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
 
 export {

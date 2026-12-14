@@ -348,7 +348,6 @@ export default defineConfig({
           "packages/lynx-react-headless/sortable/**",
           "packages/lynx-react-headless/select/**",
           "packages/lynx-react-headless/bottom-sheet/src/*",
-          "packages/lynx-react-headless/bottom-sheet/src/engine/utils/sheetDrag*",
           "packages/utils/lynx-react-scale-feedback/**",
           "packages/lynx-react/src/components/AlertDialog/**",
           "packages/lynx-react/src/components/Checkbox/**",

@@ -2,7 +2,7 @@
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: internalized and adapted to the SEED workspace, resolve ranged fit snap
-// points, and move the drag axis math to the sheet drag session.
+// points, and move the drag axis math to the headless-core sheet drag session.
 import type { SheetSide, SheetSnapPoint } from "../types";
 
 export type SheetResolvedSide = "top" | "bottom" | "left" | "right";
