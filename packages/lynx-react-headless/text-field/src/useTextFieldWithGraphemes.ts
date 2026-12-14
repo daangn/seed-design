@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from "@lynx-js/react";
+import { useCallback } from "@lynx-js/react";
+import { resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
 import { splitGraphemes } from "unicode-segmenter/grapheme";
 
+import { textFieldParts } from "./textFieldParts.js";
 import { NATIVE_TEXT_MAX_LENGTH_UNLIMITED } from "./useTextFieldInput.js";
 
 export interface UseTextFieldWithGraphemesParams {
@@ -36,53 +38,54 @@ function getGraphemes(value: string): string[] {
  */
 export function useTextFieldWithGraphemes({
   maxGraphemeCount,
-  value: controlledValue,
-  defaultValue = "",
+  value,
+  defaultValue,
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const isControlled = controlledValue !== undefined;
-  const value = isControlled ? controlledValue : uncontrolledValue;
-  const graphemes = useMemo(() => getGraphemes(value), [value]);
+  const { api, state, options } = textFieldParts.useRoot({
+    value,
+    defaultValue,
+    onValueChange: (nextValue) => {
+      "background only";
+
+      const { graphemes, slicedValue, slicedGraphemes } = resolveGraphemes(
+        nextValue,
+        getGraphemes,
+        maxGraphemeCount,
+      );
+
+      onValueChange?.({ value: nextValue, graphemes, slicedValue, slicedGraphemes });
+    },
+    maxGraphemeCount,
+    splitGraphemes: getGraphemes,
+  });
+
+  const { count, remaining } = textFieldPrimitive.definition.slots.characterCount(state, options);
 
   const handleValueChange = useCallback(
     (nextValue: string) => {
       "background only";
 
-      const nextGraphemes = getGraphemes(nextValue);
-
-      const slicedGraphemes =
-        maxGraphemeCount === undefined ? nextGraphemes : nextGraphemes.slice(0, maxGraphemeCount);
-
-      if (!isControlled) {
-        setUncontrolledValue(nextValue);
-      }
-
-      onValueChange?.({
-        value: nextValue,
-        graphemes: nextGraphemes,
-        slicedValue: slicedGraphemes.join(""),
-        slicedGraphemes,
-      });
+      api.setValue(nextValue);
     },
-    [isControlled, maxGraphemeCount, onValueChange],
+    [api],
   );
 
   return {
     textFieldRootProps: {
-      value,
+      value: state.value,
       onValueChange: handleValueChange,
       nativeInsertionMaxLength:
         maxGraphemeCount === undefined
           ? undefined
-          : graphemes.length >= maxGraphemeCount
-            ? value.length
+          : remaining === 0
+            ? state.value.length
             : NATIVE_TEXT_MAX_LENGTH_UNLIMITED,
     },
     counterProps: {
-      current: graphemes.length,
+      current: count,
       max: maxGraphemeCount ?? 0,
     },
-    graphemes,
+    graphemes: getGraphemes(state.value),
   };
 }
