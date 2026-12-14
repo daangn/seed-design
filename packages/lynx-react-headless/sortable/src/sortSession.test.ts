@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "@rstest/core";
 import {
   createSortSession,
   sortOffsets,
@@ -8,7 +8,7 @@ import {
   type SortEffect,
   type SortRect,
   type SortSession,
-} from "./sortable";
+} from "./sortSession";
 
 const config: SortConfig = { edgeOffset: 24 };
 const boundary: SortRect = { left: 0, top: 0, width: 400, height: 80 };
