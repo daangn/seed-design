@@ -551,10 +551,7 @@ describe("useAttachmentDisplay", () => {
 
       act(() => getApi().updateEntryStatus("nonexistent", { status: "error" }));
 
-      // map returns the same entries; useControllableState may or may not fire onChange for identity-equal results,
-      // but the post-state must equal the pre-state.
-      const lastCall = onEntriesChange.mock.calls.at(-1);
-      if (lastCall) expect(lastCall[0]).toEqual([sampleSuccess("a")]);
+      expect(onEntriesChange).not.toHaveBeenCalled();
     });
 
     it("works regardless of disabled/readOnly (external push category)", () => {
