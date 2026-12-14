@@ -104,9 +104,12 @@ export function createSnackbarPrimitive<Item extends SnackbarItem = SnackbarItem
             const { phase, queue } = get();
             const strategy = item.strategy ?? options().strategy ?? "immediate";
 
-            if (phase === "inactive") set({ phase: "active", current: item, queue: EMPTY_QUEUE });
-            else if (strategy === "queued") set({ queue: [...queue, item] });
-            else set({ phase: "dismissing", queue: [item] });
+            // An `inactive` snackbar still holds its queue until the next `advance` shows the head.
+            if (strategy === "queued" && (phase !== "inactive" || queue.length > 0)) {
+              set({ queue: [...queue, item] });
+            } else if (phase === "inactive") {
+              set({ phase: "active", current: item, queue: EMPTY_QUEUE });
+            } else set({ phase: "dismissing", queue: [item] });
           },
           /** Holds an `active` item until `resume`. Does nothing unless `pauseOnInteraction`. */
           pause: () => (options().pauseOnInteraction ?? true) && transition(["active"], "paused"),

@@ -88,6 +88,27 @@ describe("createSnackbarPrimitive", () => {
     expect(shown()).toEqual({ phase: "active", current: "d", queue: [] });
   });
 
+  it("keeps the queue when a queued push lands between removal and the next advance", () => {
+    const fired: (() => void)[] = [];
+
+    const instance = createSnackbarPrimitive<Item>((callback) => {
+      fired.push(callback);
+      return () => {};
+    }).create({ strategy: "queued" });
+
+    instance.api.push({ id: "a" });
+    instance.api.push({ id: "b" });
+    instance.api.dismiss();
+    instance.api.advance();
+    fired[0]?.();
+    expect(instance.get().phase).toBe("inactive");
+
+    instance.api.push({ id: "c" });
+    instance.api.advance();
+    expect(instance.get().current?.id).toBe("b");
+    expect(instance.get().queue.map((item) => item.id)).toEqual(["c"]);
+  });
+
   it("holds a paused item and restarts the full timeout on resume", () => {
     const { instance, tick, shown } = setUp();
 
