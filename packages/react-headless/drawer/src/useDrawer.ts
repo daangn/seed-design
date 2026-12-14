@@ -1,8 +1,15 @@
 import {
+  createSheetDrag,
   createSheetPrimitive,
+  SHEET_CLOSE_THRESHOLD,
+  SHEET_SCROLL_LOCK_TIMEOUT,
   sheetDismissPolicy,
+  stepSheetDrag,
   type DismissDetails,
   type DismissReason,
+  type SheetDragConfig,
+  type SheetDragEffect,
+  type SheetDragOwner,
   type SheetPrimitiveOptions,
 } from "@seed-design/headless-core";
 import { createReactParts } from "@seed-design/react-create-parts";
@@ -11,16 +18,13 @@ import type React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isIOS } from "./browser";
 import {
-  CLOSE_THRESHOLD,
   DEFAULT_KEYBOARD_TRANSITION,
   DRAG_CLASS,
   KEYBOARD_TRANSITION,
-  SCROLL_LOCK_TIMEOUT,
   TRANSITIONS,
-  VELOCITY_THRESHOLD,
   WINDOW_TOP_OFFSET,
 } from "./constants";
-import { dampenValue, getTranslate, isInput, isVertical, reset, set } from "./helpers";
+import { getTranslate, isInput, isVertical, reset, set } from "./helpers";
 import { useSnapPoints } from "./use-snap-points";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -91,6 +95,24 @@ function toSnapIndex(
 
 function toSnapPoint(snapPoints: (number | string)[] | undefined, snapIndex: number | null) {
   return snapIndex === null ? null : (snapPoints?.[snapIndex] ?? null);
+}
+
+function getDragOwner(target: EventTarget): SheetDragOwner {
+  let element = target as HTMLElement;
+
+  if (element.tagName === "SELECT" || element.closest("[data-no-drag]")) return "block";
+  if (window.getSelection()?.toString()) return "pending";
+
+  while (element) {
+    if (element.scrollHeight > element.clientHeight) {
+      if (element.scrollTop !== 0) return "child";
+      if (element.getAttribute("role") === "dialog") return "none";
+    }
+
+    element = element.parentNode as HTMLElement;
+  }
+
+  return "none";
 }
 
 const drawerParts = /*#__PURE__*/ (() =>
@@ -221,8 +243,8 @@ export function useDrawer(props: UseDrawerProps) {
     onDrag: onDragProp,
     onRelease: onReleaseProp,
     snapPoints,
-    closeThreshold = CLOSE_THRESHOLD,
-    scrollLockTimeout = SCROLL_LOCK_TIMEOUT,
+    closeThreshold = SHEET_CLOSE_THRESHOLD,
+    scrollLockTimeout = SHEET_SCROLL_LOCK_TIMEOUT,
     dismissible = true,
     handleOnly = false,
     fadeFromIndex = snapPoints && snapPoints.length - 1,
@@ -300,12 +322,12 @@ export function useDrawer(props: UseDrawerProps) {
   const [shouldOverlayAnimate, setShouldOverlayAnimate] = useState<boolean>(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
-  const openTime = useRef<Date | null>(null);
-  const dragStartTime = useRef<Date | null>(null);
-  const dragEndTime = useRef<Date | null>(null);
-  const lastTimeDragPrevented = useRef<Date | null>(null);
-  const isAllowedToDrag = useRef<boolean>(false);
-  const pointerStart = useRef(0);
+  const openTime = useRef<number | null>(null);
+  const drag = useRef(createSheetDrag());
+  const isPressed = useRef(false);
+  // Opened size (px) at translate 0, fixed for a contact so offsets and translates convert back
+  // and forth the same way.
+  const dragOpenSize = useRef(0);
   const keyboardIsOpen = useRef(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const drawerHeightRef = useRef(drawerRef.current?.getBoundingClientRect().height || 0);
@@ -349,7 +371,7 @@ export function useDrawer(props: UseDrawerProps) {
   const onSnapPointChange = useCallback(
     (activeSnapPointIndex: number) => {
       if (snapPoints && activeSnapPointIndex === snapPointsOffset.length - 1) {
-        openTime.current = new Date();
+        openTime.current = Date.now();
       }
     },
     [snapPoints],
@@ -357,9 +379,8 @@ export function useDrawer(props: UseDrawerProps) {
 
   const {
     activeSnapPointIndex,
-    onRelease: onReleaseSnapPoints,
     snapPointsOffset,
-    onDrag: onDragSnapPoints,
+    snapToPoint,
     shouldFade,
     getPercentageDragged: getSnapPointsPercentageDragged,
   } = useSnapPoints({
@@ -371,7 +392,6 @@ export function useDrawer(props: UseDrawerProps) {
     overlayRef,
     onSnapPointChange,
     direction,
-    snapToSequentialPoint,
   });
 
   // useSnapPoints tracks window dimensions and consequently creates a new empty offsets array on
@@ -382,20 +402,47 @@ export function useDrawer(props: UseDrawerProps) {
   const keyboardActiveSnapPointIndex = snapPoints?.length ? activeSnapPointIndex : null;
   const hasKeyboardEntryMotion = direction === "bottom" && !snapPoints?.length;
 
+  const hasSnapPoints = !!snapPoints?.length;
+  const closingSign = direction === "bottom" || direction === "right" ? 1 : -1;
+
+  function toDragOffset(translate: number) {
+    return dragOpenSize.current - closingSign * translate;
+  }
+
+  function toTranslate(offset: number) {
+    return closingSign * (dragOpenSize.current - offset);
+  }
+
+  function getDragConfig(): SheetDragConfig {
+    return {
+      side: direction,
+      disabled: hasSnapPoints && (activeSnapPointIndex ?? -1) < 0,
+      snapOffsets: hasSnapPoints ? snapPointsOffset.map(toDragOffset) : [dragOpenSize.current],
+      snapIndex: hasSnapPoints ? (activeSnapPointIndex ?? -1) : 0,
+      sheetSize: dragOpenSize.current,
+      viewportSize: isVertical(direction) ? window.innerHeight : window.innerWidth,
+      closable: dismissible,
+      closeThreshold,
+      sequential: snapToSequentialPoint,
+      scrollLockTimeout,
+      openedAt: openTime.current,
+    };
+  }
+
   function onPress(event: React.PointerEvent<HTMLDivElement>) {
     if (!dismissible && !snapPoints) return;
     if (drawerRef.current && !drawerRef.current.contains(event.target as Node)) return;
 
     drawerHeightRef.current = drawerRef.current?.getBoundingClientRect().height || 0;
     drawerWidthRef.current = drawerRef.current?.getBoundingClientRect().width || 0;
+    isPressed.current = true;
     setIsDragging(true);
-    dragStartTime.current = new Date();
 
     if (isIOS()) {
       window.addEventListener(
         "touchend",
         () => {
-          isAllowedToDrag.current = false;
+          if (drag.current.decision === "accepted") drag.current.decision = "pending";
         },
         { once: true },
       );
@@ -403,88 +450,71 @@ export function useDrawer(props: UseDrawerProps) {
 
     (event.target as HTMLElement).setPointerCapture(event.pointerId);
 
-    pointerStart.current = isVertical(direction) ? event.pageY : event.pageX;
+    const vertical = isVertical(direction);
+
+    if (hasSnapPoints) {
+      dragOpenSize.current = vertical ? window.innerHeight : window.innerWidth;
+    } else {
+      dragOpenSize.current = vertical ? drawerHeightRef.current : drawerWidthRef.current;
+    }
+
+    const config = getDragConfig();
+    const offset = config.snapOffsets[config.snapIndex] ?? 0;
+    const translate = drawerRef.current ? getTranslate(drawerRef.current, direction) : null;
+
+    stepSheetDrag(drag.current, config, {
+      type: "start",
+      x: event.pageX,
+      y: event.pageY,
+      time: Date.now(),
+      offset,
+      drawnOffset: translate === null || Number.isNaN(translate) ? offset : toDragOffset(translate),
+      pointer: event.pointerType === "touch" ? "touch" : "mouse",
+      handle: handleOnly,
+    });
   }
 
-  function shouldDrag(el: EventTarget, isDraggingInDirection: boolean) {
-    let element = el as HTMLElement;
-    const highlightedText = window.getSelection()?.toString();
-    const swipeAmount = drawerRef.current ? getTranslate(drawerRef.current, direction) : null;
-    const date = new Date();
-
-    if (element.tagName === "SELECT") {
-      return false;
-    }
-
-    if (element.hasAttribute("data-no-drag") || element.closest("[data-no-drag]")) {
-      return false;
-    }
-
-    if (direction === "right" || direction === "left") {
-      return true;
-    }
-
-    if (openTime.current && date.getTime() - openTime.current.getTime() < 500) {
-      return false;
-    }
-
-    if (swipeAmount !== null) {
-      if (direction === "bottom" ? swipeAmount > 0 : swipeAmount < 0) {
-        return true;
-      }
-    }
-
-    if (highlightedText && highlightedText.length > 0) {
-      return false;
-    }
-
-    if (
-      lastTimeDragPrevented.current &&
-      date.getTime() - lastTimeDragPrevented.current.getTime() < scrollLockTimeout &&
-      swipeAmount === 0
-    ) {
-      lastTimeDragPrevented.current = date;
-      return false;
-    }
-
-    if (isDraggingInDirection) {
-      lastTimeDragPrevented.current = date;
-      return false;
-    }
-
-    while (element) {
-      if (element.scrollHeight > element.clientHeight) {
-        if (element.scrollTop !== 0) {
-          lastTimeDragPrevented.current = new Date();
-          return false;
-        }
-
-        if (element.getAttribute("role") === "dialog") {
-          return true;
-        }
-      }
-
-      element = element.parentNode as HTMLElement;
-    }
-
-    return true;
+  function moveDrag(event: React.PointerEvent<HTMLDivElement>, time: number) {
+    return stepSheetDrag(drag.current, getDragConfig(), {
+      type: "move",
+      x: event.pageX,
+      y: event.pageY,
+      time,
+      owner: drag.current.decision === "accepted" ? "none" : getDragOwner(event.target),
+    });
   }
 
-  function onDrag(event: React.PointerEvent<HTMLDivElement>) {
+  function applyDragEffects(event: React.PointerEvent<HTMLDivElement>, effects: SheetDragEffect[]) {
     if (!drawerRef.current) return;
 
-    if (isDragging) {
-      const directionMultiplier = direction === "bottom" || direction === "right" ? 1 : -1;
+    for (const effect of effects) {
+      if (effect.type === "dragStart") {
+        keyboardEntryAnimation.current?.cancel();
+        keyboardEntryAnimation.current = null;
+        keyboardEntrySnapshot.current = null;
+        keyboardEntryConsumed.current = true;
+        drawerRef.current.classList.add(DRAG_CLASS);
+        continue;
+      }
 
-      const draggedDistance =
-        (pointerStart.current - (isVertical(direction) ? event.pageY : event.pageX)) *
-        directionMultiplier;
+      if (effect.type !== "offset") continue;
 
+      const translate = toTranslate(effect.offset);
+
+      set(drawerRef.current, {
+        transition: KEYBOARD_TRANSITION,
+        transform: isVertical(direction)
+          ? `translate3d(0, ${translate}px, 0)`
+          : `translate3d(${translate}px, 0, 0)`,
+      });
+
+      set(overlayRef.current, {
+        transition: "none",
+      });
+
+      const draggedDistance = drag.current.delta;
       const isDraggingInDirection = draggedDistance > 0;
-
-      const noCloseSnapPointsPreCondition = snapPoints && !dismissible && !isDraggingInDirection;
-
-      if (noCloseSnapPointsPreCondition && activeSnapPointIndex === 0) return;
+      if (isDraggingInDirection && !hasSnapPoints) continue;
 
       const absDraggedDistance = Math.abs(draggedDistance);
 
@@ -493,56 +523,9 @@ export function useDrawer(props: UseDrawerProps) {
           ? drawerHeightRef.current
           : drawerWidthRef.current;
 
-      let percentageDragged = absDraggedDistance / drawerDimension;
-
-      const snapPointPercentageDragged = getSnapPointsPercentageDragged(
-        absDraggedDistance,
-        isDraggingInDirection,
-      );
-
-      if (snapPointPercentageDragged !== null) {
-        percentageDragged = snapPointPercentageDragged;
-      }
-
-      if (noCloseSnapPointsPreCondition && percentageDragged >= 1) {
-        return;
-      }
-
-      if (!isAllowedToDrag.current && !shouldDrag(event.target, isDraggingInDirection)) return;
-      keyboardEntryAnimation.current?.cancel();
-      keyboardEntryAnimation.current = null;
-      keyboardEntrySnapshot.current = null;
-      keyboardEntryConsumed.current = true;
-      drawerRef.current.classList.add(DRAG_CLASS);
-
-      isAllowedToDrag.current = true;
-
-      set(drawerRef.current, {
-        transition: KEYBOARD_TRANSITION,
-      });
-
-      set(overlayRef.current, {
-        transition: "none",
-      });
-
-      if (snapPoints) {
-        onDragSnapPoints({ draggedDistance });
-      }
-
-      if (isDraggingInDirection && !snapPoints) {
-        const dampenedDraggedDistance = dampenValue(draggedDistance);
-        const translateValue = Math.min(dampenedDraggedDistance * -1, 0) * directionMultiplier;
-
-        set(drawerRef.current, {
-          transform: isVertical(direction)
-            ? `translate3d(0, ${translateValue}px, 0)`
-            : `translate3d(${translateValue}px, 0, 0)`,
-        });
-
-        return;
-      }
-
-      const opacityValue = 1 - percentageDragged;
+      const percentageDragged =
+        getSnapPointsPercentageDragged(absDraggedDistance, isDraggingInDirection) ??
+        absDraggedDistance / drawerDimension;
 
       if (shouldFade || (fadeFromIndex && activeSnapPointIndex === fadeFromIndex - 1)) {
         onDragProp?.(event, percentageDragged);
@@ -550,33 +533,29 @@ export function useDrawer(props: UseDrawerProps) {
         set(
           overlayRef.current,
           {
-            opacity: `${opacityValue}`,
+            opacity: `${1 - percentageDragged}`,
             transition: "none",
           },
           true,
         );
       }
-
-      if (!snapPoints) {
-        const translateValue = absDraggedDistance * directionMultiplier;
-
-        set(drawerRef.current, {
-          transform: isVertical(direction)
-            ? `translate3d(0, ${translateValue}px, 0)`
-            : `translate3d(${translateValue}px, 0, 0)`,
-        });
-      }
     }
   }
 
+  function onDrag(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isPressed.current || !drawerRef.current) return;
+
+    applyDragEffects(event, moveDrag(event, Date.now()));
+  }
+
   const cancelDrag = useCallback(() => {
-    if (!isDragging || !drawerRef.current) return;
+    if (!isPressed.current || !drawerRef.current) return;
 
     drawerRef.current.classList.remove(DRAG_CLASS);
-    isAllowedToDrag.current = false;
+    isPressed.current = false;
+    drag.current.dragging = false;
     setIsDragging(false);
-    dragEndTime.current = new Date();
-  }, [isDragging]);
+  }, []);
 
   const closeDrawer = useCallback(
     (fromWithin?: boolean, details?: DrawerChangeDetails) => {
@@ -629,73 +608,44 @@ export function useDrawer(props: UseDrawerProps) {
   }
 
   function onRelease(event: React.PointerEvent<HTMLDivElement> | null) {
-    if (!isDragging || !drawerRef.current) return;
+    if (!isPressed.current || !drawerRef.current) return;
 
-    drawerRef.current.classList.remove(DRAG_CLASS);
-    isAllowedToDrag.current = false;
+    isPressed.current = false;
     setIsDragging(false);
-    dragEndTime.current = new Date();
-    const swipeAmount = getTranslate(drawerRef.current, direction);
 
-    if (!event || !shouldDrag(event.target, false) || !swipeAmount || Number.isNaN(swipeAmount))
-      return;
+    const time = Date.now();
+    if (event) moveDrag(event, time);
+    drawerRef.current.classList.remove(DRAG_CLASS);
 
-    if (dragStartTime.current === null) return;
-
-    const timeTaken = dragEndTime.current.getTime() - dragStartTime.current.getTime();
-    const distMoved = pointerStart.current - (isVertical(direction) ? event.pageY : event.pageX);
-    const velocity = Math.abs(distMoved) / timeTaken;
-
-    if (snapPoints) {
-      const directionMultiplier = direction === "bottom" || direction === "right" ? 1 : -1;
-
-      onReleaseSnapPoints({
-        draggedDistance: distMoved * directionMultiplier,
-        closeDrawer,
-        velocity,
-        dismissible,
-        event: event.nativeEvent,
-      });
-
-      onReleaseProp?.(event, true);
-      return;
-    }
-
-    if (direction === "bottom" || direction === "right" ? distMoved > 0 : distMoved < 0) {
-      resetDrawer();
-      onReleaseProp?.(event, true);
-      return;
-    }
-
-    if (velocity > VELOCITY_THRESHOLD) {
-      closeDrawer(false, { reason: "drag", event: event.nativeEvent });
-      onReleaseProp?.(event, false);
-      return;
-    }
-
-    const visibleDrawerHeight = Math.min(
-      drawerRef.current.getBoundingClientRect().height ?? 0,
-      window.innerHeight,
-    );
-
-    const visibleDrawerWidth = Math.min(
-      drawerRef.current.getBoundingClientRect().width ?? 0,
-      window.innerWidth,
-    );
-
-    const isHorizontalSwipe = direction === "left" || direction === "right";
+    const config = getDragConfig();
+    const [effect] = stepSheetDrag(drag.current, config, { type: "end", time, canceled: false });
+    if (!event || !effect) return;
 
     if (
-      Math.abs(swipeAmount) >=
-      (isHorizontalSwipe ? visibleDrawerWidth : visibleDrawerHeight) * closeThreshold
+      hasSnapPoints &&
+      fadeFromIndex !== undefined &&
+      activeSnapPointIndex === fadeFromIndex - 1
     ) {
+      set(overlayRef.current, {
+        transition: `opacity ${TRANSITIONS.EXIT_DURATION}s ${TRANSITIONS.OVERLAY_EXIT_TIMING_FUNCTION}`,
+      });
+    }
+
+    // As in Vaul, snap mode reports `open: true` even for a release that closes the drawer.
+    const isSnapMode = config.snapOffsets.length > 1;
+
+    if (effect.type === "close") {
       closeDrawer(false, { reason: "drag", event: event.nativeEvent });
-      onReleaseProp?.(event, false);
+      onReleaseProp?.(event, isSnapMode);
       return;
+    }
+
+    if (effect.type === "snap") {
+      if (hasSnapPoints) snapToPoint(snapPointsOffset[effect.index]);
+      else resetDrawer();
     }
 
     onReleaseProp?.(event, true);
-    resetDrawer();
   }
 
   useEffect(() => {
@@ -704,7 +654,7 @@ export function useDrawer(props: UseDrawerProps) {
         scrollBehavior: "auto",
       });
 
-      openTime.current = new Date();
+      openTime.current = Date.now();
     }
 
     return () => {

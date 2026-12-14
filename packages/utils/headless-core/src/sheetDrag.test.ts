@@ -39,13 +39,14 @@ const snap: SheetDragConfig = {
 
 const start = (
   offset: number,
-  options: { time?: number; pointer?: SheetDragPointer; handle?: boolean } = {},
+  options: { time?: number; drawn?: number; pointer?: SheetDragPointer; handle?: boolean } = {},
 ): SheetDragInput => ({
   type: "start",
   x: 0,
   y: 0,
   time: options.time ?? 0,
   offset,
+  drawnOffset: options.drawn ?? offset,
   pointer: options.pointer ?? "touch",
   handle: options.handle ?? false,
 });
@@ -192,6 +193,19 @@ describe("허용 판정", () => {
     stepSheetDrag(session, single, end(60));
     stepSheetDrag(session, snap, start(400, { time: 70 }));
     expect(stepSheetDrag(session, snap, move(80, { y: 20 }))).toEqual(accepted(380));
+  });
+
+  it("밀림은 그려진 위치로 보고, 위치는 driver가 준 시작 위치에서 잰다", () => {
+    const inputs = (drawn: number) => [
+      start(400, { drawn }),
+      move(100, { y: -30, owner: "pending" }),
+    ];
+
+    expect(run(single, inputs(400))[1]).toEqual([]);
+
+    const [, effects] = run(single, inputs(380));
+    expect(effects[0]).toEqual({ type: "dragStart" });
+    expect(effects[1]).toEqual({ type: "offset", offset: expect.closeTo(411.47, 2) });
   });
 
   it("판정 중인 자식은 막지만 막힌 시각을 기록하지 않는다", () => {

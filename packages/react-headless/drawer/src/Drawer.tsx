@@ -11,7 +11,6 @@ import { usePreventScroll } from "@seed-design/react-prevent-scroll";
 import { Primitive, type PrimitiveProps } from "@seed-design/react-primitive";
 import type * as React from "react";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { DrawerDirection } from "./types";
 import { useDrawer, type UseDrawerProps } from "./useDrawer";
 import { DrawerProvider, useDrawerContext } from "./useDrawerContext";
 
@@ -134,42 +133,11 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
   const [delayedSnapPoints, setDelayedSnapPoints] = useState(false);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const lastKnownPointerEventRef = useRef<React.PointerEvent<HTMLDivElement> | null>(null);
-  const wasBeyondThePointRef = useRef(false);
   // Whether the current gesture moved past the swipe-start threshold. Used to
   // suppress the trailing click so dragging the sheet doesn't also activate the
   // element the gesture started on (iOS still synthesizes a click on release).
   const draggedRef = useRef(false);
   const hasSnapPoints = snapPoints && snapPoints.length > 0;
-
-  const isDeltaInDirection = (
-    delta: { x: number; y: number },
-    dir: DrawerDirection,
-    threshold = 0,
-  ) => {
-    if (wasBeyondThePointRef.current) return true;
-
-    const deltaY = Math.abs(delta.y);
-    const deltaX = Math.abs(delta.x);
-    const isDeltaX = deltaX > deltaY;
-    const dFactor = ["bottom", "right"].includes(dir) ? 1 : -1;
-
-    if (dir === "left" || dir === "right") {
-      const isReverseDirection = delta.x * dFactor < 0;
-
-      if (!isReverseDirection && deltaX >= 0 && deltaX <= threshold) {
-        return isDeltaX;
-      }
-    } else {
-      const isReverseDirection = delta.y * dFactor < 0;
-
-      if (!isReverseDirection && deltaY >= 0 && deltaY <= threshold) {
-        return !isDeltaX;
-      }
-    }
-
-    wasBeyondThePointRef.current = true;
-    return true;
-  };
 
   useEffect(() => {
     if (hasSnapPoints) {
@@ -181,7 +149,6 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
 
   function handleOnPointerUp(event: React.PointerEvent<HTMLDivElement> | null) {
     pointerStartRef.current = null;
-    wasBeyondThePointRef.current = false;
     onRelease(event);
   }
 
@@ -276,30 +243,23 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>((pro
               if (!pointerStartRef.current) return;
               const yPosition = event.pageY - pointerStartRef.current.y;
               const xPosition = event.pageX - pointerStartRef.current.x;
-
               const swipeStartThreshold = event.pointerType === "touch" ? 10 : 2;
-              const delta = { x: xPosition, y: yPosition };
 
               // Once the pointer travels past the swipe-start threshold the gesture
               // is a drag, not a tap — remember it so the trailing click can be
               // suppressed on release (iOS still synthesizes one on the origin).
-              const isBeyondThreshold =
+              if (
                 Math.abs(xPosition) > swipeStartThreshold ||
-                Math.abs(yPosition) > swipeStartThreshold;
-
-              if (isBeyondThreshold) draggedRef.current = true;
-
-              const isAllowedToSwipe = isDeltaInDirection(delta, direction, swipeStartThreshold);
-
-              if (isAllowedToSwipe) onDrag(event);
-              else if (isBeyondThreshold) {
-                pointerStartRef.current = null;
+                Math.abs(yPosition) > swipeStartThreshold
+              ) {
+                draggedRef.current = true;
               }
+
+              onDrag(event);
             }}
             onPointerUp={(event) => {
               restProps.onPointerUp?.(event);
               pointerStartRef.current = null;
-              wasBeyondThePointRef.current = false;
               onRelease(event);
             }}
             onPointerOut={(event) => {

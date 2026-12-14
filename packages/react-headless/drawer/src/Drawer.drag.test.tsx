@@ -295,7 +295,7 @@ describe.each(["bottom", "top", "right", "left"] as const)("snap point 없는 �
 });
 
 describe("snap point 없는 드래그: 규칙 통합 뒤 바뀌는 동작", () => {
-  it.todo("놓을 때 시간이 흐르지 않았으면 속도를 0으로 보고 닫지 않는다 (지금은 속도가 Infinity라 닫는다)", () => {
+  it("놓을 때 시간이 흐르지 않았으면 속도를 0으로 보고 닫지 않는다", () => {
     const { content, onOpenChange, onRelease } = renderDrawer();
     const p = pointer(content, "bottom");
 
@@ -308,7 +308,7 @@ describe("snap point 없는 드래그: 규칙 통합 뒤 바뀌는 동작", () =
     expect(onRelease).toHaveBeenCalledWith(expect.anything(), true);
   });
 
-  it.todo("저항 구간 안에서 놓아 위치가 0이어도 되돌리고 onRelease(true)를 부른다 (지금은 아무것도 하지 않는다)", () => {
+  it("저항 구간 안에서 놓아 위치가 0이어도 되돌리고 onRelease(true)를 부른다", () => {
     const { content, onRelease } = renderDrawer();
     const p = pointer(content, "bottom");
 
@@ -321,7 +321,7 @@ describe("snap point 없는 드래그: 규칙 통합 뒤 바뀌는 동작", () =
     expect(onRelease).toHaveBeenCalledWith(expect.anything(), true);
   });
 
-  it.todo("snap point가 1개면 snap point 없는 규칙으로 25%에서 닫는다 (지금은 snap 규칙이라 되돌린다)", () => {
+  it("snap point가 1개면 snap point 없는 규칙으로 25%에서 닫는다", () => {
     const { content, onOpenChange } = renderDrawer({ snapPoints: ["400px"] });
     const p = pointer(content, "bottom");
 
@@ -753,7 +753,7 @@ describe("snap point 드래그", () => {
     expect(first.onDrag).not.toHaveBeenCalled();
   });
 
-  it.todo("첫 snap point에서 아래로 한 칸 속도로 닫을 때 없는 snap point로 가지 않는다 (지금은 index -1로 이어진다)", () => {
+  it("첫 snap point에서 아래로 한 칸 속도로 닫을 때 없는 snap point로 가지 않는다", () => {
     const { content, onOpenChange, p } = renderSnapDrawer("200px");
 
     swipe(p, 30, 50);
@@ -762,7 +762,7 @@ describe("snap point 드래그", () => {
     expect(content.style.transform).not.toContain("undefined");
   });
 
-  it.todo("dismissible이 false면 첫 snap point에서 아래로 한 칸 속도로 놓아도 첫 snap point로 간다 (지금은 index -1로 이어진다)", () => {
+  it("dismissible이 false면 첫 snap point에서 아래로 한 칸 속도로 놓아도 첫 snap point로 간다", () => {
     const { content, onOpenChange, p } = renderSnapDrawer("200px", { dismissible: false });
 
     swipe(p, 30, 50);
@@ -771,7 +771,7 @@ describe("snap point 드래그", () => {
     expect(position(content, "bottom")).toBe(offsets[0]!);
   });
 
-  it.todo("마지막 snap point 너머로 끌면 마지막 snap point에서 멈춘다 (지금은 직전 위치에 멈춘다)", () => {
+  it("마지막 snap point 너머로 끌면 마지막 snap point에서 멈춘다", () => {
     const { content, p } = renderSnapDrawer("400px");
 
     p.down(1000);
@@ -782,7 +782,7 @@ describe("snap point 드래그", () => {
     expect(position(content, "bottom")).toBe(offsets[2]!);
   });
 
-  it.todo("dismissible이 false면 어느 snap point에서든 첫 snap point까지 끌린다 (지금은 fade 직전 snap point에서 아래로 끌리지 않는다)", () => {
+  it("dismissible이 false면 어느 snap point에서든 첫 snap point까지 끌린다", () => {
     const { content, p } = renderSnapDrawer("400px", { dismissible: false });
 
     p.down(1000);

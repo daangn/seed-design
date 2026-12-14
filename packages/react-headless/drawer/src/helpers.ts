@@ -105,6 +105,8 @@ export function getTranslate(element: HTMLElement, direction: DrawerDirection): 
     // @ts-ignore
     style.transform || style.webkitTransform || style.mozTransform;
 
+  if (!transform) return null;
+
   let mat = transform.match(/^matrix3d\((.+)\)$/);
 
   if (mat) {
@@ -115,10 +117,6 @@ export function getTranslate(element: HTMLElement, direction: DrawerDirection): 
   // https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/matrix
   mat = transform.match(/^matrix\((.+)\)$/);
   return mat ? Number.parseFloat(mat[1].split(", ")[isVertical(direction) ? 5 : 4]) : null;
-}
-
-export function dampenValue(v: number) {
-  return 8 * (Math.log(v + 1) - 2);
 }
 
 export function assignStyle(

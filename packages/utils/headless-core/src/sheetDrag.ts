@@ -89,8 +89,10 @@ export interface SheetDragSession {
   y: number;
   /** Input `time` at touchstart. */
   startTime: number;
-  /** Sheet offset at touchstart. */
+  /** Sheet offset at touchstart that the drag moves from. */
   startOffset: number;
+  /** Sheet offset drawn at touchstart. The drag gate reads it to tell a displaced sheet. */
+  drawnOffset: number;
   /** `snapIndex` when the drag started. */
   startIndex: number;
   pointer: SheetDragPointer;
@@ -117,7 +119,13 @@ export type SheetDragInput =
       x: number;
       y: number;
       time: number;
+      /** Offset the drag moves from. */
       offset: number;
+      /**
+       * Offset the sheet is drawn at. It differs from `offset` when the drag moves from the target
+       * of a running animation.
+       */
+      drawnOffset: number;
       pointer: SheetDragPointer;
       /** The contact started on a handle that skips the direction test. */
       handle: boolean;
@@ -191,6 +199,7 @@ export function createSheetDrag(): SheetDragSession {
     y: 0,
     startTime: 0,
     startOffset: 0,
+    drawnOffset: 0,
     startIndex: 0,
     pointer: "touch",
     decision: "pending",
@@ -214,6 +223,7 @@ export function stepSheetDrag(
       session.y = input.y;
       session.startTime = input.time;
       session.startOffset = input.offset;
+      session.drawnOffset = input.drawnOffset;
       session.offset = input.offset;
       session.delta = 0;
       session.pointer = input.pointer;
@@ -349,7 +359,7 @@ function allowed(
   if (config.openedAt !== null && input.time - config.openedAt < SHEET_OPEN_LOCK_MS) return false;
 
   const fullOpen = Math.max(config.sheetSize, highestSnap(config.snapOffsets));
-  if (session.startOffset < fullOpen) return true;
+  if (session.drawnOffset < fullOpen) return true;
   if (input.owner === "pending") return false;
 
   if (
