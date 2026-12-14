@@ -26,9 +26,15 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
-import { getTransformOrigin } from "@seed-design/headless-core";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  getTransformOrigin,
+  navigationMenuPrimitive,
+  type NavigationMenuValueUpdate,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+
+const navigationMenuParts = /*#__PURE__*/ (() => createReactParts(navigationMenuPrimitive, {}))();
 
 const MIN_HEIGHT = 200;
 
@@ -78,7 +84,7 @@ export type UseNavigationMenuReturn = ReturnType<typeof useNavigationMenu>;
 
 export function useNavigationMenu({
   value: propValue,
-  defaultValue: propDefaultValue,
+  defaultValue,
   onValueChange,
   placement = "bottom",
   // Kept undefined when not set so the `NavigationMenuProvider` delay group applies
@@ -86,11 +92,20 @@ export function useNavigationMenu({
   openDelay,
   closeDelay,
 }: UseNavigationMenuProps) {
-  const [value = null, setValue] = useControllableState<string | null>({
-    prop: propValue,
-    defaultProp: propDefaultValue ?? null,
-    onChange: onValueChange,
-  });
+  const options = useMemo(
+    () => ({ value: propValue, defaultValue, onValueChange }),
+    [propValue, defaultValue, onValueChange],
+  );
+
+  const { api, state } = navigationMenuParts.useRoot(options);
+  const { value } = state;
+
+  const setValue = useCallback(
+    (next: NavigationMenuValueUpdate) => {
+      api.setValue(next);
+    },
+    [api],
+  );
 
   // Latest value, read synchronously inside the hover delay callback so that
   // moving between sibling triggers skips the open delay.
@@ -99,6 +114,8 @@ export function useNavigationMenu({
 
   return useMemo(
     () => ({
+      /** @internal */
+      root: { api, options, state },
       value,
       setValue,
       valueRef,
@@ -106,7 +123,7 @@ export function useNavigationMenu({
       openDelay,
       closeDelay,
     }),
-    [value, setValue, placement, openDelay, closeDelay],
+    [api, options, state, value, setValue, placement, openDelay, closeDelay],
   );
 }
 
@@ -157,16 +174,10 @@ export function useNavigationMenuRoot(
     strategy = "absolute",
   } = props;
 
-  const {
-    value: openValue,
-    setValue,
-    valueRef,
-    placement: rootPlacement,
-    openDelay,
-    closeDelay,
-  } = root;
+  const { root: menu, valueRef, placement: rootPlacement, openDelay, closeDelay } = root;
+  const { api } = menu;
 
-  const open = openValue === itemValue;
+  const { open } = navigationMenuParts.getPart("item", menu, { key: itemValue }).state;
 
   // Whether the flyout should manage focus (move it into the content, keep Tab
   // order coherent across the portal, and return focus to the trigger on close).
@@ -216,10 +227,7 @@ export function useNavigationMenuRoot(
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
 
-        focusOutTimeout.current = setTimeout(
-          () => setValue((prev) => (prev === itemValue ? null : prev)),
-          0,
-        );
+        focusOutTimeout.current = setTimeout(() => api.setItemOpen(itemValue, false), 0);
 
         return;
       }
@@ -232,12 +240,11 @@ export function useNavigationMenuRoot(
         nextOpen && reason !== "hover" && event instanceof UIEvent && event.detail === 0,
       );
 
-      // Only clear the shared value if this item is still the open one. Moving to
-      // a sibling opens it instantly (delay group), then this item's delayed
-      // hover-close fires; an unconditional setValue(null) would clobber it.
-      setValue((prev) => (nextOpen ? itemValue : prev === itemValue ? null : prev));
+      // Moving to a sibling opens it instantly (delay group), then this item's delayed
+      // hover-close fires; `setItemOpen` ignores that close because the sibling is open.
+      api.setItemOpen(itemValue, nextOpen);
     },
-    [disabled, setValue, itemValue],
+    [disabled, api, itemValue],
   );
 
   const {
@@ -405,7 +412,7 @@ export function useNavigationMenuRoot(
           "aria-current": itemProps?.current ? ("page" as const) : undefined,
           // Selecting a navigation item closes the flyout. A disabled <button>
           // never fires click, so this is safe to attach unconditionally.
-          onClick: () => setValue(null),
+          onClick: () => api.setValue(null),
         }),
       };
     },
