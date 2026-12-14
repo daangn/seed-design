@@ -1,5 +1,5 @@
-import { useCallback } from "@lynx-js/react";
-import { resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
+import { useCallback, useState } from "@lynx-js/react";
+import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
 import { splitGraphemes } from "unicode-segmenter/grapheme";
 
 import { textFieldParts } from "./textFieldParts.js";
@@ -17,15 +17,8 @@ export interface UseTextFieldWithGraphemesParams {
   }) => void;
 }
 
-let cachedValue = "";
-let cachedGraphemes: string[] = [];
-
-function getGraphemes(value: string): string[] {
-  if (value === cachedValue) return cachedGraphemes;
-
-  cachedValue = value;
-  cachedGraphemes = Array.from(splitGraphemes(value));
-  return cachedGraphemes;
+function splitToArray(value: string): string[] {
+  return Array.from(splitGraphemes(value));
 }
 
 /**
@@ -42,6 +35,8 @@ export function useTextFieldWithGraphemes({
   defaultValue,
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
+  const [getGraphemes] = useState(() => cacheGraphemes(splitToArray));
+
   const { api, state, options } = textFieldParts.useRoot({
     value,
     defaultValue,

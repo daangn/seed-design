@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { FieldSlotState } from "./field";
-import { resolveGraphemes, textFieldPrimitive } from "./textField";
+import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "./textField";
 
 const { slots } = textFieldPrimitive.definition;
 
@@ -82,5 +82,20 @@ describe("resolveGraphemes", () => {
     const unlimited = resolveGraphemes("a+bc", splitGraphemes);
     expect(unlimited.slicedGraphemes).toBe(unlimited.graphemes);
     expect(unlimited.slicedValue).toBe("a+bc");
+  });
+});
+
+describe("cacheGraphemes", () => {
+  it("returns the same array while the value stays and keeps one cache per splitter", () => {
+    const split = mock(splitGraphemes);
+    const first = cacheGraphemes(split);
+    const second = cacheGraphemes(split);
+
+    const graphemes = first("a+bc");
+    expect(first("a+bc")).toBe(graphemes);
+    expect(second("a+bc")).not.toBe(graphemes);
+    expect(second("a+bc")).toEqual(graphemes);
+    expect(first("c")).toEqual(["c"]);
+    expect(split).toHaveBeenCalledTimes(3);
   });
 });

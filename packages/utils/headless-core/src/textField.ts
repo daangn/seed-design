@@ -8,6 +8,25 @@ import { createFocused, inheritField, type FieldStateInput } from "./field";
  */
 export type GraphemeSplitter = (value: string) => string[];
 
+/**
+ * Wraps `splitGraphemes` so it returns the same array while the value stays the same. Create one per
+ * text field: a shared one would hand one array to every field that holds the same value.
+ * @internal
+ */
+export function cacheGraphemes(splitGraphemes: GraphemeSplitter): GraphemeSplitter {
+  let cachedValue: string | undefined;
+  let cachedGraphemes: string[] = [];
+
+  return (value) => {
+    if (value !== cachedValue) {
+      cachedValue = value;
+      cachedGraphemes = splitGraphemes(value);
+    }
+
+    return cachedGraphemes;
+  };
+}
+
 /** @internal */
 export interface GraphemeCount {
   count: number;

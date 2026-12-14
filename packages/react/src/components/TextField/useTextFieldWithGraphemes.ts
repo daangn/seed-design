@@ -1,6 +1,6 @@
-import { resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
+import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
 import { createReactParts } from "@seed-design/react-create-parts";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { collectGraphemes } from "unicode-segmenter/grapheme";
 
 export interface UseTextFieldWithGraphemesParams {
@@ -17,23 +17,14 @@ export interface UseTextFieldWithGraphemesParams {
 
 const textFieldParts = /*#__PURE__*/ (() => createReactParts(textFieldPrimitive, {}))();
 
-let cachedValue = "";
-let cachedGraphemes: string[] = [];
-
-function splitGraphemes(value: string): string[] {
-  if (value === cachedValue) return cachedGraphemes;
-
-  cachedValue = value;
-  cachedGraphemes = collectGraphemes(value);
-  return cachedGraphemes;
-}
-
 export function useTextFieldWithGraphemes({
   maxGraphemeCount,
   value,
   defaultValue,
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
+  const [splitGraphemes] = useState(() => cacheGraphemes(collectGraphemes));
+
   const root = textFieldParts.useRoot({
     value,
     defaultValue,

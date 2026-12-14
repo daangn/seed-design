@@ -13,6 +13,19 @@ describe("useTextFieldWithGraphemes", () => {
     expect(result.current.counterProps).toEqual({ current: 3, max: 0 });
   });
 
+  it("keeps the graphemes of each field across rerenders while its value stays", () => {
+    const { result, rerender } = renderHook(() => ({
+      a: useTextFieldWithGraphemes({ defaultValue: "abc" }),
+      b: useTextFieldWithGraphemes({ defaultValue: "xyz" }),
+    }));
+
+    const { a, b } = result.current;
+    rerender();
+
+    expect(result.current.a.graphemes).toBe(a.graphemes);
+    expect(result.current.b.graphemes).toBe(b.graphemes);
+  });
+
   it("reports the original and grapheme-sliced values", async () => {
     const onValueChange = rs.fn();
 

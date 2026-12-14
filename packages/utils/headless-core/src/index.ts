@@ -27,6 +27,7 @@ export {
 } from "./field";
 
 export {
+  cacheGraphemes,
   resolveGraphemes,
   textFieldPrimitive,
   type GraphemeCount,
