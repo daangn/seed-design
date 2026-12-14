@@ -105,14 +105,17 @@ describe("AttachmentDisplay trigger", () => {
     expect(renderedIds()).toEqual(["b"]);
   });
 
-  it("does not clamp maxEntries to 1, so 0 keeps the trigger disabled", () => {
-    const onTrigger = rs.fn();
-    render(<Display maxEntries={0} onTrigger={onTrigger} />);
+  it("clamps maxEntries to 1, so 0 behaves as single mode", () => {
+    let api!: UseAttachmentDisplayContext;
+    render(<Display maxEntries={0} onApi={(current) => (api = current)} />);
 
-    fireEvent.tap(element(".trigger"));
+    expect(element(".trigger")).toHaveAttribute("accessibility-traits", "button");
+    expect(api.maxEntries).toBe(1);
 
-    expect(onTrigger).not.toHaveBeenCalled();
-    expect(element(".trigger")).toHaveAttribute("accessibility-traits", "disabled");
+    act(() => api.addEntries([entry("a"), entry("b")]));
+    act(() => api.addEntries([entry("c")]));
+
+    expect(renderedIds()).toEqual(["c"]);
   });
 
   it("blocks the trigger when disabled or readOnly", () => {

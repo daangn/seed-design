@@ -1,6 +1,13 @@
-import { useCallback, useMemo, useRef } from "@lynx-js/react";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { useMemo } from "@lynx-js/react";
+import { createAttachmentDisplayPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import type { DisplayItemEntry, DisplayItemStatusDetails } from "./types.js";
+
+const attachmentDisplayPrimitive =
+  /*#__PURE__*/ createAttachmentDisplayPrimitive<DisplayItemEntry>();
+
+const attachmentDisplayParts = /*#__PURE__*/ (() =>
+  createLynxParts(attachmentDisplayPrimitive, {}))();
 
 export interface UseAttachmentDisplayProps {
   /** controlled 항목 목록입니다. 변경은 `onEntriesChange`로 알리고 부모 값을 그대로 표시합니다. */
@@ -24,8 +31,7 @@ export interface UseAttachmentDisplayProps {
   /** @default false */
   required?: boolean;
   /**
-   * 최대 항목 수입니다. 1 이하이면 `addEntries`가 목록을 첫 항목 하나로 바꿉니다.
-   * 0 이하 값을 1로 보정하지 않으며, 이때 Trigger는 항상 비활성입니다.
+   * 최대 항목 수입니다. 1보다 작은 값은 1로 봅니다. 1이면 `addEntries`가 목록을 첫 항목 하나로 바꿉니다.
    * @default 1
    */
   maxEntries?: number;
@@ -38,6 +44,7 @@ export interface UseAttachmentDisplayReturn {
   invalid: boolean;
   readOnly: boolean;
   required: boolean;
+  /** 1 이상으로 보정한 최대 항목 수입니다. */
   maxEntries: number;
   /** `disabled`·`readOnly`이거나 항목 수가 `maxEntries`에 도달하면 `true`입니다. */
   triggerDisabled: boolean;
@@ -50,7 +57,7 @@ export interface UseAttachmentDisplayReturn {
   };
   /**
    * 외부 picker가 반환한 항목을 추가합니다. `disabled`·`readOnly`이거나 빈 배열이면 무시합니다.
-   * `maxEntries`가 1 이하이면 첫 항목으로 목록을 바꾸고, 그 밖에는 남은 자리만큼만 뒤에 붙입니다.
+   * `maxEntries`가 1이면 첫 항목으로 목록을 바꾸고, 그 밖에는 남은 자리만큼만 뒤에 붙입니다.
    */
   addEntries: (entries: DisplayItemEntry[]) => void;
   /** `readOnly`이면 무시합니다. `disabled`에서는 삭제합니다. */
@@ -85,113 +92,31 @@ export function useAttachmentDisplay(
     required = false,
     maxEntries = 1,
   } = props;
-  const [controllableEntries, setEntries] = useControllableState<DisplayItemEntry[]>({
-    value,
-    defaultValue: defaultEntries ?? [],
-    onChange: onEntriesChange,
+  const { api, state, options } = attachmentDisplayParts.useRoot({
+    entries: value,
+    defaultEntries,
+    onEntriesChange,
+    disabled,
+    invalid,
+    readOnly,
+    required,
+    maxEntries,
   });
-  const entries = controllableEntries ?? [];
-  const entriesRef = useRef(entries);
-  entriesRef.current = entries;
-  const optionsRef = useRef({ disabled, readOnly, maxEntries });
-  optionsRef.current = { disabled, readOnly, maxEntries };
-  const triggerDisabled = disabled || readOnly || entries.length >= maxEntries;
-
-  const commit = useCallback(
-    (next: DisplayItemEntry[]) => {
-      "background only";
-      entriesRef.current = next;
-      setEntries(next);
-    },
-    [setEntries],
-  );
-
-  const addEntries = useCallback(
-    (incoming: DisplayItemEntry[]) => {
-      "background only";
-      const options = optionsRef.current;
-      if (options.disabled || options.readOnly || incoming.length === 0) return;
-      if (options.maxEntries <= 1) {
-        commit([incoming[0]]);
-        return;
-      }
-      const current = entriesRef.current;
-      const room = options.maxEntries - current.length;
-      if (room <= 0) return;
-      commit([...current, ...incoming.slice(0, room)]);
-    },
-    [commit],
-  );
-
-  const removeEntry = useCallback(
-    (id: string) => {
-      "background only";
-      if (optionsRef.current.readOnly) return;
-      commit(entriesRef.current.filter((entry) => entry.id !== id));
-    },
-    [commit],
-  );
-
-  const clearEntries = useCallback(() => {
-    "background only";
-    if (optionsRef.current.readOnly) return;
-    commit([]);
-  }, [commit]);
-
-  const reorderEntry = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      "background only";
-      const options = optionsRef.current;
-      if (options.disabled || options.readOnly) return;
-      const current = entriesRef.current;
-      if (
-        fromIndex < 0 ||
-        toIndex < 0 ||
-        fromIndex >= current.length ||
-        toIndex >= current.length ||
-        fromIndex === toIndex
-      ) {
-        return;
-      }
-      const next = [...current];
-      const [entry] = next.splice(fromIndex, 1);
-      next.splice(toIndex, 0, entry);
-      commit(next);
-    },
-    [commit],
-  );
-
-  const updateEntryStatus = useCallback(
-    (id: string, details: DisplayItemStatusDetails) => {
-      "background only";
-      commit(
-        entriesRef.current.map((entry) => {
-          if (entry.id !== id) return entry;
-          const metadata = {
-            id: entry.id,
-            thumbnailUrl: entry.thumbnailUrl,
-            name: entry.name,
-            type: entry.type,
-            size: entry.size,
-          };
-          return details.status === "uploading"
-            ? { ...metadata, status: details.status, progress: details.progress }
-            : { ...metadata, status: details.status };
-        }),
-      );
-    },
-    [commit],
+  const { entries } = state;
+  const { max, count, triggerDisabled } = attachmentDisplayPrimitive.definition.slots.root(
+    state,
+    options,
   );
 
   return useMemo<UseAttachmentDisplayReturn>(
     () => ({
       entries,
-      currentEntryCount: entries.length,
+      currentEntryCount: count,
       disabled,
       invalid,
       readOnly,
       required,
-      maxEntries,
+      maxEntries: max,
       triggerDisabled,
       stateProps: {
         "data-disabled": disabled,
@@ -199,25 +124,12 @@ export function useAttachmentDisplay(
         "data-invalid": invalid,
         "data-required": required,
       },
-      addEntries,
-      removeEntry,
-      reorderEntry,
-      clearEntries,
-      updateEntryStatus,
+      addEntries: api.addEntries,
+      removeEntry: api.removeEntry,
+      reorderEntry: api.reorderEntry,
+      clearEntries: api.clearEntries,
+      updateEntryStatus: api.updateEntryStatus,
     }),
-    [
-      entries,
-      disabled,
-      invalid,
-      readOnly,
-      required,
-      maxEntries,
-      triggerDisabled,
-      addEntries,
-      removeEntry,
-      reorderEntry,
-      clearEntries,
-      updateEntryStatus,
-    ],
+    [entries, count, disabled, invalid, readOnly, required, max, triggerDisabled, api],
   );
 }
