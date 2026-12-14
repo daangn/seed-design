@@ -10,7 +10,7 @@ import {
   type TabsCarouselProps,
 } from "./Tabs";
 
-// Embla는 컨테이너에 offsetParent가 있을 때만 드래그 리스너를 붙이는데, happy-dom에는 offsetParent가 없다.
+// Embla attaches drag listeners only when the container has an offsetParent, which happy-dom never provides.
 const offsetParentDescriptor = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
   "offsetParent",
@@ -51,12 +51,12 @@ function CarouselTabs(props: { carouselProps: TabsCarouselProps; tabCount: numbe
   );
 }
 
-// mouseup은 보내지 않는다: 손을 떼면 실제 레이아웃이 필요한 스냅 계산이 돈다.
+// No mouseup: releasing runs snap math that needs real layout.
 function pressPointer(element: HTMLElement) {
   element.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
 }
 
-// MutationObserver 콜백과 그 뒤의 effect는 macrotask 하나가 지나야 끝난다.
+// MutationObserver callbacks and the effects they trigger finish only after one macrotask.
 const flush = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe("TabsCarousel swipeable", () => {

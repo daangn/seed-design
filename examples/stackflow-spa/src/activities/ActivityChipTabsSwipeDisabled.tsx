@@ -75,7 +75,7 @@ const ActivityChipTabsSwipeDisabled: StaticActivityComponentType<
               </ChipTabsTrigger>
             ))}
           </ChipTabsList>
-          {/* autoHeight가 있어야 슬라이드 높이 변화가 캐러셀을 다시 초기화한다. */}
+          {/* Without autoHeight, a slide height change does not reinitialize the carousel. */}
           <ChipTabsCarousel autoHeight swipeable={swipeable}>
             {tabs.map((tab) => (
               <ChipTabsContent key={tab} value={tab}>
