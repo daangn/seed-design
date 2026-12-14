@@ -146,7 +146,7 @@ export const BottomSheetRoot = React.forwardRef<SheetRootRef, BottomSheetRootPro
       }
 
       imperativeOpenRef.current = null;
-      api.setOpen(nextOpen, { reason: reason ?? "drag" });
+      api.setOpen(nextOpen, { reason: reason ?? toCoreReason("drag") });
     });
 
     const setOpen = useMemoizedFn<UseBottomSheetContext["setOpen"]>((nextOpen, details) => {

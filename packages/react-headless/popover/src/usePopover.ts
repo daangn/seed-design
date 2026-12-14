@@ -78,7 +78,7 @@ function toCoreDetails(details: PopoverChangeDetails) {
 function toPublicDetails(details: DismissDetails): PopoverChangeDetails {
   // Every open change reaches the primitive through `toCoreDetails`.
   const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
-  return { ...rest, reason: reason && publicReasons[reason] } as PopoverChangeDetails;
+  return { reason: reason && publicReasons[reason], ...rest } as PopoverChangeDetails;
 }
 
 function getFloatingChangeDetails(

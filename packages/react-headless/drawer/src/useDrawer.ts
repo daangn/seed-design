@@ -76,7 +76,7 @@ function toCoreDetails(details: DrawerChangeDetails) {
 function toPublicDetails(details: DismissDetails<DrawerDismissReason>): DrawerChangeDetails {
   // Every open change reaches the primitive through `toCoreDetails`.
   const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
-  return { ...rest, reason: reason && publicReasons[reason] } as DrawerChangeDetails;
+  return { reason: reason && publicReasons[reason], ...rest } as DrawerChangeDetails;
 }
 
 type SetStateFn<T, M = undefined> = (value: T | ((prev: T) => T), details?: M) => void;

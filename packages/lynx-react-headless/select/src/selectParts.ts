@@ -44,7 +44,7 @@ export function toCoreDetails(details: SelectOpenChangeDetails) {
 export function toPublicDetails(details: DismissDetails | undefined): SelectOpenChangeDetails {
   // Every open change reaches the primitive through `toCoreDetails`.
   const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
-  return { ...rest, reason: publicReasons[reason] };
+  return { reason: publicReasons[reason], ...rest };
 }
 
 /**
