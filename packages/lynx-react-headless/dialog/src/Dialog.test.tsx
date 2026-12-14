@@ -1,3 +1,4 @@
+import { DialogRoot as LynxDialogRoot } from "@lynx-js/lynx-ui-dialog";
 import { type ReactElement, useState } from "@lynx-js/react";
 import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
@@ -63,6 +64,12 @@ describe("Dialog", () => {
 
   afterEach(() => {
     rs.useRealTimers();
+  });
+
+  it("relies on a lynx-ui DialogRoot that is a plain function component", () => {
+    // Dialog.Root calls it directly, which breaks if lynx-ui wraps it in memo, forwardRef or a class.
+    expect(typeof LynxDialogRoot).toBe("function");
+    expect(LynxDialogRoot.prototype?.isReactComponent).toBeUndefined();
   });
 
   it("opens from Trigger and closes from CloseButton in uncontrolled mode", () => {
