@@ -224,6 +224,13 @@ export {
 } from "./popover";
 
 export {
+  tooltipPrimitive,
+  type TooltipPrimitiveOptions,
+  type TooltipPrimitiveState,
+  type TooltipSlotState,
+} from "./tooltip";
+
+export {
   dialogDismissPolicy,
   dialogPrimitive,
   type DialogContentSlotState,
