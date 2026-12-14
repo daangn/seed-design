@@ -102,7 +102,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps): UsePullToRefresh
 
   const callbacks = React.useRef(currentCallbacks);
   callbacks.current = currentCallbacks;
-  const { api, state } = pullToRefreshParts.useRoot({ disabled });
+  const { api, state } = pullToRefreshParts.useRoot({});
 
   const syncPhase = React.useCallback(
     (phase: PullState) => {

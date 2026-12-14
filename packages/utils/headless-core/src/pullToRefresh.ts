@@ -3,9 +3,7 @@ import { primitive } from "./compose";
 import type { PullState } from "./pull";
 
 /** @internal */
-export interface PullToRefreshPrimitiveOptions {
-  disabled?: boolean;
-}
+export type PullToRefreshPrimitiveOptions = Record<string, never>;
 
 /** @internal */
 export interface PullToRefreshPrimitiveState {
@@ -18,19 +16,11 @@ export interface PullToRefreshSlotState {
   phase: PullState;
   /** The finger holds the pull: `pulling` or `ready`. */
   dragging: boolean;
-  /** The refresh runs: `loading`. */
-  loading: boolean;
-  disabled: boolean;
 }
 
-const slotState = (
-  state: PullToRefreshPrimitiveState,
-  options: PullToRefreshPrimitiveOptions,
-): PullToRefreshSlotState => ({
+const slotState = (state: PullToRefreshPrimitiveState): PullToRefreshSlotState => ({
   phase: state.phase,
   dragging: state.phase === "pulling" || state.phase === "ready",
-  loading: state.phase === "loading",
-  disabled: options.disabled ?? false,
 });
 
 /**

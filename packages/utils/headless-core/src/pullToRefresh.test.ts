@@ -22,7 +22,7 @@ describe("pullToRefreshPrimitive", () => {
       for (const effect of stepPull(session, config, input)) {
         if (effect.type !== "state") continue;
         instance.api.syncPhase(effect.state);
-        phases.push(slots.root(instance.get(), instance.options()).phase);
+        phases.push(slots.root(instance.get()).phase);
       }
     };
 
@@ -35,15 +35,15 @@ describe("pullToRefreshPrimitive", () => {
     expect(phases).toEqual(["pulling", "ready", "loading", "idle"]);
   });
 
-  it("drags while pulling or ready and loads only while loading", () => {
-    const instance = pullToRefreshPrimitive.create({ disabled: true });
-    const read = () => slots.indicator(instance.get(), instance.options());
+  it("drags only while pulling or ready", () => {
+    const instance = pullToRefreshPrimitive.create({});
+    const read = () => slots.indicator(instance.get());
 
-    expect(read()).toEqual({ phase: "idle", dragging: false, loading: false, disabled: true });
+    expect(read()).toEqual({ phase: "idle", dragging: false });
     instance.api.syncPhase("ready");
-    expect(read()).toMatchObject({ dragging: true, loading: false });
+    expect(read().dragging).toBe(true);
     instance.api.syncPhase("loading");
-    expect(read()).toMatchObject({ dragging: false, loading: true });
+    expect(read().dragging).toBe(false);
   });
 });
 

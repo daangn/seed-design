@@ -107,7 +107,7 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const [contextStore] = useState(() => new Store<PullToRefreshContext>(session.context));
   const renderedRef = useRef<PullToRefreshContext>(session.context);
 
-  const root = pullToRefreshParts.useRoot({ disabled });
+  const root = pullToRefreshParts.useRoot({});
   const { api } = root;
   const rootRef = useRef<HTMLDivElement | null>(null);
 

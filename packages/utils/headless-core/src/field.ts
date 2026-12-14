@@ -69,5 +69,5 @@ export const fieldPrimitive = /*#__PURE__*/ (() =>
         /** Called by the control inside the Field on focus and blur. */
         setFocused: focused.set,
       }),
-      slots: { root: fieldSlot, label: fieldSlot, description: fieldSlot, errorMessage: fieldSlot },
+      slots: { root: fieldSlot },
     }))();
