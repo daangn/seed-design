@@ -118,14 +118,17 @@ export function DialogRoot(props: DialogRootProps): React.ReactElement {
     [context, children],
   );
 
-  return (
-    // lynx-ui reports Trigger, CloseButton, and Backdrop requests alike without a reason, so they
-    // reach the primitive as reason-less changes. A Backdrop judges its tap by the outside-press
-    // rule before lynx-ui requests the close.
-    <LynxDialogRoot {...rootProps} show={state.open} onShowChange={api.setOpen}>
-      {content}
-    </LynxDialogRoot>
-  );
+  // lynx-ui reports Trigger, CloseButton, and Backdrop requests alike without a reason, so they
+  // reach the primitive as reason-less changes. A Backdrop judges its tap by the outside-press
+  // rule before lynx-ui requests the close.
+  // lynx-ui `DialogRoot` is a plain function component that only provides its context. Calling it
+  // runs its hooks in this component, so an open change renders one component instead of two.
+  return LynxDialogRoot({
+    ...rootProps,
+    show: state.open,
+    onShowChange: api.setOpen,
+    children: content,
+  });
 }
 DialogRoot.displayName = "DialogRoot";
 
