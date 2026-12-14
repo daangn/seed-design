@@ -1,7 +1,6 @@
 import * as React from "@lynx-js/react";
 import type { MainThread, NodesRef } from "@lynx-js/types";
-import { tabsContentValues, tabsPrimitive } from "@seed-design/headless-core";
-import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+import { tabsContentValues } from "@seed-design/headless-core";
 import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import {
   areTabsTransitionsEnabled,
@@ -9,8 +8,7 @@ import {
   getTabsTriggerRects,
   type TabsLayoutRect,
 } from "./Tabs.utils.js";
-
-const tabsParts = /*#__PURE__*/ (() => createLynxParts(tabsPrimitive, {}))();
+import { tabsParts } from "./tabsParts.js";
 
 function invokeSelectTab(pager: NodesRef | null, index: number, smooth: boolean) {
   "background only";
@@ -79,10 +77,11 @@ export function useTabs({
     onValueChange,
   });
   const { value } = state;
-  const [valueStore] = React.useState<ValueStore<string | undefined>>(() => ({
-    getSnapshot: () => instance.get().value,
-    subscribe: instance.subscribe,
-  }));
+  const [valueStore] = React.useState<ValueStore<string | undefined>>(() => {
+    const store = { getSnapshot: () => instance.get().value, subscribe: instance.subscribe };
+    tabsParts.attachInstance(store, instance);
+    return store;
+  });
   const [items, setItems] = React.useState<{ value: string; disabled: boolean }[]>([]);
   const [contentValues, setContentValues] = React.useState<string[]>([]);
   const [indicatorValue, setIndicatorValue] = React.useState<string | undefined>();

@@ -1,16 +1,20 @@
 import * as React from "@lynx-js/react";
 import { useTabsContentState } from "./useTabsContext.js";
 import { useTabsCarouselCameraContext } from "./TabsCarouselCameraContext.js";
+import { subscribeNothing, tabsParts } from "./tabsParts.js";
 export interface UseTabsContentProps {
   value: string;
 }
 export function useTabsContent({ value: contentValue }: UseTabsContentProps) {
   const { valueStore, items, registerContent } = useTabsContentState();
   const inCarousel = useTabsCarouselCameraContext();
-  const selected = React.useSyncExternalStore(
-    valueStore.subscribe,
+  const instance = tabsParts.getInstance(valueStore);
+  const slot = tabsParts.useSlotState("content", instance, contentValue);
+  const storeSelected = React.useSyncExternalStore(
+    instance ? subscribeNothing : valueStore.subscribe,
     () => valueStore.getSnapshot() === contentValue,
   );
+  const selected = slot ? slot.selected : storeSelected;
   const disabled = items.find((item) => item.value === contentValue)?.disabled ?? false;
   React.useEffect(() => {
     "background only";
