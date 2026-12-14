@@ -295,6 +295,14 @@ export {
 } from "./wheelPicker";
 
 export {
+  loopScrollPrimitive,
+  type LoopScrollIndexChangeDetails,
+  type LoopScrollPrimitiveOptions,
+  type LoopScrollPrimitiveState,
+  type LoopScrollRootSlotState,
+} from "./loopScroll";
+
+export {
   progressPercent,
   progressPrimitive,
   type ProgressPercent,
