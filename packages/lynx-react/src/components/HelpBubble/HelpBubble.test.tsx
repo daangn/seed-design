@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render } from "@lynx-js/react/testing-library";
+import { usePopoverContext } from "@seed-design/lynx-react-popover";
 import { describe, expect, it } from "@rstest/core";
 
 import { ActionButton } from "../ActionButton";
@@ -46,6 +47,26 @@ describe("HelpBubble trigger", () => {
       "도움말",
     );
     expect(container.querySelector("#help-trigger")).toHaveAttribute("flatten", "true");
+  });
+
+  it("passes positionTracking to the popover instead of the root view", () => {
+    function Tracking() {
+      return <text id="tracking">{usePopoverContext().positionTracking}</text>;
+    }
+    const { container, rerender } = render(
+      <HelpBubbleRoot id="help-root">
+        <Tracking />
+      </HelpBubbleRoot>,
+    );
+    expect(container.querySelector("#tracking")).toHaveTextContent("auto");
+
+    rerender(
+      <HelpBubbleRoot id="help-root" positionTracking="always">
+        <Tracking />
+      </HelpBubbleRoot>,
+    );
+    expect(container.querySelector("#tracking")).toHaveTextContent("always");
+    expect(container.querySelector("#help-root")).not.toHaveAttribute("positionTracking");
   });
 
   it("tags the bubble content surface and lets a consumer tag win", () => {

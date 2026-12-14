@@ -89,6 +89,7 @@ export const HelpBubbleRoot = React.forwardRef<unknown, HelpBubbleRootProps>((pr
     arrowPadding = 14,
     flip,
     closeOnInteractOutside,
+    positionTracking,
     ...nativeProps
   } = props;
   const api = usePopover({
@@ -101,6 +102,7 @@ export const HelpBubbleRoot = React.forwardRef<unknown, HelpBubbleRootProps>((pr
     arrowPadding,
     flip,
     closeOnInteractOutside,
+    positionTracking,
   });
   const side = api.positioned ? (api.side as HelpBubbleSide) : undefined;
   const classes = React.useMemo(

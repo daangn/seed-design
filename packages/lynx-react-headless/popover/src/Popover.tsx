@@ -16,6 +16,7 @@ import {
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
+import { createPositionTracker, type PositionTracker } from "./positionTracker.js";
 import { usePopover, type UsePopoverProps } from "./usePopover.js";
 import { usePopoverCloseButton, type UsePopoverCloseButtonProps } from "./usePopoverCloseButton.js";
 import { PopoverProvider, usePopoverContext, usePopoverPosition } from "./usePopoverContext.js";
@@ -70,6 +71,18 @@ function withPressTouch(handler: ViewProps["bindtouchstart"], press: TouchHandle
   };
 }
 
+function withWake<Args extends unknown[]>(
+  wake: () => void,
+  handler: ((...args: Args) => void) | undefined,
+) {
+  if (!handler) return wake;
+  return (...args: Args) => {
+    "background only";
+    wake();
+    handler(...args);
+  };
+}
+
 function getLayoutSize(event: Parameters<LayoutHandler>[0]) {
   const width = event.detail?.width ?? event.params?.width;
   const height = event.detail?.height ?? event.params?.height;
@@ -85,6 +98,18 @@ function areStylesEqual(left: object | undefined, right: object | undefined) {
   return leftEntries.every(([key, value]) =>
     Object.is(value, (right as Record<string, unknown>)[key]),
   );
+}
+
+function subscribeWindowResize(listener: () => void) {
+  "background only";
+  try {
+    const emitter = lynx.getJSModule("GlobalEventEmitter");
+    emitter.addListener("onWindowResize", listener);
+    return () => emitter.removeListener("onWindowResize", listener);
+  } catch {
+    // A host without GlobalEventEmitter still re-measures on the other triggers.
+    return () => {};
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -372,21 +397,40 @@ export interface PopoverContentProps extends StyledViewProps {}
 /**
  * 크기를 측정해 위치를 계산하는 콘텐츠 native `<view>`입니다. Positioner 안에 둡니다.
  *
- * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정하고 매 frame 위치를 추적합니다. 다시
- * 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 숨긴 뒤 다시 측정합니다. 따라서 `positioned` 같은 상태로
+ * 열리면 콘텐츠 크기, 기준 요소, 안전 영역을 뺀 root 경계를 비동기로 측정해 위치를 정합니다. 위치가 더 바뀌지
+ * 않으면 측정을 멈추고, 기준 요소·콘텐츠의 layout이나 Lynx view 크기가 바뀔 때, 페이지를 터치하거나 휠을 굴릴 때,
+ * `requestPositionUpdate()`가 호출될 때 다시 측정합니다. 페이지의 터치와 휠은 이 view의
+ * `global-bindtouchstart`·`global-bindtouchmove`·`global-bindtouchend`·`global-bindtouchcancel`·`global-bindwheel`로
+ * 받습니다. 같은 prop을 넘기면 함께 실행합니다. Root의 `positionTracking`이 `"always"`이면 매 frame 측정합니다.
+ *
+ * 다시 열리거나 `style`이 바뀌면 이전 측정 결과를 버리고 숨긴 뒤 다시 측정합니다. 따라서 `positioned` 같은 상태로
  * Content의 `style`을 바꾸지 말고, 표시 전환은 Positioner나 바깥 요소에 적용하세요. `className`은
  * 다시 측정하는 기준으로 쓰지 않습니다. 좌우 배치는 기준 요소 쪽으로 밀지 않고 가용 너비를 제한해 다시
  * 측정합니다. 상하 배치는 화면 가장자리에서 양 축으로 보정합니다.
  * 닫힌 뒤 `finishClose`가 호출되지 않으면 200ms 뒤 정리합니다.
  */
 export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((props, ref) => {
-  const { children, className, style, bindlayoutchange, ...nativeProps } = props;
+  const {
+    children,
+    className,
+    style,
+    bindlayoutchange,
+    "global-bindtouchstart": globalBindtouchstart,
+    "global-bindtouchmove": globalBindtouchmove,
+    "global-bindtouchend": globalBindtouchend,
+    "global-bindtouchcancel": globalBindtouchcancel,
+    "global-bindwheel": globalBindwheel,
+    ...nativeProps
+  } = props;
   const safeAreaInsets = React.useContext(SafeAreaContext);
   const api = usePopoverContext();
   const {
     open,
     mounted,
     openEpoch,
+    positionTracking,
+    positionStore,
+    subscribePositionUpdate,
     isOpenRef,
     openEpochRef,
     positionRevisionRef,
@@ -411,6 +455,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   const measurementConfigRef = React.useRef(0);
   const configuredStyleRef = React.useRef(style);
   const contentNodeRef = React.useRef<NodesRef | null>(null);
+  const trackerRef = React.useRef<PositionTracker | null>(null);
   const [intrinsicSize, setIntrinsicSize] = React.useState<{
     width: number;
     height: number;
@@ -472,7 +517,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       intrinsicSize.epoch !== openEpoch ||
       intrinsicSize.config !== measurementConfigRef.current
     ) {
-      return;
+      return false;
     }
     const version = ++measurementVersionRef.current;
     const isCurrent = () =>
@@ -488,7 +533,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         // TODO(next major): Provider가 없을 때의 probe 경로를 제거합니다.
         safeAreaInsets ? null : measureFloatingBoundary(safeAreaRef.current, boundaryRef.current),
       ]);
-      if (!isCurrent()) return;
+      if (!isCurrent()) return false;
       boundaryRef.current = legacyBoundary;
       // view 모드는 레이어 없이 page의 `position: fixed`로 그리므로 inset 기준이 root입니다.
       const boundary =
@@ -510,7 +555,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         },
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
-      if (!isCurrent()) return;
+      if (!isCurrent()) return false;
       if (nextPosition.availableWidth < width) {
         const constrainedWidth = nextPosition.availableWidth;
         if (widthConstraint !== constrainedWidth) {
@@ -518,12 +563,16 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
           setIntrinsicSize(null);
           resetPosition();
         }
-        return;
+        return false;
       }
+      // The store keeps its snapshot object when nothing changed.
+      const previous = positionStore.getSnapshot();
       setPosition(nextPosition, reference, root, layer);
+      return positionStore.getSnapshot() !== previous;
     } catch {
       // A native ref can disappear while an async selector query is in flight.
       // The current epoch stays unpositioned and therefore hidden.
+      return false;
     }
   }, [
     anchorRef,
@@ -540,6 +589,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     overflowPadding,
     placement,
     positionRevisionRef,
+    positionStore,
     resetPosition,
     safeAreaInsets,
     safeAreaRef,
@@ -592,22 +642,18 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
   React.useEffect(() => {
     "background only";
     if (!open) return;
-    let disposed = false;
-    let frame: number | undefined;
-    const trackPosition = () => {
-      void measurePosition().finally(() => {
-        if (!disposed && isOpenRef.current) {
-          frame = requestAnimationFrame(trackPosition);
-        }
-      });
-    };
-    trackPosition();
+    const tracker = createPositionTracker(measurePosition, positionTracking === "always");
+    trackerRef.current = tracker;
+    const unsubscribePositionUpdate = subscribePositionUpdate(tracker.wake);
+    const unsubscribeWindowResize = subscribeWindowResize(tracker.wake);
     return () => {
-      disposed = true;
+      trackerRef.current = null;
+      unsubscribePositionUpdate();
+      unsubscribeWindowResize();
+      tracker.stop();
       measurementVersionRef.current += 1;
-      if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [isOpenRef, open, openEpoch, measurePosition]);
+  }, [open, openEpoch, measurePosition, positionTracking, subscribePositionUpdate]);
   React.useEffect(() => {
     "background only";
     if (open) {
@@ -639,6 +685,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       const nextSize = getLayoutSize(event);
       if (nextSize && open) {
         measurementVersionRef.current += 1;
+        trackerRef.current?.wake();
         if (intrinsicWidthRef.current === null) intrinsicWidthRef.current = nextSize.width;
         setIntrinsicSize((current) => {
           const width = intrinsicWidthRef.current ?? nextSize.width;
@@ -662,6 +709,12 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     },
     [bindlayoutchange, open, openEpoch],
   );
+  // Lynx sends `scroll` only when the scrolling element binds it, so an ancestor scroll cannot be
+  // observed from here. A touch or a wheel anywhere on the page stands in for it.
+  const wakeTracking = React.useCallback(() => {
+    "background only";
+    trackerRef.current?.wake();
+  }, []);
 
   return (
     <view
@@ -673,6 +726,11 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       }}
       bindlayoutchange={handleLayoutChange}
       {...nativeProps}
+      global-bindtouchstart={withWake(wakeTracking, globalBindtouchstart)}
+      global-bindtouchmove={withWake(wakeTracking, globalBindtouchmove)}
+      global-bindtouchend={withWake(wakeTracking, globalBindtouchend)}
+      global-bindtouchcancel={withWake(wakeTracking, globalBindtouchcancel)}
+      global-bindwheel={withWake(wakeTracking, globalBindwheel)}
     >
       {children}
     </view>

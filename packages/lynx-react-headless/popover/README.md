@@ -4,6 +4,8 @@ Headless component built to implement [SEED Lynx Help Bubble](https://seed-desig
 
 For left and right placements, content wider than the space beside its trigger is constrained and remeasured instead of shifting over the trigger. Top and bottom placements retain vertical edge shifting.
 
+While open, the position is measured again when the reference or content layout changes, when the Lynx view is resized, when the page is touched or scrolled with a wheel, and when `requestPositionUpdate()` is called. Measuring stops once the position stays the same. Lynx cannot observe an ancestor scroll, so a reference that moves without user input (`scrollTo`, an auto-advancing carousel, an animation) is not followed. Call `requestPositionUpdate()` after moving it, or pass `positionTracking="always"` to `Popover.Root` to measure on every frame.
+
 ## Usage
 
 ```tsx

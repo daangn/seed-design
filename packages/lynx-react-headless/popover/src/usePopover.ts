@@ -50,6 +50,19 @@ export interface UsePopoverProps {
    * @default true
    */
   closeOnInteractOutside?: boolean;
+
+  /**
+   * 열린 동안 위치를 다시 재는 방식입니다.
+   *
+   * - `"auto"`: 위치가 바뀔 수 있을 때만 잽니다. 열릴 때, 기준 요소·콘텐츠의 layout이나 Lynx view 크기가 바뀔 때,
+   *   페이지를 터치하거나 휠을 굴릴 때, `requestPositionUpdate()`를 호출할 때 다시 재고, 위치가 더 바뀌지 않으면
+   *   멈춥니다.
+   * - `"always"`: 매 frame 잽니다. 자동으로 넘어가는 캐러셀이나 애니메이션처럼 사용자 입력 없이 움직이는 기준
+   *   요소를 따라가야 할 때만 쓰세요. 화면이 멈춰 있어도 native 측정을 계속합니다.
+   *
+   * @default "auto"
+   */
+  positionTracking?: "auto" | "always";
 }
 
 /** `PopoverArrow`가 위치 계산에 등록하는 화살표 크기입니다. */
@@ -91,6 +104,7 @@ export interface UsePopoverReturn {
   /** 계산한 위치와 측정 rect입니다. 렌더링에는 `usePopoverPosition`으로 구독해 읽습니다. */
   positionStore: PopoverPositionStore;
   closeOnInteractOutside: boolean;
+  positionTracking: NonNullable<UsePopoverProps["positionTracking"]>;
   placement: Placement;
   gutter: number;
   overflowPadding: number;
@@ -103,10 +117,16 @@ export interface UsePopoverReturn {
    */
   finishClose: () => void;
   /**
-   * 기준 요소의 크기·위치가 바뀌었을 때 다시 측정하도록 요청합니다. 진행 중인 측정을 버리고, 열린 동안 매 frame 도는
-   * 측정이 다음 frame에 다시 잽니다. 다시 렌더링하지 않습니다.
+   * 기준 요소의 크기·위치가 바뀌었을 때 다시 측정하도록 요청합니다. 진행 중인 측정을 버리고, 멈춰 있던 측정도 다음
+   * frame부터 다시 잽니다. 다시 렌더링하지 않습니다. `scrollTo`처럼 사용자 입력 없이 기준 요소를 움직였다면
+   * 직접 호출하세요.
    */
   requestPositionUpdate: () => void;
+  /**
+   * `requestPositionUpdate`가 호출될 때마다 `listener`를 부릅니다. 반환한 함수로 구독을 끝냅니다.
+   * `PopoverContent`가 멈춘 측정을 다시 시작하는 데 씁니다.
+   */
+  subscribePositionUpdate: (listener: () => void) => () => void;
   /** 열릴 때마다 1씩 늘어납니다. 늦게 끝난 측정을 버리는 데 씁니다. */
   openEpoch: number;
   /**
@@ -209,6 +229,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     arrowPadding = 4,
     flip = true,
     closeOnInteractOutside = true,
+    positionTracking = "auto",
   } = props;
   const [open, setOpenState] = useControllableState({
     value: openProp,
@@ -218,6 +239,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
   const [measuredPlacement, setMeasuredPlacement] = useState<Placement | null>(null);
   const [{ store: positionStore, set: setPositionSnapshot }] = useState(createPositionStore);
+  const [positionUpdateListeners] = useState(() => new Set<() => void>());
   const positionRevisionRef = useRef(0);
   const isOpenRef = useRef(open);
   const openEpochRef = useRef(0);
@@ -297,11 +319,21 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     },
     [positionStore, setPositionSnapshot],
   );
-  // 열린 동안 PopoverContent가 매 frame 위치를 다시 재므로, 진행 중인 측정만 버린다. state를 바꾸면 측정값이 같아도
-  // context를 구독한 부품마다 빈 commit이 생긴다.
+  // Notifies listeners instead of setting state: a state change commits once per context consumer
+  // even when the measured position stays the same.
   const requestPositionUpdate = useCallback(() => {
     positionRevisionRef.current += 1;
-  }, []);
+    for (const listener of positionUpdateListeners) listener();
+  }, [positionUpdateListeners]);
+  const subscribePositionUpdate = useCallback(
+    (listener: () => void) => {
+      positionUpdateListeners.add(listener);
+      return () => {
+        positionUpdateListeners.delete(listener);
+      };
+    },
+    [positionUpdateListeners],
+  );
   const side = (measuredPlacement ?? placement).split("-")[0] as Side;
   // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
   const isMounted = mounted || open;
@@ -314,6 +346,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       side,
       positionStore,
       closeOnInteractOutside,
+      positionTracking,
       placement,
       gutter,
       overflowPadding,
@@ -322,6 +355,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       setOpen,
       finishClose,
       requestPositionUpdate,
+      subscribePositionUpdate,
       openEpoch,
       positionRevision: 0,
       anchorRef,
@@ -342,6 +376,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       side,
       positionStore,
       closeOnInteractOutside,
+      positionTracking,
       placement,
       gutter,
       overflowPadding,
@@ -350,6 +385,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       setOpen,
       finishClose,
       requestPositionUpdate,
+      subscribePositionUpdate,
       openEpoch,
       setPosition,
       resetPosition,
