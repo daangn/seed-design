@@ -616,7 +616,9 @@ export function useDrawer(props: UseDrawerProps) {
     setIsDragging(false);
 
     const time = Date.now();
-    if (event) moveDrag(event, time);
+    // Vaul releases from the pointerup position. A contact still pending at pointerup never moved the
+    // sheet, so it must not pass the gate here and release.
+    if (event && drag.current.decision === "accepted") moveDrag(event, time);
     drawerRef.current.classList.remove(DRAG_CLASS);
 
     const config = getDragConfig();

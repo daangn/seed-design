@@ -285,6 +285,7 @@ describe("useDrawer", () => {
     };
 
     firePointer("pointerdown", 100);
+    firePointer("pointermove", 90);
     drawer.style.transform = "matrix(1, 0, 0, 1, 10, 0)";
     firePointer("pointerup", 80);
 

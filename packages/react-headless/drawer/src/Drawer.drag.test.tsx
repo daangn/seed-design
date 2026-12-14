@@ -164,8 +164,9 @@ function renderDrawer(props: Partial<DrawerRootProps> = {}, children?: React.Rea
     toJSON: () => {},
   });
 
-  // An open sheet without snap points rests at translate 0, which a browser computes as an
-  // identity matrix; happy-dom leaves the computed transform empty instead.
+  // Seed the identity matrix a sheet without snap points computes once a drag reset it. Before its
+  // first drag the seed BottomSheet computes no transform, and the drag reads that as the fully
+  // open position too.
   if (!props.snapPoints) seedPosition(content, props.direction ?? "bottom", 0);
 
   return { ...utils, content, onOpenChange, onRelease, onDrag };
@@ -514,6 +515,23 @@ describe("드래그 허용 판정", () => {
     expect(position(content, "bottom")).toBe(60);
   });
 
+  it("끌기 전에 놓은 contact는 되돌리거나 닫지 않고 onRelease를 부르지 않는다", () => {
+    const { content, onOpenChange, onRelease } = renderDrawer();
+    const p = pointer(content, "bottom");
+
+    p.down(100);
+    p.move(150, 150);
+    p.move(200, 200);
+    p.up(600, 200);
+
+    p.down(1000);
+    p.up(1050, 0);
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onRelease).not.toHaveBeenCalled();
+    expect(position(content, "bottom")).toBe(0);
+  });
+
   it("멈춘 세로 시트를 열리는 쪽으로 끌면 막는다", () => {
     const { content } = renderDrawer();
     const p = pointer(content, "bottom");
@@ -724,6 +742,18 @@ describe("snap point 드래그", () => {
 
     p.move(1510, 60);
     expect(position(content, "bottom")).toBe(offsets[2]! + 60);
+  });
+
+  it("마지막 snap point에서 탭해도 500ms 잠금을 다시 걸지 않는다", () => {
+    const { content, onRelease, p } = renderSnapDrawer("600px");
+
+    p.down(1000);
+    p.up(1050, 0);
+    expect(onRelease).not.toHaveBeenCalled();
+
+    p.down(1350);
+    p.move(1400, 50);
+    expect(position(content, "bottom")).toBe(offsets[2]! + 50);
   });
 
   it("첫 snap point에서 아래로 한 칸 속도로 놓으면 닫는다", () => {
