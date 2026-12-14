@@ -1,4 +1,5 @@
 ---
+"@seed-design/lynx-react": patch
 "@seed-design/lynx-react-popover": patch
 ---
 
