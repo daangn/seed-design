@@ -1,5 +1,5 @@
 import { elementProps } from "@seed-design/dom-utils";
-import { createToggle, primitive } from "@seed-design/headless-core";
+import { sideNavigationPrimitive } from "@seed-design/headless-core";
 import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
@@ -8,17 +8,6 @@ export interface UseSideNavigationProps {
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
 }
-
-const sideNavigationPrimitive = /*#__PURE__*/ (() =>
-  primitive<UseSideNavigationProps>("side-navigation")
-    .use(createToggle("collapsed"))
-    .define({
-      api: ({ collapsed }) => ({
-        setCollapsed: collapsed.set,
-        toggle: collapsed.toggle,
-      }),
-      slots: { root: (state) => ({ collapsed: state.collapsed }) },
-    }))();
 
 const sideNavigationParts = /*#__PURE__*/ (() =>
   createReactParts(sideNavigationPrimitive, {

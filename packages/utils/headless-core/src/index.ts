@@ -141,6 +141,13 @@ export {
 } from "./segmentedControl";
 
 export {
+  sideNavigationPrimitive,
+  type SideNavigationPrimitiveOptions,
+  type SideNavigationPrimitiveState,
+  type SideNavigationRootSlotState,
+} from "./sideNavigation";
+
+export {
   tabsContentValues,
   tabsPrimitive,
   type TabsItemSlotState,
