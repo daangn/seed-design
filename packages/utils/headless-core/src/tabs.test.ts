@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { stepTabsValue, tabsContentValues, tabsEnabledValues, tabsPrimitive } from "./tabs";
+import { tabsContentValues, tabsPrimitive } from "./tabs";
 
 const { slots } = tabsPrimitive.definition;
 
@@ -40,23 +40,6 @@ const triggers = [
 ];
 
 describe("tabs disabled-trigger rule", () => {
-  it("skips disabled triggers and wraps around the ends", () => {
-    const enabled = tabsEnabledValues(triggers);
-
-    expect(enabled).toEqual(["a", "c", "d"]);
-    expect(stepTabsValue(enabled, "a", 1)).toBe("c");
-    expect(stepTabsValue(enabled, "d", 1)).toBe("a");
-    expect(stepTabsValue(enabled, "a", -1)).toBe("d");
-  });
-
-  it("does not step from a value that is not enabled", () => {
-    const enabled = tabsEnabledValues(triggers);
-
-    expect(stepTabsValue(enabled, "b", 1)).toBeUndefined();
-    expect(stepTabsValue(enabled, undefined, 1)).toBeUndefined();
-    expect(stepTabsValue([], "a", 1)).toBeUndefined();
-  });
-
   it("indexes contents in content order without disabled triggers' contents", () => {
     expect(tabsContentValues(["d", "c", "b", "a", "orphan"], triggers)).toEqual([
       "d",

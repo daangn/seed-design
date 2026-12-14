@@ -293,7 +293,7 @@ describe("useTabs", () => {
     expect(queryByText("Label 3")).toHaveAttribute("data-selected");
   });
 
-  describe("carousel", () => {
+  describe("content index", () => {
     let api: ReturnType<typeof usePublicTabsContext> | undefined;
 
     function ApiProbe() {
@@ -328,6 +328,31 @@ describe("useTabs", () => {
 
       expect(api?.value).toBe("Tab 3");
       expect(api?.contentIndex).toBe(1);
+    });
+
+    it("should index enabled triggers without a carousel, whichever contents are rendered", () => {
+      setUp(
+        <TabsParts.Root defaultValue="c" lazyMount unmountOnExit>
+          <ApiProbe />
+          <TabsParts.List>
+            <TabsParts.Trigger value="a">A</TabsParts.Trigger>
+            <TabsParts.Trigger value="b" disabled>
+              B
+            </TabsParts.Trigger>
+            <TabsParts.Trigger value="c">C</TabsParts.Trigger>
+            <TabsParts.Trigger value="d">D</TabsParts.Trigger>
+          </TabsParts.List>
+          <TabsParts.Content value="a">Content A</TabsParts.Content>
+          <TabsParts.Content value="c">Content C</TabsParts.Content>
+        </TabsParts.Root>,
+      );
+
+      expect(api?.contentIndex).toBe(1);
+
+      act(() => api?.setContentIndex(2));
+
+      expect(api?.value).toBe("d");
+      expect(api?.contentIndex).toBe(2);
     });
   });
 

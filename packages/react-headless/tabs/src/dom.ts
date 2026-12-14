@@ -20,12 +20,19 @@ export const getTriggers = (listEl: HTMLElement): TabsTrigger[] =>
     return value ? [{ value, disabled: child.hasAttribute("aria-disabled") }] : [];
   });
 
-/** Values of the tab panels the list owns, in document order. */
-export const getContentValues = (listEl: HTMLElement, listId: string): string[] => {
+/** Values of the carousel slides the list owns, in document order. */
+export const getCarouselContentValues = (listEl: HTMLElement, id: string): string[] => {
   const root = listEl.getRootNode() as Document | ShadowRoot;
-  return Array.from(root.querySelectorAll('[role="tabpanel"]')).flatMap((panel) => {
-    const value = panel.getAttribute("data-value");
-    return value && panel.getAttribute("data-ownedby") === listId ? [value] : [];
+  const listId = getListId(id);
+  const prefix = "tabs:";
+  const suffix = `:${id}:content`;
+  return Array.from(root.querySelectorAll('[role="tabpanel"][data-carousel]')).flatMap((panel) => {
+    const contentId = panel.id;
+    return panel.getAttribute("data-ownedby") === listId &&
+      contentId.startsWith(prefix) &&
+      contentId.endsWith(suffix)
+      ? [contentId.slice(prefix.length, -suffix.length)]
+      : [];
   });
 };
 

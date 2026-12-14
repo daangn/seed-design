@@ -141,9 +141,7 @@ export {
 } from "./segmentedControl";
 
 export {
-  stepTabsValue,
   tabsContentValues,
-  tabsEnabledValues,
   tabsPrimitive,
   type TabsItemSlotState,
   type TabsPrimitiveOptions,

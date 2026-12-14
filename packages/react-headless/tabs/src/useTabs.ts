@@ -1,17 +1,11 @@
 import { useSize } from "@radix-ui/react-use-size";
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import {
-  stepTabsValue,
-  tabsContentValues,
-  tabsEnabledValues,
-  tabsPrimitive,
-  type TabsTrigger,
-} from "@seed-design/headless-core";
+import { tabsContentValues, tabsPrimitive, type TabsTrigger } from "@seed-design/headless-core";
 import { createReactParts } from "@seed-design/react-create-parts";
 import type * as React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useState } from "react";
 import * as dom from "./dom";
-import { scrollTabIntoView } from "./utils";
+import { getEnabledValues, scrollTabIntoView, stepEnabledValue } from "./utils";
 import { useIsSSR } from "./useIsSSR";
 import { useSupports } from "@seed-design/react-supports";
 
@@ -57,7 +51,7 @@ export interface UseTabsStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useTabsState(props: UseTabsStateProps, listId: string) {
+function useTabsState(props: UseTabsStateProps, id: string) {
   const root = tabsParts.useRoot({
     value: props.value,
     defaultValue: props.defaultValue,
@@ -76,25 +70,30 @@ function useTabsState(props: UseTabsStateProps, listId: string) {
   const [selectedTriggerEl, setSelectedTriggerEl] = useState<HTMLElement | null>(null);
   const selectedTriggerSize = useSize(selectedTriggerEl);
 
-  // Trigger order, trigger `disabled`, and content order live in the DOM. Read them after every
-  // commit of the root; the state changes only when they do.
+  // Trigger order, trigger `disabled`, and carousel slide order live in the DOM. Read them after
+  // every commit of the root; the state changes only when they do.
   const [triggers, setTriggers] = useState<TabsTrigger[]>([]);
-  const [domContentValues, setDomContentValues] = useState<string[]>([]);
+  const [carouselContentValues, setCarouselContentValues] = useState<string[]>([]);
 
   useIsomorphicLayoutEffect(() => {
     if (!listEl) return;
     const nextTriggers = dom.getTriggers(listEl);
-    const nextContentValues = dom.getContentValues(listEl, listId);
+    const nextContentValues = dom.getCarouselContentValues(listEl, id);
     setTriggers((current) => (sameTriggers(current, nextTriggers) ? current : nextTriggers));
-    setDomContentValues((current) =>
+    setCarouselContentValues((current) =>
       sameValues(current, nextContentValues) ? current : nextContentValues,
     );
   });
 
-  const enabledValues = useMemo(() => tabsEnabledValues(triggers), [triggers]);
+  const enabledValues = useMemo(() => getEnabledValues(triggers), [triggers]);
+  // Without a carousel, a content index counts the enabled triggers, so it does not depend on
+  // which contents are rendered.
   const contentValues = useMemo(
-    () => tabsContentValues(domContentValues, triggers),
-    [domContentValues, triggers],
+    () =>
+      carouselContentValues.length > 0
+        ? tabsContentValues(carouselContentValues, triggers)
+        : enabledValues,
+    [carouselContentValues, triggers, enabledValues],
   );
   const contentIndex = value === undefined ? -1 : contentValues.indexOf(value);
 
@@ -148,7 +147,7 @@ function useTabsState(props: UseTabsStateProps, listId: string) {
   const stepFocusedSelection = useCallback(
     (step: 1 | -1) => {
       if (!focused) return;
-      const target = stepTabsValue(enabledValues, value, step);
+      const target = stepEnabledValue(enabledValues, value, step);
       if (target !== undefined) {
         api.setValue(target);
       }
@@ -199,8 +198,8 @@ function useTabsState(props: UseTabsStateProps, listId: string) {
   const selectPrevEvent = useCallback(() => stepFocusedSelection(-1), [stepFocusedSelection]);
 
   const events = {
-    arrowPrev: () => moveFocusedSelection(stepTabsValue(enabledValues, value, -1)),
-    arrowNext: () => moveFocusedSelection(stepTabsValue(enabledValues, value, 1)),
+    arrowPrev: () => moveFocusedSelection(stepEnabledValue(enabledValues, value, -1)),
+    arrowNext: () => moveFocusedSelection(stepEnabledValue(enabledValues, value, 1)),
     home: () => moveFocusedSelection(enabledValues[0]),
     end: () => moveFocusedSelection(enabledValues[enabledValues.length - 1]),
     tabFocus: tabFocusEvent,
@@ -289,7 +288,7 @@ export function useTabs(props: UseTabsProps) {
     contentIndex,
     isTriggerDisabled,
     isFocusVisibleSupported,
-  } = useTabsState(props, listId);
+  } = useTabsState(props, autoId);
   const { orientation = "horizontal" } = props;
   const focused = interactionState === "focused";
 
@@ -448,7 +447,6 @@ export function useTabs(props: UseTabsProps) {
         "aria-labelledby": triggerId,
         ...tabsParts.getPart("content", root, { key: contentValue }).props,
 
-        "data-value": contentValue,
         "data-orientation": orientation,
         "data-ownedby": listId,
         "data-ssr": dataAttr(isSSR),
