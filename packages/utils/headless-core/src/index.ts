@@ -40,8 +40,6 @@ export {
 export {
   clampSheetOffset,
   createSheetDrag,
-  findNearestSheetSnap,
-  nextSheetOffset,
   SHEET_CLOSE_THRESHOLD,
   SHEET_SCROLL_LOCK_TIMEOUT,
   stepSheetDrag,

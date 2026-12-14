@@ -2,8 +2,6 @@ import { describe, expect, it } from "bun:test";
 import {
   clampSheetOffset,
   createSheetDrag,
-  findNearestSheetSnap,
-  nextSheetOffset,
   stepSheetDrag,
   type SheetDragConfig,
   type SheetDragEffect,
@@ -104,6 +102,12 @@ describe("방향 판정", () => {
     expect(run(single, [start(400), move(100, { y: 11, x: 30 })])).toEqual([[], accepted(389)]);
   });
 
+  it("slop 안에서 교차축 변위가 slop과 같으면 거절하지 않고 다음 move에서 다시 판정한다", () => {
+    expect(
+      run(single, [start(400), move(100, { y: 5, x: 10 }), move(200, { y: 6, x: 6 })]),
+    ).toEqual([[], [], accepted(394)]);
+  });
+
   it("mouse는 slop이 2px이고, slop 안에서 거절된 move는 다음 move에서 다시 판정한다", () => {
     const inputs = (pointer: SheetDragPointer) => [
       start(400, { pointer }),
@@ -118,6 +122,14 @@ describe("방향 판정", () => {
     ]);
 
     expect(run(single, inputs("touch"))).toEqual([[], [], accepted(396)]);
+
+    expect(
+      run(single, [
+        start(400, { pointer: "mouse" }),
+        move(100, { y: 2, x: 3 }),
+        move(200, { y: 4 }),
+      ]),
+    ).toEqual([[], [], []]);
   });
 
   it("열리는 쪽으로 움직이면 각도 없이 통과하고, contact가 끝날 때까지 통과로 남는다", () => {
@@ -254,8 +266,25 @@ describe("허용 판정", () => {
     expect(step(move(249, { y: 30 }))).toEqual(accepted(370));
   });
 
-  it("가로 시트는 open lock, 판정 중인 자식, 자식 owner, 열리는 쪽을 보지 않는다", () => {
+  it("scroll lock은 완전히 열린 위치에 정확히 그려진 시트에만 적용한다", () => {
+    const session = createSheetDrag();
+    const step = (input: SheetDragInput) => stepSheetDrag(session, single, input);
+
+    step(start(400));
+    step(move(50, { y: 20, owner: "child" }));
+    step(end(60));
+
+    step(start(400, { time: 100, drawn: 405 }));
+    expect(step(move(120, { y: 20 }))).toEqual(accepted(380));
+  });
+
+  it("가로 시트는 open lock, scroll lock, 판정 중인 자식, 자식 owner, 열리는 쪽을 보지 않는다", () => {
     const right = { ...single, side: "right", openedAt: 0 } as const;
+
+    const session = createSheetDrag();
+    session.preventedAt = 0;
+    stepSheetDrag(session, right, start(400));
+    expect(stepSheetDrag(session, right, move(10, { x: 20 }))).toEqual(accepted(380));
 
     expect(run(right, [start(400), move(10, { x: 20, owner: "pending" })])[1]).toEqual(
       accepted(380),
@@ -363,7 +392,7 @@ describe("속도", () => {
     return { effects: effects[effects.length - 1], release: releases[0] };
   }
 
-  it("touchstart부터 놓을 때까지의 평균 px/s이고, 누르고 기다린 시간도 들어간다", () => {
+  it("contact 시작부터 놓을 때까지의 평균 px/s이고, 누르고 기다린 시간도 들어간다", () => {
     const { release } = releaseInfo(snap, [
       start(400),
       move(400, { y: 50 }),
@@ -481,6 +510,37 @@ describe("놓기: snap 모드", () => {
     const fit = { ...top, snapOffsets: [-1, 300, 600] };
     expect(release(fit, 600, 590, 10_000)).toEqual(snapTo(1));
   });
+
+  it("측정 전 fit 지점(-1)은 한 칸 이동과 건너뛰기 대상에서도 뺀다", () => {
+    const fit = { ...snap, snapOffsets: [-1, 300, 600], closable: false };
+    expect(release(fit, 300, 50, 100)).toEqual(snapTo(1));
+    expect(release({ ...fit, snapIndex: 2 }, 600, 200, 50)).toEqual(snapTo(1));
+
+    const unmeasuredTop = { ...snap, snapOffsets: [300, -1], snapIndex: 0 };
+    expect(release(unmeasuredTop, 300, -200, 50)).toEqual(snapTo(0));
+  });
+
+  it("snap 순서가 위치 순서가 아니어도 한 칸 이동과 건너뛰기는 위치로 고른다", () => {
+    // ['fit', '80%'] with content taller than 80% of the viewport.
+    const unordered = { ...snap, snapOffsets: [700, 640], snapIndex: 1, sheetSize: 700 };
+
+    expect(release(unordered, 640, 50, 100)).toEqual(close);
+    expect(release(unordered, 640, -50, 100)).toEqual(snapTo(0));
+    expect(release(unordered, 640, -200, 50)).toEqual(snapTo(0));
+    expect(release({ ...unordered, snapIndex: 0 }, 700, 50, 100)).toEqual(snapTo(1));
+
+    expect(release({ ...unordered, snapIndex: 0, closable: false }, 700, 200, 50)).toEqual(
+      snapTo(1),
+    );
+  });
+
+  it("한 칸 이동은 같은 위치의 snap을 건너뛴다", () => {
+    const same = { ...snap, snapOffsets: [320, 320], snapIndex: 1, sheetSize: 320 };
+
+    expect(release(same, 320, 30, 50)).toEqual(close);
+    expect(release({ ...same, closable: false }, 320, 30, 50)).toEqual(snapTo(1));
+    expect(release({ ...same, sheetSize: 800 }, 320, -30, 50)).toEqual(snapTo(1));
+  });
 });
 
 describe("resolveRelease", () => {
@@ -540,7 +600,7 @@ describe("resolveRelease", () => {
 });
 
 describe("contact 수명", () => {
-  it("끝나지 않은 드래그는 새 touchstart 뒤 다음 끝에서 놓는다", () => {
+  it("끝나지 않은 드래그는 새 start 뒤 다음 끝에서 놓는다", () => {
     const effects = run(single, [
       start(400),
       move(10, { y: 20 }),
@@ -553,24 +613,10 @@ describe("contact 수명", () => {
 });
 
 describe("계산 함수", () => {
-  it("nextSheetOffset은 side에 맞는 부호로 변위를 적용한다", () => {
-    expect(nextSheetOffset("top", 120, 30)).toBe(150);
-    expect(nextSheetOffset("left", 120, 30)).toBe(150);
-    expect(nextSheetOffset("right", 120, 30)).toBe(90);
-    expect(nextSheetOffset("bottom", 120, 30)).toBe(90);
-  });
-
   it("clampSheetOffset은 측정 전에는 아래만, 측정 뒤에는 양쪽을 막는다", () => {
     expect(clampSheetOffset(-10, 0)).toBe(0);
     expect(clampSheetOffset(900, 0)).toBe(900);
     expect(clampSheetOffset(900, 600)).toBe(600);
     expect(clampSheetOffset(-10, 600)).toBe(0);
-  });
-
-  it("findNearestSheetSnap은 clamp한 snap 중 처음으로 가장 가까운 것을 고른다", () => {
-    expect(findNearestSheetSnap(100, [], 600)).toEqual({ index: 0, value: 0 });
-    expect(findNearestSheetSnap(440, [300, 600], 600)).toEqual({ index: 0, value: 300 });
-    expect(findNearestSheetSnap(450, [300, 600], 600)).toEqual({ index: 0, value: 300 });
-    expect(findNearestSheetSnap(500, [300, 900], 600)).toEqual({ index: 1, value: 600 });
   });
 });

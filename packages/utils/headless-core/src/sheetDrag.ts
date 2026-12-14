@@ -20,9 +20,9 @@ export interface SheetDragRelease {
   index: number;
   /** Sheet offset (opened size, px) at release. */
   offset: number;
-  /** `offset` minus the offset at touchstart. Positive opens further. */
+  /** `offset` minus the offset at the contact start. Positive opens further. */
   delta: number;
-  /** Average main axis pointer velocity (px/s) from touchstart to release. Positive opens. */
+  /** Average main axis pointer velocity (px/s) from the contact start to release. Positive opens. */
   velocity: number;
   canceled: boolean;
 }
@@ -38,8 +38,9 @@ export interface SheetDragConfig {
   side: SheetDragSide;
   disabled: boolean;
   /**
-   * Resolved snap offsets (px) in ascending order. `-1` marks a fit point that is not measured yet.
-   * One offset drags the sheet in single snap mode, more drag it in snap mode.
+   * Resolved snap offsets (px) in any order. `-1` marks a fit point that is not measured yet. One
+   * offset drags the sheet in single snap mode, more drag it in snap mode. A release picks its target
+   * by offset, and of several snaps at the target offset it keeps `snapIndex`.
    */
   snapOffsets: number[];
   /** Snap target index the sheet is at or animating to. */
@@ -63,7 +64,10 @@ export interface SheetDragConfig {
   closeThreshold: number;
   /** A fast release in snap mode moves at most one snap point. */
   sequential: boolean;
-  /** Time (ms) after a blocked drag during which a fully open sheet keeps blocking drags. */
+  /**
+   * Time (ms) after a blocked drag during which a sheet drawn exactly at its fully open position keeps
+   * blocking drags.
+   */
   scrollLockTimeout: number;
   /**
    * Input `time` from which a vertical sheet waits `SHEET_OPEN_LOCK_MS` before it drags: when the
@@ -84,14 +88,14 @@ export type SheetDragDecision = "pending" | "accepted" | "rejected";
 
 /** @internal */
 export interface SheetDragSession {
-  /** Touch position at touchstart. */
+  /** Pointer position at the contact start. */
   x: number;
   y: number;
-  /** Input `time` at touchstart. */
+  /** Input `time` at the contact start. */
   startTime: number;
-  /** Sheet offset at touchstart that the drag moves from. */
+  /** Sheet offset at the contact start that the drag moves from. */
   startOffset: number;
-  /** Sheet offset drawn at touchstart. The drag gate reads it to tell a displaced sheet. */
+  /** Sheet offset drawn at the contact start. The drag gate reads it to tell a displaced sheet. */
   drawnOffset: number;
   /** `snapIndex` when the drag started. */
   startIndex: number;
@@ -101,7 +105,7 @@ export interface SheetDragSession {
   directionPassed: boolean;
   /**
    * Set when an accepted contact starts dragging and cleared only by a release, so a contact that a
-   * new touchstart interrupts still releases on the next end.
+   * new start input interrupts still releases on the next end.
    */
   dragging: boolean;
   /** Main axis pointer displacement of the last drag move. Positive opens further. */
@@ -158,35 +162,22 @@ export const SHEET_CLOSE_THRESHOLD = 0.25;
  */
 export const SHEET_SCROLL_LOCK_TIMEOUT = 100;
 
-/**
- * Main axis distance (px) toward closing within which the direction test checks the angle.
- * @internal
- */
-export const SHEET_SLOP: Record<SheetDragPointer, number> = { touch: 10, mouse: 2 };
+/** Main axis distance (px) toward closing within which the direction test checks the angle. */
+const SHEET_SLOP: Record<SheetDragPointer, number> = { touch: 10, mouse: 2 };
 
-/**
- * Time (ms) after `openedAt` during which a vertical sheet does not drag.
- * @internal
- */
-export const SHEET_OPEN_LOCK_MS = 500;
+/** Time (ms) after `openedAt` during which a vertical sheet does not drag. */
+const SHEET_OPEN_LOCK_MS = 500;
 
 /**
  * Release speed (px/s) above which the sheet closes in single snap mode or moves one snap point.
- * @internal
  */
-export const SHEET_STEP_VELOCITY = 400;
+const SHEET_STEP_VELOCITY = 400;
 
-/**
- * Release speed (px/s) above which a snap mode sheet jumps to its highest point or closes.
- * @internal
- */
-export const SHEET_JUMP_VELOCITY = 2000;
+/** Release speed (px/s) above which a snap mode sheet jumps to its highest point or closes. */
+const SHEET_JUMP_VELOCITY = 2000;
 
-/**
- * Fraction of `viewportSize` below which a fast release moves one snap point.
- * @internal
- */
-export const SHEET_STEP_DISTANCE = 0.4;
+/** Fraction of `viewportSize` below which a fast release moves one snap point. */
+const SHEET_STEP_DISTANCE = 0.4;
 
 /**
  * A sheet drag session. It holds no platform objects, so it can live in a main thread ref; the
@@ -240,9 +231,8 @@ export function stepSheetDrag(
 /**
  * Offset (px) for a drag of `delta` px from `startOffset`. Moving toward the screen edge the sheet
  * is attached to closes it.
- * @internal
  */
-export function nextSheetOffset(side: SheetDragSide, startOffset: number, delta: number): number {
+function nextSheetOffset(side: SheetDragSide, startOffset: number, delta: number): number {
   return side === "top" || side === "left" ? startOffset + delta : startOffset - delta;
 }
 
@@ -253,29 +243,6 @@ export function nextSheetOffset(side: SheetDragSide, startOffset: number, delta:
 export function clampSheetOffset(offset: number, sheetSize: number): number {
   if (sheetSize <= 0) return Math.max(0, offset);
   return Math.min(Math.max(offset, 0), sheetSize);
-}
-
-/**
- * The first snap offset nearest to `value`, each clamped by `clampSheetOffset`.
- * @internal
- */
-export function findNearestSheetSnap(
-  value: number,
-  snapOffsets: number[],
-  sheetSize: number,
-): { index: number; value: number } {
-  if (snapOffsets.length === 0) return { index: 0, value: 0 };
-  let index = 0;
-  let best = Number.POSITIVE_INFINITY;
-
-  for (let i = 0; i < snapOffsets.length; i++) {
-    const distance = Math.abs(clampSheetOffset(snapOffsets[i], sheetSize) - value);
-    if (distance >= best) continue;
-    best = distance;
-    index = i;
-  }
-
-  return { index, value: clampSheetOffset(snapOffsets[index], sheetSize) };
 }
 
 function isHorizontal(side: SheetDragSide): boolean {
@@ -363,7 +330,9 @@ function allowed(
   if (input.owner === "pending") return false;
 
   if (
-    (session.preventedAt !== null && input.time - session.preventedAt < config.scrollLockTimeout) ||
+    (session.preventedAt !== null &&
+      session.drawnOffset === fullOpen &&
+      input.time - session.preventedAt < config.scrollLockTimeout) ||
     delta > 0 ||
     input.owner === "child"
   ) {
@@ -420,7 +389,6 @@ function release(
   velocity: number,
 ): SheetDragEffect {
   const offsets = config.snapOffsets;
-  const last = offsets.length - 1;
   const speed = Math.abs(velocity);
 
   if (offsets.length === 1) {
@@ -430,18 +398,38 @@ function release(
     return -delta >= distance ? { type: "close" } : { type: "snap", index: 0 };
   }
 
-  if (!config.sequential && speed > SHEET_JUMP_VELOCITY) {
-    if (delta > 0) return { type: "snap", index: last };
-    return config.closable ? { type: "close" } : { type: "snap", index: 0 };
-  }
+  const top: SheetDragEffect = {
+    type: "snap",
+    index: nearestSnap(offsets, highestSnap(offsets), index),
+  };
+
+  const bottom: SheetDragEffect = config.closable
+    ? { type: "close" }
+    : { type: "snap", index: nearestSnap(offsets, lowestSnap(offsets), index) };
+
+  if (!config.sequential && speed > SHEET_JUMP_VELOCITY) return delta > 0 ? top : bottom;
 
   if (speed > SHEET_STEP_VELOCITY && Math.abs(delta) < SHEET_STEP_DISTANCE * config.viewportSize) {
-    if (delta > 0) return { type: "snap", index: Math.min(index + 1, last) };
-    if (index > 0) return { type: "snap", index: index - 1 };
-    return config.closable ? { type: "close" } : { type: "snap", index: 0 };
+    const current = offsets[index];
+    const from = current === undefined || current === -1 ? startOffset : current;
+    const next = adjacentSnap(offsets, from, delta > 0);
+    if (next !== -1) return { type: "snap", index: nearestSnap(offsets, next, index) };
+    return delta > 0 ? top : bottom;
   }
 
   return { type: "snap", index: nearestSnap(offsets, startOffset + delta, index) };
+}
+
+/** The measured snap offset nearest to `from` strictly above it (`up`) or below it, or `-1`. */
+function adjacentSnap(snapOffsets: number[], from: number, up: boolean): number {
+  let found = -1;
+
+  for (const offset of snapOffsets) {
+    if (offset === -1 || (up ? offset <= from : offset >= from)) continue;
+    if (found === -1 || (up ? offset < found : offset > found)) found = offset;
+  }
+
+  return found;
 }
 
 /** The first measured snap nearest to `value`, or `startIndex` when it has the same offset. */
