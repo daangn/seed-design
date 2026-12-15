@@ -77,7 +77,7 @@ describe("usePositionedFloating middleware options", () => {
       middleware: {
         offset: 0,
         flip: { fallbackStrategy: "bestFit", padding: padding(8) },
-        shift: { mainAxis: true, padding: padding(8), limited: true },
+        shift: { mainAxis: true, crossAxis: false, padding: padding(8), limited: true },
         size: { padding: padding(8) },
         arrow: { padding: 4 },
       },

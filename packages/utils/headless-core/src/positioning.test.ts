@@ -68,12 +68,13 @@ describe("normalizePositioning", () => {
   const defaults: NormalizedPositioning = {
     placement: "bottom",
     flip: { fallbackStrategy: "bestFit" },
+    shift: { mainAxis: true, crossAxis: false, limit: true },
     gutter: 0,
     overflowPadding: 8,
     arrowPadding: 4,
   };
 
-  it("defaults to bottom with bestFit flip, gutter 0, overflowPadding 8, arrowPadding 4", () => {
+  it("defaults to bottom with bestFit flip, a limited main-axis slide, gutter 0, overflowPadding 8, arrowPadding 4", () => {
     expect(normalizePositioning({})).toEqual(defaults);
   });
 
@@ -82,6 +83,7 @@ describe("normalizePositioning", () => {
       normalizePositioning({
         placement: undefined,
         flip: undefined,
+        slide: undefined,
         gutter: undefined,
         overflowPadding: undefined,
         arrowPadding: undefined,
@@ -94,11 +96,19 @@ describe("normalizePositioning", () => {
       normalizePositioning({
         placement: "top",
         flip: false,
+        slide: false,
         gutter: 4,
         overflowPadding: 0,
         arrowPadding: 0,
       }),
-    ).toEqual({ placement: "top", flip: false, gutter: 4, overflowPadding: 0, arrowPadding: 0 });
+    ).toEqual({
+      placement: "top",
+      flip: false,
+      shift: false,
+      gutter: 4,
+      overflowPadding: 0,
+      arrowPadding: 0,
+    });
   });
 
   it("reads web fallback placements", () => {
@@ -108,7 +118,7 @@ describe("normalizePositioning", () => {
     });
   });
 
-  it("reads Lynx flip objects", () => {
+  it("reads flip objects", () => {
     expect(normalizePositioning({ flip: { fallbackStrategy: "initialPlacement" } }).flip).toEqual({
       fallbackStrategy: "initialPlacement",
     });

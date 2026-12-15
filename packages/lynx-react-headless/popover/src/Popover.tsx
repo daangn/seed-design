@@ -384,6 +384,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     overflowPadding,
     arrowPadding,
     flip,
+    slide,
     setPosition,
     resetPosition,
   } = api;
@@ -481,6 +482,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       const width = widthConstraint ?? intrinsicWidthRef.current ?? intrinsicSize.width;
       const arrow = arrowRef.current;
 
+      const rules = normalizePositioning({ flip, slide });
+
       const nextPosition = await computePosition({
         reference,
         boundary,
@@ -489,11 +492,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         placement,
         gutter,
         overflowPadding,
-        flip: normalizePositioning({ flip }).flip,
-        shift: {
-          crossAxis: placement.startsWith("top") || placement.startsWith("bottom"),
-          limit: true,
-        },
+        flip: rules.flip,
+        shift: rules.shift,
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
 
@@ -519,6 +519,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     arrowPadding,
     arrowRef,
     flip,
+    slide,
     gutter,
     intrinsicSize,
     layerRef,

@@ -179,15 +179,19 @@ export {
 
 export {
   getTransformOrigin,
+  listPositioning,
   normalizePositioning,
   type FlipInput,
   type GetTransformOriginOptions,
+  type ListPositioning,
   type NormalizedFlip,
   type NormalizedPositioning,
   type Placement,
   type PlacementAlign,
   type PlacementSide,
   type PositioningInput,
+  type ShiftRule,
+  type SizeRule,
   type TransformOriginFormat,
 } from "./positioning";
 

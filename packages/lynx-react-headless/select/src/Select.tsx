@@ -23,6 +23,7 @@ import {
   scheduleFrame,
   type MeasureSession,
 } from "@seed-design/lynx-react-create-parts";
+import { listPositioning } from "@seed-design/headless-core";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { getSelectInstance } from "./selectParts.js";
@@ -51,12 +52,6 @@ type OverlayEventProps = Pick<
   OverlayProps,
   "bindshowoverlay" | "binddismissoverlay" | "bindrequestclose"
 >;
-
-/**
- * Minimum available height (px) to secure when choosing placement near screen edges. Not the
- * minimum list height.
- */
-const MINIMUM_AVAILABLE_HEIGHT = 200;
 
 const BACKDROP_STYLE: CSSProperties = {
   position: "absolute",
@@ -562,9 +557,9 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
         placement,
         gutter,
         overflowPadding,
-        flip: { fallbackStrategy: "bestFit" },
-        shift: { crossAxis: true },
-        size: { order: "beforeFlip", minimumHeight: MINIMUM_AVAILABLE_HEIGHT },
+        flip: listPositioning.flip,
+        shift: listPositioning.shift,
+        size: listPositioning.size,
       });
 
       if (!isCurrent()) return;

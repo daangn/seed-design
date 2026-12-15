@@ -18,6 +18,7 @@ import {
 } from "@floating-ui/react";
 import {
   getTransformOrigin,
+  listPositioning,
   menuPrimitive,
   type DismissDetails,
   type DismissReason,
@@ -33,8 +34,6 @@ import {
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-
-const MIN_HEIGHT = 200;
 
 // flip/size/shift derive collisions from numeric padding, so the safe-area insets
 // have to reach floating-ui as numbers — a CSS env() value alone can't. The first
@@ -261,6 +260,26 @@ export function useMenu(props: UseMenuProps) {
     [setOpen],
   );
 
+  const menuSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-menu-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        if (matchReferenceWidth) {
+          elements.floating.style.setProperty(
+            "--seed-menu-reference-width",
+            `${rects.reference.width}px`,
+          );
+        }
+      },
+    }),
+    [overflowPadding, matchReferenceWidth],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -274,33 +293,23 @@ export function useMenu(props: UseMenuProps) {
     // closures must be passed in `deps` to replace the middleware when they change.
     middleware: [
       offset(gutter),
-      size(
-        (state) => ({
-          padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-menu-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-
-            if (matchReferenceWidth) {
-              elements.floating.style.setProperty(
-                "--seed-menu-reference-width",
-                `${rects.reference.width}px`,
-              );
-            }
-          },
-        }),
-        [overflowPadding, matchReferenceWidth],
-      ),
+      listPositioning.size.order === "beforeFlip" && menuSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
+      shift(
+        (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
+          padding: collisionPadding(state),
+        }),
+        [overflowPadding],
+      ),
+      listPositioning.size.order === "afterShift" && menuSize,
     ],
   });
 

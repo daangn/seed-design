@@ -25,7 +25,11 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
-import { normalizePositioning, type NormalizedFlip } from "@seed-design/headless-core";
+import {
+  normalizePositioning,
+  type NormalizedFlip,
+  type ShiftRule,
+} from "@seed-design/headless-core";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 
@@ -88,16 +92,21 @@ function getFlipMiddleware(
   );
 }
 
-function getShiftMiddleware(slide: boolean, overflowPadding: number, padding: DerivePadding) {
-  if (!slide) return;
+function getShiftMiddleware(
+  rule: ShiftRule | false,
+  overflowPadding: number,
+  padding: DerivePadding,
+) {
+  if (!rule) return;
 
   return shift(
     (state) => ({
-      mainAxis: true,
+      mainAxis: rule.mainAxis,
+      crossAxis: rule.crossAxis,
       padding: padding(state),
-      limiter: limitShift(),
+      limiter: rule.limit ? limitShift() : undefined,
     }),
-    [overflowPadding],
+    [overflowPadding, rule.limit],
   );
 }
 
@@ -195,8 +204,15 @@ export function usePositionedFloating<
     reason: OpenChangeReason | undefined,
   ) => Details | undefined,
 ): UsePositionedFloatingReturn<RT, Details> {
-  const { strategy = "absolute", slide = true } = props;
-  const { placement, flip, gutter, overflowPadding, arrowPadding } = normalizePositioning(props);
+  const { strategy = "absolute" } = props;
+  const {
+    placement,
+    flip,
+    shift: shiftRule,
+    gutter,
+    overflowPadding,
+    arrowPadding,
+  } = normalizePositioning(props);
 
   const [open, onOpenChange] = useControllableState<boolean, Details>({
     prop: props.open,
@@ -252,7 +268,7 @@ export function usePositionedFloating<
     middleware: [
       offset(gutter + arrowTipOffset),
       getFlipMiddleware(flip, overflowPadding, collisionPadding),
-      getShiftMiddleware(slide, overflowPadding, collisionPadding),
+      getShiftMiddleware(shiftRule, overflowPadding, collisionPadding),
       getSizeMiddleware(overflowPadding, collisionPadding),
       getArrowMiddleware(arrowEl, arrowPadding),
       rectMiddleware,
