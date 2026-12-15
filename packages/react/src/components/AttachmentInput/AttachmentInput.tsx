@@ -102,7 +102,7 @@ export const AttachmentInputHiddenInput = React.forwardRef<
     },
   );
 
-  const mergedProps = mergeProps(
+  const mergedProps = mergeProps<React.InputHTMLAttributes<HTMLInputElement>>(
     fieldAriaAttributes,
     fileUploadContext.hiddenInputProps,
     fieldInputProps,
