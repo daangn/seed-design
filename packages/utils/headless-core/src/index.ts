@@ -304,12 +304,9 @@ export {
 
 export {
   progressPercent,
-  progressPrimitive,
   type ProgressPercent,
   type ProgressPercentInput,
   type ProgressPhase,
-  type ProgressPrimitiveOptions,
-  type ProgressRootSlotState,
 } from "./progress";
 
 export {

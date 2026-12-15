@@ -1,5 +1,3 @@
-import { primitive } from "./compose";
-
 /** @internal */
 export interface ProgressPercentInput {
   /** Indeterminate when not a number. */
@@ -50,35 +48,3 @@ export function progressPercent({
     phase,
   };
 }
-
-/** @internal */
-export interface ProgressPrimitiveOptions extends ProgressPercentInput {}
-
-/** @internal */
-export interface ProgressRootSlotState extends ProgressPercent {
-  /** `undefined` when indeterminate. */
-  value: number | undefined;
-  minValue: number;
-  maxValue: number;
-}
-
-/**
- * Holds no state: every slot derives from the options.
- * @internal
- */
-export const progressPrimitive = /*#__PURE__*/ (() =>
-  primitive<ProgressPrimitiveOptions>("progress").define({
-    slots: {
-      root: (_state, options): ProgressRootSlotState => {
-        const { minValue = 0, maxValue = 100 } = options;
-        const resolved = progressPercent({ value: options.value, minValue, maxValue });
-
-        return {
-          ...resolved,
-          value: resolved.indeterminate ? undefined : options.value,
-          minValue,
-          maxValue,
-        };
-      },
-    },
-  }))();

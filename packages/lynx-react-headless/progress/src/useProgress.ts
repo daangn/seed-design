@@ -1,9 +1,6 @@
 import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { progressPrimitive } from "@seed-design/headless-core";
-import { createLynxParts } from "@seed-design/lynx-react-create-parts";
-
-const progressParts = /*#__PURE__*/ (() => createLynxParts(progressPrimitive, {}))();
+import { progressPercent } from "@seed-design/headless-core";
 
 type ViewProps = IntrinsicElements["view"];
 
@@ -63,13 +60,15 @@ export interface UseProgressReturn {
  * `"minimum 0, maximum 100, current 40"` 또는 `"indeterminate"`를 알립니다.
  */
 export function useProgress(props: UseProgressProps = {}): UseProgressReturn {
-  const { state, options } = progressParts.useRoot(
-    { value: props.value, minValue: props.minValue, maxValue: props.maxValue },
-    { subscribe: false },
-  );
+  const { minValue = 0, maxValue = 100 } = props;
 
-  const { value, minValue, maxValue, indeterminate, percent, phase } =
-    progressPrimitive.definition.slots.root(state, options);
+  const { indeterminate, percent, phase } = progressPercent({
+    value: props.value,
+    minValue,
+    maxValue,
+  });
+
+  const value = indeterminate ? undefined : props.value;
 
   return useMemo<UseProgressReturn>(
     () => ({

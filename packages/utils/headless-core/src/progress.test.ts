@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { progressPercent, progressPrimitive } from "./progress";
+import { progressPercent } from "./progress";
 
 describe("progressPercent", () => {
   it("is indeterminate without a numeric value", () => {
@@ -30,29 +30,5 @@ describe("progressPercent", () => {
     expect(progressPercent({ value: 100 }).phase).toBe("complete");
     expect(progressPercent({ value: 5, minValue: 5, maxValue: 5 }).phase).toBe("complete");
     expect(progressPercent({ value: 2, minValue: 0, maxValue: 1 }).phase).toBe("loading");
-  });
-});
-
-describe("progressPrimitive", () => {
-  const { root } = progressPrimitive.definition.slots;
-
-  it("resolves the root slot from the options with the default range", () => {
-    const instance = progressPrimitive.create({ value: 100 });
-
-    expect(root(instance.get(), instance.options())).toEqual({
-      value: 100,
-      minValue: 0,
-      maxValue: 100,
-      indeterminate: false,
-      percent: 100,
-      phase: "complete",
-    });
-
-    instance.setOptions({ minValue: 0, maxValue: 1 });
-
-    expect(root(instance.get(), instance.options())).toMatchObject({
-      value: undefined,
-      phase: "indeterminate",
-    });
   });
 });

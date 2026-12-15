@@ -1,24 +1,5 @@
 import { elementProps } from "@seed-design/dom-utils";
-import { progressPrimitive, type ProgressRootSlotState } from "@seed-design/headless-core";
-import { createReactParts } from "@seed-design/react-create-parts";
-
-const stateAttrs = (state: ProgressRootSlotState) => ({ "data-progress-state": state.phase });
-
-const progressParts = /*#__PURE__*/ (() =>
-  createReactParts(progressPrimitive, {
-    root: {
-      attrs: (state: ProgressRootSlotState) => ({
-        role: "progressbar",
-        "aria-valuenow": state.value,
-        "aria-valuemin": state.minValue,
-        "aria-valuemax": state.maxValue,
-        // TODO: provide translation api for aria-valuetext
-        "aria-valuetext": state.indeterminate ? "loading..." : `${state.percent} percent`,
-        ...stateAttrs(state),
-      }),
-    },
-    state: { slot: "root", attrs: stateAttrs },
-  }))();
+import { progressPercent } from "@seed-design/headless-core";
 
 export interface UseProgressProps {
   /**
@@ -41,20 +22,31 @@ export interface UseProgressProps {
 export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
-  const root = progressParts.useRoot(
-    { value: props.value, minValue: props.minValue, maxValue: props.maxValue },
-    { subscribe: false },
-  );
+  const { minValue = 0, maxValue = 100 } = props;
 
-  const rootPart = progressParts.getPart("root", root);
-  const { value, indeterminate, percent } = rootPart.state;
+  const { indeterminate, percent, phase } = progressPercent({
+    value: props.value,
+    minValue,
+    maxValue,
+  });
+
+  const value = indeterminate ? undefined : props.value;
+  const stateProps = elementProps({ "data-progress-state": phase });
 
   return {
     value,
     indeterminate,
     percent,
-    stateProps: progressParts.getPart("state", root).props as ReturnType<typeof elementProps>,
-    progressProps: rootPart.props as ReturnType<typeof elementProps>,
+    stateProps,
+    progressProps: elementProps({
+      role: "progressbar",
+      "aria-valuenow": value,
+      "aria-valuemin": minValue,
+      "aria-valuemax": maxValue,
+      // TODO: provide translation api for aria-valuetext
+      "aria-valuetext": indeterminate ? "loading..." : `${percent} percent`,
+      ...stateProps,
+    }),
   };
 }
 
