@@ -328,9 +328,9 @@ describe("Popover", () => {
   );
 
   it.each([
-    ["top", 4, 8],
-    ["bottom", 800, 796],
-  ] as const)("preserves vertical edge shifting for %s", async (placement, top, expectedTop) => {
+    ["top", 4, -44],
+    ["bottom", 800, 848],
+  ] as const)("does not slide over the reference for %s", async (placement, top, expectedTop) => {
     referenceBox = { left: 100, top, width: 40, height: 40 };
 
     render(

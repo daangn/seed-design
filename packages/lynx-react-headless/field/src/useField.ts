@@ -1,5 +1,9 @@
-import { useMemo, useRef, useState, type RefObject } from "@lynx-js/react";
+import { useMemo, useRef, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { fieldPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
+
+const fieldParts = /*#__PURE__*/ (() => createLynxParts(fieldPrimitive, {}))();
 
 export interface UseFieldProps {
   /**
@@ -56,12 +60,23 @@ export interface UseFieldReturn {
  * - `rootRef`는 Lynx 전용입니다. React의 `refs`는 Label 등의 렌더 여부를 감지하는 다른 계약입니다.
  */
 export function useField(props: UseFieldProps = {}): UseFieldReturn {
-  const { required = false, disabled = false, readOnly = false, invalid = false } = props;
+  const { api, state, options } = fieldParts.useRoot({
+    required: props.required,
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    invalid: props.invalid,
+  });
+
+  const { required, disabled, readOnly, invalid, focused } = fieldPrimitive.definition.slots.root(
+    state,
+    options,
+  );
+
   const rootRef = useRef<NodesRef | null>(null);
-  const [focused, setFocused] = useState(false);
+  const setFocused = api.setFocused;
 
   return useMemo(
     () => ({ rootRef, required, disabled, readOnly, invalid, focused, setFocused }),
-    [required, disabled, readOnly, invalid, focused],
+    [required, disabled, readOnly, invalid, focused, setFocused],
   );
 }

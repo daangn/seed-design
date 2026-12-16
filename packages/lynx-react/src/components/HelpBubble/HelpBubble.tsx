@@ -81,6 +81,7 @@ export const HelpBubbleRoot = React.forwardRef<unknown, HelpBubbleRootProps>((pr
     overflowPadding = 16,
     arrowPadding = 14,
     flip,
+    slide,
     closeOnInteractOutside,
     ...nativeProps
   } = props;
@@ -94,6 +95,7 @@ export const HelpBubbleRoot = React.forwardRef<unknown, HelpBubbleRootProps>((pr
     overflowPadding,
     arrowPadding,
     flip,
+    slide,
     closeOnInteractOutside,
   });
 

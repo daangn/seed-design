@@ -14,7 +14,7 @@ import { SheetDragContext, useSheetContext } from "../context";
 import type { SheetGestureOwner } from "../context";
 import { useSnap, useSnapTouches } from "../hooks";
 import type { SheetContentProps, SheetSnapPoint, SheetTransition } from "../types";
-import { getDefaultRubberBand, isFitSnapPoint, needsViewportSize } from "../utils";
+import { isFitSnapPoint, needsViewportSize } from "../utils";
 
 const DEFAULT_SNAP_POINTS: SheetSnapPoint[] = ["fit"];
 const DEFAULT_TRANSITION: SheetTransition = {
@@ -44,12 +44,11 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     side,
     enableRTL,
     resolvedSide,
-    rubberBand,
     dragDisabled = false,
-    dismissThreshold = 0.15,
-    handleOnly,
+    closeThreshold,
+    handleOnly = false,
     enableDragToClose = true,
-    flingEnabled = true,
+    snapToSequentialPoint = false,
     resolveRelease,
     onPositionChange,
     screenHeight,
@@ -59,7 +58,6 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     onActiveSnapChange,
     fadeFromIndex,
     onShowChange,
-    claimedGestureAngles,
     presenceStateMTRef,
     onUnmount,
     onOpen,
@@ -71,7 +69,6 @@ export function SheetContent(props: SheetContentProps): ReactElement {
   // % snap point는 레이어 크기 없이 계산할 수 없으므로, 크기를 받기 전 진입은 fit처럼 대기시킨다.
   const waitForViewport =
     (isHorizontal ? screenWidth : screenHeight) === undefined && snapPoints.some(needsViewportSize);
-  const effectiveRubberBand = rubberBand ?? getDefaultRubberBand(resolvedSide);
 
   // 컨트롤러가 반영한 상태를 외부 변경으로 다시 처리하면 진입·닫기 애니메이션이 중복 실행된다.
   const isInternalChangeRef = useRef(false);
@@ -103,13 +100,8 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     show: showSheet,
     yRef,
     viewportSize,
-    snapOffsets,
-    snapPointValues,
-    minOffset,
     sheetSizeMTRef,
-    maxOffset,
     getResolvedSnapOffsets,
-    getResolvedSnapPointValues,
     handleSheetLayoutChangeMT,
     restoreSheetTransformMT,
     resolvePendingSnapMT,
@@ -119,6 +111,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     onDragEndSnapMT,
     onDragEndCloseMT,
     snapIndexMTRef,
+    openedAtMTRef,
     fitSizeLimits,
   } = useSnap({
     snapPoints,
@@ -137,7 +130,6 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     onEntered: handleEntered,
     enterAnimation,
     exitAnimation,
-    rubberBand: effectiveRubberBand,
     sheetProgress,
     onPositionChange,
     presenceStateMTRef,
@@ -151,24 +143,17 @@ export function SheetContent(props: SheetContentProps): ReactElement {
       side,
       enableRTL,
       dragDisabled,
-      rubberBand: effectiveRubberBand,
-      flingEnabled,
-      resolveRelease,
-      flingDeceleration: 2000,
-      flingMinVelocity: 200,
-      dismissThreshold,
+      closeThreshold,
+      handleOnly,
       enableDragToClose,
+      snapToSequentialPoint,
+      resolveRelease,
       yRef,
       viewportSize,
-      snapOffsets,
-      snapPointValues,
-      minOffset,
-      maxOffset,
       sheetSizeMTRef,
       getResolvedSnapOffsets,
-      getResolvedSnapPointValues,
-      claimedGestureAngles,
       snapIndexMTRef,
+      openedAtMTRef,
       gestureOwnerMTRef,
       onDragStartMT,
       onDragEndSnapMT,
@@ -217,6 +202,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
   const contextValue = useMemo(
     () => ({
       gestureOwnerMTRef,
+      handleOnly,
       dragHandlers: {
         handleTouchStartMT,
         handleTouchMoveMT,
@@ -226,6 +212,7 @@ export function SheetContent(props: SheetContentProps): ReactElement {
     }),
     [
       gestureOwnerMTRef,
+      handleOnly,
       handleTouchStartMT,
       handleTouchMoveMT,
       handleTouchEndMT,

@@ -42,7 +42,7 @@
     "@seed-design/lynx-css": "^1.7.1"
   },
   "devDependencies": {
-    "@lynx-js/lynx-ui-dialog": "^3.133.1",
+    "@lynx-js/lynx-ui-overlay": "^3.133.1",
     "@lynx-js/react": "0.125.0",
     "@lynx-js/types": "^3.9.0",
     "@rslib/core": "catalog:",
@@ -68,6 +68,7 @@
     "@seed-design/lynx-react-callout": "^1.0.2",
     "@seed-design/lynx-react-checkbox": "^1.0.2",
     "@seed-design/lynx-react-collapsible": "^1.0.2",
+    "@seed-design/lynx-react-create-parts": "0.0.1",
     "@seed-design/lynx-react-date-picker": "^1.0.0",
     "@seed-design/lynx-react-dialog": "^1.0.2",
     "@seed-design/lynx-react-field": "^1.0.1",

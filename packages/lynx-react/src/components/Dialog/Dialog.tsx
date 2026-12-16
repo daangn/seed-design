@@ -53,7 +53,7 @@ const { ClassNamesProvider, useClassNames, PropsProvider, useProps } =
   createSlotRecipeContext(dialog);
 
 // SEED recipe animates the `ui-entering`/`ui-open`/`ui-closed` classes, so parts opt into
-// lynx-ui transition classes by default. Root `skipAnimation` turns them off in the headless parts.
+// transition classes by default. Root `skipAnimation` turns them off in the headless parts.
 
 ////////////////////////////////////////////////////////////////////////////////////
 // Root
@@ -67,8 +67,8 @@ export interface DialogRootProps
  *
  * Unlike the React Dialog primitive, Lynx does not support refs, `lazyMount`,
  * `unmountOnExit`, focus management, title/description associations, Escape-key
- * dismissal, `asChild`, or close-reason details. Use `forceMount` from the
- * underlying Lynx dialog when content must remain mounted while closed.
+ * dismissal, `asChild`, or close-reason details. Use `forceMount` when content
+ * must remain mounted while closed.
  */
 export const DialogRoot = forwardRef<never, DialogRootProps>((props, _ref) => {
   const [variantProps, restProps] = dialog.splitVariantProps(props);
@@ -120,7 +120,7 @@ export const DialogTrigger = forwardRef<never, DialogTriggerProps>((props, _ref)
           );
         }
 
-        // lynx-ui DialogButton은 native 접근성 props를 전달하지 않아 안쪽 view가 의미를 소유한다.
+        // headless Trigger는 native 접근성 props를 받지 않아 안쪽 view가 의미를 소유한다.
         const viewProps = {
           flatten: false,
           "accessibility-element": true,
@@ -163,7 +163,7 @@ function DialogPositionerLayer(props: DialogPositionerProps) {
 }
 
 /**
- * @platform Lynx — maps to `DialogView`; refs are unsupported.
+ * @platform Lynx — renders the headless layer; refs are unsupported.
  *
  * `container`를 지정하면 `SeedProvider`의 `windowSafeAreaInsets`가 있을 때 그 값으로 padding을 정한다.
  */
@@ -361,7 +361,7 @@ DialogFooter.displayName = "DialogFooter";
 export interface DialogActionProps extends HeadlessDialogCloseButtonProps {}
 
 /**
- * @platform Lynx — maps to `DialogClose`; `asChild` and refs are unsupported.
+ * @platform Lynx — maps to the headless `CloseButton`; `asChild` and refs are unsupported.
  */
 export const DialogAction = forwardRef<never, DialogActionProps>((props, _ref) => {
   const { className, transition = true, ...closeProps } = props;

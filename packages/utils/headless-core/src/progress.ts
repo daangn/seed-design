@@ -8,6 +8,12 @@ export interface ProgressPercentInput {
   maxValue?: number;
 }
 
+/**
+ * `complete` when `value` equals `maxValue`, even if it lies outside the range.
+ * @internal
+ */
+export type ProgressPhase = "indeterminate" | "loading" | "complete";
+
 /** @internal */
 export interface ProgressPercent {
   indeterminate: boolean;
@@ -16,20 +22,29 @@ export interface ProgressPercent {
    * range become 0 or 100, and it is 0 when `minValue` equals `maxValue`. -1 when indeterminate.
    */
   percent: number;
+  phase: ProgressPhase;
 }
 
-/** @internal */
+/**
+ * Closure-free, so a Lynx main thread function can call it.
+ * @internal
+ */
 export function progressPercent({
   value,
   minValue = 0,
   maxValue = 100,
 }: ProgressPercentInput): ProgressPercent {
-  if (typeof value !== "number") return { indeterminate: true, percent: -1 };
+  if (typeof value !== "number") {
+    return { indeterminate: true, percent: -1, phase: "indeterminate" };
+  }
+
+  const phase = value === maxValue ? "complete" : "loading";
   const range = maxValue - minValue;
-  if (range === 0) return { indeterminate: false, percent: 0 };
+  if (range === 0) return { indeterminate: false, percent: 0, phase };
 
   return {
     indeterminate: false,
     percent: Math.min(100, Math.max(0, ((value - minValue) / range) * 100)),
+    phase,
   };
 }

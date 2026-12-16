@@ -457,9 +457,11 @@ describe("useFileUpload", () => {
       });
     });
 
-    it("should not accept dropped files when maxFiles is reached", async () => {
+    it("should replace the held file with a dropped file in single mode", async () => {
       const onFileReject = mock(() => {});
-      const { getByTestId } = setUp(<BasicFileUpload maxFiles={1} onFileReject={onFileReject} />);
+      const { getByTestId, queryByTestId } = setUp(
+        <BasicFileUpload maxFiles={1} onFileReject={onFileReject} />,
+      );
 
       const input = getByTestId("hidden-input") as HTMLInputElement;
       const file1 = createMockFile("a.txt", 100, "text/plain");
@@ -476,7 +478,23 @@ describe("useFileUpload", () => {
       });
 
       await waitFor(() => {
-        expect(onFileReject).toHaveBeenCalledWith([{ file: file2, errors: ["TOO_MANY_FILES"] }]);
+        expect(getByTestId("item-0").textContent).toContain("b.txt");
+      });
+      expect(queryByTestId("item-1")).toBeNull();
+      expect(onFileReject).not.toHaveBeenCalled();
+    });
+
+    it("should treat maxFiles below 1 as single mode", async () => {
+      const { getByTestId, getByText } = setUp(<BasicFileUpload maxFiles={0} />);
+
+      const input = getByTestId("hidden-input") as HTMLInputElement;
+      expect(input.multiple).toBe(false);
+      expect((getByText("Choose files") as HTMLButtonElement).disabled).toBe(false);
+
+      fireEvent.change(input, { target: { files: [createMockFile("a.txt", 100, "text/plain")] } });
+
+      await waitFor(() => {
+        expect(getByTestId("item-0").textContent).toContain("a.txt");
       });
     });
   });
@@ -971,6 +989,30 @@ describe("useFileUpload", () => {
           expect.objectContaining({ file: newFile, status: "pending" }),
         ]);
       });
+    });
+
+    it("should keep the added entries when onFileAccept updates their status in controlled mode", () => {
+      const onAcceptedFileEntriesChange = mock((_entries: FileEntry[]) => {});
+
+      const { getByTestId } = setUp(
+        <BasicFileUpload
+          maxFiles={3}
+          acceptedFileEntries={[]}
+          onAcceptedFileEntriesChange={onAcceptedFileEntriesChange}
+          onFileAccept={(entries, { updateFileEntryStatus }) => {
+            for (const entry of entries) {
+              updateFileEntryStatus(entry.id, { status: "uploading", progress: 0 });
+            }
+          }}
+        />,
+      );
+
+      const newFile = createMockFile("new.txt", 512, "text/plain");
+      fireEvent.change(getByTestId("hidden-input"), { target: { files: [newFile] } });
+
+      expect(onAcceptedFileEntriesChange.mock.calls.at(-1)?.[0]).toEqual([
+        expect.objectContaining({ file: newFile, status: "uploading", progress: 0 }),
+      ]);
     });
   });
 

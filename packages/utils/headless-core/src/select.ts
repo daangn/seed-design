@@ -1,28 +1,13 @@
-import { createSelection, createToggle, dismissGuard, type DismissReason } from "./behaviors";
+import {
+  createSelection,
+  createToggle,
+  type DismissDetails,
+  type DismissReason,
+} from "./behaviors";
 import { primitive } from "./compose";
 
 /** @internal */
-export type SelectOpenChangeReason = "trigger" | "interactOutside" | "itemSelect" | "dismiss";
-
-/**
- * Maps the public Lynx Select reasons onto core reasons.
- * @internal
- */
-export const selectDismissReasons = {
-  trigger: "trigger",
-  interactOutside: "outside-press",
-  itemSelect: "item-select",
-  // Lynx reports the native overlay close request, such as Android back, as `dismiss`.
-  dismiss: "back",
-} as const satisfies Record<SelectOpenChangeReason, DismissReason>;
-
-/** @internal */
-export interface SelectOpenChangeDetails {
-  reason?: SelectOpenChangeReason;
-}
-
-/** @internal */
-export interface SelectPrimitiveOptions {
+export interface SelectPrimitiveOptions<Reason extends string = DismissReason> {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
@@ -30,7 +15,7 @@ export interface SelectPrimitiveOptions {
   multiple?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: SelectOpenChangeDetails) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails<Reason>) => void;
   /** Blocks opening and selecting; an open list can still close. @default false */
   disabled?: boolean;
   /** Same as `disabled` for opening and selecting. @default false */
@@ -57,21 +42,27 @@ export interface SelectContentSlotState {
 /** @internal */
 export interface SelectItemSlotState {
   selected: boolean;
+  /** `true` while the root is `disabled` or `readOnly`. */
+  disabled: boolean;
 }
 
-const isLocked = (options: SelectPrimitiveOptions) =>
+const isLocked = (options: Pick<SelectPrimitiveOptions, "disabled" | "readOnly">) =>
   (options.disabled ?? false) || (options.readOnly ?? false);
 
-const isMultiple = (options: SelectPrimitiveOptions) => options.multiple ?? false;
-const allowDismiss = /*#__PURE__*/ dismissGuard(selectDismissReasons, {});
+const isMultiple = (options: Pick<SelectPrimitiveOptions, "multiple">) => options.multiple ?? false;
 
-/** @internal */
-export const selectPrimitive = /*#__PURE__*/ (() =>
-  primitive<SelectPrimitiveOptions>("select")
+/**
+ * Builds a select primitive. A platform with a close reason only it reports passes it as
+ * `ExtraReason` instead of joining `DismissReason`.
+ * @internal
+ */
+export function createSelectPrimitive<ExtraReason extends string = never>() {
+  type Reason = DismissReason | ExtraReason;
+
+  return primitive<SelectPrimitiveOptions<Reason>>("select")
     .use(
       createToggle("open", {
-        guard: (next, details, options) =>
-          next ? !isLocked(options) : allowDismiss(next, details, options),
+        guard: (next, _details, options) => !next || !isLocked(options),
         toggleDetails: { reason: "trigger" },
       }),
     )
@@ -91,14 +82,14 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
         toggle: open.toggle,
         /**
          * Adds or removes `item` in a multiple select, or selects it in a single select and closes
-         * with `details` (`{ reason: "itemSelect" }` by default) even when the value stays the same.
+         * with `details` (`{ reason: "item-select" }` by default) even when the value stays the same.
          * Does nothing while `disabled` or `readOnly`. Returns whether the value changed.
          */
-        select: (item: string, details?: SelectOpenChangeDetails) => {
+        select: (item: string, details?: DismissDetails<Reason>) => {
           const options = context.options();
           if (isLocked(options)) return false;
           const changed = value.toggle(item);
-          if (!isMultiple(options)) open.set(false, details ?? { reason: "itemSelect" });
+          if (!isMultiple(options)) open.set(false, details ?? { reason: "item-select" });
           return changed;
         },
       }),
@@ -108,8 +99,13 @@ export const selectPrimitive = /*#__PURE__*/ (() =>
           disabled: isLocked(options),
         }),
         content: (state): SelectContentSlotState => ({ open: state.open }),
-        item: (state, _options, key): SelectItemSlotState => ({
+        item: (state, options, key): SelectItemSlotState => ({
           selected: state.value.includes(key),
+          disabled: isLocked(options),
         }),
       },
-    }))();
+    });
+}
+
+/** @internal */
+export const selectPrimitive = /*#__PURE__*/ createSelectPrimitive();

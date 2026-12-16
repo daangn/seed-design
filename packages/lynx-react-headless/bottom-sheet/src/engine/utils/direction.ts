@@ -2,7 +2,8 @@
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: internalized and adapted to the SEED workspace, resolve ranged fit snap
-// points, and move the drag axis math to the headless-core sheet drag session.
+// points, move the drag axis math to the headless-core sheet drag session, and drop the rubber band
+// and claimed angle defaults.
 import type { SheetSide, SheetSnapPoint } from "../types";
 
 export type SheetResolvedSide = "top" | "bottom" | "left" | "right";
@@ -67,22 +68,6 @@ export function toPxJS(value: SheetSnapPoint, viewportSize: number): number {
   throw new Error(`[Sheet] Invalid snap point: ${value}`);
 }
 
-const DEFAULT_VERTICAL_CLAIMED_GESTURE_ANGLES: [number, number][] = [
-  [-134, -46],
-  [46, 134],
-];
-
-const DEFAULT_HORIZONTAL_CLAIMED_GESTURE_ANGLES: [number, number][] = [
-  [-45, 45],
-  [135, -135],
-];
-
-export function getDefaultClaimedGestureAngles(side: SheetResolvedSide): [number, number][] {
-  return side === "top" || side === "bottom"
-    ? DEFAULT_VERTICAL_CLAIMED_GESTURE_ANGLES
-    : DEFAULT_HORIZONTAL_CLAIMED_GESTURE_ANGLES;
-}
-
 export function resolveSheetSide(side: SheetSide, enableRTL = false): SheetResolvedSide {
   if (side === "start") {
     return enableRTL ? "right" : "left";
@@ -96,10 +81,6 @@ export function resolveSheetSide(side: SheetSide, enableRTL = false): SheetResol
 export function isHorizontalSide(side: SheetResolvedSide) {
   "main thread";
   return side === "left" || side === "right";
-}
-
-export function getDefaultRubberBand(side: SheetResolvedSide) {
-  return side !== "left" && side !== "right";
 }
 
 export function getMainAxisSize(

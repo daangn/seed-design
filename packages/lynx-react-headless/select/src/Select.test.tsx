@@ -305,6 +305,30 @@ describe("Select", () => {
     }
   });
 
+  it("closes a read-only select from the Trigger but not a disabled one", () => {
+    for (const rootProps of [{ readOnly: true }, { disabled: true }]) {
+      cleanup();
+      const calls: string[] = [];
+      render(<TestSelect calls={calls} rootProps={{ ...rootProps, defaultOpen: true }} />);
+
+      const closes = "readOnly" in rootProps;
+
+      expect(query(".trigger")).toHaveAttribute(
+        "accessibility-traits",
+        closes ? "button" : "disabled",
+      );
+
+      fireEvent.tap(query(".trigger"));
+
+      expect(query(".trigger")).toHaveAttribute(
+        "accessibility-value",
+        closes ? "collapsed" : "expanded",
+      );
+
+      expect(calls).toEqual(closes ? ["trigger", "open:false:trigger"] : []);
+    }
+  });
+
   it("keeps the content hidden until it is measured, then places it under the trigger in layer coordinates", async () => {
     render(<TestSelect rootProps={{ defaultOpen: true }} />);
     expect(styleOf(query(".content"))).toContain("visibility:hidden");

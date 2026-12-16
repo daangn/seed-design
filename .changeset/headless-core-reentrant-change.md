@@ -1,6 +1,5 @@
 ---
 "@seed-design/headless-core": patch
-"@seed-design/react-use-primitive": patch
 "@seed-design/react-accordion": patch
 "@seed-design/react-checkbox": patch
 "@seed-design/react-pagination": patch

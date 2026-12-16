@@ -1,4 +1,6 @@
-import { useState, useMemo, useCallback } from "react";
+import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
+import { useCallback, useState } from "react";
 import { collectGraphemes } from "unicode-segmenter/grapheme";
 
 export interface UseTextFieldWithGraphemesParams {
@@ -13,51 +15,51 @@ export interface UseTextFieldWithGraphemesParams {
   }) => void;
 }
 
+const textFieldParts = /*#__PURE__*/ (() => createReactParts(textFieldPrimitive, {}))();
+
 export function useTextFieldWithGraphemes({
   maxGraphemeCount,
-  value: controlledValue,
-  defaultValue = "",
+  value,
+  defaultValue,
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const isControlled = controlledValue !== undefined;
-  const value = isControlled ? controlledValue : uncontrolledValue;
+  const [splitGraphemes] = useState(() => cacheGraphemes(collectGraphemes));
 
-  const graphemes = useMemo(() => collectGraphemes(value), [value]);
+  const root = textFieldParts.useRoot({
+    value,
+    defaultValue,
+    onValueChange: (nextValue) => {
+      const { graphemes, slicedValue, slicedGraphemes } = resolveGraphemes(
+        nextValue,
+        splitGraphemes,
+        maxGraphemeCount,
+      );
+
+      onValueChange?.({ value: nextValue, graphemes, slicedValue, slicedGraphemes });
+    },
+    maxGraphemeCount,
+    splitGraphemes,
+  });
+
+  const { api } = root;
+  const { count } = textFieldParts.getPart("characterCount", root).state;
 
   const handleValueChange = useCallback(
-    (newValue: string) => {
-      const newGraphemes = collectGraphemes(newValue);
-
-      const newSlicedGraphemes =
-        maxGraphemeCount === undefined ? newGraphemes : newGraphemes.slice(0, maxGraphemeCount);
-
-      const newSlicedValue = newSlicedGraphemes.join("");
-
-      // Update internal state if uncontrolled
-      if (!isControlled) {
-        setUncontrolledValue(newValue);
-      }
-
-      onValueChange?.({
-        value: newValue,
-        graphemes: newGraphemes,
-        slicedValue: newSlicedValue,
-        slicedGraphemes: newSlicedGraphemes,
-      });
+    (nextValue: string) => {
+      api.setValue(nextValue);
     },
-    [isControlled, maxGraphemeCount, onValueChange],
+    [api],
   );
 
   return {
     textFieldRootProps: {
-      value,
+      value: root.state.value,
       onValueChange: handleValueChange,
     },
     counterProps: {
-      current: graphemes.length,
+      current: count,
       max: maxGraphemeCount ?? 0,
     },
-    graphemes,
+    graphemes: splitGraphemes(root.state.value),
   };
 }

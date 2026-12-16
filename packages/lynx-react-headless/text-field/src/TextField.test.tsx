@@ -284,9 +284,11 @@ describe("TextField", () => {
         <Field.Root>
           <FieldFocusState />
           <TextField.Root className="first-text-field">
+            <TextFieldFocusState />
             <TextField.Input ref={firstInputRef} />
           </TextField.Root>
           <TextField.Root className="second-text-field">
+            <TextFieldFocusState />
             <TextField.Input />
           </TextField.Root>
         </Field.Root>,
@@ -294,6 +296,13 @@ describe("TextField", () => {
 
       fireEvent.focus(firstInputRef.current as unknown as Element);
       expect(getRenderedRoot().querySelector(".field-focus")).toHaveTextContent("true");
+
+      const focusStateOf = (className: string) =>
+        getRenderedRoot().querySelector(`.${className} .text-field-focus`);
+
+      // TextField `focused` follows its own input, not focus elsewhere in the Field.
+      expect(focusStateOf("first-text-field")).toHaveTextContent("true");
+      expect(focusStateOf("second-text-field")).toHaveTextContent("false");
 
       fireEvent.tap(getRenderedRoot().querySelector(".second-text-field") as Element);
       expect(focusCalls()).toHaveLength(1);

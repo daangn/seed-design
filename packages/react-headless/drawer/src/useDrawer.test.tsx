@@ -270,25 +270,24 @@ describe("useDrawer", () => {
     const drawer = getByTestId("drawer");
     const rectSpy = mockRect(drawer, 100);
 
-    fireEvent.pointerDown(drawer, {
-      pointerId: 1,
-      pageX: 100,
-      pageY: 0,
-      clientX: 100,
-      clientY: 0,
-      pointerType: "mouse",
-    });
+    const firePointer = (type: string, pageX: number) => {
+      const event = new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 1,
+        clientX: pageX,
+        pointerType: "mouse",
+      });
 
+      // happy-dom does not carry page coordinates onto the event.
+      Object.defineProperty(event, "pageX", { value: pageX });
+      Object.defineProperty(event, "pageY", { value: 0 });
+      fireEvent(drawer, event);
+    };
+
+    firePointer("pointerdown", 100);
+    firePointer("pointermove", 90);
     drawer.style.transform = "matrix(1, 0, 0, 1, 10, 0)";
-
-    fireEvent.pointerUp(drawer, {
-      pointerId: 1,
-      pageX: 80,
-      pageY: 0,
-      clientX: 80,
-      clientY: 0,
-      pointerType: "mouse",
-    });
+    firePointer("pointerup", 80);
 
     expect(getByTestId("is-dragging")).toHaveTextContent("false");
     expect(drawer.style.transform).toBe("translate3d(0, 0, 0)");

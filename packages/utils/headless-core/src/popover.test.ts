@@ -11,8 +11,8 @@ describe("popoverPrimitive", () => {
       onOpenChange,
     });
 
-    expect(instance.api.setOpen(false, { reason: "interactOutside" })).toBe(false);
-    expect(instance.api.setOpen(false, { reason: "focusOut" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "focus-out" })).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(instance.get().open).toBe(true);
   });
@@ -41,7 +41,7 @@ describe("popoverPrimitive", () => {
   it("closes on outside interaction by default", () => {
     const instance = popoverPrimitive.create({ defaultOpen: true });
 
-    expect(instance.api.setOpen(false, { reason: "interactOutside" })).toBe(true);
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(true);
     expect(instance.get().open).toBe(false);
   });
 });

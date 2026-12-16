@@ -14,6 +14,7 @@ import type {
   SafeAreaProbeNodes,
   Side,
 } from "@seed-design/lynx-react-floating";
+import { normalizePositioning } from "@seed-design/headless-core";
 import { popoverParts } from "./popoverParts.js";
 
 export interface UsePopoverProps {
@@ -36,13 +37,19 @@ export interface UsePopoverProps {
   /** 화살표와 콘텐츠 모서리 사이의 최소 간격(px)입니다. @default 4 */
   arrowPadding?: number;
 
-  /** 공간이 부족할 때 반대 방향으로 뒤집을지 정합니다. @default true */
-  flip?:
-    | boolean
-    | {
-        fallbackStrategy?: "bestFit" | "initialPlacement";
-        fallbackPlacements?: Placement[];
-      };
+  /**
+   * 공간이 부족할 때 다른 방향으로 뒤집을지 정합니다. 배열을 넘기면 그 순서대로 대체 배치를 시도합니다.
+   * 객체 형태(`{ fallbackStrategy, fallbackPlacements }`)는 deprecated이며 다음 major에서 제거합니다.
+   * @default true
+   */
+  flip?: boolean | Placement[] | PopoverFlipOptions;
+
+  /**
+   * 공간이 부족할 때 배치한 변을 따라 콘텐츠를 밀어 화면 안에 둘지 정합니다. 기준 요소에서 완전히
+   * 떨어지지 않을 만큼만 밀고, 기준 요소를 가리는 방향으로는 밀지 않습니다.
+   * @default true
+   */
+  slide?: boolean;
 
   /**
    * `true`이면 기준 요소와 콘텐츠 밖을 탭했을 때 닫습니다. 탭을 가로채지 않으므로 그 탭은 아래 요소에도
@@ -50,6 +57,16 @@ export interface UsePopoverProps {
    * @default true
    */
   closeOnInteractOutside?: boolean;
+}
+
+/**
+ * @deprecated `flip`에 `Placement[]`를 넘기세요. 다음 major에서 제거합니다.
+ */
+export interface PopoverFlipOptions {
+  /** 어느 방향에도 다 들어가지 않을 때 고르는 방법입니다. @default "bestFit" */
+  fallbackStrategy?: "bestFit" | "initialPlacement";
+  /** 뒤집을 때 시도할 배치입니다. 생략하면 반대 방향입니다. */
+  fallbackPlacements?: Placement[];
 }
 
 /** `PopoverArrow`가 위치 계산에 등록하는 화살표 크기입니다. */
@@ -96,6 +113,7 @@ export interface UsePopoverReturn {
   overflowPadding: number;
   arrowPadding: number;
   flip: NonNullable<UsePopoverProps["flip"]>;
+  slide: boolean;
   setOpen: (open: boolean) => void;
   /**
    * 닫힘 전환이 끝났을 때 호출해 Positioner를 unmount합니다. 호출하지 않으면 `PopoverContent`가
@@ -209,13 +227,12 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     open: openProp,
     defaultOpen,
     onOpenChange,
-    placement = "bottom",
-    gutter = 0,
-    overflowPadding = 8,
-    arrowPadding = 4,
     flip = true,
+    slide = true,
     closeOnInteractOutside = true,
   } = props;
+
+  const { placement, gutter, overflowPadding, arrowPadding } = normalizePositioning(props);
 
   const { instance, api, state } = popoverParts.useRoot({
     open: openProp,
@@ -335,6 +352,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       overflowPadding,
       arrowPadding,
       flip,
+      slide,
       setOpen,
       finishClose,
       requestPositionUpdate,
@@ -364,6 +382,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       overflowPadding,
       arrowPadding,
       flip,
+      slide,
       setOpen,
       finishClose,
       requestPositionUpdate,

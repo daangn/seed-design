@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react";
+import { pullRubberBand } from "@seed-design/headless-core";
 import { describe, expect, it, mock } from "bun:test";
 
 import { pullToRefreshPreventPull } from "./dom";
@@ -200,10 +201,13 @@ describe("usePullToRefresh state machine", () => {
 
     press(root, 100);
     movePointer(root, 110);
-    movePointer(root, 300);
+    movePointer(root, 220);
 
-    // (300 - 110) * 0.75 = 142.5, which clears the default 88px threshold.
-    expect(displacementVar(root)).toBe("142.5px");
+    // (220 - 110) * 0.75 = 82.5, still under the default 88px threshold.
+    expect(displacementVar(root)).toBe("82.5px");
+    expect(root).toHaveAttribute("data-ptr-state", "pulling");
+
+    movePointer(root, 300);
     expect(root).toHaveAttribute("data-ptr-state", "ready");
   });
 
@@ -348,7 +352,7 @@ describe("usePullToRefresh callbacks", () => {
     expect(onPtrPullEnd).toHaveBeenCalledWith({
       y0: 110,
       y: 250,
-      displacement: 140,
+      displacement: 100 + pullRubberBand(40, 100),
       displacementRatio: 1,
     });
   });
@@ -663,7 +667,7 @@ describe("usePullToRefresh displacement", () => {
     });
   });
 
-  it("clamps displacementRatio at 1", () => {
+  it("resists travel past the threshold and clamps displacementRatio at 1", () => {
     const onPtrPullMove = mock((_ctx: PullContext) => {});
     const { root } = setup({ threshold: 100, displacementMultiplier: 1, onPtrPullMove });
 
@@ -674,7 +678,7 @@ describe("usePullToRefresh displacement", () => {
     expect(onPtrPullMove).toHaveBeenLastCalledWith({
       y0: 110,
       y: 610,
-      displacement: 500,
+      displacement: 100 + pullRubberBand(400, 100),
       displacementRatio: 1,
     });
   });
@@ -803,7 +807,7 @@ describe("usePullToRefresh disabled transition", () => {
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
   });
 
-  it("lets the same contact pull again after disabled is toggled off and on", () => {
+  it("cancels the contact too, so only a new contact pulls after disabled turns back off", () => {
     const onPtrPullStart = mock((_ctx: PullContext) => {});
     const base = { threshold: 100, displacementMultiplier: 1, onPtrPullStart };
     const { root, rerenderWith } = setup({ ...base, disabled: false });
@@ -817,7 +821,11 @@ describe("usePullToRefresh disabled transition", () => {
 
     rerenderWith({ ...base, disabled: false });
     movePointer(root, 120);
+    expect(root).toHaveAttribute("data-ptr-state", "idle");
+    expect(onPtrPullStart).toHaveBeenCalledTimes(1);
 
+    press(root, 200);
+    movePointer(root, 210);
     expect(root).toHaveAttribute("data-ptr-state", "pulling");
     expect(onPtrPullStart).toHaveBeenCalledTimes(2);
   });

@@ -3,6 +3,7 @@ import type { IntrinsicElements } from "@lynx-js/types";
 import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 import { useTabsTriggerState } from "./useTabsContext.js";
 import { getTabsLayoutWidth } from "./Tabs.utils.js";
+import { subscribeNothing, tabsParts } from "./tabsParts.js";
 type NativeViewProps = IntrinsicElements["view"];
 type LayoutChangeHandler = NonNullable<NativeViewProps["bindlayoutchange"]>;
 
@@ -38,10 +39,13 @@ export function useTabsTrigger({
     updateTriggerWidth,
     selectValue,
   } = useTabsTriggerState();
-  const selected = React.useSyncExternalStore(
-    valueStore.subscribe,
+  const instance = tabsParts.getInstance(valueStore);
+  const slot = tabsParts.useSlotState("trigger", instance, triggerValue);
+  const storeSelected = React.useSyncExternalStore(
+    instance ? subscribeNothing : valueStore.subscribe,
     () => valueStore.getSnapshot() === triggerValue,
   );
+  const selected = slot ? slot.selected : storeSelected;
   const visuallySelected = React.useSyncExternalStore(
     visualValueStore.subscribe,
     () => visualValueStore.getSnapshot() === triggerValue,

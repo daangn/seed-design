@@ -17,14 +17,27 @@ export {
   type SlotFn,
 } from "./compose";
 
-export { inheritField, type FieldStateInput } from "./field";
+export {
+  fieldPrimitive,
+  inheritField,
+  type FieldPrimitiveOptions,
+  type FieldPrimitiveState,
+  type FieldSlotState,
+  type FieldStateInput,
+} from "./field";
 
 export {
-  createMeasureSession,
-  type MeasureSession,
-  type MeasureSessionOptions,
-  type ScheduleFrame,
-} from "./measureSession";
+  cacheGraphemes,
+  resolveGraphemes,
+  textFieldPrimitive,
+  type GraphemeCount,
+  type GraphemeSplitter,
+  type ResolvedGraphemes,
+  type TextFieldClearButtonSlotState,
+  type TextFieldPrimitiveOptions,
+  type TextFieldPrimitiveState,
+  type TextFieldSlotState,
+} from "./textField";
 
 export {
   createPullSession,
@@ -38,47 +51,36 @@ export {
   type PullDecision,
   type PullEffect,
   type PullInput,
-  type PullRubberBand,
   type PullSession,
   type PullState,
   type PullVisual,
 } from "./pull";
 
 export {
+  pullIndicatorValue,
+  pullToRefreshPrimitive,
+  type PullToRefreshPrimitiveOptions,
+  type PullToRefreshPrimitiveState,
+  type PullToRefreshSlotState,
+} from "./pullToRefresh";
+
+export {
   clampSheetOffset,
   createSheetDrag,
-  findNearestSheetSnap,
-  nextSheetOffset,
-  selectSheetReleaseTarget,
-  sheetDragOffset,
-  sheetRubberEffect,
+  SHEET_CLOSE_THRESHOLD,
+  SHEET_SCROLL_LOCK_TIMEOUT,
   stepSheetDrag,
   type SheetDragConfig,
   type SheetDragDecision,
   type SheetDragEffect,
   type SheetDragInput,
   type SheetDragOwner,
+  type SheetDragPointer,
   type SheetDragRelease,
   type SheetDragReleaseDecision,
   type SheetDragSession,
   type SheetDragSide,
-  type SheetReleaseTarget,
-  type SheetRubberBand,
 } from "./sheetDrag";
-
-export {
-  createSortSession,
-  sortOffsets,
-  sortTargetIndex,
-  stepSort,
-  type SortConfig,
-  type SortEffect,
-  type SortInput,
-  type SortLayout,
-  type SortRect,
-  type SortSession,
-  type SortTargetInput,
-} from "./sortable";
 
 export {
   accordionPrimitive,
@@ -98,7 +100,6 @@ export {
 export {
   digitsOnly,
   normalizeBirthDate,
-  planDistribution,
   shouldClampMaskedCaret,
   type DistributionPlan,
   type MaskedSelectionCheck,
@@ -106,6 +107,14 @@ export {
   type PlanDistributionOptions,
   type SegmentFlags,
 } from "./segmentedInput";
+
+export {
+  segmentedTextInputPrimitive,
+  type SegmentedTextInputPrimitiveOptions,
+  type SegmentedTextInputPrimitiveState,
+  type SegmentedTextInputRootSlotState,
+  type SegmentedTextInputSegmentSlotState,
+} from "./segmentedTextInput";
 
 export {
   checkboxPrimitive,
@@ -131,6 +140,22 @@ export {
 } from "./segmentedControl";
 
 export {
+  sideNavigationPrimitive,
+  type SideNavigationPrimitiveOptions,
+  type SideNavigationPrimitiveState,
+  type SideNavigationRootSlotState,
+} from "./sideNavigation";
+
+export {
+  tabsContentValues,
+  tabsPrimitive,
+  type TabsItemSlotState,
+  type TabsPrimitiveOptions,
+  type TabsPrimitiveState,
+  type TabsTrigger,
+} from "./tabs";
+
+export {
   clampPaginationPage,
   clampTablePaginationPage,
   createPaginationItems,
@@ -154,50 +179,46 @@ export {
 
 export {
   getTransformOrigin,
+  listPositioning,
   normalizePositioning,
   type FlipInput,
   type GetTransformOriginOptions,
+  type ListPositioning,
   type NormalizedFlip,
   type NormalizedPositioning,
   type Placement,
   type PlacementAlign,
   type PlacementSide,
   type PositioningInput,
+  type ShiftRule,
+  type SizeRule,
   type TransformOriginFormat,
 } from "./positioning";
 
 export {
-  menuDismissReasons,
   menuPrimitive,
   type MenuContentSlotState,
   type MenuItemSlotState,
-  type MenuOpenChangeDetails,
-  type MenuOpenChangeReason,
   type MenuPrimitiveOptions,
   type MenuPrimitiveState,
   type MenuTriggerSlotState,
 } from "./menu";
 
 export {
-  selectDismissReasons,
+  createSelectPrimitive,
   selectPrimitive,
   type SelectContentSlotState,
   type SelectItemSlotState,
-  type SelectOpenChangeDetails,
-  type SelectOpenChangeReason,
   type SelectPrimitiveOptions,
   type SelectPrimitiveState,
   type SelectTriggerSlotState,
 } from "./select";
 
 export {
-  popoverDismissReasons,
   popoverPrimitive,
   type NormalizedPopoverFlip,
   type NormalizedPopoverPositioning,
   type PopoverFlipInput,
-  type PopoverOpenChangeDetails,
-  type PopoverOpenChangeReason,
   type PopoverPlacement,
   type PopoverPositioningInput,
   type PopoverPrimitiveOptions,
@@ -207,12 +228,44 @@ export {
 } from "./popover";
 
 export {
+  tooltipPrimitive,
+  type TooltipPrimitiveOptions,
+  type TooltipPrimitiveState,
+  type TooltipSlotState,
+} from "./tooltip";
+
+export {
+  navigationMenuPrimitive,
+  type NavigationMenuItemSlotState,
+  type NavigationMenuPrimitiveOptions,
+  type NavigationMenuPrimitiveState,
+  type NavigationMenuValueUpdate,
+} from "./navigationMenu";
+
+export {
+  createSnackbarPrimitive,
+  type SnackbarItem,
+  type SnackbarPhase,
+  type SnackbarPrimitiveOptions,
+  type SnackbarPrimitiveState,
+  type SnackbarRegionSlotState,
+  type SnackbarRootSlotState,
+  type SnackbarStrategy,
+} from "./snackbar";
+
+export {
+  dialogDismissPolicy,
+  dialogPrimitive,
+  type DialogContentSlotState,
+  type DialogPrimitiveOptions,
+  type DialogPrimitiveState,
+  type DialogSlotState,
+} from "./dialog";
+
+export {
   createSheetPrimitive,
   sheetDismissPolicy,
-  sheetDismissReasons,
   sheetPrimitive,
-  type SheetOpenChangeDetails,
-  type SheetOpenChangeReason,
   type SheetPrimitiveOptions,
   type SheetPrimitiveState,
 } from "./sheet";
@@ -235,7 +288,30 @@ export {
   type TimePickerValue,
 } from "./timePicker";
 
-export { progressPercent, type ProgressPercent, type ProgressPercentInput } from "./progress";
+export {
+  getWheelPickerValueText,
+  wheelPickerPrimitive,
+  type WheelPickerColumnSlotState,
+  type WheelPickerItem,
+  type WheelPickerPrimitiveOptions,
+  type WheelPickerPrimitiveState,
+  type WheelPickerValueChangeDetails,
+} from "./wheelPicker";
+
+export {
+  loopScrollPrimitive,
+  type LoopScrollIndexChangeDetails,
+  type LoopScrollPrimitiveOptions,
+  type LoopScrollPrimitiveState,
+  type LoopScrollRootSlotState,
+} from "./loopScroll";
+
+export {
+  progressPercent,
+  type ProgressPercent,
+  type ProgressPercentInput,
+  type ProgressPhase,
+} from "./progress";
 
 export {
   assertQuantityPickerOptions,
@@ -261,6 +337,33 @@ export {
   type ToggleSlotState,
 } from "./toggle";
 
+export type {
+  AttachmentEntry,
+  AttachmentRootSlotState,
+  AttachmentStatusDetails,
+} from "./attachment";
+
+export {
+  attachmentDisplayPrimitive,
+  createAttachmentDisplayPrimitive,
+  type AttachmentDisplayPrimitiveOptions,
+  type AttachmentDisplayPrimitiveState,
+} from "./attachmentDisplay";
+
+export {
+  createFileUploadPrimitive,
+  fileUploadPrimitive,
+  type FileAcceptType,
+  type FileLike,
+  type FileUploadEntry,
+  type FileUploadError,
+  type FileUploadPrimitiveOptions,
+  type FileUploadPrimitiveState,
+  type FileUploadRejection,
+  type FileUploadRootSlotState,
+  type FileValidationOptions,
+} from "./fileUpload";
+
 export {
   resolveFieldSlots,
   type FieldDescriptionSlot,
@@ -274,8 +377,6 @@ export {
   createSelection,
   createToggle,
   createValue,
-  dismissGuard,
-  selectedKeys,
   type ChangeDetailsOf,
   type ChoiceApi,
   type ChoiceSpec,
@@ -299,18 +400,16 @@ export {
 } from "./behaviors";
 
 export {
-  createSliderDrag,
   getStickyLabelOffset,
   getThumbInBoundsOffset,
-  nearestSliderValueIndex,
-  normalizeSliderValues,
-  setSliderValueAt,
   sliderPercent,
-  sliderValueAtRatio,
-  snapSliderValue,
-  stepSliderValue,
-  type SliderDrag,
-  type SliderDragContext,
+  sliderPrimitive,
+  type SliderMarkSlotState,
+  type SliderPrimitiveOptions,
+  type SliderPrimitiveState,
+  type SliderRangeSlotState,
+  type SliderRootSlotState,
+  type SliderThumbSlotState,
   type SliderValueOptions,
   type SliderValuesChange,
 } from "./slider";

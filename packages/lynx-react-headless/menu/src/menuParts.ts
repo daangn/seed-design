@@ -1,8 +1,47 @@
-import { createPresence, menuPrimitive } from "@seed-design/headless-core";
+import {
+  createPresence,
+  menuPrimitive,
+  type DismissDetails,
+  type DismissReason,
+} from "@seed-design/headless-core";
 import { createLynxParts, scheduleTimeout } from "@seed-design/lynx-react-create-parts";
-import type { MenuOpenChangeDetails, UseMenuReturn } from "./useMenu.js";
+import type { MenuOpenChangeDetails, MenuOpenChangeReason, UseMenuReturn } from "./useMenu.js";
 
 // Internal module; not exported from the package entry point.
+
+const coreReasons = {
+  trigger: "trigger",
+  interactOutside: "outside-press",
+  itemClick: "item-select",
+  dismiss: "back",
+} as const satisfies Record<MenuOpenChangeReason, DismissReason>;
+
+type MenuCoreReason = (typeof coreReasons)[MenuOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "outside-press": "interactOutside",
+  "item-select": "itemClick",
+  back: "dismiss",
+} as const satisfies Record<MenuCoreReason, MenuOpenChangeReason>;
+
+/**
+ * Maps public details onto core details. Fields other than `reason`, such as `event`, pass through.
+ * @internal
+ */
+export function toCoreDetails(details: MenuOpenChangeDetails) {
+  return { ...details, reason: coreReasons[details.reason] };
+}
+
+/**
+ * Maps core details back onto public details.
+ * @internal
+ */
+export function toPublicDetails(details: DismissDetails | undefined): MenuOpenChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: publicReasons[reason], ...rest };
+}
 
 /**
  * Keeps the Positioner mounted until the exit transition ends and counts opens for measurement.
@@ -26,14 +65,13 @@ export const menuParts = createLynxParts(lynxMenuPrimitive, {
   trigger: {
     press: {
       onPress: ({ api, event }) => {
-        const details: MenuOpenChangeDetails = { reason: "trigger", event };
-        api.toggle(details);
+        api.toggle(toCoreDetails({ reason: "trigger", event }));
       },
       disabled: (state) => state.disabled,
       // The trigger has no pressed style, so touches must not re-render it.
       trackPressed: false,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-role-description": "button",
       "accessibility-value": state.open ? "expanded" : "collapsed",

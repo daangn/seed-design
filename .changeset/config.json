@@ -5,7 +5,7 @@
   "fixed": [
     [
       "@seed-design/headless-core",
-      "@seed-design/react-use-primitive",
+      "@seed-design/react-create-parts",
       "@seed-design/lynx-react-create-parts"
     ]
   ],

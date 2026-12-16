@@ -6,8 +6,6 @@
 import { PresenceState } from "@lynx-js/lynx-ui-presence";
 
 export {
-  getDefaultClaimedGestureAngles,
-  getDefaultRubberBand,
   getMainAxisLayoutSize,
   getMainAxisSize,
   getFitSizeRange,
@@ -21,6 +19,7 @@ export {
   toPxJS,
 } from "./direction";
 export type { FitSizeRange, SheetResolvedSide } from "./direction";
+export { resetDeprecatedSheetPropWarnings, warnDeprecatedSheetProps } from "./deprecated-props";
 
 export const resolveBusyState = (state: PresenceState) => {
   switch (state) {

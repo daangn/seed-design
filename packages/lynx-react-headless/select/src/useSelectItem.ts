@@ -99,12 +99,11 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "accessibility-value": accessibilityValue,
   } = props;
 
-  const context = useSelectItemDependencies();
-  const { instance, registerItem, unregisterItem, selectValue } = context;
+  const { instance, registerItem, unregisterItem, selectValue } = useSelectItemDependencies();
   const nodeRef = useRef<NodesRef | null>(null);
-  const disabled = context.disabled || context.readOnly || disabledProp || readOnly;
-
-  const selected = selectParts.useSlotState("item", instance, value)?.selected ?? false;
+  const slot = selectParts.useSlotState("item", instance, value);
+  const selected = slot?.selected ?? false;
+  const disabled = (slot?.disabled ?? false) || disabledProp || readOnly;
 
   const textValue = textValueProp ?? (typeof label === "string" ? label : value);
 

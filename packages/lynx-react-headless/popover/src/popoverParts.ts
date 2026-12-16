@@ -34,7 +34,7 @@ export const popoverParts = createLynxParts(lynxPopoverPrimitive, {
       // The trigger has no pressed style, so touches must not re-render it.
       trackPressed: false,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-role-description": "button",
       "accessibility-value": state.open ? "expanded" : "collapsed",

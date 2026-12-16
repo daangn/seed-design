@@ -12,7 +12,7 @@ import { primitive } from "./compose";
 interface DisclosureOptions {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: { reason?: "trigger" | "interactOutside" }) => void;
+  onOpenChange?: (open: boolean, details?: { reason?: "trigger" | "outside-press" }) => void;
   disabled?: boolean;
   closeOnInteractOutside?: boolean;
 }
@@ -21,10 +21,9 @@ const disclosure = primitive<DisclosureOptions>("disclosure")
   .use(
     createToggle("open", {
       locked: (options) => options.disabled ?? false,
-      guard: dismissGuard(
-        { trigger: "trigger", interactOutside: "outside-press" },
-        { "outside-press": (options) => options.closeOnInteractOutside ?? true },
-      ),
+      guard: dismissGuard<DisclosureOptions, "trigger" | "outside-press">({
+        "outside-press": (options) => options.closeOnInteractOutside ?? true,
+      }),
       toggleDetails: { reason: "trigger" },
     }),
   )
@@ -129,7 +128,7 @@ describe("behaviors", () => {
     expect(disabled.get().open).toBe(true);
 
     const pinned = disclosure.create({ defaultOpen: true, closeOnInteractOutside: false });
-    expect(pinned.api.setOpen(false, { reason: "interactOutside" })).toBe(false);
+    expect(pinned.api.setOpen(false, { reason: "outside-press" })).toBe(false);
     expect(pinned.api.setOpen(false)).toBe(true);
   });
 

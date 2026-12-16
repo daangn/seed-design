@@ -43,6 +43,7 @@
     "@seed-design/react-attachment-display": "^1.0.3",
     "@seed-design/react-checkbox": "^2.0.3",
     "@seed-design/react-collapsible": "^1.0.2",
+    "@seed-design/react-create-parts": "0.0.0",
     "@seed-design/react-date-picker": "^1.4.1",
     "@seed-design/react-dialog": "^2.0.3",
     "@seed-design/react-drawer": "^3.0.0",

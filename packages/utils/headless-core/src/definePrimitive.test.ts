@@ -133,6 +133,17 @@ describe("definePrimitive", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it("resolves new options from their controlled values, ignoring the current options' pending", () => {
+    const onOpenChange = mock(() => {});
+    const options = { open: false, onOpenChange };
+    const instance = disclosure.create(options);
+
+    expect(instance.api.toggle()).toBe(true);
+    expect(instance.resolve(options).open).toBe(true);
+    expect(instance.resolve({ open: false, onOpenChange }).open).toBe(false);
+    expect(instance.resolve({ open: true, onOpenChange })).toEqual({ open: true, epoch: 1 });
+  });
+
   it("lets a parent microtask scheduled inside the callback sync before pending flushes", async () => {
     const listener = mock(() => {});
 

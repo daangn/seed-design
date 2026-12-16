@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState, type RefObject } from "@lynx-js/react";
+import { useCallback, useMemo, useRef, type RefObject } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
-import { inheritField } from "@seed-design/headless-core";
+import { inheritField, textFieldPrimitive } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
+import { textFieldParts } from "./textFieldParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 
@@ -67,7 +68,7 @@ export interface UseTextFieldReturn {
   readOnly: boolean;
   invalid: boolean;
   name?: string;
-  /** 입력 파트가 알린 focus 상태입니다. `FieldRoot` 안에서는 Field의 `focused`를 따릅니다. */
+  /** 입력 파트가 알린 focus 상태입니다. 같은 `FieldRoot` 안의 다른 입력이 가진 focus는 포함하지 않습니다. */
   focused: boolean;
   /** uncontrolled 값을 갱신하고 값이 바뀌었으면 `onValueChange`를 호출합니다. 같은 함수가 유지됩니다. */
   setValue: (value: string) => void;
@@ -106,49 +107,43 @@ export function useTextField(props: UseTextFieldProps = {}): UseTextFieldReturn 
   /** Root native `<view>`에 펼칩니다. 소비자의 `bindtap`과 합성하고, 소비자의 `ignore-focus`가 우선합니다. */
   rootProps: TextFieldRootNativeProps;
 } {
-  const {
-    value: controlledValue,
-    defaultValue = "",
-    onValueChange,
-    nativeInsertionMaxLength,
-    name,
-  } = props;
+  const { nativeInsertionMaxLength, name } = props;
 
   const fieldContext = useFieldContext({ strict: false });
   const rootRef = useRef<NodesRef | null>(null);
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const [localFocused, setLocalFocused] = useState(false);
-  const controlled = controlledValue !== undefined;
-  const value = controlled ? controlledValue : uncontrolledValue;
-  const { required, disabled, readOnly, invalid } = inheritField(fieldContext, props);
-  const focused = fieldContext?.focused ?? localFocused;
-  const valueRef = useRef(value);
-  const controlledRef = useRef(controlled);
-  const onValueChangeRef = useRef(onValueChange);
+
+  const { api, state, options } = textFieldParts.useRoot({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    ...inheritField(fieldContext, props),
+  });
+
+  const { value, focused, required, disabled, readOnly, invalid } =
+    textFieldPrimitive.definition.slots.root(state, options);
+
+  const controlled = props.value !== undefined;
   const fieldContextRef = useRef(fieldContext);
-  valueRef.current = value;
-  controlledRef.current = controlled;
-  onValueChangeRef.current = onValueChange;
   fieldContextRef.current = fieldContext;
 
-  const setFocused = useCallback((nextFocused: boolean) => {
-    "background only";
+  const setFocused = useCallback(
+    (nextFocused: boolean) => {
+      "background only";
 
-    setLocalFocused(nextFocused);
-    fieldContextRef.current?.setFocused(nextFocused);
-  }, []);
+      api.setFocused(nextFocused);
+      fieldContextRef.current?.setFocused(nextFocused);
+    },
+    [api],
+  );
 
-  const setValue = useCallback((nextValue: string) => {
-    "background only";
+  const setValue = useCallback(
+    (nextValue: string) => {
+      "background only";
 
-    if (!controlledRef.current) {
-      setUncontrolledValue(nextValue);
-    }
-
-    if (nextValue !== valueRef.current) {
-      onValueChangeRef.current?.(nextValue);
-    }
-  }, []);
+      api.setValue(nextValue);
+    },
+    [api],
+  );
 
   const inputFocusRef = useRef<(() => void) | null>(null);
 
@@ -164,9 +159,9 @@ export function useTextField(props: UseTextFieldProps = {}): UseTextFieldReturn 
   const handleRootTap = useCallback(() => {
     "background only";
 
-    if (disabled || readOnly || localFocused) return;
+    if (disabled || readOnly || focused) return;
     inputFocusRef.current?.();
-  }, [disabled, readOnly, localFocused]);
+  }, [disabled, readOnly, focused]);
 
   const rootProps = useMemo<TextFieldRootNativeProps>(
     () => ({ "ignore-focus": true, bindtap: handleRootTap }),

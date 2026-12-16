@@ -1,4 +1,4 @@
-import { createToggle, dismissGuard, type DismissReason } from "./behaviors";
+import { createToggle, dismissGuard, type DismissDetails } from "./behaviors";
 import { primitive } from "./compose";
 import type {
   FlipInput,
@@ -22,41 +22,11 @@ export type NormalizedPopoverFlip = NormalizedFlip;
 /** @internal */
 export type NormalizedPopoverPositioning = NormalizedPositioning;
 
-/**
- * Each platform emits only the subset of reasons it can detect.
- * @internal
- */
-export type PopoverOpenChangeReason =
-  | "trigger"
-  | "closeButton"
-  | "escapeKeyDown"
-  | "interactOutside"
-  | "focusOut"
-  | "cascadeDismiss";
-
-/**
- * Maps the public Popover reasons of both platforms onto core reasons.
- * @internal
- */
-export const popoverDismissReasons = {
-  trigger: "trigger",
-  closeButton: "close-button",
-  escapeKeyDown: "escape",
-  interactOutside: "outside-press",
-  focusOut: "focus-out",
-  cascadeDismiss: "cascade",
-} as const satisfies Record<PopoverOpenChangeReason, DismissReason>;
-
-/** @internal */
-export interface PopoverOpenChangeDetails {
-  reason?: PopoverOpenChangeReason;
-}
-
 /** @internal */
 export interface PopoverPrimitiveOptions {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: PopoverOpenChangeDetails) => void;
+  onOpenChange?: (open: boolean, details?: DismissDetails) => void;
   /** @default true */
   closeOnInteractOutside?: boolean;
 }
@@ -88,7 +58,7 @@ export const popoverPrimitive = /*#__PURE__*/ (() =>
   primitive<PopoverPrimitiveOptions>("popover")
     .use(
       createToggle("open", {
-        guard: dismissGuard(popoverDismissReasons, {
+        guard: dismissGuard({
           "outside-press": closeOnInteractOutside,
           "focus-out": closeOnInteractOutside,
         }),
@@ -97,7 +67,7 @@ export const popoverPrimitive = /*#__PURE__*/ (() =>
     )
     .define({
       api: ({ open }) => ({
-        /** Rejects `interactOutside` and `focusOut` closes while `closeOnInteractOutside` is `false`. */
+        /** Rejects `outside-press` and `focus-out` closes while `closeOnInteractOutside` is `false`. */
         setOpen: open.set,
         /** Reports `{ reason: "trigger" }` unless `details` is given. */
         toggle: open.toggle,

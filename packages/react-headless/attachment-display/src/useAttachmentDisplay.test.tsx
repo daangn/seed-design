@@ -308,6 +308,18 @@ describe("useAttachmentDisplay", () => {
       expect(onEntriesChange.mock.calls[0][0]).toEqual([sampleSuccess("b")]);
     });
 
+    it("treats maxEntries below 1 as single-mode", () => {
+      const { getApi, getByTestId } = setUpWithApi({ maxEntries: 0 });
+
+      expect((getByTestId("trigger") as HTMLButtonElement).disabled).toBe(false);
+      expect(getApi().maxEntries).toBe(1);
+
+      act(() => getApi().addEntries([sampleSuccess("a"), sampleSuccess("b")]));
+      act(() => getApi().addEntries([sampleSuccess("c")]));
+
+      expect(getApi().entries).toEqual([sampleSuccess("c")]);
+    });
+
     it("is a no-op when incoming is empty", () => {
       const onEntriesChange = mock((_next: DisplayItemEntry[]) => {});
       const { getApi } = setUpWithApi({ maxEntries: 5, onEntriesChange });
@@ -339,9 +351,8 @@ describe("useAttachmentDisplay", () => {
   });
 
   // The snippet layer (AttachmentDisplay) hands these mutators to `onTriggerClick`/`onRetry`
-  // for use in controlled mode too. That only works if the functional updater inside `setEntries`
-  // reads the *current* controlled `entries` prop, not a stale snapshot — verify that here.
-  describe("controlled mode functional updaters", () => {
+  // for use in controlled mode too, so each call must build on the latest list, not a stale prop.
+  describe("controlled mode sequential calls", () => {
     it("addEntries appends to the current controlled value across sequential calls", () => {
       const onEntriesChange = mock((_next: DisplayItemEntry[]) => {});
       let api!: UseAttachmentDisplayReturn;
@@ -386,6 +397,21 @@ describe("useAttachmentDisplay", () => {
         sampleSuccess("c"),
       ]);
       expect(queryAllByTestId(/^item-/)).toHaveLength(3);
+    });
+
+    it("updateEntryStatus right after addEntries keeps the added entry", () => {
+      const onEntriesChange = mock((_next: DisplayItemEntry[]) => {});
+      const { getApi } = setUpWithApi({ entries: [], maxEntries: 5, onEntriesChange });
+      const pending: DisplayItemEntry = { ...sampleSuccess("a"), status: "pending" };
+
+      act(() => {
+        getApi().addEntries([pending]);
+        getApi().updateEntryStatus("a", { status: "uploading", progress: 10 });
+      });
+
+      expect(onEntriesChange.mock.calls.at(-1)?.[0]).toEqual([
+        { ...sampleSuccess("a"), status: "uploading", progress: 10 },
+      ]);
     });
   });
 
@@ -525,10 +551,7 @@ describe("useAttachmentDisplay", () => {
 
       act(() => getApi().updateEntryStatus("nonexistent", { status: "error" }));
 
-      // map returns the same entries; useControllableState may or may not fire onChange for identity-equal results,
-      // but the post-state must equal the pre-state.
-      const lastCall = onEntriesChange.mock.calls.at(-1);
-      if (lastCall) expect(lastCall[0]).toEqual([sampleSuccess("a")]);
+      expect(onEntriesChange).not.toHaveBeenCalled();
     });
 
     it("works regardless of disabled/readOnly (external push category)", () => {

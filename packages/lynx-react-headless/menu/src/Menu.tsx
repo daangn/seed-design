@@ -18,8 +18,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
-import { createMeasureSession } from "@seed-design/headless-core";
-import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
+import { listPositioning } from "@seed-design/headless-core";
+import { createMeasureSession, scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { getMenuInstance, menuParts } from "./menuParts.js";
@@ -40,9 +40,6 @@ type OverlayEventProps = Pick<
   OverlayProps,
   "bindshowoverlay" | "binddismissoverlay" | "bindrequestclose"
 >;
-
-/** Minimum content height (px) kept even when space runs short. Matches React Menu. */
-const MINIMUM_HEIGHT = 200;
 
 const BACKDROP_STYLE: CSSProperties = {
   position: "absolute",
@@ -474,9 +471,9 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
         placement,
         gutter,
         overflowPadding,
-        flip: { fallbackStrategy: "bestFit" },
-        shift: { crossAxis: true },
-        size: { order: "beforeFlip", minimumHeight: MINIMUM_HEIGHT },
+        flip: listPositioning.flip,
+        shift: listPositioning.shift,
+        size: listPositioning.size,
       });
 
       if (!isCurrent()) return;

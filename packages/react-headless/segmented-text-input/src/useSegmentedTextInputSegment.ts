@@ -1,15 +1,11 @@
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
-import { ariaAttr, dataAttr, inputProps } from "@seed-design/dom-utils";
-import {
-  digitsOnly,
-  normalizeBirthDate,
-  planDistribution,
-  shouldClampMaskedCaret,
-} from "@seed-design/headless-core";
+import { dataAttr, inputProps } from "@seed-design/dom-utils";
+import { digitsOnly, normalizeBirthDate, shouldClampMaskedCaret } from "@seed-design/headless-core";
 import type * as React from "react";
 import { useEffect, useId, useRef } from "react";
 import { flushSync } from "react-dom";
 import { focusSegment, getSegmentElements, isMasked } from "./dom";
+import { segmentedTextInputParts } from "./segmentedTextInputParts";
 import { useSegmentedTextInputContext } from "./useSegmentedTextInputContext";
 
 export interface UseSegmentedTextInputSegmentProps {
@@ -55,7 +51,8 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
   const ctx = useSegmentedTextInputContext();
   const segmentId = useId();
   const index = ctx.segmentIds.indexOf(segmentId);
-  const value = index === -1 ? "" : (ctx.values[index] ?? "");
+  const segmentPart = segmentedTextInputParts.getPart("segment", ctx.root, { key: String(index) });
+  const { value } = segmentPart.state;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const snapshotRef = useRef<InputSnapshot | null>(null);
@@ -125,18 +122,19 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
     const startIndex = segments.indexOf(startEl);
     if (startIndex === -1) return;
 
-    const plan = planDistribution({
-      lengths: segments.map((el) => ctx.getSegmentLength(el)),
-      flags: segments.map((el) => ({
-        masked: isMasked(el),
-        readOnly: el.readOnly,
-        disabled: el.disabled,
-      })),
-      startIndex,
-      text,
-    });
+    const plan = flushSync(() =>
+      ctx.root.api.distribute({
+        lengths: segments.map((el) => ctx.getSegmentLength(el)),
+        flags: segments.map((el) => ({
+          masked: isMasked(el),
+          readOnly: el.readOnly,
+          disabled: el.disabled,
+        })),
+        startIndex,
+        text,
+      }),
+    );
 
-    flushSync(() => ctx.setSegmentValues(plan.updates));
     focusSegment(segments[plan.focusIndex] ?? startEl, plan.focusCaret);
   };
 
@@ -183,19 +181,11 @@ export function useSegmentedTextInputSegment(props: UseSegmentedTextInputSegment
       "data-ownedby": ctx.rootId,
       "data-segment-id": segmentId,
       "data-masked": dataAttr(masked),
-      "data-empty": dataAttr(value === ""),
-      "data-disabled": dataAttr(ctx.disabled),
-      "data-readonly": dataAttr(ctx.readOnly),
-      "data-invalid": dataAttr(ctx.invalid),
+      ...segmentPart.props,
       type: masked ? "password" : "text",
       inputMode,
       autoComplete: autoComplete ?? (masked ? "off" : undefined),
       spellCheck: false,
-      value,
-      disabled: ctx.disabled,
-      readOnly: ctx.readOnly,
-      "aria-invalid": ariaAttr(ctx.invalid),
-      "aria-required": ariaAttr(ctx.required),
 
       onChange(event) {
         const el = event.currentTarget;

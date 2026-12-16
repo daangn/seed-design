@@ -1,6 +1,9 @@
 // Portions of the value math are derived from radix-ui/primitives (https://github.com/radix-ui/primitives).
 // Used under the MIT License: https://opensource.org/licenses/MIT
 
+import { createValue } from "./behaviors";
+import { primitive } from "./compose";
+
 /** @internal */
 export interface SliderValueOptions {
   min: number;
@@ -316,3 +319,292 @@ export function createSliderDrag(
     index: () => index,
   };
 }
+
+/** @internal */
+export interface SliderPrimitiveOptions extends SliderValueOptions {
+  /** Normalized with `normalizeSliderValues`. */
+  values?: number[];
+  /** Normalized with `normalizeSliderValues`, so it falls back to `[(min + max) / 2]`. */
+  defaultValues?: number[];
+  onValuesChange?: (values: number[]) => void;
+  /**
+   * Called when a press that changed the values ends without being canceled, and by value changes
+   * that ask to commit.
+   */
+  onValuesCommit?: (values: number[]) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+  invalid?: boolean;
+}
+
+/** @internal */
+export interface SliderPrimitiveState {
+  /** Snapped and sorted. */
+  values: number[];
+  /** The thumb the current press moves, or `null` outside a press or before it is decided. */
+  activeThumbIndex: number | null;
+  /** The current press slides. The platform decides when a press starts to slide. */
+  dragging: boolean;
+}
+
+/** @internal */
+export interface SliderRootSlotState {
+  disabled: boolean;
+  readOnly: boolean;
+  invalid: boolean;
+  dragging: boolean;
+  dir: "ltr" | "rtl";
+}
+
+/**
+ * The slot key is the thumb index.
+ * @internal
+ */
+export interface SliderThumbSlotState extends SliderRootSlotState {
+  index: number;
+  value: number;
+  min: number;
+  max: number;
+  /** Logical position on a 0–100 scale; RTL mirroring is the platform's. */
+  percent: number;
+  /** The current press moves this thumb. */
+  active: boolean;
+}
+
+/** @internal */
+export interface SliderRangeSlotState extends SliderRootSlotState {
+  /** Lowest thumb percent with several thumbs, 0 with one. */
+  startPercent: number;
+  /** Highest thumb percent. */
+  endPercent: number;
+}
+
+/**
+ * The slot key is the value of the tick or marker.
+ * @internal
+ */
+export interface SliderMarkSlotState extends SliderRootSlotState {
+  value: number;
+  percent: number;
+}
+
+interface NormalizedValues {
+  options: SliderValueOptions;
+  result: number[];
+}
+
+const normalizedControlledValues = /*#__PURE__*/ new WeakMap<readonly number[], NormalizedValues>();
+
+/**
+ * Keeps one normalized array per controlled array and value options, so the controlled accessor
+ * returns the same reference for the same options. An already normalized array is returned as is.
+ */
+function normalizeControlledValues(values: number[], options: SliderValueOptions): number[] {
+  const cached = normalizedControlledValues.get(values);
+
+  if (
+    cached &&
+    cached.options.min === options.min &&
+    cached.options.max === options.max &&
+    cached.options.step === options.step &&
+    cached.options.allowedValues === options.allowedValues
+  ) {
+    return cached.result;
+  }
+
+  const normalized = normalizeSliderValues(values, options);
+
+  const result =
+    normalized.length === values.length && normalized.every((value, i) => value === values[i])
+      ? values
+      : normalized;
+
+  normalizedControlledValues.set(values, { options, result });
+  return result;
+}
+
+const sliderRootSlot = (
+  state: SliderPrimitiveState,
+  options: SliderPrimitiveOptions,
+): SliderRootSlotState => ({
+  disabled: options.disabled ?? false,
+  readOnly: options.readOnly ?? false,
+  invalid: options.invalid ?? false,
+  dragging: state.dragging,
+  dir: options.dir ?? "ltr",
+});
+
+const none = () => undefined;
+
+/** @internal */
+export const sliderPrimitive = /*#__PURE__*/ (() =>
+  primitive<SliderPrimitiveOptions>("slider")
+    .use(
+      createValue("values", {
+        value: (options) =>
+          options.values === undefined
+            ? undefined
+            : normalizeControlledValues(options.values, options),
+        defaultValue: (options) => normalizeSliderValues(options.defaultValues, options),
+        fallback: [] as number[],
+      }),
+    )
+    .use(
+      createValue<"activeThumbIndex", SliderPrimitiveOptions, number | null>("activeThumbIndex", {
+        value: none,
+        defaultValue: none,
+        onChange: none,
+        fallback: null,
+      }),
+    )
+    .use(
+      createValue<"dragging", SliderPrimitiveOptions, boolean>("dragging", {
+        value: none,
+        defaultValue: none,
+        onChange: none,
+        fallback: false,
+      }),
+    )
+    .define({
+      api: ({ values, activeThumbIndex, dragging }, { get, options }) => {
+        const locked = () => Boolean(options().disabled || options().readOnly);
+        const commit = (next: number[]) => options().onValuesCommit?.(next);
+
+        // A controlled change stays pending only until its microtask flush. Input after that builds
+        // on the values set last, until the parent passes another `values` array as its answer.
+        let latest: { values: number[]; source: number[] } | null = null;
+
+        const current = (): readonly number[] => {
+          const source = options().values;
+          return source !== undefined && latest?.source === source ? latest.values : get().values;
+        };
+
+        const setValues = (next: number[]) => {
+          const before = latest;
+          const source = options().values;
+          latest = source === undefined ? null : { values: next, source };
+
+          try {
+            values.set(next);
+          } catch (error) {
+            latest = before;
+            throw error;
+          }
+        };
+
+        const drag = createSliderDrag(
+          {
+            values: current,
+            setValues: (next, index) => {
+              activeThumbIndex.set(index);
+              setValues(next);
+            },
+            commit,
+          },
+          options,
+        );
+
+        /**
+         * Programmatic path. Snaps and sorts, and ignores `disabled` and `readOnly`. Returns the
+         * change so the platform can focus the moved thumb, or `null` when nothing changed.
+         */
+        const setValueAt = (
+          value: number,
+          index: number,
+          { commit: shouldCommit = false }: { commit?: boolean } = {},
+        ): SliderValuesChange | null => {
+          const change = setSliderValueAt(current(), value, index, options());
+          if (!change) return null;
+          setValues(change.values);
+          if (!shouldCommit) return change;
+          drag.markCommitted();
+          commit(change.values);
+          return change;
+        };
+
+        /** User input path: commits, and is a no-op while `disabled` or `readOnly`. */
+        const input = (value: number, index: number) =>
+          locked() ? null : setValueAt(value, index, { commit: true });
+
+        return {
+          setValueAt,
+          /** User input path. Moves the thumb by `multiplier` steps; see `stepSliderValue`. */
+          stepBy: (index: number, direction: 1 | -1, multiplier = 1) => {
+            const value = current()[index];
+            if (value === undefined) return null;
+            return input(stepSliderValue(value, direction, multiplier, options()), index);
+          },
+          /** User input path. Moves the first thumb to the lowest value it can take. */
+          setToStart: () => input(options().min, 0),
+          /** User input path. Moves the last thumb to the highest value it can take. */
+          setToEnd: () => input(options().max, current().length - 1),
+          /** The thumb nearest to a horizontal ratio of the root. */
+          thumbIndexAt: (ratio: number) =>
+            nearestSliderValueIndex(current(), sliderValueAtRatio(ratio, options())),
+          /**
+           * Starts a press and returns the thumb it moves; see `SliderDrag.begin`. A no-op that
+           * returns `null` while `disabled` or `readOnly`.
+           */
+          beginPress: (ratio: number | null, thumbIndex?: number | null) => {
+            if (locked()) return null;
+            const index = drag.begin(ratio, thumbIndex);
+            activeThumbIndex.set(index);
+            return index;
+          },
+          /** Marks the current press as sliding. No-op outside a press. */
+          startDragging: () => {
+            if (drag.active()) dragging.set(true);
+          },
+          /** Moves the pressed thumb to `ratio`. No-op while `disabled` or `readOnly`. */
+          movePress: (ratio: number) => !locked() && drag.update(ratio),
+          /**
+           * Ends the press. Commits when it changed the values, unless it is `canceled` or the
+           * slider is `disabled` or `readOnly` at release.
+           */
+          endPress: (canceled = false) => {
+            if (!drag.active()) return;
+            activeThumbIndex.set(null);
+            dragging.set(false);
+            drag.end(canceled || locked());
+          },
+          isPressing: drag.active,
+        };
+      },
+      slots: {
+        root: sliderRootSlot,
+        thumb: (state, options, key): SliderThumbSlotState => {
+          const index = Number(key);
+          const value = state.values[index] ?? options.min;
+
+          return {
+            ...sliderRootSlot(state, options),
+            index,
+            value,
+            min: options.min,
+            max: options.max,
+            percent: sliderPercent(value, options.min, options.max),
+            active: state.activeThumbIndex === index,
+          };
+        },
+        range: (state, options): SliderRangeSlotState => {
+          const percents = state.values.map((value) =>
+            sliderPercent(value, options.min, options.max),
+          );
+
+          return {
+            ...sliderRootSlot(state, options),
+            startPercent: percents.length > 1 ? Math.min(...percents) : 0,
+            endPercent: percents.length > 0 ? Math.max(...percents) : 0,
+          };
+        },
+        mark: (state, options, key): SliderMarkSlotState => {
+          const value = Number(key);
+
+          return {
+            ...sliderRootSlot(state, options),
+            value,
+            percent: sliderPercent(value, options.min, options.max),
+          };
+        },
+      },
+    }))();

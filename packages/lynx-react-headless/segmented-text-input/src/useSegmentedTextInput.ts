@@ -1,12 +1,9 @@
 import { useCallback, useMemo, useReducer, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
-import { planDistribution } from "@seed-design/headless-core";
+import { inheritField, segmentedTextInputPrimitive } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { segmentedTextInputParts } from "./segmentedTextInputParts.js";
 
 export interface UseSegmentedTextInputProps {
   /**
@@ -87,26 +84,25 @@ export function useSegmentedTextInput(
   props: UseSegmentedTextInputProps,
 ): UseSegmentedTextInputReturn {
   const fieldContext = useFieldContext({ strict: false });
-  const required = props.required ?? fieldContext?.required ?? false;
-  const disabled = (props.disabled ?? false) || (fieldContext?.disabled ?? false);
-  const readOnly = (props.readOnly ?? false) || (fieldContext?.readOnly ?? false);
-  const invalid = props.invalid ?? fieldContext?.invalid ?? false;
+  const rootRef = useRef<NodesRef | null>(null);
 
-  const [values, setValues] = useControllableState<string[]>({
+  const { instance, api, state, options } = segmentedTextInputParts.useRoot({
     value: props.value,
-    defaultValue: props.defaultValue ?? [],
-    onChange: props.onValueChange,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    ...inheritField(fieldContext, props),
   });
 
-  const valuesStore = useValueStore(values);
-  const valuesRef = useRef(values);
-  valuesRef.current = values;
+  useState(() => segmentedTextInputParts.attachInstance(rootRef, instance));
 
-  const rootRef = useRef<NodesRef | null>(null);
+  const { required, disabled, readOnly, invalid, focused } =
+    segmentedTextInputPrimitive.definition.slots.root(state, options);
+
+  const values = state.value;
+  const valuesStore = useValueStore(values);
 
   // Keep focused state from flickering when blur and focus fire separately between segments.
   const focusedKeysRef = useRef(new Set<object>());
-  const [focused, setFocused] = useState(false);
   const fieldSetFocusedRef = useRef(fieldContext?.setFocused);
   fieldSetFocusedRef.current = fieldContext?.setFocused;
 
@@ -120,18 +116,21 @@ export function useSegmentedTextInput(
     return order.indexOf(key);
   }, []);
 
-  const releaseSegment = useCallback((key: object) => {
-    orderRef.current = orderRef.current.filter((segmentKey) => segmentKey !== key);
-    entriesRef.current.delete(key);
+  const releaseSegment = useCallback(
+    (key: object) => {
+      orderRef.current = orderRef.current.filter((segmentKey) => segmentKey !== key);
+      entriesRef.current.delete(key);
 
-    // Unmounting a focused segment may not fire blur.
-    if (focusedKeysRef.current.delete(key) && focusedKeysRef.current.size === 0) {
-      setFocused(false);
-      fieldSetFocusedRef.current?.(false);
-    }
+      // Unmounting a focused segment may not fire blur.
+      if (focusedKeysRef.current.delete(key) && focusedKeysRef.current.size === 0) {
+        api.setFocused(false);
+        fieldSetFocusedRef.current?.(false);
+      }
 
-    invalidateOrder();
-  }, []);
+      invalidateOrder();
+    },
+    [api],
+  );
 
   const getSegmentIndex = useCallback((key: object) => orderRef.current.indexOf(key), []);
 
@@ -143,15 +142,9 @@ export function useSegmentedTextInput(
     (updates: Record<number, string>) => {
       "background only";
 
-      const current = valuesRef.current;
-      const count = Math.max(orderRef.current.length, current.length);
-      const next = Array.from({ length: count }, (_, i) => updates[i] ?? current[i] ?? "");
-      if (next.every((segmentValue, i) => segmentValue === (current[i] ?? ""))) return;
-
-      valuesRef.current = next;
-      setValues(next);
+      api.setSegmentValues(updates, orderRef.current.length);
     },
-    [setValues],
+    [api],
   );
 
   const focusSegment = useCallback((index: number) => {
@@ -176,38 +169,34 @@ export function useSegmentedTextInput(
         flags.push({ masked: entry.masked, readOnly: entry.readOnly, disabled: entry.disabled });
       }
 
-      const plan = planDistribution({
-        lengths,
-        flags,
-        startIndex,
-        text,
-      });
-
-      setSegmentValues(plan.updates);
+      const plan = api.distribute({ lengths, flags, startIndex, text });
       if (plan.focusIndex !== startIndex) focusSegment(plan.focusIndex);
     },
-    [focusSegment, setSegmentValues],
+    [api, focusSegment],
   );
 
-  const setSegmentFocused = useCallback((key: object, segmentFocused: boolean) => {
-    "background only";
-
-    if (segmentFocused) {
-      focusedKeysRef.current.add(key);
-      setFocused(true);
-      fieldSetFocusedRef.current?.(true);
-      return;
-    }
-
-    focusedKeysRef.current.delete(key);
-
-    setTimeout(() => {
+  const setSegmentFocused = useCallback(
+    (key: object, segmentFocused: boolean) => {
       "background only";
-      if (focusedKeysRef.current.size > 0) return;
-      setFocused(false);
-      fieldSetFocusedRef.current?.(false);
-    }, 0);
-  }, []);
+
+      if (segmentFocused) {
+        focusedKeysRef.current.add(key);
+        api.setFocused(true);
+        fieldSetFocusedRef.current?.(true);
+        return;
+      }
+
+      focusedKeysRef.current.delete(key);
+
+      setTimeout(() => {
+        "background only";
+        if (focusedKeysRef.current.size > 0) return;
+        api.setFocused(false);
+        fieldSetFocusedRef.current?.(false);
+      }, 0);
+    },
+    [api],
+  );
 
   return useMemo<UseSegmentedTextInputReturn>(
     () => ({

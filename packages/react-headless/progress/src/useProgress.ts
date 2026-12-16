@@ -22,14 +22,16 @@ export interface UseProgressProps {
 export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
-  const { value, minValue = 0, maxValue = 100 } = props;
+  const { minValue = 0, maxValue = 100 } = props;
 
-  const { indeterminate, percent } = progressPercent({ value, minValue, maxValue });
-
-  const stateProps = elementProps({
-    "data-progress-state":
-      value === maxValue ? "complete" : indeterminate ? "indeterminate" : "loading",
+  const { indeterminate, percent, phase } = progressPercent({
+    value: props.value,
+    minValue,
+    maxValue,
   });
+
+  const value = indeterminate ? undefined : props.value;
+  const stateProps = elementProps({ "data-progress-state": phase });
 
   return {
     value,
@@ -38,7 +40,7 @@ export function useProgress(props: UseProgressProps) {
     stateProps,
     progressProps: elementProps({
       role: "progressbar",
-      "aria-valuenow": indeterminate ? undefined : value,
+      "aria-valuenow": value,
       "aria-valuemin": minValue,
       "aria-valuemax": maxValue,
       // TODO: provide translation api for aria-valuetext

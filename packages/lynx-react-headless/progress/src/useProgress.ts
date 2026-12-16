@@ -21,6 +21,12 @@ export interface UseProgressProps {
   maxValue?: number;
 }
 
+/**
+ * 진행 단계입니다. `value`가 숫자가 아니면 `"indeterminate"`, `value`가 `maxValue`와 같으면 범위 밖이어도
+ * `"complete"`, 그 밖에는 `"loading"`입니다.
+ */
+export type ProgressPhase = "indeterminate" | "loading" | "complete";
+
 export type ProgressRootNativeProps = Required<
   Pick<
     ViewProps,
@@ -40,6 +46,8 @@ export interface UseProgressReturn {
    * indeterminate이면 -1입니다.
    */
   percent: number;
+  /** 진행 단계입니다. */
+  phase: ProgressPhase;
   /** Root native view에 펼칩니다. 뒤에 펼친 접근성 props가 기본값을 덮어씁니다. */
   rootProps: ProgressRootNativeProps;
 }
@@ -52,17 +60,24 @@ export interface UseProgressReturn {
  * `"minimum 0, maximum 100, current 40"` 또는 `"indeterminate"`를 알립니다.
  */
 export function useProgress(props: UseProgressProps = {}): UseProgressReturn {
-  const { value, minValue = 0, maxValue = 100 } = props;
+  const { minValue = 0, maxValue = 100 } = props;
 
-  return useMemo<UseProgressReturn>(() => {
-    const { indeterminate, percent } = progressPercent({ value, minValue, maxValue });
+  const { indeterminate, percent, phase } = progressPercent({
+    value: props.value,
+    minValue,
+    maxValue,
+  });
 
-    return {
+  const value = indeterminate ? undefined : props.value;
+
+  return useMemo<UseProgressReturn>(
+    () => ({
       value,
       minValue,
       maxValue,
       indeterminate,
       percent,
+      phase,
       rootProps: {
         "accessibility-element": true,
         "accessibility-role-description": "progressbar",
@@ -70,6 +85,7 @@ export function useProgress(props: UseProgressProps = {}): UseProgressReturn {
           ? "indeterminate"
           : `minimum ${minValue}, maximum ${maxValue}, current ${value}`,
       },
-    };
-  }, [value, minValue, maxValue]);
+    }),
+    [value, minValue, maxValue, indeterminate, percent, phase],
+  );
 }

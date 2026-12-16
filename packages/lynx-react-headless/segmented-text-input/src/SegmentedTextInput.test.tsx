@@ -221,6 +221,27 @@ describe("SegmentedTextInput", () => {
     expect(focusedStates.at(-1)).toBe(false);
   });
 
+  it("merges the Field state: disabled and readOnly with OR, invalid and required with the own value first", () => {
+    let state: object | undefined;
+
+    function StateProbe() {
+      const { disabled, readOnly, invalid, required } = useSegmentedTextInputContext();
+      state = { disabled, readOnly, invalid, required };
+      return null;
+    }
+
+    render(
+      <FieldRoot disabled readOnly invalid required>
+        <SegmentedTextInput.Root disabled={false} readOnly={false} invalid={false}>
+          <SegmentedTextInput.Segment accessibility-label="a" length={2} />
+          <StateProbe />
+        </SegmentedTextInput.Root>
+      </FieldRoot>,
+    );
+
+    expect(state).toEqual({ disabled: true, readOnly: true, invalid: false, required: true });
+  });
+
   it("reverts typing past the segment length", () => {
     const { refs, onValueChange } = renderSegments([2, 2]);
 

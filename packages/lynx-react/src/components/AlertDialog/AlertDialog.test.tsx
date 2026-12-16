@@ -1,18 +1,19 @@
-import * as actualDialog from "@lynx-js/lynx-ui-dialog" with { rstest: "importActual" };
+import * as actualOverlay from "@lynx-js/lynx-ui-overlay" with { rstest: "importActual" };
 import type { ViewProps } from "@lynx-js/types";
 import { act, cleanup, fireEvent, render } from "@lynx-js/react/testing-library";
 import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 const dialogViewStyles = rs.hoisted(() => [] as Array<Record<string, unknown> | undefined>);
 
-rs.mock("@lynx-js/lynx-ui-dialog", () => {
-  const DialogView = (props: Parameters<typeof actualDialog.DialogView>[0]) => {
+// Records the layer style that the headless Positioner passes to `OverlayView`.
+rs.mock("@lynx-js/lynx-ui-overlay", () => {
+  const OverlayView = (props: Parameters<typeof actualOverlay.OverlayView>[0]) => {
     dialogViewStyles.push(props.style as Record<string, unknown> | undefined);
 
-    return <actualDialog.DialogView {...props} />;
+    return <actualOverlay.OverlayView {...props} />;
   };
 
-  return { ...actualDialog, DialogView };
+  return { ...actualOverlay, OverlayView };
 });
 
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
@@ -21,9 +22,9 @@ import * as AlertDialog from "./AlertDialog.namespace";
 import { ActionButton } from "../ActionButton";
 
 // Open/close transitions are covered in `@seed-design/lynx-react-dialog`. These tests cover the
-// alert defaults layered on top of it against the real `@lynx-js/lynx-ui-dialog` engine.
-// lynx-ui-presence advances with `lynx.requestAnimationFrame`, which the testing environment
-// does not provide, so frames run on fake timers.
+// alert defaults layered on top of it. Dialog presence counts frames with
+// `lynx.requestAnimationFrame`, which the testing environment does not provide, so frames run on
+// fake timers.
 function installAnimationFrames() {
   const frames = {
     requestAnimationFrame: (callback: () => void) => setTimeout(callback, 16),
@@ -317,6 +318,7 @@ describe("AlertDialog", () => {
       paddingRight: "84px",
       paddingBottom: "34px",
       paddingLeft: "0px",
+      position: "fixed",
     });
 
     cleanup();
@@ -333,6 +335,7 @@ describe("AlertDialog", () => {
       paddingRight: "0px",
       paddingBottom: "47px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 
@@ -355,6 +358,7 @@ describe("AlertDialog", () => {
       paddingRight: "0px",
       paddingBottom: "47px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 
@@ -368,6 +372,7 @@ describe("AlertDialog", () => {
       paddingLeft: "59px",
       width: "100%",
       height: "100%",
+      position: "relative",
     });
 
     expect(renderPositioner({ style: { paddingLeft: "0px", opacity: 0.5 } })).toMatchObject({

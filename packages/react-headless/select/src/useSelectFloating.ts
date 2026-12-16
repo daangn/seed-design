@@ -15,12 +15,10 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
-import { getTransformOrigin } from "@seed-design/headless-core";
+import { getTransformOrigin, listPositioning } from "@seed-design/headless-core";
 import { useCallback, useEffect, useRef } from "react";
 import type * as React from "react";
 import type { SelectOpenChangeDetails } from "./useSelect";
-
-const MIN_HEIGHT = 200;
 
 export interface UseSelectPositioningProps {
   /**
@@ -114,6 +112,24 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     [setOpen],
   );
 
+  const selectSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-select-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        elements.floating.style.setProperty(
+          "--seed-select-reference-width",
+          `${rects.reference.width}px`,
+        );
+      },
+    }),
+    [overflowPadding],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -127,31 +143,23 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     // 바뀐 값으로 middleware가 교체돼요.
     middleware: [
       offset(gutter),
+      listPositioning.size.order === "beforeFlip" && selectSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
-      size(
+      shift(
         (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
           padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-select-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-
-            elements.floating.style.setProperty(
-              "--seed-select-reference-width",
-              `${rects.reference.width}px`,
-            );
-          },
         }),
         [overflowPadding],
       ),
+      listPositioning.size.order === "afterShift" && selectSize,
     ],
   });
 

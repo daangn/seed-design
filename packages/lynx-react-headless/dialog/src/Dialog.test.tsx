@@ -3,10 +3,10 @@ import { act, createEvent, fireEvent, render } from "@lynx-js/react/testing-libr
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
-import { Dialog } from "./index.js";
+import { Dialog, DialogProvider } from "./index.js";
 
-// lynx-ui-presence advances open/close states with `lynx.requestAnimationFrame`, which the
-// testing environment does not provide. Frames run on fake timers so each test can finish
+// Dialog presence counts frames with `lynx.requestAnimationFrame`, which the testing environment
+// does not provide. Frames run on fake timers so each test can finish
 // the enter/exit lifecycle explicitly.
 function installAnimationFrames() {
   const frames = {
@@ -62,6 +62,12 @@ function renderOverlayDialog(props: Dialog.RootProps) {
   return { ...view, overlay, requestClose, onRequestClose };
 }
 
+function advanceFrames(count: number) {
+  act(() => {
+    rs.advanceTimersByTime(16 * count);
+  });
+}
+
 function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps = {}) {
   const view = render(
     <Dialog.Root {...props}>
@@ -80,13 +86,14 @@ function renderDialog(props: Dialog.RootProps, contentProps: Dialog.ContentProps
     </Dialog.Root>,
   );
   const query = (selector: string) => view.container.querySelector(selector);
-  const tap = (selector: string) => {
+  const get = (selector: string) => {
     const element = query(selector);
     if (!element) throw new Error(`Expected ${selector} to be rendered.`);
-    fireEvent.tap(element);
+    return element;
   };
+  const tap = (selector: string) => fireEvent.tap(get(selector));
 
-  return { ...view, query, tap, trigger: () => tap("view") };
+  return { ...view, query, get, tap, trigger: () => tap("view") };
 }
 
 describe("Dialog", () => {
@@ -138,6 +145,41 @@ describe("Dialog", () => {
 
     expect(onOpenChange.mock.calls).toEqual([[false]]);
     expect(opened.query(".content")).not.toBeNull();
+  });
+
+  it("does not report a request for the current open state", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderDialog({ defaultOpen: true, onOpenChange });
+    flushPresence();
+
+    dialog.trigger();
+    flushPresence();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dialog.query(".content")).not.toBeNull();
+  });
+
+  it("keeps the dialog open on a Backdrop tap without clickToClose", () => {
+    const onOpenChange = rs.fn();
+    const onClick = rs.fn();
+    const view = render(
+      <Dialog.Root defaultOpen onOpenChange={onOpenChange}>
+        <Dialog.Positioner>
+          <Dialog.Backdrop className="backdrop" clickToClose={false} onClick={onClick} />
+          <Dialog.Content className="content" />
+        </Dialog.Positioner>
+      </Dialog.Root>,
+    );
+    flushPresence();
+
+    const backdrop = view.container.querySelector(".backdrop");
+    if (!backdrop) throw new Error("Expected backdrop to be rendered.");
+    fireEvent.tap(backdrop);
+    flushPresence();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(view.container.querySelector(".content")).not.toBeNull();
   });
 
   it("fills the native overlay with the layer view only in container mode", () => {
@@ -277,6 +319,127 @@ describe("Dialog", () => {
     expect(onBackdropClick).toHaveBeenCalledTimes(1);
     expect(onOpenChange.mock.calls).toEqual([[false]]);
     expect(view.container.querySelector(".content")).toBeNull();
+  });
+  it("unmounts only after both Backdrop and Content finish their exit", () => {
+    const onClose = rs.fn();
+    const dialog = renderDialog({ defaultOpen: true, onClose });
+    flushPresence();
+
+    dialog.tap(".close");
+    fireEvent.transitionstart(dialog.get(".backdrop"));
+    fireEvent.animationstart(dialog.get(".content"));
+    flushPresence();
+
+    expect(dialog.get(".content").classList.contains("ui-closed")).toBe(true);
+
+    fireEvent.transitionend(dialog.get(".backdrop"));
+    flushPresence();
+
+    expect(dialog.query(".content")).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.animationend(dialog.get(".content"));
+
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("reveals the parts after 8 frames and settles 24 frames later without animations", () => {
+    const onOpen = rs.fn();
+    const onClose = rs.fn();
+    const dialog = renderDialog({ onOpen, onClose });
+
+    dialog.trigger();
+    expect(dialog.get(".content").classList.contains("ui-closed")).toBe(true);
+
+    advanceFrames(8);
+    expect(dialog.get(".content").classList.contains("ui-open")).toBe(true);
+
+    advanceFrames(23);
+    expect(onOpen).not.toHaveBeenCalled();
+    advanceFrames(1);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    dialog.tap(".close");
+    advanceFrames(23);
+    expect(dialog.query(".content")).not.toBeNull();
+    advanceFrames(1);
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait for a part that starts animating after the start wait", () => {
+    const onOpen = rs.fn();
+    const dialog = renderDialog({ onOpen });
+
+    dialog.trigger();
+    advanceFrames(8);
+    fireEvent.transitionstart(dialog.get(".content"));
+    advanceFrames(24);
+    fireEvent.transitionstart(dialog.get(".backdrop"));
+    fireEvent.transitionend(dialog.get(".content"));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a nested DialogProvider override only skipAnimation", () => {
+    const view = render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Positioner>
+          <DialogProvider value={{ skipAnimation: true, forceMount: false, setOpen: () => {} }}>
+            <Dialog.Content className="content" transition />
+          </DialogProvider>
+        </Dialog.Positioner>
+      </Dialog.Root>,
+    );
+    advanceFrames(8);
+
+    expect(view.container.querySelector(".content")?.className).toBe("content ui-open");
+  });
+
+  it("ignores Trigger, CloseButton and Backdrop taps while opening or closing", () => {
+    const onOpenChange = rs.fn();
+    const dialog = renderDialog({ onOpenChange });
+
+    dialog.trigger();
+    advanceFrames(8);
+
+    expect(dialog.get(".close").className).toBe("close ui-open ui-busy ui-disabled");
+    dialog.tap(".close");
+    dialog.tap(".backdrop");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+
+    flushPresence();
+    expect(dialog.get(".close").className).toBe("close ui-open");
+    dialog.tap(".close");
+    dialog.trigger();
+    dialog.tap(".backdrop");
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("unmounts at once when closed before Backdrop and Content are revealed", () => {
+    const onClose = rs.fn();
+    const dialog = renderDialog({ onClose });
+
+    dialog.trigger();
+    dialog.tap(".backdrop");
+
+    expect(dialog.query(".content")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the parts mounted and closed while closed with forceMount", () => {
+    const dialog = renderDialog({ forceMount: true });
+    expect(dialog.get(".content").className).toBe("content ui-closed");
+
+    dialog.trigger();
+    flushPresence();
+    expect(dialog.get(".content").className).toBe("content ui-open");
+
+    dialog.tap(".close");
+    flushPresence();
+    expect(dialog.get(".content").className).toBe("content ui-closed");
   });
 });
 

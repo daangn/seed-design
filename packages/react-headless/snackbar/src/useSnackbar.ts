@@ -1,9 +1,9 @@
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
+import { createSnackbarPrimitive, type Schedule } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useSupports } from "@seed-design/react-supports";
-import { useEffect, useMemo, useReducer } from "react";
+import { type MouseEvent as ReactMouseEvent, useEffect, useMemo } from "react";
 import { useSafeOffset } from "./useSafeOffset";
-
-type SnackbarState = "inactive" | "active" | "persist" | "dismissing";
 
 interface UseSnackbarStateProps {
   /**
@@ -51,168 +51,100 @@ export interface CreateSnackbarOptions {
   strategy?: "immediate" | "queued";
 }
 
-interface ReducerState {
-  state: SnackbarState;
-  queue: CreateSnackbarOptions[];
-  currentSnackbar: CreateSnackbarOptions | null;
-}
-
-type ReducerAction =
-  | { type: "PUSH"; option: CreateSnackbarOptions; strategy: "immediate" | "queued" }
-  | { type: "ACTIVATE_NEXT" }
-  | { type: "PAUSE"; pauseOnInteraction: boolean }
-  | { type: "RESUME" }
-  | { type: "DISMISS" }
-  | { type: "REMOVE" };
-
-const initialState: ReducerState = {
-  state: "inactive",
-  queue: [],
-  currentSnackbar: null,
+const scheduleTimeout: Schedule = (callback, ms) => {
+  const id = setTimeout(callback, ms);
+  return () => clearTimeout(id);
 };
 
-function reducer(s: ReducerState, action: ReducerAction): ReducerState {
-  switch (action.type) {
-    case "PUSH": {
-      const { option, strategy } = action;
-      if (strategy === "immediate") {
-        switch (s.state) {
-          case "inactive":
-            return { state: "active", currentSnackbar: option, queue: [] };
-          case "dismissing":
-            return { ...s, queue: [option] };
-          default:
-            return { ...s, state: "dismissing", queue: [option] };
-        }
-      }
-      if (s.state === "inactive") {
-        return { state: "active", currentSnackbar: option, queue: [] };
-      }
-      return { ...s, queue: [...s.queue, option] };
-    }
-    case "ACTIVATE_NEXT": {
-      if (s.state !== "inactive" || s.queue.length === 0) return s;
-      const [first, ...rest] = s.queue;
-      return { state: "active", currentSnackbar: first, queue: rest };
-    }
-    case "PAUSE":
-      return action.pauseOnInteraction && s.state === "active" ? { ...s, state: "persist" } : s;
-    case "RESUME":
-      return s.state === "persist" ? { ...s, state: "active" } : s;
-    case "DISMISS":
-      return s.state === "active" || s.state === "persist" ? { ...s, state: "dismissing" } : s;
-    case "REMOVE":
-      return { ...s, state: "inactive", currentSnackbar: null };
-  }
-}
-
-function useSnackbarState({
-  pauseOnInteraction = true,
-  strategy = "immediate",
-}: UseSnackbarStateProps) {
-  const [{ state, queue, currentSnackbar }, dispatch] = useReducer(reducer, initialState);
-
-  const visibleDuration = currentSnackbar?.timeout ?? 4000;
-  const removeDelay = currentSnackbar?.removeDelay ?? 200;
-  const visible = state === "active" || state === "persist";
-
-  useEffect(() => {
-    switch (state) {
-      case "inactive": {
-        if (queue.length >= 1) dispatch({ type: "ACTIVATE_NEXT" });
-        break;
-      }
-      case "active": {
-        const timeout = setTimeout(() => dispatch({ type: "DISMISS" }), visibleDuration);
-        return () => clearTimeout(timeout);
-      }
-      case "dismissing": {
-        const timeout = setTimeout(() => {
-          currentSnackbar?.onClose?.();
-          dispatch({ type: "REMOVE" });
-        }, removeDelay);
-        return () => clearTimeout(timeout);
-      }
-    }
-  }, [state, queue.length, currentSnackbar, visibleDuration, removeDelay]);
-
-  const events = useMemo(
-    () => ({
-      push: (option: CreateSnackbarOptions) => {
-        dispatch({ type: "PUSH", option, strategy: option.strategy ?? strategy });
-      },
-      pause: () => dispatch({ type: "PAUSE", pauseOnInteraction }),
-      resume: () => dispatch({ type: "RESUME" }),
-      dismiss: () => dispatch({ type: "DISMISS" }),
-    }),
-    [strategy, pauseOnInteraction],
-  );
-
-  return useMemo(
-    () => ({
-      state,
-      currentSnackbar,
-      visible,
-      visibleDuration,
-      queue,
-      events,
-    }),
-    [state, currentSnackbar, visible, visibleDuration, queue, events],
-  );
-}
+const snackbarParts = /*#__PURE__*/ (() =>
+  createReactParts(createSnackbarPrimitive<CreateSnackbarOptions>(scheduleTimeout), {
+    region: {
+      attrs: () => ({ tabIndex: -1, "aria-live": "polite", role: "region" }),
+    },
+    root: {
+      attrs: ({ visible, dismissing }, { api }) => ({
+        "data-open": dataAttr(visible),
+        role: "status",
+        "aria-atomic": "true",
+        // Hide toasts that are animating out so VoiceOver doesn't announce them.
+        "aria-hidden": ariaAttr(dismissing),
+        tabIndex: 0,
+        onBlur: () => api.resume(),
+        onPointerEnter: () => api.pause(),
+        onPointerLeave: () => api.resume(),
+      }),
+    },
+    closeButton: {
+      slot: "root",
+      attrs: (_, { api }) => ({ onClick: () => api.dismiss() }),
+    },
+    actionButton: {
+      slot: "root",
+      attrs: (_, { api }) => ({
+        onClick: (event: ReactMouseEvent<HTMLButtonElement>) => {
+          event.stopPropagation();
+          event.currentTarget.blur();
+          api.dismiss();
+        },
+      }),
+    },
+  }))();
 
 export interface UseSnackbarProps extends UseSnackbarStateProps {}
 
 export type UseSnackbarReturn = ReturnType<typeof useSnackbar>;
 
-export function useSnackbar(props: UseSnackbarProps) {
-  const { state, currentSnackbar, visible, queue, visibleDuration, events } =
-    useSnackbarState(props);
+export function useSnackbar({ pauseOnInteraction, strategy }: UseSnackbarProps) {
+  const options = useMemo(() => ({ pauseOnInteraction, strategy }), [pauseOnInteraction, strategy]);
+  const { api, state } = snackbarParts.useRoot(options);
+  const { phase, current, queue } = state;
+
+  // `advance` schedules what the new phase waits for and returns its cancel, so StrictMode's extra
+  // effect run and every later phase change cancel the previous timer.
+  useEffect(() => api.advance(), [api, phase, current]);
+
   const { overlapTracker, regionRef, regionStyle, safeOffset } = useSafeOffset();
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const partRoot = { api, state, options };
+    const region = snackbarParts.getPart("region", partRoot);
+    const rootPart = snackbarParts.getPart("root", partRoot);
+
+    return {
       refs: {
         regionRef,
       },
-      visible,
+      visible: rootPart.state.visible,
       queue,
-      currentSnackbar,
+      currentSnackbar: current,
       overlapTracker,
       safeOffset,
 
       create(options: CreateSnackbarOptions) {
-        events.push(options);
+        api.push(options);
       },
       dismiss() {
-        events.dismiss();
+        api.dismiss();
       },
 
       regionProps: elementProps({
-        tabIndex: -1,
-        "aria-live": "polite",
-        role: "region",
+        ...region.props,
         style: {
           ...regionStyle,
           "--snackbar-region-offset": `${safeOffset}px`,
-          pointerEvents: currentSnackbar ? undefined : "none",
+          pointerEvents: region.state.mounted ? undefined : "none",
           position: "fixed",
         } as React.CSSProperties,
       }),
 
       rootProps: elementProps({
-        "data-open": dataAttr(visible),
-        role: "status",
-        "aria-atomic": "true",
-        // Hide toasts that are animating out so VoiceOver doesn't announce them.
-        "aria-hidden": ariaAttr(state === "dismissing"),
-        tabIndex: 0,
+        ...rootPart.props,
         style: {
           position: "relative",
           pointerEvents: "auto",
-          "--snackbar-remove-delay": `${currentSnackbar?.removeDelay ?? 0}ms`,
-          "--snackbar-duration": `${visibleDuration}ms`,
+          "--snackbar-remove-delay": `${current?.removeDelay ?? 0}ms`,
+          "--snackbar-duration": `${rootPart.state.timeout}ms`,
         } as React.CSSProperties,
         onFocus(event) {
           // if :focus-visible not supported, do not pause on focus
@@ -220,48 +152,31 @@ export function useSnackbar(props: UseSnackbarProps) {
 
           // only pause if focus is visible (focused using keyboard) || action label has focus
           if (event.target.matches(":focus-visible")) {
-            events.pause();
+            api.pause();
           }
-        },
-        onBlur() {
-          events.resume();
-        },
-        onPointerEnter() {
-          events.pause();
-        },
-        onPointerLeave() {
-          events.resume();
         },
       }),
 
       closeButtonProps: buttonProps({
         type: "button",
-        onClick() {
-          events.dismiss();
-        },
+        ...snackbarParts.getPart("closeButton", partRoot).props,
       }),
 
       actionButtonProps: buttonProps({
         type: "button",
-        onClick(event) {
-          event.stopPropagation();
-          event.currentTarget.blur();
-          events.dismiss();
-        },
+        ...snackbarParts.getPart("actionButton", partRoot).props,
       }),
-    }),
-    [
-      visible,
-      queue,
-      currentSnackbar,
-      events,
-      visibleDuration,
-      state,
-      safeOffset,
-      regionStyle,
-      overlapTracker,
-      regionRef,
-      isFocusVisibleSupported,
-    ],
-  );
+    };
+  }, [
+    api,
+    state,
+    options,
+    queue,
+    current,
+    safeOffset,
+    regionStyle,
+    overlapTracker,
+    regionRef,
+    isFocusVisibleSupported,
+  ]);
 }

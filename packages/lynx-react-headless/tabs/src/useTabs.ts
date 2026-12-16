@@ -1,16 +1,15 @@
 import * as React from "@lynx-js/react";
 import type { MainThread, NodesRef } from "@lynx-js/types";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import { tabsContentValues } from "@seed-design/headless-core";
+import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import {
   areTabsTransitionsEnabled,
   getTabsOrderedItems,
   getTabsTriggerRects,
   type TabsLayoutRect,
 } from "./Tabs.utils.js";
+import { tabsParts } from "./tabsParts.js";
+
 function invokeSelectTab(pager: NodesRef | null, index: number, smooth: boolean) {
   "background only";
   if (!pager || index < 0) return;
@@ -72,15 +71,17 @@ export function useTabs({
   onValueChange,
   triggerGap = 0,
 }: UseTabsProps): UseTabsReturn {
-  const [value, setValueInternal] = useControllableState<string | undefined>({
+  const { instance, api, state } = tabsParts.useRoot({
     value: valueProp,
     defaultValue,
-    onChange(nextValue) {
-      "background only";
-      if (nextValue !== undefined) onValueChange?.(nextValue);
-    },
+    onValueChange,
   });
-  const valueStore = useValueStore(value);
+  const { value } = state;
+  const [valueStore] = React.useState<ValueStore<string | undefined>>(() => {
+    const store = { getSnapshot: () => instance.get().value, subscribe: instance.subscribe };
+    tabsParts.attachInstance(store, instance);
+    return store;
+  });
   const [items, setItems] = React.useState<{ value: string; disabled: boolean }[]>([]);
   const [contentValues, setContentValues] = React.useState<string[]>([]);
   const [indicatorValue, setIndicatorValue] = React.useState<string | undefined>();
@@ -94,9 +95,7 @@ export function useTabs({
 
   const pagerValuesRef = React.useRef<string[]>([]);
   const pagerValues = React.useMemo(() => {
-    const next = contentValues.filter(
-      (contentValue) => !items.find((item) => item.value === contentValue)?.disabled,
-    );
+    const next = tabsContentValues(contentValues, items);
     const prev = pagerValuesRef.current;
     if (
       prev.length === next.length &&
@@ -268,9 +267,9 @@ export function useTabs({
         invokeSelectTab(pagerRef.current, currentSelectedIndex, false);
         syncedPagerRef.current = { index: currentSelectedIndex, pagerValues: currentPagerValues };
       }
-      setValueInternal(nextValue);
+      api.setValue(nextValue);
     },
-    [setValueInternal],
+    [api],
   );
 
   const handlePagerWillChange = React.useCallback(
@@ -289,9 +288,9 @@ export function useTabs({
       if (nextValue === undefined) return;
       syncedPagerRef.current = { index: targetIndex, pagerValues };
       setIndicatorValue(undefined);
-      setValueInternal(nextValue);
+      api.setValue(nextValue);
     },
-    [pagerValues, setValueInternal],
+    [pagerValues, api],
   );
 
   // 페이지 목록이 바뀌면 이전 드래그 미리보기 값이 다른 페이지를 가리킬 수 있으므로 비운다.

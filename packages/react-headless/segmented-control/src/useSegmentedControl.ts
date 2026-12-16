@@ -2,12 +2,26 @@ import { useCallback, useId, useMemo, useState } from "react";
 
 import { dataAttr, elementProps, inputProps, visuallyHidden } from "@seed-design/dom-utils";
 import { segmentedControlPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useSupports } from "@seed-design/react-supports";
-import { usePrimitive } from "@seed-design/react-use-primitive";
 import * as dom from "./dom";
 import { useIsSSR } from "./useIsSSR";
 
 type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
+
+const segmentedControlParts = /*#__PURE__*/ (() =>
+  createReactParts(segmentedControlPrimitive, {
+    root: {
+      attrs: () => ({ role: "radiogroup" }),
+    },
+    item: {
+      attrs: ({ checked }) => ({ "data-checked": dataAttr(checked) }),
+    },
+    hiddenInput: {
+      slot: "item",
+      attrs: (_, { key }) => ({ type: "radio", value: key, style: visuallyHidden }),
+    },
+  }))();
 
 interface UseSegmentedControlStateProps {
   value?: string;
@@ -18,14 +32,16 @@ interface UseSegmentedControlStateProps {
 }
 
 function useSegmentedControlState(props: UseSegmentedControlStateProps & { disabled?: boolean }) {
-  const { state, api, instance } = usePrimitive(segmentedControlPrimitive, {
+  const root = segmentedControlParts.useRoot({
     value: props.value,
     defaultValue: props.defaultValue,
     onValueChange: props.onValueChange,
     disabled: props.disabled,
   });
 
-  const { value } = state;
+  const { api, instance } = root;
+
+  const { value } = root.state;
 
   const setValue = useCallback<SetStateFn<string | undefined>>(
     (next) => {
@@ -33,8 +49,6 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps & { disab
     },
     [api, instance],
   );
-
-  const { select } = api;
 
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
@@ -52,12 +66,12 @@ function useSegmentedControlState(props: UseSegmentedControlStateProps & { disab
   }, [value, rootEl]);
 
   return {
+    root,
     refs: {
       root: setRootEl,
     },
     value,
     setValue,
-    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -98,10 +112,10 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
   const id = useId();
 
   const {
+    root,
     refs,
     value,
     setValue,
-    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -120,8 +134,10 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
   const isSSR = useIsSSR();
 
+  const rootPart = segmentedControlParts.getPart("root", root);
+
   const stateProps = elementProps({
-    "data-disabled": dataAttr(disabled),
+    "data-disabled": dataAttr(rootPart.state.disabled),
     "data-ssr": dataAttr(isSSR),
   });
 
@@ -133,7 +149,7 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
     stateProps,
 
     rootProps: elementProps({
-      role: "radiogroup",
+      ...rootPart.props,
       ...stateProps,
       style: {
         "--segment-index": segmentIndex.toString(),
@@ -143,11 +159,13 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
 
     getItemProps(itemProps: UseSegmentedControlItemProps) {
       const { value: itemValue, disabled: itemDisabled, invalid: itemInvalid } = itemProps;
+      const partOptions = { key: itemValue };
+      const itemPart = segmentedControlParts.getPart("item", root, partOptions);
 
       const itemState = {
         invalid: !!itemInvalid,
         disabled: !!itemDisabled || disabled,
-        checked: value === itemValue,
+        checked: itemPart.state.checked,
         focused: focusedValue === itemValue,
         hovered: hoveredValue === itemValue,
         active: activeValue === itemValue,
@@ -157,7 +175,7 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
         "data-focus": dataAttr(itemState.focused),
         "data-focus-visible": dataAttr(itemState.focused && isFocusVisible),
         "data-disabled": dataAttr(itemState.disabled),
-        "data-checked": dataAttr(itemState.checked),
+        ...itemPart.props,
         "data-active": dataAttr(itemState.active),
         "data-hover": dataAttr(itemState.hovered),
         "data-invalid": dataAttr(itemState.invalid),
@@ -202,17 +220,14 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
         }),
 
         hiddenInputProps: inputProps({
-          type: "radio",
           name: name || id,
           form,
-
-          value: itemProps.value,
 
           onChange(event) {
             if (itemDisabled) return;
 
             if (event.target.checked) {
-              select(itemProps.value);
+              root.api.select(itemProps.value);
             }
 
             if (isFocusVisibleSupported) {
@@ -246,7 +261,7 @@ export function useSegmentedControl(props: UseSegmentedControlProps) {
           disabled: itemState.disabled,
           ...(isControlled && { checked: itemState.checked }),
           ...(!isControlled && { defaultChecked: itemState.checked }),
-          style: visuallyHidden,
+          ...segmentedControlParts.getPart("hiddenInput", root, partOptions).props,
         }),
       };
     },

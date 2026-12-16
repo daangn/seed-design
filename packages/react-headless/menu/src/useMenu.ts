@@ -16,8 +16,15 @@ import {
   type MiddlewareState,
   type Placement,
 } from "@floating-ui/react";
-import { getTransformOrigin } from "@seed-design/headless-core";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  getTransformOrigin,
+  listPositioning,
+  menuPrimitive,
+  type DismissDetails,
+  type DismissReason,
+  type MenuPrimitiveOptions,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
   buttonProps,
   dataAttr,
@@ -27,8 +34,6 @@ import {
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-
-const MIN_HEIGHT = 200;
 
 // flip/size/shift derive collisions from numeric padding, so the safe-area insets
 // have to reach floating-ui as numbers — a CSS env() value alone can't. The first
@@ -54,6 +59,48 @@ type MenuChangeDetails = {
     reason?: R;
   } & MenuReasonToDetailMap[R];
 }[keyof MenuReasonToDetailMap];
+
+type MenuOpenChangeReason = keyof MenuReasonToDetailMap;
+
+const coreReasons = {
+  trigger: "trigger",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  cascadeDismiss: "cascade",
+  itemClick: "item-select",
+} as const satisfies Record<MenuOpenChangeReason, DismissReason>;
+
+type MenuCoreReason = (typeof coreReasons)[MenuOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  cascade: "cascadeDismiss",
+  "item-select": "itemClick",
+} as const satisfies Record<MenuCoreReason, MenuOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: MenuChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails): MenuChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: reason && publicReasons[reason], ...rest } as MenuChangeDetails;
+}
+
+const menuParts = /*#__PURE__*/ (() =>
+  createReactParts(menuPrimitive, {
+    trigger: {
+      attrs: ({ open }) => ({
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "data-open": dataAttr(open),
+      }),
+    },
+  }))();
 
 interface UseMenuStateProps {
   open?: boolean;
@@ -125,15 +172,26 @@ export type UseMenuReturn = ReturnType<typeof useMenu>;
 /** @internal */
 export type GetItemPropsReturn = ReturnType<UseMenuReturn["getItemProps"]>;
 
-function useMenuState(props: UseMenuStateProps) {
-  const [open = false, setOpenState] = useControllableState<
-    boolean,
-    Parameters<NonNullable<UseMenuStateProps["onOpenChange"]>>[1]
-  >({
-    prop: props.open,
-    defaultProp: props.defaultOpen ?? false,
-    onChange: props.onOpenChange,
-  });
+export function useMenu(props: UseMenuProps) {
+  const { onOpenChange } = props;
+
+  const primitiveOptions: MenuPrimitiveOptions = {
+    open: props.open,
+    defaultOpen: props.defaultOpen,
+    disabled: props.disabled,
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
+  };
+
+  const root = menuParts.useRoot(primitiveOptions);
+  const { api } = root;
+  const trigger = menuParts.getPart("trigger", root);
+  const { open, disabled } = trigger.state;
+  const { disabled: rootItemDisabled } = menuParts.getPart("item", root).state;
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -141,23 +199,7 @@ function useMenuState(props: UseMenuStateProps) {
   const labelsRef = useRef<(string | null)[]>([]);
   const triggerRef = useRef<Element | null>(null);
 
-  return {
-    open,
-    setOpenState,
-    activeIndex,
-    setActiveIndex,
-    elementsRef,
-    labelsRef,
-    triggerRef,
-  };
-}
-
-export function useMenu(props: UseMenuProps) {
-  const { open, setOpenState, activeIndex, setActiveIndex, elementsRef, labelsRef, triggerRef } =
-    useMenuState(props);
-
   const {
-    disabled = false,
     placement = "bottom",
     gutter = 8,
     overflowPadding = 8,
@@ -182,12 +224,12 @@ export function useMenu(props: UseMenuProps) {
     };
   };
 
+  // The single write path for open state; the primitive rejects opening while `disabled`.
   const setOpen = useCallback(
     (nextOpen: boolean, details?: MenuChangeDetails) => {
-      if (disabled && nextOpen) return;
-      setOpenState(nextOpen, details);
+      api.setOpen(nextOpen, details && toCoreDetails(details));
     },
-    [disabled, setOpenState],
+    [api],
   );
 
   const focusOutTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -218,6 +260,26 @@ export function useMenu(props: UseMenuProps) {
     [setOpen],
   );
 
+  const menuSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-menu-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        if (matchReferenceWidth) {
+          elements.floating.style.setProperty(
+            "--seed-menu-reference-width",
+            `${rects.reference.width}px`,
+          );
+        }
+      },
+    }),
+    [overflowPadding, matchReferenceWidth],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -231,33 +293,23 @@ export function useMenu(props: UseMenuProps) {
     // 바뀐 값으로 middleware가 교체돼요.
     middleware: [
       offset(gutter),
-      size(
-        (state) => ({
-          padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-menu-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-
-            if (matchReferenceWidth) {
-              elements.floating.style.setProperty(
-                "--seed-menu-reference-width",
-                `${rects.reference.width}px`,
-              );
-            }
-          },
-        }),
-        [overflowPadding, matchReferenceWidth],
-      ),
+      listPositioning.size.order === "beforeFlip" && menuSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
+      shift(
+        (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
+          padding: collisionPadding(state),
+        }),
+        [overflowPadding],
+      ),
+      listPositioning.size.order === "afterShift" && menuSize,
     ],
   });
 
@@ -356,9 +408,7 @@ export function useMenu(props: UseMenuProps) {
     }),
 
     triggerProps: buttonProps({
-      "aria-haspopup": "menu",
-      "aria-expanded": open,
-      "data-open": dataAttr(open),
+      ...(trigger.props as Parameters<typeof buttonProps>[0]),
       ...triggerInteractions.getReferenceProps(),
     }),
 
@@ -380,17 +430,18 @@ export function useMenu(props: UseMenuProps) {
 
     getItemProps: (itemProps: UseMenuItemProps, index: number) => {
       const isActive = activeIndex === index;
+      const isDisabled = rootItemDisabled || !!itemProps.disabled;
 
       const itemStateProps = elementProps({
         // implement when submenu is needed
         // "data-highlighted": dataAttr(isActive),
-        "data-disabled": dataAttr(itemProps.disabled),
+        "data-disabled": dataAttr(isDisabled),
       });
 
       return {
         // implement when submenu is needed
         // isHighlighted: isActive,
-        isDisabled: itemProps.disabled,
+        isDisabled,
 
         stateProps: itemStateProps,
 
@@ -398,13 +449,13 @@ export function useMenu(props: UseMenuProps) {
           ...itemStateProps,
           ...triggerInteractions.getItemProps({
             onClick(event) {
-              if (itemProps.disabled) return;
+              if (isDisabled) return;
               if (event.defaultPrevented) return;
               itemProps.onClick?.(event);
               setOpen(false, { reason: "itemClick", event: event.nativeEvent });
             },
             onKeyDown(event) {
-              if (itemProps.disabled) return;
+              if (isDisabled) return;
 
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
@@ -417,7 +468,7 @@ export function useMenu(props: UseMenuProps) {
           }),
           role: "menuitem",
           tabIndex: isActive ? 0 : -1,
-          "aria-disabled": itemProps.disabled ? "true" : undefined,
+          "aria-disabled": isDisabled ? "true" : undefined,
         }),
       };
     },

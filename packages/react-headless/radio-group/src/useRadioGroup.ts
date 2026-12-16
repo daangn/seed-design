@@ -8,11 +8,43 @@ import {
   visuallyHidden,
 } from "@seed-design/dom-utils";
 import { useFieldset } from "@seed-design/react-fieldset";
-import { radioGroupPrimitive } from "@seed-design/headless-core";
+import { radioGroupPrimitive, type RadioGroupRootSlotState } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useSupports } from "@seed-design/react-supports";
-import { usePrimitive } from "@seed-design/react-use-primitive";
 
 type SetStateFn<T> = Dispatch<SetStateAction<T>>;
+
+const rootStateAttrs = ({ disabled, invalid }: RadioGroupRootSlotState) => ({
+  "data-disabled": dataAttr(disabled),
+  "data-invalid": dataAttr(invalid),
+});
+
+const radioGroupParts = /*#__PURE__*/ (() =>
+  createReactParts(radioGroupPrimitive, {
+    root: {
+      attrs: (state) => ({
+        ...rootStateAttrs(state),
+
+        // fieldset.rootProps gives role="group"
+        // see: https://w3c.github.io/aria/#radiogroup
+        role: "radiogroup",
+
+        "aria-invalid": ariaAttr(state.invalid),
+        "aria-disabled": ariaAttr(state.disabled),
+      }),
+    },
+    item: {
+      attrs: ({ checked }) => ({ "data-checked": dataAttr(checked) }),
+    },
+    control: {
+      slot: "item",
+      attrs: () => ({ "aria-hidden": true }),
+    },
+    hiddenInput: {
+      slot: "item",
+      attrs: (_, { key }) => ({ type: "radio", value: key, style: visuallyHidden }),
+    },
+  }))();
 
 interface UseRadioGroupStateProps {
   value?: string;
@@ -22,16 +54,21 @@ interface UseRadioGroupStateProps {
   onValueChange?: (value: string) => void;
 }
 
-function useRadioGroupState(props: UseRadioGroupStateProps & { disabled?: boolean }) {
-  const { state, api, instance } = usePrimitive(radioGroupPrimitive, {
+function useRadioGroupState(
+  props: UseRadioGroupStateProps & { disabled?: boolean; invalid?: boolean },
+) {
+  const root = radioGroupParts.useRoot({
     value: props.value,
     defaultValue: props.defaultValue,
     onValueChange: props.onValueChange,
     disabled: props.disabled,
+    invalid: props.invalid,
   });
 
+  const { api, instance } = root;
+
   // The public type stays `string` even before any value is selected.
-  const value = state.value as string;
+  const value = root.state.value as string;
 
   const setValue = useCallback<SetStateFn<string>>(
     (next) => {
@@ -40,16 +77,15 @@ function useRadioGroupState(props: UseRadioGroupStateProps & { disabled?: boolea
     [api, instance],
   );
 
-  const { select } = api;
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const [activeValue, setActiveValue] = useState<string | null>(null);
   const [focusedValue, setFocusedValue] = useState<string | null>(null);
   const [isFocusVisible, setIsFocusVisible] = useState(false);
 
   return {
+    root,
     value,
     setValue,
-    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -99,15 +135,10 @@ export function useRadioGroup(props: UseRadioGroupProps) {
 
   const fieldset = useFieldset();
 
-  const stateProps = elementProps({
-    "data-disabled": dataAttr(disabled),
-    "data-invalid": dataAttr(invalid),
-  });
-
   const {
+    root,
     value,
     setValue,
-    select,
     hoveredValue,
     setHoveredValue,
     activeValue,
@@ -116,7 +147,10 @@ export function useRadioGroup(props: UseRadioGroupProps) {
     setFocusedValue,
     isFocusVisible,
     setIsFocusVisible,
-  } = useRadioGroupState({ ...props, disabled });
+  } = useRadioGroupState({ ...props, disabled, invalid });
+
+  const rootPart = radioGroupParts.getPart("root", root);
+  const stateProps = elementProps(rootStateAttrs(rootPart.state));
 
   const isControlled = props.value !== undefined;
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
@@ -133,14 +167,7 @@ export function useRadioGroup(props: UseRadioGroupProps) {
 
     rootProps: elementProps({
       ...fieldset.rootProps,
-      ...stateProps,
-
-      // fieldset.rootProps gives role="group"
-      // see: https://w3c.github.io/aria/#radiogroup
-      role: "radiogroup",
-
-      "aria-invalid": ariaAttr(invalid),
-      "aria-disabled": ariaAttr(disabled),
+      ...rootPart.props,
     }),
 
     labelProps: elementProps({
@@ -160,10 +187,12 @@ export function useRadioGroup(props: UseRadioGroupProps) {
 
     getItemProps(itemProps: RadioItemProps) {
       const { value: itemValue, disabled: itemDisabled } = itemProps;
+      const partOptions = { key: itemValue };
+      const itemPart = radioGroupParts.getPart("item", root, partOptions);
 
       const itemState = {
-        disabled: !!itemDisabled || disabled,
-        checked: value === itemValue,
+        disabled: !!itemDisabled || rootPart.state.disabled,
+        checked: itemPart.state.checked,
         focused: focusedValue === itemValue,
         hovered: hoveredValue === itemValue,
         active: activeValue === itemValue,
@@ -173,7 +202,7 @@ export function useRadioGroup(props: UseRadioGroupProps) {
         "data-focus": dataAttr(itemState.focused),
         "data-focus-visible": dataAttr(itemState.focused && isFocusVisible),
         "data-disabled": dataAttr(itemState.disabled),
-        "data-checked": dataAttr(itemState.checked),
+        ...itemPart.props,
         "data-active": dataAttr(itemState.active),
         "data-hover": dataAttr(itemState.hovered),
       });
@@ -215,20 +244,18 @@ export function useRadioGroup(props: UseRadioGroupProps) {
         }),
 
         controlProps: elementProps({
-          "aria-hidden": true,
+          ...radioGroupParts.getPart("control", root, partOptions).props,
           ...itemStateProps,
         }),
 
         hiddenInputProps: inputProps({
-          type: "radio",
           name: name || fieldset.id,
           form: form,
-          value: itemProps.value,
           onChange(event) {
             if (itemDisabled) return;
 
             if (event.target.checked) {
-              select(itemProps.value);
+              root.api.select(itemProps.value);
             }
 
             if (isFocusVisibleSupported) {
@@ -262,7 +289,7 @@ export function useRadioGroup(props: UseRadioGroupProps) {
           disabled: itemState.disabled,
           defaultChecked: isControlled ? undefined : itemState.checked,
           checked: isControlled ? itemState.checked : undefined,
-          style: visuallyHidden,
+          ...radioGroupParts.getPart("hiddenInput", root, partOptions).props,
         }),
       };
     },

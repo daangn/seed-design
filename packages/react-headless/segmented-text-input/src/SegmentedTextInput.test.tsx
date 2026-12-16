@@ -176,7 +176,7 @@ describe("SegmentedTextInput", () => {
     const { getByLabelText } = setUp(<CardNumber defaultValue={["1234", "5678", "", ""]} />);
     const first = getByLabelText("1") as HTMLInputElement;
 
-    first.focus();
+    act(() => first.focus());
     first.setSelectionRange(0, 2);
 
     first.dispatchEvent(

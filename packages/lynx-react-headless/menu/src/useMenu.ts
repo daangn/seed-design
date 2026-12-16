@@ -13,7 +13,7 @@ import type {
   Rect,
   SafeAreaProbeNodes,
 } from "@seed-design/lynx-react-floating";
-import { menuParts } from "./menuParts.js";
+import { menuParts, toCoreDetails, toPublicDetails } from "./menuParts.js";
 
 function isSameRect(previous: Rect | null, next: Rect | null): boolean {
   return (
@@ -137,9 +137,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     open: openProp,
     defaultOpen,
     onOpenChange:
-      onOpenChange &&
-      // Every caller passes Lynx details, so the core details always carry `event`.
-      ((nextOpen, details) => onOpenChange(nextOpen, details as MenuOpenChangeDetails)),
+      onOpenChange && ((nextOpen, details) => onOpenChange(nextOpen, toPublicDetails(details))),
     disabled,
   });
 
@@ -170,7 +168,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
   const setOpen = useCallback(
     (nextOpen: boolean, details: MenuOpenChangeDetails) => {
       "background only";
-      api.setOpen(nextOpen, details);
+      api.setOpen(nextOpen, toCoreDetails(details));
     },
     [api],
   );

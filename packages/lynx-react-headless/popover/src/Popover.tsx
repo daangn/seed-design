@@ -13,8 +13,8 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
-import { createMeasureSession, normalizePositioning } from "@seed-design/headless-core";
-import { scheduleFrame } from "@seed-design/lynx-react-create-parts";
+import { normalizePositioning } from "@seed-design/headless-core";
+import { createMeasureSession, scheduleFrame } from "@seed-design/lynx-react-create-parts";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { usePopover, type UsePopoverProps } from "./usePopover.js";
@@ -269,7 +269,7 @@ export const PopoverPositioner = React.forwardRef<unknown, PopoverPositionerProp
       );
 
       if (tappedInside) return;
-      popover.api.setOpen(false, { reason: "interactOutside" });
+      popover.api.setOpen(false, { reason: "outside-press" });
     },
     [api.closeOnInteractOutside, api.open, globalBindtap, popover, positionStore],
   );
@@ -407,6 +407,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     overflowPadding,
     arrowPadding,
     flip,
+    slide,
     setPosition,
     resetPosition,
   } = api;
@@ -503,6 +504,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
       const width = widthConstraint ?? intrinsicWidthRef.current ?? intrinsicSize.width;
       const arrow = arrowRef.current;
 
+      const rules = normalizePositioning({ flip, slide });
+
       const nextPosition = await computePosition({
         reference,
         boundary,
@@ -511,11 +514,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         placement,
         gutter,
         overflowPadding,
-        flip: normalizePositioning({ flip }).flip,
-        shift: {
-          crossAxis: placement.startsWith("top") || placement.startsWith("bottom"),
-          limit: true,
-        },
+        flip: rules.flip,
+        shift: rules.shift,
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
       if (!isCurrent()) return true;
@@ -541,6 +541,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     arrowPadding,
     arrowRef,
     flip,
+    slide,
     gutter,
     intrinsicSize,
     layerRef,

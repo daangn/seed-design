@@ -73,7 +73,7 @@ const switchParts = createLynxParts(switchPrimitive, {
       },
       disabled: (state) => state.disabled,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-role-description": "switch",
       "accessibility-traits": state.disabled ? "disabled" : undefined,

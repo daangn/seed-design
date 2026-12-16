@@ -16,7 +16,7 @@ import type {
   SafeAreaProbeNodes,
 } from "@seed-design/lynx-react-floating";
 import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
-import { selectParts } from "./selectParts.js";
+import { selectParts, toCoreDetails, toPublicDetails } from "./selectParts.js";
 
 function isSameRect(previous: Rect | null, next: Rect | null): boolean {
   return (
@@ -217,9 +217,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
     open: openProp,
     defaultOpen,
     onOpenChange:
-      onOpenChange &&
-      // Every caller passes Lynx details, so the core details always carry `event`.
-      ((nextOpen, details) => onOpenChange(nextOpen, details as SelectOpenChangeDetails)),
+      onOpenChange && ((nextOpen, details) => onOpenChange(nextOpen, toPublicDetails(details))),
     disabled,
     readOnly,
   });
@@ -287,7 +285,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
   const setOpen = useCallback(
     (nextOpen: boolean, details: SelectOpenChangeDetails) => {
       "background only";
-      api.setOpen(nextOpen, details);
+      api.setOpen(nextOpen, toCoreDetails(details));
     },
     [api],
   );
@@ -341,8 +339,7 @@ export function useSelect(props: UseSelectProps = {}): UseSelectReturn {
   const selectValue = useCallback(
     (itemValue: string, event: BaseEvent) => {
       "background only";
-      const details: SelectOpenChangeDetails = { reason: "itemSelect", event };
-      api.select(itemValue, details);
+      api.select(itemValue, toCoreDetails({ reason: "itemSelect", event }));
     },
     [api],
   );

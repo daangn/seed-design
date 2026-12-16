@@ -15,7 +15,6 @@ import {
   compareDates,
   datePickerPrimitive,
   dateKey,
-  getDatePickerCellState,
   getDaysInMonth,
   getInitialSelectedDate,
   getMonthWeekCount,
@@ -31,10 +30,11 @@ import {
   startOfMonth,
   validateValue,
   validateYearRange,
+  type DatePickerCellSlotState,
   type DatePickerPrimitiveOptions,
   type DatePickerWeekStartsOn,
 } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createReactParts } from "@seed-design/react-create-parts";
 import * as React from "react";
 import {
   CONTINUOUS_MONTH_GAP,
@@ -97,6 +97,44 @@ interface MonthDescriptor {
   height: number;
   weekCount: number;
 }
+
+const cellStateAttrs = (state: DatePickerCellSlotState) => ({
+  "data-today": dataAttr(state.isToday),
+  "data-selected": dataAttr(state.isSelected),
+  "data-range-start": dataAttr(state.isRangeStart),
+  "data-range-end": dataAttr(state.isRangeEnd),
+  "data-in-range": dataAttr(state.isInRange),
+  "data-range-complete": dataAttr(state.isRangeComplete),
+  "data-unavailable": dataAttr(state.isUnavailable),
+  "data-range-start-readonly": dataAttr(state.isRangeStartReadOnly),
+  "data-disabled": dataAttr(state.disabled),
+  "data-readonly": dataAttr(state.readOnly),
+});
+
+const datePickerParts = /*#__PURE__*/ (() =>
+  createReactParts(datePickerPrimitive, {
+    header: {},
+    cell: {
+      attrs: (state) => ({
+        role: "gridcell",
+        "aria-selected": ariaAttr(state.isSelected),
+        ...cellStateAttrs(state),
+      }),
+    },
+    dateButton: {
+      slot: "cell",
+      attrs: (state, { key }) => ({
+        type: "button",
+        disabled: state.disabled,
+        "aria-current": state.isToday ? "date" : undefined,
+        "aria-disabled": ariaAttr(
+          state.isUnavailable || state.disabled || state.isRangeStartReadOnly,
+        ),
+        "data-date-picker-date": key,
+        ...cellStateAttrs(state),
+      }),
+    },
+  }))();
 
 type MonthDescriptorBase = Pick<MonthDescriptor, "date" | "key" | "weekCount">;
 
@@ -310,27 +348,55 @@ export function useDatePicker(props: UseDatePickerProps) {
   const readOnly = props.readOnly ?? false;
   const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
 
-  const primitiveOptions: DatePickerPrimitiveOptions = {
-    selectionMode,
-    value: props.value,
-    defaultValue: props.defaultValue,
-    onValueChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
-    viewDate: normalizedViewProp,
-    defaultViewDate: props.defaultViewDate,
-    onViewDateChange: props.onViewDateChange,
-    visibleRange,
-    weekStartsOn,
-    yearRange,
-    monthRange,
-    constraints,
-    today,
-    disabled,
-    readOnly,
-    rangeStartReadOnly,
-  };
+  const primitiveOptions = React.useMemo(
+    (): DatePickerPrimitiveOptions => ({
+      selectionMode,
+      value: props.value,
+      defaultValue: props.defaultValue,
+      onValueChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
+      viewDate: normalizedViewProp,
+      defaultViewDate: props.defaultViewDate,
+      onViewDateChange: props.onViewDateChange,
+      visibleRange,
+      weekStartsOn,
+      yearRange,
+      monthRange,
+      constraints,
+      today,
+      disabled,
+      readOnly,
+      rangeStartReadOnly,
+    }),
+    [
+      selectionMode,
+      props.value,
+      props.defaultValue,
+      props.onValueChange,
+      normalizedViewProp,
+      props.defaultViewDate,
+      props.onViewDateChange,
+      visibleRange,
+      weekStartsOn,
+      yearRange,
+      monthRange,
+      constraints,
+      today,
+      disabled,
+      readOnly,
+      rangeStartReadOnly,
+    ],
+  );
 
-  const { state, api } = usePrimitive(datePickerPrimitive, primitiveOptions);
-  const { wheelOpen: isWheelOpen, wheelDate } = state;
+  const root = datePickerParts.useRoot(primitiveOptions);
+  const { state, api } = root;
+
+  const cellRoot = React.useMemo(
+    () => ({ api, state, options: primitiveOptions }),
+    [api, state, primitiveOptions],
+  );
+
+  const header = datePickerParts.getPart("header", root).state;
+  const isWheelOpen = header.wheelOpen;
   const value = resolveDatePickerValue(state, primitiveOptions);
 
   // An uncontrolled stored value may follow the previous visibleRange or weekStartsOn, so the grid,
@@ -490,64 +556,32 @@ export function useDatePicker(props: UseDatePickerProps) {
 
   const getDateCell = React.useCallback(
     (date: DatePickerDate): DatePickerCell => {
-      const {
-        isSelected,
-        isRangeStart,
-        isRangeEnd,
-        isInRange,
-        isRangeComplete,
-        isUnavailable: unavailable,
-        isRangeStartReadOnly,
-        isToday: todayState,
-      } = getDatePickerCellState(
-        { value },
-        { selectionMode, rangeStartReadOnly, monthRange, constraints, today, disabled, readOnly },
-        date,
-      );
-
-      const selectionState = { isSelected, isRangeStart, isRangeEnd, isInRange };
-      const focused = isSameDate(focusedDate, date);
       const key = dateKey(date);
-
-      const stateProps = {
-        "data-today": dataAttr(todayState),
-        "data-selected": dataAttr(isSelected),
-        "data-range-start": dataAttr(isRangeStart),
-        "data-range-end": dataAttr(isRangeEnd),
-        "data-in-range": dataAttr(isInRange),
-        "data-range-complete": dataAttr(isRangeComplete),
-        "data-unavailable": dataAttr(unavailable),
-        "data-range-start-readonly": dataAttr(isRangeStartReadOnly),
-        "data-focused": dataAttr(focused),
-        "data-disabled": dataAttr(disabled),
-        "data-readonly": dataAttr(readOnly),
-      };
+      const cell = datePickerParts.getPart("cell", cellRoot, { key });
+      const dateButton = datePickerParts.getPart("dateButton", cellRoot, { key });
+      const { isSelected, isRangeStart, isRangeEnd, isInRange, isRangeStartReadOnly } = cell.state;
+      const focused = isSameDate(focusedDate, date);
 
       return {
         date,
         key,
         formattedDay: dayFormatter.format(date.day),
-        isToday: todayState,
-        ...selectionState,
-        isUnavailable: unavailable,
+        isToday: cell.state.isToday,
+        isSelected,
+        isRangeStart,
+        isRangeEnd,
+        isInRange,
+        isUnavailable: cell.state.isUnavailable,
         isRangeStartReadOnly,
         isFocused: focused,
-        cellProps: elementProps({
-          role: "gridcell",
-          "aria-selected": ariaAttr(isSelected),
-          ...stateProps,
-        }),
+        cellProps: elementProps({ ...cell.props, "data-focused": dataAttr(focused) }),
         buttonProps: buttonProps({
-          type: "button",
+          ...dateButton.props,
           tabIndex: disabled ? -1 : focused ? 0 : -1,
-          disabled,
           "aria-label": isRangeStartReadOnly
             ? `${formatFullDate(date)}, ${ariaLabels.readOnlyRangeStart}`
             : formatFullDate(date),
-          "aria-current": todayState ? "date" : undefined,
-          "aria-disabled": ariaAttr(unavailable || disabled || isRangeStartReadOnly),
-          "data-date-picker-date": key,
-          ...stateProps,
+          "data-focused": dataAttr(focused),
           onClick(event) {
             if (event.defaultPrevented) return;
             setFocusedDate(date);
@@ -612,7 +646,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     },
     [
       api,
-      constraints,
+      cellRoot,
       dayFormatter,
       disabled,
       focusedDate,
@@ -620,13 +654,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       isRtl,
       ariaLabels.readOnlyRangeStart,
       moveFocus,
-      monthRange,
       weekStartsOn,
-      readOnly,
-      rangeStartReadOnly,
-      selectionMode,
-      today,
-      value,
       visibleRange,
       visibleWeekCount,
     ],
@@ -665,8 +693,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     return months;
   }, [createMonth, viewDate, visibleRange, visibleWeekCount]);
 
-  const { displayYear, displayMonth, canMovePrevious, canMoveNext } =
-    datePickerPrimitive.definition.slots.header(state, primitiveOptions);
+  const { displayYear, displayMonth, canMovePrevious, canMoveNext } = header;
 
   const displayMonthDate = React.useMemo(
     () => ({ year: displayYear, month: displayMonth, day: 1 }),
@@ -1024,8 +1051,8 @@ export function useDatePicker(props: UseDatePickerProps) {
     wheel: {
       yearOptions,
       monthOptions,
-      yearValue: String(wheelDate.year),
-      monthValue: String(wheelDate.month),
+      yearValue: String(header.wheelYear),
+      monthValue: String(header.wheelMonth),
       onYearValueChange: changeWheelYear,
       onMonthValueChange: changeWheelMonth,
     },

@@ -9,6 +9,7 @@ import {
 import { buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
 import {
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   useCallback,
   useEffect,
   useId,
@@ -23,9 +24,11 @@ import {
 import {
   getTransformOrigin,
   popoverPrimitive,
+  type DismissDetails,
+  type DismissReason,
   type PopoverPrimitiveOptions,
 } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { getDescriptionId, getTitleId } from "./dom";
 
 interface PopoverReasonToDetailMap {
@@ -45,6 +48,39 @@ type PopoverChangeDetails = {
   } & PopoverReasonToDetailMap[R];
 }[keyof PopoverReasonToDetailMap];
 
+type PopoverOpenChangeReason = keyof PopoverReasonToDetailMap;
+
+const coreReasons = {
+  trigger: "trigger",
+  closeButton: "close-button",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  focusOut: "focus-out",
+  cascadeDismiss: "cascade",
+} as const satisfies Record<PopoverOpenChangeReason, DismissReason>;
+
+type PopoverCoreReason = (typeof coreReasons)[PopoverOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "close-button": "closeButton",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  "focus-out": "focusOut",
+  cascade: "cascadeDismiss",
+} as const satisfies Record<PopoverCoreReason, PopoverOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: PopoverChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails): PopoverChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: reason && publicReasons[reason], ...rest } as PopoverChangeDetails;
+}
+
 function getFloatingChangeDetails(
   event: Event | undefined,
   reason: OpenChangeReason | undefined,
@@ -58,6 +94,23 @@ function getFloatingChangeDetails(
 
   return { reason: "trigger", event };
 }
+
+const popoverParts = /*#__PURE__*/ (() =>
+  createReactParts(popoverPrimitive, {
+    trigger: {
+      attrs: ({ open }) => ({ "aria-haspopup": "dialog", "aria-expanded": open }),
+    },
+    closeButton: {
+      slot: "content",
+      attrs: (_, { api }) => ({
+        onClick: (e: ReactMouseEvent) => {
+          if (e.defaultPrevented) return;
+
+          api.setOpen(false, toCoreDetails({ reason: "closeButton", event: e.nativeEvent }));
+        },
+      }),
+    },
+  }))();
 
 export interface UsePopoverProps extends UsePositionedFloatingProps<PopoverChangeDetails> {
   /**
@@ -101,23 +154,25 @@ export function usePopover({
   const primitiveOptions: PopoverPrimitiveOptions = {
     open: openProp,
     defaultOpen,
-    // The primitive forwards `details` untouched, so web callers still receive the event.
-    onOpenChange: onOpenChange as PopoverPrimitiveOptions["onOpenChange"],
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
     closeOnInteractOutside: closeOnInteractOutsideProp,
   };
 
-  const { state, api } = usePrimitive(popoverPrimitive, primitiveOptions);
+  const root = popoverParts.useRoot(primitiveOptions);
+  const { api, state } = root;
 
-  const { open, closeOnInteractOutside } = popoverPrimitive.definition.slots.content(
-    state,
-    primitiveOptions,
-  );
+  const { open, closeOnInteractOutside } = popoverParts.getPart("content", root).state;
 
   // The single write path for open state: floating-ui interactions, the close button, and the
   // layer-stack callbacks in Popover.tsx all pass through the primitive's dismiss guard.
   const setOpen = useCallback(
     (nextOpen: boolean, details?: PopoverChangeDetails) => {
-      api.setOpen(nextOpen, details);
+      api.setOpen(nextOpen, details && toCoreDetails(details));
     },
     [api],
   );
@@ -188,8 +243,15 @@ export function usePopover({
     [side, alignment, isPositioned, status],
   );
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    // Slots read only `closeOnInteractOutside` from the options, whose object changes every render.
+    const partRoot = {
+      api,
+      state,
+      options: { closeOnInteractOutside: closeOnInteractOutsideProp },
+    };
+
+    return {
       open,
       setOpen,
       // Handed back rather than consumed here: the outside-press listener lives on the
@@ -214,8 +276,7 @@ export function usePopover({
       stateProps,
       anchorProps: elementProps({ ...anchorInteractions.getReferenceProps(), ...stateProps }),
       triggerProps: elementProps({
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
+        ...popoverParts.getPart("trigger", partRoot).props,
         ...triggerInteractions.getReferenceProps(),
         ...stateProps,
       }),
@@ -248,34 +309,32 @@ export function usePopover({
       }),
       closeButtonProps: buttonProps({
         ...stateProps,
-        onClick: (e) => {
-          if (e.defaultPrevented) return;
-
-          setOpen(false, { reason: "closeButton", event: e.nativeEvent });
-        },
+        ...popoverParts.getPart("closeButton", partRoot).props,
       }),
-    }),
-    [
-      open,
-      setOpen,
-      closeOnInteractOutside,
-      autoFocus,
-      lazyMount,
-      unmountOnExit,
-      context,
-      floatingContext,
-      id,
-      isTitleRendered,
-      isDescriptionRendered,
-      titleRef,
-      descriptionRef,
-      refs,
-      stateProps,
-      triggerInteractions,
-      anchorInteractions,
-      floatingStyles,
-      arrowStyles,
-      rects,
-    ],
-  );
+    };
+  }, [
+    api,
+    state,
+    closeOnInteractOutsideProp,
+    open,
+    setOpen,
+    closeOnInteractOutside,
+    autoFocus,
+    lazyMount,
+    unmountOnExit,
+    context,
+    floatingContext,
+    id,
+    isTitleRendered,
+    isDescriptionRendered,
+    titleRef,
+    descriptionRef,
+    refs,
+    stateProps,
+    triggerInteractions,
+    anchorInteractions,
+    floatingStyles,
+    arrowStyles,
+    rects,
+  ]);
 }

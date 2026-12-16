@@ -12,7 +12,11 @@ import {
   type UsePositionedFloatingProps,
 } from "@seed-design/react-floating";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
+import { tooltipPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useMemo } from "react";
+
+const tooltipParts = /*#__PURE__*/ (() => createReactParts(tooltipPrimitive, {}))();
 
 /** Default open delay (ms), shared with `TooltipDelayGroup`. */
 export const DEFAULT_OPEN_DELAY = 200;
@@ -40,13 +44,19 @@ export interface UseTooltipProps extends UsePositionedFloatingProps {
 export type UseTooltipReturn = ReturnType<typeof useTooltip>;
 
 export function useTooltip({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   openDelay,
   closeDelay,
   keepOpenOnContentHover,
-  ...props
+  ...positioning
 }: UseTooltipProps = {}) {
-  const { open, refs, isPositioned, side, alignment, context, floatingStyles, arrowStyles, rects } =
-    usePositionedFloating(props);
+  const root = tooltipParts.useRoot({ open: openProp, defaultOpen, onOpenChange });
+  const { open } = tooltipParts.getPart("content", root).state;
+
+  const { refs, isPositioned, side, alignment, context, floatingStyles, arrowStyles, rects } =
+    usePositionedFloating({ ...positioning, open, onOpenChange: root.api.setOpen });
 
   const role = useRole(context, { role: "tooltip" });
   const group = useNextDelayGroup(context);

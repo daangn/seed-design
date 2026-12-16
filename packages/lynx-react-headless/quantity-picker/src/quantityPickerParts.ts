@@ -2,14 +2,11 @@ import {
   quantityPickerPrimitive,
   type QuantityPickerButtonSlotState,
 } from "@seed-design/headless-core";
-import { createLynxParts } from "@seed-design/lynx-react-create-parts";
-import type { IntrinsicElements } from "@lynx-js/types";
-
-type ViewProps = IntrinsicElements["view"];
+import { createLynxParts, type LynxPartAttrs } from "@seed-design/lynx-react-create-parts";
 
 // Internal module; not exported from the package entry point.
 
-const buttonNative = (state: QuantityPickerButtonSlotState): Partial<ViewProps> => ({
+const buttonAttrs = (state: QuantityPickerButtonSlotState): LynxPartAttrs => ({
   "accessibility-element": true,
   "accessibility-role-description": "button",
   "accessibility-traits": state.disabled || state.loading ? "disabled" : "button",
@@ -27,7 +24,7 @@ export const quantityPickerParts = createLynxParts(quantityPickerPrimitive, {
       },
       disabled: blocked,
     },
-    native: buttonNative,
+    attrs: buttonAttrs,
   },
   increment: {
     press: {
@@ -36,6 +33,6 @@ export const quantityPickerParts = createLynxParts(quantityPickerPrimitive, {
       },
       disabled: blocked,
     },
-    native: buttonNative,
+    attrs: buttonAttrs,
   },
 });

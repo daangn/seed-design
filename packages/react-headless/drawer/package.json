@@ -39,7 +39,7 @@
     "@seed-design/react-presence": "^1.0.1",
     "@seed-design/react-prevent-scroll": "^1.0.1",
     "@seed-design/react-primitive": "^2.0.2",
-    "@seed-design/react-use-primitive": "0.0.1",
+    "@seed-design/react-create-parts": "0.0.0",
     "aria-hidden": "^1.2.6"
   },
   "devDependencies": {

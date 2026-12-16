@@ -40,7 +40,7 @@ const toggleParts = createLynxParts(togglePrimitive, {
       },
       disabled: (state) => state.disabled,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-traits": state.disabled ? ("disabled" as const) : ("button" as const),
       "accessibility-role-description": "toggle button",

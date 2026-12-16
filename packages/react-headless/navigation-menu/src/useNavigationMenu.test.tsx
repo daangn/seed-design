@@ -112,6 +112,29 @@ describe("useNavigationMenu (disclosure semantics)", () => {
     expect(getByText("Products")).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("opens a hovered sibling without the open delay while another item is open", async () => {
+    const user = userEvent.setup();
+
+    const { getByText } = render(
+      <NavigationMenu.Provider openDelay={10_000}>
+        {["products", "company"].map((value) => (
+          <NavigationMenu.Root key={value} value={value}>
+            <NavigationMenu.Trigger>{value}</NavigationMenu.Trigger>
+            <NavigationMenu.Positioner>
+              <NavigationMenu.Content>{`${value} content`}</NavigationMenu.Content>
+            </NavigationMenu.Positioner>
+          </NavigationMenu.Root>
+        ))}
+      </NavigationMenu.Provider>,
+    );
+
+    await user.click(getByText("products"));
+    await user.hover(getByText("company"));
+
+    expect(getByText("company")).toHaveAttribute("aria-expanded", "true");
+    expect(getByText("products")).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("closes the flyout when an item is selected", async () => {
     const user = userEvent.setup();
     const { getByText } = render(<Harness />);

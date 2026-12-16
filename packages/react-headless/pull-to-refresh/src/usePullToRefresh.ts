@@ -3,10 +3,14 @@ import { dataAttr, elementProps } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   createPullSession,
+  pullIndicatorValue,
+  pullToRefreshPrimitive,
   stepPull,
   type PullConfig,
   type PullInput,
+  type PullToRefreshSlotState,
 } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
   getClientY,
   isLeftPress,
@@ -17,6 +21,18 @@ import {
 } from "./normalize-event";
 import { Store } from "./store";
 import { findScroller, isPullPrevented } from "./dom";
+
+const stateAttrs = (state: PullToRefreshSlotState) => ({
+  "data-ptr-state": state.phase,
+  "data-ptr-dragging": dataAttr(state.dragging),
+});
+
+const pullToRefreshParts = /*#__PURE__*/ (() =>
+  createReactParts(pullToRefreshPrimitive, {
+    root: { attrs: stateAttrs },
+    indicator: { attrs: stateAttrs },
+    content: { attrs: stateAttrs },
+  }))();
 
 interface UsePullToRefreshStateProps {
   /**
@@ -81,10 +97,6 @@ interface PullToRefreshContext {
 
 export type PullToRefreshState = "idle" | "pulling" | "ready" | "loading";
 
-function linearRubberBand(excess: number): number {
-  return excess;
-}
-
 function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const threshold = props.threshold ?? 88;
   const displacementMultiplier = props.displacementMultiplier ?? 0.75;
@@ -95,7 +107,8 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const [contextStore] = useState(() => new Store<PullToRefreshContext>(session.context));
   const renderedRef = useRef<PullToRefreshContext>(session.context);
 
-  const [state, setState] = useState<PullToRefreshState>("idle");
+  const root = pullToRefreshParts.useRoot({});
+  const { api } = root;
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   /** The element that absorbs vertical scrolling for the current contact. */
@@ -115,7 +128,6 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
       indicatorSize: 0,
       disabled,
       hasRefresh: isPtrRefreshProvided,
-      rubberBand: linearRubberBand,
     }),
     [threshold, displacementMultiplier, disabled, isPtrRefreshProvided],
   );
@@ -150,7 +162,7 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
             onPtrReady();
             break;
           case "state":
-            setState(effect.state);
+            api.syncPhase(effect.state);
             break;
           case "render":
             renderContext(session.context);
@@ -192,27 +204,19 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
 
   const cancelEvent = useCallback(() => step(config, { type: "cancel" }), [config, step]);
 
-  const disableEvent = useCallback(() => {
-    // Disabling aborts the pull but not the contact: re-enabled, the same contact can pull again.
-    const origin = session.origin;
-    step(config, { type: "cancel" });
-    session.origin = origin;
-  }, [config, session, step]);
-
   const events = {
     start: startEvent,
     move: moveEvent,
     end: endEvent,
     cancel: cancelEvent,
-    disable: disableEvent,
   };
 
   useEffect(() => {
-    if (disabled) disableEvent();
-  }, [disabled, disableEvent]);
+    if (disabled) cancelEvent();
+  }, [disabled, cancelEvent]);
 
   return {
-    state,
+    root,
     threshold,
     refs: { root: rootRef },
     events,
@@ -231,14 +235,12 @@ export interface PullToRefreshIndicatorRenderProps {
 export type UsePullToRefreshReturn = ReturnType<typeof usePullToRefresh>;
 
 export function usePullToRefresh(props: UsePullToRefreshProps) {
-  const { state, threshold, refs, events, contextStore } = usePullToRefreshState(props);
-
-  const isDragging = state === "pulling" || state === "ready";
-
-  const stateProps = elementProps({
-    "data-ptr-state": state,
-    "data-ptr-dragging": dataAttr(isDragging),
-  });
+  const { root, threshold, refs, events, contextStore } = usePullToRefreshState(props);
+  const rootPart = pullToRefreshParts.getPart("root", root);
+  const indicatorPart = pullToRefreshParts.getPart("indicator", root);
+  const contentPart = pullToRefreshParts.getPart("content", root);
+  const state: PullToRefreshState = rootPart.state.phase;
+  const stateProps = rootPart.props as ReturnType<typeof elementProps>;
 
   return {
     state,
@@ -277,7 +279,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
       },
     }),
     indicatorProps: elementProps({
-      ...stateProps,
+      ...indicatorPart.props,
       style: {
         pointerEvents: "none",
         touchAction: "none",
@@ -300,17 +302,19 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
       return {
         minValue: 0,
         maxValue: 100,
-        value: state === "loading" ? undefined : ctx.displacementRatio * 100,
+        value: pullIndicatorValue(state, ctx.displacementRatio),
         style: {
           opacity: ctx.displacementRatio,
         },
       };
     },
     contentProps: elementProps({
-      ...stateProps,
+      ...contentPart.props,
       style: {
         transform: state === "idle" ? undefined : "translateY(var(--ptr-displacement, 0))",
-        transition: isDragging ? "none" : "transform var(--ptr-transition-duration, 0.3s)",
+        transition: contentPart.state.dragging
+          ? "none"
+          : "transform var(--ptr-transition-duration, 0.3s)",
       },
     }),
   };

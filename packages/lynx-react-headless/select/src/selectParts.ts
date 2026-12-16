@@ -1,8 +1,51 @@
-import { createPresence, selectPrimitive } from "@seed-design/headless-core";
+import {
+  createPresence,
+  selectPrimitive,
+  type DismissDetails,
+  type DismissReason,
+} from "@seed-design/headless-core";
 import { createLynxParts, scheduleTimeout } from "@seed-design/lynx-react-create-parts";
-import type { UseSelectReturn } from "./useSelect.js";
+import type {
+  SelectOpenChangeDetails,
+  SelectOpenChangeReason,
+  UseSelectReturn,
+} from "./useSelect.js";
 
 // Internal module; not exported from the package entry point.
+
+const coreReasons = {
+  trigger: "trigger",
+  interactOutside: "outside-press",
+  itemSelect: "item-select",
+  dismiss: "back",
+} as const satisfies Record<SelectOpenChangeReason, DismissReason>;
+
+type SelectCoreReason = (typeof coreReasons)[SelectOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "outside-press": "interactOutside",
+  "item-select": "itemSelect",
+  back: "dismiss",
+} as const satisfies Record<SelectCoreReason, SelectOpenChangeReason>;
+
+/**
+ * Maps public details onto core details. Fields other than `reason`, such as `event`, pass through.
+ * @internal
+ */
+export function toCoreDetails(details: SelectOpenChangeDetails) {
+  return { ...details, reason: coreReasons[details.reason] };
+}
+
+/**
+ * Maps core details back onto public details.
+ * @internal
+ */
+export function toPublicDetails(details: DismissDetails | undefined): SelectOpenChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: publicReasons[reason], ...rest };
+}
 
 /**
  * Keeps the Positioner mounted until the exit transition ends and counts opens for measurement.

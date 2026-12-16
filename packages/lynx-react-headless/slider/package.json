@@ -31,8 +31,8 @@
   "dependencies": {
     "@lynx-js/lynx-ui-common": "^3.130.0",
     "@seed-design/headless-core": "0.0.1",
-    "@seed-design/lynx-react-field": "^1.0.1",
-    "@seed-design/lynx-react-use-controllable-state": "^1.0.1"
+    "@seed-design/lynx-react-create-parts": "0.0.1",
+    "@seed-design/lynx-react-field": "^1.0.1"
   },
   "peerDependencies": {
     "@lynx-js/react": ">=0.117.0",

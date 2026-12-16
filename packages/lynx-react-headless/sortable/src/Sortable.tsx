@@ -1,8 +1,8 @@
 import * as React from "@lynx-js/react";
 import { runOnBackground, runOnMainThread, useCallback, useMainThreadRef } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { createSortSession, stepSort } from "@seed-design/headless-core" with { runtime: "shared" };
-import type { SortInput, SortRect, SortSession } from "@seed-design/headless-core";
+import { createSortSession, stepSort } from "./sortSession.js" with { runtime: "shared" };
+import type { SortInput, SortRect, SortSession } from "./sortSession.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TouchDragEvent = Parameters<NonNullable<ViewProps["main-thread:bindtouchmove"]>>[0];

@@ -1,8 +1,9 @@
 "use client";
 
-import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
+import { dataAttr, elementProps } from "@seed-design/dom-utils";
+import { getWheelPickerValueText, wheelPickerPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import * as React from "react";
 import { useWheelPickerContext } from "./WheelPickerContext";
 import {
@@ -71,6 +72,20 @@ export interface WheelPickerOptionProps extends React.HTMLAttributes<HTMLDivElem
   "data-wheel-picker-value": string;
 }
 
+const wheelPickerParts = /*#__PURE__*/ (() =>
+  createReactParts(wheelPickerPrimitive, {
+    column: {
+      attrs: (state) =>
+        elementProps({
+          tabIndex: state.disabled ? -1 : 0,
+          "aria-disabled": state.disabled || undefined,
+          "aria-readonly": state.readOnly || undefined,
+          "data-disabled": dataAttr(state.disabled),
+          "data-readonly": dataAttr(state.readOnly),
+        }),
+    },
+  }))();
+
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -94,26 +109,23 @@ export function useWheelPickerColumn({
   getAriaValueText,
 }: UseWheelPickerColumnProps) {
   const { itemSize, visibleItemCount, disabled, readOnly } = useWheelPickerContext();
-  const fallbackValue = options[0]?.value;
-  const optionValues = React.useMemo(
-    () => new Set(options.map((option) => option.value)),
-    [options],
+  const primitiveOptions = React.useMemo(
+    () => ({
+      items: options,
+      value: valueProp,
+      defaultValue,
+      onValueChange,
+      onIndexChange,
+      disabled,
+      readOnly,
+    }),
+    [defaultValue, disabled, onIndexChange, onValueChange, options, readOnly, valueProp],
   );
-  const resolvedDefaultValue =
-    defaultValue !== undefined && optionValues.has(defaultValue) ? defaultValue : fallbackValue;
-
-  const valueChangeDetailsRef = React.useRef<WheelPickerValueChangeDetails>({ stepDelta: 0 });
-  const [value, setValue] = useControllableState({
-    prop: valueProp,
-    defaultProp: resolvedDefaultValue,
-    onChange: (nextValue) => onValueChange?.(nextValue, valueChangeDetailsRef.current),
-  });
-
-  const resolvedValue = value !== undefined && optionValues.has(value) ? value : fallbackValue;
-  const logicalIndex = Math.max(
-    options.findIndex((option) => option.value === resolvedValue),
-    0,
-  );
+  const root = wheelPickerParts.useRoot(primitiveOptions);
+  const { api } = root;
+  const column = wheelPickerParts.getPart("column", root);
+  const { index: logicalIndex } = column.state;
+  const locked = column.state.disabled || column.state.readOnly;
   const shouldLoop = loop && options.length > 1;
   const physicalOptionCount = getPhysicalOptionCount(options.length, visibleItemCount, shouldLoop);
   const centralPhysicalIndex = getCentralPhysicalIndex(
@@ -243,12 +255,10 @@ export function useWheelPickerColumn({
         direction > 0 ? nextPhysicalIndex <= physicalIndex : nextPhysicalIndex >= physicalIndex;
         nextPhysicalIndex += direction
       ) {
-        const nextLogicalIndex = toLogicalIndex(nextPhysicalIndex, options.length);
-        const nextValue = options[nextLogicalIndex]?.value;
-        if (nextValue !== undefined) onIndexChange?.(nextLogicalIndex, nextValue);
+        api.pass(toLogicalIndex(nextPhysicalIndex, options.length));
       }
     },
-    [onIndexChange, options, updateIndicatorOverlap],
+    [api, options.length, updateIndicatorOverlap],
   );
 
   const scrollToPhysicalIndex = React.useCallback(
@@ -278,11 +288,10 @@ export function useWheelPickerColumn({
 
     const nearestPhysicalIndex = getNearestPhysicalIndex();
     const nextLogicalIndex = toLogicalIndex(nearestPhysicalIndex, options.length);
-    const nextValue = options[nextLogicalIndex]?.value;
 
     updateVisualSelection(nearestPhysicalIndex, shouldNotifyIndexChangeRef.current);
 
-    if (disabled || readOnly) {
+    if (locked) {
       if (nearestPhysicalIndex !== centralPhysicalIndex) {
         scrollToPhysicalIndex(centralPhysicalIndex, "auto");
         updateVisualSelection(centralPhysicalIndex);
@@ -292,12 +301,9 @@ export function useWheelPickerColumn({
       return;
     }
 
-    if (nextValue !== undefined && nextValue !== resolvedValue) {
-      valueChangeDetailsRef.current = {
-        stepDelta: nearestPhysicalIndex - lastSettledPhysicalIndexRef.current,
-      };
-      setValue(nextValue);
-    }
+    api.settle(nextLogicalIndex, {
+      stepDelta: nearestPhysicalIndex - lastSettledPhysicalIndexRef.current,
+    });
 
     if (shouldLoop) {
       const nextCentralPhysicalIndex = getCentralPhysicalIndex(
@@ -327,15 +333,13 @@ export function useWheelPickerColumn({
     }
     shouldNotifyIndexChangeRef.current = false;
   }, [
-    disabled,
+    api,
     centralPhysicalIndex,
     getNearestPhysicalIndex,
-    options,
+    locked,
+    options.length,
     physicalOptionCount,
-    readOnly,
-    resolvedValue,
     scrollToPhysicalIndex,
-    setValue,
     shouldLoop,
     updateVisualSelection,
     visibleItemCount,
@@ -531,7 +535,7 @@ export function useWheelPickerColumn({
 
   const handlePointerDown = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse" || event.button !== 0 || disabled || readOnly) return;
+      if (event.pointerType !== "mouse" || event.button !== 0 || locked) return;
 
       const column = columnRef.current;
       if (!column) return;
@@ -563,7 +567,7 @@ export function useWheelPickerColumn({
         hasDragged: false,
       };
     },
-    [disabled, readOnly],
+    [locked],
   );
 
   const handlePointerMove = React.useCallback(
@@ -681,7 +685,7 @@ export function useWheelPickerColumn({
 
   const moveToLogicalIndex = React.useCallback(
     (nextLogicalIndex: number, behavior: ScrollBehavior) => {
-      if (disabled || readOnly || options.length === 0) return;
+      if (locked) return;
 
       shouldNotifyIndexChangeRef.current = true;
 
@@ -725,11 +729,10 @@ export function useWheelPickerColumn({
       scheduleSettle();
     },
     [
-      disabled,
       getNearestPhysicalIndex,
+      locked,
       options.length,
       physicalOptionCount,
-      readOnly,
       scheduleSettle,
       scrollToPhysicalIndex,
       shouldLoop,
@@ -740,7 +743,7 @@ export function useWheelPickerColumn({
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       event.currentTarget.removeAttribute("data-wheel-picker-pointer-focus");
-      if (disabled || readOnly) return;
+      if (locked) return;
 
       const currentPhysicalIndex =
         keyboardTargetPhysicalIndexRef.current ?? getNearestPhysicalIndex();
@@ -766,7 +769,7 @@ export function useWheelPickerColumn({
           break;
       }
     },
-    [disabled, getNearestPhysicalIndex, moveToLogicalIndex, options.length, readOnly],
+    [getNearestPhysicalIndex, locked, moveToLogicalIndex, options.length],
   );
 
   const getOptionProps = React.useCallback(
@@ -775,7 +778,7 @@ export function useWheelPickerColumn({
       "data-wheel-picker-index": option.physicalIndex,
       "data-wheel-picker-value": option.value,
       onClick: () => {
-        if (disabled || readOnly) return;
+        if (locked) return;
 
         shouldNotifyIndexChangeRef.current = true;
         keyboardTargetPhysicalIndexRef.current = null;
@@ -783,7 +786,7 @@ export function useWheelPickerColumn({
         scheduleSettle();
       },
     }),
-    [disabled, readOnly, scheduleSettle, scrollToPhysicalIndex],
+    [locked, scheduleSettle, scrollToPhysicalIndex],
   );
 
   useLayoutEffect(() => {
@@ -871,8 +874,8 @@ export function useWheelPickerColumn({
   );
 
   if (process.env.NODE_ENV !== "production") {
-    const hasDuplicateValues = optionValues.size !== options.length;
-    if (hasDuplicateValues) {
+    const optionValues = new Set(options.map((option) => option.value));
+    if (optionValues.size !== options.length) {
       console.warn("WheelPicker.Column: option value는 고유해야 합니다.");
     }
     if (options.length === 0) {
@@ -883,32 +886,18 @@ export function useWheelPickerColumn({
     }
   }
 
-  const currentOption = options[logicalIndex];
-  const isInert = disabled || options.length === 0;
-
   return {
     renderedOptions,
     refs: {
       column: columnRef,
     },
     columnProps: elementProps({
+      ...column.props,
       role: "spinbutton",
-      tabIndex: isInert ? -1 : 0,
       "aria-valuemin": options.length > 0 ? 0 : undefined,
       "aria-valuemax": options.length > 0 ? options.length - 1 : undefined,
       "aria-valuenow": options.length > 0 ? logicalIndex : undefined,
-      "aria-valuetext":
-        currentOption === undefined
-          ? undefined
-          : (getAriaValueText?.(currentOption.value) ??
-            currentOption.ariaLabel ??
-            (typeof currentOption.label === "string" || typeof currentOption.label === "number"
-              ? String(currentOption.label)
-              : currentOption.value)),
-      "aria-disabled": isInert || undefined,
-      "aria-readonly": readOnly || undefined,
-      "data-disabled": dataAttr(isInert),
-      "data-readonly": dataAttr(readOnly),
+      "aria-valuetext": getWheelPickerValueText(options[logicalIndex], getAriaValueText),
       onTouchStart: handleTouchStart,
       onTouchEnd: handleTouchEnd,
       onTouchCancel: handleTouchCancel,

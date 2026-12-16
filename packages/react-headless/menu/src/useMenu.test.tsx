@@ -15,6 +15,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   type MenuRootProps,
+  useMenuContext,
 } from "./index";
 
 const actualFloatingUI = { ...FloatingUI };
@@ -285,6 +286,48 @@ describe("useMenu", () => {
       expect(onOpenChange).toHaveBeenCalledWith(true);
     });
 
+    it("never commits a rejected controlled open while the parent re-renders", async () => {
+      const user = userEvent.setup();
+      const committed: boolean[] = [];
+
+      function OpenProbe() {
+        const { open } = useMenuContext();
+
+        React.useLayoutEffect(() => {
+          committed.push(open);
+        });
+
+        return null;
+      }
+
+      function Rejecting() {
+        const [, setTick] = React.useState(0);
+
+        return (
+          <Menu open={false} onOpenChange={() => setTick((tick) => tick + 1)}>
+            <OpenProbe />
+            <MenuTrigger>Open Menu</MenuTrigger>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem>Item 1</MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </Menu>
+        );
+      }
+
+      const { getByText, getByRole } = render(<Rejecting />);
+      await waitForPositioning();
+      committed.length = 0;
+
+      await user.click(getByText("Open Menu"));
+      await waitForFocus();
+
+      expect(committed).not.toContain(true);
+      expect(getByRole("menu", { hidden: true })).not.toHaveAttribute("data-open");
+      expect(getByText("Open Menu")).toHaveFocus();
+    });
+
     it("supports uncontrolled with defaultOpen", async () => {
       const { queryByRole } = render(<BasicMenu defaultOpen />);
       await waitForPositioning();
@@ -389,6 +432,63 @@ describe("useMenu", () => {
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       expect(queryByRole("menu")).not.toHaveAttribute("data-open");
+    });
+
+    it("disables every item while the root is disabled, but still closes", async () => {
+      const user = userEvent.setup();
+      const onClick = jest.fn();
+      const onOpenChange = jest.fn();
+
+      const { getByText, queryByRole } = render(
+        <Menu defaultOpen disabled onOpenChange={onOpenChange}>
+          <MenuTrigger>Open Menu</MenuTrigger>
+          <MenuPositioner>
+            <MenuContent>
+              <MenuItem onClick={onClick}>Item 1</MenuItem>
+            </MenuContent>
+          </MenuPositioner>
+        </Menu>,
+      );
+
+      await waitForPositioning();
+      const item = getByText("Item 1");
+      expect(item).toHaveAttribute("data-disabled");
+      expect(item).toHaveAttribute("aria-disabled", "true");
+
+      await user.click(item);
+      expect(onClick).not.toHaveBeenCalled();
+      expect(queryByRole("menu")).toHaveAttribute("data-open");
+
+      await user.keyboard("{Escape}");
+
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "escapeKeyDown" }),
+      );
+    });
+
+    it("reports a focus-out close without details", async () => {
+      const user = userEvent.setup();
+      const onOpenChange = jest.fn();
+
+      const { getByText } = render(
+        <>
+          <BasicMenu onOpenChange={onOpenChange} />
+          <button type="button">Outside</button>
+        </>,
+      );
+
+      await waitForPositioning();
+      getByText("Open Menu").focus();
+      await user.keyboard("{Enter}");
+      await waitForFocus();
+      expect(getByText("Item 1")).toHaveFocus();
+      onOpenChange.mockClear();
+
+      await user.tab();
+      await waitForFocus();
+
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
     });
   });
 

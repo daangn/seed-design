@@ -1584,6 +1584,22 @@ describe("useSlider", () => {
 
       expect(value0).toBeLessThanOrEqual(value1);
     });
+
+    it("snaps and sorts default and controlled values", () => {
+      const { getByTestId } = setUp(
+        <>
+          <Slider data-testid="midpoint" min={0} max={5} />
+          <Slider data-testid="uncontrolled" min={0} max={100} step={10} defaultValues={[72, 18]} />
+          <Slider data-testid="controlled" min={0} max={100} step={10} values={[72, 18]} />
+        </>,
+      );
+
+      expect(getByTestId("midpoint-thumb-0")).toHaveAttribute("aria-valuenow", "3");
+      expect(getByTestId("uncontrolled-thumb-0")).toHaveAttribute("aria-valuenow", "20");
+      expect(getByTestId("uncontrolled-thumb-1")).toHaveAttribute("aria-valuenow", "70");
+      expect(getByTestId("controlled-thumb-0")).toHaveAttribute("aria-valuenow", "20");
+      expect(getByTestId("controlled-hidden-input-1")).toHaveAttribute("value", "70");
+    });
   });
 
   describe("Callbacks", () => {
@@ -1668,6 +1684,50 @@ describe("useSlider", () => {
       ]);
 
       expect(onValuesCommit).toHaveBeenCalledWith([60]);
+    });
+
+    it("does not commit a drag that ends while disabled", async () => {
+      const onValuesChange = mock(() => {});
+      const onValuesCommit = mock(() => {});
+
+      const props = {
+        min: 0,
+        max: 100,
+        defaultValues: [50],
+        onValuesChange,
+        onValuesCommit,
+      };
+
+      const { user, getByTestId, rerender } = setUp(<Slider {...props} />);
+      const root = getByTestId("slider-root");
+      const thumb = getByTestId("slider-thumb-0");
+
+      spyOn(root, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        right: 100,
+        width: 100,
+        top: 0,
+        bottom: 10,
+        height: 10,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      await user.pointer([
+        { target: thumb, coords: { clientX: 50, clientY: 5 }, keys: "[MouseLeft>]" },
+      ]);
+
+      await user.pointer([{ target: root, coords: { clientX: 60, clientY: 5 } }]);
+      rerender(<Slider {...props} disabled />);
+
+      await user.pointer([
+        { target: root, coords: { clientX: 60, clientY: 5 }, keys: "[/MouseLeft]" },
+      ]);
+
+      expect(onValuesChange).toHaveBeenCalledWith([60]);
+      expect(onValuesCommit).not.toHaveBeenCalled();
+      expect(root).not.toHaveAttribute("data-dragging");
     });
 
     it("fires onValuesCommit on keyboard input", async () => {

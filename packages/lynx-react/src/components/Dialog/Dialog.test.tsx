@@ -1,62 +1,19 @@
+import * as actualOverlay from "@lynx-js/lynx-ui-overlay" with { rstest: "importActual" };
 import type { ViewProps } from "@lynx-js/types";
-import type { ReactNode } from "@lynx-js/react";
 
 import { fireEvent, render } from "@lynx-js/react/testing-library";
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
 const dialogViewStyles = rs.hoisted(() => [] as unknown[]);
 
-// Open/close behavior is covered against the real engine in `@seed-design/lynx-react-dialog`.
-// This mock renders every part immediately so the SEED slots can be inspected.
-rs.mock("@lynx-js/lynx-ui-dialog", () => {
-  const renderChildren = (children: unknown, status: Record<string, boolean>): ReactNode => {
-    if (typeof children === "function") {
-      return (children as (status: Record<string, boolean>) => ReactNode)(status);
-    }
-    return children as ReactNode;
+// Records the layer style that the headless Positioner passes to `OverlayView`.
+rs.mock("@lynx-js/lynx-ui-overlay", () => {
+  const OverlayView = (props: Parameters<typeof actualOverlay.OverlayView>[0]) => {
+    dialogViewStyles.push(props.style);
+    return <actualOverlay.OverlayView {...props} />;
   };
 
-  const DialogRoot = (props: Record<string, unknown>) => (
-    <>{renderChildren(props["children"], { open: props["show"] === true })}</>
-  );
-  const DialogButton = (props: Record<string, unknown>) => (
-    <view className={props["className"] as string}>
-      {renderChildren(props["children"], { active: false, busy: false })}
-    </view>
-  );
-  const DialogView = (props: Record<string, unknown>) => {
-    dialogViewStyles.push(props["style"]);
-
-    // Like lynx-ui without `container`, the native props land on the layer view.
-    return (
-      <view
-        {...(props["dialogViewProps"] as Record<string, unknown>)}
-        className={props["className"] as string}
-      >
-        {renderChildren(props["children"], { open: props["show"] === true })}
-      </view>
-    );
-  };
-  const DialogPart = (props: Record<string, unknown>) => (
-    <view className={props["className"] as string}>{props["children"] as ReactNode}</view>
-  );
-  const DialogContent = (props: Record<string, unknown>) => (
-    <view
-      {...(props["dialogContentProps"] as Record<string, unknown>)}
-      className={props["className"] as string}
-    >
-      {props["children"] as ReactNode}
-    </view>
-  );
-
-  return {
-    DialogBackdrop: DialogPart,
-    DialogClose: DialogButton,
-    DialogContent,
-    DialogRoot,
-    DialogTrigger: DialogButton,
-    DialogView,
-  };
+  return { ...actualOverlay, OverlayView };
 });
 
 import * as Dialog from "./Dialog.namespace";
@@ -249,6 +206,7 @@ describe("Dialog", () => {
       paddingRight: "0px",
       paddingBottom: "47px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 
@@ -260,6 +218,7 @@ describe("Dialog", () => {
       paddingRight: "env(safe-area-inset-right)",
       paddingBottom: "calc(env(safe-area-inset-top) + 34px)",
       paddingLeft: "env(safe-area-inset-left)",
+      position: "fixed",
     });
   });
 
@@ -281,6 +240,7 @@ describe("Dialog", () => {
       paddingRight: "0px",
       paddingBottom: "34px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 

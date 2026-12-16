@@ -84,7 +84,10 @@ export interface SheetReleaseInfo {
   offset: number;
   /** 드래그 시작 위치에서 offset까지의 변화(px). 양수면 더 열린 방향, 음수면 닫히는 방향 */
   delta: number;
-  /** 놓은 시점의 속도(px/s). 양수면 더 열린 방향, 음수면 닫히는 방향 */
+  /**
+   * 터치를 시작한 뒤 놓을 때까지 손가락이 움직인 평균 속도(px/s). 누르고 기다린 시간도 포함한다. 양수면 더 열린
+   * 방향, 음수면 닫히는 방향
+   */
   velocity: number;
   /** touchcancel로 끝났는지 */
   canceled: boolean;
@@ -179,22 +182,20 @@ export interface SheetRootProps extends ComponentBasicProps {
    */
   enableRTL?: boolean;
   /**
-   * The snap points of the Sheet. Can be pixel numbers, percentages, or 'fit'.
-   * - Numbers are treated as pixel values
-   * - Percentages (e.g., '50%') are relative to screen height for `top` / `bottom`,
-   *   and relative to screen width for `left` / `right` / `start` / `end`
-   * - 'fit' dynamically resolves to the measured content height for `top` / `bottom`,
-   *   and the measured content width for `left` / `right` / `start` / `end`
+   * 시트가 멈출 수 있는 열린 크기다. index는 배열 순서를 따르며, 작은 크기부터 큰 크기 순서로 넘긴다.
+   * - 숫자는 px다.
+   * - `'50%'` 같은 비율은 세로 시트(`top`·`bottom`)에서 화면 높이, 가로 시트(`left`·`right`·`start`·`end`)에서
+   *   화면 너비에 대한 비율이다.
+   * - `'fit'`은 측정한 내용 크기(세로 시트는 높이, 가로 시트는 너비)다.
+   * - `{ fit: true, min, max }`는 측정한 내용 크기를 `min`·`max` 사이로 맞춘다.
+   *
+   * 지점이 하나면 닫는 방향으로 `closeThreshold`만큼 끌었거나 빠르게 놓았을 때 닫히고, 지점 위로는 저항을 받아
+   * 조금만 끌린다. 지점이 둘 이상이면 놓은 위치에서 가장 가까운 지점으로 간다. 빠르게 놓으면 한 칸 위나 아래의
+   * 크기로 움직이고, 아주 빠르게 놓으면 가장 큰 지점으로 가거나 닫힌다(`snapToSequentialPoint` 참고). 천천히
+   * 끌어서는 닫히지 않는다. 완전히 열린 채 멈춘 세로 시트는 여는 방향으로 끌리지 않는다.
    * @defaultValue ['fit']
-   * - `{ fit: true, min, max }` resolves to the measured content size clamped to `min` and `max`
-   * The index order follows the order of this array.
-   * @example snapPoints={['fit', '80%']} // First snap fits content, second is 80% of screen
+   * @example snapPoints={['fit', '80%']} // 첫 지점은 내용 크기, 둘째 지점은 화면의 80%
    * @example snapPoints={[{ fit: true, min: 320, max: '50%' }, { fit: true, min: 320, max: 640 }]}
-   * @zh Sheet 的吸附点。可以是像素数值、百分比或 'fit'。
-   * - 数字被视为像素值
-   * - 百分比（例如 '50%'）在 `top` / `bottom` 模式下相对于屏幕高度，在 `left` / `right` / `start` / `end` 模式下相对于屏幕宽度
-   * - 'fit' 在 `top` / `bottom` 模式下动态解析为测量的内容高度，在 `left` / `right` / `start` / `end` 模式下动态解析为测量的内容宽度
-   * 索引顺序与该数组顺序一致。
    */
   snapPoints?: SheetSnapPoint[];
   /**
@@ -224,37 +225,20 @@ export interface SheetRootProps extends ComponentBasicProps {
    */
   fadeFromIndex?: number;
   /**
-   * The height of the Sheet container (screen height).
-   * Used in vertical sheet mode (`top` / `bottom`) for percentage snap points
-   * and dismissal calculations. Defaults to the measured height of the `SheetView` layer; percentage
-   * snap points wait for that measurement before entering.
-   * @zh Sheet 容器的高度（屏幕高度）。
-   * 在垂直模式（`top` / `bottom`）下，用于计算百分比吸附点和关闭阈值。
+   * 세로 시트(`top`·`bottom`)의 화면 높이(px)다. 비율 snap 지점, 빠르게 놓았을 때 한 칸 움직이는 거리의 상한(이
+   * 값의 40%), `closeThreshold`가 기준으로 삼는 크기의 상한에 쓴다. 기본값은 `SheetView` 레이어를 측정한 높이이며,
+   * 비율 snap 지점은 그 측정값을 받은 뒤 열린다.
    */
   screenHeight?: number;
   /**
-   * The width of the Sheet container (screen width).
-   * Used in horizontal drawer mode (`left` / `right` / `start` / `end`) for percentage snap points
-   * and dismissal calculations. Defaults to the measured width of the `SheetView` layer; percentage
-   * snap points wait for that measurement before entering.
-   * @zh Sheet 容器的宽度（屏幕宽度）。在水平抽屉模式（`left` / `right` / `start` / `end`）中用于百分比吸附点和关闭计算。
+   * 가로 시트(`left`·`right`·`start`·`end`)의 화면 너비(px)다. 비율 snap 지점, 빠르게 놓았을 때 한 칸 움직이는
+   * 거리의 상한(이 값의 40%), `closeThreshold`가 기준으로 삼는 크기의 상한에 쓴다. 기본값은 `SheetView` 레이어를
+   * 측정한 너비이며, 비율 snap 지점은 그 측정값을 받은 뒤 열린다.
    */
   screenWidth?: number;
   /**
-   * The rubber band effect configuration.
-   * By default, rubber band over-drag is enabled for vertical sheets
-   * (`top` / `bottom`) and disabled for horizontal drawers
-   * (`left` / `right` / `start` / `end`).
-   * If true, enables default rubber band effect (coefficient 0.5).
-   * If false, disables rubber band effect.
-   * If number, enables rubber band effect with the specified coefficient.
-   * If object, allows specifying coefficient and max distance.
-   * @zh 橡皮筋效果配置。
-   * 默认情况下，垂直 Sheet（`top` / `bottom`）启用橡皮筋效果，水平抽屉（`left` / `right` / `start` / `end`）禁用。
-   * 如果为 true，启用默认橡皮筋效果（系数 0.5）。
-   * 如果为 false，禁用橡皮筋效果。
-   * 如果为数字，启用指定系数的橡皮筋效果。
-   * 如果为对象，允许指定系数和最大距离。
+   * @deprecated 효과가 없다. 드래그 저항은 모든 방향의 시트에 같은 규칙으로 적용된다(`snapPoints` 참고). 다음 메이저
+   * 버전에서 제거한다.
    */
   rubberBand?: boolean | number | { coeff?: number; max?: number };
   /**
@@ -263,36 +247,41 @@ export interface SheetRootProps extends ComponentBasicProps {
    */
   dragDisabled?: boolean;
   /**
-   * The threshold to dismiss the Sheet.
-   * @zh Sheet 关闭的阈值。
+   * @deprecated 효과가 없다. snap 지점이 하나인 시트의 닫힘 거리는 `closeThreshold`로 정한다. 다음 메이저 버전에서
+   * 제거한다.
    */
   dismissThreshold?: number;
   /**
-   * Whether to restrict dragging to the handle only.
-   * @zh 是否仅允许通过手柄拖拽。
+   * snap 지점이 하나인 시트를 천천히 놓았을 때 닫는 거리의 비율이다. 닫는 방향으로 `min(snap 지점, 화면 크기)`의 이
+   * 비율 이상 움직였으면 닫힌다. snap 지점이 둘 이상이면 쓰지 않는다.
+   * @defaultValue 0.25
+   */
+  closeThreshold?: number;
+  /**
+   * true면 Handle에서 시작한 드래그만 시트를 움직인다. 이 드래그는 방향 판정 없이 시작한다.
    */
   handleOnly?: boolean;
   /**
-   * Whether to enable dragging to close the Sheet.
-   * If true, dragging from the lowest snap point toward the closed edge will move the sheet linearly and allow dismissal.
-   * If false, dragging toward the closed edge will trigger rubber band effect and snap back.
-   * @zh 是否允许拖拽关闭 Sheet。
-   * 如果为 true，从最低吸附点向关闭边缘拖动将线性移动并允许关闭。
-   * 如果为 false，向关闭边缘拖动将触发橡皮筋效果并回弹。
-   * @default true
+   * 드래그로 시트를 닫을 수 있는지 정한다. false면 snap 지점이 하나인 시트는 드래그되지 않고, snap 지점이 둘 이상인
+   * 시트는 가장 작은 지점 아래로 끌리지 않으며 빠르게 놓아도 가장 작은 지점으로 간다.
+   * @defaultValue true
    */
   enableDragToClose?: boolean;
   /**
-   * 드래그를 놓을 때 속도로 위치를 투사해 snap 지점을 고를지 정한다. false면 놓은 위치에서 가장 가까운 snap
-   * 지점(또는 닫힘 기준선 아래면 닫힘)으로 간다.
-   * @defaultValue true
+   * @deprecated 효과가 없다. 빠르게 놓은 드래그는 한 칸 움직이거나 가장 큰 지점으로 가거나 닫힌다. 한 칸씩만
+   * 움직이려면 `snapToSequentialPoint`를 쓴다. 다음 메이저 버전에서 제거한다.
    */
   flingEnabled?: boolean;
   /**
+   * snap 지점이 둘 이상일 때, 아주 빠르게 놓은 드래그도 가장 큰 지점으로 가거나 닫히지 않고 한 칸만 움직인다.
+   * @defaultValue false
+   */
+  snapToSequentialPoint?: boolean;
+  /**
    * 드래그를 놓을 때 기본 판정보다 먼저 불려 결과를 정한다. main thread에서 실행되므로 함수 본문 첫 줄에
-   * `"main thread"` directive가 있어야 한다. `{ snap }`이면 fling 없이 그 index로 snap하고, `{ close: true }`이면
-   * 놓은 자리에서 닫으며(`enableDragToClose`와 관계없이), `undefined`이면 기본 판정을 쓴다.
-   * `delta`·`velocity`는 양수가 더 열리는 방향이다.
+   * `"main thread"` directive가 있어야 한다. `{ snap }`이면 그 index로 snap하고, `{ close: true }`이면 놓은
+   * 자리에서 닫으며(`enableDragToClose`와 관계없이), `undefined`이면 기본 판정을 쓴다.
+   * `delta`·`velocity`는 양수가 더 열리는 방향이고, `velocity`는 터치를 시작한 뒤 놓을 때까지의 평균 속도(px/s)다.
    */
   resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
   /**
@@ -302,15 +291,8 @@ export interface SheetRootProps extends ComponentBasicProps {
    */
   onPositionChange?: (position: number) => void;
   /**
-   * Angle ranges (in degrees) where gestures should be claimed by the Sheet.
-   * Each entry is [minAngle, maxAngle]. Gestures within these angle ranges
-   * will trigger sheet movement, while gestures outside these ranges are passed through.
-   * see https://lynxjs.org/api/elements/built-in/view#consume-slide-event for more
-   * @example [[-134, -46],[46, 134]] for claiming vertical gesture
-   * @example [[-45, 45],[135, -135]] for claiming horizontal gesture
-   * @zh Sheet 主动接管手势的角度范围（单位：度）。
-   * 每个条目都是 `[最小角度, 最大角度]`。
-   * 落在这些范围内的手势会驱动 Sheet 移动，范围外的手势则继续透传给子组件。
+   * @deprecated 효과가 없다. 시트는 닫는 방향으로 10px 안에서만 각도를 보고, 여는 방향이나 그보다 멀리 움직인
+   * 드래그는 각도와 관계없이 받는다. 다음 메이저 버전에서 제거한다.
    */
   claimedGestureAngles?: [number, number][];
 

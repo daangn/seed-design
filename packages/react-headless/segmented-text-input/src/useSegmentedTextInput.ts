@@ -1,8 +1,8 @@
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
-import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import { elementProps } from "@seed-design/dom-utils";
 import { useCallback, useId, useReducer, useRef, useState } from "react";
 import { getRootId, getSegmentElements } from "./dom";
+import { segmentedTextInputParts } from "./segmentedTextInputParts";
 
 export interface UseSegmentedTextInputProps {
   /**
@@ -39,24 +39,20 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
   const id = useId();
   const rootId = getRootId(id);
 
-  const {
-    value: propValue,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    readOnly = false,
-    invalid = false,
-    required = false,
-  } = props;
-
-  const [values, setValues] = useControllableState<string[]>({
-    prop: propValue,
-    defaultProp: defaultValue ?? [],
-    onChange: (next) => onValueChange?.(next),
-    caller: "SegmentedTextInput",
+  const root = segmentedTextInputParts.useRoot({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    invalid: props.invalid,
+    required: props.required,
   });
 
-  const [focused, setFocused] = useState(false);
+  const { api } = root;
+  const rootPart = segmentedTextInputParts.getPart("root", root);
+  const { focused, disabled, readOnly, invalid, required } = rootPart.state;
+  const values = root.state.value;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const segmentConfigs = useRef(new Map<string, SegmentConfig>());
@@ -99,24 +95,16 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
    */
   const setSegmentValues = useCallback(
     (updates: Record<number, string>) => {
-      const count = Math.max(segmentIds.length, values.length);
-      const next = Array.from({ length: count }, (_, i) => updates[i] ?? values[i] ?? "");
-
-      if (next.every((segmentValue, i) => segmentValue === values[i])) return;
-
-      setValues(next);
+      api.setSegmentValues(updates, segmentIds.length);
     },
-    [segmentIds.length, values, setValues],
+    [api, segmentIds.length],
   );
 
-  const stateProps = elementProps({
-    "data-focus": dataAttr(focused),
-    "data-disabled": dataAttr(disabled),
-    "data-readonly": dataAttr(readOnly),
-    "data-invalid": dataAttr(invalid),
-  });
+  const stateProps = rootPart.props as ReturnType<typeof elementProps>;
 
   return {
+    /** @internal */
+    root,
     rootId,
     rootRef,
     values,
@@ -139,12 +127,12 @@ export function useSegmentedTextInput(props: UseSegmentedTextInputProps) {
       ...stateProps,
       role: "group",
       onFocus() {
-        setFocused(true);
+        api.setFocused(true);
       },
       onBlur(event) {
         // Keep focused state while focus moves between segments.
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-        setFocused(false);
+        api.setFocused(false);
       },
     }),
   };

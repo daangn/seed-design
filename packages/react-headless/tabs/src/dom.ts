@@ -1,3 +1,5 @@
+import type { TabsTrigger } from "@seed-design/headless-core";
+
 /* ID -----------------------------------------------------------------------
 -------------------------------------------------------------------------------- */
 
@@ -12,12 +14,26 @@ export const getTriggerByValue = (listEl: HTMLElement, value: string): HTMLEleme
   return listEl.querySelector(`[data-value="${value}"]`);
 };
 
-export const getEnabledValues = (el: HTMLElement) => {
-  if (!el) return [];
-  return Array.from(el.children)
-    .filter((child) => !child.hasAttribute("aria-disabled"))
-    .map((child) => child.getAttribute("data-value"))
-    .filter(Boolean);
+export const getTriggers = (listEl: HTMLElement): TabsTrigger[] =>
+  Array.from(listEl.children).flatMap((child) => {
+    const value = child.getAttribute("data-value");
+    return value ? [{ value, disabled: child.hasAttribute("aria-disabled") }] : [];
+  });
+
+/** Values of the carousel slides the list owns, in document order. */
+export const getCarouselContentValues = (listEl: HTMLElement, id: string): string[] => {
+  const root = listEl.getRootNode() as Document | ShadowRoot;
+  const listId = getListId(id);
+  const prefix = "tabs:";
+  const suffix = `:${id}:content`;
+  return Array.from(root.querySelectorAll('[role="tabpanel"][data-carousel]')).flatMap((panel) => {
+    const contentId = panel.id;
+    return panel.getAttribute("data-ownedby") === listId &&
+      contentId.startsWith(prefix) &&
+      contentId.endsWith(suffix)
+      ? [contentId.slice(prefix.length, -suffix.length)]
+      : [];
+  });
 };
 
 /* Prevent Drag -----------------------------------------------------------------------

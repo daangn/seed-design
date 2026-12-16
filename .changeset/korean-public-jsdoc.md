@@ -37,7 +37,6 @@
 "@seed-design/react-switch": patch
 "@seed-design/react-time-picker": patch
 "@seed-design/react-toggle": patch
-"@seed-design/react-use-primitive": patch
 ---
 
 Internal change: JSDoc only. Public prop descriptions are back in Korean, so the docs prop tables and editor tooltips show Korean again. Exports that no package entry exposes are tagged `@internal`. No type or runtime changes.

@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState } from "@lynx-js/react";
+import { useCallback, useState } from "@lynx-js/react";
+import { cacheGraphemes, resolveGraphemes, textFieldPrimitive } from "@seed-design/headless-core";
 import { splitGraphemes } from "unicode-segmenter/grapheme";
 
-import { NATIVE_TEXT_MAX_LENGTH_UNLIMITED } from "./useTextFieldInput.js";
+import { textFieldParts } from "./textFieldParts.js";
 
 export interface UseTextFieldWithGraphemesParams {
   maxGraphemeCount?: number;
@@ -15,74 +16,63 @@ export interface UseTextFieldWithGraphemesParams {
   }) => void;
 }
 
-let cachedValue = "";
-let cachedGraphemes: string[] = [];
-
-function getGraphemes(value: string): string[] {
-  if (value === cachedValue) return cachedGraphemes;
-
-  cachedValue = value;
-  cachedGraphemes = Array.from(splitGraphemes(value));
-  return cachedGraphemes;
+function splitToArray(value: string): string[] {
+  return Array.from(splitGraphemes(value));
 }
 
 /**
  * @platform Lynx
  *
  * 값을 grapheme(사용자가 한 글자로 보는 단위)으로 나누고 `maxGraphemeCount`로 자른 결과를 만듭니다.
- * `textFieldRootProps`를 `TextFieldRoot`에 펼치면 `onValueChange`가 grapheme 결과를 함께 받고,
- * 최대 개수에 도달한 동안 native 입력에 UTF-16 삽입 상한을 적용합니다.
- * `counterProps`는 글자 수 표시에 씁니다.
+ * `textFieldRootProps`를 `TextFieldRoot`에 펼치면 `onValueChange`가 grapheme 결과를 함께 받습니다.
+ * 입력을 최대 개수에서 막지 않으므로, 넘친 값은 `slicedValue`로 잘라 쓰거나 `counterProps`로 초과를 표시합니다.
  */
 export function useTextFieldWithGraphemes({
   maxGraphemeCount,
-  value: controlledValue,
-  defaultValue = "",
+  value,
+  defaultValue,
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const isControlled = controlledValue !== undefined;
-  const value = isControlled ? controlledValue : uncontrolledValue;
-  const graphemes = useMemo(() => getGraphemes(value), [value]);
+  const [getGraphemes] = useState(() => cacheGraphemes(splitToArray));
+
+  const { api, state, options } = textFieldParts.useRoot({
+    value,
+    defaultValue,
+    onValueChange: (nextValue) => {
+      "background only";
+
+      const { graphemes, slicedValue, slicedGraphemes } = resolveGraphemes(
+        nextValue,
+        getGraphemes,
+        maxGraphemeCount,
+      );
+
+      onValueChange?.({ value: nextValue, graphemes, slicedValue, slicedGraphemes });
+    },
+    maxGraphemeCount,
+    splitGraphemes: getGraphemes,
+  });
+
+  const { count } = textFieldPrimitive.definition.slots.characterCount(state, options);
 
   const handleValueChange = useCallback(
     (nextValue: string) => {
       "background only";
 
-      const nextGraphemes = getGraphemes(nextValue);
-
-      const slicedGraphemes =
-        maxGraphemeCount === undefined ? nextGraphemes : nextGraphemes.slice(0, maxGraphemeCount);
-
-      if (!isControlled) {
-        setUncontrolledValue(nextValue);
-      }
-
-      onValueChange?.({
-        value: nextValue,
-        graphemes: nextGraphemes,
-        slicedValue: slicedGraphemes.join(""),
-        slicedGraphemes,
-      });
+      api.setValue(nextValue);
     },
-    [isControlled, maxGraphemeCount, onValueChange],
+    [api],
   );
 
   return {
     textFieldRootProps: {
-      value,
+      value: state.value,
       onValueChange: handleValueChange,
-      nativeInsertionMaxLength:
-        maxGraphemeCount === undefined
-          ? undefined
-          : graphemes.length >= maxGraphemeCount
-            ? value.length
-            : NATIVE_TEXT_MAX_LENGTH_UNLIMITED,
     },
     counterProps: {
-      current: graphemes.length,
+      current: count,
       max: maxGraphemeCount ?? 0,
     },
-    graphemes,
+    graphemes: getGraphemes(state.value),
   };
 }

@@ -1,7 +1,12 @@
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { collapsiblePrimitive, createPresence, type Schedule } from "@seed-design/headless-core";
-import { usePrimitive } from "@seed-design/react-use-primitive";
+import {
+  collapsiblePrimitive,
+  createPresence,
+  type CollapsibleSlotState,
+  type Schedule,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
   useCallback,
   useId,
@@ -34,6 +39,29 @@ const reactCollapsiblePrimitive = collapsiblePrimitive
     }),
   });
 
+const stateAttrs = (state: CollapsibleSlotState) =>
+  elementProps({
+    "data-collapsible": "",
+    "data-open": dataAttr(state.open),
+    "data-disabled": dataAttr(state.disabled),
+  });
+
+const collapsibleParts = /*#__PURE__*/ (() =>
+  createReactParts(reactCollapsiblePrimitive, {
+    trigger: {
+      attrs: (state, { api }) =>
+        elementProps({
+          "aria-expanded": state.open,
+          onClick: (event) => {
+            if (event.defaultPrevented) return;
+
+            api.toggle();
+          },
+        }),
+    },
+    content: { attrs: stateAttrs },
+  }))();
+
 export interface UseCollapsibleStateProps {
   open?: boolean;
   defaultOpen?: boolean;
@@ -49,12 +77,17 @@ export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>;
 export function useCollapsible(props: UseCollapsibleProps) {
   const { disabled } = props;
 
-  const { state, api, instance } = usePrimitive(reactCollapsiblePrimitive, {
-    open: props.open,
-    defaultOpen: props.defaultOpen,
-    onOpenChange: props.onOpenChange,
-    disabled,
-  });
+  const options = useMemo(
+    () => ({
+      open: props.open,
+      defaultOpen: props.defaultOpen,
+      onOpenChange: props.onOpenChange,
+      disabled,
+    }),
+    [props.open, props.defaultOpen, props.onOpenChange, disabled],
+  );
+
+  const { state, api, instance } = collapsibleParts.useRoot(options);
 
   const { open, mounted, openEpoch, phase } = state;
 
@@ -113,17 +146,17 @@ export function useCollapsible(props: UseCollapsibleProps) {
   const panelHeight = open ? `${height}px` : "0px";
 
   const stateProps = useMemo(
-    () =>
-      elementProps({
-        "data-collapsible": "",
-        "data-open": dataAttr(open),
-        "data-disabled": dataAttr(disabled),
-      }),
+    () => stateAttrs({ open, disabled: disabled ?? false }),
     [open, disabled],
   );
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const root = { api, state, options };
+
+    const { onClick, ...triggerAttrs } = collapsibleParts.getPart("trigger", root)
+      .props as React.HTMLAttributes<HTMLElement>;
+
+    return {
       open,
       setOpen,
       disabled,
@@ -131,20 +164,14 @@ export function useCollapsible(props: UseCollapsibleProps) {
       stateProps,
 
       triggerAriaProps: elementProps({
-        "aria-expanded": open,
+        ...triggerAttrs,
         "aria-controls": contentId,
         "aria-disabled": disabled,
       }),
-      triggerHandlers: elementProps({
-        onClick: (event) => {
-          if (event.defaultPrevented) return;
-
-          api.toggle();
-        },
-      }),
+      triggerHandlers: elementProps({ onClick }),
 
       contentProps: elementProps({
-        ...stateProps,
+        ...collapsibleParts.getPart("content", root).props,
         id: contentId,
         hidden,
         style: {
@@ -161,7 +188,19 @@ export function useCollapsible(props: UseCollapsibleProps) {
       refs: {
         content: contentRef,
       },
-    }),
-    [open, setOpen, disabled, api, stateProps, contentId, hidden, height, panelHeight, openEpoch],
-  );
+    };
+  }, [
+    open,
+    setOpen,
+    disabled,
+    stateProps,
+    api,
+    state,
+    options,
+    contentId,
+    hidden,
+    height,
+    panelHeight,
+    openEpoch,
+  ]);
 }

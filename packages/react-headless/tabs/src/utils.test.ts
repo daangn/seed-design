@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 
-import { scrollTabIntoView } from "./utils";
+import { getEnabledValues, scrollTabIntoView, stepEnabledValue } from "./utils";
 
 // happy-dom doesn't lay out, so the geometry scrollTabIntoView reads is stubbed.
 function setUp({
@@ -90,5 +90,27 @@ describe("scrollTabIntoView", () => {
     scrollTabIntoView(tab, list);
 
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("stepEnabledValue", () => {
+  const enabled = getEnabledValues([
+    { value: "a" },
+    { value: "b", disabled: true },
+    { value: "c" },
+    { value: "d", disabled: false },
+  ]);
+
+  it("should skip disabled triggers and wrap around the ends", () => {
+    expect(enabled).toEqual(["a", "c", "d"]);
+    expect(stepEnabledValue(enabled, "a", 1)).toBe("c");
+    expect(stepEnabledValue(enabled, "d", 1)).toBe("a");
+    expect(stepEnabledValue(enabled, "a", -1)).toBe("d");
+  });
+
+  it("should not step from a value that is not enabled", () => {
+    expect(stepEnabledValue(enabled, "b", 1)).toBeUndefined();
+    expect(stepEnabledValue(enabled, undefined, 1)).toBeUndefined();
+    expect(stepEnabledValue([], "a", 1)).toBeUndefined();
   });
 });

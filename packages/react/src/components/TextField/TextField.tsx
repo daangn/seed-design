@@ -99,7 +99,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
       ...fieldInputProps
     } = fieldContext?.inputProps ?? {};
 
-    const fieldAriaAttributes = fieldContext
+    const fieldAriaAttributes: React.InputHTMLAttributes<HTMLInputElement> = fieldContext
       ? {
           ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
             "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],
@@ -173,7 +173,7 @@ export const TextFieldTextarea = forwardRef<HTMLTextAreaElement, TextFieldTextar
       ...fieldInputProps
     } = fieldContext?.inputProps ?? {};
 
-    const fieldAriaAttributes = fieldContext
+    const fieldAriaAttributes: React.TextareaHTMLAttributes<HTMLTextAreaElement> = fieldContext
       ? {
           ...(fieldContext.inputAriaAttributes["aria-labelledby"] && {
             "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"],

@@ -41,7 +41,7 @@ const toggleParts = createLynxParts(togglePrimitive, {
       onPress: ({ api }) => api.toggle(),
       disabled: (state) => state.disabled,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-traits": state.pressed ? "selected" : "none",
     }),
@@ -83,7 +83,8 @@ const choiceParts = createLynxParts(choicePrimitive, {
       disabled: (state) => state.disabled,
       trackPressed: false,
     },
-    native: (state) => ({
+    attrs: (state, { key }) => ({
+      "accessibility-label": `item ${key}`,
       "accessibility-traits": state.selected ? "selected" : "none",
     }),
   },
@@ -109,7 +110,7 @@ describe("createLynxParts", () => {
     expect(toggleParts.getInstance(token)).toBe(result.current.instance);
   });
 
-  it("passes key to slot function in usePart and lets user props override native defaults", () => {
+  it("passes key to slot and attrs in usePart and lets user props override attrs", () => {
     const { result } = renderHook(() => {
       const root = choiceParts.useRoot({ defaultValue: "b" });
       const a = choiceParts.usePart("item", root, {}, { key: "a" });
@@ -126,6 +127,7 @@ describe("createLynxParts", () => {
 
     expect(result.current.a.state.selected).toBe(false);
     expect(result.current.a.props["accessibility-traits"]).toBe("none");
+    expect(result.current.a.props["accessibility-label"]).toBe("item a");
     expect(result.current.b.state.selected).toBe(true);
     expect(result.current.b.props["accessibility-traits"]).toBe("button");
   });

@@ -1,7 +1,8 @@
 import * as React from "@lynx-js/react";
 import { runOnBackground, runOnMainThread, useMainThreadRef } from "@lynx-js/react";
 import type { IntrinsicElements, MainThread } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { loopScrollPrimitive } from "@seed-design/headless-core";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 
 type ViewProps = IntrinsicElements["view"];
 type TouchEvent = Parameters<NonNullable<ViewProps["main-thread:catchtouchstart"]>>[0];
@@ -26,6 +27,8 @@ const SETTLE_DISTANCE = 0.5;
 const RUBBER_BAND_COEFFICIENT = 0.55;
 const WINDOW_OVERSCAN = 8;
 const WINDOW_SHIFT_THRESHOLD = 4;
+const loopScrollParts = /*#__PURE__*/ (() => createLynxParts(loopScrollPrimitive, {}))();
+
 const SELECTED_ITEM_CLASS_NAME = "seed-loop-scroll__item seed-loop-scroll__item--selected";
 const ITEM_CLASS_NAME = "seed-loop-scroll__item";
 
@@ -324,15 +327,17 @@ export const LoopScrollRoot = React.forwardRef<unknown, LoopScrollRootProps>((pr
   const viewportSize = visibleItemCount * itemSize;
   const interactive = !disabled && count > 0 && itemSize > 0;
 
-  const detailsRef = React.useRef<LoopScrollIndexChangeDetails>({ stepDelta: 0 });
-  const [indexState, setIndex] = useControllableState({
-    value: indexProp,
-    defaultValue: defaultIndex,
-    onChange: (next) => onIndexChange?.(next, detailsRef.current),
+  const {
+    api,
+    state: primitiveState,
+    options: primitiveOptions,
+  } = loopScrollParts.useRoot({
+    itemCount,
+    index: indexProp,
+    defaultIndex,
+    onIndexChange,
   });
-  const index = Number.isFinite(indexState)
-    ? Math.min(Math.max(Math.round(indexState), 0), maxIndex)
-    : 0;
+  const { index } = loopScrollPrimitive.definition.slots.root(primitiveState, primitiveOptions);
   // Index the main thread last confirmed. The main thread owns the transform after mount, so the
   // background thread only compares requested indices against this position.
   const [positionVirtual, setPositionVirtual] = React.useState(index);
@@ -412,11 +417,10 @@ export const LoopScrollRoot = React.forwardRef<unknown, LoopScrollRootProps>((pr
         return;
       }
       if (!userDriven) return;
-      detailsRef.current = { stepDelta };
       previousIndexRef.current = settledIndex;
-      setIndex(settledIndex);
+      api.settle(settledIndex, { stepDelta });
     },
-    [setIndex],
+    [api],
   );
   const reportActiveJS = React.useCallback((indices: number[]) => {
     "background only";

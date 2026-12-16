@@ -103,9 +103,11 @@ export function definePrimitive<
       const hasControlled =
         controlledOverlay !== undefined && Object.keys(controlledOverlay).length > 0;
 
-      if (!hasControlled && !hasPending) return held;
+      // Pending belongs to the current options; new options carry the parent's answer to it.
+      const withPending = hasPending && target === options;
+      if (!hasControlled && !withPending) return held;
 
-      const overlay: Partial<State> = hasPending
+      const overlay: Partial<State> = withPending
         ? { ...controlledOverlay, ...pending }
         : (controlledOverlay as Partial<State>);
 
