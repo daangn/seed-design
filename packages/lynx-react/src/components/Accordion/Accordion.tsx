@@ -4,13 +4,10 @@ import clsx from "clsx";
 
 import {
   AccordionItemProvider,
-  AccordionProvider,
-  useAccordion,
-  useAccordionContext,
+  AccordionRoot as AccordionRootPrimitive,
   useAccordionItem,
   useAccordionItemContext,
   type UseAccordionProps,
-  type UseAccordionReturn,
   type UseAccordionItemProps,
   type UseAccordionItemReturn,
 } from "@seed-design/lynx-react-accordion";
@@ -52,15 +49,13 @@ import {
 
 type PublicAccordionVariantProps = Omit<AccordionVariantProps, "open" | "pressed" | "disabled">;
 
-interface StyledAccordionContextValue extends UseAccordionReturn {
-  variantProps: PublicAccordionVariantProps;
-}
-
 interface StyledAccordionItemContextValue extends UseAccordionItemReturn {
   variantProps: PublicAccordionVariantProps;
 }
 
-const AccordionItemPositionContext = React.createContext({ isLast: false });
+const AccordionVariantPropsContext = React.createContext<PublicAccordionVariantProps | null>(null);
+
+const AccordionItemIsLastContext = React.createContext(false);
 
 function useStyledAccordionItemContext(consumer: string): StyledAccordionItemContextValue {
   const context = useAccordionItemContext();
@@ -96,36 +91,34 @@ export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((prop
 
   const [variantPropsInput, nativeProps] = accordion.splitVariantProps(restProps);
   const variantProps = useShallowMemo(variantPropsInput);
-  const api = useAccordion({ values, defaultValues, onValuesChange, disabled, multiple });
-
-  const contextValue = React.useMemo<StyledAccordionContextValue>(
-    () => ({ ...api, variantProps }),
-    [api, variantProps],
-  );
-
   const classes = accordion({ ...variantProps, disabled });
   const items = toArray(children);
 
   return (
-    <AccordionProvider value={contextValue}>
-      <view
+    <AccordionVariantPropsContext.Provider value={variantProps}>
+      <AccordionRootPrimitive
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
           seedTagProps(seedTag(accordionSeedTagSpec, variantProps)),
           nativeProps,
         )}
+        values={values}
+        defaultValues={defaultValues}
+        onValuesChange={onValuesChange}
+        disabled={disabled}
+        multiple={multiple}
         className={clsx(classes.root, className)}
       >
         {items.map((item, index) => (
-          <AccordionItemPositionContext.Provider
+          <AccordionItemIsLastContext.Provider
             key={React.isValidElement(item) ? (item.key ?? index) : index}
-            value={{ isLast: index === items.length - 1 }}
+            value={index === items.length - 1}
           >
             {item}
-          </AccordionItemPositionContext.Provider>
+          </AccordionItemIsLastContext.Provider>
         ))}
-      </view>
-    </AccordionProvider>
+      </AccordionRootPrimitive>
+    </AccordionVariantPropsContext.Provider>
   );
 });
 
@@ -139,20 +132,18 @@ export interface AccordionItemProps
 export const AccordionItem = React.forwardRef<unknown, AccordionItemProps>((props, ref) => {
   const { children, className, value, disabled: itemDisabled, ...nativeProps } = props;
   const api = useAccordionItem({ value, disabled: itemDisabled });
-  const rootContext = useAccordionContext();
+  const variantProps = React.useContext(AccordionVariantPropsContext);
 
-  if (!("variantProps" in rootContext)) {
+  if (!variantProps) {
     throw new Error("<AccordionItem/> must be rendered inside a styled <AccordionRoot/>.");
   }
-
-  const variantProps = rootContext.variantProps as PublicAccordionVariantProps;
 
   const contextValue = React.useMemo<StyledAccordionItemContextValue>(
     () => ({ ...api, variantProps }),
     [api, variantProps],
   );
 
-  const { isLast } = React.useContext(AccordionItemPositionContext);
+  const isLast = React.useContext(AccordionItemIsLastContext);
   const { open, disabled } = api;
 
   const classes = accordion({
