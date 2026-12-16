@@ -296,7 +296,7 @@ class FakeResizeObserver implements ResizeObserver {
     safeAreaObservers.delete(this);
   }
 
-  // 보고할 때마다 크기를 바꿔서, sentinel이 inset 변화로 받아들이게 해요.
+  // Change the size on every report so the sentinel reads it as an inset change.
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
@@ -314,8 +314,8 @@ class FakeResizeObserver implements ResizeObserver {
   }
 }
 
-// autoUpdate도 ResizeObserver를 쓰므로, safe area sentinel(body 바로 아래 aria-hidden 요소의
-// 자식)을 관찰하는 observer에게만 보고해요.
+// autoUpdate also uses ResizeObserver, so report only to the observer watching the safe area
+// sentinel (the children of the aria-hidden element directly under body).
 function reportSafeAreaSentinel() {
   for (const observer of safeAreaObservers) {
     const watchesSentinel = observer.targets.some(
@@ -333,7 +333,8 @@ describe("useNavigationMenu (safe area re-read)", () => {
 
   beforeAll(() => {
     window.ResizeObserver = FakeResizeObserver;
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+
+    // happy-dom has no layout and a 0×0 viewport, so give it a size to measure the available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
@@ -396,7 +397,7 @@ describe("useNavigationMenu (safe area re-read)", () => {
 
 describe("useNavigationMenu (overflowPadding)", () => {
   beforeAll(() => {
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+    // happy-dom has no layout and a 0×0 viewport, so give it a size to measure the available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
@@ -435,7 +436,8 @@ describe("useNavigationMenu (overflowPadding)", () => {
 
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
-    // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.
+
+    // The available height is the 768px viewport height minus the top and bottom padding.
     expect(getAvailableHeight()).toBe(768 - 8 * 2);
 
     rerender(<Probe overflowPadding={40} />);

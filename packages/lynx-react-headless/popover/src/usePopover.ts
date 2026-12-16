@@ -330,8 +330,9 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     },
     [positionStore, setPositionSnapshot],
   );
-  // state를 바꾸면 측정값이 같아도 context를 구독한 부품마다 빈 commit이 생기므로, 진행 중인 측정을 버리고
-  // PopoverContent의 위치 추적만 깨운다.
+
+  // Changing state would make every context subscriber commit, even with identical measurements, so
+  // only discard the in-flight measurement and wake PopoverContent's position tracking.
   const requestPositionUpdate = useCallback(() => {
     positionRevisionRef.current += 1;
     positionTrackerRef.current?.();

@@ -321,13 +321,16 @@ export function BottomSheetPositioner(props: BottomSheetPositionerProps): React.
   // `<overlay>` does not show again, so a layer kept mounted by `forceMount` gets a new one.
   const [overlayKey, setOverlayKey] = React.useState(0);
   const bindrequestclose = (nativeProps as OverlayProps | undefined)?.bindrequestclose;
+
   const handleRequestClose = useMemoizedFn((event: BaseEvent) => {
     "background only";
     bindrequestclose?.(event);
     setOpen(false, { reason: "dismiss" });
     if (forceMount) setOverlayKey((key) => key + 1);
   });
+
   const positionerStyle = container ? { width: "100%", height: "100%", ...style } : style;
+
   const overlayProps: ViewProps & Pick<OverlayProps, "bindrequestclose"> = {
     ...(nativeProps as ViewProps | undefined),
     bindrequestclose: handleRequestClose,

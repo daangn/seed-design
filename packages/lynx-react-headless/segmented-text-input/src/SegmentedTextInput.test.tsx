@@ -140,11 +140,13 @@ describe("SegmentedTextInput", () => {
 
   it("stays disabled and read-only when the Field is, even if the control opts out", () => {
     let state: { disabled: boolean; readOnly: boolean } | undefined;
+
     function StateProbe() {
       const { disabled, readOnly } = useSegmentedTextInputContext();
       state = { disabled, readOnly };
       return null;
     }
+
     render(
       <FieldRoot disabled readOnly>
         <SegmentedTextInput.Root disabled={false} readOnly={false}>

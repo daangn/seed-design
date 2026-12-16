@@ -211,8 +211,8 @@ export function useMenu(props: UseMenuProps) {
   // the notch, home indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // host는 resize 없이 inset을 바꿀 수 있어서, 위치를 계산할 때마다 positioner의 inset을
-  // 새로 읽어요.
+  // The host can change insets without a resize, so read the positioner's insets on every
+  // position computation.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -289,8 +289,8 @@ export function useMenu(props: UseMenuProps) {
     onOpenChange: handleFloatingOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options by `toString()`, so values a closure reads must be
+    // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
       listPositioning.size.order === "beforeFlip" && menuSize,
