@@ -19,6 +19,7 @@ const originalSystemInfo = (globalThis as TestGlobal).SystemInfo;
 
 afterEach(() => {
   const global = globalThis as TestGlobal;
+
   if (originalSystemInfo === undefined) {
     delete global.SystemInfo;
   } else {
@@ -29,10 +30,12 @@ afterEach(() => {
 function createNode(onInvoke?: (options: Parameters<NodesRef["invoke"]>[0]) => void) {
   const exec = rs.fn();
   const query = { exec } as unknown as ReturnType<NodesRef["invoke"]>;
+
   const invoke = rs.fn((options: Parameters<NodesRef["invoke"]>[0]) => {
     onInvoke?.(options);
     return query;
   });
+
   const setNativeProps = rs.fn(() => query);
   const node = { invoke, setNativeProps } as unknown as NodesRef;
 
@@ -108,6 +111,7 @@ describe("normalizeScrollMetrics", () => {
 
   it("returns null for incomplete or non-finite responses", () => {
     expect(normalizeScrollMetrics({ scrollY: 10 }, "Android", 400)).toBeNull();
+
     expect(
       normalizeScrollMetrics({ scrollY: Number.NaN, scrollRange: 10 }, "Android", 400),
     ).toBeNull();
@@ -153,12 +157,14 @@ describe("resolveKeyboardOcclusionTop", () => {
         bottom: 844,
       }),
     ).toBeNull();
+
     expect(
       resolveKeyboardOcclusionTop({ visible: true, height: 0 }, "Android", 844, {
         top: 0,
         bottom: 844,
       }),
     ).toBeNull();
+
     expect(
       resolveKeyboardOcclusionTop({ visible: true, height: 280 }, "Android", 844, null),
     ).toBeNull();
@@ -173,6 +179,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
     lynxKeyboardAvoidingNativeDriver.scrollTo(node, -20, false);
 
     expect(setNativeProps).toHaveBeenCalledWith({ transition: "height 0s", height: "0px" });
+
     expect(invoke).toHaveBeenCalledWith({
       method: "scrollTo",
       params: {
@@ -180,6 +187,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
         smooth: false,
       },
     });
+
     expect(exec).toHaveBeenCalledTimes(2);
   });
 
@@ -192,6 +200,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
       top: 120,
       bottom: 280,
     });
+
     expect(invoke).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "boundingClientRect",
@@ -201,6 +210,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
         },
       }),
     );
+
     expect(exec).toHaveBeenCalledOnce();
   });
 
@@ -210,6 +220,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
       pixelHeight: 844,
       pixelRatio: 1,
     };
+
     const { exec, node } = createNode((options) => {
       options.success?.({ scrollY: 120, scrollRange: 960 });
     });
@@ -218,6 +229,7 @@ describe("lynxKeyboardAvoidingNativeDriver", () => {
       offsetY: 120,
       maxOffsetY: 560,
     });
+
     expect(exec).toHaveBeenCalledOnce();
   });
 });

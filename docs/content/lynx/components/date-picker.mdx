@@ -132,7 +132,7 @@ popover는 기본적으로 Lynx view 안의 `position: fixed` view로 렌더링�
 
 기본 locale은 `ko-KR`입니다. 월·요일·날짜 표기와 기본 접근성 이름은 `locale`을 따릅니다.
 
-Lynx에는 `Intl`이 없어 locale의 언어 하위 태그 `ko`, `ja`, `en`만 구분합니다. 그 밖의 언어는 `en`으로 표시합니다. 배열을 전달하면 지원하는 첫 locale을 사용합니다. 주 시작일은 locale과 관계없이 일요일이며, `weekStartsOn`으로 바꿀 수 있습니다.
+Lynx에는 `Intl`이 없어 locale의 언어 하위 태그 `ko`, `ja`, `en`만 구분합니다. 그 밖의 언어는 `en`으로 표시합니다. 배열을 전달하면 지원하는 첫 locale을 사용합니다. `weekStartsOn`을 생략하면 locale과 관계없이 일요일로 시작합니다. 다른 요일이 필요하면 `weekStartsOn`을 넘깁니다.
 
 제품 맥락에 맞는 이름이 필요하면 `accessibilityLabels`로 이전·다음 버튼, 연도·월 휠, 날짜 셀에 덧붙이는 상태 문구를 재정의합니다.
 
@@ -148,7 +148,7 @@ Lynx에는 `Intl`이 없어 locale의 언어 하위 태그 `ko`, `ja`, `en`만 �
 
 - `TwoMonthDatePicker`와 `ContinuousDatePicker`는 아직 제공하지 않습니다.
 - 접근성 이름은 `ariaLabels` 대신 `accessibilityLabels`로 지정합니다. 전체 컴포넌트에 대한 `aria-label`과 `aria-labelledby`, 루트의 접근성 이름은 없습니다. 날짜 셀에 덧붙이는 `today`, `selected`, `unavailable` 문구를 추가로 재정의할 수 있습니다.
-- `locale`은 `Intl` 대신 언어 하위 태그 `ko`, `ja`, `en`만 비교합니다. 주 시작일의 기본값은 locale과 관계없이 일요일(`0`)입니다.
+- `locale`은 `Intl` 대신 언어 하위 태그 `ko`, `ja`, `en`만 비교합니다.
 - `actionsRef`는 `navigateToDate`만 제공합니다. 날짜 셀에 포커스를 두는 `focusDate`는 없습니다.
 - 동작 줄이기는 `prefers-reduced-motion` 대신 `SeedProvider`의 `preferredMotion`을 따릅니다.
 - 렌더 함수에 전달하는 상태에 `isFocused`가 없습니다.

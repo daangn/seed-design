@@ -32,6 +32,7 @@ export const CheckboxRoot = forwardRef<HTMLLabelElement, CheckboxRootProps>((pro
     invalid,
     required,
   });
+
   const mergedProps = mergeProps(api.rootProps, otherProps);
 
   return (
@@ -40,6 +41,7 @@ export const CheckboxRoot = forwardRef<HTMLLabelElement, CheckboxRootProps>((pro
     </CheckboxProvider>
   );
 });
+
 CheckboxRoot.displayName = "CheckboxRoot";
 
 export interface CheckboxControlProps
@@ -50,6 +52,7 @@ export const CheckboxControl = forwardRef<HTMLDivElement, CheckboxControlProps>(
   const mergedProps = mergeProps(controlProps, props);
   return <Primitive.div ref={ref} {...mergedProps} />;
 });
+
 CheckboxControl.displayName = "CheckboxControl";
 
 export interface CheckboxHiddenInputProps
@@ -62,4 +65,5 @@ export const CheckboxHiddenInput = forwardRef<HTMLInputElement, CheckboxHiddenIn
     return <Primitive.input ref={composeRefs(refs.input, ref)} {...mergedProps} />;
   },
 );
+
 CheckboxHiddenInput.displayName = "CheckboxHiddenInput";

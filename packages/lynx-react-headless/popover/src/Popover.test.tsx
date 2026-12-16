@@ -14,7 +14,7 @@ const geometry = rs.hoisted(() => ({ getRectByRef: rs.fn() }));
 rs.mock("@lynx-js/lynx-ui-common", () => ({
   ...actualLynxUiCommon,
   getRectByRef: geometry.getRectByRef,
-  // 기준 요소는 `measureReferenceRect`가 `boundingClientRect`를 직접 호출합니다.
+  // `measureReferenceRect` calls `boundingClientRect` on the reference directly.
   invokeByRef: (ref: { current: unknown }) => geometry.getRectByRef(ref, true),
 }));
 
@@ -30,7 +30,7 @@ const frames: Array<() => void> = [];
 let referenceBox: Box;
 let layerBox: Box;
 let rootBox: Box;
-/** SafeAreaProbe의 두 0×0 모서리가 놓이는 안전 영역입니다. */
+/** Safe area where the two 0×0 SafeAreaProbe corners sit. */
 let safeAreaBox: Box;
 let referenceRect: (box: Box) => Promise<Rect>;
 
@@ -45,7 +45,7 @@ function elementForRef(current: unknown) {
   return elementTree.root?.querySelector(`[react-ref-${refAttr[0]}-${refAttr[1]}]`) ?? null;
 }
 
-// 측정은 RAF와 비동기 native query를 거치므로, frame과 macrotask를 번갈아 진행합니다.
+// Measurement goes through RAF and async native queries, so alternate frames and macrotasks.
 async function flush(rounds = 20) {
   for (let round = 0; round < rounds; round += 1) {
     await act(async () => {
@@ -72,12 +72,12 @@ function globalTapListener(selector: string) {
   return element.eventMap?.["global-bindEvent:tap"] ? element : null;
 }
 
-// global-bindtap은 페이지 어디를 탭해도 전달되므로, listener 요소에 page 기준 좌표로 직접 보냅니다.
+// global-bindtap fires for a tap anywhere on the page, so send page coordinates to the listener directly.
 function tapPageAt(listener: Element, x: number, y: number) {
   fireEvent.tap(listener, { eventType: "global-bindEvent", detail: { x, y } });
 }
 
-// 페이지 터치는 global-bind로 모든 listener에 전달되므로, 위치 추적을 깨우는 Content마다 직접 보냅니다.
+// Page touches reach every listener through global-bind, so send them to each Content that wakes position tracking.
 function touchPage(type: "touchstart" | "touchend" | "touchcancel") {
   for (const content of elementTree.root?.querySelectorAll(".content") ?? []) {
     fireEvent[type](content, { eventType: "global-bindEvent" });
@@ -93,6 +93,7 @@ beforeEach(() => {
   referenceRect = async (box) => toRect(box);
   const createSelectorQuery = () => ({ selectRoot: () => ROOT });
   const requestAnimationFrame = (callback: () => void) => frames.push(callback);
+
   for (const target of [
     lynxTestingEnv.backgroundThread.globalThis,
     lynxTestingEnv.mainThread.globalThis,
@@ -100,25 +101,31 @@ beforeEach(() => {
   ] as Array<Record<string, unknown>>) {
     target["requestAnimationFrame"] = requestAnimationFrame;
     target["cancelAnimationFrame"] = () => {};
-    // lynx-ui OverlayView는 overlayLevel을 지정하면 lynx.requestAnimationFrame으로 표시를 늦춥니다.
+    // lynx-ui OverlayView delays showing with lynx.requestAnimationFrame when overlayLevel is set.
     target["lynx"] = { ...(target["lynx"] as object), createSelectorQuery, requestAnimationFrame };
   }
+
   geometry.getRectByRef.mockImplementation(async (ref: { current: unknown }) => {
     if (ref.current === ROOT) return toRect(rootBox);
     const element = elementForRef(ref.current);
     const style = (element?.getAttribute("style") ?? "").replace(/\s/g, "");
+
     if (element && style.includes("width:0px;height:0px")) {
       const { left, top, width, height } = safeAreaBox;
+
       return element.previousElementSibling
         ? toRect({ left: left + width, top: top + height, width: 0, height: 0 })
         : toRect({ left, top, width: 0, height: 0 });
     }
+
     if (element?.classList.contains("content")) {
       return toRect({ left: 0, top: 0, width: 120, height: 40 });
     }
+
     if (element?.parentElement?.parentElement?.tagName.toLowerCase() === "overlay") {
       return toRect(layerBox);
     }
+
     return referenceRect(referenceBox);
   });
 });
@@ -141,8 +148,9 @@ function Bubble({
 }
 
 describe("Popover", () => {
-  it("toggles with the trigger, reports the change before the user tap handler, and exposes expanded state", async () => {
+  it("toggles with the trigger, runs the user tap handler before reporting the change, and exposes expanded state", async () => {
     const calls: string[] = [];
+
     render(
       <Popover.Root onOpenChange={(open) => calls.push(`open:${open}`)}>
         <Popover.Trigger className="trigger" bindtap={() => calls.push("bindtap")}>
@@ -159,13 +167,14 @@ describe("Popover", () => {
     fireEvent.tap(query(".trigger"));
     await flush();
 
-    expect(calls).toEqual(["open:true", "bindtap"]);
+    expect(calls).toEqual(["bindtap", "open:true"]);
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
     expect(query(".positioner")).toBeInTheDocument();
   });
 
   it("keeps a controlled popover open until the parent changes it", async () => {
     const onOpenChange = rs.fn();
+
     render(
       <Popover.Root open onOpenChange={onOpenChange}>
         <Popover.Trigger className="trigger">
@@ -174,6 +183,7 @@ describe("Popover", () => {
         <Bubble />
       </Popover.Root>,
     );
+
     await flush();
 
     fireEvent.tap(query(".trigger"));
@@ -199,6 +209,7 @@ describe("Popover", () => {
 
   it("runs the close button handler before closing and unmounts after the exit fallback", async () => {
     const calls: string[] = [];
+
     render(
       <Popover.Root defaultOpen onOpenChange={(open) => calls.push(`open:${open}`)}>
         <Popover.Trigger>
@@ -215,6 +226,7 @@ describe("Popover", () => {
         </Popover.Positioner>
       </Popover.Root>,
     );
+
     await flush();
     expect(query(".close")).toHaveAttribute("accessibility-traits", "button");
 
@@ -245,6 +257,7 @@ describe("Popover", () => {
         <Bubble />
       </Popover.Root>,
     );
+
     await flush();
 
     // anchor bottom 340 + gutter 4 + arrow tip 8
@@ -262,6 +275,7 @@ describe("Popover", () => {
         <Bubble withArrow={false} />
       </Popover.Root>,
     );
+
     await flush();
 
     expect(positionerStyle()).toContain("top: 344px");
@@ -276,14 +290,18 @@ describe("Popover", () => {
       referenceBox = { left: 152, top: 356, width: 80, height: 40 };
       const measure = geometry.getRectByRef.getMockImplementation();
       if (!measure) throw new Error("Expected the geometry mock.");
+
       geometry.getRectByRef.mockImplementation(async (ref: { current: unknown }) => {
         const element = elementForRef(ref.current);
         if (!element?.classList.contains("content")) return measure(ref);
+
         const width = Number.parseFloat(
           element.getAttribute("style")?.match(/width:\s*([\d.]+)px/)?.[1] ?? "200",
         );
+
         return toRect({ left: 0, top: 0, width, height: width < 200 ? 80 : 40 });
       });
+
       render(
         <Popover.Root defaultOpen placement={placement} gutter={4} overflowPadding={16}>
           <Popover.Trigger>
@@ -292,6 +310,7 @@ describe("Popover", () => {
           <Bubble positionerProps={{ container: "window" }} />
         </Popover.Root>,
       );
+
       await flush();
 
       const width = Number.parseFloat(
@@ -299,6 +318,7 @@ describe("Popover", () => {
           .getAttribute("style")
           ?.match(/width:\s*([\d.]+)px/)?.[1] ?? "",
       );
+
       const left = Number.parseFloat(positionerStyle().match(/left:\s*([-\d.]+)px/)?.[1] ?? "");
       expect(width).toBe(124);
       expect(left).toBeGreaterThanOrEqual(16);
@@ -308,10 +328,11 @@ describe("Popover", () => {
   );
 
   it.each([
-    ["top", 4, 8],
-    ["bottom", 800, 796],
-  ] as const)("preserves vertical edge shifting for %s", async (placement, top, expectedTop) => {
+    ["top", 4, -44],
+    ["bottom", 800, 848],
+  ] as const)("does not slide over the reference for %s", async (placement, top, expectedTop) => {
     referenceBox = { left: 100, top, width: 40, height: 40 };
+
     render(
       <Popover.Root defaultOpen placement={placement} flip={false}>
         <Popover.Trigger>
@@ -320,6 +341,7 @@ describe("Popover", () => {
         <Bubble />
       </Popover.Root>,
     );
+
     await flush();
 
     expect(positionerStyle()).toContain(`top: ${expectedTop}px`);
@@ -327,6 +349,7 @@ describe("Popover", () => {
 
   it("applies new safe area insets when the root size changes the reference layout", async () => {
     referenceBox = { left: 48, top: 300, width: 40, height: 40 };
+
     render(
       <Popover.Root defaultOpen placement="bottom">
         <Popover.Anchor className="anchor">
@@ -335,11 +358,12 @@ describe("Popover", () => {
         <Bubble withArrow={false} />
       </Popover.Root>,
     );
+
     await flush();
-    // 너비 120인 콘텐츠가 왼쪽 경계 0 + overflowPadding 8까지 밀립니다.
+    // The 120-wide content is pushed to the left boundary 0 + overflowPadding 8.
     expect(positionerStyle()).toContain("left: 8px");
 
-    // 가로 회전: root 크기와 함께 왼쪽 inset 47이 생기고, 다시 배치된 기준 요소가 layoutchange를 보냅니다.
+    // Landscape rotation: the root resizes, a left inset of 47 appears, and the relaid reference sends layoutchange.
     rootBox = { left: 0, top: 0, width: 844, height: 390 };
     safeAreaBox = { left: 47, top: 0, width: 750, height: 369 };
     fireEvent.layoutchange(query(".anchor"), { detail: { width: 40, height: 40 } });
@@ -349,8 +373,9 @@ describe("Popover", () => {
 
   it("applies new safe area insets from the provider without a probe", async () => {
     referenceBox = { left: 48, top: 300, width: 40, height: 40 };
-    // probe를 측정했다면 쓰였을 값입니다. Provider가 있으면 probe를 그리지 않습니다.
+    // Would be used if the probe were measured. With a Provider, the probe is not rendered.
     safeAreaBox = { left: 100, top: 0, width: 290, height: 844 };
+
     const tree = (insets: SafeAreaInsets) => (
       <SafeAreaProvider insets={insets}>
         <Popover.Root defaultOpen placement="bottom">
@@ -361,13 +386,14 @@ describe("Popover", () => {
         </Popover.Root>
       </SafeAreaProvider>
     );
+
     const { container, rerender } = render(tree({ top: 0, right: 0, bottom: 0, left: 0 }));
     await flush();
     expect(container.querySelector('[style*="width: 0px; height: 0px"]')).toBeNull();
-    // view 모드는 root 기준입니다. 너비 120인 콘텐츠가 왼쪽 경계 0 + overflowPadding 8까지 밀립니다.
+    // View mode is root-relative. The 120-wide content is pushed to the left boundary 0 + overflowPadding 8.
     expect(positionerStyle()).toContain("left: 8px");
 
-    // 가로 회전: root 크기와 함께 좌우 inset 47이 생깁니다.
+    // Landscape rotation: the root resizes and left and right insets of 47 appear.
     rootBox = { left: 0, top: 0, width: 844, height: 390 };
     rerender(tree({ top: 0, right: 47, bottom: 21, left: 47 }));
     await flush();
@@ -376,12 +402,15 @@ describe("Popover", () => {
 
   it("follows a moving reference without re-rendering other parts and shares the root measurement", async () => {
     let contextRenders = 0;
+
     function ContextConsumer() {
       usePopoverContext();
       contextRenders += 1;
       return null;
     }
+
     referenceBox = { left: 100, top: 300, width: 40, height: 40 };
+
     render(
       <view>
         {[0, 1].map((index) => (
@@ -395,11 +424,12 @@ describe("Popover", () => {
         ))}
       </view>,
     );
+
     await flush();
     const rendersAfterOpen = contextRenders;
     geometry.getRectByRef.mockClear();
 
-    // 가로 스크롤처럼 터치하는 동안 기준 요소만 움직입니다.
+    // Only the reference moves while touching, as in a horizontal scroll.
     touchPage("touchstart");
     await flush();
     referenceBox = { ...referenceBox, left: 60 };
@@ -409,18 +439,21 @@ describe("Popover", () => {
     expect(positionerStyle()).toContain("left: 20px");
     expect(contextRenders).toBe(rendersAfterOpen);
     const rootCalls = geometry.getRectByRef.mock.calls.filter(([ref]) => ref.current === ROOT);
+
     const referenceCalls = geometry.getRectByRef.mock.calls.filter(
       ([ref]) => elementForRef(ref.current)?.textContent === "기준",
     );
-    // 같은 frame에 측정하는 두 Popover가 root 측정 하나를 함께 씁니다.
+
+    // Two popovers measuring in the same frame share one root measurement.
     expect(referenceCalls.length).toBeGreaterThanOrEqual(2);
     expect(rootCalls.length * 2).toBe(referenceCalls.length);
   });
 
   it("places a view mode layer in Lynx view coordinates when the Lynx view is offset from the screen", async () => {
-    // 화면 원점에서 떨어진 Lynx view(예: 내비게이션 바 아래, 창 안의 Lynx view)입니다.
+    // A Lynx view offset from the screen origin, such as one below a navigation bar or inside a window.
     rootBox = { left: 30, top: 100, width: 390, height: 744 };
     referenceBox = { left: 130, top: 400, width: 40, height: 40 };
+
     render(
       <Popover.Root defaultOpen placement="bottom">
         <Popover.Anchor>
@@ -429,18 +462,21 @@ describe("Popover", () => {
         <Bubble withArrow={false} />
       </Popover.Root>,
     );
+
     await flush();
-    // screen 기준 left 90·top 440에서 Lynx view 위치를 뺀 값입니다.
+    // Screen left 90 and top 440 minus the Lynx view position.
     expect(positionerStyle()).toContain("left: 60px");
     expect(positionerStyle()).toContain("top: 340px");
   });
 
   it("stops measuring once the position settles and resumes on a page touch or a position update request", async () => {
     let api!: ReturnType<typeof usePopoverContext>;
+
     function ApiReader() {
       api = usePopoverContext();
       return null;
     }
+
     render(
       <Popover.Root defaultOpen placement="bottom">
         <Popover.Anchor>
@@ -450,26 +486,27 @@ describe("Popover", () => {
         <Bubble withArrow={false} />
       </Popover.Root>,
     );
+
     await flush(30);
     expect(positionerStyle()).toContain("left: 60px");
-    // 위치가 안정되면 다음 frame을 예약하지 않습니다.
+    // Once the position settles, no next frame is scheduled.
     expect(frames).toHaveLength(0);
     geometry.getRectByRef.mockClear();
     await flush();
     expect(geometry.getRectByRef).not.toHaveBeenCalled();
 
-    // 터치하는 동안은 위치가 같아도 추적합니다.
+    // Tracking continues while touching, even if the position is unchanged.
     touchPage("touchstart");
     await flush(30);
     expect(frames).toHaveLength(1);
-    // 관성 스크롤처럼 터치가 끝난 뒤에 움직여도 따라갑니다.
+    // Movement after the touch ends, as in momentum scrolling, is still followed.
     touchPage("touchend");
     referenceBox = { ...referenceBox, left: 20 };
     await flush(30);
     expect(positionerStyle()).toContain("left: 8px");
     expect(frames).toHaveLength(0);
 
-    // 스크롤·터치 없이 움직였으면 소비자가 요청합니다.
+    // When the reference moves without a scroll or touch, the consumer requests an update.
     referenceBox = { ...referenceBox, left: 100 };
     api.requestPositionUpdate();
     await flush(30);
@@ -479,6 +516,7 @@ describe("Popover", () => {
 
   it("closes on a page tap outside the reference and content only when closeOnInteractOutside is enabled", async () => {
     const onOpenChange = rs.fn();
+
     const { rerender } = render(
       <Popover.Root defaultOpen onOpenChange={onOpenChange} closeOnInteractOutside={false}>
         <Popover.Trigger>
@@ -487,6 +525,7 @@ describe("Popover", () => {
         <Bubble />
       </Popover.Root>,
     );
+
     await flush();
     expect(globalTapListener(".positioner")).toBeNull();
 
@@ -498,6 +537,7 @@ describe("Popover", () => {
         <Bubble />
       </Popover.Root>,
     );
+
     await flush();
     const listener = globalTapListener(".positioner");
     if (!listener) throw new Error("Expected a global tap listener.");
@@ -516,6 +556,7 @@ describe("Popover", () => {
   it("ignores a reference measurement that resolves after the popover reopens", async () => {
     const pending: Array<() => void> = [];
     let delayed = true;
+
     referenceRect = (box) => {
       if (!delayed) return Promise.resolve(toRect(box));
       const { promise, resolve } = Promise.withResolvers<Rect>();
@@ -523,8 +564,10 @@ describe("Popover", () => {
       pending.push(() => resolve(toRect(staleBox)));
       return promise;
     };
+
     function Controlled() {
       const [open, setOpen] = React.useState(true);
+
       return (
         <Popover.Root open={open} placement="bottom" gutter={0}>
           <Popover.Trigger>
@@ -535,6 +578,7 @@ describe("Popover", () => {
         </Popover.Root>
       );
     }
+
     render(<Controlled />);
     await flush();
     expect(pending.length).toBeGreaterThan(0);
@@ -550,6 +594,7 @@ describe("Popover", () => {
     await act(async () => {
       for (const resolve of pending.splice(0)) resolve();
     });
+
     await flush();
 
     expect(positionerStyle()).toContain("top: 540px");
@@ -559,6 +604,7 @@ describe("Popover", () => {
     const pending: Array<() => void> = [];
     let held = false;
     const measure = geometry.getRectByRef.getMockImplementation()!;
+
     geometry.getRectByRef.mockImplementation((ref: { current: unknown }) => {
       if (held || !elementForRef(ref.current)?.classList.contains("content")) return measure(ref);
       held = true;
@@ -566,10 +612,12 @@ describe("Popover", () => {
       pending.push(resolve);
       return promise.then(() => measure(ref));
     });
+
     function PositionedProbe() {
       const { positioned } = usePopoverContext();
       return <view className="probe" data-positioned={String(positioned)} />;
     }
+
     function Example({ gutter }: { gutter: number }) {
       return (
         <Popover.Root defaultOpen gutter={gutter}>
@@ -587,9 +635,11 @@ describe("Popover", () => {
     expect(pending).toHaveLength(1);
 
     rerender(<Example gutter={4} />);
+
     await act(async () => {
       for (const resolve of pending.splice(0)) resolve();
     });
+
     await flush();
 
     expect(query(".probe")).toHaveAttribute("data-positioned", "true");
@@ -597,6 +647,7 @@ describe("Popover", () => {
 
   it("renders into a native overlay with layer coordinates when a container is given", async () => {
     const onOpenChange = rs.fn();
+
     render(
       <Popover.Root defaultOpen placement="bottom" onOpenChange={onOpenChange}>
         <Popover.Trigger>
@@ -605,6 +656,7 @@ describe("Popover", () => {
         <Bubble withArrow={false} positionerProps={{ container: "window", overlayLevel: 2 }} />
       </Popover.Root>,
     );
+
     await flush();
 
     expect(query("overlay")).toHaveAttribute("level", "2");
@@ -620,6 +672,7 @@ describe("Popover", () => {
     const layer = query(".positioner").parentElement as
       | (Element & { eventMap?: Record<string, unknown> })
       | null;
+
     if (!layer?.eventMap?.["global-bindEvent:tap"]) throw new Error("Expected the layer listener.");
     tapPageAt(layer, 10, 10);
     await flush(2);
@@ -627,7 +680,7 @@ describe("Popover", () => {
   });
 });
 
-// 테스트의 수동 frame 큐는 측정 정착이 기다리지 않으므로 action 안에서 flush한다.
+// Render-snapshot settling does not wait for the test's manual frame queue, so flush inside the action.
 describe("Popover render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -658,21 +711,32 @@ describe("Popover render scenarios", () => {
 
   async function mount(ui: React.ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(async () => {
       view = render(ui, threads);
       await flush();
     }, "mount");
+
     return view;
   }
 
   it("uncontrolled", async () => {
     const view = await mount(<Example />);
     await expectRenderSnapshot(() => view.rerender(<Example />), "rerender");
+
+    await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(query(".trigger"));
+      fireEvent.touchend(query(".trigger"));
+      await flush(2);
+    }, "trigger touch");
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "open");
+
     expect(query(".trigger")).toHaveAttribute("accessibility-value", "expanded");
+
     await expectRenderSnapshot(async () => {
       touchPage("touchstart");
       referenceBox = { ...referenceBox, left: 60 };
@@ -680,13 +744,16 @@ describe("Popover render scenarios", () => {
       touchPage("touchend");
       await flush();
     }, "reference move");
+
     expect(positionerStyle()).toContain("left: 20px");
     await expectRenderSnapshot(() => flush(), "same reference");
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".close"));
       await flush(2);
       await waitExitFallback();
     }, "close button");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 
@@ -694,15 +761,18 @@ describe("Popover render scenarios", () => {
     await mount(<Example defaultOpen />);
     const listener = globalTapListener(".positioner");
     if (!listener) throw new Error("Expected a global tap listener.");
+
     await expectRenderSnapshot(async () => {
       tapPageAt(listener, 120, 320);
       await flush(2);
     }, "tap reference");
+
     await expectRenderSnapshot(async () => {
       tapPageAt(listener, 10, 10);
       await flush(2);
       await waitExitFallback();
     }, "tap outside");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 
@@ -711,26 +781,33 @@ describe("Popover render scenarios", () => {
       const [open, setOpen] = React.useState(false);
       return <Example open={open} onOpenChange={setOpen} />;
     }
+
     await mount(<Parent />);
+
     await expectRenderSnapshot(async () => {
       fireEvent.tap(query(".trigger"));
       await flush();
     }, "open");
+
     expect(query(".positioner")).toBeInTheDocument();
   });
 
   it("controlled open prop change", async () => {
     const view = await mount(<Example open={false} />);
+
     await expectRenderSnapshot(async () => {
       view.rerender(<Example open />);
       await flush();
     }, "open");
+
     expect(query(".positioner")).toBeInTheDocument();
+
     await expectRenderSnapshot(async () => {
       view.rerender(<Example open={false} />);
       await flush(2);
       await waitExitFallback();
     }, "close");
+
     expect(elementTree.root?.querySelector(".positioner")).toBeNull();
   });
 });

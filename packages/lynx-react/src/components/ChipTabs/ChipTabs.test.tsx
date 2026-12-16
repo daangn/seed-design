@@ -13,12 +13,14 @@ describe("ChipTabs", () => {
         </ChipTabs.List>
       </ChipTabs.Root>,
     );
+
     expect(container.querySelector(".seed-chip-tabs__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:ChipTablist;variant=neutralOutline",
     );
 
     rerender(<ChipTabs.Root defaultValue="all" ios-platform-accessibility-id="feed-filter" />);
+
     expect(container.querySelector(".seed-chip-tabs__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "feed-filter",

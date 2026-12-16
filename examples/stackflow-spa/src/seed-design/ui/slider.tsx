@@ -3,6 +3,7 @@ import {
   Slider as SeedSlider,
   Field as SeedField,
   VisuallyHidden,
+  resolveFieldSlots,
   PrefixIcon,
 } from "@seed-design/react";
 import * as React from "react";
@@ -68,16 +69,23 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
 
       fieldRef,
 
+      disabled,
+      invalid,
+      readOnly,
+
       ...props
     },
     ref,
   ) => {
     const values = props.values ?? props.defaultValues;
 
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && props.invalid;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid,
+    });
 
     if (
       process.env.NODE_ENV !== "production" &&
@@ -93,12 +101,12 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     return (
       <SeedField.Root
         name={props.name}
-        disabled={props.disabled}
-        invalid={props.invalid}
-        readOnly={props.readOnly}
+        disabled={disabled}
+        invalid={invalid}
+        readOnly={readOnly}
         ref={fieldRef}
       >
-        {renderHeader && (
+        {slots.header && (
           <SeedField.Header>
             <SeedField.Label weight={labelWeight}>
               {label}
@@ -162,17 +170,17 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
             </SeedSlider.Markers>
           )}
         </SeedSlider.Root>
-        {renderFooter && (
+        {slots.footer && (
           <SeedField.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedField.Description>{description}</SeedField.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedField.Description>{description}</SeedField.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedField.Description>{description}</SeedField.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedField.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

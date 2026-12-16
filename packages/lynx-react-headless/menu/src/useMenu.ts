@@ -13,7 +13,7 @@ import type {
   Rect,
   SafeAreaProbeNodes,
 } from "@seed-design/lynx-react-floating";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { menuParts, toCoreDetails, toPublicDetails } from "./menuParts.js";
 
 function isSameRect(previous: Rect | null, next: Rect | null): boolean {
   return (
@@ -132,62 +132,62 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     overflowPadding = 8,
     matchReferenceWidth = false,
   } = props;
-  const [open, setOpenState] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
+
+  const { instance, api, state } = menuParts.useRoot({
+    open: openProp,
+    defaultOpen,
+    onOpenChange:
+      onOpenChange && ((nextOpen, details) => onOpenChange(nextOpen, toPublicDetails(details))),
+    disabled,
   });
-  const [mounted, setMounted] = useState(open);
+
+  const { open, openEpoch } = state;
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
-  const [forceClosedEpoch, setForceClosedEpoch] = useState<number | null>(null);
   const [position, setPositionState] = useState<Position | null>(null);
   const [layerRect, setLayerRect] = useState<Rect | null>(null);
   const [triggerRect, setTriggerRect] = useState<Rect | null>(null);
   const [triggerHandlers, setTriggerHandlers] = useState<MenuTriggerHandlers>({});
   const isOpenRef = useRef(open);
-  const openEpochRef = useRef(0);
+  const openEpochRef = useRef(openEpoch);
   const anchorRef = useRef<NodesRef | null>(null);
   const triggerRef = useRef<NodesRef | null>(null);
   const layerRef = useRef<NodesRef | null>(null);
   const safeAreaRef = useRef<SafeAreaProbeNodes>({ start: null, end: null });
 
-  if (open && !isOpenRef.current) openEpochRef.current += 1;
+  useState(() => menuParts.attachInstance(isOpenRef, instance));
   isOpenRef.current = open;
-  const openEpoch = openEpochRef.current;
+  openEpochRef.current = openEpoch;
   const positioned = positionedEpoch === openEpoch;
 
   useEffect(() => {
     "background only";
-    if (open) {
-      setMounted(true);
-      return;
-    }
-    if (!positioned) setMounted(false);
-  }, [open, positioned]);
+    // Closing before the first position skips the exit transition.
+    if (!open && !positioned) api.unmount();
+  }, [api, open, positioned]);
 
-  // 항목·Trigger가 구독하는 `setOpen`이 열릴 때마다 바뀌지 않도록 열림 상태와 콜백은 ref로 읽는다.
-  const isControlled = openProp !== undefined;
-  const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
   const setOpen = useCallback(
     (nextOpen: boolean, details: MenuOpenChangeDetails) => {
       "background only";
-      if (disabled && nextOpen) return;
-      if (nextOpen === isOpenRef.current) return;
-      // 열림과 mount를 같은 렌더에 반영한다. effect에서 mount하면 Root와 구독 부품이 한 번 더 렌더된다.
-      // controlled이면 부모가 열지 않을 수 있으므로 `open`을 따라 effect가 mount한다.
-      if (nextOpen && !isControlled) setMounted(true);
-      setOpenState(nextOpen);
-      onOpenChangeRef.current?.(nextOpen, details);
+      api.setOpen(nextOpen, toCoreDetails(details));
     },
-    [disabled, isControlled, setOpenState],
+    [api],
   );
-  const finishClose = useCallback((immediate = false) => {
-    "background only";
-    if (!immediate && isOpenRef.current) return;
-    if (immediate) setForceClosedEpoch(openEpochRef.current);
-    setMounted(false);
-    setPositionedEpoch(null);
-  }, []);
+
+  const finishClose = useCallback(
+    (immediate = false) => {
+      "background only";
+
+      if (immediate) {
+        api.unmount();
+        return;
+      }
+
+      if (instance.get().open) return;
+      api.settle(openEpochRef.current);
+    },
+    [api, instance],
+  );
+
   const setPosition = useCallback(
     (nextPosition: Position, nextLayerRect: Rect, nextTriggerRect: Rect | null) => {
       setPositionState((previous) =>
@@ -199,14 +199,18 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
           ? previous
           : nextPosition,
       );
+
       setLayerRect((previous) => (isSameRect(previous, nextLayerRect) ? previous : nextLayerRect));
+
       setTriggerRect((previous) =>
         isSameRect(previous, nextTriggerRect) ? previous : nextTriggerRect,
       );
+
       setPositionedEpoch(openEpochRef.current);
     },
     [],
   );
+
   const resetPosition = useCallback(() => {
     setPositionState(null);
     setLayerRect(null);
@@ -214,14 +218,10 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     setPositionedEpoch(null);
   }, []);
 
-  // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
-  // 단, `finishClose(true)`로 닫은 열림은 `open`이 남아 있어도 unmount한다.
-  const isMounted = mounted || (open && forceClosedEpoch !== openEpoch);
-
   return useMemo(
     () => ({
       open,
-      mounted: isMounted,
+      mounted: state.mounted,
       positioned,
       disabled,
       placement,
@@ -247,7 +247,7 @@ export function useMenu(props: UseMenuProps = {}): UseMenuReturn {
     }),
     [
       open,
-      isMounted,
+      state.mounted,
       positioned,
       disabled,
       placement,

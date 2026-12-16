@@ -1,11 +1,9 @@
 import { useCallback, useMemo, useReducer, useRef, useState, type RefObject } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { inheritField, segmentedTextInputPrimitive } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import { useValueStore, type ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { segmentedTextInputParts } from "./segmentedTextInputParts.js";
 
 export interface UseSegmentedTextInputProps {
   /**
@@ -44,6 +42,7 @@ export interface SegmentedTextInputSegmentEntry {
   length: number;
   masked: boolean;
   readOnly: boolean;
+  disabled?: boolean;
   focus: () => void;
 }
 
@@ -52,8 +51,8 @@ export interface UseSegmentedTextInputReturn {
   rootRef: RefObject<NodesRef | null>;
   values: string[];
   /**
-   * `values`를 구독하는 store입니다. Segment처럼 자기 값만 필요한 요소는 `useSyncExternalStore`로
-   * 구독해 값이 바뀐 Segment만 렌더링되게 합니다.
+   * `values`를 담는 store입니다. Segment 하나의 값만 필요한 consumer는 `useSyncExternalStore`로
+   * 구독해 값이 바뀐 Segment만 다시 렌더링합니다.
    */
   valuesStore: ValueStore<string[]>;
   /** 입력 Segment 중 하나라도 focus되어 있는지 여부입니다. `FieldRoot` 안에서는 Field에도 알립니다. */
@@ -85,25 +84,25 @@ export function useSegmentedTextInput(
   props: UseSegmentedTextInputProps,
 ): UseSegmentedTextInputReturn {
   const fieldContext = useFieldContext({ strict: false });
-  const required = props.required ?? fieldContext?.required ?? false;
-  const disabled = (props.disabled ?? false) || (fieldContext?.disabled ?? false);
-  const readOnly = (props.readOnly ?? false) || (fieldContext?.readOnly ?? false);
-  const invalid = props.invalid ?? fieldContext?.invalid ?? false;
-
-  const [values, setValues] = useControllableState<string[]>({
-    value: props.value,
-    defaultValue: props.defaultValue ?? [],
-    onChange: props.onValueChange,
-  });
-  const valuesStore = useValueStore(values);
-  const valuesRef = useRef(values);
-  valuesRef.current = values;
-
   const rootRef = useRef<NodesRef | null>(null);
 
-  // Segment 사이로 focus가 옮겨 갈 때 blur와 focus가 따로 와도 focus 상태가 깜빡이지 않게 한다.
+  const { instance, api, state, options } = segmentedTextInputParts.useRoot({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    ...inheritField(fieldContext, props),
+  });
+
+  useState(() => segmentedTextInputParts.attachInstance(rootRef, instance));
+
+  const { required, disabled, readOnly, invalid, focused } =
+    segmentedTextInputPrimitive.definition.slots.root(state, options);
+
+  const values = state.value;
+  const valuesStore = useValueStore(values);
+
+  // Keep focused state from flickering when blur and focus fire separately between segments.
   const focusedKeysRef = useRef(new Set<object>());
-  const [focused, setFocused] = useState(false);
   const fieldSetFocusedRef = useRef(fieldContext?.setFocused);
   fieldSetFocusedRef.current = fieldContext?.setFocused;
 
@@ -117,16 +116,21 @@ export function useSegmentedTextInput(
     return order.indexOf(key);
   }, []);
 
-  const releaseSegment = useCallback((key: object) => {
-    orderRef.current = orderRef.current.filter((segmentKey) => segmentKey !== key);
-    entriesRef.current.delete(key);
-    // focus된 채 unmount된 Segment에는 blur가 오지 않을 수 있다.
-    if (focusedKeysRef.current.delete(key) && focusedKeysRef.current.size === 0) {
-      setFocused(false);
-      fieldSetFocusedRef.current?.(false);
-    }
-    invalidateOrder();
-  }, []);
+  const releaseSegment = useCallback(
+    (key: object) => {
+      orderRef.current = orderRef.current.filter((segmentKey) => segmentKey !== key);
+      entriesRef.current.delete(key);
+
+      // Unmounting a focused segment may not fire blur.
+      if (focusedKeysRef.current.delete(key) && focusedKeysRef.current.size === 0) {
+        api.setFocused(false);
+        fieldSetFocusedRef.current?.(false);
+      }
+
+      invalidateOrder();
+    },
+    [api],
+  );
 
   const getSegmentIndex = useCallback((key: object) => orderRef.current.indexOf(key), []);
 
@@ -138,15 +142,9 @@ export function useSegmentedTextInput(
     (updates: Record<number, string>) => {
       "background only";
 
-      const current = valuesRef.current;
-      const count = Math.max(orderRef.current.length, current.length);
-      const next = Array.from({ length: count }, (_, i) => updates[i] ?? current[i] ?? "");
-      if (next.every((segmentValue, i) => segmentValue === (current[i] ?? ""))) return;
-
-      valuesRef.current = next;
-      setValues(next);
+      api.setSegmentValues(updates, orderRef.current.length);
     },
-    [setValues],
+    [api],
   );
 
   const focusSegment = useCallback((index: number) => {
@@ -161,50 +159,44 @@ export function useSegmentedTextInput(
       "background only";
 
       const order = orderRef.current;
-      const updates: Record<number, string> = {};
-      let rest = text;
-      let focusIndex = startIndex;
+      const lengths: number[] = [];
+      const flags: { masked: boolean; readOnly: boolean; disabled?: boolean }[] = [];
 
-      for (let i = startIndex; i < order.length; i++) {
+      for (let i = 0; i < order.length; i++) {
         const entry = entriesRef.current.get(order[i] as object);
         if (!entry) break;
-
-        const chunk = rest.slice(0, entry.length);
-        rest = rest.slice(entry.length);
-        updates[i] = chunk;
-
-        const next = entriesRef.current.get(order[i + 1] as object);
-        const isFull = chunk.length === entry.length;
-        focusIndex = isFull && next ? i + 1 : i;
-
-        // masked·readOnly Segment는 붙여넣기로 채우지 않는다.
-        if (!isFull || rest === "" || !next || next.masked || next.readOnly) break;
+        lengths.push(entry.length);
+        flags.push({ masked: entry.masked, readOnly: entry.readOnly, disabled: entry.disabled });
       }
 
-      setSegmentValues(updates);
-      if (focusIndex !== startIndex) focusSegment(focusIndex);
+      const plan = api.distribute({ lengths, flags, startIndex, text });
+      if (plan.focusIndex !== startIndex) focusSegment(plan.focusIndex);
     },
-    [focusSegment, setSegmentValues],
+    [api, focusSegment],
   );
 
-  const setSegmentFocused = useCallback((key: object, segmentFocused: boolean) => {
-    "background only";
-
-    if (segmentFocused) {
-      focusedKeysRef.current.add(key);
-      setFocused(true);
-      fieldSetFocusedRef.current?.(true);
-      return;
-    }
-
-    focusedKeysRef.current.delete(key);
-    setTimeout(() => {
+  const setSegmentFocused = useCallback(
+    (key: object, segmentFocused: boolean) => {
       "background only";
-      if (focusedKeysRef.current.size > 0) return;
-      setFocused(false);
-      fieldSetFocusedRef.current?.(false);
-    }, 0);
-  }, []);
+
+      if (segmentFocused) {
+        focusedKeysRef.current.add(key);
+        api.setFocused(true);
+        fieldSetFocusedRef.current?.(true);
+        return;
+      }
+
+      focusedKeysRef.current.delete(key);
+
+      setTimeout(() => {
+        "background only";
+        if (focusedKeysRef.current.size > 0) return;
+        api.setFocused(false);
+        fieldSetFocusedRef.current?.(false);
+      }, 0);
+    },
+    [api],
+  );
 
   return useMemo<UseSegmentedTextInputReturn>(
     () => ({

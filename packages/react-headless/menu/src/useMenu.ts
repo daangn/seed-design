@@ -16,7 +16,15 @@ import {
   type MiddlewareState,
   type Placement,
 } from "@floating-ui/react";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  getTransformOrigin,
+  listPositioning,
+  menuPrimitive,
+  type DismissDetails,
+  type DismissReason,
+  type MenuPrimitiveOptions,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
   buttonProps,
   dataAttr,
@@ -26,8 +34,6 @@ import {
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-
-const MIN_HEIGHT = 200;
 
 // flip/size/shift derive collisions from numeric padding, so the safe-area insets
 // have to reach floating-ui as numbers — a CSS env() value alone can't. The first
@@ -39,18 +45,6 @@ const MIN_HEIGHT = 200;
 // So the positioner re-declares the insets from env() via `safeAreaInsetStyle` and the
 // collision padding reads them back as px, which also keeps this layer self-contained
 // from the global SEED safe-area tokens.
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface MenuReasonToDetailMap {
   trigger: { event: MouseEvent | KeyboardEvent };
@@ -66,6 +60,48 @@ type MenuChangeDetails = {
   } & MenuReasonToDetailMap[R];
 }[keyof MenuReasonToDetailMap];
 
+type MenuOpenChangeReason = keyof MenuReasonToDetailMap;
+
+const coreReasons = {
+  trigger: "trigger",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  cascadeDismiss: "cascade",
+  itemClick: "item-select",
+} as const satisfies Record<MenuOpenChangeReason, DismissReason>;
+
+type MenuCoreReason = (typeof coreReasons)[MenuOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  cascade: "cascadeDismiss",
+  "item-select": "itemClick",
+} as const satisfies Record<MenuCoreReason, MenuOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: MenuChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails): MenuChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: reason && publicReasons[reason], ...rest } as MenuChangeDetails;
+}
+
+const menuParts = /*#__PURE__*/ (() =>
+  createReactParts(menuPrimitive, {
+    trigger: {
+      attrs: ({ open }) => ({
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "data-open": dataAttr(open),
+      }),
+    },
+  }))();
+
 interface UseMenuStateProps {
   open?: boolean;
   defaultOpen?: boolean;
@@ -76,31 +112,30 @@ export interface UseMenuProps extends UseMenuStateProps {
   disabled?: boolean;
 
   /**
-   * Floating UI placement. @default "bottom"
+   * Floating UI의 배치 위치입니다. @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Distance between trigger and floating element.
+   * 트리거와 floating 요소 사이의 거리입니다.
    * @default 0
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges. On an edge with a safe-area inset, it is added
-   * to the inset.
+   * 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는 inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
 
   /**
-   * Whether the floating element's width should match the reference(trigger/anchor)'s width.
+   * floating 요소의 너비를 reference(트리거/앵커)의 너비에 맞출지 여부입니다.
    * @default false
    */
   matchReferenceWidth?: boolean;
@@ -109,15 +144,15 @@ export interface UseMenuProps extends UseMenuStateProps {
 export interface UseMenuItemProps {
   disabled?: boolean;
   /**
-   * Overrides the text label to use when the item is matched during keyboard text navigation.
-   * Falls back to the element's text content if not provided.
+   * 키보드 텍스트 탐색에서 항목을 찾을 때 비교할 텍스트를 덮어씁니다.
+   * 지정하지 않으면 요소의 텍스트 내용을 사용합니다.
    */
   typeaheadLabel?: string;
 
   // intentionally defined here; onClick is omitted in MenuItemProps since it shouldn't be merged as restProps
   /**
-   * Called when the item is activated (click or keyboard).
-   * Not called when the item is disabled.
+   * 항목이 활성화될 때(클릭 또는 키보드) 호출됩니다.
+   * 항목이 비활성화되어 있으면 호출되지 않습니다.
    */
   onClick?: React.MouseEventHandler;
 }
@@ -134,17 +169,29 @@ export interface UseMenuItemProps {
 
 export type UseMenuReturn = ReturnType<typeof useMenu>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseMenuReturn["getItemProps"]>;
 
-function useMenuState(props: UseMenuStateProps) {
-  const [open = false, setOpenState] = useControllableState<
-    boolean,
-    Parameters<NonNullable<UseMenuStateProps["onOpenChange"]>>[1]
-  >({
-    prop: props.open,
-    defaultProp: props.defaultOpen ?? false,
-    onChange: props.onOpenChange,
-  });
+export function useMenu(props: UseMenuProps) {
+  const { onOpenChange } = props;
+
+  const primitiveOptions: MenuPrimitiveOptions = {
+    open: props.open,
+    defaultOpen: props.defaultOpen,
+    disabled: props.disabled,
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
+  };
+
+  const root = menuParts.useRoot(primitiveOptions);
+  const { api } = root;
+  const trigger = menuParts.getPart("trigger", root);
+  const { open, disabled } = trigger.state;
+  const { disabled: rootItemDisabled } = menuParts.getPart("item", root).state;
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -152,23 +199,7 @@ function useMenuState(props: UseMenuStateProps) {
   const labelsRef = useRef<(string | null)[]>([]);
   const triggerRef = useRef<Element | null>(null);
 
-  return {
-    open,
-    setOpenState,
-    activeIndex,
-    setActiveIndex,
-    elementsRef,
-    labelsRef,
-    triggerRef,
-  };
-}
-
-export function useMenu(props: UseMenuProps) {
-  const { open, setOpenState, activeIndex, setActiveIndex, elementsRef, labelsRef, triggerRef } =
-    useMenuState(props);
-
   const {
-    disabled = false,
     placement = "bottom",
     gutter = 8,
     overflowPadding = 8,
@@ -180,8 +211,8 @@ export function useMenu(props: UseMenuProps) {
   // the notch, home indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // host는 resize 없이 inset을 바꿀 수 있어서, 위치를 계산할 때마다 positioner의 inset을
-  // 새로 읽어요.
+  // The host can change insets without a resize, so read the positioner's insets on every
+  // position computation.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -193,12 +224,12 @@ export function useMenu(props: UseMenuProps) {
     };
   };
 
+  // The single write path for open state; the primitive rejects opening while `disabled`.
   const setOpen = useCallback(
     (nextOpen: boolean, details?: MenuChangeDetails) => {
-      if (disabled && nextOpen) return;
-      setOpenState(nextOpen, details);
+      api.setOpen(nextOpen, details && toCoreDetails(details));
     },
-    [disabled, setOpenState],
+    [api],
   );
 
   const focusOutTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -229,6 +260,26 @@ export function useMenu(props: UseMenuProps) {
     [setOpen],
   );
 
+  const menuSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-menu-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        if (matchReferenceWidth) {
+          elements.floating.style.setProperty(
+            "--seed-menu-reference-width",
+            `${rects.reference.width}px`,
+          );
+        }
+      },
+    }),
+    [overflowPadding, matchReferenceWidth],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -238,36 +289,27 @@ export function useMenu(props: UseMenuProps) {
     onOpenChange: handleFloatingOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options by `toString()`, so values a closure reads must be
+    // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
-      size(
-        (state) => ({
-          padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-menu-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-            if (matchReferenceWidth) {
-              elements.floating.style.setProperty(
-                "--seed-menu-reference-width",
-                `${rects.reference.width}px`,
-              );
-            }
-          },
-        }),
-        [overflowPadding, matchReferenceWidth],
-      ),
+      listPositioning.size.order === "beforeFlip" && menuSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
+      shift(
+        (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
+          padding: collisionPadding(state),
+        }),
+        [overflowPadding],
+      ),
+      listPositioning.size.order === "afterShift" && menuSize,
     ],
   });
 
@@ -366,9 +408,7 @@ export function useMenu(props: UseMenuProps) {
     }),
 
     triggerProps: buttonProps({
-      "aria-haspopup": "menu",
-      "aria-expanded": open,
-      "data-open": dataAttr(open),
+      ...(trigger.props as Parameters<typeof buttonProps>[0]),
       ...triggerInteractions.getReferenceProps(),
     }),
 
@@ -381,24 +421,27 @@ export function useMenu(props: UseMenuProps) {
       ...stateProps,
       role: "menu",
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...triggerInteractions.getFloatingProps(),
     }),
 
     getItemProps: (itemProps: UseMenuItemProps, index: number) => {
       const isActive = activeIndex === index;
+      const isDisabled = rootItemDisabled || !!itemProps.disabled;
 
       const itemStateProps = elementProps({
         // implement when submenu is needed
         // "data-highlighted": dataAttr(isActive),
-        "data-disabled": dataAttr(itemProps.disabled),
+        "data-disabled": dataAttr(isDisabled),
       });
 
       return {
         // implement when submenu is needed
         // isHighlighted: isActive,
-        isDisabled: itemProps.disabled,
+        isDisabled,
 
         stateProps: itemStateProps,
 
@@ -406,13 +449,14 @@ export function useMenu(props: UseMenuProps) {
           ...itemStateProps,
           ...triggerInteractions.getItemProps({
             onClick(event) {
-              if (itemProps.disabled) return;
+              if (isDisabled) return;
               if (event.defaultPrevented) return;
               itemProps.onClick?.(event);
               setOpen(false, { reason: "itemClick", event: event.nativeEvent });
             },
             onKeyDown(event) {
-              if (itemProps.disabled) return;
+              if (isDisabled) return;
+
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
 
@@ -424,7 +468,7 @@ export function useMenu(props: UseMenuProps) {
           }),
           role: "menuitem",
           tabIndex: isActive ? 0 : -1,
-          "aria-disabled": itemProps.disabled ? "true" : undefined,
+          "aria-disabled": isDisabled ? "true" : undefined,
         }),
       };
     },
@@ -456,6 +500,7 @@ export function useMenu(props: UseMenuProps) {
   };
 }
 
+/** @internal */
 export type UseMenuGroupReturn = ReturnType<typeof useMenuGroup>;
 
 // A group advertises aria-labelledby only while its label is actually rendered.
@@ -464,11 +509,13 @@ export type UseMenuGroupReturn = ReturnType<typeof useMenuGroup>;
 // menu-global registry or render-order ids needed. Each group owns its own id and
 // presence flag, so conditionally rendering or reordering groups can never make one
 // group inherit another's label reference.
+/** @internal */
 export function useMenuGroup() {
   const id = useId();
   const labelId = `menu-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);

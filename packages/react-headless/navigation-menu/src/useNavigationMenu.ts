@@ -26,27 +26,28 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import {
+  getTransformOrigin,
+  navigationMenuPrimitive,
+  type NavigationMenuValueUpdate,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+
+const navigationMenuParts = /*#__PURE__*/ (() => createReactParts(navigationMenuPrimitive, {}))();
 
 const MIN_HEIGHT = 200;
 
-/** Default open delay (ms) for the `NavigationMenuProvider` delay group. */
+/**
+ * Default open delay (ms) for the `NavigationMenuProvider` delay group.
+ * @internal
+ */
 export const DEFAULT_OPEN_DELAY = 200;
-/** Default close delay (ms) for the `NavigationMenuProvider` delay group. */
+/**
+ * Default close delay (ms) for the `NavigationMenuProvider` delay group.
+ * @internal
+ */
 export const DEFAULT_CLOSE_DELAY = 100;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface UseNavigationMenuStateProps {
   /**
@@ -59,21 +60,21 @@ interface UseNavigationMenuStateProps {
 
 export interface UseNavigationMenuProps extends UseNavigationMenuStateProps {
   /**
-   * Default Floating UI placement for every item's flyout. Each item can
-   * override it via its own `placement`.
+   * 모든 항목 flyout의 기본 Floating UI 배치 위치입니다. 각 항목은 자신의 `placement`로
+   * 덮어쓸 수 있습니다.
    * @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Delay in ms before a hovered trigger opens. Skipped (0ms) while another
-   * item is already open, so moving between siblings feels instant.
+   * hover한 트리거가 열리기까지의 지연 시간(ms)입니다. 다른 항목이 이미 열려 있으면 지연 없이(0ms)
+   * 열리므로 형제 항목 사이를 바로 이동할 수 있습니다.
    * @default 200
    */
   openDelay?: number;
 
   /**
-   * Delay in ms before an item closes after the pointer leaves.
+   * 포인터가 벗어난 뒤 항목이 닫히기까지의 지연 시간(ms)입니다.
    * @default 100
    */
   closeDelay?: number;
@@ -83,7 +84,7 @@ export type UseNavigationMenuReturn = ReturnType<typeof useNavigationMenu>;
 
 export function useNavigationMenu({
   value: propValue,
-  defaultValue: propDefaultValue,
+  defaultValue,
   onValueChange,
   placement = "bottom",
   // Kept undefined when not set so the `NavigationMenuProvider` delay group applies
@@ -91,57 +92,72 @@ export function useNavigationMenu({
   openDelay,
   closeDelay,
 }: UseNavigationMenuProps) {
-  const [value = null, setValue] = useControllableState<string | null>({
-    prop: propValue,
-    defaultProp: propDefaultValue ?? null,
-    onChange: onValueChange,
-  });
+  const options = useMemo(
+    () => ({ value: propValue, defaultValue, onValueChange }),
+    [propValue, defaultValue, onValueChange],
+  );
 
-  // Latest value, read synchronously inside the hover delay callback so that
-  // moving between sibling triggers skips the open delay.
-  const valueRef = useRef(value);
-  valueRef.current = value;
+  const { instance, api, state } = navigationMenuParts.useRoot(options);
+  const { value } = state;
+
+  const setValue = useCallback(
+    (next: NavigationMenuValueUpdate) => {
+      api.setValue(next);
+    },
+    [api],
+  );
+
+  const valueRef = useMemo(
+    () => ({
+      get current() {
+        return instance.get().value;
+      },
+    }),
+    [instance],
+  );
 
   return useMemo(
     () => ({
+      /** @internal */
+      root: { instance, api, options, state },
       value,
       setValue,
+      /** The open value at the moment of reading, for callbacks that run between renders. */
       valueRef,
       placement,
       openDelay,
       closeDelay,
     }),
-    [value, setValue, placement, openDelay, closeDelay],
+    [instance, api, options, state, value, setValue, valueRef, placement, openDelay, closeDelay],
   );
 }
 
 export interface UseNavigationMenuRootProps {
   /**
-   * Identifies this menu within the shared open state. Must be unique per Provider.
+   * 공유 열림 상태에서 이 메뉴를 식별하는 값입니다. Provider 안에서 고유해야 합니다.
    */
   value: string;
   disabled?: boolean;
 
   /**
-   * Floating UI placement. Defaults to the Provider's `placement`.
+   * Floating UI의 배치 위치입니다. 생략하면 Provider의 `placement`를 사용합니다.
    */
   placement?: Placement;
 
   /**
-   * Distance between trigger and flyout.
+   * 트리거와 flyout 사이의 거리입니다.
    * @default 8
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges. On an edge with a safe-area inset, it is added
-   * to the inset.
+   * 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는 inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
@@ -162,16 +178,11 @@ export function useNavigationMenuRoot(
     overflowPadding = 8,
     strategy = "absolute",
   } = props;
-  const {
-    value: openValue,
-    setValue,
-    valueRef,
-    placement: rootPlacement,
-    openDelay,
-    closeDelay,
-  } = root;
 
-  const open = openValue === itemValue;
+  const { root: menu, placement: rootPlacement, openDelay, closeDelay } = root;
+  const { instance, api } = menu;
+
+  const { open } = navigationMenuParts.getPart("item", menu, { key: itemValue }).state;
 
   // Whether the flyout should manage focus (move it into the content, keep Tab
   // order coherent across the portal, and return focus to the trigger on close).
@@ -194,8 +205,8 @@ export function useNavigationMenuRoot(
   // the notch, home indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // positioner는 `safeAreaInsetStyle`로 inset을 다시 선언해요. host는 resize 없이 inset을
-  // 바꿀 수 있어서, 위치를 계산할 때마다 그 값을 새로 읽어요.
+  // The positioner re-declares the insets with `safeAreaInsetStyle`. The host can change them
+  // without a resize, so read them on every position computation.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -220,10 +231,8 @@ export function useNavigationMenuRoot(
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
-        focusOutTimeout.current = setTimeout(
-          () => setValue((prev) => (prev === itemValue ? null : prev)),
-          0,
-        );
+
+        focusOutTimeout.current = setTimeout(() => api.setItemOpen(itemValue, false), 0);
 
         return;
       }
@@ -235,12 +244,12 @@ export function useNavigationMenuRoot(
       setFocusManaged(
         nextOpen && reason !== "hover" && event instanceof UIEvent && event.detail === 0,
       );
-      // Only clear the shared value if this item is still the open one. Moving to
-      // a sibling opens it instantly (delay group), then this item's delayed
-      // hover-close fires; an unconditional setValue(null) would clobber it.
-      setValue((prev) => (nextOpen ? itemValue : prev === itemValue ? null : prev));
+
+      // Moving to a sibling opens it instantly (delay group), then this item's delayed
+      // hover-close fires; `setItemOpen` ignores that close because the sibling is open.
+      api.setItemOpen(itemValue, nextOpen);
     },
-    [disabled, setValue, itemValue],
+    [disabled, api, itemValue],
   );
 
   const {
@@ -252,8 +261,8 @@ export function useNavigationMenuRoot(
     onOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options by `toString()`, so values a closure reads must be
+    // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
       size(
@@ -322,7 +331,7 @@ export function useNavigationMenuRoot(
     delay: useGroupDelay
       ? () => group.delayRef.current
       : () =>
-          valueRef.current != null
+          instance.get().value != null
             ? { open: 0, close: closeDelay ?? DEFAULT_CLOSE_DELAY }
             : {
                 open: openDelay ?? DEFAULT_OPEN_DELAY,
@@ -387,7 +396,9 @@ export function useNavigationMenuRoot(
       id: contentId,
       "aria-labelledby": triggerId,
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...interactions.getFloatingProps(),
     }),
@@ -406,13 +417,14 @@ export function useNavigationMenuRoot(
           "aria-current": itemProps?.current ? ("page" as const) : undefined,
           // Selecting a navigation item closes the flyout. A disabled <button>
           // never fires click, so this is safe to attach unconditionally.
-          onClick: () => setValue(null),
+          onClick: () => api.setValue(null),
         }),
       };
     },
   };
 }
 
+/** @internal */
 export type UseNavigationMenuGroupReturn = ReturnType<typeof useNavigationMenuGroup>;
 
 // A group advertises aria-labelledby only while its label is actually rendered.
@@ -421,11 +433,13 @@ export type UseNavigationMenuGroupReturn = ReturnType<typeof useNavigationMenuGr
 // render-order ids needed. Each group owns its own id and presence flag, so
 // conditionally rendering or reordering groups can never make one group inherit
 // another's label reference.
+/** @internal */
 export function useNavigationMenuGroup() {
   const id = useId();
   const labelId = `navigation-menu-group:${id}:label`;
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLDivElement | null) => {
     setIsLabelRendered(!!node);
   }, []);

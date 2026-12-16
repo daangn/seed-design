@@ -33,6 +33,7 @@ export const TextFieldRoot = React.forwardRef<NodesRef, TextFieldRootProps>(
       "ignore-focus": ignoreFocus,
       ...nativeProps
     } = props;
+
     const api = useTextField({
       value,
       defaultValue,
@@ -44,7 +45,9 @@ export const TextFieldRoot = React.forwardRef<NodesRef, TextFieldRootProps>(
       name,
       nativeInsertionMaxLength,
     });
+
     const { rootRef, rootProps } = api;
+
     const handleTap = React.useCallback<NonNullable<ViewProps["bindtap"]>>(
       (event) => {
         "background only";
@@ -57,9 +60,11 @@ export const TextFieldRoot = React.forwardRef<NodesRef, TextFieldRootProps>(
 
     const ref = React.useMemo<React.Ref<NodesRef>>(() => {
       if (!forwardedRef) return rootRef;
+
       return (node: NodesRef | null) => {
         "background only";
         rootRef.current = node;
+
         if (typeof forwardedRef === "function") forwardedRef(node);
         else forwardedRef.current = node;
       };
@@ -79,6 +84,7 @@ export const TextFieldRoot = React.forwardRef<NodesRef, TextFieldRootProps>(
     );
   },
 );
+
 TextFieldRoot.displayName = "TextFieldRoot";
 
 export interface TextFieldInputProps
@@ -105,6 +111,7 @@ export const TextFieldInput = React.forwardRef<NodesRef, TextFieldInputProps>((p
 
   return <input {...(api.inputProps as NativeInputProps)} />;
 });
+
 TextFieldInput.displayName = "TextFieldInput";
 
 export interface TextFieldTextareaProps
@@ -120,6 +127,7 @@ export const TextFieldTextarea = React.forwardRef<NodesRef, TextFieldTextareaPro
     const api = useTextFieldInput(props, ref);
     const { notifyLayoutChanged } = api;
     const { bindlayoutchange } = props;
+
     const handleLayoutChange = React.useCallback<
       NonNullable<NativeTextareaProps["bindlayoutchange"]>
     >(
@@ -148,4 +156,5 @@ export const TextFieldTextarea = React.forwardRef<NodesRef, TextFieldTextareaPro
     );
   },
 );
+
 TextFieldTextarea.displayName = "TextFieldTextarea";

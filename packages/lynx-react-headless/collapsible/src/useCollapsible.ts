@@ -1,6 +1,6 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { collapsibleParts } from "./collapsibleParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type LayoutChangeHandler = NonNullable<ViewProps["bindlayoutchange"]>;
@@ -40,6 +40,7 @@ function getLayoutSize(
     width?: number;
     height?: number;
   };
+
   const size = event.detail?.[key] ?? event.params?.[key] ?? eventWithSize[key];
   if (typeof size !== "number" || !Number.isFinite(size)) return null;
   return Math.max(0, size);
@@ -51,9 +52,10 @@ function getDevicePixel(): number {
 }
 
 /**
- * Android는 요소 가장자리를 기기 픽셀로 반올림해, 같은 내용도 위치의 소수 부분에 따라 1px 낮게 측정된다.
- * 이 값을 따르면 바깥 높이가 줄고 위치가 바뀌어 다시 1px 높게 측정되는 반복이 생기므로,
- * 1px 이내로 줄어든 측정은 버리고 큰 값을 유지한다.
+ * Android rounds element edges to device pixels, so the same content can measure 1px shorter
+ * depending on the fractional part of its position. Following that value shrinks the outer height and
+ * shifts the position, which then measures 1px taller again in a loop, so measurements that shrink by
+ * 1px or less are discarded and the larger value is kept.
  */
 function nextContentHeight(current: number | null, measured: number): number | null {
   if (current === null || measured > current) return measured;
@@ -70,27 +72,38 @@ export function useCollapsible({
   onOpenChange,
   disabled = false,
 }: UseCollapsibleProps = {}): UseCollapsibleReturn {
-  const [open, setOpen] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
+  const { api, state } = collapsibleParts.useRoot({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    disabled,
   });
+
+  const { open } = state;
   const contentHeightRef = React.useRef<number | null>(null);
   const openRef = React.useRef(open);
   openRef.current = open;
   const [, invalidateHeight] = React.useState(0);
 
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      "background only";
+      api.setOpen(next);
+    },
+    [api],
+  );
+
   const toggle = React.useCallback(() => {
     "background only";
-    if (!disabled) setOpen(!open);
-  }, [disabled, open, setOpen]);
+    api.toggle();
+  }, [api]);
 
   const handleLayoutChange = React.useCallback<LayoutChangeHandler>((event) => {
     "background only";
     const height = getLayoutSize(event, "height");
     if (height === null) return;
-    // 조상이 `display: none`이면 0×0으로 보고된다. 이 값을 따르면 다시 보일 때 높이 0에서 펼쳐지므로
-    // 마지막 높이를 유지한다. 빈 내용은 폭이 있어 그대로 반영된다.
+    // An ancestor with `display: none` reports 0×0. Following it would expand from height 0 when shown again,
+    // so keep the last height. Empty content still has a width and is applied as is.
     if (height === 0 && getLayoutSize(event, "width") === 0) return;
 
     const previous = contentHeightRef.current;
@@ -110,6 +123,7 @@ export function useCollapsible({
     }),
     [height, open],
   );
+
   const contentInnerProps = React.useMemo(
     () => ({ bindlayoutchange: handleLayoutChange }),
     [handleLayoutChange],

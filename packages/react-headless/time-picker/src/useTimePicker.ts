@@ -1,11 +1,19 @@
 "use client";
 
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
+import {
+  getTimePickerMinuteValues,
+  normalizeTimePickerValue,
+  TIME_PICKER_HOUR_VALUES,
+  timePickerPrimitive,
+  VALID_MINUTE_STEPS,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import * as React from "react";
 
-const DEFAULT_VALUE: TimePickerValue = { hour: 0, minute: 0 };
 const DEFAULT_LOCALE = "ko-KR";
 const DEFAULT_MINUTE_STEP = 5;
+
+const timePickerParts = /*#__PURE__*/ (() => createReactParts(timePickerPrimitive, { root: {} }))();
 
 export interface TimePickerValue {
   /**
@@ -89,8 +97,6 @@ export interface UseTimePickerProps {
   disabled?: boolean;
 }
 
-const VALID_MINUTE_STEPS: readonly MinuteStep[] = [1, 5, 10, 15, 30];
-
 function assertValidMinuteStep(minuteStep: number): asserts minuteStep is MinuteStep {
   if (!VALID_MINUTE_STEPS.includes(minuteStep as MinuteStep)) {
     throw new RangeError(
@@ -103,41 +109,10 @@ function assertValidValue(value: TimePickerValue, propName: "value" | "defaultVa
   if (!Number.isInteger(value.hour) || value.hour < 0 || value.hour > 23) {
     throw new RangeError(`TimePicker: ${propName}.hour는 0 이상 23 이하의 정수여야 합니다.`);
   }
+
   if (!Number.isInteger(value.minute) || value.minute < 0 || value.minute > 59) {
     throw new RangeError(`TimePicker: ${propName}.minute은 0 이상 59 이하의 정수여야 합니다.`);
   }
-}
-
-function normalizeValueToMinuteStep(value: TimePickerValue, minuteStep: MinuteStep) {
-  if (value.minute % minuteStep === 0) return value;
-
-  const minutesInDay = 24 * 60;
-  const totalMinutes = value.hour * 60 + value.minute;
-  const roundedMinutes = Math.round(totalMinutes / minuteStep) * minuteStep;
-  const normalizedMinutes = roundedMinutes % minutesInDay;
-
-  return {
-    hour: Math.floor(normalizedMinutes / 60),
-    minute: normalizedMinutes % 60,
-  };
-}
-
-function getPeriod(hour: number) {
-  return hour < 12 ? "am" : "pm";
-}
-
-function getDisplayHour(hour: number) {
-  const hourInPeriod = hour % 12;
-  return hourInPeriod === 0 ? 12 : hourInPeriod;
-}
-
-function getHourFromPeriod(displayHour: number, period: string) {
-  if (displayHour === 12) return period === "am" ? 0 : 12;
-  return period === "am" ? displayHour : displayHour + 12;
-}
-
-function addHours(hour: number, amount: number) {
-  return (hour + (amount % 24) + 24) % 24;
 }
 
 function getFormatDate(hour: number, minute = 0) {
@@ -153,13 +128,16 @@ function getDayPeriodLabel(formatter: Intl.DateTimeFormat, hour: number, fallbac
 
 function createFormatters(localeKey: string) {
   const canonicalLocales = localeKey === "" ? [] : localeKey.split(",");
+
   const dateTimeFormatter = new Intl.DateTimeFormat(canonicalLocales, {
     hour: "numeric",
     minute: "2-digit",
     hourCycle: "h12",
     timeZone: "UTC",
   });
+
   const hourFormatter = new Intl.NumberFormat(canonicalLocales);
+
   const minuteFormatter = new Intl.NumberFormat(canonicalLocales, {
     minimumIntegerDigits: 2,
     useGrouping: false,
@@ -174,15 +152,18 @@ function getColumnOrder(formatter: Intl.DateTimeFormat): TimePickerColumnType[] 
     hour: "hour",
     minute: "minute",
   };
+
   const order = formatter
     .formatToParts(getFormatDate(13, 5))
     .map((part) => typeMap[part.type])
     .filter((type): type is TimePickerColumnType => type !== undefined);
 
   const result = [...order];
+
   for (const type of ["period", "hour", "minute"] as const) {
     if (!result.includes(type)) result.push(type);
   }
+
   return result;
 }
 
@@ -200,19 +181,24 @@ export function useTimePicker({
   if (valueProp !== undefined) assertValidValue(valueProp, "value");
   if (defaultValue !== undefined) assertValidValue(defaultValue, "defaultValue");
 
-  const normalizedDefaultValue = normalizeValueToMinuteStep(
-    defaultValue ?? DEFAULT_VALUE,
+  const root = timePickerParts.useRoot({
+    value: valueProp,
+    defaultValue,
+    onValueChange,
     minuteStep,
-  );
-  const normalizedValueProp =
-    valueProp === undefined ? undefined : normalizeValueToMinuteStep(valueProp, minuteStep);
-  const [rawValue = normalizedDefaultValue, setValue] = useControllableState({
-    prop: normalizedValueProp,
-    defaultProp: normalizedDefaultValue,
-    onChange: onValueChange,
+    disabled,
   });
-  const value = normalizeValueToMinuteStep(rawValue, minuteStep);
+
+  const { state, api } = root;
+  const slot = timePickerParts.getPart("root", root).state;
+
+  const value = React.useMemo(
+    () => normalizeTimePickerValue(state.value, minuteStep),
+    [state.value, minuteStep],
+  );
+
   const localeKey = Intl.getCanonicalLocales(locale).join(",");
+
   const { dateTimeFormatter, hourFormatter, minuteFormatter } = React.useMemo(
     () => createFormatters(localeKey),
     [localeKey],
@@ -225,62 +211,56 @@ export function useTimePicker({
     ],
     [dateTimeFormatter],
   );
+
   const hourOptions = React.useMemo<readonly TimePickerOption[]>(
     () =>
-      Array.from({ length: 12 }, (_, index) => {
-        const hour = index + 1;
-        return { value: String(hour), label: hourFormatter.format(hour) };
-      }),
+      TIME_PICKER_HOUR_VALUES.map((hour) => ({
+        value: String(hour),
+        label: hourFormatter.format(hour),
+      })),
     [hourFormatter],
   );
-  const minuteOptions = React.useMemo<readonly TimePickerOption[]>(() => {
-    const minuteValues = Array.from({ length: 60 / minuteStep }, (_, index) => index * minuteStep);
 
-    return minuteValues.map((minute) => ({
-      value: String(minute),
-      label: minuteFormatter.format(minute),
-    }));
-  }, [minuteFormatter, minuteStep]);
+  const minuteOptions = React.useMemo<readonly TimePickerOption[]>(
+    () =>
+      getTimePickerMinuteValues(minuteStep).map((minute) => ({
+        value: String(minute),
+        label: minuteFormatter.format(minute),
+      })),
+    [minuteFormatter, minuteStep],
+  );
+
   const columnOrder = React.useMemo(() => getColumnOrder(dateTimeFormatter), [dateTimeFormatter]);
-  const isInteractive = !disabled;
 
   const periodColumn: TimePickerColumn = {
     type: "period",
     options: periodOptions,
-    value: getPeriod(value.hour),
+    value: slot.period,
     loop: false,
     onValueChange: (period) => {
-      if (!isInteractive || period === getPeriod(value.hour)) return;
-      setValue({
-        hour: period === "am" ? value.hour - 12 : value.hour + 12,
-        minute: value.minute,
-      });
+      if (period === "am" || period === "pm") {
+        api.setPeriod(period);
+      }
     },
   };
+
   const hourColumn: TimePickerColumn = {
     type: "hour",
     options: hourOptions,
-    value: String(getDisplayHour(value.hour)),
+    value: String(slot.displayHour),
     loop: true,
     onValueChange: (hour, details) => {
-      if (!isInteractive) return;
-      const nextHour = details
-        ? addHours(value.hour, details.stepDelta)
-        : getHourFromPeriod(Number(hour), getPeriod(value.hour));
-      if (nextHour === value.hour) return;
-      setValue({ hour: nextHour, minute: value.minute });
+      api.setHour(Number(hour), details);
     },
   };
+
   const minuteColumn: TimePickerColumn = {
     type: "minute",
     options: minuteOptions,
-    value: String(value.minute),
+    value: String(slot.minute),
     loop: true,
     onValueChange: (minute) => {
-      if (!isInteractive) return;
-      const nextMinute = Number(minute);
-      if (nextMinute === value.minute) return;
-      setValue({ hour: value.hour, minute: nextMinute });
+      api.setMinute(Number(minute));
     },
   };
 

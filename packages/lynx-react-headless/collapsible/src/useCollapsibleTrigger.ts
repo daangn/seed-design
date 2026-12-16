@@ -4,6 +4,7 @@ import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 import { useCollapsibleContext } from "./useCollapsibleContext.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type TriggerAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -11,6 +12,7 @@ type TriggerAccessibilityProps = Pick<
   | "accessibility-traits"
   | "accessibility-value"
 >;
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
@@ -47,7 +49,7 @@ export interface UseCollapsibleTriggerReturn {
 
 /**
  * 가까운 Collapsible의 열림 상태를 tap으로 전환하고 press·접근성 값을 제공하는 훅입니다.
- * 소비자 `bindtap`은 전환 뒤에 호출합니다.
+ * 소비자 `bindtap`을 먼저 호출한 뒤 전환합니다.
  */
 export function useCollapsibleTrigger({
   bindtap,
@@ -63,14 +65,16 @@ export function useCollapsibleTrigger({
   "accessibility-value": accessibilityValue,
 }: UseCollapsibleTriggerProps = {}): UseCollapsibleTriggerReturn {
   const context = useCollapsibleContext();
+
   const handleTap = React.useCallback<NonNullable<ViewProps["bindtap"]>>(
     (event) => {
       "background only";
-      context.toggle();
       bindtap?.(event);
+      context.toggle();
     },
     [bindtap, context],
   );
+
   const {
     pressed,
     bindtap: pressTap,

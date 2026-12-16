@@ -23,6 +23,7 @@ export interface SelectScrollAreaBinding {
   };
 }
 
+/** @internal */
 export const SelectScrollAreaContext: Context<SelectScrollAreaBinding | null> =
   createContext<SelectScrollAreaBinding | null>(null);
 

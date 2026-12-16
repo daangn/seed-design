@@ -1,28 +1,63 @@
 import { ariaAttr, dataAttr, elementProps, inputProps, labelProps } from "@seed-design/dom-utils";
-import { useCallback, useId, useState } from "react";
+import { fieldPrimitive, type FieldSlotState } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
+import { useCallback, useId, useState, type Dispatch, type SetStateAction } from "react";
 import { getDescriptionId, getErrorMessageId, getInputId, getLabelId } from "./dom";
 import { useSupports } from "@seed-design/react-supports";
 
-function useFieldState() {
+const fieldParts = /*#__PURE__*/ (() =>
+  createReactParts(fieldPrimitive, {
+    root: {
+      attrs: (state: FieldSlotState) => ({
+        "data-focus": dataAttr(state.focused),
+        "data-readonly": dataAttr(state.readOnly),
+        "data-disabled": dataAttr(state.disabled),
+        "data-invalid": dataAttr(state.invalid),
+      }),
+    },
+  }))();
+
+function useFieldState(props: UseFieldProps) {
+  const root = fieldParts.useRoot({
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    invalid: props.invalid,
+    required: props.required,
+  });
+
+  const { api, instance } = root;
+
+  const setIsFocused = useCallback<Dispatch<SetStateAction<boolean>>>(
+    (next) => {
+      api.setFocused(typeof next === "function" ? next(instance.get().focused) : next);
+    },
+    [api, instance],
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
   const [isFocusVisible, setIsFocusVisible] = useState(false);
 
   const [isLabelRendered, setIsLabelRendered] = useState(false);
+
   const labelRef = useCallback((node: HTMLLabelElement | null) => {
     setIsLabelRendered(!!node);
   }, []);
+
   const [isDescriptionRendered, setIsDescriptionRendered] = useState(false);
+
   const descriptionRef = useCallback((node: HTMLElement | null) => {
     setIsDescriptionRendered(!!node);
   }, []);
+
   const [isErrorMessageRendered, setIsErrorMessageRendered] = useState(false);
+
   const errorMessageRef = useCallback((node: HTMLElement | null) => {
     setIsErrorMessageRendered(!!node);
   }, []);
 
   return {
+    root,
     refs: {
       label: labelRef,
       description: descriptionRef,
@@ -31,7 +66,6 @@ function useFieldState() {
 
     isHovered,
     isActive,
-    isFocused,
     isFocusVisible,
     renderedElements: {
       label: isLabelRendered,
@@ -67,26 +101,29 @@ export interface UseFieldProps {
   name?: string;
 }
 
+/** @internal */
 export type UseFieldReturn = ReturnType<typeof useField>;
 
 export function useField(props: UseFieldProps) {
   const id = useId();
-  const { disabled = false, invalid = false, readOnly = false, required = false } = props;
 
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
   const {
+    root,
     refs,
     renderedElements,
     isHovered,
     isActive,
-    isFocused,
     isFocusVisible,
     setIsHovered,
     setIsActive,
     setIsFocused,
     setIsFocusVisible,
-  } = useFieldState();
+  } = useFieldState(props);
+
+  const fieldPart = fieldParts.getPart("root", root);
+  const { disabled, readOnly, invalid, required, focused: isFocused } = fieldPart.state;
 
   const ariaDescribedBy =
     [
@@ -99,11 +136,8 @@ export function useField(props: UseFieldProps) {
   const stateProps = elementProps({
     "data-hover": dataAttr(isHovered),
     "data-active": dataAttr(isActive),
-    "data-focus": dataAttr(isFocused),
     "data-focus-visible": dataAttr(isFocusVisible),
-    "data-readonly": dataAttr(readOnly),
-    "data-disabled": dataAttr(disabled),
-    "data-invalid": dataAttr(invalid),
+    ...fieldPart.props,
   });
 
   return {
@@ -164,14 +198,19 @@ export function useField(props: UseFieldProps) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
-      onBlur() {
+      onBlur(event) {
+        // Controls spread these on a container; focus moving between its parts stays focused.
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }

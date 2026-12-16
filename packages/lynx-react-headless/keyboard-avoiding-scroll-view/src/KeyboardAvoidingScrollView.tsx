@@ -16,6 +16,7 @@ import {
   useKeyboardAvoidingScrollViewContent,
   type UseKeyboardAvoidingScrollViewContentProps,
 } from "./useKeyboardAvoidingScrollViewContent.js";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { KeyboardAvoidingScrollViewProvider } from "./useKeyboardAvoidingScrollViewContext.js";
 import {
   useKeyboardAvoidingScrollViewFooter,
@@ -45,6 +46,7 @@ export const KeyboardAvoidingScrollViewRoot: ForwardRefExoticComponent<
   PropsWithoutRef<KeyboardAvoidingScrollViewRootProps> & RefAttributes<NodesRef>
 > = forwardRef<NodesRef, KeyboardAvoidingScrollViewRootProps>((props, ref) => {
   const { children, style, bindlayoutchange, keyboardGap, scrollBehavior, ...nativeProps } = props;
+
   const { context, rootContext, rootProps } = useKeyboardAvoidingScrollView({
     ref,
     style,
@@ -52,7 +54,9 @@ export const KeyboardAvoidingScrollViewRoot: ForwardRefExoticComponent<
     keyboardGap,
     scrollBehavior,
   });
-  // 저장소 tsconfig가 `<view>`를 SVG 요소로 검사해 NodesRef ref를 거부하므로 record로 펼친다.
+
+  // The repo tsconfig checks `<view>` as an SVG element and rejects a NodesRef ref, so spread it as
+  // a record.
   const viewProps: Record<string, unknown> = rootProps;
 
   return (
@@ -65,6 +69,7 @@ export const KeyboardAvoidingScrollViewRoot: ForwardRefExoticComponent<
     </KeyboardAvoidingScrollViewProvider>
   );
 });
+
 KeyboardAvoidingScrollViewRoot.displayName = "KeyboardAvoidingScrollViewRoot";
 
 export interface KeyboardAvoidingScrollViewContentProps
@@ -94,6 +99,7 @@ export const KeyboardAvoidingScrollViewContent: ForwardRefExoticComponent<
     bindtouchcancel,
     ...nativeProps
   } = props;
+
   const { scrollViewProps, spacerProps } = useKeyboardAvoidingScrollViewContent({
     ref,
     style,
@@ -104,16 +110,19 @@ export const KeyboardAvoidingScrollViewContent: ForwardRefExoticComponent<
     bindtouchend,
     bindtouchcancel,
   });
-  // 저장소 tsconfig가 `<view>`를 SVG 요소로 검사해 NodesRef ref를 거부하므로 record로 펼친다.
+
+  // The repo tsconfig checks `<view>` as an SVG element and rejects a NodesRef ref, so spread it as
+  // a record.
   const spacerViewProps: Record<string, unknown> = spacerProps;
 
   return (
     <scroll-view {...scrollViewProps} {...nativeProps}>
-      {children}
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
       <view {...spacerViewProps} />
     </scroll-view>
   );
 });
+
 KeyboardAvoidingScrollViewContent.displayName = "KeyboardAvoidingScrollViewContent";
 
 export interface KeyboardAvoidingScrollViewFooterProps
@@ -133,11 +142,14 @@ export const KeyboardAvoidingScrollViewFooter: ForwardRefExoticComponent<
   PropsWithoutRef<KeyboardAvoidingScrollViewFooterProps> & RefAttributes<NodesRef>
 > = forwardRef<NodesRef, KeyboardAvoidingScrollViewFooterProps>((props, ref) => {
   const { children, style, ...nativeProps } = props;
+
   const { context, footerProps } = useKeyboardAvoidingScrollViewFooter({
     ref,
     style,
   });
-  // 저장소 tsconfig가 `<view>`를 SVG 요소로 검사해 NodesRef ref를 거부하므로 record로 펼친다.
+
+  // The repo tsconfig checks `<view>` as an SVG element and rejects a NodesRef ref, so spread it as
+  // a record.
   const viewProps: Record<string, unknown> = footerProps;
 
   return (
@@ -148,4 +160,5 @@ export const KeyboardAvoidingScrollViewFooter: ForwardRefExoticComponent<
     </KeyboardAvoidingScrollViewProvider>
   );
 });
+
 KeyboardAvoidingScrollViewFooter.displayName = "KeyboardAvoidingScrollViewFooter";

@@ -29,6 +29,7 @@ describe("useTimePicker", () => {
       defaultValue: { hour: 10, minute: 13 },
       minuteStep: 5,
     });
+
     const { result: wrapped } = renderTimePicker({
       defaultValue: { hour: 23, minute: 59 },
       minuteStep: 5,
@@ -46,6 +47,7 @@ describe("useTimePicker", () => {
 
     expect(result.current.value).toEqual({ hour: 9, minute: 15 });
     expect(result.current.columns.minute.value).toBe("15");
+
     expect(result.current.columns.minute.options.some((option) => option.value === "13")).toBe(
       false,
     );
@@ -66,8 +68,9 @@ describe("useTimePicker", () => {
     expect(result.current.columns.minute.value).toBe("30");
   });
 
-  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", () => {
+  it("Period와 Hour 변경은 정규화된 minute 값을 보존한다", async () => {
     const onValueChange = mock(() => {});
+
     const { result } = renderTimePicker({
       value: { hour: 10, minute: 13 },
       minuteStep: 10,
@@ -76,9 +79,11 @@ describe("useTimePicker", () => {
 
     act(() => result.current.columns.hour.onValueChange("11"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 11, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.period.onValueChange("pm"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 22, minute: 10 });
+    await act(async () => {});
 
     act(() => result.current.columns.minute.onValueChange("20"));
     expect(onValueChange).toHaveBeenLastCalledWith({ hour: 10, minute: 20 });
@@ -151,16 +156,20 @@ describe("useTimePicker", () => {
       "오전",
       "오후",
     ]);
+
     expect(ko.result.current.columnOrder).toEqual(["period", "hour", "minute"]);
+
     expect(en.result.current.columns.period.options.map((option) => option.label)).toEqual([
       "AM",
       "PM",
     ]);
+
     expect(en.result.current.columnOrder).toEqual(["hour", "minute", "period"]);
   });
 
   it("disabled에서는 변경하지 않는다", () => {
     const onValueChange = mock(() => {});
+
     const disabled = renderTimePicker({
       defaultValue: { hour: 10, minute: 0 },
       onValueChange,
@@ -176,9 +185,11 @@ describe("useTimePicker", () => {
     expect(() => renderTimePicker({ value: { hour: 24, minute: 0 } })).toThrow(
       "value.hour는 0 이상 23 이하의 정수여야 합니다.",
     );
+
     expect(() => renderTimePicker({ defaultValue: { hour: 10, minute: -1 } })).toThrow(
       "defaultValue.minute은 0 이상 59 이하의 정수여야 합니다.",
     );
+
     expect(() => renderTimePicker({ value: { hour: 10.5, minute: 0 } })).toThrow(
       "value.hour는 0 이상 23 이하의 정수여야 합니다.",
     );

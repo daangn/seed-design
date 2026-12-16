@@ -9,7 +9,7 @@ exports[`pull-to-refresh > disabled > complete refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 9,
+    "Context": 11,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -34,7 +34,7 @@ exports[`pull-to-refresh > disabled > complete refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 6,
       "ClassNamesProvider": 6,
-      "Context": 44,
+      "Context": 51,
       "DeterminateRange": 5,
       "Example": 6,
       "IndeterminateRange": 2,
@@ -64,7 +64,7 @@ exports[`pull-to-refresh > disabled > disable pull-to-refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 7,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -88,7 +88,7 @@ exports[`pull-to-refresh > disabled > disable pull-to-refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 3,
       "ClassNamesProvider": 3,
-      "Context": 21,
+      "Context": 24,
       "DeterminateRange": 3,
       "Example": 3,
       "ProgressCircle": 3,
@@ -117,7 +117,7 @@ exports[`pull-to-refresh > disabled > enable pull-to-refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 7,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -141,7 +141,7 @@ exports[`pull-to-refresh > disabled > enable pull-to-refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 4,
       "ClassNamesProvider": 4,
-      "Context": 28,
+      "Context": 32,
       "DeterminateRange": 4,
       "Example": 4,
       "ProgressCircle": 4,
@@ -170,7 +170,7 @@ exports[`pull-to-refresh > disabled > mount 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 7,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -198,7 +198,7 @@ exports[`pull-to-refresh > disabled > pull to refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 7,
+    "Context": 8,
     "Example": 1,
     "IndeterminateRange": 1,
     "ProgressCircle": 1,
@@ -222,7 +222,7 @@ exports[`pull-to-refresh > disabled > pull to refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 5,
       "ClassNamesProvider": 5,
-      "Context": 35,
+      "Context": 40,
       "DeterminateRange": 4,
       "Example": 5,
       "IndeterminateRange": 1,
@@ -258,7 +258,7 @@ exports[`pull-to-refresh > disabled > pull while disabled 1`] = `
     "renders": {
       "AccessibilityElementScope": 3,
       "ClassNamesProvider": 3,
-      "Context": 21,
+      "Context": 24,
       "DeterminateRange": 3,
       "Example": 3,
       "ProgressCircle": 3,
@@ -287,7 +287,7 @@ exports[`pull-to-refresh > disabled > rerender 1`] = `
   "renders": {
     "AccessibilityElementScope": 1,
     "ClassNamesProvider": 1,
-    "Context": 7,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -311,7 +311,7 @@ exports[`pull-to-refresh > disabled > rerender 1`] = `
     "renders": {
       "AccessibilityElementScope": 2,
       "ClassNamesProvider": 2,
-      "Context": 14,
+      "Context": 16,
       "DeterminateRange": 2,
       "Example": 2,
       "ProgressCircle": 2,
@@ -339,7 +339,7 @@ exports[`pull-to-refresh > list > complete refresh 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 6,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -359,7 +359,7 @@ exports[`pull-to-refresh > list > complete refresh 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 4,
-      "Context": 18,
+      "Context": 23,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -384,7 +384,7 @@ exports[`pull-to-refresh > list > mount 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -407,7 +407,7 @@ exports[`pull-to-refresh > list > pull to refresh 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "Example": 1,
     "IndeterminateRange": 1,
     "ProgressCircle": 1,
@@ -426,7 +426,7 @@ exports[`pull-to-refresh > list > pull to refresh 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 3,
-      "Context": 12,
+      "Context": 15,
       "DeterminateRange": 2,
       "Example": 3,
       "IndeterminateRange": 1,
@@ -451,7 +451,7 @@ exports[`pull-to-refresh > list > rerender 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -470,7 +470,7 @@ exports[`pull-to-refresh > list > rerender 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 2,
-      "Context": 8,
+      "Context": 10,
       "DeterminateRange": 2,
       "Example": 2,
       "ProgressCircle": 2,
@@ -494,7 +494,7 @@ exports[`pull-to-refresh > prevent-pull > complete refresh 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 6,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -516,7 +516,7 @@ exports[`pull-to-refresh > prevent-pull > complete refresh 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 4,
-      "Context": 18,
+      "Context": 23,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -543,7 +543,7 @@ exports[`pull-to-refresh > prevent-pull > mount 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -574,7 +574,7 @@ exports[`pull-to-refresh > prevent-pull > pull inside protected region 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 2,
-      "Context": 8,
+      "Context": 10,
       "DeterminateRange": 2,
       "Example": 2,
       "ProgressCircle": 2,
@@ -600,7 +600,7 @@ exports[`pull-to-refresh > prevent-pull > pull inside pullable region 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "Example": 1,
     "IndeterminateRange": 1,
     "ProgressCircle": 1,
@@ -621,7 +621,7 @@ exports[`pull-to-refresh > prevent-pull > pull inside pullable region 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 3,
-      "Context": 12,
+      "Context": 15,
       "DeterminateRange": 2,
       "Example": 3,
       "IndeterminateRange": 1,
@@ -648,7 +648,7 @@ exports[`pull-to-refresh > prevent-pull > rerender 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -669,7 +669,7 @@ exports[`pull-to-refresh > prevent-pull > rerender 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 2,
-      "Context": 8,
+      "Context": 10,
       "DeterminateRange": 2,
       "Example": 2,
       "ProgressCircle": 2,
@@ -695,7 +695,7 @@ exports[`pull-to-refresh > preview > complete refresh 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 6,
+    "Context": 8,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -715,7 +715,7 @@ exports[`pull-to-refresh > preview > complete refresh 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 4,
-      "Context": 18,
+      "Context": 23,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -740,7 +740,7 @@ exports[`pull-to-refresh > preview > mount 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -763,7 +763,7 @@ exports[`pull-to-refresh > preview > pull to refresh 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "Example": 1,
     "IndeterminateRange": 1,
     "ProgressCircle": 1,
@@ -782,7 +782,7 @@ exports[`pull-to-refresh > preview > pull to refresh 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 3,
-      "Context": 12,
+      "Context": 15,
       "DeterminateRange": 2,
       "Example": 3,
       "IndeterminateRange": 1,
@@ -807,7 +807,7 @@ exports[`pull-to-refresh > preview > rerender 1`] = `
   },
   "renders": {
     "ClassNamesProvider": 1,
-    "Context": 4,
+    "Context": 5,
     "DeterminateRange": 1,
     "Example": 1,
     "ProgressCircle": 1,
@@ -826,7 +826,7 @@ exports[`pull-to-refresh > preview > rerender 1`] = `
     },
     "renders": {
       "ClassNamesProvider": 2,
-      "Context": 8,
+      "Context": 10,
       "DeterminateRange": 2,
       "Example": 2,
       "ProgressCircle": 2,
@@ -851,7 +851,7 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 14,
+    "Context": 16,
     "DeterminateRange": 1,
     "Example": 1,
     "IndeterminateRange": 1,
@@ -882,7 +882,7 @@ exports[`pull-to-refresh > tabs > complete refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 8,
       "ClassNamesProvider": 4,
-      "Context": 55,
+      "Context": 60,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -918,7 +918,7 @@ exports[`pull-to-refresh > tabs > mount 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 17,
+    "Context": 18,
     "DeterminateRange": 1,
     "Example": 1,
     "Memo(TabsProvider)": 2,
@@ -952,7 +952,7 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 12,
+    "Context": 13,
     "Example": 1,
     "IndeterminateRange": 1,
     "Memo(TabsProvider)": 1,
@@ -982,7 +982,7 @@ exports[`pull-to-refresh > tabs > pull to refresh 1`] = `
     "renders": {
       "AccessibilityElementScope": 6,
       "ClassNamesProvider": 3,
-      "Context": 41,
+      "Context": 44,
       "DeterminateRange": 2,
       "Example": 3,
       "IndeterminateRange": 1,
@@ -1018,7 +1018,7 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
   "renders": {
     "AccessibilityElementScope": 2,
     "ClassNamesProvider": 1,
-    "Context": 12,
+    "Context": 13,
     "DeterminateRange": 1,
     "Example": 1,
     "Memo(TabsProvider)": 1,
@@ -1048,7 +1048,7 @@ exports[`pull-to-refresh > tabs > rerender 1`] = `
     "renders": {
       "AccessibilityElementScope": 4,
       "ClassNamesProvider": 2,
-      "Context": 29,
+      "Context": 31,
       "DeterminateRange": 2,
       "Example": 2,
       "Memo(TabsProvider)": 3,
@@ -1101,7 +1101,7 @@ exports[`pull-to-refresh > tabs > switch to tab 1 1`] = `
     "renders": {
       "AccessibilityElementScope": 12,
       "ClassNamesProvider": 4,
-      "Context": 69,
+      "Context": 74,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,
@@ -1155,7 +1155,7 @@ exports[`pull-to-refresh > tabs > switch to tab 2 1`] = `
     "renders": {
       "AccessibilityElementScope": 10,
       "ClassNamesProvider": 4,
-      "Context": 62,
+      "Context": 67,
       "DeterminateRange": 3,
       "Example": 4,
       "IndeterminateRange": 2,

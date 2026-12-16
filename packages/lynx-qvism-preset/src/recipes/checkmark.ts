@@ -7,7 +7,7 @@ import { defineSlotRecipe } from "../utils/define";
  * `checked`, `disabled`, `indeterminate` 상태를 boolean variant로 받아 className 조합으로
  * 반영한다. square는 박스와 아이콘을 함께 그리고, ghost는 아이콘 색상만 상태에 맞게 바꾼다.
  *
- * 눌림 색상은 variant가 아니라 checkbox root의 `:active` selector가 Main Thread에서 적용한다.
+ * 눌림 색상은 이 recipe의 variant가 아니라 checkbox recipe가 trigger의 `pressed` selector로 적용한다.
  * ghost는 선택 전·후 눌림 색을 `background`·`selectedBackground` 두 overlay에 고정하고
  * 현재 상태에 맞는 overlay의 opacity만 전환한다. 놓는 순간 선택 상태가 바뀌어도
  * 사라지는 overlay의 색은 바뀌지 않는다.
@@ -111,7 +111,7 @@ const checkmarkRecipe = defineSlotRecipe({
     },
   },
   compoundVariants: [
-    // ── 아이콘 사이즈: variant × size ────────────────────────────────────────
+    // ── icon size: variant × size ───────────────────────────────────────────
     {
       variant: "square",
       size: "medium",
@@ -153,7 +153,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square: unchecked 시 아이콘 숨김 (ghost 는 항상 보임) ─────────────────
+    // ── square: hide the icon when unchecked (ghost always shows it) ────────
     {
       variant: "square",
       checked: false,
@@ -163,7 +163,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square: enabled,selected 시 테두리 제거 ─────────────────────────────
+    // ── square: no border when enabled and selected ─────────────────────────
     {
       variant: "square",
       checked: true,
@@ -187,7 +187,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── square + tone: enabled,selected 색상 ────────────────────────────────
+    // ── square + tone: enabled, selected colors ─────────────────────────────
     {
       variant: "square",
       tone: "brand",
@@ -272,7 +272,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── ghost + tone: selected 누름 배경 ────────────────────────────────────
+    // ── ghost + tone: selected pressed background ───────────────────────────
     {
       variant: "ghost",
       tone: "brand",
@@ -292,7 +292,7 @@ const checkmarkRecipe = defineSlotRecipe({
       },
     },
 
-    // ── ghost + tone: enabled,selected 아이콘 ───────────────────────────────
+    // ── ghost + tone: enabled, selected icon ────────────────────────────────
     {
       variant: "ghost",
       tone: "brand",

@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "bun:test";
+import { act, render } from "@testing-library/react";
+import { describe, expect, it, mock } from "bun:test";
 import type { ReactElement } from "react";
 import * as React from "react";
 
@@ -37,6 +37,18 @@ describe("useTooltip a11y contract", () => {
     expect(trigger).toHaveAttribute("aria-describedby", positioner.id);
     expect(trigger).not.toHaveAttribute("aria-haspopup");
     expect(trigger).not.toHaveAttribute("aria-expanded");
+  });
+});
+
+describe("useTooltip open state", () => {
+  it("opens an uncontrolled tooltip on focus and reports only the open flag", async () => {
+    const onOpenChange = mock((..._args: unknown[]) => {});
+    const { findByTestId, getByRole } = setUp(<Tooltip onOpenChange={onOpenChange} />);
+
+    act(() => getByRole("button", { name: "trigger" }).focus());
+
+    expect(await findByTestId("positioner")).toHaveAttribute("data-open");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
   });
 });
 

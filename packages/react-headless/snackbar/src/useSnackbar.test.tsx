@@ -184,6 +184,66 @@ describe("useSnackbar", () => {
       expect(screen.getByText("A")).toBeInTheDocument();
       expect(snackbarApi.queue.length).toBe(2);
     });
+
+    it("should run each timer once under StrictMode effect double-invocation", () => {
+      const onClose = mock(() => {});
+      setUpStrict();
+
+      act(() => {
+        snackbarApi.create(createSnackbar("Once", { timeout: 1000, removeDelay: 100, onClose }));
+      });
+      expect(jest.getTimerCount()).toBe(1);
+
+      act(() => jest.advanceTimersByTime(999));
+      expect(snackbarApi.visible).toBe(true);
+      act(() => jest.advanceTimersByTime(1));
+      expect(snackbarApi.visible).toBe(false);
+
+      act(() => jest.advanceTimersByTime(100));
+      expect(screen.queryByText("Once")).not.toBeInTheDocument();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("should cancel pending timers on unmount", () => {
+      const { unmount } = setUpStrict();
+
+      act(() => {
+        snackbarApi.create(createSnackbar("Gone", { timeout: 1000, removeDelay: 100 }));
+      });
+      unmount();
+
+      expect(jest.getTimerCount()).toBe(0);
+    });
+  });
+
+  describe("pauseOnInteraction", () => {
+    it("should hold the snackbar while hovered and restart the full timeout on leave", () => {
+      setUp();
+
+      act(() => snackbarApi.create(createSnackbar("Hover", { timeout: 1000, removeDelay: 100 })));
+      act(() => jest.advanceTimersByTime(900));
+
+      fireEvent.pointerEnter(screen.getByRole("status"));
+      expect(jest.getTimerCount()).toBe(0);
+      act(() => jest.advanceTimersByTime(5000));
+      expect(snackbarApi.visible).toBe(true);
+
+      fireEvent.pointerLeave(screen.getByRole("status"));
+      act(() => jest.advanceTimersByTime(999));
+      expect(snackbarApi.visible).toBe(true);
+      act(() => jest.advanceTimersByTime(1));
+      expect(snackbarApi.visible).toBe(false);
+    });
+
+    it("should not hold the snackbar when pauseOnInteraction is false", () => {
+      setUp({ pauseOnInteraction: false });
+
+      act(() => snackbarApi.create(createSnackbar("No hold", { timeout: 1000 })));
+      fireEvent.pointerEnter(screen.getByRole("status"));
+      act(() => jest.advanceTimersByTime(1000));
+
+      expect(snackbarApi.visible).toBe(false);
+    });
   });
 
   describe("immediate (default)", () => {
@@ -215,6 +275,22 @@ describe("useSnackbar", () => {
       act(() => jest.advanceTimersByTime(100));
 
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("should keep the exit deadline when a snackbar is created during the exit", () => {
+      const onClose = mock(() => {});
+      setUp();
+
+      act(() =>
+        snackbarApi.create(createSnackbar("First", { onClose, timeout: 1000, removeDelay: 200 })),
+      );
+      act(() => jest.advanceTimersByTime(1000));
+      act(() => jest.advanceTimersByTime(150));
+      act(() => snackbarApi.create(createSnackbar("Second")));
+      act(() => jest.advanceTimersByTime(50));
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("Second")).toBeInTheDocument();
     });
 
     it("should clear queue on replacement", () => {
@@ -318,6 +394,17 @@ describe("useSnackbar", () => {
 
       expect(screen.queryByText("First")).not.toBeInTheDocument();
       expect(screen.getByText("Second")).toBeInTheDocument();
+    });
+
+    it("should keep the current timeout when another snackbar is queued", () => {
+      setUp({ strategy: "queued" });
+
+      act(() => snackbarApi.create(createSnackbar("First", { timeout: 1000 })));
+      act(() => jest.advanceTimersByTime(900));
+      act(() => snackbarApi.create(createSnackbar("Second")));
+      act(() => jest.advanceTimersByTime(100));
+
+      expect(snackbarApi.visible).toBe(false);
     });
   });
 

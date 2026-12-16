@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "@lynx-js/react";
+import { getSelectInstance, type LynxSelectInstance } from "./selectParts.js";
 import type { UseSelectReturn } from "./useSelect.js";
 
 export interface UseSelectContext extends UseSelectReturn {}
@@ -17,9 +18,12 @@ export type SelectItemsContextValue = Pick<
   "value" | "disabled" | "readOnly" | "selectValue" | "registerItem" | "unregisterItem"
 >;
 
-/** 선택 값 대신 `valueStore`를 담아 선택이 바뀌어도 같은 객체를 유지합니다. */
+/**
+ * Holds `valueStore` and the primitive instance instead of the selected value so the object stays
+ * the same when the selection changes.
+ */
 type ItemDependencies = Omit<SelectItemsContextValue, "value"> &
-  Pick<UseSelectReturn, "valueStore">;
+  Pick<UseSelectReturn, "valueStore"> & { instance: LynxSelectInstance };
 
 const SelectContext = createContext<UseSelectContext | null>(null);
 const SelectItemsContext = createContext<ItemDependencies | null>(null);
@@ -35,10 +39,13 @@ export interface SelectProviderProps {
  */
 export function SelectProvider({ value, children }: SelectProviderProps): ReactElement {
   const { valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem } = value;
+  const instance = getSelectInstance(value);
+
   const items = useMemo<ItemDependencies>(
-    () => ({ valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem }),
-    [valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem],
+    () => ({ instance, valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem }),
+    [instance, valueStore, disabled, readOnly, selectValue, registerItem, unregisterItem],
   );
+
   return createElement(
     SelectContext.Provider,
     { value },
@@ -56,12 +63,15 @@ export function useSelectContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseSelectContext | null : UseSelectContext {
   const context = useContext(SelectContext);
+
   if (!context && strict) {
     throw new Error("useSelectContext must be used within a SelectRoot");
   }
+
   return context as UseSelectContext;
 }
 
+/** @internal */
 export function useSelectItemDependencies(): ItemDependencies {
   const context = useContext(SelectItemsContext);
   if (!context) throw new Error("useSelectItemsContext must be used within a SelectRoot");
@@ -76,6 +86,7 @@ export function useSelectItemsContext(): SelectItemsContextValue {
   const dependencies = useSelectItemDependencies();
   const { valueStore } = dependencies;
   const value = useSyncExternalStore(valueStore.subscribe, valueStore.getSnapshot);
+
   return useMemo(() => {
     const { disabled, readOnly, selectValue, registerItem, unregisterItem } = dependencies;
     return { value, disabled, readOnly, selectValue, registerItem, unregisterItem };

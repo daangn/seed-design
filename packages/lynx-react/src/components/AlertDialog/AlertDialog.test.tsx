@@ -1,18 +1,19 @@
-import * as actualDialog from "@lynx-js/lynx-ui-dialog" with { rstest: "importActual" };
+import * as actualOverlay from "@lynx-js/lynx-ui-overlay" with { rstest: "importActual" };
 import type { ViewProps } from "@lynx-js/types";
 import { act, cleanup, fireEvent, render } from "@lynx-js/react/testing-library";
 import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 const dialogViewStyles = rs.hoisted(() => [] as Array<Record<string, unknown> | undefined>);
 
-rs.mock("@lynx-js/lynx-ui-dialog", () => {
-  const DialogView = (props: Parameters<typeof actualDialog.DialogView>[0]) => {
+// Records the layer style that the headless Positioner passes to `OverlayView`.
+rs.mock("@lynx-js/lynx-ui-overlay", () => {
+  const OverlayView = (props: Parameters<typeof actualOverlay.OverlayView>[0]) => {
     dialogViewStyles.push(props.style as Record<string, unknown> | undefined);
 
-    return <actualDialog.DialogView {...props} />;
+    return <actualOverlay.OverlayView {...props} />;
   };
 
-  return { ...actualDialog, DialogView };
+  return { ...actualOverlay, OverlayView };
 });
 
 import { SafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
@@ -21,14 +22,15 @@ import * as AlertDialog from "./AlertDialog.namespace";
 import { ActionButton } from "../ActionButton";
 
 // Open/close transitions are covered in `@seed-design/lynx-react-dialog`. These tests cover the
-// alert defaults layered on top of it against the real `@lynx-js/lynx-ui-dialog` engine.
-// lynx-ui-presence advances with `lynx.requestAnimationFrame`, which the testing environment
-// does not provide, so frames run on fake timers.
+// alert defaults layered on top of it. Dialog presence counts frames with
+// `lynx.requestAnimationFrame`, which the testing environment does not provide, so frames run on
+// fake timers.
 function installAnimationFrames() {
   const frames = {
     requestAnimationFrame: (callback: () => void) => setTimeout(callback, 16),
     cancelAnimationFrame: (id: number) => clearTimeout(id),
   };
+
   Object.assign(lynx, frames);
   Object.assign(lynxTestingEnv.backgroundThread["lynx"], frames);
   Object.assign(lynxTestingEnv.mainThread["lynx"], frames);
@@ -38,6 +40,7 @@ function installAnimationFrames() {
 function flushPresence() {
   for (let round = 0; round < 8; round += 1) {
     installAnimationFrames();
+
     act(() => {
       rs.advanceTimersByTime(500);
     });
@@ -69,6 +72,7 @@ function setGlobalProps(
   globalProps: NonNullable<NonNullable<TestLynxGlobal["lynx"]>["__globalProps"]>,
 ) {
   const lynxTestingEnv = (globalThis as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as TestLynxGlobal,
     lynxTestingEnv?.backgroundThread.globalThis,
@@ -112,10 +116,12 @@ describe("AlertDialog", () => {
         </AlertDialog.Trigger>
       </AlertDialog.Root>,
     );
+
     const trigger = container.querySelector('.trigger > view[accessibility-element="true"]');
     expect(trigger?.getAttribute("accessibility-label")).toBe("열기");
     expect(trigger?.getAttribute("accessibility-role-description")).toBe("button");
     expect(trigger?.getAttribute("flatten")).toBe("false");
+
     expect(
       trigger?.querySelector(".seed-action-button__root")?.getAttribute("accessibility-element"),
     ).toBe("false");
@@ -127,6 +133,7 @@ describe("AlertDialog", () => {
         </AlertDialog.Trigger>
       </AlertDialog.Root>,
     );
+
     const namedTrigger = container.querySelector('.trigger > view[accessibility-element="true"]');
     expect(namedTrigger?.getAttribute("accessibility-label")).toBe("확인 창 열기");
     expect(namedTrigger?.textContent).toBe("Open");
@@ -134,6 +141,7 @@ describe("AlertDialog", () => {
 
   it("opens from Trigger, ignores Backdrop taps by default, and closes from Action", () => {
     const onOpenChange = rs.fn();
+
     const { container } = render(
       <AlertDialog.Root onOpenChange={onOpenChange}>
         <AlertDialog.Trigger className="trigger">
@@ -176,6 +184,7 @@ describe("AlertDialog", () => {
 
   it("closes from the Backdrop only when clickToClose is set", () => {
     const onOpenChange = rs.fn();
+
     const { container } = render(
       <AlertDialog.Root defaultOpen onOpenChange={onOpenChange}>
         <AlertDialog.Positioner>
@@ -184,6 +193,7 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
 
     tap(container, ".seed-alert-dialog__backdrop");
@@ -203,11 +213,13 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
 
     const content = container.querySelector(".seed-alert-dialog__content");
     expect(content?.hasAttribute("accessibility-element")).toBe(false);
     expect(content?.hasAttribute("accessibility-role-description")).toBe(false);
+
     expect(
       container.querySelector(".seed-alert-dialog__title")?.getAttribute("accessibility-heading"),
     ).toBe("true");
@@ -226,12 +238,14 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
 
     const overriddenContent = overridden.querySelector(".seed-alert-dialog__content");
     expect(overriddenContent?.getAttribute("accessibility-element")).toBe("true");
     expect(overriddenContent?.getAttribute("accessibility-role-description")).toBe("custom dialog");
     expect(overriddenContent?.getAttribute("accessibility-label")).toBe("From native props");
+
     expect(
       overridden.querySelector(".seed-alert-dialog__title")?.getAttribute("accessibility-heading"),
     ).toBe("false");
@@ -239,6 +253,7 @@ describe("AlertDialog", () => {
 
   it("forwards native content callbacks", () => {
     const contentTap = rs.fn();
+
     const { container } = render(
       <AlertDialog.Root defaultOpen>
         <AlertDialog.Positioner>
@@ -246,6 +261,7 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
 
     tap(container, ".seed-alert-dialog__content");
@@ -255,6 +271,7 @@ describe("AlertDialog", () => {
 
   it("tags the content view and lets dialogContentProps win", () => {
     const userTagProps = { "ios-platform-accessibility-id": "delete-confirm" } as ViewProps;
+
     const { container } = render(
       <AlertDialog.Root defaultOpen>
         <AlertDialog.Positioner>
@@ -262,7 +279,9 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
+
     expect(
       container
         .querySelector(".seed-alert-dialog__content")
@@ -276,7 +295,9 @@ describe("AlertDialog", () => {
         </AlertDialog.Positioner>
       </AlertDialog.Root>,
     );
+
     flushPresence();
+
     expect(
       overridden
         .querySelector(".seed-alert-dialog__content")
@@ -297,9 +318,11 @@ describe("AlertDialog", () => {
       paddingRight: "84px",
       paddingBottom: "34px",
       paddingLeft: "0px",
+      position: "fixed",
     });
 
     cleanup();
+
     setGlobalProps({
       safeAreaInsetTop: 47,
       safeAreaInsetRight: 0,
@@ -312,12 +335,14 @@ describe("AlertDialog", () => {
       paddingRight: "0px",
       paddingBottom: "47px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 
   it("computes the larger block inset from the provider's numeric insets", () => {
     // The provider takes precedence over the deprecated global props.
     setGlobalProps({ safeAreaInsetTop: 10, safeAreaInsetBottom: 20 });
+
     render(
       <SafeAreaProvider insets={{ top: 47, right: 0, bottom: 34, left: 59 }}>
         <AlertDialog.Root open>
@@ -333,6 +358,7 @@ describe("AlertDialog", () => {
       paddingRight: "0px",
       paddingBottom: "47px",
       paddingLeft: "59px",
+      position: "fixed",
     });
   });
 
@@ -346,7 +372,9 @@ describe("AlertDialog", () => {
       paddingLeft: "59px",
       width: "100%",
       height: "100%",
+      position: "relative",
     });
+
     expect(renderPositioner({ style: { paddingLeft: "0px", opacity: 0.5 } })).toMatchObject({
       paddingLeft: "0px",
       opacity: 0.5,
@@ -369,7 +397,9 @@ describe("AlertDialog", () => {
     const scrollArea = container.querySelector(
       ".seed-alert-dialog__content > scroll-view.seed-alert-dialog__scrollArea",
     );
+
     expect(scrollArea?.getAttribute("scroll-orientation")).toBe("vertical");
+
     expect(
       scrollArea?.querySelector(
         ":scope > .seed-alert-dialog__scrollContent > .seed-alert-dialog__header",

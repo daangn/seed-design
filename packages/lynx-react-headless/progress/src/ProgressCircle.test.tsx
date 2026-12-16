@@ -61,6 +61,24 @@ describe("ProgressCircle.Root", () => {
     expect(root()).toHaveTextContent(`percent=${percent}`);
   });
 
+  it.each([
+    [{ minValue: 0, maxValue: 1, value: 1 }, "complete"],
+    [{ minValue: 0, maxValue: 1, value: 2 }, "loading"],
+    [{ minValue: 0, maxValue: 1 }, "indeterminate"],
+  ] as const)("is %o in the %s phase", (props, phase) => {
+    function Phase() {
+      return <text>{`phase=${useProgressCircleContext().phase}`}</text>;
+    }
+
+    render(
+      <ProgressCircle.Root className="progress" {...props}>
+        <Phase />
+      </ProgressCircle.Root>,
+    );
+
+    expect(root()).toHaveTextContent(`phase=${phase}`);
+  });
+
   it("announces the raw value outside the range", () => {
     renderProgress({ minValue: 0, maxValue: 1, value: 2 });
 
@@ -106,9 +124,11 @@ describe("ProgressCircle render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 

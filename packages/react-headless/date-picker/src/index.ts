@@ -1,12 +1,17 @@
 export {
+  compareDates,
+  dateKey,
   dateOnOrAfter,
   dateOnOrBefore,
   excludeDates,
+  isSameDate,
   maxSelectionCount,
   rangeDayCountAtLeast,
   rangeDayCountAtMost,
-} from "./constraints";
-export { compareDates, dateKey, DEFAULT_DATE_CELL_HEIGHT, isSameDate } from "./date";
+} from "@seed-design/headless-core";
+
+export { DEFAULT_DATE_CELL_HEIGHT } from "./date";
+
 export {
   type DatePickerActions,
   type DatePickerAriaLabels,
@@ -28,4 +33,5 @@ export {
   type DatePickerWeek,
   type UseDatePickerProps,
 } from "./types";
+
 export { useDatePicker, type UseDatePickerReturn } from "./useDatePicker";

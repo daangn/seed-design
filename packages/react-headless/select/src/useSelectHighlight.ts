@@ -11,6 +11,7 @@ import {
 } from "./dom";
 import type { SelectOpenChangeDetails } from "./useSelect";
 
+/** @internal */
 export interface UseSelectHighlightProps {
   open: boolean;
   interactive: boolean;
@@ -25,6 +26,7 @@ export interface UseSelectHighlightProps {
 // Owns the single highlight shared by keyboard navigation, typeahead and hover,
 // plus the key handling that moves it. Selection itself stays with the root: this
 // hook only calls back into it once a key commits.
+/** @internal */
 export function useSelectHighlight(props: UseSelectHighlightProps) {
   const { open, interactive, multiple, value, floatingContext } = props;
   const { setOpen, setValue, selectValue } = props;
@@ -55,9 +57,11 @@ export function useSelectHighlight(props: UseSelectHighlightProps) {
 
     const frame = requestAnimationFrame(() => {
       const elements = elementsRef.current;
+
       const target =
         elements.find((element) => element?.hasAttribute("data-highlighted")) ??
         elements.find((element) => element?.hasAttribute("data-selected"));
+
       target?.scrollIntoView?.({ block: "nearest" });
     });
 
@@ -115,10 +119,12 @@ export function useSelectHighlight(props: UseSelectHighlightProps) {
       case "ArrowUp": {
         event.preventDefault();
         const elements = elementsRef.current;
+
         const nextIndex =
           activeIndex == null
             ? getKeyboardSeedIndex()
             : findEnabledIndex(elements, activeIndex, key === "ArrowDown" ? 1 : -1);
+
         if (nextIndex != null) highlightWithKeyboard(nextIndex);
         return;
       }
@@ -126,14 +132,17 @@ export function useSelectHighlight(props: UseSelectHighlightProps) {
       case "End": {
         event.preventDefault();
         const elements = elementsRef.current;
+
         const nextIndex =
           key === "Home" ? findFirstEnabledIndex(elements) : findLastEnabledIndex(elements);
+
         if (nextIndex != null) highlightWithKeyboard(nextIndex);
         return;
       }
       case "Enter":
       case " ": {
         event.preventDefault();
+
         if (activeIndex == null) {
           setOpen(false, { reason: "keyboardClose", event: event.nativeEvent });
           return;

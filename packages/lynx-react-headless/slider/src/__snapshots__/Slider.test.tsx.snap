@@ -385,29 +385,29 @@ exports[`Slider render scenarios > layout > tap after resize 1`] = `
 {
   "commits": {
     "nonEmpty": 4,
-    "total": 15,
+    "total": 10,
   },
   "renders": {
-    "Context": 3,
-    "SliderRange": 3,
-    "SliderRoot": 3,
-    "SliderThumb": 3,
-    "SliderValueIndicatorLabel": 3,
-    "SliderValueIndicatorRoot": 3,
+    "Context": 2,
+    "SliderRange": 2,
+    "SliderRoot": 2,
+    "SliderThumb": 2,
+    "SliderValueIndicatorLabel": 2,
+    "SliderValueIndicatorRoot": 2,
   },
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 31,
+      "total": 26,
     },
     "renders": {
-      "Context": 7,
+      "Context": 6,
       "Example": 1,
-      "SliderRange": 7,
-      "SliderRoot": 7,
-      "SliderThumb": 7,
-      "SliderValueIndicatorLabel": 7,
-      "SliderValueIndicatorRoot": 7,
+      "SliderRange": 6,
+      "SliderRoot": 6,
+      "SliderThumb": 6,
+      "SliderValueIndicatorLabel": 6,
+      "SliderValueIndicatorRoot": 6,
     },
   },
 }

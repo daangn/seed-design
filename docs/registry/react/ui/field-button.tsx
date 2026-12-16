@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   FieldButton as SeedFieldButton,
   VisuallyHidden,
+  resolveFieldSlots,
   Icon,
   PrefixIcon,
 } from "@seed-design/react";
@@ -68,10 +69,13 @@ export const FieldButton = React.forwardRef<HTMLButtonElement, FieldButtonProps>
     },
     ref,
   ) => {
-    const renderHeader = label || indicator;
-    const renderDescription = !!description;
-    const renderErrorMessage = errorMessage && otherProps.invalid;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: otherProps.invalid,
+    });
 
     if (
       !buttonProps?.["aria-labelledby"] &&
@@ -89,7 +93,7 @@ export const FieldButton = React.forwardRef<HTMLButtonElement, FieldButtonProps>
 
     return (
       <SeedFieldButton.Root ref={rootRef} {...otherProps}>
-        {renderHeader && (
+        {slots.header && (
           <SeedFieldButton.Header>
             <SeedFieldButton.Label weight={labelWeight}>
               {label}
@@ -114,17 +118,17 @@ export const FieldButton = React.forwardRef<HTMLButtonElement, FieldButtonProps>
           {suffix && <SeedFieldButton.SuffixText>{suffix}</SeedFieldButton.SuffixText>}
           {suffixIcon && <SeedFieldButton.SuffixIcon svg={suffixIcon} />}
         </SeedFieldButton.Control>
-        {renderFooter && (
+        {slots.footer && (
           <SeedFieldButton.Footer>
-            {renderDescription &&
-              (renderErrorMessage ? (
-                <VisuallyHidden asChild>
-                  <SeedFieldButton.Description>{description}</SeedFieldButton.Description>
-                </VisuallyHidden>
-              ) : (
+            {slots.description === "visible" && (
+              <SeedFieldButton.Description>{description}</SeedFieldButton.Description>
+            )}
+            {slots.description === "assistive" && (
+              <VisuallyHidden asChild>
                 <SeedFieldButton.Description>{description}</SeedFieldButton.Description>
-              ))}
-            {renderErrorMessage && (
+              </VisuallyHidden>
+            )}
+            {slots.errorMessage && (
               <SeedFieldButton.ErrorMessage>
                 <PrefixIcon svg={<IconExclamationmarkCircleFill />} />
                 {errorMessage}

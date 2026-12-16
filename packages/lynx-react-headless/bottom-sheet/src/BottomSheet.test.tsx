@@ -7,14 +7,16 @@ import type { SheetRootRef } from "./engine";
 import { beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 const sheetMocks = rs.hoisted(() => {
-  // lynx-ui-sheet의 SheetRoot처럼 열림 값이 바뀔 때만 `onShowChange`를 호출하고, 비제어면 상태를 바꾼다.
+  // Like the lynx-ui-sheet SheetRoot, calls `onShowChange` only when the open value changes and updates its state when uncontrolled.
   const engine = {
     change: (_open: boolean) => {},
-    // 엔진의 presence 결과(`onOpen` 호출, 닫힌 뒤 레이어 unmount)를 테스트가 직접 만든다.
+    // Tests drive the engine's presence results (calling `onOpen`, unmounting the layer after close) directly.
     entered: () => {},
     setMounted: (_mounted: boolean) => {},
   };
+
   const calls: string[] = [];
+
   return {
     contentProps: [] as Array<Record<string, unknown>>,
     viewProps: [] as Array<Record<string, unknown>>,
@@ -40,7 +42,8 @@ const sheetMocks = rs.hoisted(() => {
 rs.mock("./engine", () => {
   const { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState } =
     actualReactLynx;
-  // 엔진처럼 측정 전 레이어 크기는 같은 객체로 유지한다.
+
+  // Like the engine, keep the same layer size object before measuring.
   const layerSize = {};
   const MockSheetContext = createContext({ layerSize, mounted: false });
 
@@ -61,25 +64,31 @@ rs.mock("./engine", () => {
     sheetMocks.engine.setMounted = setMounted;
     const actualShow = useRef(false);
     actualShow.current = show ?? uncontrolledShow;
+
     sheetMocks.engine.change = (next) => {
       if (next === actualShow.current) return;
       onShowChange?.(next);
+
       if (show === undefined) {
         actualShow.current = next;
         setUncontrolledShow(next);
       }
     };
+
     useImperativeHandle(ref, () => sheetMocks.rootRef);
+
     return (
       <MockSheetContext.Provider value={{ layerSize, mounted }}>
         {props.children}
       </MockSheetContext.Provider>
     );
   });
+
   const SheetContent = (props: Record<string, unknown>) => {
     sheetMocks.contentProps.push(props);
     return null;
   };
+
   const SheetBackdrop = (props: {
     children?: React.ReactNode;
     clickToClose?: boolean;
@@ -89,15 +98,17 @@ rs.mock("./engine", () => {
       if (props.clickToClose ?? true) sheetMocks.engine.change(false);
       props.onClick?.();
     };
+
     return <view bindtap={handleTap}>{props.children}</view>;
   };
+
   const passthrough = (props: { children?: React.ReactNode }) => <>{props.children}</>;
 
   return {
     SheetRoot,
     SheetContent,
     SheetView: (props: { children?: React.ReactNode }) => {
-      // 같은 인스턴스는 같은 id를 유지한다. key가 바뀌어 다시 mount되면 새 id를 받는다.
+      // The same instance keeps its id. A remount from a new key gets a new id.
       const [instance] = useState(() => ++sheetMocks.viewInstanceCount);
       sheetMocks.viewProps.push({ ...props, instance });
       return <>{props.children}</>;
@@ -120,6 +131,7 @@ function requestClose() {
   const nativeProps = sheetMocks.viewProps.at(-1)?.nativeProps as
     | { bindrequestclose?: (event: unknown) => void }
     | undefined;
+
   if (!nativeProps?.bindrequestclose) throw new Error("Expected a close request handler.");
   nativeProps.bindrequestclose({});
 }
@@ -138,8 +150,9 @@ describe("BottomSheet", () => {
     for (const method of Object.values(sheetMocks.rootRef)) method.mockClear();
   });
 
-  it("opens from Trigger with the trigger reason before calling the consumer tap", () => {
+  it("calls the consumer tap before opening from Trigger with the trigger reason", () => {
     const onOpenChange = recordOpenChange();
+
     const { getByText } = render(
       <BottomSheet.Root onOpenChange={onOpenChange}>
         <BottomSheet.Trigger bindtap={() => sheetMocks.calls.push("bindtap")}>
@@ -150,7 +163,7 @@ describe("BottomSheet", () => {
 
     tap(getByText("Open sheet") as HTMLElement);
 
-    expect(sheetMocks.calls).toEqual(["open", "onOpenChange:true:trigger", "bindtap"]);
+    expect(sheetMocks.calls).toEqual(["bindtap", "open", "onOpenChange:true:trigger"]);
   });
 
   it("opens without animation from Trigger when Root skips animation", () => {
@@ -169,22 +182,27 @@ describe("BottomSheet", () => {
 
   it("keeps Trigger props across renders while tapping with the latest Root and handler", () => {
     const rendered: unknown[] = [];
+
     function Probe(props: { bindtap: () => void }) {
       const { triggerProps } = useBottomSheetTrigger(props);
       rendered.push(triggerProps);
+
       return (
         <view {...triggerProps}>
           <text>Open sheet</text>
         </view>
       );
     }
+
     const firstTap = rs.fn();
     const latestTap = rs.fn();
+
     const { getByText, rerender } = render(
       <BottomSheet.Root>
         <Probe bindtap={firstTap} />
       </BottomSheet.Root>,
     );
+
     const firstProps = rendered.at(-1);
 
     rerender(
@@ -192,6 +210,7 @@ describe("BottomSheet", () => {
         <Probe bindtap={latestTap} />
       </BottomSheet.Root>,
     );
+
     tap(getByText("Open sheet") as HTMLElement);
 
     expect(rendered.at(-1)).toBe(firstProps);
@@ -200,8 +219,9 @@ describe("BottomSheet", () => {
     expect(firstTap).not.toHaveBeenCalled();
   });
 
-  it("closes from CloseButton and Backdrop with their reasons before consumer handlers", () => {
+  it("calls consumer handlers before closing from CloseButton and Backdrop with their reasons", () => {
     const onOpenChange = recordOpenChange();
+
     const { getByText } = render(
       <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
         <BottomSheet.Trigger>
@@ -221,20 +241,21 @@ describe("BottomSheet", () => {
     tap(getByText("Backdrop") as HTMLElement);
 
     expect(sheetMocks.calls).toEqual([
+      "bindtap",
       "close",
       "onOpenChange:false:closeButton",
-      "bindtap",
       "open",
       "onOpenChange:true:trigger",
+      "onClick",
       "close",
       "onOpenChange:false:interactOutside",
-      "onClick",
     ]);
   });
 
   it("keeps the sheet open on a Backdrop tap without clickToClose", () => {
     const onOpenChange = recordOpenChange();
     const onClick = rs.fn();
+
     const { getByText } = render(
       <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
         <BottomSheet.Backdrop clickToClose={false} onClick={onClick}>
@@ -252,6 +273,7 @@ describe("BottomSheet", () => {
 
   it("reports engine-driven changes as drag even after a Trigger tap that changed nothing", () => {
     const onOpenChange = recordOpenChange();
+
     const { getByText } = render(
       <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
         <BottomSheet.Trigger>
@@ -272,7 +294,7 @@ describe("BottomSheet", () => {
     const { rerender } = render(<BottomSheet.Root ref={ref} open onOpenChange={onOpenChange} />);
 
     ref.current?.close();
-    // 엔진은 닫힘 애니메이션을 시작하면서 같은 값을 한 번 더 알린다.
+    // The engine reports the same value once more when the close animation starts.
     sheetMocks.engine.change(false);
     expect(sheetMocks.rootRef.close).toHaveBeenCalledTimes(1);
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -287,6 +309,7 @@ describe("BottomSheet", () => {
 
   it("reports user changes without driving the engine when open is controlled", () => {
     const onOpenChange = recordOpenChange();
+
     const sheet = (open: boolean) => (
       <BottomSheet.Root open={open} onOpenChange={onOpenChange}>
         <BottomSheet.Trigger>
@@ -297,6 +320,7 @@ describe("BottomSheet", () => {
         </BottomSheet.CloseButton>
       </BottomSheet.Root>
     );
+
     const { getByText, rerender } = render(sheet(false));
 
     tap(getByText("Close") as HTMLElement);
@@ -394,15 +418,19 @@ describe("BottomSheet", () => {
     );
 
     const [overlayLayer, viewLayer] = sheetMocks.viewProps;
+
     expect(overlayLayer).toMatchObject({
       container: "window",
       style: { width: "80%", height: "100%" },
     });
+
     expect(viewLayer?.style).toEqual({ top: "0px" });
   });
+
   it("closes with the dismiss reason on a native overlay close request without clickToClose", () => {
     const onOpenChange = recordOpenChange();
     const bindrequestclose = rs.fn(() => sheetMocks.calls.push("bindrequestclose"));
+
     render(
       <BottomSheet.Root defaultOpen onOpenChange={onOpenChange}>
         <BottomSheet.Positioner container="window" nativeProps={{ bindrequestclose }}>
@@ -418,6 +446,7 @@ describe("BottomSheet", () => {
 
   it("only reports a native overlay close request when open is controlled", () => {
     const onOpenChange = recordOpenChange();
+
     render(
       <BottomSheet.Root open onOpenChange={onOpenChange}>
         <BottomSheet.Positioner container="window" />
@@ -430,8 +459,8 @@ describe("BottomSheet", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
-// 엔진은 위 mock이라 엔진 내부 렌더는 재지 않는다.
+// Snapshots render and commit counts. Renders on both threads like a device, and mount includes hydration.
+// The engine is the mock above, so renders inside the engine are not measured.
 describe("BottomSheet render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -444,6 +473,7 @@ describe("BottomSheet render scenarios", () => {
     props: BottomSheet.RootProps & { container?: BottomSheet.PositionerProps["container"] },
   ) {
     const { container, ...rootProps } = props;
+
     return (
       <BottomSheet.Root {...rootProps}>
         <BottomSheet.Trigger>
@@ -463,9 +493,11 @@ describe("BottomSheet render scenarios", () => {
 
   async function mount(ui: React.ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -476,7 +508,8 @@ describe("BottomSheet render scenarios", () => {
     const view = await mount(ui());
     await expectRenderSnapshot(() => view.rerender(ui()), "rerender");
     await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "open");
-    // 엔진처럼 열 때 레이어를 mount하고 열림 animation이 끝나면 onOpen을 부른다.
+
+    // Like the engine, mounts the layer on open and calls onOpen when the open animation ends.
     await expectRenderSnapshot(
       () =>
         act(() => {
@@ -485,18 +518,23 @@ describe("BottomSheet render scenarios", () => {
         }),
       "open end",
     );
+
     await expectRenderSnapshot(() => tap(view.getByText("Close") as HTMLElement), "close");
     await expectRenderSnapshot(() => act(() => sheetMocks.engine.setMounted(false)), "close end");
     await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+
     await expectRenderSnapshot(
       () => tap(view.getByText("Backdrop") as HTMLElement),
       "close by backdrop",
     );
+
     await expectRenderSnapshot(
       () => tap(view.getByText("Open sheet") as HTMLElement),
       "open again",
     );
+
     await expectRenderSnapshot(() => act(() => sheetMocks.engine.change(false)), "drag close");
+
     expect(sheetMocks.calls).toEqual([
       "open",
       "onOpenChange:true:trigger",
@@ -510,16 +548,20 @@ describe("BottomSheet render scenarios", () => {
       "onOpenChange:true:trigger",
       "onOpenChange:false:drag",
     ]);
+
     expect(onAnimationEnd.mock.calls).toEqual([[true], [false]]);
   });
 
   it("uncontrolled native overlay close request", async () => {
     const onOpenChange = recordOpenChange();
+
     const view = await mount(
       <Example container="window" defaultOpen onOpenChange={onOpenChange} />,
     );
+
     await expectRenderSnapshot(() => act(() => requestClose()), "close request");
     await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "reopen");
+
     expect(sheetMocks.calls).toEqual([
       "close",
       "onOpenChange:false:dismiss",
@@ -539,8 +581,10 @@ describe("BottomSheet render scenarios", () => {
 
   it("controlled by a parent state", async () => {
     const onOpenChange = recordOpenChange();
+
     function Parent() {
       const [open, setOpen] = React.useState(false);
+
       return (
         <Example
           open={open}
@@ -551,9 +595,11 @@ describe("BottomSheet render scenarios", () => {
         />
       );
     }
+
     const view = await mount(<Parent />);
     await expectRenderSnapshot(() => tap(view.getByText("Open sheet") as HTMLElement), "open");
     await expectRenderSnapshot(() => tap(view.getByText("Close") as HTMLElement), "close");
+
     expect(sheetMocks.calls).toEqual([
       "onOpenChange:true:trigger",
       "onOpenChange:false:closeButton",
@@ -563,14 +609,17 @@ describe("BottomSheet render scenarios", () => {
   it("controlled open prop change", async () => {
     const onOpenChange = recordOpenChange();
     const view = await mount(<Example open={false} onOpenChange={onOpenChange} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example open onOpenChange={onOpenChange} />),
       "open",
     );
+
     await expectRenderSnapshot(
       () => view.rerender(<Example open={false} onOpenChange={onOpenChange} />),
       "close",
     );
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

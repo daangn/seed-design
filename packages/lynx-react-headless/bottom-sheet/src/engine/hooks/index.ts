@@ -4,5 +4,4 @@
 // Modified by SEED Design: internalized and adapted to the SEED workspace.
 export * from "./useSnap";
 export * from "./useSnapTouches";
-export * from "./useDrag";
 export * from "./useSheetController";

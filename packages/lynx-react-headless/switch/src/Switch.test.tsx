@@ -4,6 +4,7 @@ import { fireEvent, render, waitSchedule } from "@lynx-js/react/testing-library"
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { describe, expect, it, rs } from "@rstest/core";
 import { Switch, useSwitchContext } from "./index.js";
+import { FieldRoot, type FieldRootProps } from "@seed-design/lynx-react-field";
 
 function root() {
   const node = elementTree.root?.querySelector<HTMLElement>(".switch");
@@ -17,6 +18,7 @@ function event(name: string) {
 
 function State() {
   const { checked, pressed, disabled } = useSwitchContext();
+
   return (
     <Switch.Control>
       <Switch.Thumb />
@@ -26,8 +28,9 @@ function State() {
 }
 
 describe("Switch.Root", () => {
-  it("toggles uncontrolled state on tap after the consumer tap handler", () => {
+  it("toggles uncontrolled state on tap after the consumer tap handler", async () => {
     const calls: string[] = [];
+
     render(
       <Switch.Root
         className="switch"
@@ -36,16 +39,21 @@ describe("Switch.Root", () => {
       >
         <State />
       </Switch.Root>,
+      { enableMainThread: true, enableBackgroundThread: true },
     );
+
+    await waitSchedule();
 
     expect(root()).toHaveAttribute("accessibility-element", "true");
     expect(root()).toHaveAttribute("accessibility-role-description", "switch");
     expect(root()).toHaveAttribute("accessibility-value", "not checked");
 
-    event("touchstart");
+    fireEvent.touchstart(root(), {});
+    await waitSchedule();
     expect(root()).toHaveTextContent("pressed=true");
-    event("touchend");
-    event("tap");
+    fireEvent.touchend(root(), {});
+    fireEvent.tap(root(), {});
+    await waitSchedule();
 
     expect(calls).toEqual(["tap", "change:true"]);
     expect(root()).toHaveTextContent("checked=true");
@@ -53,10 +61,12 @@ describe("Switch.Root", () => {
     expect(root()).toHaveAttribute("accessibility-value", "checked");
   });
 
-  it("keeps the controlled value until the parent applies its own transform", () => {
+  it("keeps the controlled value until the parent applies its own transform", async () => {
     const onCheckedChange = rs.fn();
+
     function Parent() {
       const [checked, setChecked] = useState(false);
+
       return (
         <Switch.Root
           className="switch"
@@ -71,11 +81,14 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     render(<Parent />);
 
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
     expect(root()).toHaveTextContent("checked=false");
+
+    await Promise.resolve();
 
     event("tap");
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
@@ -103,11 +116,13 @@ describe("Switch.Root", () => {
     const onCheckedChange = rs.fn();
     const tap = rs.fn();
     const mainThreadTap = rs.fn();
+
     function Example(props: { disabled?: boolean }) {
       function handleMainThreadTap() {
         "main thread";
         runOnBackground(mainThreadTap)();
       }
+
       return (
         <Switch.Root
           className="switch"
@@ -120,6 +135,7 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     const view = render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
     fireEvent.touchstart(root(), {});
@@ -151,15 +167,18 @@ describe("Switch.Root", () => {
 
   it("keeps pressed state when the consumer installs Main Thread touch handlers", async () => {
     const reports = { start: rs.fn(), end: rs.fn() };
+
     function Example() {
       function handleTouchStart() {
         "main thread";
         runOnBackground(reports.start)();
       }
+
       function handleTouchEnd() {
         "main thread";
         runOnBackground(reports.end)();
       }
+
       return (
         <Switch.Root
           className="switch"
@@ -170,6 +189,7 @@ describe("Switch.Root", () => {
         </Switch.Root>
       );
     }
+
     render(<Example />, { enableMainThread: true, enableBackgroundThread: true });
     await waitSchedule();
 
@@ -185,6 +205,7 @@ describe("Switch.Root", () => {
 
   it("forwards Root, Control and Thumb refs to native views", () => {
     const refs: Record<string, unknown> = {};
+
     render(
       <Switch.Root className="switch" ref={(value) => (refs.root = value)}>
         <Switch.Control className="control" ref={(value) => (refs.control = value)}>
@@ -205,6 +226,7 @@ describe("Switch.Root", () => {
         <Switch.Thumb className="thumb" />
       </Switch.Root>,
     );
+
     expect(root().querySelector(".thumb")).not.toBeNull();
 
     rs.spyOn(console, "error").mockImplementation(() => {});
@@ -212,7 +234,6 @@ describe("Switch.Root", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
 describe("Switch render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -226,9 +247,11 @@ describe("Switch render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -246,6 +269,7 @@ describe("Switch render scenarios", () => {
       const [checked, setChecked] = useState(false);
       return <Example checked={checked} onCheckedChange={setChecked} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "toggle on");
     expect(root()).toHaveTextContent("checked=true");
@@ -263,5 +287,62 @@ describe("Switch render scenarios", () => {
     await expectRenderSnapshot(() => fireEvent.tap(root(), {}), "tap disabled");
     expect(root()).toHaveTextContent("checked=false");
     await expectRenderSnapshot(() => view.rerender(<Example />), "enable");
+  });
+});
+
+describe("Switch Field inheritance", () => {
+  function renderInField(props: Switch.RootProps, field?: FieldRootProps) {
+    const control = (
+      <Switch.Root className="switch" {...props}>
+        <State />
+      </Switch.Root>
+    );
+
+    render(field ? <FieldRoot {...field}>{control}</FieldRoot> : control, {
+      enableMainThread: true,
+      enableBackgroundThread: true,
+    });
+  }
+
+  it("inherits disabled from Field and blocks taps", async () => {
+    const onCheckedChange = rs.fn();
+    renderInField({ onCheckedChange }, { disabled: true });
+    await waitSchedule();
+
+    expect(root()).toHaveTextContent("disabled=true");
+    expect(root()).toHaveAttribute("accessibility-traits", "disabled");
+
+    fireEvent.tap(root(), {});
+    await waitSchedule();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it("applies control-only disabled inside a default Field", () => {
+    renderInField({ disabled: true }, {});
+
+    expect(root()).toHaveTextContent("disabled=true");
+  });
+
+  it("stays disabled when the control passes disabled={false} inside a disabled Field", () => {
+    renderInField({ disabled: false }, { disabled: true });
+
+    expect(root()).toHaveTextContent("disabled=true");
+  });
+
+  it("ignores Field readOnly, invalid and required, which have no Switch surface", async () => {
+    const onCheckedChange = rs.fn();
+    renderInField({ onCheckedChange }, { readOnly: true, invalid: true, required: true });
+    await waitSchedule();
+
+    expect(root()).toHaveTextContent("disabled=false");
+    fireEvent.tap(root(), {});
+    await waitSchedule();
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+  });
+
+  it("keeps its own disabled outside a Field", () => {
+    renderInField({});
+
+    expect(root()).toHaveTextContent("disabled=false");
   });
 });

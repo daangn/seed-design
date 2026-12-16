@@ -1,10 +1,5 @@
 "use client";
 
-// Open state runs on the SEED fork, the only one that forwards change details to
-// onChange. Value state stays on the Radix hook because the fork always passes a
-// second argument, and onValueChange is a single-argument callback.
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useControllableState as useControllableStateWithDetails } from "@seed-design/react-use-controllable-state";
 import {
   buttonProps,
   dataAttr,
@@ -12,16 +7,19 @@ import {
   selectProps,
   visuallyHidden,
 } from "@seed-design/dom-utils";
+import {
+  createSelectPrimitive,
+  type DismissDetails,
+  type DismissReason,
+  type SelectPrimitiveOptions,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useId } from "react";
 import type * as React from "react";
 import { useSelectFloating, type UseSelectPositioningProps } from "./useSelectFloating";
 import { useSelectHighlight } from "./useSelectHighlight";
 import type { UseSelectItemProps } from "./useSelectItem";
 import { useSelectOptions, type UseSelectOptionsProps } from "./useSelectOptions";
-
-// Uncontrolled empty selection keeps one stable reference so consumers can
-// memo/compare by identity across renders.
-const EMPTY_VALUE: string[] = [];
 
 const isSameValue = (a: string[], b: string[]) =>
   a.length === b.length && a.every((entry, index) => entry === b[index]);
@@ -55,6 +53,77 @@ export type SelectOpenChangeDetails = {
   } & SelectOpenChangeReasonToDetailMap[R];
 }[keyof SelectOpenChangeReasonToDetailMap];
 
+type SelectOpenChangeReason = keyof SelectOpenChangeReasonToDetailMap;
+
+// `keyboard-close`: Enter or Space closed the list while no item was highlighted.
+type SelectDismissReason = DismissReason | "keyboard-close";
+
+const coreReasons = {
+  trigger: "trigger",
+  itemSelect: "item-select",
+  keyboardClose: "keyboard-close",
+  escapeKeyDown: "escape",
+  interactOutside: "outside-press",
+  focusOut: "focus-out",
+  cascadeDismiss: "cascade",
+} as const satisfies Record<SelectOpenChangeReason, SelectDismissReason>;
+
+type SelectCoreReason = (typeof coreReasons)[SelectOpenChangeReason];
+
+const publicReasons = {
+  trigger: "trigger",
+  "item-select": "itemSelect",
+  "keyboard-close": "keyboardClose",
+  escape: "escapeKeyDown",
+  "outside-press": "interactOutside",
+  "focus-out": "focusOut",
+  cascade: "cascadeDismiss",
+} as const satisfies Record<SelectCoreReason, SelectOpenChangeReason>;
+
+// Fields other than `reason`, such as `event`, pass through the primitive untouched.
+function toCoreDetails(details: SelectOpenChangeDetails) {
+  return { ...details, reason: details.reason && coreReasons[details.reason] };
+}
+
+function toPublicDetails(details: DismissDetails<SelectDismissReason>): SelectOpenChangeDetails {
+  // Every open change reaches the primitive through `toCoreDetails`.
+  const { reason, ...rest } = details as ReturnType<typeof toCoreDetails>;
+  return { reason: reason && publicReasons[reason], ...rest } as SelectOpenChangeDetails;
+}
+
+// Passed to `select` without an event so the close reports no details instead of the
+// primitive's default `item-select`; `onOpenChange` recognizes it by identity.
+const NO_DETAILS: DismissDetails<SelectDismissReason> = {};
+
+const reactSelectPrimitive = /*#__PURE__*/ (() =>
+  createSelectPrimitive<"keyboard-close">()
+    .extend("react-select")
+    .define({
+      api: (_uses, context) => ({
+        /**
+         * Replaces the value even while `disabled` or `readOnly`, for the hidden native select and
+         * closed-trigger typeahead. Ignores a value with the same entries in the same order.
+         */
+        setValue: (next: string[]) =>
+          !isSameValue(context.get().value, next) && context.change("value", next),
+      }),
+    }))();
+
+const selectParts = /*#__PURE__*/ (() =>
+  createReactParts(reactSelectPrimitive, {
+    trigger: {
+      attrs: ({ open }) => ({
+        "aria-haspopup": "listbox",
+        "aria-expanded": open,
+      }),
+    },
+    item: {
+      attrs: ({ selected }) => ({
+        "aria-selected": selected ? "true" : "false",
+      }),
+    },
+  }))();
+
 export interface UseSelectProps
   extends UseSelectPositioningProps, Pick<UseSelectOptionsProps, "formatValue"> {
   open?: boolean;
@@ -62,8 +131,8 @@ export interface UseSelectProps
   onOpenChange?: (open: boolean, details?: SelectOpenChangeDetails) => void;
 
   /**
-   * Selected option values. An empty array means nothing is selected;
-   * single-select carries at most one entry.
+   * 선택된 옵션 값 목록입니다. 빈 배열은 선택된 항목이 없음을 뜻하며, 단일 선택에서는
+   * 최대 한 개만 담깁니다.
    */
   value?: string[];
   defaultValue?: string[];
@@ -73,15 +142,15 @@ export interface UseSelectProps
   invalid?: boolean;
   readOnly?: boolean;
 
-  /** Name of the hidden native `<select>` for form submission. */
+  /** 폼 제출에 쓰는 숨겨진 네이티브 `<select>`의 이름입니다. */
   name?: string;
-  /** Form association of the hidden native `<select>`. */
+  /** 숨겨진 네이티브 `<select>`가 연결될 폼입니다. */
   form?: string;
-  /** Marks the hidden native `<select>` as required. */
+  /** 숨겨진 네이티브 `<select>`를 필수 입력으로 표시합니다. */
   required?: boolean;
 
   /**
-   * Whether multiple options can be selected.
+   * 여러 옵션을 선택할 수 있는지 여부입니다.
    * @default false
    */
   multiple?: boolean;
@@ -89,6 +158,7 @@ export interface UseSelectProps
 
 export type UseSelectReturn = ReturnType<typeof useSelect>;
 
+/** @internal */
 export type GetItemPropsReturn = ReturnType<UseSelectReturn["getItemProps"]>;
 
 export function useSelect(props: UseSelectProps) {
@@ -101,39 +171,46 @@ export function useSelect(props: UseSelectProps) {
     form,
     multiple = false,
     formatValue,
+    onOpenChange,
   } = props;
 
-  const interactive = !disabled && !readOnly;
+  const primitiveOptions: SelectPrimitiveOptions<SelectDismissReason> = {
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onValueChange: props.onValueChange,
+    multiple,
+    open: props.open,
+    defaultOpen: props.defaultOpen,
+    onOpenChange:
+      onOpenChange &&
+      ((nextOpen, details) =>
+        details === undefined || details === NO_DETAILS
+          ? onOpenChange(nextOpen)
+          : onOpenChange(nextOpen, toPublicDetails(details))),
+    disabled,
+    readOnly,
+  };
 
-  const [open, setOpenState] = useControllableStateWithDetails<boolean, SelectOpenChangeDetails>({
-    prop: props.open,
-    defaultProp: props.defaultOpen ?? false,
-    onChange: props.onOpenChange,
-    caller: "useSelect",
-  });
+  const root = selectParts.useRoot(primitiveOptions);
+  const { api } = root;
+  const { value, open } = root.state;
+  const trigger = selectParts.getPart("trigger", root);
+  const interactive = !trigger.state.disabled;
 
-  const [value, setValueState] = useControllableState({
-    prop: props.value,
-    defaultProp: props.defaultValue ?? EMPTY_VALUE,
-    onChange: props.onValueChange,
-    caller: "useSelect",
-  });
-
+  // The single write path for open state; the primitive rejects opening while `disabled` or
+  // `readOnly`.
   const setOpen = useCallback(
     (nextOpen: boolean, details?: SelectOpenChangeDetails) => {
-      if (nextOpen && !interactive) return;
-
-      setOpenState(nextOpen, details);
+      api.setOpen(nextOpen, details && toCoreDetails(details));
     },
-    [interactive, setOpenState],
+    [api],
   );
 
   const setValue = useCallback(
     (nextValue: string[]) => {
-      // Equality-suppress no-op updates so change callbacks fire only on actual change.
-      setValueState((prevValue) => (isSameValue(prevValue, nextValue) ? prevValue : nextValue));
+      api.setValue(nextValue);
     },
-    [setValueState],
+    [api],
   );
 
   const id = useId();
@@ -161,22 +238,9 @@ export function useSelect(props: UseSelectProps) {
 
   const selectValue = useCallback(
     (optionValue: string, event?: MouseEvent | KeyboardEvent) => {
-      if (!interactive) return;
-
-      if (multiple) {
-        // Toggle membership preserving insertion order; the listbox stays open.
-        setValue(
-          value.includes(optionValue)
-            ? value.filter((entry) => entry !== optionValue)
-            : [...value, optionValue],
-        );
-        return;
-      }
-
-      setValue([optionValue]);
-      setOpen(false, event && { reason: "itemSelect", event });
+      api.select(optionValue, event ? toCoreDetails({ reason: "itemSelect", event }) : NO_DETAILS);
     },
-    [interactive, multiple, value, setValue, setOpen],
+    [api],
   );
 
   const {
@@ -202,16 +266,16 @@ export function useSelect(props: UseSelectProps) {
   const handleTriggerClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (event.defaultPrevented) return;
 
+    const details = toCoreDetails({ reason: "trigger", event: event.nativeEvent });
+
     if (open) {
-      setOpen(false, { reason: "trigger", event: event.nativeEvent });
+      api.setOpen(false, details);
       return;
     }
-    if (!interactive) return;
 
-    setOpen(true, { reason: "trigger", event: event.nativeEvent });
     // detail 0 means a keyboard/assistive-tech activation surfaced as a click
     // (e.g. a screen reader virtual click) — treat it as a keyboard open.
-    if (event.detail === 0) seedHighlight();
+    if (api.setOpen(true, details) && event.detail === 0) seedHighlight();
   };
 
   const handleHiddenSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -235,6 +299,7 @@ export function useSelect(props: UseSelectProps) {
     // Focus lands on the trigger only when this is the form's first invalid
     // control, matching where the UA would have put it (native ordering).
     const select = event.currentTarget;
+
     const firstInvalid =
       Array.from(select.form?.elements ?? []).find(
         (element) =>
@@ -244,6 +309,7 @@ export function useSelect(props: UseSelectProps) {
           element.willValidate &&
           !element.validity.valid,
       ) ?? select;
+
     if (firstInvalid === select) refs.getTriggerElement()?.focus();
   };
 
@@ -299,8 +365,7 @@ export function useSelect(props: UseSelectProps) {
       type: "button",
       role: "combobox",
       disabled,
-      "aria-haspopup": "listbox",
-      "aria-expanded": open,
+      ...trigger.props,
       "aria-controls": contentId,
       "aria-autocomplete": "none",
       // Explicit "false" keeps validation state on the combobox in sync with
@@ -357,18 +422,20 @@ export function useSelect(props: UseSelectProps) {
     }),
 
     getItemProps: (itemProps: UseSelectItemProps, index: number) => {
-      const isSelected = value.includes(itemProps.value);
+      const item = selectParts.getPart("item", root, { key: itemProps.value });
+      const isSelected = item.state.selected;
+      const isDisabled = item.state.disabled || (itemProps.disabled ?? false);
       const isHighlighted = activeIndex != null && activeIndex === index;
 
       const itemStateProps = elementProps({
         "data-highlighted": dataAttr(isHighlighted),
         "data-selected": dataAttr(isSelected),
-        "data-disabled": dataAttr(itemProps.disabled),
+        "data-disabled": dataAttr(isDisabled),
       });
 
       return {
         isSelected,
-        isDisabled: itemProps.disabled,
+        isDisabled,
 
         stateProps: itemStateProps,
 
@@ -379,12 +446,12 @@ export function useSelect(props: UseSelectProps) {
           // real option element id.
           ...(index !== -1 && { id: getItemId(index) }),
           role: "option",
-          "aria-selected": isSelected ? "true" : "false",
-          "aria-disabled": itemProps.disabled ? "true" : undefined,
+          ...item.props,
+          "aria-disabled": isDisabled ? "true" : undefined,
           "data-value": itemProps.value,
           onClick(event) {
             if (event.defaultPrevented) return;
-            if (itemProps.disabled) return;
+            if (isDisabled) return;
 
             selectValue(itemProps.value, event.nativeEvent);
           },
@@ -395,7 +462,7 @@ export function useSelect(props: UseSelectProps) {
             // touchend, and touch scrolling fires pointermove under the finger —
             // both would otherwise leave a highlight stuck as a pressed state.
             if (event.pointerType !== "mouse") return;
-            if (itemProps.disabled) return;
+            if (isDisabled) return;
             if (index === -1 || activeIndex === index) return;
 
             setActiveIndex(index);

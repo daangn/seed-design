@@ -20,7 +20,7 @@ export interface ColorModeProviderProps {
  * ```tsx
  * <ColorModeProvider colorMode="dark-only">
  *   <view className="seed-color-mode-dark-only">
- *     <Chip.Button>칩</Chip.Button>
+ *     <Chip.Button>Chip</Chip.Button>
  *   </view>
  * </ColorModeProvider>
  * ```
@@ -29,7 +29,10 @@ export function ColorModeProvider({ colorMode, children }: ColorModeProviderProp
   return <ColorModeContext.Provider value={colorMode}>{children}</ColorModeContext.Provider>;
 }
 
-/** 가장 가까운 `ColorModeProvider`·`SeedProvider`의 색상 모드. 없으면 `"system"`이다. */
+/**
+ * Returns the nearest `ColorModeProvider` or `SeedProvider` color mode, defaulting to `"system"`.
+ * @internal
+ */
 export function useColorMode(): ColorMode {
   return useContext(ColorModeContext);
 }

@@ -7,7 +7,7 @@ import { useActionButton, type UseActionButtonProps } from "@seed-design/lynx-re
 import clsx from "clsx";
 import * as React from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxElementProps, LynxHostProps, LynxPressableProps, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
@@ -31,6 +31,7 @@ const ContextualFloatingButtonRoot = React.forwardRef<unknown, ContextualFloatin
     const [variantProps, otherProps] = contextualFloatingButton.splitVariantProps(innerProps);
     const classNames = contextualFloatingButton(variantProps);
     const { children, className, ...nativeProps } = otherProps;
+
     const iconSlotContextValue = React.useMemo(
       () => ({
         classNames: {
@@ -70,6 +71,7 @@ const ContextualFloatingButtonRoot = React.forwardRef<unknown, ContextualFloatin
     );
   },
 );
+
 ContextualFloatingButtonRoot.displayName = "ContextualFloatingButtonRoot";
 
 function ContextualFloatingButtonText({ children }: LynxElementProps) {
@@ -97,6 +99,7 @@ function ContextualFloatingButtonContent({
       prefixIconChildren.push(child);
       continue;
     }
+
     if (slotName === "icon") {
       iconChildren.push(child);
       continue;
@@ -137,12 +140,11 @@ function ContextualFloatingButtonLoadingIndicator() {
 /**
  * @platform Lynx
  *
- * Web version differences:
- * - Native `<view>` and `bindtap` / `main-thread:bindtap` replace HTML button events,
- *   form props, and `asChild`.
- * - `loading` blocks both native tap callbacks, unlike the React reference which only
- *   exposes pending state to its underlying button.
- * - `accessibility-traits` defaults to `"button"`, or `"disabled"` while disabled or loading.
+ * 웹 대비 차이:
+ * - HTML button 이벤트, form props, `asChild` 대신 native `<view>`와 `bindtap` / `main-thread:bindtap`을
+ *   사용합니다.
+ * - `loading`은 두 native tap callback을 모두 막습니다. React 구현은 하위 button에 pending 상태만 노출합니다.
+ * - `accessibility-traits`의 기본값은 `"button"`이고, disabled나 loading 동안에는 `"disabled"`입니다.
  */
 export interface ContextualFloatingButtonProps
   extends
@@ -154,6 +156,7 @@ export interface ContextualFloatingButtonProps
 export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloatingButtonProps>(
   (props, ref) => {
     const [variantProps, otherProps] = contextualFloatingButton.splitVariantProps(props);
+
     const {
       children,
       bindtap,
@@ -164,7 +167,9 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       "accessibility-traits": accessibilityTraits,
       ...nativeProps
     } = otherProps;
+
     const layout = variantProps.layout ?? "withText";
+
     const api = useActionButton({
       disabled: variantProps.disabled,
       loading: variantProps.loading,
@@ -173,7 +178,8 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       "accessibility-element": accessibilityElement,
       "accessibility-traits": accessibilityTraits,
     });
-    // Press state follows the Scale Feedback Main Thread touch handlers.
+
+    // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
     const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
 
     if (
@@ -187,11 +193,8 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
       );
     }
 
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+    const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
       disabled: !api.interactive,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
     });
 
     return (
@@ -206,12 +209,12 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
             },
             ref ? { ref } : {},
             scaleFeedbackTargetProps,
-            scaleFeedbackTriggerProps,
+            pressTriggerProps,
             rootProps,
             nativeProps,
           )}
           {...variantProps}
-          pressed={api.pressed}
+          pressed={pressed}
         >
           {api.loading ? <ContextualFloatingButtonLoadingIndicator /> : null}
           <ContextualFloatingButtonContent isIconOnly={layout === "iconOnly"}>
@@ -222,4 +225,5 @@ export const ContextualFloatingButton = React.forwardRef<unknown, ContextualFloa
     );
   },
 );
+
 ContextualFloatingButton.displayName = "ContextualFloatingButton";

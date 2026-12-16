@@ -32,6 +32,7 @@ export const SegmentedTextInputRoot = React.forwardRef<NodesRef, SegmentedTextIn
       invalid,
       ...nativeProps
     } = props;
+
     const api = useSegmentedTextInput({
       value,
       defaultValue,
@@ -41,13 +42,16 @@ export const SegmentedTextInputRoot = React.forwardRef<NodesRef, SegmentedTextIn
       readOnly,
       invalid,
     });
+
     const { rootRef } = api;
 
     const ref = React.useMemo<React.Ref<NodesRef>>(() => {
       if (!forwardedRef) return rootRef;
+
       return (node: NodesRef | null) => {
         "background only";
         rootRef.current = node;
+
         if (typeof forwardedRef === "function") forwardedRef(node);
         else forwardedRef.current = node;
       };
@@ -62,6 +66,7 @@ export const SegmentedTextInputRoot = React.forwardRef<NodesRef, SegmentedTextIn
     );
   },
 );
+
 SegmentedTextInputRoot.displayName = "SegmentedTextInputRoot";
 
 export interface SegmentedTextInputSegmentProps
@@ -84,6 +89,7 @@ export const SegmentedTextInputSegment = React.forwardRef<NodesRef, SegmentedTex
     );
   },
 );
+
 SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 
 const SegmentedTextInputSegmentInput = React.forwardRef<
@@ -105,4 +111,5 @@ const SegmentedTextInputSegmentInput = React.forwardRef<
 
   return <input {...(api.inputProps as NativeInputProps)} />;
 });
+
 SegmentedTextInputSegmentInput.displayName = "SegmentedTextInputSegmentInput";

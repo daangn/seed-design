@@ -53,6 +53,7 @@ export const SegmentedTextInputRoot = forwardRef<HTMLDivElement, SegmentedTextIn
     );
   },
 );
+
 SegmentedTextInputRoot.displayName = "SegmentedTextInputRoot";
 
 export interface SegmentedTextInputSegmentProps
@@ -69,6 +70,7 @@ export const SegmentedTextInputSegment = forwardRef<
   SegmentedTextInputSegmentProps
 >((props, ref) => {
   const { length, masked, inputMode, autoComplete, normalize, ...otherProps } = props;
+
   const { inputRef, inputProps } = useSegmentedTextInputSegment({
     length,
     masked,
@@ -76,10 +78,12 @@ export const SegmentedTextInputSegment = forwardRef<
     autoComplete,
     normalize,
   });
+
   const mergedProps = mergeProps(inputProps, otherProps);
 
   return <Primitive.input ref={composeRefs(inputRef, ref)} {...mergedProps} />;
 });
+
 SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 
 export interface SegmentedTextInputSeparatorProps
@@ -97,6 +101,7 @@ export const SegmentedTextInputSeparator = forwardRef<
 
   return <Primitive.span ref={ref} {...mergedProps} />;
 });
+
 SegmentedTextInputSeparator.displayName = "SegmentedTextInputSeparator";
 
 export interface SegmentedTextInputStaticTextProps
@@ -114,4 +119,5 @@ export const SegmentedTextInputStaticText = forwardRef<
 
   return <Primitive.span ref={ref} {...mergedProps} />;
 });
+
 SegmentedTextInputStaticText.displayName = "SegmentedTextInputStaticText";

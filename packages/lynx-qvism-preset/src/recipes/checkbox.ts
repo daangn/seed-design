@@ -7,6 +7,9 @@ import { defineSlotRecipe } from "../utils/define";
  * Root 는 위쪽 정렬을 유지하고, mark 와 label 은 각 size 의 터치 영역 안에서 margin 으로
  * 수직 보정한다. 긴 label 이 2줄 이상으로 래핑되어도 checkmark 가 전체 label
  * 높이의 가운데로 내려가지 않도록 하기 위함이다.
+ *
+ * checkmark의 눌림 색은 여기서 root의 `pressed` variant로 적용한다. `pressed`는 Main Thread
+ * 눌림 판정을 따른다.
  */
 const checkboxRecipe = defineSlotRecipe({
   name: "checkbox",
@@ -63,31 +66,43 @@ const checkboxRecipe = defineSlotRecipe({
       true: {
         label: { color: vars.base.disabled.label.color },
       },
-      false: {
-        // 눌림 색은 Main Thread의 :active로 즉시 시작한다. ghost overlay는 현재 선택 상태와
-        // 맞는 것만 켜고, 놓은 뒤 선택 상태가 바뀌어도 사라지는 overlay의 색은 유지된다.
+      false: {},
+    },
+    pressed: {
+      true: {},
+      false: {},
+    },
+  },
+  compoundVariants: [
+    {
+      disabled: false,
+      pressed: true,
+      css: {
+        // ghost shows only the overlay matching the current selection; each overlay has a fixed
+        // color, so a selection change on release does not recolor the fading overlay.
         root: {
-          "&:active .seed-checkmark__root": {
+          "& .seed-checkmark__root": {
             backgroundColor: "var(--seed-checkmark-pressed-color)",
           },
-          "&:active .seed-checkmark__background--checked_false.seed-checkmark__background--indeterminate_false":
+          "& .seed-checkmark__background--checked_false.seed-checkmark__background--indeterminate_false":
             {
               opacity: 1,
             },
-          "&:active .seed-checkmark__selectedBackground--checked_true": {
+          "& .seed-checkmark__selectedBackground--checked_true": {
             opacity: 1,
           },
-          "&:active .seed-checkmark__selectedBackground--indeterminate_true": {
+          "& .seed-checkmark__selectedBackground--indeterminate_true": {
             opacity: 1,
           },
         },
       },
     },
-  },
+  ],
   defaultVariants: {
     weight: "regular",
     size: "medium",
     disabled: false,
+    pressed: false,
   },
 });
 

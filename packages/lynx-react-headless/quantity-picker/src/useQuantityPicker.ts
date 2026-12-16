@@ -1,6 +1,12 @@
-import { useCallback, useMemo, type ReactNode } from "@lynx-js/react";
+import { useCallback, useMemo, useState, type ReactNode } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import {
+  assertQuantityPickerOptions,
+  inheritField,
+  quantityPickerPrimitive,
+} from "@seed-design/headless-core";
+import { useFieldContext } from "@seed-design/lynx-react-field";
+import { quantityPickerParts } from "./quantityPickerParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 
@@ -35,16 +41,19 @@ export interface UseQuantityPickerBaseProps extends Pick<ViewProps, "accessibili
 
   /**
    * 모든 조작을 비활성화합니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   disabled?: boolean;
   /**
    * 수량이 유효하지 않은 상태임을 나타냅니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   invalid?: boolean;
   /**
    * 값을 표시하되 변경할 수 없도록 합니다.
+   * `FieldRoot` 안에서 생략하면 Field 값을 따릅니다.
    * @default false
    */
   readOnly?: boolean;
@@ -63,20 +72,20 @@ export interface UseQuantityPickerBaseProps extends Pick<ViewProps, "accessibili
 }
 
 type QuantityPickerRemovableProps = {
-  /** 값이 `min`일 때 Decrement 버튼을 Remove 버튼으로 전환합니다. */
+  /** Turns the Decrement button into a Remove button when the value is `min`. */
   removable: true;
-  /** Remove 버튼의 접근성 이름입니다. Decrement 버튼의 `accessibility-label`을 대신합니다. */
+  /** Accessible name of the Remove button. Replaces the Decrement button's `accessibility-label`. */
   removeAccessibilityLabel: string;
   onRemove: () => void;
 };
 
 type QuantityPickerNonRemovableProps = {
   /**
-   * 값이 `min`일 때 Decrement 버튼을 Remove 버튼으로 전환합니다.
+   * Turns the Decrement button into a Remove button when the value is `min`.
    * @default false
    */
   removable?: false;
-  /** Remove 버튼의 접근성 이름입니다. */
+  /** Accessible name of the Remove button. */
   removeAccessibilityLabel?: string;
 };
 
@@ -126,50 +135,6 @@ export interface UseQuantityPickerReturn {
   valueDisplayProps: QuantityPickerValueDisplayNativeProps;
 }
 
-function assertSafeInteger(value: number | undefined, name: string): asserts value is number {
-  if (!Number.isSafeInteger(value)) {
-    throw new Error(`QuantityPicker: ${name} must be a safe integer.`);
-  }
-}
-
-function validateProps({
-  defaultValue,
-  max,
-  min,
-  step,
-  value,
-}: Pick<UseQuantityPickerProps, "defaultValue" | "max" | "min" | "step" | "value">) {
-  assertSafeInteger(min, "min");
-  assertSafeInteger(max, "max");
-  assertSafeInteger(step, "step");
-
-  if (min > max) {
-    throw new Error("QuantityPicker: min must be less than or equal to max.");
-  }
-  if (step <= 0) {
-    throw new Error("QuantityPicker: step must be greater than 0.");
-  }
-
-  for (const [name, candidate] of [
-    ["value", value],
-    ["defaultValue", defaultValue],
-  ] as const) {
-    if (candidate === undefined) continue;
-    assertSafeInteger(candidate, name);
-    if (candidate < min || candidate > max) {
-      throw new Error(`QuantityPicker: ${name} must be between min and max.`);
-    }
-  }
-}
-
-function getLoadingState(loading: QuantityPickerLoading | undefined) {
-  if (loading === true) return { decrement: true, increment: true };
-  return {
-    decrement: typeof loading === "object" ? (loading.decrement ?? false) : false,
-    increment: typeof loading === "object" ? (loading.increment ?? false) : false,
-  };
-}
-
 function getAccessibleText(valueText: ReactNode, value: number) {
   return typeof valueText === "string" || typeof valueText === "number"
     ? String(valueText)
@@ -186,15 +151,12 @@ export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPic
   const {
     defaultValue,
     dir = "ltr",
-    disabled = false,
     getValueText = defaultGetValueText,
-    invalid = false,
     loading,
     max,
     min,
     onRemove,
     onValueChange,
-    readOnly = false,
     removeAccessibilityLabel,
     removable = false,
     step = 1,
@@ -202,44 +164,52 @@ export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPic
     "accessibility-label": accessibilityLabel,
   } = props;
 
-  validateProps({ defaultValue, max, min, step, value: valueProp });
-  const initialValue = defaultValue ?? min;
-  assertSafeInteger(initialValue, "defaultValue");
-  if (initialValue < min || initialValue > max) {
-    throw new Error("QuantityPicker: defaultValue must be between min and max.");
-  }
+  const { disabled, readOnly, invalid } = inheritField(useFieldContext({ strict: false }), props);
 
-  const [value, setValue] = useControllableState({
+  const options = {
     value: valueProp,
-    defaultValue: initialValue,
-    onChange: onValueChange,
-  });
+    defaultValue,
+    onValueChange,
+    min,
+    max,
+    step,
+    disabled,
+    readOnly,
+    loading,
+    removable,
+    onRemove,
+  };
 
-  const loadingState = getLoadingState(loading);
-  const isAtMin = value === min;
-  const isAtMax = value === max;
-  const isRemoveButton = removable && isAtMin;
-  const decrementDisabled = disabled || readOnly || (!isRemoveButton && isAtMin);
-  const incrementDisabled = disabled || readOnly || isAtMax;
-  const decrementBlocked = decrementDisabled || loadingState.decrement;
-  const incrementBlocked = incrementDisabled || loadingState.increment;
+  assertQuantityPickerOptions(options);
+  const { instance, api, state } = quantityPickerParts.useRoot(options);
+
+  const {
+    value,
+    isAtMin,
+    isAtMax,
+    isRemoveButton,
+    decrementDisabled,
+    incrementDisabled,
+    decrementLoading,
+    incrementLoading,
+  } = quantityPickerPrimitive.definition.slots.root(state, options);
 
   const increment = useCallback(() => {
     "background only";
-    if (!incrementBlocked) setValue(Math.min(value + step, max));
-  }, [incrementBlocked, max, setValue, step, value]);
-  const remove = useCallback(() => {
-    "background only";
-    if (!decrementBlocked) onRemove?.();
-  }, [decrementBlocked, onRemove]);
+    api.increment();
+  }, [api]);
+
   const decrement = useCallback(() => {
     "background only";
-    if (isRemoveButton) {
-      remove();
-      return;
-    }
-    if (!decrementBlocked) setValue(Math.max(value - step, min));
-  }, [decrementBlocked, isRemoveButton, min, remove, setValue, step, value]);
+    api.decrement();
+  }, [api]);
+
+  const remove = useCallback(() => {
+    "background only";
+    api.remove();
+  }, [api]);
+
+  useState(() => quantityPickerParts.attachInstance(increment, instance));
 
   const valueText = getValueText(String(value), value);
   const accessibilityValue = getAccessibleText(valueText, value);
@@ -259,8 +229,8 @@ export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPic
       isAtMax,
       isRemoveButton,
       removeAccessibilityLabel,
-      decrementLoading: loadingState.decrement,
-      incrementLoading: loadingState.increment,
+      decrementLoading,
+      incrementLoading,
       decrementDisabled,
       incrementDisabled,
       getValueText,
@@ -292,8 +262,8 @@ export function useQuantityPicker(props: UseQuantityPickerProps): UseQuantityPic
       isAtMax,
       isRemoveButton,
       removeAccessibilityLabel,
-      loadingState.decrement,
-      loadingState.increment,
+      decrementLoading,
+      incrementLoading,
       decrementDisabled,
       incrementDisabled,
       getValueText,

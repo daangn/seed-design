@@ -9,6 +9,7 @@ import {
   PreferredMotionContext,
   type PreferredMotion,
 } from "@seed-design/lynx-react-scale-feedback";
+import { PressDelayContext } from "@seed-design/lynx-react-use-press-tap";
 import {
   SafeAreaContext,
   useStableSafeAreaInsets,
@@ -45,6 +46,13 @@ export interface SeedContextValue {
   preferredColorScheme?: "light" | "dark";
   /** 호스트가 선호하는 모션 강도. `"reduced"`이면 Scale Feedback 등 장식용 모션을 끈다. */
   preferredMotion?: PreferredMotion;
+  /**
+   * `scroll-view`·`list` 안에서 눌림 시작을 이 시간(ms)만큼 늦춘다. iOS `delaysContentTouches`와 비슷하다.
+   * 그 전에 손을 떼면 짧은 눌림을 보여 주고, 10px 넘게 움직이면 눌림을 취소한다.
+   * 스크롤 컨테이너 밖의 눌림은 바로 시작한다. 권장 값은 `150`이다.
+   * 생략하면 바깥 `SeedProvider`의 값을 이어받고, `0`이거나 값이 없으면 바로 시작한다.
+   */
+  pressDelay?: number;
   /** 하위 트리의 safe area inset. 생략하면 `useSafeArea`가 기존 fallback 경로를 쓴다. */
   safeAreaInsets?: SafeAreaInsets;
   /**
@@ -68,6 +76,7 @@ export interface SeedContextValue {
 interface SeedHostValue {
   preferredColorScheme?: SeedContextValue["preferredColorScheme"];
   preferredMotion?: SeedContextValue["preferredMotion"];
+  pressDelay?: number;
   supportsLiquidGlass?: boolean;
   glassEffect?: ResolvedGlassEffect;
 }
@@ -92,8 +101,7 @@ export interface SeedProviderProps extends SeedContextValue {
  * @example
  * ```tsx
  * function Root() {
- *   // 기본 `globalPropsMode: "reactive"`는 host 값이 바뀌면 전체를 다시 렌더하므로 바로 읽는다.
- *   // `"event"`이면 `useGlobalProps()`로 읽는다.
+ *   // Default `globalPropsMode: "reactive"` re-renders on host updates; use `useGlobalProps()` for `"event"`.
  *   const g = lynx.__globalProps as HostGlobalProps;
  *   return (
  *     <SeedProvider
@@ -112,6 +120,7 @@ export function SeedProvider({
   colorMode,
   preferredColorScheme,
   preferredMotion,
+  pressDelay,
   safeAreaInsets,
   windowSafeAreaInsets,
   supportsLiquidGlass,
@@ -127,15 +136,18 @@ export function SeedProvider({
 
   const resolvedColorScheme = preferredColorScheme ?? parent.preferredColorScheme;
   const resolvedMotion = preferredMotion ?? parent.preferredMotion;
+  const resolvedPressDelay = pressDelay ?? parent.pressDelay;
   const resolvedSupportsLiquidGlass = supportsLiquidGlass ?? parent.supportsLiquidGlass;
-  // 객체 literal이 렌더마다 새로 와도 context 값이 바뀌지 않도록 정규화한 primitive를 deps로 쓴다.
+  // Depend on normalized primitives so inline object literals do not invalidate context memoization.
   const glass = resolveGlassEffect(glassEffect, parent.glassEffect);
   const glassStyle = glass?.style;
   const glassInteractive = glass?.interactive;
+
   const value = useMemo<SeedHostValue>(
     () => ({
       preferredColorScheme: resolvedColorScheme,
       preferredMotion: resolvedMotion,
+      pressDelay: resolvedPressDelay,
       supportsLiquidGlass: resolvedSupportsLiquidGlass,
       glassEffect:
         glassStyle === undefined
@@ -145,25 +157,28 @@ export function SeedProvider({
     [
       resolvedColorScheme,
       resolvedMotion,
+      resolvedPressDelay,
       resolvedSupportsLiquidGlass,
       glassStyle,
       glassInteractive,
     ],
   );
 
-  // safe area·motion·color mode의 원천은 각자의 context다. 값을 생략하면 바깥 값을 그대로 이어 트리 모양을 유지한다.
+  // Each concern owns its own context; omitted values forward the parent value to keep the tree shape stable.
   return (
     <SeedContext.Provider value={value}>
       <PreferredMotionContext.Provider value={resolvedMotion}>
-        <SafeAreaContext.Provider value={stableSafeAreaInsets ?? parentSafeAreaInsets}>
-          <WindowSafeAreaContext.Provider
-            value={stableWindowSafeAreaInsets ?? parentWindowSafeAreaInsets}
-          >
-            <ColorModeProvider colorMode={colorMode ?? parentColorMode}>
-              {children}
-            </ColorModeProvider>
-          </WindowSafeAreaContext.Provider>
-        </SafeAreaContext.Provider>
+        <PressDelayContext.Provider value={resolvedPressDelay}>
+          <SafeAreaContext.Provider value={stableSafeAreaInsets ?? parentSafeAreaInsets}>
+            <WindowSafeAreaContext.Provider
+              value={stableWindowSafeAreaInsets ?? parentWindowSafeAreaInsets}
+            >
+              <ColorModeProvider colorMode={colorMode ?? parentColorMode}>
+                {children}
+              </ColorModeProvider>
+            </WindowSafeAreaContext.Provider>
+          </SafeAreaContext.Provider>
+        </PressDelayContext.Provider>
       </PreferredMotionContext.Provider>
     </SeedContext.Provider>
   );
@@ -189,11 +204,12 @@ export function useSeedContext(): SeedContextValue {
   const host = useContext(SeedContext);
   const safeAreaInsets = useContext(SafeAreaContext);
   const windowSafeAreaInsets = useContext(WindowSafeAreaContext);
-  // deprecated fallback도 host 값 변경에 반응하도록 `globalPropsMode`에 맞게 읽는다.
+  // Subscribe via `useHostGlobalProps` so deprecated fallbacks react to `globalPropsMode` updates.
   const globalProps = useHostGlobalProps();
 
   const preferredColorScheme =
     host.preferredColorScheme ?? toColorScheme(readDeprecatedGlobalProp(globalProps, "theme"));
+
   const preferredMotion =
     host.preferredMotion ?? toMotion(readDeprecatedGlobalProp(globalProps, "motion"));
 
@@ -201,6 +217,7 @@ export function useSeedContext(): SeedContextValue {
     () => ({
       preferredColorScheme,
       preferredMotion,
+      pressDelay: host.pressDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       supportsLiquidGlass: host.supportsLiquidGlass,
@@ -209,6 +226,7 @@ export function useSeedContext(): SeedContextValue {
     [
       preferredColorScheme,
       preferredMotion,
+      host.pressDelay,
       safeAreaInsets,
       windowSafeAreaInsets,
       host.supportsLiquidGlass,

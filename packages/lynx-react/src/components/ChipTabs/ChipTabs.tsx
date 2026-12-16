@@ -20,7 +20,7 @@ import {
   type ChipTabsVariantProps,
 } from "@seed-design/lynx-css/recipes/chip-tabs";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { useSafeAreaStyle } from "../../hooks/useSafeAreaStyle";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import {
@@ -34,7 +34,7 @@ import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import { HStack } from "../Stack";
 
-/** chip-tablist `gap` token과 같은 값입니다. Headless가 trigger rect를 계산할 때 사용합니다. */
+/** Matches the chip-tablist `gap` token. Headless uses it to compute trigger rects. */
 const CHIP_TABS_TRIGGER_GAP = 8;
 
 type ChipTabsPublicVariantProps = Omit<
@@ -43,6 +43,7 @@ type ChipTabsPublicVariantProps = Omit<
 >;
 
 const { PropsProvider, useProps } = createSlotRecipeContext(chipTabs);
+
 const ViewportInsetsContext =
   React.createContext<HeadlessTabsListProps["viewportInsets"]>(undefined);
 
@@ -68,21 +69,27 @@ export interface ChipTabsRootProps
     Pick<UseTabsProps, "value" | "defaultValue" | "onValueChange"> {}
 
 /**
- * Chip recipe와 Tabs의 controlled state, horizontal scrolling, and native pager behavior를 결합합니다.
+ * Chip recipe를 Tabs의 controlled state, 가로 스크롤, native pager 동작과 결합합니다.
  */
 export const ChipTabsRoot = React.forwardRef<unknown, ChipTabsRootProps>((props, ref) => {
   const [variantProps, rootProps] = chipTabs.splitVariantProps(props);
+
   const { children, className, style, value, defaultValue, onValueChange, ...nativeProps } =
     rootProps;
+
   const api = useTabs({ value, defaultValue, onValueChange, triggerGap: CHIP_TABS_TRIGGER_GAP });
   const safeAreaStyle = useSafeAreaStyle();
+
   const safeAreaOverrides = style as
     | (NonNullable<typeof style> & Partial<ReturnType<typeof useSafeAreaStyle>>)
     | undefined;
+
   const safeAreaLeft =
     safeAreaOverrides?.["--seed-safe-area-left"] ?? safeAreaStyle["--seed-safe-area-left"];
+
   const safeAreaRight =
     safeAreaOverrides?.["--seed-safe-area-right"] ?? safeAreaStyle["--seed-safe-area-right"];
+
   const viewportInsets = React.useMemo(
     () =>
       variantProps.extendSafeAreaX
@@ -93,6 +100,7 @@ export const ChipTabsRoot = React.forwardRef<unknown, ChipTabsRootProps>((props,
         : undefined,
     [variantProps.extendSafeAreaX, safeAreaLeft, safeAreaRight],
   );
+
   const classNames = chipTabs(variantProps);
 
   return (
@@ -115,6 +123,7 @@ export const ChipTabsRoot = React.forwardRef<unknown, ChipTabsRootProps>((props,
     </TabsProvider>
   );
 });
+
 ChipTabsRoot.displayName = "ChipTabsRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -146,11 +155,12 @@ export const ChipTabsList = React.forwardRef<unknown, ChipTabsListProps>((props,
     </HeadlessTabs.List>
   );
 });
+
 ChipTabsList.displayName = "ChipTabsList";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-/** Native text label and optional inline notification slot을 갖는 chip trigger입니다. */
+/** native text label과 선택적인 inline notification slot을 갖는 chip trigger입니다. */
 export interface ChipTabsTriggerProps
   extends Omit<LynxHostProps<"view">, "children">, Pick<UseTabsTriggerProps, "value" | "disabled"> {
   children: string | number;
@@ -162,6 +172,7 @@ function ChipTabsTriggerLabel({
   className,
 }: Pick<LynxHostProps<"text">, "children" | "className">) {
   const accessibilityProps = useLabelTextAccessibilityProps();
+
   return (
     <text {...accessibilityProps} className={className}>
       {children}
@@ -186,6 +197,7 @@ export const ChipTabsTrigger = React.forwardRef<unknown, ChipTabsTriggerProps>((
   const variantProps = useChipTabsVariantProps("ChipTabsTrigger");
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const accessibilityName = accessibilityLabel ?? getAccessibleText(children);
+
   const api = useTabsTrigger({
     value: triggerValue,
     disabled,
@@ -194,29 +206,29 @@ export const ChipTabsTrigger = React.forwardRef<unknown, ChipTabsTriggerProps>((
     children,
     "accessibility-label": accessibilityName,
   });
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: api.bindtouchstart,
-    onTouchEnd: api.bindtouchend,
-    onTouchCancel: api.bindtouchcancel,
-  });
+
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
+
   const classNames = chipTabs({
     ...variantProps,
     selected: api.isVisuallySelected,
     disabled: api.isDisabled,
-    pressed: api.isPressed,
+    pressed,
   });
+
   const label = (
     <ChipTabsTriggerLabel className={classNames.triggerLabel}>{children}</ChipTabsTriggerLabel>
   );
+
   const triggerProps = mergeProps(
     { flatten: false },
     api.triggerProps,
     ref ? { ref: ref as LynxViewRef } : {},
     scaleFeedbackTargetProps,
-    scaleFeedbackTriggerProps,
+    pressTriggerProps,
     nativeProps,
   );
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -241,6 +253,7 @@ export const ChipTabsTrigger = React.forwardRef<unknown, ChipTabsTriggerProps>((
     </view>
   );
 });
+
 ChipTabsTrigger.displayName = "ChipTabsTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -252,11 +265,13 @@ export const ChipTabsContent = React.forwardRef<unknown, ChipTabsContentProps>((
 
   const variantProps = useChipTabsVariantProps("ChipTabsContent");
   const api = useTabsContent({ value: contentValue });
+
   const classNames = chipTabs({
     ...variantProps,
     selected: api.isSelected,
     inCarousel: api.inCarousel,
   });
+
   const content = (
     <view
       {...mergeProps(api.contentProps, nativeProps, ref ? { ref: ref as LynxViewRef } : {})}
@@ -266,12 +281,15 @@ export const ChipTabsContent = React.forwardRef<unknown, ChipTabsContentProps>((
       {children}
     </view>
   );
+
   if (api.inCarousel) {
     if (api.isDisabled) return null;
     return <viewpager-item>{content}</viewpager-item>;
   }
+
   return content;
 });
+
 ChipTabsContent.displayName = "ChipTabsContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -298,6 +316,7 @@ export const ChipTabsCarousel = React.forwardRef<unknown, ChipTabsCarouselProps>
     </HeadlessTabs.Carousel>
   );
 });
+
 ChipTabsCarousel.displayName = "ChipTabsCarousel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -321,4 +340,5 @@ export const ChipTabsCarouselCamera = React.forwardRef<unknown, ChipTabsCarousel
     );
   },
 );
+
 ChipTabsCarouselCamera.displayName = "ChipTabsCarouselCamera";

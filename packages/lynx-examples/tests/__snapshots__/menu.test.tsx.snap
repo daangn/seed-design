@@ -40,12 +40,12 @@ exports[`menu > anchor > close by item 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 4,
-      "total": 8,
+      "total": 7,
     },
     "renders": {
       "AccessibilityElementScope": 4,
       "Box": 4,
-      "Context": 48,
+      "Context": 44,
       "Example": 4,
       "ForwardRef(IconPencilLine)": 2,
       "ForwardRef(IconPlusLine)": 2,
@@ -59,8 +59,8 @@ exports[`menu > anchor > close by item 1`] = `
       "MenuItemBody": 4,
       "MenuItemLabel": 4,
       "MenuPositioner": 9,
-      "MenuProvider": 6,
-      "MenuRoot": 6,
+      "MenuProvider": 5,
+      "MenuRoot": 5,
       "MenuScrollArea": 2,
       "OverlaySafeAreaProvider": 2,
       "OverlayView": 2,
@@ -107,12 +107,12 @@ exports[`menu > anchor > open by switch 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 2,
+    "total": 1,
   },
   "renders": {
     "AccessibilityElementScope": 1,
     "Box": 1,
-    "Context": 17,
+    "Context": 13,
     "Example": 1,
     "ForwardRef(IconPencilLine)": 1,
     "ForwardRef(IconPlusLine)": 1,
@@ -126,8 +126,8 @@ exports[`menu > anchor > open by switch 1`] = `
     "MenuItemBody": 2,
     "MenuItemLabel": 2,
     "MenuPositioner": 2,
-    "MenuProvider": 2,
-    "MenuRoot": 2,
+    "MenuProvider": 1,
+    "MenuRoot": 1,
     "MenuScrollArea": 1,
     "OverlaySafeAreaProvider": 1,
     "OverlayView": 1,
@@ -143,12 +143,12 @@ exports[`menu > anchor > open by switch 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 4,
+      "total": 3,
     },
     "renders": {
       "AccessibilityElementScope": 3,
       "Box": 3,
-      "Context": 31,
+      "Context": 27,
       "Example": 3,
       "ForwardRef(IconPencilLine)": 1,
       "ForwardRef(IconPlusLine)": 1,
@@ -162,8 +162,8 @@ exports[`menu > anchor > open by switch 1`] = `
       "MenuItemBody": 2,
       "MenuItemLabel": 2,
       "MenuPositioner": 6,
-      "MenuProvider": 4,
-      "MenuRoot": 4,
+      "MenuProvider": 3,
+      "MenuRoot": 3,
       "MenuScrollArea": 1,
       "OverlaySafeAreaProvider": 1,
       "OverlayView": 1,
@@ -239,12 +239,12 @@ exports[`menu > anchor > tap backdrop ignored 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 4,
+      "total": 3,
     },
     "renders": {
       "AccessibilityElementScope": 3,
       "Box": 3,
-      "Context": 31,
+      "Context": 27,
       "Example": 3,
       "ForwardRef(IconPencilLine)": 1,
       "ForwardRef(IconPlusLine)": 1,
@@ -258,8 +258,8 @@ exports[`menu > anchor > tap backdrop ignored 1`] = `
       "MenuItemBody": 2,
       "MenuItemLabel": 2,
       "MenuPositioner": 6,
-      "MenuProvider": 4,
-      "MenuRoot": 4,
+      "MenuProvider": 3,
+      "MenuRoot": 3,
       "MenuScrollArea": 1,
       "OverlaySafeAreaProvider": 1,
       "OverlayView": 1,
@@ -1081,7 +1081,7 @@ exports[`menu > open-change-reason > close by backdrop 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 7,
-      "total": 14,
+      "total": 12,
     },
     "renders": {
       "AccessibilityElementScope": 6,
@@ -1090,7 +1090,7 @@ exports[`menu > open-change-reason > close by backdrop 1`] = `
       "ActionButtonRoot": 6,
       "ActionButtonTextSlot": 6,
       "ClassNamesProvider": 6,
-      "Context": 98,
+      "Context": 90,
       "Example": 6,
       "ForwardRef(IconPencilLine)": 4,
       "ForwardRef(IconPlusLine)": 4,
@@ -1104,8 +1104,8 @@ exports[`menu > open-change-reason > close by backdrop 1`] = `
       "MenuItemBody": 8,
       "MenuItemLabel": 8,
       "MenuPositioner": 15,
-      "MenuProvider": 11,
-      "MenuRoot": 11,
+      "MenuProvider": 9,
+      "MenuRoot": 9,
       "MenuScrollArea": 4,
       "MenuTrigger": 15,
       "OverlaySafeAreaProvider": 4,
@@ -1162,7 +1162,7 @@ exports[`menu > open-change-reason > close by item 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 4,
-      "total": 8,
+      "total": 7,
     },
     "renders": {
       "AccessibilityElementScope": 4,
@@ -1171,7 +1171,7 @@ exports[`menu > open-change-reason > close by item 1`] = `
       "ActionButtonRoot": 4,
       "ActionButtonTextSlot": 4,
       "ClassNamesProvider": 4,
-      "Context": 60,
+      "Context": 56,
       "Example": 4,
       "ForwardRef(IconPencilLine)": 2,
       "ForwardRef(IconPlusLine)": 2,
@@ -1185,8 +1185,8 @@ exports[`menu > open-change-reason > close by item 1`] = `
       "MenuItemBody": 4,
       "MenuItemLabel": 4,
       "MenuPositioner": 10,
-      "MenuProvider": 7,
-      "MenuRoot": 7,
+      "MenuProvider": 6,
+      "MenuRoot": 6,
       "MenuScrollArea": 2,
       "MenuTrigger": 10,
       "OverlaySafeAreaProvider": 2,
@@ -1234,7 +1234,7 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 2,
+    "total": 1,
   },
   "renders": {
     "AccessibilityElementScope": 1,
@@ -1243,7 +1243,7 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
     "ActionButtonRoot": 1,
     "ActionButtonTextSlot": 1,
     "ClassNamesProvider": 1,
-    "Context": 19,
+    "Context": 15,
     "Example": 1,
     "ForwardRef(IconPencilLine)": 1,
     "ForwardRef(IconPlusLine)": 1,
@@ -1257,8 +1257,8 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
     "MenuItemBody": 2,
     "MenuItemLabel": 2,
     "MenuPositioner": 2,
-    "MenuProvider": 2,
-    "MenuRoot": 2,
+    "MenuProvider": 1,
+    "MenuRoot": 1,
     "MenuScrollArea": 1,
     "MenuTrigger": 2,
     "OverlaySafeAreaProvider": 1,
@@ -1272,7 +1272,7 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 2,
-      "total": 4,
+      "total": 3,
     },
     "renders": {
       "AccessibilityElementScope": 3,
@@ -1281,7 +1281,7 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
       "ActionButtonRoot": 3,
       "ActionButtonTextSlot": 3,
       "ClassNamesProvider": 3,
-      "Context": 41,
+      "Context": 37,
       "Example": 3,
       "ForwardRef(IconPencilLine)": 1,
       "ForwardRef(IconPlusLine)": 1,
@@ -1295,8 +1295,8 @@ exports[`menu > open-change-reason > open by trigger 1`] = `
       "MenuItemBody": 2,
       "MenuItemLabel": 2,
       "MenuPositioner": 7,
-      "MenuProvider": 5,
-      "MenuRoot": 5,
+      "MenuProvider": 4,
+      "MenuRoot": 4,
       "MenuScrollArea": 1,
       "MenuTrigger": 7,
       "OverlaySafeAreaProvider": 1,
@@ -1315,7 +1315,7 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
 {
   "commits": {
     "nonEmpty": 1,
-    "total": 2,
+    "total": 1,
   },
   "renders": {
     "AccessibilityElementScope": 1,
@@ -1324,7 +1324,7 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
     "ActionButtonRoot": 1,
     "ActionButtonTextSlot": 1,
     "ClassNamesProvider": 1,
-    "Context": 19,
+    "Context": 15,
     "Example": 1,
     "ForwardRef(IconPencilLine)": 1,
     "ForwardRef(IconPlusLine)": 1,
@@ -1338,8 +1338,8 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
     "MenuItemBody": 2,
     "MenuItemLabel": 2,
     "MenuPositioner": 2,
-    "MenuProvider": 2,
-    "MenuRoot": 2,
+    "MenuProvider": 1,
+    "MenuRoot": 1,
     "MenuScrollArea": 1,
     "MenuTrigger": 2,
     "OverlaySafeAreaProvider": 1,
@@ -1353,7 +1353,7 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
   "total": {
     "commits": {
       "nonEmpty": 5,
-      "total": 10,
+      "total": 8,
     },
     "renders": {
       "AccessibilityElementScope": 5,
@@ -1362,7 +1362,7 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
       "ActionButtonRoot": 5,
       "ActionButtonTextSlot": 5,
       "ClassNamesProvider": 5,
-      "Context": 79,
+      "Context": 71,
       "Example": 5,
       "ForwardRef(IconPencilLine)": 3,
       "ForwardRef(IconPlusLine)": 3,
@@ -1376,8 +1376,8 @@ exports[`menu > open-change-reason > reopen by trigger 1`] = `
       "MenuItemBody": 6,
       "MenuItemLabel": 6,
       "MenuPositioner": 12,
-      "MenuProvider": 9,
-      "MenuRoot": 9,
+      "MenuProvider": 7,
+      "MenuRoot": 7,
       "MenuScrollArea": 3,
       "MenuTrigger": 12,
       "OverlaySafeAreaProvider": 3,

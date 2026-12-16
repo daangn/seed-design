@@ -15,6 +15,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   type MenuRootProps,
+  useMenuContext,
 } from "./index";
 
 const actualFloatingUI = { ...FloatingUI };
@@ -139,6 +140,7 @@ function MenuWithLabels(props: UseMenuProps) {
 
 function ControlledMenu({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const [open, setOpen] = React.useState(false);
+
   return (
     <Menu
       open={open}
@@ -284,6 +286,48 @@ describe("useMenu", () => {
       expect(onOpenChange).toHaveBeenCalledWith(true);
     });
 
+    it("never commits a rejected controlled open while the parent re-renders", async () => {
+      const user = userEvent.setup();
+      const committed: boolean[] = [];
+
+      function OpenProbe() {
+        const { open } = useMenuContext();
+
+        React.useLayoutEffect(() => {
+          committed.push(open);
+        });
+
+        return null;
+      }
+
+      function Rejecting() {
+        const [, setTick] = React.useState(0);
+
+        return (
+          <Menu open={false} onOpenChange={() => setTick((tick) => tick + 1)}>
+            <OpenProbe />
+            <MenuTrigger>Open Menu</MenuTrigger>
+            <MenuPositioner>
+              <MenuContent>
+                <MenuItem>Item 1</MenuItem>
+              </MenuContent>
+            </MenuPositioner>
+          </Menu>
+        );
+      }
+
+      const { getByText, getByRole } = render(<Rejecting />);
+      await waitForPositioning();
+      committed.length = 0;
+
+      await user.click(getByText("Open Menu"));
+      await waitForFocus();
+
+      expect(committed).not.toContain(true);
+      expect(getByRole("menu", { hidden: true })).not.toHaveAttribute("data-open");
+      expect(getByText("Open Menu")).toHaveFocus();
+    });
+
     it("supports uncontrolled with defaultOpen", async () => {
       const { queryByRole } = render(<BasicMenu defaultOpen />);
       await waitForPositioning();
@@ -296,6 +340,7 @@ describe("useMenu", () => {
       const { getByText } = render(<BasicMenu onOpenChange={onOpenChange} />);
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
+
       expect(onOpenChange).toHaveBeenCalledWith(
         true,
         expect.objectContaining({ reason: "trigger" }),
@@ -310,6 +355,7 @@ describe("useMenu", () => {
       await user.click(getByText("Open Menu"));
       onOpenChange.mockClear();
       await user.keyboard("{Escape}");
+
       expect(onOpenChange).toHaveBeenCalledWith(
         false,
         expect.objectContaining({ reason: "escapeKeyDown" }),
@@ -319,16 +365,19 @@ describe("useMenu", () => {
     it("reports reason 'interactOutside' when closed by outside click", async () => {
       const user = userEvent.setup();
       const onOpenChange = jest.fn();
+
       const { getByText } = render(
         <div>
           <BasicMenu onOpenChange={onOpenChange} />
           <button type="button">Outside</button>
         </div>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       onOpenChange.mockClear();
       await user.click(getByText("Outside"));
+
       expect(onOpenChange).toHaveBeenCalledWith(
         false,
         expect.objectContaining({ reason: "interactOutside" }),
@@ -343,6 +392,7 @@ describe("useMenu", () => {
       await user.click(getByText("Open Menu"));
       onOpenChange.mockClear();
       await user.click(getByText("Item 1"));
+
       expect(onOpenChange).toHaveBeenCalledWith(
         false,
         expect.objectContaining({ reason: "itemClick" }),
@@ -361,12 +411,14 @@ describe("useMenu", () => {
 
     it("closes on outside click", async () => {
       const user = userEvent.setup();
+
       const { getByText, queryByRole } = render(
         <div>
           <BasicMenu />
           <button type="button">Outside</button>
         </div>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       expect(queryByRole("menu")).toHaveAttribute("data-open");
@@ -380,6 +432,63 @@ describe("useMenu", () => {
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       expect(queryByRole("menu")).not.toHaveAttribute("data-open");
+    });
+
+    it("disables every item while the root is disabled, but still closes", async () => {
+      const user = userEvent.setup();
+      const onClick = jest.fn();
+      const onOpenChange = jest.fn();
+
+      const { getByText, queryByRole } = render(
+        <Menu defaultOpen disabled onOpenChange={onOpenChange}>
+          <MenuTrigger>Open Menu</MenuTrigger>
+          <MenuPositioner>
+            <MenuContent>
+              <MenuItem onClick={onClick}>Item 1</MenuItem>
+            </MenuContent>
+          </MenuPositioner>
+        </Menu>,
+      );
+
+      await waitForPositioning();
+      const item = getByText("Item 1");
+      expect(item).toHaveAttribute("data-disabled");
+      expect(item).toHaveAttribute("aria-disabled", "true");
+
+      await user.click(item);
+      expect(onClick).not.toHaveBeenCalled();
+      expect(queryByRole("menu")).toHaveAttribute("data-open");
+
+      await user.keyboard("{Escape}");
+
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "escapeKeyDown" }),
+      );
+    });
+
+    it("reports a focus-out close without details", async () => {
+      const user = userEvent.setup();
+      const onOpenChange = jest.fn();
+
+      const { getByText } = render(
+        <>
+          <BasicMenu onOpenChange={onOpenChange} />
+          <button type="button">Outside</button>
+        </>,
+      );
+
+      await waitForPositioning();
+      getByText("Open Menu").focus();
+      await user.keyboard("{Enter}");
+      await waitForFocus();
+      expect(getByText("Item 1")).toHaveFocus();
+      onOpenChange.mockClear();
+
+      await user.tab();
+      await waitForFocus();
+
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
     });
   });
 
@@ -541,6 +650,7 @@ describe("useMenu", () => {
 
     it("supports diacritic characters", async () => {
       const user = userEvent.setup();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -553,6 +663,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       await waitForFocus();
@@ -562,6 +673,7 @@ describe("useMenu", () => {
 
     it("navigates using the typeaheadLabel prop when provided", async () => {
       const user = userEvent.setup();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -573,6 +685,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       await waitForFocus();
@@ -585,6 +698,7 @@ describe("useMenu", () => {
     it("calls onClick on item when clicked", async () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -595,6 +709,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       await user.click(getByText("Clickable"));
@@ -603,6 +718,7 @@ describe("useMenu", () => {
 
     it("closes menu after item click (default closeOnClick=true)", async () => {
       const user = userEvent.setup();
+
       const { getByText, queryByRole } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -613,6 +729,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       await user.click(getByText("Clickable"));
@@ -622,6 +739,7 @@ describe("useMenu", () => {
     it("activates focused item on Enter key", async () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -632,6 +750,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       act(() => getByText("Activatable").focus());
@@ -642,6 +761,7 @@ describe("useMenu", () => {
     it("activates focused item on Space key", async () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -652,6 +772,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       act(() => getByText("Activatable").focus());
@@ -662,6 +783,7 @@ describe("useMenu", () => {
     it("does not activate disabled item on click or keyboard", async () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -674,6 +796,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       await user.click(getByText("Open Menu"));
       await user.click(getByText("Disabled"));
@@ -869,6 +992,7 @@ describe("useMenu", () => {
     it("keeps Menu B open and interactive after switching from Menu A", async () => {
       const user = userEvent.setup();
       const onClick = jest.fn();
+
       const { getByText } = render(
         <div>
           <Menu>
@@ -889,6 +1013,7 @@ describe("useMenu", () => {
           </Menu>
         </div>,
       );
+
       await waitForPositioning();
 
       await user.click(getByText("Trigger A"));
@@ -904,6 +1029,7 @@ describe("useMenu", () => {
   describe("mouse interaction", () => {
     it("activates item on mouse-up after drag from trigger", async () => {
       const onClick = jest.fn();
+
       const { getByText } = render(
         <Menu>
           <MenuTrigger>Open Menu</MenuTrigger>
@@ -914,6 +1040,7 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
       const trigger = getByText("Open Menu");
       // Simulate: mousedown on trigger → move to item → mouseup on item
@@ -962,9 +1089,11 @@ describe("useMenu", () => {
           </MenuPositioner>
         </Menu>,
       );
+
       await waitForPositioning();
 
       const { style } = getByTestId("positioner");
+
       for (const side of ["top", "right", "bottom", "left"]) {
         expect(style.getPropertyValue(`--seed-safe-area-${side}`)).toBe(
           `env(safe-area-inset-${side})`,
@@ -999,6 +1128,7 @@ describe("useMenu", () => {
       await waitForPositioning();
 
       await user.click(getByText("Open Menu"));
+
       getAllByRole("menuitem").forEach((item, index) => {
         item.setAttribute("data-probe", String(index));
       });
@@ -1014,11 +1144,13 @@ describe("useMenu", () => {
   describe("focus scope participation", () => {
     it("pauses a trapped ancestor while open", async () => {
       const user = userEvent.setup();
+
       const { getByText, getAllByRole } = render(
         <TrappedAncestor>
           <BasicMenu />
         </TrappedAncestor>,
       );
+
       await waitForPositioning();
 
       getByText("Open Menu").focus();
@@ -1032,6 +1164,7 @@ describe("useMenu", () => {
     // menu closes, or the ancestor stays paused forever and its trap never comes back.
     it("lets a trapped ancestor resume once closed", async () => {
       const user = userEvent.setup();
+
       const { getByText } = render(
         <>
           <button type="button">Outside</button>
@@ -1040,6 +1173,7 @@ describe("useMenu", () => {
           </TrappedAncestor>
         </>,
       );
+
       await waitForPositioning();
 
       const trigger = getByText("Open Menu");
@@ -1131,10 +1265,11 @@ class FakeResizeObserver implements ResizeObserver {
     safeAreaObservers.delete(this);
   }
 
-  // 보고할 때마다 크기를 바꿔서, sentinel이 inset 변화로 받아들이게 해요.
+  // Change the size on every report so the sentinel reads it as an inset change.
   report() {
     sentinelHeight += 1;
     const contentRect = new DOMRect(0, 0, 0, sentinelHeight);
+
     this.callback(
       this.targets.map((target) => ({
         target,
@@ -1148,8 +1283,8 @@ class FakeResizeObserver implements ResizeObserver {
   }
 }
 
-// autoUpdate도 ResizeObserver를 쓰므로, safe area sentinel(body 바로 아래 aria-hidden 요소의
-// 자식)을 관찰하는 observer에게만 보고해요.
+// autoUpdate also uses ResizeObserver, so report only to the observer watching the safe area
+// sentinel (the children of the aria-hidden element directly under body).
 function reportSafeAreaSentinel() {
   for (const observer of safeAreaObservers) {
     const watchesSentinel = observer.targets.some(
@@ -1157,6 +1292,7 @@ function reportSafeAreaSentinel() {
         target.parentElement?.getAttribute("aria-hidden") === "true" &&
         target.parentElement.parentElement === document.body,
     );
+
     if (watchesSentinel) act(() => observer.report());
   }
 }
@@ -1166,11 +1302,13 @@ describe("useMenu (safe area re-read)", () => {
 
   beforeAll(() => {
     window.ResizeObserver = FakeResizeObserver;
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+
+    // happy-dom has no layout and a 0×0 viewport, so give it a size to measure the available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -1200,6 +1338,7 @@ describe("useMenu (safe area re-read)", () => {
     const { getByTestId, rerender } = render(<Probe open={false} />);
     await waitForPositioning();
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
 
@@ -1225,11 +1364,12 @@ describe("useMenu (safe area re-read)", () => {
 
 describe("useMenu (overflowPadding)", () => {
   beforeAll(() => {
-    // happy-dom은 layout이 없어 viewport가 0×0이라, 가용 높이를 잴 수 있게 크기를 줘요.
+    // happy-dom has no layout and a 0×0 viewport, so give it a size to measure the available height.
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
       value: 1024,
     });
+
     Object.defineProperty(document.documentElement, "clientHeight", {
       configurable: true,
       value: 768,
@@ -1254,12 +1394,15 @@ describe("useMenu (overflowPadding)", () => {
         </Menu>
       );
     }
+
     const { getByTestId, rerender } = render(<Probe overflowPadding={8} />);
     await waitForPositioning();
     const positioner = getByTestId("positioner");
+
     const getAvailableHeight = () =>
       Number.parseFloat(positioner.style.getPropertyValue("--seed-menu-available-height"));
-    // 가용 높이는 viewport 높이 768에서 위아래 padding을 뺀 값이에요.
+
+    // The available height is the 768px viewport height minus the top and bottom padding.
     expect(getAvailableHeight()).toBe(768 - 8 * 2);
 
     rerender(<Probe overflowPadding={40} />);

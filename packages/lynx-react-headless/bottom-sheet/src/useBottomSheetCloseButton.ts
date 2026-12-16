@@ -6,7 +6,7 @@ import { useBottomSheetContext } from "./useBottomSheetContext.js";
 type TapHandler = NonNullable<IntrinsicElements["view"]["bindtap"]>;
 
 export interface UseBottomSheetCloseButtonProps {
-  /** 시트를 닫은 뒤 호출합니다. */
+  /** 시트를 닫기 전에 호출합니다. */
   bindtap?: TapHandler;
 }
 
@@ -26,10 +26,11 @@ export function useBottomSheetCloseButton(
 ): UseBottomSheetCloseButtonReturn {
   const { bindtap } = props;
   const { setOpen } = useBottomSheetContext();
+
   const handleTap = useMemoizedFn<TapHandler>((event, instance) => {
     "background only";
-    setOpen(false, { reason: "closeButton" });
     bindtap?.(event, instance);
+    setOpen(false, { reason: "closeButton" });
   });
 
   return useMemo(() => ({ closeButtonProps: { bindtap: handleTap } }), [handleTap]);

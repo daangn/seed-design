@@ -30,6 +30,7 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
       value,
       ...otherProps
     } = props;
+
     const quantityPickerProps = {
       defaultValue,
       dir,
@@ -45,6 +46,7 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
       step,
       value,
     };
+
     const api = useQuantityPicker(
       props.removable
         ? {
@@ -57,13 +59,17 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
             removable: false,
           },
     );
+
     const childrenArray = React.Children.toArray(children);
+
     const hiddenInputs = childrenArray.filter(
       (child) => React.isValidElement(child) && child.type === QuantityPickerHiddenInput,
     );
+
     const visibleChildren = childrenArray.filter(
       (child) => !(React.isValidElement(child) && child.type === QuantityPickerHiddenInput),
     );
+
     const orderedChildren =
       api.dir === "rtl" ? [...visibleChildren.reverse(), ...hiddenInputs] : children;
 
@@ -76,6 +82,7 @@ export const QuantityPickerRoot = React.forwardRef<HTMLDivElement, QuantityPicke
     );
   },
 );
+
 QuantityPickerRoot.displayName = "QuantityPickerRoot";
 
 export interface QuantityPickerDecrementButtonProps
@@ -98,6 +105,7 @@ export const QuantityPickerDecrementButton = React.forwardRef<
     />
   );
 });
+
 QuantityPickerDecrementButton.displayName = "QuantityPickerDecrementButton";
 
 export interface QuantityPickerValueDisplayProps
@@ -111,6 +119,7 @@ export const QuantityPickerValueDisplay = React.forwardRef<
 
   return <Primitive.span ref={ref} {...mergeProps(valueDisplayProps, props)} />;
 });
+
 QuantityPickerValueDisplay.displayName = "QuantityPickerValueDisplay";
 
 export interface QuantityPickerIncrementButtonProps
@@ -126,6 +135,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
 
   return <Primitive.button ref={ref} {...mergeProps(incrementButtonProps, props)} />;
 });
+
 QuantityPickerIncrementButton.displayName = "QuantityPickerIncrementButton";
 
 export interface QuantityPickerHiddenInputProps
@@ -141,4 +151,5 @@ export const QuantityPickerHiddenInput = React.forwardRef<
 
   return <Primitive.input ref={ref} {...mergeProps(hiddenInputProps, props)} />;
 });
+
 QuantityPickerHiddenInput.displayName = "QuantityPickerHiddenInput";

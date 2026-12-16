@@ -29,6 +29,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     ...nativeProps
   } = props;
+
   const api = useSwitch({
     checked,
     defaultChecked,
@@ -40,6 +41,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   });
+
   const {
     bindtouchstart: pressStart,
     bindtouchend: pressEnd,
@@ -71,6 +73,7 @@ export const SwitchRoot = React.forwardRef<unknown, SwitchRootProps>((props, ref
     </SwitchProvider>
   );
 });
+
 SwitchRoot.displayName = "SwitchRoot";
 
 export interface SwitchControlProps extends ViewProps {}
@@ -88,6 +91,7 @@ export const SwitchControl = React.forwardRef<unknown, SwitchControlProps>((prop
     </view>
   );
 });
+
 SwitchControl.displayName = "SwitchControl";
 
 export interface SwitchThumbProps extends ViewProps {}
@@ -105,4 +109,5 @@ export const SwitchThumb = React.forwardRef<unknown, SwitchThumbProps>((props, r
     </view>
   );
 });
+
 SwitchThumb.displayName = "SwitchThumb";

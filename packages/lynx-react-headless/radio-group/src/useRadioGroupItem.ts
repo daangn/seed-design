@@ -1,10 +1,11 @@
 import { useMemo, useSyncExternalStore } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import type { UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
+import { radioGroupParts } from "./radioGroupParts.js";
 import { useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 
 type ViewProps = IntrinsicElements["view"];
-type TapEvent = Parameters<NonNullable<ViewProps["bindtap"]>>[0];
+
 type ItemAccessibilityProps = Pick<
   ViewProps,
   | "accessibility-element"
@@ -13,12 +14,17 @@ type ItemAccessibilityProps = Pick<
   | "accessibility-value"
 >;
 
+const subscribeNothing = () => () => {};
+
 export interface UseRadioGroupItemProps
   extends
     ItemAccessibilityProps,
     Pick<
       ViewProps,
-      "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
+      | "main-thread:bindtouchstart"
+      | "main-thread:bindtouchmove"
+      | "main-thread:bindtouchend"
+      | "main-thread:bindtouchcancel"
     > {
   value: string;
 
@@ -33,6 +39,12 @@ export interface UseRadioGroupItemProps
 
   /** disabled가 아닐 때만 `itemProps`에 포함됩니다. */
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
+
+  /**
+   * `pressed`를 정하는 Main Thread 눌림 판단에 반응하는 Main Thread 함수입니다. 예: Scale Feedback의
+   * `mainThreadOnPressedChange`.
+   */
+  mainThreadOnPressedChange?: (pressed: boolean) => void;
 }
 
 export type RadioGroupItemNativeProps = Required<
@@ -50,7 +62,10 @@ export interface UseRadioGroupItemReturn {
   checked: boolean;
   /** Root 또는 Item이 disabled이면 `true`입니다. */
   disabled: boolean;
-  /** 누르고 있는 동안 `true`입니다. `disabled`이면 항상 `false`입니다. */
+  /**
+   * 눌린 동안 `true`입니다. 스크롤 컨테이너 안에서는 누름 지연 뒤에 켜지고 스크롤이 시작되면 꺼지며,
+   * 짧은 탭은 잠깐 보여 줍니다. `disabled`이면 항상 `false`입니다.
+   */
   pressed: boolean;
   /**
    * Item native view에 펼칩니다. 접근성 기본값은 사용자가 전달한 값보다 우선하지 않습니다.
@@ -72,46 +87,40 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
   const {
     value,
     disabled: itemDisabled = false,
-    bindtap,
-    "main-thread:bindtap": mainThreadOnTap,
-    "main-thread:bindtouchstart": mainThreadOnTouchStart,
-    "main-thread:bindtouchend": mainThreadOnTouchEnd,
-    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement = true,
     "accessibility-role-description": accessibilityRoleDescription = "radio",
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
+    ...partProps
   } = props;
-  const { valueStore, disabled: rootDisabled, setValue } = useRadioGroupItemDependencies();
+
+  const { valueStore, disabled: rootDisabled, instance, api } = useRadioGroupItemDependencies();
   const disabled = rootDisabled || itemDisabled;
-  const checked = useSyncExternalStore(
-    valueStore.subscribe,
+  const slot = radioGroupParts.useSlotState("item", instance, value);
+
+  const storeChecked = useSyncExternalStore(
+    instance ? subscribeNothing : valueStore.subscribe,
     () => valueStore.getSnapshot() === value,
   );
 
-  const { pressed, ...pressHandlers } = usePressTap({
-    disabled,
-    onTap: (event: TapEvent) => {
-      "background only";
-      bindtap?.(event);
-      if (!checked) setValue(value);
-    },
-    mainThreadOnTap,
-    mainThreadOnTouchStart,
-    mainThreadOnTouchEnd,
-    mainThreadOnTouchCancel,
-  });
+  const checked = slot ? slot.checked : storeChecked;
 
   const {
-    bindtap: handleTap,
-    bindtouchstart,
-    bindtouchend,
-    bindtouchcancel,
-    "main-thread:bindtap": mainThreadBindtap,
-    "main-thread:bindtouchstart": mainThreadBindtouchstart,
-    "main-thread:bindtouchend": mainThreadBindtouchend,
-    "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
-  } = pressHandlers;
+    interaction: { pressed },
+    props: pressProps,
+  } = radioGroupParts.usePart(
+    "item",
+    {
+      instance,
+      api,
+      state: { value: valueStore.getSnapshot() },
+      options: { disabled: rootDisabled },
+    },
+    partProps,
+    { key: value, disabled, mainThreadOnPressedChange },
+  );
+
   const resolvedAccessibilityTraits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
   const resolvedAccessibilityValue = accessibilityValue ?? (checked ? "selected" : "not selected");
 
@@ -122,19 +131,8 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
       disabled,
       pressed,
       itemProps: {
+        ...pressProps,
         flatten: false,
-        bindtap: handleTap,
-        bindtouchstart,
-        bindtouchend,
-        bindtouchcancel,
-        ...(mainThreadBindtap ? { "main-thread:bindtap": mainThreadBindtap } : {}),
-        ...(mainThreadBindtouchstart
-          ? { "main-thread:bindtouchstart": mainThreadBindtouchstart }
-          : {}),
-        ...(mainThreadBindtouchend ? { "main-thread:bindtouchend": mainThreadBindtouchend } : {}),
-        ...(mainThreadBindtouchcancel
-          ? { "main-thread:bindtouchcancel": mainThreadBindtouchcancel }
-          : {}),
         "accessibility-element": accessibilityElement,
         "accessibility-role-description": accessibilityRoleDescription,
         "accessibility-traits": resolvedAccessibilityTraits,
@@ -146,14 +144,7 @@ export function useRadioGroupItem(props: UseRadioGroupItemProps): UseRadioGroupI
       checked,
       disabled,
       pressed,
-      handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      mainThreadBindtap,
-      mainThreadBindtouchstart,
-      mainThreadBindtouchend,
-      mainThreadBindtouchcancel,
+      pressProps,
       accessibilityElement,
       accessibilityRoleDescription,
       resolvedAccessibilityTraits,

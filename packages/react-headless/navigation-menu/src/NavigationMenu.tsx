@@ -32,10 +32,9 @@ export interface NavigationMenuProviderProps extends UseNavigationMenuProps {
 }
 
 /**
- * Coordinates a set of hover-disclosure menus: tracks which one is open and
- * wraps them in a shared hover delay group, so once one flyout is open the
- * others (and any `HelpBubbleTooltip`s rendered alongside) open instantly while
- * the pointer moves between them. Renders no DOM of its own.
+ * hover로 펼치는 메뉴 여러 개를 조율합니다. 어떤 메뉴가 열려 있는지 추적하고 공유 hover 지연
+ * 그룹으로 감싸므로, flyout 하나가 열린 뒤 포인터가 메뉴 사이를 이동하면 다른 메뉴(그리고 함께
+ * 렌더링된 `HelpBubbleTooltip`)가 바로 열립니다. 자체 DOM은 렌더링하지 않습니다.
  */
 export const NavigationMenuProvider = ({
   value,
@@ -69,8 +68,7 @@ export interface NavigationMenuRootProps extends UseNavigationMenuRootProps {
 }
 
 /**
- * One disclosure menu (a trigger plus its flyout) within a
- * `NavigationMenuProvider`. Renders no DOM of its own.
+ * `NavigationMenuProvider` 안의 메뉴 하나(트리거와 flyout)입니다. 자체 DOM은 렌더링하지 않습니다.
  */
 export const NavigationMenuRoot = ({
   value,
@@ -82,6 +80,7 @@ export const NavigationMenuRoot = ({
   children,
 }: NavigationMenuRootProps) => {
   const provider = useNavigationMenuContext();
+
   const api = useNavigationMenuRoot(provider, {
     value,
     disabled,
@@ -109,12 +108,13 @@ export const NavigationMenuTrigger = forwardRef<HTMLButtonElement, NavigationMen
     );
   },
 );
+
 NavigationMenuTrigger.displayName = "NavigationMenuTrigger";
 
 export interface NavigationMenuPositionerProps
   extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {
   /**
-   * The container element to render the portal into.
+   * 포털을 렌더링할 컨테이너 요소입니다.
    * @default document.body
    */
   container?: React.RefObject<HTMLElement | null>;
@@ -134,6 +134,7 @@ export const NavigationMenuPositioner = forwardRef<HTMLDivElement, NavigationMen
     );
   },
 );
+
 NavigationMenuPositioner.displayName = "NavigationMenuPositioner";
 
 export interface NavigationMenuContentProps
@@ -172,6 +173,7 @@ export const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuCo
     );
   },
 );
+
 NavigationMenuContent.displayName = "NavigationMenuContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -192,6 +194,7 @@ export const NavigationMenuGroup = forwardRef<HTMLDivElement, NavigationMenuGrou
     );
   },
 );
+
 NavigationMenuGroup.displayName = "NavigationMenuGroup";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -202,6 +205,7 @@ export interface NavigationMenuGroupLabelProps
 export const NavigationMenuGroupLabel = forwardRef<HTMLDivElement, NavigationMenuGroupLabelProps>(
   (props, ref) => {
     const group = useContext(NavigationMenuGroupContext);
+
     if (!group) {
       throw new Error("NavigationMenuGroupLabel must be used within a NavigationMenuGroup");
     }
@@ -214,6 +218,7 @@ export const NavigationMenuGroupLabel = forwardRef<HTMLDivElement, NavigationMen
     );
   },
 );
+
 NavigationMenuGroupLabel.displayName = "NavigationMenuGroupLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -221,7 +226,7 @@ NavigationMenuGroupLabel.displayName = "NavigationMenuGroupLabel";
 export interface NavigationMenuItemProps
   extends PrimitiveProps, React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * Marks this item as the current page (sets aria-current="page").
+   * 이 항목을 현재 페이지로 표시합니다(aria-current="page"를 설정합니다).
    */
   current?: boolean;
 }
@@ -238,4 +243,5 @@ export const NavigationMenuItem = forwardRef<HTMLButtonElement, NavigationMenuIt
     );
   },
 );
+
 NavigationMenuItem.displayName = "NavigationMenuItem";

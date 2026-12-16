@@ -1,6 +1,15 @@
-import { fireEvent, render } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, mock, spyOn } from "bun:test";
-import { DrawerContent, DrawerDescription, DrawerRoot, DrawerTitle } from "./Drawer";
+import { act, fireEvent, render } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, describe, expect, it, jest, mock, spyOn } from "bun:test";
+import {
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHandle,
+  DrawerRoot,
+  DrawerTitle,
+  DrawerTrigger,
+  type DrawerRootProps,
+} from "./Drawer";
 
 function mockRect(element: HTMLElement, size = 100) {
   return spyOn(element, "getBoundingClientRect").mockReturnValue({
@@ -29,6 +38,7 @@ function firePointer(type: string, element: HTMLElement, x: number, y: number) {
     clientX: x,
     clientY: y,
   });
+
   Object.defineProperty(event, "pageX", { value: x });
   Object.defineProperty(event, "pageY", { value: y });
   fireEvent(element, event);
@@ -46,6 +56,7 @@ function setup(onItemClick: () => void) {
       </DrawerContent>
     </DrawerRoot>,
   );
+
   const content = utils.container.ownerDocument.querySelector("[data-drawer]") as HTMLElement;
 
   // getTranslate() reads getComputedStyle().transform, which happy-dom leaves
@@ -72,7 +83,7 @@ describe("DrawerContent trailing-click suppression", () => {
     const { content, item } = setup(onItemClick);
 
     firePointer("pointerdown", content, 50, 50);
-    firePointer("pointermove", content, 50, 85); // +35px > touch 임계값 10px
+    firePointer("pointermove", content, 50, 85); // +35px exceeds the 10px touch threshold
     firePointer("pointerup", content, 50, 85);
     fireEvent.click(item, { clientX: 50, clientY: 85 });
 
@@ -84,7 +95,7 @@ describe("DrawerContent trailing-click suppression", () => {
     const { content, item } = setup(onItemClick);
 
     firePointer("pointerdown", content, 50, 50);
-    firePointer("pointermove", content, 52, 53); // 임계값 이내
+    firePointer("pointermove", content, 52, 53); // within the threshold
     firePointer("pointerup", content, 52, 53);
     fireEvent.click(item, { clientX: 52, clientY: 53 });
 
@@ -95,17 +106,202 @@ describe("DrawerContent trailing-click suppression", () => {
     const onItemClick = mock(() => {});
     const { content, item } = setup(onItemClick);
 
-    // 큰 드래그는 iOS가 click을 합성하지 않아 click 없이 끝난다.
+    // iOS does not synthesize a click after a long drag, so the gesture ends without one.
     firePointer("pointerdown", content, 50, 50);
     firePointer("pointermove", content, 50, 85);
     firePointer("pointerup", content, 50, 85);
 
-    // 다음 제스처의 pointerdown이 드래그 상태를 리셋하므로 tap은 정상 동작해야 한다.
+    // The next pointerdown resets the drag state, so the tap must click normally.
     firePointer("pointerdown", content, 50, 50);
     firePointer("pointermove", content, 51, 51);
     firePointer("pointerup", content, 51, 51);
     fireEvent.click(item, { clientX: 51, clientY: 51 });
 
     expect(onItemClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DrawerHandle 탭", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  function tapHandle(props: DrawerRootProps) {
+    jest.useFakeTimers();
+
+    const utils = render(
+      <DrawerRoot defaultOpen {...props}>
+        <DrawerContent>
+          <DrawerHandle data-testid="handle" />
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(utils.getByTestId("handle"));
+
+    act(() => {
+      jest.advanceTimersByTime(120);
+    });
+
+    return utils;
+  }
+
+  it("snap point가 없고 dismissible이면 닫는다", () => {
+    const onOpenChange = mock(() => {});
+
+    tapHandle({ onOpenChange });
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "handleClickOnLastSnapPoint" }),
+    );
+  });
+
+  it("snap point가 없고 dismissible이 false면 닫지 않는다", () => {
+    const onOpenChange = mock(() => {});
+
+    tapHandle({ onOpenChange, dismissible: false });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("마지막 snap point에서 dismissible이 false면 닫지도 snap point를 바꾸지도 않는다", () => {
+    const onOpenChange = mock(() => {});
+    const setActiveSnapPoint = mock(() => {});
+
+    tapHandle({
+      onOpenChange,
+      dismissible: false,
+      snapPoints: ["100px", "300px"],
+      activeSnapPoint: "300px",
+      setActiveSnapPoint,
+    });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(setActiveSnapPoint).not.toHaveBeenCalled();
+  });
+
+  it("마지막이 아닌 snap point에서는 다음 snap point로 이동한다", () => {
+    const setActiveSnapPoint = mock((_snapPoint: number | string | null) => {});
+
+    tapHandle({
+      dismissible: false,
+      snapPoints: ["100px", "300px"],
+      activeSnapPoint: "100px",
+      setActiveSnapPoint,
+    });
+
+    expect(setActiveSnapPoint).toHaveBeenCalledTimes(1);
+    expect(setActiveSnapPoint.mock.calls[0]?.[0]).toBe("300px");
+  });
+});
+
+describe("DrawerCloseButton", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("closeDrawer를 거치지 않아 onClose를 부르지 않고 snap point를 되돌리지 않는다", () => {
+    jest.useFakeTimers();
+
+    const onOpenChange = mock(() => {});
+    const onClose = mock(() => {});
+    const setActiveSnapPoint = mock((_snapPoint: number | string | null) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot
+        defaultOpen
+        snapPoints={["100px", "300px"]}
+        onOpenChange={onOpenChange}
+        onClose={onClose}
+        setActiveSnapPoint={setActiveSnapPoint}
+      >
+        <DrawerContent>
+          <DrawerHandle data-testid="handle" />
+          <DrawerTitle>Sheet</DrawerTitle>
+          <DrawerCloseButton data-testid="close" />
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(getByTestId("handle"));
+
+    act(() => {
+      jest.advanceTimersByTime(120);
+    });
+
+    expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
+
+    fireEvent.click(getByTestId("close"));
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "closeButton" }),
+    );
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(setActiveSnapPoint.mock.calls.map(([snapPoint]) => snapPoint)).toEqual(["300px"]);
+  });
+});
+
+describe("DrawerRoot onAnimationEnd", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("lazyMount로 처음 열 때도 mount된 content의 애니메이션이 끝날 때 호출한다", () => {
+    jest.useFakeTimers();
+
+    const onAnimationEnd = mock((_open: boolean) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot lazyMount onAnimationEnd={onAnimationEnd}>
+        <DrawerTrigger data-testid="trigger" />
+        <DrawerContent data-testid="content">
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    fireEvent.click(getByTestId("trigger"));
+
+    const content = getByTestId("content");
+    fireEvent.animationStart(content, { animationName: "enter" });
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onAnimationEnd).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(content, { animationName: "enter" });
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
+  });
+
+  it("content의 animationend 전파를 막아도 호출한다", () => {
+    const onAnimationEnd = mock((_open: boolean) => {});
+
+    const { getByTestId } = render(
+      <DrawerRoot defaultOpen onAnimationEnd={onAnimationEnd}>
+        <DrawerContent data-testid="content" onAnimationEnd={(e) => e.stopPropagation()}>
+          <DrawerTitle>Sheet</DrawerTitle>
+        </DrawerContent>
+      </DrawerRoot>,
+    );
+
+    const content = getByTestId("content");
+    fireEvent.animationStart(content, { animationName: "enter" });
+    fireEvent.animationEnd(content, { animationName: "enter" });
+
+    expect(onAnimationEnd.mock.calls).toEqual([[true]]);
   });
 });

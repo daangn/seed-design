@@ -21,6 +21,7 @@ export interface ElementSize {
  * @example
  * const sizes = useElementSizesMap(myRefsMap);
  * const width = sizes.get(0)?.width ?? 0;
+ * @internal
  */
 export function useElementSizesMap(
   elementsMap: React.RefObject<Map<number, HTMLElement | null>>,
@@ -32,6 +33,7 @@ export function useElementSizesMap(
 
     // Provide sizes as early as possible using offsetWidth/Height
     const initialSizes = new Map<number, ElementSize>();
+
     for (const [index, element] of currentElements.entries()) {
       if (element) {
         initialSizes.set(index, {
@@ -40,6 +42,7 @@ export function useElementSizesMap(
         });
       }
     }
+
     setSizes(initialSizes);
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -59,10 +62,12 @@ export function useElementSizesMap(
 
               if ("borderBoxSize" in entry) {
                 const borderSizeEntry = entry.borderBoxSize;
+
                 // Iron out differences between browsers
                 const borderSize = Array.isArray(borderSizeEntry)
                   ? borderSizeEntry[0]
                   : borderSizeEntry;
+
                 width = borderSize.inlineSize;
                 height = borderSize.blockSize;
               } else {

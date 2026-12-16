@@ -5,13 +5,14 @@ import { useFileUploadDependencies } from "./useFileUploadContext.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TriggerAccessibilityProps = Pick<ViewProps, "accessibility-element" | "accessibility-traits">;
+
 type MainThreadTouchProps = Pick<
   ViewProps,
   "main-thread:bindtouchstart" | "main-thread:bindtouchend" | "main-thread:bindtouchcancel"
 >;
 
 export interface UseFileUploadTriggerProps extends TriggerAccessibilityProps, MainThreadTouchProps {
-  /** 파일 선택을 시작한 뒤 호출합니다. */
+  /** 파일 선택을 시작하기 전에 호출합니다. */
   bindtap?: ViewProps["bindtap"];
   "main-thread:bindtap"?: ViewProps["main-thread:bindtap"];
 }
@@ -53,8 +54,10 @@ export function useFileUploadTrigger(
     "accessibility-element": accessibilityElement = true,
     "accessibility-traits": accessibilityTraitsProp,
   } = props;
+
   const { triggerDisabled: disabled, openFilePicker } = useFileUploadDependencies();
   const accessibilityTraits = accessibilityTraitsProp ?? (disabled ? "disabled" : "button");
+
   const {
     pressed,
     bindtap: handleTap,
@@ -68,8 +71,8 @@ export function useFileUploadTrigger(
   } = usePressTap({
     disabled,
     onTap: (event) => {
-      openFilePicker();
       bindtap?.(event);
+      openFilePicker();
     },
     mainThreadOnTap: mainThreadBindtap,
     mainThreadOnTouchStart,

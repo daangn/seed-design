@@ -49,10 +49,38 @@ describe("Chip", () => {
     expect(label).toHaveAttribute("accessibility-elements-hidden", "true");
     expect(label).toHaveTextContent("버튼 칩");
     expect(label).toHaveClass("seed-chip__label--size_large");
+
     expect(root).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Chip;variant=outlineStrong;size=large;layout=withText",
     );
+  });
+
+  it("shows the pressed variant while every chip kind is pressed", () => {
+    const kinds = [
+      <Chip.Button key="button">
+        <Chip.Label>버튼</Chip.Label>
+      </Chip.Button>,
+      <Chip.Toggle key="toggle">
+        <Chip.Label>토글</Chip.Label>
+      </Chip.Toggle>,
+      <Chip.RadioRoot key="radio">
+        <Chip.RadioItem value="a">
+          <Chip.Label>라디오</Chip.Label>
+        </Chip.RadioItem>
+      </Chip.RadioRoot>,
+    ];
+
+    for (const kind of kinds) {
+      const { unmount } = render(kind);
+      const root = getChipRoot();
+
+      fireEvent(root, new Event("bindEvent:touchstart"));
+      expect(root).toHaveClass("seed-chip__root--pressed_true");
+      fireEvent(root, new Event("bindEvent:touchcancel"));
+      expect(root).toHaveClass("seed-chip__root--pressed_false");
+      unmount();
+    }
   });
 
   it("tags toggle and radio chips without selection state, letting a consumer tag win", () => {
@@ -61,6 +89,7 @@ describe("Chip", () => {
         <Chip.Label>토글 칩</Chip.Label>
       </Chip.Toggle>,
     );
+
     expect(getChipRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Chip;variant=solid;size=medium;layout=withText",
@@ -73,11 +102,13 @@ describe("Chip", () => {
         </Chip.RadioItem>
       </Chip.RadioRoot>,
     );
+
     expect(getChipRoot()).toHaveAttribute("ios-platform-accessibility-id", "sort-recent");
   });
 
   it("toggles uncontrolled checked state after the consumer tap handler", () => {
     const calls: string[] = [];
+
     render(
       <Chip.Toggle
         bindtap={() => calls.push("tap")}
@@ -94,6 +125,7 @@ describe("Chip", () => {
     expect(root).toHaveAttribute("accessibility-label", "토글 칩");
     expect(root).toHaveAttribute("accessibility-element", "true");
     expect(root).toHaveAttribute("flatten", "false");
+
     expect(root.querySelector(".seed-chip__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
@@ -109,6 +141,7 @@ describe("Chip", () => {
   it("does not toggle or call the consumer tap handler when disabled", () => {
     const onCheckedChange = rs.fn();
     const onTap = rs.fn();
+
     render(
       <Chip.Toggle disabled bindtap={onTap} onCheckedChange={onCheckedChange}>
         <Chip.Label>비활성 칩</Chip.Label>
@@ -126,6 +159,7 @@ describe("Chip", () => {
 
   it("selects one radio item after the consumer tap handler and reports the value", () => {
     const calls: string[] = [];
+
     render(
       <Chip.RadioRoot
         defaultValue="first"
@@ -151,14 +185,17 @@ describe("Chip", () => {
     expect(roots[1]).toHaveAttribute("accessibility-label", "두 번째");
     expect(roots[0]).toHaveAttribute("flatten", "false");
     expect(roots[1]).toHaveAttribute("flatten", "false");
+
     expect(roots[0]?.querySelector(".seed-chip__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(roots[1]?.querySelector(".seed-chip__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "true",
     );
+
     expect(roots[0]).toHaveClass("seed-chip__root--selected_true");
     expect(roots[1]).toHaveClass("seed-chip__root--selected_false");
     expect(roots[0]).toHaveAttribute("accessibility-role-description", "radio");
@@ -268,18 +305,22 @@ describe("Chip", () => {
       );
 
       const roots = getRenderedRoot().querySelectorAll(".seed-chip__root");
+
       for (const root of Array.from(roots).slice(0, 3)) {
         expect(root).toHaveAttribute("accessibility-element", "false");
         expect(root).not.toHaveAttribute("accessibility-label");
+
         expect(root.querySelector(".seed-chip__label")).toHaveAttribute(
           "accessibility-elements-hidden",
           "true",
         );
       }
+
       for (const root of Array.from(roots).slice(3)) {
         expect(root).toHaveAttribute("accessibility-element", "true");
         expect(root).not.toHaveAttribute("accessibility-label");
       }
+
       expect(
         warn.mock.calls.filter(([message]) =>
           /^Chip(Button|Toggle|RadioItem):/.test(String(message)),
@@ -330,10 +371,12 @@ describe("Chip", () => {
     expect(roots[0]).toHaveAttribute("accessibility-label", "중첩 버튼 이름");
     expect(roots[1]).toHaveAttribute("accessibility-label", "중첩 토글 이름");
     expect(roots[2]).toHaveAttribute("accessibility-label", "중첩 항목 이름");
+
     for (const root of Array.from(roots)) {
       expect(root).toHaveAttribute("accessibility-element", "true");
       expect(root).toHaveAttribute("flatten", "true");
     }
+
     expect(roots[2]?.parentElement).toHaveAttribute("accessibility-element", "true");
     expect(roots[2]?.parentElement).toHaveAttribute("accessibility-label", "중첩 그룹 이름");
   });
@@ -360,7 +403,9 @@ describe("Chip", () => {
           /^Chip(Button|Toggle|RadioItem):/.test(String(message)),
         ),
       ).toHaveLength(3);
+
       const roots = getRenderedRoot().querySelectorAll(".seed-chip__root");
+
       for (const root of Array.from(roots).slice(3)) {
         expect(root).toHaveAttribute("accessibility-element", "false");
       }
@@ -390,9 +435,11 @@ describe("Chip", () => {
       );
 
       const roots = getRenderedRoot().querySelectorAll(".seed-chip__root");
+
       for (const root of Array.from(roots)) {
         expect(root).not.toHaveAttribute("accessibility-label");
       }
+
       expect(
         warn.mock.calls.filter(([message]) =>
           /^Chip(Button|Toggle|RadioItem):/.test(String(message)),
@@ -421,6 +468,7 @@ describe("Chip", () => {
     );
 
     const roots = getRenderedRoot().querySelectorAll(".seed-chip__root");
+
     for (const root of Array.from(roots)) {
       expect(root).toHaveAttribute("accessibility-element", "false");
       const label = root.querySelector(".seed-chip__label");
@@ -495,6 +543,7 @@ describe("Chip Liquid Glass", () => {
           <Chip.Label>칩</Chip.Label>
         </Chip.Toggle>
       );
+
       return (
         <SeedProvider
           supportsLiquidGlass
@@ -509,14 +558,18 @@ describe("Chip Liquid Glass", () => {
         </SeedProvider>
       );
     };
+
     const { rerender } = render(<Example />);
-    // 토큰 값 대신 tint가 색 형식으로 있는지와 상태·테마별로 바뀌는지를 본다.
+
+    // Checks that tint is a color and changes with state and theme, rather than exact token values.
     const tint = () => {
       const value = getChipRoot().getAttribute("glass-tint-color");
       expect(value).toMatch(/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/);
       return value;
     };
+
     const scheme = () => getChipRoot().getAttribute("ios-user-interface-style");
+
     // The testing library cannot target `<blur-view>`, so touches start on the label and bubble to the root.
     const touch = (type: "touchstart" | "touchcancel") => {
       const label = getChipRoot().querySelector(".seed-chip__label");
@@ -524,7 +577,7 @@ describe("Chip Liquid Glass", () => {
       fireEvent(label, new Event(`bindEvent:${type}`, { bubbles: true }));
     };
 
-    // bg.neutral-weak-alpha처럼 alpha가 있는 색도 그대로 쓴다.
+    // Colors with alpha, like bg.neutral-weak-alpha, are used as is.
     // With no host preference, iOS keeps following the system appearance.
     const enabled = tint();
     expect(enabled).toMatch(/^#[0-9a-f]{8}$/);
@@ -576,6 +629,7 @@ describe("Chip Liquid Glass", () => {
         </Chip.Toggle>
       </SeedProvider>,
     );
+
     expect(getChipRoot().tagName.toLowerCase()).toBe("blur-view");
     expect(getChipRoot()).toHaveAttribute("glass-interactive", "true");
 
@@ -586,6 +640,7 @@ describe("Chip Liquid Glass", () => {
         </Chip.Toggle>
       </SeedProvider>,
     );
+
     expect(getChipRoot().tagName.toLowerCase()).toBe("view");
     expect(getChipRoot()).not.toHaveAttribute("glassEffect");
   });

@@ -12,7 +12,7 @@ import { primitive } from "./compose";
 interface DisclosureOptions {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean, details?: { reason?: "trigger" | "interactOutside" }) => void;
+  onOpenChange?: (open: boolean, details?: { reason?: "trigger" | "outside-press" }) => void;
   disabled?: boolean;
   closeOnInteractOutside?: boolean;
 }
@@ -21,7 +21,9 @@ const disclosure = primitive<DisclosureOptions>("disclosure")
   .use(
     createToggle("open", {
       locked: (options) => options.disabled ?? false,
-      guard: dismissGuard({ outside: (options) => options.closeOnInteractOutside ?? true }),
+      guard: dismissGuard<DisclosureOptions, "trigger" | "outside-press">({
+        "outside-press": (options) => options.closeOnInteractOutside ?? true,
+      }),
       toggleDetails: { reason: "trigger" },
     }),
   )
@@ -59,7 +61,14 @@ describe("primitive builder", () => {
     const instance = lynx.create({ open: false, label: "a" });
 
     instance.setOptions({ open: true });
-    expect(instance.resolve({ open: true })).toEqual({ open: true, mounted: true, openEpoch: 1 });
+
+    expect(instance.resolve({ open: true })).toEqual({
+      open: true,
+      mounted: true,
+      phase: "entering",
+      openEpoch: 1,
+    });
+
     expect(instance.version()).toBe(0);
     instance.syncControlled();
     expect(instance.version()).toBe(1);
@@ -119,7 +128,7 @@ describe("behaviors", () => {
     expect(disabled.get().open).toBe(true);
 
     const pinned = disclosure.create({ defaultOpen: true, closeOnInteractOutside: false });
-    expect(pinned.api.setOpen(false, { reason: "interactOutside" })).toBe(false);
+    expect(pinned.api.setOpen(false, { reason: "outside-press" })).toBe(false);
     expect(pinned.api.setOpen(false)).toBe(true);
   });
 
@@ -206,22 +215,5 @@ describe("behaviors", () => {
     expect(multiple.get().values).toEqual(["a", "b"]);
     multiple.api.deselect("a");
     expect(multiple.get().values).toEqual(["b"]);
-  });
-
-  it("dismissGuard blocks only the configured close reasons", () => {
-    const guard = dismissGuard<{ outside: boolean; escape: boolean }>({
-      outside: (options) => options.outside,
-      escape: (options) => options.escape,
-    });
-
-    const strict = { outside: false, escape: false };
-
-    expect(guard(true, { reason: "interactOutside" }, strict)).toBe(true);
-    expect(guard(false, { reason: "interactOutside" }, strict)).toBe(false);
-    expect(guard(false, { reason: "focusOut" }, strict)).toBe(false);
-    expect(guard(false, { reason: "escapeKeyDown" }, strict)).toBe(false);
-    expect(guard(false, { reason: "trigger" }, strict)).toBe(true);
-    expect(guard(false, undefined, strict)).toBe(true);
-    expect(guard(false, { reason: "escapeKeyDown" }, { outside: false, escape: true })).toBe(true);
   });
 });

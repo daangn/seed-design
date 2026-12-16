@@ -4,8 +4,8 @@ import { createContext, type Context } from "@lynx-js/react";
 export type PreferredMotion = "default" | "reduced";
 
 /**
- * @internal `@seed-design/lynx-react`의 `SeedProvider`가 `preferredMotion`을 넣는 context다.
- * 앱은 `SeedProvider`로 값을 넘긴다.
+ * @internal Context that `SeedProvider` from `@seed-design/lynx-react` fills with
+ * `preferredMotion`. Apps pass the value through `SeedProvider`.
  */
 export const PreferredMotionContext: Context<PreferredMotion | undefined> = createContext<
   PreferredMotion | undefined

@@ -14,8 +14,9 @@ import {
   type UseRadioGroupProps,
 } from "@seed-design/lynx-react-radio-group";
 
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { usePressTap } from "../../hooks/usePressTap";
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -66,6 +67,7 @@ const ChipRootView = React.forwardRef<unknown, ChipRootViewProps>((props, ref) =
   const classes = chip(variantProps);
   const { children, className, ...nativeProps } = otherProps;
   const tagProps = seedTagProps(seedTag(chipSeedTagSpec, variantProps));
+
   const iconSlotContextValue = React.useMemo(
     () => ({
       classNames: {
@@ -122,6 +124,7 @@ const ChipRootView = React.forwardRef<unknown, ChipRootViewProps>((props, ref) =
     </ClassNamesProvider>
   );
 });
+
 ChipRootView.displayName = "ChipRootView";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -153,22 +156,33 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const accessibilityElement = accessibilityElementProp ?? !insideAccessibilityElement;
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
+
+  // usePressFeedback owns the press; the usePressTap touch handlers would track an undelayed one.
+  const {
+    pressed: _tapPressed,
+    bindtouchstart,
+    bindtouchend,
+    bindtouchcancel,
+    ...tapHandlers
+  } = usePressTap({
     disabled,
+    trackPressed: false,
     onTap: bindtap,
     mainThreadOnTap: mainThreadBindtap,
   });
+
   const liquidGlass = useLiquidGlass(glassEffect);
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({
+    disabled,
+    scaleFeedback: liquidGlass === null,
   });
 
   if (
@@ -195,8 +209,8 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
           "accessibility-traits": disabled ? ("disabled" as const) : undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
-        pressHandlers,
+        pressTriggerProps,
+        tapHandlers,
         restProps,
         ref ? { ref } : {},
       )}
@@ -209,6 +223,7 @@ export const ChipButton = React.forwardRef<unknown, ChipButtonProps>((props, ref
     </ChipRootView>
   );
 });
+
 ChipButton.displayName = "ChipButton";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -245,10 +260,19 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
+
+  const liquidGlass = useLiquidGlass(glassEffect);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled: disabled || liquidGlass !== null,
+  });
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -256,20 +280,14 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const liquidGlass = useLiquidGlass(glassEffect);
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+
+  const { rootProps } = api;
 
   if (
     process.env.NODE_ENV !== "production" &&
@@ -292,7 +310,6 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
           "accessibility-label": accessibilityLabel || undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
         rootProps,
         restProps,
         ref ? { ref } : {},
@@ -306,6 +323,7 @@ export const ChipToggle = React.forwardRef<unknown, ChipToggleProps>((props, ref
     </ChipRootView>
   );
 });
+
 ChipToggle.displayName = "ChipToggle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -337,6 +355,7 @@ export const ChipRadioRoot = React.forwardRef<unknown, ChipRadioRootProps>((prop
     </HeadlessRadioGroupRoot>
   );
 });
+
 ChipRadioRoot.displayName = "ChipRadioRoot";
 
 /**
@@ -368,29 +387,32 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     children,
     ...restProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const accessibilityLabel =
     accessibilityLabelProp ??
     (insideAccessibilityElement ? undefined : getAccessibleText(children));
+
+  const liquidGlass = useLiquidGlass(glassEffect);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled: disabled || liquidGlass !== null,
+  });
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement ?? !insideAccessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-  const liquidGlass = useLiquidGlass(glassEffect);
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: api.disabled || liquidGlass !== null,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+
+  const { itemProps } = api;
 
   if (
     process.env.NODE_ENV !== "production" &&
@@ -413,7 +435,6 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
           "accessibility-label": accessibilityLabel || undefined,
         },
         scaleFeedbackTargetProps,
-        scaleFeedbackTriggerProps,
         itemProps,
         restProps,
         ref ? { ref } : {},
@@ -427,6 +448,7 @@ export const ChipRadioItem = React.forwardRef<unknown, ChipRadioItemProps>((prop
     </ChipRootView>
   );
 });
+
 ChipRadioItem.displayName = "ChipRadioItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -447,6 +469,7 @@ export const ChipLabel = React.forwardRef<unknown, ChipLabelProps>((props, ref) 
     </text>
   );
 });
+
 ChipLabel.displayName = "ChipLabel";
 
 export interface ChipPrefixIconProps extends PrefixIconProps {}
@@ -454,6 +477,7 @@ export interface ChipPrefixIconProps extends PrefixIconProps {}
 export const ChipPrefixIcon = React.forwardRef<unknown, ChipPrefixIconProps>((props, ref) => (
   <PrefixIcon {...mergeProps(props, ref ? { ref } : {})} />
 ));
+
 ChipPrefixIcon.displayName = "ChipPrefixIcon";
 
 export interface ChipPrefixAvatarProps extends LynxHostProps<"view"> {}
@@ -471,6 +495,7 @@ export const ChipPrefixAvatar = React.forwardRef<unknown, ChipPrefixAvatarProps>
     </view>
   );
 });
+
 ChipPrefixAvatar.displayName = "ChipPrefixAvatar";
 
 export interface ChipSuffixIconProps extends SuffixIconProps {}
@@ -478,4 +503,5 @@ export interface ChipSuffixIconProps extends SuffixIconProps {}
 export const ChipSuffixIcon = React.forwardRef<unknown, ChipSuffixIconProps>((props, ref) => (
   <SuffixIcon {...mergeProps(props, ref ? { ref } : {})} />
 ));
+
 ChipSuffixIcon.displayName = "ChipSuffixIcon";

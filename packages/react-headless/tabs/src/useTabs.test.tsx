@@ -7,7 +7,9 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { useTabs, type UseTabsProps } from "./useTabs";
+import * as TabsParts from "./Tabs.namespace";
 import type { ContentProps, TriggerProps } from "./Tabs.namespace";
+import { useTabsContext as usePublicTabsContext } from "./useTabsContext";
 
 /**
  * @see https://github.com/ZeeCoder/use-resize-observer/issues/40#issuecomment-644536259
@@ -269,6 +271,88 @@ describe("useTabs", () => {
 
       expect(tab3).toHaveAttribute("data-selected");
       expect(tab3).toHaveFocus();
+    });
+  });
+
+  it("should skip a trigger disabled after mount when navigating", async () => {
+    const items = (disabled: boolean) => ({
+      tab1: { value: "Tab 1", label: "Label 1", content: "Content 1" },
+      tab2: { value: "Tab 2", label: "Label 2", content: "Content 2", disabled },
+      tab3: { value: "Tab 3", label: "Label 3", content: "Content 3" },
+    });
+
+    const { queryByText, rerender, user } = setUp(
+      <UncontrolledTabs items={items(false)} tabsProps={{ defaultValue: "Tab 1" }} />,
+    );
+
+    rerender(<UncontrolledTabs items={items(true)} tabsProps={{ defaultValue: "Tab 1" }} />);
+
+    await user.click(queryByText("Label 1")!);
+    await user.keyboard("{ArrowRight}");
+
+    expect(queryByText("Label 3")).toHaveAttribute("data-selected");
+  });
+
+  describe("content index", () => {
+    let api: ReturnType<typeof usePublicTabsContext> | undefined;
+
+    function ApiProbe() {
+      api = usePublicTabsContext();
+      return null;
+    }
+
+    it("should index contents without the contents of disabled triggers", () => {
+      const { queryByText } = setUp(
+        <TabsParts.Root defaultValue="Tab 1">
+          <ApiProbe />
+          <TabsParts.List>
+            <TabsParts.Trigger value="Tab 1">Label 1</TabsParts.Trigger>
+            <TabsParts.Trigger value="Tab 2" disabled>
+              Label 2
+            </TabsParts.Trigger>
+            <TabsParts.Trigger value="Tab 3">Label 3</TabsParts.Trigger>
+          </TabsParts.List>
+          <TabsParts.Carousel>
+            <TabsParts.CarouselCamera>
+              <TabsParts.Content value="Tab 1">Content 1</TabsParts.Content>
+              <TabsParts.Content value="Tab 2">Content 2</TabsParts.Content>
+              <TabsParts.Content value="Tab 3">Content 3</TabsParts.Content>
+            </TabsParts.CarouselCamera>
+          </TabsParts.Carousel>
+        </TabsParts.Root>,
+      );
+
+      expect(queryByText("Content 2")).not.toBeInTheDocument();
+
+      act(() => api?.setContentIndex(1));
+
+      expect(api?.value).toBe("Tab 3");
+      expect(api?.contentIndex).toBe(1);
+    });
+
+    it("should index enabled triggers without a carousel, whichever contents are rendered", () => {
+      setUp(
+        <TabsParts.Root defaultValue="c" lazyMount unmountOnExit>
+          <ApiProbe />
+          <TabsParts.List>
+            <TabsParts.Trigger value="a">A</TabsParts.Trigger>
+            <TabsParts.Trigger value="b" disabled>
+              B
+            </TabsParts.Trigger>
+            <TabsParts.Trigger value="c">C</TabsParts.Trigger>
+            <TabsParts.Trigger value="d">D</TabsParts.Trigger>
+          </TabsParts.List>
+          <TabsParts.Content value="a">Content A</TabsParts.Content>
+          <TabsParts.Content value="c">Content C</TabsParts.Content>
+        </TabsParts.Root>,
+      );
+
+      expect(api?.contentIndex).toBe(1);
+
+      act(() => api?.setContentIndex(2));
+
+      expect(api?.value).toBe("d");
+      expect(api?.contentIndex).toBe(2);
     });
   });
 

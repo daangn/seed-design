@@ -8,6 +8,10 @@ declare interface SegmentedControlVariant {
   */
   disabled: boolean;
 /**
+  * @default false
+  */
+  pressed: boolean;
+/**
   * @default true
   */
   hasSelection: boolean;

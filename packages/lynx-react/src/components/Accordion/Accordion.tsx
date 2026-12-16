@@ -4,13 +4,10 @@ import clsx from "clsx";
 
 import {
   AccordionItemProvider,
-  AccordionProvider,
-  useAccordion,
-  useAccordionContext,
+  AccordionRoot as AccordionRootPrimitive,
   useAccordionItem,
   useAccordionItemContext,
   type UseAccordionProps,
-  type UseAccordionReturn,
   type UseAccordionItemProps,
   type UseAccordionItemReturn,
 } from "@seed-design/lynx-react-accordion";
@@ -25,7 +22,7 @@ import {
   accordionSeedTagSpec,
   type AccordionVariantProps,
 } from "@seed-design/lynx-css/recipes/accordion";
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import { toArray } from "../../utils/children";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
@@ -43,30 +40,30 @@ import {
 /**
  * @platform Lynx
  *
- * 웹 대비 미지원 기능:
- * - `asChild`: Lynx에 Slot 기반 polymorphic 렌더링이 없음
- * - `headingLevel`: Lynx 접근성 heading은 level을 받지 않음
- * - DOM ARIA와 키보드 탐색: Lynx native 접근성 속성과 tap 상호작용으로 대체
- * - `size="responsive"`: Lynx preset은 viewport media query를 지원하지 않음
+ * Unsupported compared to web:
+ * - `asChild`: Lynx has no Slot-based polymorphic rendering
+ * - `headingLevel`: Lynx accessibility headings take no level
+ * - DOM ARIA and keyboard navigation: replaced by Lynx native accessibility attributes and tap interaction
+ * - `size="responsive"`: the Lynx preset does not support viewport media queries
  */
 
 type PublicAccordionVariantProps = Omit<AccordionVariantProps, "open" | "pressed" | "disabled">;
-
-interface StyledAccordionContextValue extends UseAccordionReturn {
-  variantProps: PublicAccordionVariantProps;
-}
 
 interface StyledAccordionItemContextValue extends UseAccordionItemReturn {
   variantProps: PublicAccordionVariantProps;
 }
 
-const AccordionItemPositionContext = React.createContext({ isLast: false });
+const AccordionVariantPropsContext = React.createContext<PublicAccordionVariantProps | null>(null);
+
+const AccordionItemIsLastContext = React.createContext(false);
 
 function useStyledAccordionItemContext(consumer: string): StyledAccordionItemContextValue {
   const context = useAccordionItemContext();
+
   if (!("variantProps" in context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <AccordionItem/>.`);
   }
+
   return context as StyledAccordionItemContextValue;
 }
 
@@ -91,38 +88,40 @@ export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((prop
     multiple = false,
     ...restProps
   } = props;
+
   const [variantPropsInput, nativeProps] = accordion.splitVariantProps(restProps);
   const variantProps = useShallowMemo(variantPropsInput);
-  const api = useAccordion({ values, defaultValues, onValuesChange, disabled, multiple });
-  const contextValue = React.useMemo<StyledAccordionContextValue>(
-    () => ({ ...api, variantProps }),
-    [api, variantProps],
-  );
   const classes = accordion({ ...variantProps, disabled });
   const items = toArray(children);
 
   return (
-    <AccordionProvider value={contextValue}>
-      <view
+    <AccordionVariantPropsContext.Provider value={variantProps}>
+      <AccordionRootPrimitive
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
           seedTagProps(seedTag(accordionSeedTagSpec, variantProps)),
           nativeProps,
         )}
+        values={values}
+        defaultValues={defaultValues}
+        onValuesChange={onValuesChange}
+        disabled={disabled}
+        multiple={multiple}
         className={clsx(classes.root, className)}
       >
         {items.map((item, index) => (
-          <AccordionItemPositionContext.Provider
+          <AccordionItemIsLastContext.Provider
             key={React.isValidElement(item) ? (item.key ?? index) : index}
-            value={{ isLast: index === items.length - 1 }}
+            value={index === items.length - 1}
           >
             {item}
-          </AccordionItemPositionContext.Provider>
+          </AccordionItemIsLastContext.Provider>
         ))}
-      </view>
-    </AccordionProvider>
+      </AccordionRootPrimitive>
+    </AccordionVariantPropsContext.Provider>
   );
 });
+
 AccordionRoot.displayName = "AccordionRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -133,17 +132,20 @@ export interface AccordionItemProps
 export const AccordionItem = React.forwardRef<unknown, AccordionItemProps>((props, ref) => {
   const { children, className, value, disabled: itemDisabled, ...nativeProps } = props;
   const api = useAccordionItem({ value, disabled: itemDisabled });
-  const rootContext = useAccordionContext();
-  if (!("variantProps" in rootContext)) {
+  const variantProps = React.useContext(AccordionVariantPropsContext);
+
+  if (!variantProps) {
     throw new Error("<AccordionItem/> must be rendered inside a styled <AccordionRoot/>.");
   }
-  const variantProps = rootContext.variantProps as PublicAccordionVariantProps;
+
   const contextValue = React.useMemo<StyledAccordionItemContextValue>(
     () => ({ ...api, variantProps }),
     [api, variantProps],
   );
-  const { isLast } = React.useContext(AccordionItemPositionContext);
+
+  const isLast = React.useContext(AccordionItemIsLastContext);
   const { open, disabled } = api;
+
   const classes = accordion({
     ...variantProps,
     open,
@@ -169,6 +171,7 @@ export const AccordionItem = React.forwardRef<unknown, AccordionItemProps>((prop
     </AccordionItemProvider>
   );
 });
+
 AccordionItem.displayName = "AccordionItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -192,6 +195,7 @@ export const AccordionHeader = React.forwardRef<unknown, AccordionHeaderProps>((
     </view>
   );
 });
+
 AccordionHeader.displayName = "AccordionHeader";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -219,24 +223,30 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
     "accessibility-label": accessibilityLabel,
     expandedAccessibilityValue = "펼쳐짐",
     collapsedAccessibilityValue = "접힘",
-    // 타입에서 제외했지만 하이픈 속성은 JSX 검사를 통과하므로 런타임에서도 버린다.
+    // Omitted from the type, but hyphenated attributes bypass JSX type checks, so drop them at runtime too.
     "accessibility-traits": _accessibilityTraits,
     "accessibility-value": _accessibilityValue,
     ...nativeProps
   } = props as AccordionTriggerProps &
     Partial<Pick<LynxHostProps<"view">, AccordionTriggerStateAccessibilityKey>>;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const resolvedAccessibilityLabel = accessibilityLabel ?? getAccessibleText(children);
-  const { open, disabled, pressed, triggerProps } = useCollapsibleTrigger({
+
+  const { open, disabled, triggerProps } = useCollapsibleTrigger({
     bindtap,
     expandedAccessibilityValue,
     collapsedAccessibilityValue,
     "accessibility-element": nativeProps["accessibility-element"],
     "accessibility-role-description": nativeProps["accessibility-role-description"],
   });
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = triggerProps;
+
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
+  const { bindtouchstart, bindtouchend, bindtouchcancel, ...tapHandlers } = triggerProps;
+
   const accessibilityElement =
     nativeProps["accessibility-element"] ?? triggerProps["accessibility-element"];
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -245,14 +255,10 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
   ) {
     console.warn("AccordionTrigger: `accessibility-label` is required when children have no text.");
   }
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    // The headless hook exposes native event types; its press handlers also accept zero arguments.
-    onTouchStart: bindtouchstart as () => void,
-    onTouchEnd: bindtouchend as () => void,
-    onTouchCancel: bindtouchcancel as () => void,
-  });
+
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
   const { variantProps } = useStyledAccordionItemContext("AccordionTrigger");
+
   const classes = accordion({
     ...variantProps,
     open,
@@ -264,8 +270,8 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
     <ClassNamesProvider value={classes}>
       <view
         {...mergeProps(
-          pressHandlers,
-          scaleFeedbackTriggerProps,
+          tapHandlers,
+          pressTriggerProps,
           { flatten: false, "accessibility-label": resolvedAccessibilityLabel },
           nativeProps,
           ref ? { ref: ref as LynxViewRef } : {},
@@ -284,6 +290,7 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
     </ClassNamesProvider>
   );
 });
+
 AccordionTrigger.displayName = "AccordionTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -306,6 +313,7 @@ export const AccordionContent = React.forwardRef<unknown, AccordionContentProps>
     </view>
   );
 });
+
 AccordionContent.displayName = "AccordionContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -325,6 +333,7 @@ export const AccordionBody = React.forwardRef<unknown, AccordionBodyProps>((prop
     </view>
   );
 });
+
 AccordionBody.displayName = "AccordionBody";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -345,6 +354,7 @@ export const AccordionTitle = React.forwardRef<unknown, AccordionTitleProps>((pr
     </text>
   );
 });
+
 AccordionTitle.displayName = "AccordionTitle";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -371,6 +381,7 @@ export const AccordionDescription = React.forwardRef<unknown, AccordionDescripti
     );
   },
 );
+
 AccordionDescription.displayName = "AccordionDescription";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -390,6 +401,7 @@ export const AccordionPrefix = React.forwardRef<unknown, AccordionPrefixProps>((
     </view>
   );
 });
+
 AccordionPrefix.displayName = "AccordionPrefix";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -439,4 +451,5 @@ export const AccordionSuffixIcon = React.forwardRef<unknown, AccordionSuffixIcon
     );
   },
 );
+
 AccordionSuffixIcon.displayName = "AccordionSuffixIcon";

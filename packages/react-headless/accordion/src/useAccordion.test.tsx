@@ -78,6 +78,7 @@ describe("useAccordion", () => {
 
     it("is controlled when values prop is provided", async () => {
       const handleChange = mock<(values: string[]) => void>(() => {});
+
       const { getByTestId, user, rerender } = setUp(
         <Harness values={["item-2"]} onValuesChange={handleChange} />,
       );
@@ -91,6 +92,7 @@ describe("useAccordion", () => {
 
     it("uses an empty array for the controlled closed state", async () => {
       const handleChange = mock<(values: string[]) => void>(() => {});
+
       const { getByTestId, user, rerender } = setUp(
         <Harness values={[]} onValuesChange={handleChange} />,
       );
@@ -147,6 +149,7 @@ describe("useAccordion", () => {
 
     it("calls onValuesChange with the new array", async () => {
       const handleChange = mock<(values: string[]) => void>(() => {});
+
       const { getByTestId, user } = setUp(
         <Harness multiple values={[]} onValuesChange={handleChange} />,
       );
@@ -169,6 +172,7 @@ describe("useAccordion", () => {
 
     it("does not change values when toggle is called while disabled", async () => {
       const handleChange = mock<(values: string[]) => void>(() => {});
+
       const { getByTestId, user } = setUp(
         <Harness disabled={true} values={[]} onValuesChange={handleChange} />,
       );

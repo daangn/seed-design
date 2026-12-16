@@ -19,6 +19,10 @@ declare interface DatePickerCellVariant {
   * @default false
   */
   interactive: boolean;
+/**
+  * @default false
+  */
+  pressed: boolean;
 }
 
 declare type DatePickerCellVariantMap = {

@@ -9,14 +9,17 @@ describe("Select feedback integration", () => {
     async (kind) => {
       function Example({ report }: { report: (attached: boolean) => void }) {
         const userRef = useMainThreadRef(null);
+
         function handleTouch() {
           "main thread";
           runOnBackground(report)(userRef.current !== null);
         }
+
         const userProps = {
           "main-thread:ref": userRef,
           "main-thread:bindtouchstart": handleTouch,
         };
+
         return (
           <Select.Root>
             {kind === "trigger" ? (
@@ -31,11 +34,14 @@ describe("Select feedback integration", () => {
           </Select.Root>
         );
       }
+
       const report = rs.fn();
+
       const { container } = render(<Example report={report} />, {
         enableMainThread: true,
         enableBackgroundThread: true,
       });
+
       await waitSchedule();
       const root = container.querySelector(`.seed-select-${kind}__root`)!;
       const target = root.querySelector(`.seed-select-${kind}__scaleContent`)!;
@@ -63,7 +69,9 @@ describe("Select feedback integration", () => {
         </Select.Root>,
         { enableMainThread: true, enableBackgroundThread: true },
       );
+
       await waitSchedule();
+
       for (const kind of ["trigger", "item"]) {
         const root = container.querySelector(`.seed-select-${kind}__root`)!;
         fireEvent.touchstart(root, {});

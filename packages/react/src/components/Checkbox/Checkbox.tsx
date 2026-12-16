@@ -10,6 +10,8 @@ import { createSlotRecipeContext } from "../../utils/createSlotRecipeContext";
 import { createWithStateProps } from "../../utils/createWithStateProps";
 import { withScaleFeedback } from "../../utils/withScaleFeedback";
 import { InternalIcon } from "../private/Icon";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 import { createRecipeContext } from "../../utils/createRecipeContext";
 import {
   checkboxGroup,
@@ -18,11 +20,13 @@ import {
 
 const { withContext: withGroupContext } = createRecipeContext(checkboxGroup);
 const { ClassNamesProvider, withContext } = createSlotRecipeContext(checkbox);
+
 const {
   withProvider: withCheckmarkProvider,
   useClassNames: useCheckmarkClassNames,
   PropsProvider: CheckmarkPropsProvider,
 } = createSlotRecipeContext(checkmark);
+
 const withStateProps = createWithStateProps([useCheckboxContext]);
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -40,24 +44,32 @@ export interface CheckboxRootProps
 export interface CheckboxRootPrimitiveProps extends CheckboxPrimitive.RootProps {}
 
 export const CheckboxRoot = Object.assign(
-  forwardRef<HTMLLabelElement, CheckboxRootProps>(({ className, ...props }, ref) => {
-    const [{ checkbox: checkboxVariantProps, checkmark: checkmarkVariantProps }, otherProps] =
-      splitMultipleVariantsProps(props, { checkbox, checkmark });
+  forwardRef<HTMLLabelElement, CheckboxRootProps>(
+    ({ className, disabled, invalid, required, ...props }, ref) => {
+      const [{ checkbox: checkboxVariantProps, checkmark: checkmarkVariantProps }, otherProps] =
+        splitMultipleVariantsProps(props, { checkbox, checkmark });
 
-    const classNames = checkbox(checkboxVariantProps);
+      const fieldState = useInheritedFieldState({ disabled, invalid, required });
+      const fieldAwareProps = useFieldInputHandlers(otherProps);
 
-    return (
-      <CheckmarkPropsProvider value={checkmarkVariantProps}>
-        <ClassNamesProvider value={classNames}>
-          <CheckboxPrimitive.Root
-            ref={ref}
-            className={clsx(classNames.root, className)}
-            {...otherProps}
-          />
-        </ClassNamesProvider>
-      </CheckmarkPropsProvider>
-    );
-  }),
+      const classNames = checkbox(checkboxVariantProps);
+
+      return (
+        <CheckmarkPropsProvider value={checkmarkVariantProps}>
+          <ClassNamesProvider value={classNames}>
+            <CheckboxPrimitive.Root
+              ref={ref}
+              className={clsx(classNames.root, className)}
+              disabled={fieldState.disabled}
+              invalid={fieldState.invalid}
+              required={fieldState.required}
+              {...fieldAwareProps}
+            />
+          </ClassNamesProvider>
+        </CheckmarkPropsProvider>
+      );
+    },
+  ),
   {
     Primitive: CheckboxPrimitive.Root,
   },
@@ -66,8 +78,8 @@ export const CheckboxRoot = Object.assign(
 ////////////////////////////////////////////////////////////////////////////////////
 
 /**
- * CheckboxControl combines Checkbox.Root.Primitive with checkmark.root styling
- * This enables standalone usage of Checkbox.Control with variants
+ * CheckboxControl은 Checkbox.Root.Primitive에 checkmark.root 스타일을 결합합니다.
+ * variant와 함께 Checkbox.Control을 단독으로 사용할 수 있습니다.
  */
 
 export interface CheckboxControlProps
@@ -81,17 +93,17 @@ export const CheckboxControl = withScaleFeedback(
 
 export interface CheckboxIndicatorProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * The icon to display when the checkbox is unchecked.
+   * 체크박스가 선택되지 않았을 때 표시할 아이콘입니다.
    */
   unchecked?: React.ReactNode;
 
   /**
-   * The icon to display when the checkbox is checked.
+   * 체크박스가 선택되었을 때 표시할 아이콘입니다.
    */
   checked: React.ReactNode;
 
   /**
-   * The icon to display when the checkbox is in an indeterminate state.
+   * 체크박스가 indeterminate 상태일 때 표시할 아이콘입니다.
    */
   indeterminate?: React.ReactNode;
 }
@@ -127,6 +139,7 @@ export const CheckboxIndicator = forwardRef<SVGSVGElement, CheckboxIndicatorProp
     return null;
   },
 );
+
 CheckboxIndicator.displayName = "CheckboxIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////

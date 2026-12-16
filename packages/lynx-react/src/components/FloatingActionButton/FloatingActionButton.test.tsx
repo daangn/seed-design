@@ -39,6 +39,7 @@ describe("FloatingActionButton", () => {
     expect(label).toHaveTextContent("Extended");
     expect(label).toHaveClass("seed-floating-action-button__label--extended_false");
     expect(label).toHaveAttribute("accessibility-elements-hidden", "true");
+
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
       "accessibility-label",
       "새 글 작성",
@@ -47,14 +48,17 @@ describe("FloatingActionButton", () => {
 
   it("blocks tap and pressed state while disabled and announces the disabled trait", () => {
     const handleTap = rs.fn();
+
     const mainThreadWarn = rs
       .spyOn(lynxTestingEnv.mainThread.globalThis["console"], "warn")
       .mockImplementation(() => {});
+
     const { container, rerender } = render(
       <FloatingActionButtonRoot bindtap={handleTap}>
         <FloatingActionButtonLabel>Extended</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     const root = getFloatingActionButtonRoot(container);
 
     expect(root).toHaveAttribute("accessibility-traits", "button");
@@ -86,6 +90,7 @@ describe("FloatingActionButton", () => {
         <FloatingActionButtonLabel>Extended</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     const root = getFloatingActionButtonRoot(container);
     const label = container.querySelector(".seed-floating-action-button__label");
 
@@ -106,6 +111,7 @@ describe("FloatingActionButton", () => {
         <FloatingActionButtonLabel>Extended</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     const root = getFloatingActionButtonRoot(container);
     const label = container.querySelector(".seed-floating-action-button__label");
 
@@ -125,6 +131,7 @@ describe("FloatingActionButton", () => {
         <FloatingActionButtonLabel>Extended</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     const root = getFloatingActionButtonRoot(container);
     const label = container.querySelector(".seed-floating-action-button__label");
 
@@ -153,6 +160,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     let root = container.querySelector<HTMLElement>(".seed-floating-action-button__root");
     expect(root?.tagName.toLowerCase()).toBe("view");
 
@@ -163,6 +171,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     root = container.querySelector<HTMLElement>(".seed-floating-action-button__root");
     expect(root?.tagName.toLowerCase()).toBe("blur-view");
     expect(root).toHaveClass("seed-floating-action-button__root--glass_true");
@@ -175,6 +184,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     root = container.querySelector<HTMLElement>(".seed-floating-action-button__root");
     expect(root?.tagName.toLowerCase()).toBe("blur-view");
     expect(root).toHaveAttribute("glass-interactive", "true");
@@ -188,7 +198,9 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     const root = () => container.querySelector<HTMLElement>(".seed-floating-action-button__root");
+
     // The testing library cannot target `<blur-view>`, so touches start on the label and bubble to the root.
     const touch = (type: "touchstart" | "touchend") => {
       const label = root()?.querySelector(".seed-floating-action-button__label");
@@ -196,7 +208,7 @@ describe("FloatingActionButton Liquid Glass", () => {
       fireEvent(label, new Event(`bindEvent:${type}`, { bubbles: true }));
     };
 
-    // 토큰 값 대신 tint가 색 형식으로 있는지와 상태·테마별로 바뀌는지를 본다.
+    // Checks that the tint is a color and changes per state and theme, rather than asserting token values.
     const tint = () => {
       const value = root()?.getAttribute("glass-tint-color");
       expect(value).toMatch(/^#[0-9a-f]{6}$/);
@@ -216,6 +228,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     touch("touchstart");
     expect(tint()).not.toBe(pressed);
     expect(root()).toHaveAttribute("ios-user-interface-style", "dark");
@@ -227,6 +240,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         <FloatingActionButtonLabel>글쓰기</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:FloatingActionButton;extended=true",
@@ -239,6 +253,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         </FloatingActionButtonRoot>
       </SeedProvider>,
     );
+
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:FloatingActionButton;extended=false",
@@ -249,6 +264,7 @@ describe("FloatingActionButton Liquid Glass", () => {
         <FloatingActionButtonLabel>글쓰기</FloatingActionButtonLabel>
       </FloatingActionButtonRoot>,
     );
+
     expect(getFloatingActionButtonRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "compose-fab",

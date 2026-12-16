@@ -19,9 +19,11 @@ export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, forw
 
   const ref = React.useMemo<React.Ref<NodesRef>>(() => {
     if (!forwardedRef) return rootRef;
+
     return (node: NodesRef | null) => {
       "background only";
       rootRef.current = node;
+
       if (typeof forwardedRef === "function") forwardedRef(node);
       else forwardedRef.current = node;
     };
@@ -35,6 +37,7 @@ export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, forw
     </FieldProvider>
   );
 });
+
 FieldRoot.displayName = "FieldRoot";
 
 export interface FieldLabelProps extends TextProps {}
@@ -53,6 +56,7 @@ export const FieldLabel = React.forwardRef<unknown, FieldLabelProps>((props, ref
     </text>
   );
 });
+
 FieldLabel.displayName = "FieldLabel";
 
 export interface FieldDescriptionProps extends TextProps {}
@@ -70,6 +74,7 @@ export const FieldDescription = React.forwardRef<unknown, FieldDescriptionProps>
     </text>
   );
 });
+
 FieldDescription.displayName = "FieldDescription";
 
 export interface FieldErrorMessageProps extends TextProps {}
@@ -88,4 +93,5 @@ export const FieldErrorMessage = React.forwardRef<unknown, FieldErrorMessageProp
     </text>
   );
 });
+
 FieldErrorMessage.displayName = "FieldErrorMessage";

@@ -33,8 +33,10 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
     ...nativeProps
   } = props;
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -50,7 +52,9 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
   });
+
   const {
     bindtap: handleTap,
     bindtouchstart: pressStart,
@@ -65,7 +69,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
         {...(ref ? { ref: ref as ViewProps["ref"] } : {})}
         {...rootProps}
         {...nativeProps}
-        bindtap={disabled ? undefined : handleTap}
+        bindtap={api.disabled ? undefined : handleTap}
         bindtouchstart={(event) => {
           bindtouchstart?.(event);
           pressStart(event);
@@ -84,6 +88,7 @@ export const CheckboxRoot = React.forwardRef<unknown, CheckboxRootProps>((props,
     </CheckboxProvider>
   );
 });
+
 CheckboxRoot.displayName = "CheckboxRoot";
 
 export interface CheckboxControlProps extends ViewProps {}
@@ -101,4 +106,5 @@ export const CheckboxControl = React.forwardRef<unknown, CheckboxControlProps>((
     </view>
   );
 });
+
 CheckboxControl.displayName = "CheckboxControl";

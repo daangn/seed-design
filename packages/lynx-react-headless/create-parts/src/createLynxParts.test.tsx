@@ -1,8 +1,9 @@
-import { createContext, useContext, useState } from "@lynx-js/react";
+import { createContext, runOnBackground, useContext, useState } from "@lynx-js/react";
 import { act, fireEvent, render, renderHook } from "@lynx-js/react/testing-library";
 import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { createChoice, createToggle, primitive } from "@seed-design/headless-core";
-import { describe, expect, it, rs } from "@rstest/core";
+import { beforeEach, describe, expect, it, rs } from "@rstest/core";
+import { PressDelayContext, ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { createLynxParts } from "./createLynxParts";
 
 interface ToggleOptions {
@@ -40,7 +41,7 @@ const toggleParts = createLynxParts(togglePrimitive, {
       onPress: ({ api }) => api.toggle(),
       disabled: (state) => state.disabled,
     },
-    native: (state) => ({
+    attrs: (state) => ({
       "accessibility-element": true,
       "accessibility-traits": state.pressed ? "selected" : "none",
     }),
@@ -82,7 +83,8 @@ const choiceParts = createLynxParts(choicePrimitive, {
       disabled: (state) => state.disabled,
       trackPressed: false,
     },
-    native: (state) => ({
+    attrs: (state, { key }) => ({
+      "accessibility-label": `item ${key}`,
       "accessibility-traits": state.selected ? "selected" : "none",
     }),
   },
@@ -108,91 +110,67 @@ describe("createLynxParts", () => {
     expect(toggleParts.getInstance(token)).toBe(result.current.instance);
   });
 
-  it("keeps domain state.pressed separate from interaction.pressed", () => {
-    const { result } = renderHook(() => {
-      const root = toggleParts.useRoot({ defaultPressed: false });
-      const part = toggleParts.usePart("trigger", root, {});
-      return { root, part };
-    });
-
-    expect(result.current.part.state.pressed).toBe(false);
-    expect(result.current.part.interaction.pressed).toBe(false);
-
-    act(() => {
-      result.current.part.props.bindtouchstart(fakeEvent);
-    });
-
-    expect(result.current.part.state.pressed).toBe(false);
-    expect(result.current.part.interaction.pressed).toBe(true);
-
-    act(() => {
-      result.current.part.props.bindtap(fakeEvent);
-    });
-
-    expect(result.current.part.state.pressed).toBe(true);
-    expect(result.current.part.interaction.pressed).toBe(false);
-  });
-
-  it("passes key to slot function in usePart and lets user props override native defaults", () => {
+  it("passes key to slot and attrs in usePart and lets user props override attrs", () => {
     const { result } = renderHook(() => {
       const root = choiceParts.useRoot({ defaultValue: "b" });
-      const a = choiceParts.usePart("item", root, {}, "a");
-      const b = choiceParts.usePart("item", root, { "accessibility-traits": "button" }, "b");
+      const a = choiceParts.usePart("item", root, {}, { key: "a" });
+
+      const b = choiceParts.usePart(
+        "item",
+        root,
+        { "accessibility-traits": "button" },
+        { key: "b" },
+      );
+
       return { a, b };
     });
 
     expect(result.current.a.state.selected).toBe(false);
     expect(result.current.a.props["accessibility-traits"]).toBe("none");
+    expect(result.current.a.props["accessibility-label"]).toBe("item a");
     expect(result.current.b.state.selected).toBe(true);
     expect(result.current.b.props["accessibility-traits"]).toBe("button");
   });
 
-  it("respects user-first and primitive-first press order", () => {
+  it("blocks press for a part disabled through options", () => {
+    const onValueChange = rs.fn();
+    const userTap = rs.fn();
+
+    const { result } = renderHook(() => {
+      const root = choiceParts.useRoot({ onValueChange });
+      return choiceParts.usePart("item", root, { bindtap: userTap }, { key: "a", disabled: true });
+    });
+
+    act(() => {
+      result.current.props.bindtap(fakeEvent);
+    });
+
+    expect(userTap).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(result.current.interaction.pressed).toBe(false);
+  });
+
+  it("runs user bindtap before the press transition", () => {
     const order: string[] = [];
 
-    const primitiveFirstParts = createLynxParts(togglePrimitive, {
-      trigger: {
-        press: {
-          onPress: ({ api }) => {
-            order.push("primitive");
-            api.toggle();
-          },
-          order: "primitive-first",
-        },
-      },
-    });
-
-    const { result: userFirst } = renderHook(() => {
+    const { result } = renderHook(() => {
       const root = toggleParts.useRoot({
-        onPressedChange: () => order.push("primitive"),
+        onPressedChange: (pressed) => order.push(`primitive:${pressed}`),
       });
 
-      return toggleParts.usePart("trigger", root, {
-        bindtap: () => order.push("user"),
-      });
+      return {
+        root,
+        part: toggleParts.usePart("trigger", root, {
+          bindtap: () => order.push(`user:${root.instance.get().pressed}`),
+        }),
+      };
     });
 
     act(() => {
-      userFirst.current.props.bindtap(fakeEvent);
+      result.current.part.props.bindtap(fakeEvent);
     });
 
-    expect(order).toEqual(["user", "primitive"]);
-
-    order.length = 0;
-
-    const { result: primFirst } = renderHook(() => {
-      const root = primitiveFirstParts.useRoot({});
-
-      return primitiveFirstParts.usePart("trigger", root, {
-        bindtap: () => order.push("user"),
-      });
-    });
-
-    act(() => {
-      primFirst.current.props.bindtap(fakeEvent);
-    });
-
-    expect(order).toEqual(["primitive", "user"]);
+    expect(order).toEqual(["user:false", "primitive:true"]);
   });
 
   it("does not rerender a subscribe: false root on state transitions", () => {
@@ -206,7 +184,7 @@ describe("createLynxParts", () => {
       const root = useContext(Ctx)!;
       choiceParts.useSlotState("item", root.instance, itemKey);
 
-      const part = choiceParts.usePart("item", root, {}, itemKey);
+      const part = choiceParts.usePart("item", root, {}, { key: itemKey });
 
       return (
         <view
@@ -294,6 +272,34 @@ describe("createLynxParts", () => {
 });
 
 describe("createLynxParts render scenarios", () => {
+  // The test environment runs Main Thread timer callbacks with Background globals active.
+  beforeEach(() => {
+    const originalSetTimeout = globalThis.setTimeout;
+
+    const mainThreadSetTimeout = ((callback: () => void, ms?: number) => {
+      if (!__MAIN_THREAD__) return originalSetTimeout(callback, ms);
+
+      return originalSetTimeout(() => {
+        const wasMainThread = __MAIN_THREAD__;
+        if (!wasMainThread) lynxTestingEnv.switchToMainThread();
+
+        try {
+          callback();
+        } finally {
+          if (!wasMainThread) lynxTestingEnv.switchToBackgroundThread();
+        }
+      }, ms);
+    }) as typeof setTimeout;
+
+    globalThis.setTimeout = mainThreadSetTimeout;
+    lynxTestingEnv.mainThread.globalThis.setTimeout = mainThreadSetTimeout;
+
+    return () => {
+      globalThis.setTimeout = originalSetTimeout;
+      lynxTestingEnv.mainThread.globalThis.setTimeout = undefined as unknown as typeof setTimeout;
+    };
+  });
+
   function ToggleExample({ disabled = false }: { disabled?: boolean }) {
     const root = toggleParts.useRoot({ defaultPressed: false, disabled });
     const trigger = toggleParts.usePart("trigger", root, { className: "trigger" });
@@ -353,5 +359,150 @@ describe("createLynxParts render scenarios", () => {
 
     await expectRenderSnapshot(() => fireEvent.tap(query(".trigger"), {}), "controlled toggle on");
     expect(query(".trigger").getAttribute("data-pressed")).toBe("true");
+  });
+
+  const PRESS_DELAY = 30;
+  // Matches the short-tap pulse in `@seed-design/lynx-react-use-press-tap`.
+  const PRESS_PULSE_DURATION = 150;
+
+  function wait(ms: number) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function touchAt(x: number, y: number) {
+    return { detail: { x, y } };
+  }
+
+  function ScrollToggleExample() {
+    return (
+      <PressDelayContext.Provider value={PRESS_DELAY}>
+        <ScrollContainerContext.Provider value={true}>
+          <ToggleExample />
+        </ScrollContainerContext.Provider>
+      </PressDelayContext.Provider>
+    );
+  }
+
+  function active() {
+    return query(".trigger").getAttribute("data-active");
+  }
+
+  function renderDualThread(ui: Parameters<typeof render>[0]) {
+    return render(ui, { enableMainThread: true, enableBackgroundThread: true });
+  }
+
+  it("keeps domain state.pressed separate from interaction.pressed", async () => {
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ToggleExample />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => fireEvent.touchstart(query(".trigger"), {}), "touchstart");
+    expect(active()).toBe("true");
+    expect(query(".trigger").getAttribute("data-pressed")).toBe("false");
+
+    await expectRenderSnapshot(() => {
+      fireEvent.touchend(query(".trigger"), {});
+      fireEvent.tap(query(".trigger"), {});
+    }, "touchend and tap");
+
+    expect(active()).toBe("false");
+    expect(query(".trigger").getAttribute("data-pressed")).toBe("true");
+  });
+
+  it("presses after the delay inside a scroll container", async () => {
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ScrollToggleExample />);
+    }, "mount");
+
+    await expectRenderSnapshot(
+      () => fireEvent.touchstart(query(".trigger"), touchAt(10, 10)),
+      "touchstart",
+    );
+
+    expect(active()).toBe("false");
+
+    await expectRenderSnapshot(() => wait(PRESS_DELAY * 2), "delay elapsed");
+    expect(active()).toBe("true");
+
+    await expectRenderSnapshot(
+      () => fireEvent.touchmove(query(".trigger"), touchAt(10, 30)),
+      "scroll after press",
+    );
+
+    expect(active()).toBe("false");
+  });
+
+  it("never presses when scrolling starts before the delay", async () => {
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ScrollToggleExample />);
+    }, "mount");
+
+    await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
+      fireEvent.touchmove(query(".trigger"), touchAt(10, 18));
+      fireEvent.touchmove(query(".trigger"), touchAt(10, 30));
+      await wait(PRESS_DELAY * 2);
+      fireEvent.touchcancel(query(".trigger"), touchAt(10, 30));
+    }, "scroll before delay");
+
+    expect(active()).toBe("false");
+  });
+
+  it("keeps the move cancel when the consumer binds a main-thread touchmove", async () => {
+    const onTouchMove = rs.fn();
+
+    function ConsumerMoveExample() {
+      const root = toggleParts.useRoot({ defaultPressed: false });
+
+      function handleTouchMove() {
+        "main thread";
+        runOnBackground(onTouchMove)();
+      }
+
+      const trigger = toggleParts.usePart("trigger", root, {
+        className: "trigger",
+        "main-thread:bindtouchmove": handleTouchMove,
+      });
+
+      return <view {...trigger.props} data-active={String(trigger.interaction.pressed)} />;
+    }
+
+    await expectRenderSnapshot(() => {
+      renderDualThread(
+        <PressDelayContext.Provider value={PRESS_DELAY}>
+          <ScrollContainerContext.Provider value={true}>
+            <ConsumerMoveExample />
+          </ScrollContainerContext.Provider>
+        </PressDelayContext.Provider>,
+      );
+    }, "mount");
+
+    await expectRenderSnapshot(async () => {
+      fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
+      fireEvent.touchmove(query(".trigger"), touchAt(10, 30));
+      fireEvent.touchend(query(".trigger"), touchAt(10, 30));
+      await wait(PRESS_DELAY * 2);
+    }, "consumer move before delay");
+
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expect(active()).toBe("false");
+  });
+
+  it("shows a short press for a tap released before the delay", async () => {
+    await expectRenderSnapshot(() => {
+      renderDualThread(<ScrollToggleExample />);
+    }, "mount");
+
+    await expectRenderSnapshot(() => {
+      fireEvent.touchstart(query(".trigger"), touchAt(10, 10));
+      fireEvent.touchend(query(".trigger"), touchAt(10, 10));
+      fireEvent.tap(query(".trigger"), {});
+    }, "short tap");
+
+    expect(active()).toBe("true");
+    expect(query(".trigger").getAttribute("data-pressed")).toBe("true");
+
+    await expectRenderSnapshot(() => wait(PRESS_PULSE_DURATION + PRESS_DELAY), "pulse end");
+    expect(active()).toBe("false");
   });
 });

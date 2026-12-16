@@ -47,7 +47,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "field-button.tsx",
-          dependencies: { "@seed-design/react": "^2.0.0 || ^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -203,7 +203,7 @@ export const registryUI: Registry = {
         {
           path: "checkbox.tsx",
           dependencies: {
-            "@seed-design/react": "^2.0.0 || ^3.0.0",
+            "@seed-design/react": "^3.7.0",
             "@seed-design/css": "^2.0.0 || ^3.0.0",
           },
         },
@@ -269,7 +269,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "slider.tsx",
-          dependencies: { "@seed-design/react": "^2.0.0 || ^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -415,7 +415,7 @@ export const registryUI: Registry = {
         {
           path: "radio-group.tsx",
           dependencies: {
-            "@seed-design/react": "^2.0.0 || ^3.0.0",
+            "@seed-design/react": "^3.7.0",
             "@seed-design/css": "^2.0.0 || ^3.0.0",
           },
         },
@@ -426,7 +426,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "select.tsx",
-          dependencies: { "@seed-design/react": "^2.1.0 || ^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -436,7 +436,7 @@ export const registryUI: Registry = {
         {
           path: "select-box.tsx",
           dependencies: {
-            "@seed-design/react": "^2.0.0 || ^3.0.0",
+            "@seed-design/react": "^3.7.0",
             "@seed-design/css": "^2.0.0 || ^3.0.0",
           },
         },
@@ -495,7 +495,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "text-field.tsx",
-          dependencies: { "@seed-design/react": "^2.0.0 || ^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -504,7 +504,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "segmented-text-field.tsx",
-          dependencies: { "@seed-design/react": "^3.1.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -531,7 +531,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-display-field.tsx",
-          dependencies: { "@seed-design/react": "^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -540,7 +540,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-display-field.tsx",
-          dependencies: { "@seed-design/react": "^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
         {
           path: "attachment-display-field-reorderable.tsx",
@@ -559,7 +559,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-field.tsx",
-          dependencies: { "@seed-design/react": "^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
       ],
     },
@@ -568,7 +568,7 @@ export const registryUI: Registry = {
       snippets: [
         {
           path: "attachment-field.tsx",
-          dependencies: { "@seed-design/react": "^3.0.0" },
+          dependencies: { "@seed-design/react": "^3.7.0" },
         },
         {
           path: "attachment-field-reorderable.tsx",

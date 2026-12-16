@@ -9,6 +9,7 @@ import {
   type Platform,
   type Rect as FloatingRect,
 } from "@floating-ui/core";
+import { getTransformOrigin } from "@seed-design/headless-core";
 
 export type Side = "top" | "right" | "bottom" | "left";
 export type Placement = Side | `${Side}-${"start" | "end"}`;
@@ -86,18 +87,6 @@ export interface ComputePositionOptions extends PositioningOptions {
   height: number;
 }
 
-function getTransformOrigin(placement: Placement) {
-  const [side, align] = placement.split("-") as [Side, "start" | "end" | undefined];
-  const crossOrigin = align === "start" ? "0%" : align === "end" ? "100%" : "50%";
-  return side === "top"
-    ? `${crossOrigin} 100%`
-    : side === "bottom"
-      ? `${crossOrigin} 0%`
-      : side === "left"
-        ? `100% ${crossOrigin}`
-        : `0% ${crossOrigin}`;
-}
-
 /**
  * 모든 좌표와 크기는 동일한 화면 기준 논리 px입니다.
  * boundary는 `getSafeAreaBoundary`(또는 deprecated `measureFloatingBoundary`)로 안전 영역을 뺀 rect를
@@ -127,24 +116,29 @@ export async function computePosition({
       height: reference.height,
     },
   };
+
   const floatingElement: FloatingElement = {
     dimensions: {
       width: Math.max(0, width),
       height: Math.max(0, height),
     },
   };
+
   const arrowElement = arrowOptions
     ? { width: arrowOptions.size, height: arrowOptions.size }
     : undefined;
+
   const clippingRect: FloatingRect = {
     x: boundary.left,
     y: boundary.top,
     width: boundary.width,
     height: boundary.height,
   };
+
   const maximumHeight = floatingElement.dimensions.height;
   let availableWidth = 0;
   let availableHeight = 0;
+
   const platform: Platform = {
     getElementRects: () => ({
       reference: referenceElement.rect,
@@ -160,6 +154,7 @@ export async function computePosition({
     isElement: () => true,
     isRTL: () => false,
   };
+
   const heightMiddleware =
     sizeOptions &&
     size({
@@ -197,7 +192,7 @@ export async function computePosition({
           element: arrowElement,
           padding: arrowOptions?.padding,
         }),
-      // flip·shift·arrow 보정 후의 제약을 반환하며, 여기서는 크기를 바꾸지 않습니다.
+      // Returns the constraints after flip, shift, and arrow adjustments; it does not resize here.
       size({
         padding: overflowPadding,
         apply(available) {
@@ -207,6 +202,7 @@ export async function computePosition({
       }),
     ],
   });
+
   const resolvedPlacement = result.placement as Placement;
   const arrow = result.middlewareData.arrow;
 
@@ -216,7 +212,7 @@ export async function computePosition({
     width: floatingElement.dimensions.width,
     height: floatingElement.dimensions.height,
     placement: resolvedPlacement,
-    transformOrigin: getTransformOrigin(resolvedPlacement),
+    transformOrigin: getTransformOrigin(resolvedPlacement, { format: "percent" }),
     availableWidth,
     availableHeight,
     ...(arrow && { arrow: { left: arrow.x, top: arrow.y, centerOffset: arrow.centerOffset } }),

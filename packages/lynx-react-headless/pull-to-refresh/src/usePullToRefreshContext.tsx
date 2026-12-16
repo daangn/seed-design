@@ -3,6 +3,7 @@ import type { UsePullToRefreshContext } from "./usePullToRefresh";
 
 export type { UsePullToRefreshContext } from "./usePullToRefresh";
 const Context = createContext<UsePullToRefreshContext | null>(null);
+/** @internal */
 export const PullToRefreshProvider: Provider<UsePullToRefreshContext | null> = Context.Provider;
 
 export function usePullToRefreshContext<T extends boolean | undefined = true>({
@@ -23,6 +24,7 @@ export function usePullToRefreshContext<T extends boolean | undefined = true>({
  */
 export function usePullToRefreshPreventPull() {
   const { prevented } = usePullToRefreshContext();
+
   return useMemo(
     () => ({
       "main-thread:bindtouchstart": () => {

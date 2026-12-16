@@ -16,8 +16,9 @@ import {
   type UseRadioGroupItemProps,
 } from "@seed-design/lynx-react-radio-group";
 
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { ScaleFeedbackContentContext } from "../../contexts";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
 import type { LynxHostProps, LynxIconElementProps, LynxTextRef, LynxViewRef } from "../../types";
 import { splitMultipleVariantsProps } from "../../utils/split-multiple-variants-props";
 import { InternalIcon } from "../Icon/Icon";
@@ -34,18 +35,18 @@ import {
 /**
  * @platform Lynx
  *
- * `@seed-design/lynx-react-radio-group`의 선택·press·접근성 위에 SEED recipe, Scale Feedback,
- * Indicator·Label 표현을 조립한다. 선택 상태는 `RadioGroupField.Root`나
- * `@seed-design/lynx-react-radio-group`의 `RadioGroup.Root`가 제공한다.
+ * Assembles the SEED recipe, Scale Feedback, and Indicator/Label presentation on top of the selection,
+ * press, and accessibility of `@seed-design/lynx-react-radio-group`. Selection state comes from
+ * `RadioGroupField.Root` or `RadioGroup.Root` from `@seed-design/lynx-react-radio-group`.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / name / form: Lynx에 native form 제출 모델이 없음
- * - focus / focusVisible: Lynx에 키보드 포커스 개념이 없음
- * - onChange (raw DOM event): 의미 없음. 선택 이벤트는 onValueChange로만 노출
+ * Unsupported compared to web:
+ * - HiddenInput / name / form: Lynx has no native form submission model
+ * - focus / focusVisible: Lynx has no keyboard focus
+ * - onChange (raw DOM event): not applicable; selection is exposed only through onValueChange
  *
- * Indicator 는 `@karrotmarket/lynx-monochrome-icon` 의 monochrome icon 컴포넌트를
- * 받는다. 내부에서 `<image tint-color=...>` 로 렌더되므로 `useIconColor` 훅이
- * recipe 의 `color` 토큰을 `tint-color` 로 동기화한다.
+ * Indicator takes a monochrome icon component from `@karrotmarket/lynx-monochrome-icon`.
+ * It renders as `<image tint-color=...>`, so the `useIconColor` hook syncs the recipe's
+ * `color` token to `tint-color`.
  */
 
 type RadioItemVariantProps = Pick<RadioVariantProps, "weight" | "size">;
@@ -63,11 +64,14 @@ function isStyledRadioGroupItemContext(
   return "radiomarkVariantProps" in context;
 }
 
+/** @internal */
 export function useStyledRadioGroupItemContext(consumer: string): StyledRadioGroupItemContextValue {
   const context = useRadioGroupItemContext();
+
   if (!isStyledRadioGroupItemContext(context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <RadioGroupItem/>.`);
   }
+
   return context;
 }
 
@@ -80,9 +84,11 @@ const RadiomarkControlContext = React.createContext<RadiomarkControlContextValue
 
 function useRadiomarkControlContext(consumer: string): RadiomarkControlContextValue {
   const ctx = React.useContext(RadiomarkControlContext);
+
   if (!ctx) {
     throw new Error(`<${consumer}/> must be rendered inside <RadioGroupItemControl/>.`);
   }
+
   return ctx;
 }
 
@@ -110,6 +116,7 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
     </view>
   );
 });
+
 RadioGroupRoot.displayName = "RadioGroupRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -131,18 +138,28 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
   const [{ radio: radioVariantPropsInput, radiomark: radiomarkVariantPropsInput }, nativeProps] =
     splitMultipleVariantsProps(restProps, { radio, radiomark });
+
   const radioVariantProps = useShallowMemo(radioVariantPropsInput);
   const radiomarkVariantProps = useShallowMemo(radiomarkVariantPropsInput);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
+    mainThreadOnPressedChange,
   });
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
   const accessibilityLabel = nativeProps["accessibility-label"] ?? getAccessibleText(children);
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -151,14 +168,6 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
   ) {
     console.warn("RadioGroupItem: `accessibility-label` is required when children have no text.");
   }
-  // Press state follows the Scale Feedback touch handlers, as before the split.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
 
   const rootClassName = radio({ ...radioVariantProps, disabled: api.disabled }).root;
 
@@ -173,8 +182,7 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
         {...mergeProps(
           ref ? { ref: ref as LynxViewRef } : {},
           seedTagProps(seedTag(radioSeedTagSpec, radioVariantProps)),
-          scaleFeedbackTriggerProps,
-          itemProps,
+          api.itemProps,
           { "accessibility-label": accessibilityLabel },
           nativeProps,
         )}
@@ -185,6 +193,7 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
     </RadioGroupItemProvider>
   );
 });
+
 RadioGroupItem.displayName = "RadioGroupItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -196,11 +205,12 @@ export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemCon
   (props, ref) => {
     const [variantProps, restProps] = radiomark.splitVariantProps(props);
     const { children, className, ...nativeProps } = restProps;
-    // Headless Item(예: List.RadioItem) 아래에서도 상태를 표시한다. styled Item의 variant
-    // 기본값과 scale target은 있을 때만 쓴다.
+    // Shows state under a headless Item too (e.g. List.RadioItem). The styled Item's variant
+    // defaults and scale target are used only when present.
     const itemContext = useRadioGroupItemContext();
     const styledContext = isStyledRadioGroupItemContext(itemContext) ? itemContext : null;
     const hasScaledContent = React.useContext(ScaleFeedbackContentContext);
+
     const radiomarkVariantProps: RadiomarkVariantProps = {
       ...styledContext?.radiomarkVariantProps,
       ...variantProps,
@@ -208,7 +218,9 @@ export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemCon
       disabled: itemContext.disabled,
       pressed: itemContext.pressed,
     };
+
     const classes = radiomark(radiomarkVariantProps);
+
     const controlClassName = styledContext
       ? radio({ ...styledContext.radioVariantProps }).control
       : undefined;
@@ -233,28 +245,29 @@ export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemCon
     );
   },
 );
+
 RadioGroupItemControl.displayName = "RadioGroupItemControl";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface RadioGroupItemIndicatorProps extends Omit<LynxHostProps<"view">, "children"> {
-  /** Icon rendered when not checked. Optional — falls back to default `<view>` dot when omitted. */
+  /** 선택되지 않았을 때 렌더링할 아이콘입니다. 생략하면 기본 `<view>` 점을 렌더링합니다. */
   unchecked?: ReactElement<LynxIconElementProps>;
-  /** Icon rendered when the item is checked. Optional — falls back to default `<view>` dot when omitted. */
+  /** 항목이 선택되었을 때 렌더링할 아이콘입니다. 생략하면 기본 `<view>` 점을 렌더링합니다. */
   checked?: ReactElement<LynxIconElementProps>;
 }
 
 export function RadioGroupItemIndicator(props: RadioGroupItemIndicatorProps) {
   const { unchecked, checked: checkedIcon, className, ...nativeProps } = props;
   const itemContext = useRadioGroupItemContext();
+
   const { iconClassName, radiomarkVariantProps } =
     useRadiomarkControlContext("RadioGroupItemIndicator");
 
   const icon = itemContext.checked ? checkedIcon : unchecked;
 
-  // 사용자가 custom icon 을 주지 않으면 default `<view>` 로 동그란 점을 그린다.
-  // radiomark.icon recipe 가 borderRadius/backgroundColor/width/height 를 적용해
-  // 라디오의 inner dot 모양을 재현. 웹 RadioGroup 의 default `<svg><circle/></svg>` 동작과 일치.
+  // Without a custom icon, a default `<view>` draws the dot: the radiomark.icon recipe applies
+  // borderRadius/backgroundColor/width/height, matching the web RadioGroup's default `<svg><circle/></svg>`.
   if (!icon || !isValidElement<LynxIconElementProps>(icon)) {
     return <view {...nativeProps} className={clsx(iconClassName, className)} />;
   }
@@ -274,6 +287,7 @@ export function RadioGroupItemIndicator(props: RadioGroupItemIndicatorProps) {
     />
   );
 }
+
 RadioGroupItemIndicator.displayName = "RadioGroupItemIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -285,6 +299,7 @@ export const RadioGroupItemLabel = React.forwardRef<unknown, RadioGroupItemLabel
     const { children, className, ...nativeProps } = props;
     const itemContext = useStyledRadioGroupItemContext("RadioGroupItemLabel");
     const labelAccessibilityProps = useLabelTextAccessibilityProps();
+
     const labelClassName = radio({
       ...itemContext.radioVariantProps,
       disabled: itemContext.disabled,
@@ -304,4 +319,5 @@ export const RadioGroupItemLabel = React.forwardRef<unknown, RadioGroupItemLabel
     );
   },
 );
+
 RadioGroupItemLabel.displayName = "RadioGroupItemLabel";

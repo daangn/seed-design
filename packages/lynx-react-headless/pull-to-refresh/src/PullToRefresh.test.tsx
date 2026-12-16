@@ -14,6 +14,7 @@ let frames = new Map<number, () => void>();
 let invokeUiMethod: ReturnType<typeof rs.fn>;
 let now = 0;
 let stateRenders = 0;
+
 beforeEach(() => {
   frames = new Map();
   now = 0;
@@ -22,12 +23,15 @@ beforeEach(() => {
   rs.setSystemTime(now);
   let next = 1;
   const mt = lynxTestingEnv.mainThread.globalThis as Record<string, unknown>;
+
   mt.requestAnimationFrame = (callback: () => void) => {
     const id = next++;
     frames.set(id, callback);
     return id;
   };
+
   mt.cancelAnimationFrame = (id: number) => frames.delete(id);
+
   invokeUiMethod = rs.fn(
     (
       _element: unknown,
@@ -36,8 +40,10 @@ beforeEach(() => {
       callback: (result: { code: number; data: null }) => void,
     ) => callback({ code: 0, data: null }),
   );
+
   mt.__InvokeUIMethod = invokeUiMethod;
 });
+
 afterEach(() => {
   rs.useRealTimers();
 });
@@ -47,19 +53,23 @@ function get(selector: string): HTMLElement {
   if (!element) throw new Error(selector);
   return element;
 }
+
 function State() {
   stateRenders++;
   const { state } = usePullToRefreshContext();
   return <text className="state">{state}</text>;
 }
+
 function Protected() {
   const props = usePullToRefreshPreventPull();
+
   return (
     <view className="protected" {...props}>
       <text>보호 영역</text>
     </view>
   );
 }
+
 type SceneProps = PullToRefreshRootProps & {
   contentProps?: PullToRefresh.ContentProps;
   listContentProps?: PullToRefresh.ListContentProps;
@@ -73,7 +83,7 @@ function Scene({ contentProps, listContentProps, ...props }: SceneProps) {
       </PullToRefresh.Indicator>
       {listContentProps ? (
         <>
-          {/* 테스트 환경은 list-item을 렌더하지 않아 관찰 요소를 list 밖에 둡니다. */}
+          {/* Tests do not render list-item, so the observed element sits outside the list. */}
           <State />
           <PullToRefresh.ListContent className="content" {...listContentProps}>
             <list-item item-key="item">
@@ -90,43 +100,54 @@ function Scene({ contentProps, listContentProps, ...props }: SceneProps) {
     </PullToRefresh.Root>
   );
 }
+
 async function mount(props: SceneProps = {}) {
   const result = render(<Scene {...props} />, {
     enableMainThread: true,
     enableBackgroundThread: true,
   });
+
   await waitSchedule();
   return result;
 }
+
 async function flush() {
   await waitSchedule();
   await waitSchedule();
 }
+
 async function frame(ms: number) {
   now += ms;
   rs.setSystemTime(now);
   const pending = [...frames];
+
   for (const [id, callback] of pending) {
     frames.delete(id);
     lynxTestingEnv.switchToMainThread();
     callback();
     lynxTestingEnv.switchToBackgroundThread();
   }
+
   await flush();
 }
+
 const consume = rs.fn();
+
 function registerGesture() {
   const element = get(".content") as HTMLElement & {
     gesture: { config: { callbacks: { name: string; callback: Worklet }[] } };
   };
-  // 처음 등록된 worklet을 고정해 BG callback 재등록 없이 native 입력을 재현합니다.
+
+  // Pins the first registered worklet to replay native input without BG callback re-registration.
   const callbacks = new Map(
     element.gesture.config.callbacks.map(({ name, callback }) => [name, callback]),
   );
+
   return (name: string, y: number, x = 100, type?: string) => {
     const callback = callbacks.get(name);
     if (!callback) throw new Error(name);
     lynxTestingEnv.switchToMainThread();
+
     try {
       runWorkletCtx(callback, [
         { params: { clientY: y, clientX: x, type }, currentTarget: { element: null } },
@@ -137,9 +158,11 @@ function registerGesture() {
     }
   };
 }
+
 function gesture(name: string, y: number, x = 100, type?: string) {
   registerGesture()(name, y, x, type);
 }
+
 function touch(selector: string, name: string, eventType: string) {
   const target = get(selector);
   const payload = { eventType, eventName: name };
@@ -147,9 +170,11 @@ function touch(selector: string, name: string, eventType: string) {
   Object.assign(event, payload);
   fireEvent(target, event);
 }
+
 function displacement() {
   return Number(/translateY\(([^p]+)px\)/.exec(get(".content").style.transform)?.[1] ?? 0);
 }
+
 function scroll(scrollTop: number, eventName = "scroll") {
   const content = get(".content");
   const payload = { eventType: "bindEvent", eventName, detail: { scrollTop } };
@@ -157,6 +182,7 @@ function scroll(scrollTop: number, eventName = "scroll") {
   Object.assign(event, payload);
   content.dispatchEvent(event);
 }
+
 function pull(y = 250) {
   gesture("onBegin", 100);
   gesture("onUpdate", 110);
@@ -189,11 +215,13 @@ describe("PullToRefresh MT", () => {
     expect(get(".content")).toHaveAttribute("enable-scroll", "true");
 
     const content = get(".content");
+
     const payload = {
       eventType: "bindEvent",
       eventName: "scroll",
       detail: { scrollTop: 12 },
     };
+
     const scroll = createEvent("bindEvent:scroll", content, payload);
     Object.assign(scroll, payload);
     content.dispatchEvent(scroll);
@@ -204,6 +232,7 @@ describe("PullToRefresh MT", () => {
       { offset: 0, index: 0, smooth: false },
       expect.any(Function),
     );
+
     native("onUpdate", 120);
     expect(displacement()).toBeGreaterThan(0);
   });
@@ -211,12 +240,14 @@ describe("PullToRefresh MT", () => {
   it("자연 높이를 측정한 Indicator는 threshold와 별개로 당김 위치를 계산한다", async () => {
     await mount();
     const indicator = get(".indicator");
+
     function layout(height: number) {
       const payload = { eventType: "bindEvent", eventName: "layoutchange", detail: { height } };
       const event = createEvent("bindEvent:layoutchange", indicator, payload);
       Object.assign(event, payload);
       indicator.dispatchEvent(event);
     }
+
     layout(88);
     pull(190);
     expect(displacement()).toBe(60);
@@ -232,10 +263,13 @@ describe("PullToRefresh MT", () => {
 
   it("end·refresh 순서를 지키고 loading 동안 88px에 머물며 실패 settle도 복귀한다", async () => {
     let reject: (error: Error) => void = () => {};
+
     const promise = new Promise<void>((_, r) => {
       reject = r;
     });
+
     const calls: string[] = [];
+
     const props = {
       onPtrPullStart: () => calls.push("start"),
       onPtrPullMove: () => calls.push("move"),
@@ -246,6 +280,7 @@ describe("PullToRefresh MT", () => {
         return promise;
       },
     };
+
     const result = await mount(props);
     pull();
     gesture("onEnd", 250);
@@ -276,23 +311,27 @@ describe("PullToRefresh MT", () => {
     pull();
     gesture("onTouchesCancel", 250);
     await flush();
+
     expect(onPtrPullEnd).toHaveBeenLastCalledWith({
       y0: 0,
       y: -1,
       displacement: 0,
       displacementRatio: 0,
     });
+
     pull();
     await flush();
     result.rerender(<Scene disabled onPtrPullEnd={onPtrPullEnd} />);
     await flush();
     expect(onPtrPullEnd).toHaveBeenCalledTimes(2);
+
     expect(onPtrPullEnd).toHaveBeenLastCalledWith({
       y0: 0,
       y: -1,
       displacement: 0,
       displacementRatio: 0,
     });
+
     gesture("onBegin", 100);
     gesture("onUpdate", 200);
     await flush();
@@ -312,12 +351,14 @@ describe("PullToRefresh MT", () => {
     result.rerender(<Scene disabled onPtrPullEnd={onPtrPullEnd} />);
     await flush();
     expect(get(".content")).toHaveAttribute("enable-scroll", "true");
+
     expect(onPtrPullEnd).toHaveBeenCalledExactlyOnceWith({
       y0: 0,
       y: -1,
       displacement: 0,
       displacementRatio: 0,
     });
+
     expect(previousEnd).not.toHaveBeenCalled();
     await frame(300);
     native("onBegin", 100);
@@ -331,15 +372,19 @@ describe("PullToRefresh MT", () => {
 
   it("처음 등록된 worklet은 최신 배율·threshold·콜백 추가와 최신 BG 클로저를 사용한다", async () => {
     const calls: string[] = [];
+
     const result = await mount({
       onPtrPullStart: () => calls.push("이전 start"),
       onPtrPullEnd: () => calls.push("이전 end"),
     });
+
     const native = registerGesture();
     let complete: () => void = () => {};
+
     const pending = new Promise<void>((resolve) => {
       complete = resolve;
     });
+
     result.rerender(
       <Scene
         threshold={40}
@@ -354,6 +399,7 @@ describe("PullToRefresh MT", () => {
         }}
       />,
     );
+
     await flush();
     native("onBegin", 100);
     native("onUpdate", 110);
@@ -364,6 +410,7 @@ describe("PullToRefresh MT", () => {
     native("onUpdate", 192);
     native("onEnd", 192);
     await flush();
+
     expect(calls).toEqual([
       "최신 start",
       "최신 move",
@@ -372,6 +419,7 @@ describe("PullToRefresh MT", () => {
       "최신 end",
       "최신 refresh",
     ]);
+
     expect(get(".state")).toHaveTextContent("loading");
     await frame(300);
     expect(displacement()).toBe(40);
@@ -398,9 +446,11 @@ describe("PullToRefresh MT", () => {
 
   it("성공 settle은 idle로 복귀하고 다음 contact를 다시 받아들인다", async () => {
     let resolve: () => void = () => {};
+
     const pending = new Promise<void>((r) => {
       resolve = r;
     });
+
     await mount({ onPtrRefresh: () => pending });
     pull();
     gesture("onEnd", 250);
@@ -425,10 +475,12 @@ describe("PullToRefresh MT", () => {
     gesture("onUpdate", 105, 100);
     expect(consume).not.toHaveBeenCalled();
     gesture("onUpdate", 108, 70);
+
     expect(consume).toHaveBeenLastCalledWith(null, expect.any(Number), {
       consume: false,
       inner: false,
     });
+
     gesture("onUpdate", 200, 70);
     expect(displacement()).toBe(0);
   });
@@ -441,7 +493,7 @@ describe("PullToRefresh MT", () => {
     gesture("onBegin", 100, 100, "touchstart");
     gesture("onUpdate", 120);
     gesture("onEnd", 120);
-    // 터치 중에 끝난 NativeGesture는 touchmove에서 다시 begin합니다.
+    // A NativeGesture that ends mid-touch begins again on touchmove.
     gesture("onBegin", 125, 100, "touchmove");
     gesture("onUpdate", 125);
     gesture("onUpdate", 160);
@@ -450,7 +502,7 @@ describe("PullToRefresh MT", () => {
     expect(onPtrPullStart).toHaveBeenCalledTimes(1);
     expect(onPtrPullEnd).toHaveBeenCalledTimes(1);
 
-    // 새 터치는 begin 종류와 관계없이 새 contact로 판정합니다.
+    // A new touch is treated as a new contact regardless of the begin kind.
     touch(".root", "touchstart", "capture-bind");
     gesture("onBegin", 200, 100, "touchmove");
     gesture("onUpdate", 230);
@@ -462,7 +514,8 @@ describe("PullToRefresh MT", () => {
     const onPtrPullStart = rs.fn();
     const onPtrPullEnd = rs.fn();
     await mount({ onPtrPullStart, onPtrPullEnd });
-    // iOS `enableMultiTouch`는 gesture arena에 touchstart를 먼저 보내고 touch 이벤트를 나중에 보냅니다.
+    // With iOS `enableMultiTouch`, touchstart reaches the gesture arena first and the touch event
+    // arrives later.
     gesture("onBegin", 100, 100, "touchstart");
     touch(".root", "touchstart", "capture-bind");
     gesture("onUpdate", 120);
@@ -493,6 +546,7 @@ describe("PullToRefresh MT", () => {
 
   it("위 이동·가로 이동·스크롤 중·보호 contact는 native 중재를 해제한다", async () => {
     await mount();
+
     for (const [y, x] of [
       [90, 100],
       [110, 200],
@@ -500,26 +554,32 @@ describe("PullToRefresh MT", () => {
       consume.mockClear();
       gesture("onBegin", 100);
       gesture("onUpdate", y, x);
+
       expect(consume).toHaveBeenLastCalledWith(null, expect.any(Number), {
         consume: false,
         inner: false,
       });
     }
+
     const content = get(".content");
+
     const scrollPayload = {
       eventType: "bindEvent",
       eventName: "scroll",
       detail: { scrollTop: 20 },
     };
+
     const scroll = createEvent("bindEvent:scroll", content, scrollPayload);
     Object.assign(scroll, scrollPayload);
     content.dispatchEvent(scroll);
     consume.mockClear();
     pull();
+
     expect(consume).toHaveBeenLastCalledWith(null, expect.any(Number), {
       consume: false,
       inner: false,
     });
+
     scrollPayload.detail.scrollTop = 0;
     const top = createEvent("bindEvent:scroll", content, scrollPayload);
     Object.assign(top, scrollPayload);
@@ -528,10 +588,12 @@ describe("PullToRefresh MT", () => {
     touch(".protected", "touchstart", "bindEvent");
     consume.mockClear();
     pull();
+
     expect(consume).toHaveBeenLastCalledWith(null, expect.any(Number), {
       consume: false,
       inner: false,
     });
+
     expect(displacement()).toBe(0);
   });
 });
@@ -562,22 +624,26 @@ describe("PullToRefresh ListContent", () => {
         },
       },
     });
+
     const native = registerGesture();
     native("onBegin", 100);
     native("onUpdate", 110);
     scroll(12);
+
     expect(invokeUiMethod).toHaveBeenCalledWith(
       expect.anything(),
       "scrollToPosition",
       { position: 0, alignTo: "top", offset: 0, smooth: false },
       expect.any(Function),
     );
+
     expect(invokeUiMethod).not.toHaveBeenCalledWith(
       expect.anything(),
       "scrollTo",
       expect.anything(),
       expect.any(Function),
     );
+
     expect((globalThis as { userScrollTop?: number }).userScrollTop).toBe(12);
     native("onUpdate", 120);
     expect(displacement()).toBeGreaterThan(0);
@@ -585,9 +651,11 @@ describe("PullToRefresh ListContent", () => {
 
   it("상태가 바뀌어 다시 렌더해도 당김 변위를 유지하고 loading 뒤 복귀한다", async () => {
     let resolve: () => void = () => {};
+
     const pending = new Promise<void>((r) => {
       resolve = r;
     });
+
     await mount({ listContentProps: {}, onPtrRefresh: () => pending });
     pull(150);
     await flush();
@@ -611,10 +679,12 @@ describe("PullToRefresh ListContent", () => {
     scroll(20);
     consume.mockClear();
     pull();
+
     expect(consume).toHaveBeenLastCalledWith(null, expect.any(Number), {
       consume: false,
       inner: false,
     });
+
     expect(displacement()).toBe(0);
   });
 
@@ -627,15 +697,18 @@ describe("PullToRefresh ListContent", () => {
   });
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshots render and commit counts. Renders on two threads like a device, and mount is measured
+// through hydration.
 describe("PullToRefresh render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
   async function mountScene(props: SceneProps = {}) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(<Scene {...props} />, threads);
     }, "mount");
+
     return view;
   }
 
@@ -657,36 +730,44 @@ describe("PullToRefresh render scenarios", () => {
     expect(displacement()).toBe(30);
     await expectRenderSnapshot(() => gesture("onUpdate", 170), "pull move");
     expect(displacement()).toBe(45);
+
     await expectRenderSnapshot(async () => {
       gesture("onEnd", 170);
       await flush();
       await frame(300);
     }, "release without refresh");
+
     expect(get(".state")).toHaveTextContent("idle");
     expect(displacement()).toBe(0);
   });
 
   it("pull to ready, refresh, and settle", async () => {
     let resolve: () => void = () => {};
+
     const pending = new Promise<void>((r) => {
       resolve = r;
     });
+
     const onPtrRefresh = () => pending;
     await mountScene({ onPtrRefresh });
     await expectRenderSnapshot(() => pull(250), "pull to ready");
     expect(get(".state")).toHaveTextContent("ready");
+
     await expectRenderSnapshot(async () => {
       gesture("onEnd", 250);
       await flush();
       await frame(300);
     }, "release to loading");
+
     expect(get(".state")).toHaveTextContent("loading");
     expect(displacement()).toBe(88);
+
     await expectRenderSnapshot(async () => {
       resolve();
       await flush();
       await frame(300);
     }, "settle refresh");
+
     expect(get(".state")).toHaveTextContent("idle");
     expect(displacement()).toBe(0);
   });
@@ -702,10 +783,12 @@ describe("PullToRefresh render scenarios", () => {
   it("ListContent", async () => {
     const listContentProps = {};
     const view = await mountScene({ listContentProps });
+
     await expectRenderSnapshot(
       () => view.rerender(<Scene listContentProps={listContentProps} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => pull(150), "pull start");
     expect(get(".state")).toHaveTextContent("pulling");
     expect(displacement()).toBe(30);

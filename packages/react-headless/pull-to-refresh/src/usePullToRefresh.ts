@@ -1,6 +1,16 @@
 import { useCallbackRef } from "@radix-ui/react-use-callback-ref";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  createPullSession,
+  pullIndicatorValue,
+  pullToRefreshPrimitive,
+  stepPull,
+  type PullConfig,
+  type PullInput,
+  type PullToRefreshSlotState,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import {
   getClientY,
   isLeftPress,
@@ -11,6 +21,18 @@ import {
 } from "./normalize-event";
 import { Store } from "./store";
 import { findScroller, isPullPrevented } from "./dom";
+
+const stateAttrs = (state: PullToRefreshSlotState) => ({
+  "data-ptr-state": state.phase,
+  "data-ptr-dragging": dataAttr(state.dragging),
+});
+
+const pullToRefreshParts = /*#__PURE__*/ (() =>
+  createReactParts(pullToRefreshPrimitive, {
+    root: { attrs: stateAttrs },
+    indicator: { attrs: stateAttrs },
+    content: { attrs: stateAttrs },
+  }))();
 
 interface UsePullToRefreshStateProps {
   /**
@@ -80,39 +102,17 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const displacementMultiplier = props.displacementMultiplier ?? 0.75;
   const disabled = props.disabled ?? false;
 
+  const [session] = useState(createPullSession);
   // We use useSyncExternalStore to only re-render indicator area on drag
-  const [contextStore] = useState(
-    new Store<PullToRefreshContext>({
-      y0: 0,
-      y: -1,
-      displacement: 0,
-      displacementRatio: 0,
-    }),
-  );
+  const [contextStore] = useState(() => new Store<PullToRefreshContext>(session.context));
+  const renderedRef = useRef<PullToRefreshContext>(session.context);
 
-  const [state, setState] = useState<PullToRefreshState>("idle");
+  const root = pullToRefreshParts.useRoot({});
+  const { api } = root;
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  /**
-   * Where the finger currently in contact landed, and the element its scrolling
-   * belongs to. Null between gestures: every contact writes it and every release
-   * clears it — including while `disabled`, where the rest of the handlers bail
-   * out — so a pull can only ever start from a point this same gesture reported.
-   */
-  const originRef = useRef<{ y: number; scroller: Element } | null>(null);
-
-  const setContext = useCallback(
-    ({ y0, y, displacement }: Omit<PullToRefreshContext, "displacementRatio">) => {
-      contextStore.setState({
-        y0,
-        y,
-        displacement,
-        displacementRatio: Math.min(displacement / threshold, 1),
-      });
-      rootRef.current?.style.setProperty("--ptr-displacement", `${displacement}px`);
-    },
-    [contextStore, threshold],
-  );
+  /** The element that absorbs vertical scrolling for the current contact. */
+  const scrollerRef = useRef<Element | null>(null);
 
   const onPtrPullStart = useCallbackRef(props.onPtrPullStart);
   const onPtrPullMove = useCallbackRef(props.onPtrPullMove);
@@ -121,152 +121,102 @@ function usePullToRefreshState(props: UsePullToRefreshStateProps) {
   const onPtrRefresh = useCallbackRef(props.onPtrRefresh);
   const isPtrRefreshProvided = !!props.onPtrRefresh;
 
-  /**
-   * Ends a pull without refreshing. The context is reset before `onPtrPullEnd`
-   * so that a cancelled pull never reports a stale or negative displacement.
-   */
-  const abortPull = useCallback(() => {
-    setState("idle");
-    setContext({ y0: 0, y: -1, displacement: 0 });
-    onPtrPullEnd?.(contextStore.getState());
-  }, [contextStore, setContext, onPtrPullEnd]);
+  const config = useMemo<PullConfig>(
+    () => ({
+      threshold,
+      displacementMultiplier,
+      indicatorSize: 0,
+      disabled,
+      hasRefresh: isPtrRefreshProvided,
+    }),
+    [threshold, displacementMultiplier, disabled, isPtrRefreshProvided],
+  );
 
-  const startEvent = useCallback((origin: { y: number; scroller: Element }) => {
-    originRef.current = origin;
-  }, []);
+  const renderContext = (context: PullToRefreshContext) => {
+    if (renderedRef.current === context) return;
+    renderedRef.current = context;
+    contextStore.setState(context);
+    rootRef.current?.style.setProperty("--ptr-displacement", `${context.displacement}px`);
+  };
 
-  const moveEvent = useCallback(
-    ({ y }: { y: number }) => {
-      if (disabled) return;
-
-      const origin = originRef.current;
-
-      if (state === "idle") {
-        if (!origin) return;
-        if (origin.scroller.scrollTop > 0) return;
-        if (y <= origin.y) return;
-
-        setContext({ y0: y, y, displacement: 0 });
-        onPtrPullStart?.(contextStore.getState());
-        setState("pulling");
-        return;
-      }
-
-      if (state === "pulling" || state === "ready") {
-        const { y0 } = contextStore.getState();
-        const displacement = (y - y0) * displacementMultiplier;
-
-        if (displacement <= 0) {
-          // Let the pull origin follow the finger while it sits at or above where
-          // the pull began. A negative displacement would slide the content up and
-          // animate back on release, and pinning the origin instead of tracking it
-          // would make the user retrace the whole overshoot before the indicator
-          // moved again.
-          setContext({ y0: y, y, displacement: 0 });
-          onPtrPullMove?.(contextStore.getState());
-          setState("pulling");
-          return;
-        }
-
-        setContext({ y0, y, displacement });
-        onPtrPullMove?.(contextStore.getState());
-
-        if (displacement > threshold) {
-          setState("ready");
-          onPtrReady?.();
-        } else {
-          setState("pulling");
+  // Callbacks see the context they report already rendered, except a release that
+  // reports its final coordinates before the reset renders. `config` is passed in so
+  // events read the committed props rather than `useCallbackRef`'s effect-updated copy.
+  const step: (config: PullConfig, input: PullInput) => void = useCallbackRef(
+    (config: PullConfig, input: PullInput) => {
+      for (const effect of stepPull(session, config, input)) {
+        switch (effect.type) {
+          case "start":
+            renderContext(effect.context);
+            onPtrPullStart(contextStore.getState());
+            break;
+          case "move":
+            renderContext(effect.context);
+            onPtrPullMove(contextStore.getState());
+            break;
+          case "end":
+            renderContext(effect.context);
+            onPtrPullEnd(contextStore.getState());
+            break;
+          case "ready":
+            onPtrReady();
+            break;
+          case "state":
+            api.syncPhase(effect.state);
+            break;
+          case "render":
+            renderContext(session.context);
+            break;
+          case "refresh": {
+            // Settle on rejection too. `end` and `cancel` both no-op while loading, so
+            // an unhandled rejection would leave the state stuck at `loading` forever.
+            const settle = () => step(config, { type: "settle" });
+            onPtrRefresh().then(settle, settle);
+            break;
+          }
         }
       }
     },
-    [
-      state,
-      contextStore,
-      displacementMultiplier,
-      threshold,
-      disabled,
-      setContext,
-      onPtrPullStart,
-      onPtrPullMove,
-      onPtrReady,
-    ],
   );
 
-  const endEvent = useCallback(() => {
-    // Ahead of every guard below: the origin must not outlive the contact that
-    // reported it, or the next gesture could measure its first move against it.
-    originRef.current = null;
+  const startEvent = useCallback(
+    (origin: { y: number; scroller: Element }) => {
+      scrollerRef.current = origin.scroller;
+      step(config, { type: "begin", x: 0, y: origin.y, touchmove: false });
+    },
+    [config, step],
+  );
 
-    if (disabled) return;
-    // While loading, props.onPtrRefresh owns the state and the context.
-    if (state === "loading") return;
+  const moveEvent = useCallback(
+    ({ y }: { y: number }) => {
+      const scroller = scrollerRef.current;
 
-    if (state === "pulling" || state === "ready") {
-      onPtrPullEnd?.(contextStore.getState());
-    }
-    if (state === "ready" && isPtrRefreshProvided) {
-      setState("loading");
-      setContext({ y0: 0, y: -1, displacement: threshold });
-      // Settle on rejection too. `end` and `cancel` both no-op while loading, so
-      // an unhandled rejection would leave the state stuck at `loading` forever.
-      const settle = () => {
-        setState("idle");
-        setContext({ y0: 0, y: -1, displacement: 0 });
-      };
-      onPtrRefresh().then(settle, settle);
-      return;
-    }
-    if (state === "ready" || state === "pulling") {
-      setState("idle");
-      setContext({ y0: 0, y: -1, displacement: 0 });
-    }
-  }, [
-    state,
-    contextStore,
-    threshold,
-    disabled,
-    isPtrRefreshProvided,
-    setContext,
-    onPtrPullEnd,
-    onPtrRefresh,
-  ]);
+      if (session.state === "idle" && session.origin !== null && scroller) {
+        step(config, { type: "scroll", scrollTop: scroller.scrollTop });
+      }
 
-  const cancelEvent = useCallback(() => {
-    originRef.current = null;
+      step(config, { type: "drag", y });
+    },
+    [config, session, step],
+  );
 
-    if (disabled) return;
-    if (state === "loading") return;
+  const endEvent = useCallback(() => step(config, { type: "end" }), [config, step]);
 
-    if (state === "pulling" || state === "ready") {
-      abortPull();
-    }
-  }, [state, disabled, abortPull]);
-
-  const disableEvent = useCallback(() => {
-    if (!disabled) return;
-
-    // If loading, we let props.onPtrRefresh handle the state change.
-    if (state === "pulling" || state === "ready") {
-      abortPull();
-    }
-  }, [disabled, state, abortPull]);
+  const cancelEvent = useCallback(() => step(config, { type: "cancel" }), [config, step]);
 
   const events = {
     start: startEvent,
     move: moveEvent,
     end: endEvent,
     cancel: cancelEvent,
-    disable: disableEvent,
   };
 
   useEffect(() => {
-    if (disabled) {
-      events.disable();
-    }
-  }, [disabled, events.disable]);
+    if (disabled) cancelEvent();
+  }, [disabled, cancelEvent]);
 
   return {
-    state,
+    root,
     threshold,
     refs: { root: rootRef },
     events,
@@ -285,13 +235,12 @@ export interface PullToRefreshIndicatorRenderProps {
 export type UsePullToRefreshReturn = ReturnType<typeof usePullToRefresh>;
 
 export function usePullToRefresh(props: UsePullToRefreshProps) {
-  const { state, threshold, refs, events, contextStore } = usePullToRefreshState(props);
-
-  const isDragging = state === "pulling" || state === "ready";
-  const stateProps = elementProps({
-    "data-ptr-state": state,
-    "data-ptr-dragging": dataAttr(isDragging),
-  });
+  const { root, threshold, refs, events, contextStore } = usePullToRefreshState(props);
+  const rootPart = pullToRefreshParts.getPart("root", root);
+  const indicatorPart = pullToRefreshParts.getPart("indicator", root);
+  const contentPart = pullToRefreshParts.getPart("content", root);
+  const state: PullToRefreshState = rootPart.state.phase;
+  const stateProps = rootPart.props as ReturnType<typeof elementProps>;
 
   return {
     state,
@@ -330,7 +279,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
       },
     }),
     indicatorProps: elementProps({
-      ...stateProps,
+      ...indicatorPart.props,
       style: {
         pointerEvents: "none",
         touchAction: "none",
@@ -349,20 +298,23 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
         () => contextStore.getState(),
         () => contextStore.getState(),
       );
+
       return {
         minValue: 0,
         maxValue: 100,
-        value: state === "loading" ? undefined : ctx.displacementRatio * 100,
+        value: pullIndicatorValue(state, ctx.displacementRatio),
         style: {
           opacity: ctx.displacementRatio,
         },
       };
     },
     contentProps: elementProps({
-      ...stateProps,
+      ...contentPart.props,
       style: {
         transform: state === "idle" ? undefined : "translateY(var(--ptr-displacement, 0))",
-        transition: isDragging ? "none" : "transform var(--ptr-transition-duration, 0.3s)",
+        transition: contentPart.state.dragging
+          ? "none"
+          : "transform var(--ptr-transition-duration, 0.3s)",
       },
     }),
   };

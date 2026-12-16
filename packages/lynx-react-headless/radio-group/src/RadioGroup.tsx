@@ -1,6 +1,7 @@
 import * as React from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import { useRadioGroup, type UseRadioGroupProps } from "./useRadioGroup.js";
+import { useRadioGroupRoot } from "./radioGroupParts.js";
+import type { UseRadioGroupProps } from "./useRadioGroup.js";
 import { RadioGroupProvider, useRadioGroupItemDependencies } from "./useRadioGroupContext.js";
 import { useRadioGroupItem, type UseRadioGroupItemProps } from "./useRadioGroupItem.js";
 import { RadioGroupItemProvider, useRadioGroupItemContext } from "./useRadioGroupItemContext.js";
@@ -28,16 +29,20 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
-  const api = useRadioGroup({
-    value,
-    defaultValue,
-    onValueChange,
-    disabled,
-    invalid,
-    "accessibility-element": accessibilityElement,
-    "accessibility-role-description": accessibilityRoleDescription,
-    "accessibility-traits": accessibilityTraits,
-  });
+
+  const api = useRadioGroupRoot(
+    {
+      value,
+      defaultValue,
+      onValueChange,
+      disabled,
+      invalid,
+      "accessibility-element": accessibilityElement,
+      "accessibility-role-description": accessibilityRoleDescription,
+      "accessibility-traits": accessibilityTraits,
+    },
+    false,
+  );
 
   return (
     <RadioGroupProvider value={api}>
@@ -47,6 +52,7 @@ export const RadioGroupRoot = React.forwardRef<unknown, RadioGroupRootProps>((pr
     </RadioGroupProvider>
   );
 });
+
 RadioGroupRoot.displayName = "RadioGroupRoot";
 
 export interface RadioGroupLabelProps extends TextProps {}
@@ -65,6 +71,7 @@ export const RadioGroupLabel = React.forwardRef<unknown, RadioGroupLabelProps>((
     </text>
   );
 });
+
 RadioGroupLabel.displayName = "RadioGroupLabel";
 
 export interface RadioGroupDescriptionProps extends TextProps {}
@@ -84,6 +91,7 @@ export const RadioGroupDescription = React.forwardRef<unknown, RadioGroupDescrip
     );
   },
 );
+
 RadioGroupDescription.displayName = "RadioGroupDescription";
 
 export interface RadioGroupErrorMessageProps extends TextProps {}
@@ -104,6 +112,7 @@ export const RadioGroupErrorMessage = React.forwardRef<unknown, RadioGroupErrorM
     );
   },
 );
+
 RadioGroupErrorMessage.displayName = "RadioGroupErrorMessage";
 
 export interface RadioGroupItemProps
@@ -124,27 +133,33 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
     bindtouchcancel,
     "main-thread:bindtap": mainThreadBindtap,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
+    "main-thread:bindtouchmove": mainThreadBindtouchmove,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
     ...nativeProps
   } = props;
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
+    "main-thread:bindtouchmove": mainThreadBindtouchmove,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
+    mainThreadOnPressedChange,
     "accessibility-element": accessibilityElement,
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   });
+
   const {
     bindtouchstart: pressStart,
     bindtouchend: pressEnd,
@@ -176,6 +191,7 @@ export const RadioGroupItem = React.forwardRef<unknown, RadioGroupItemProps>((pr
     </RadioGroupItemProvider>
   );
 });
+
 RadioGroupItem.displayName = "RadioGroupItem";
 
 export interface RadioGroupItemControlProps extends ViewProps {}
@@ -196,4 +212,5 @@ export const RadioGroupItemControl = React.forwardRef<unknown, RadioGroupItemCon
     );
   },
 );
+
 RadioGroupItemControl.displayName = "RadioGroupItemControl";

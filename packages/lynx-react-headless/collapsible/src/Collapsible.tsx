@@ -26,6 +26,7 @@ export const CollapsibleRoot = React.forwardRef<unknown, CollapsibleRootProps>((
     </CollapsibleProvider>
   );
 });
+
 CollapsibleRoot.displayName = "CollapsibleRoot";
 
 export interface CollapsibleTriggerProps
@@ -54,6 +55,7 @@ export const CollapsibleTrigger = React.forwardRef<unknown, CollapsibleTriggerPr
       "accessibility-value": accessibilityValue,
       ...nativeProps
     } = props;
+
     const { triggerProps } = useCollapsibleTrigger({
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
@@ -91,6 +93,7 @@ export const CollapsibleTrigger = React.forwardRef<unknown, CollapsibleTriggerPr
     );
   },
 );
+
 CollapsibleTrigger.displayName = "CollapsibleTrigger";
 
 export interface CollapsibleContentProps extends ViewProps {}
@@ -107,6 +110,7 @@ export const CollapsibleContent = React.forwardRef<unknown, CollapsibleContentPr
       "accessibility-elements-hidden": accessibilityElementsHidden,
       ...nativeProps
     } = props;
+
     const { contentProps, contentInnerProps } = useCollapsibleContent({
       style,
       "accessibility-elements-hidden": accessibilityElementsHidden,
@@ -121,4 +125,5 @@ export const CollapsibleContent = React.forwardRef<unknown, CollapsibleContentPr
     );
   },
 );
+
 CollapsibleContent.displayName = "CollapsibleContent";

@@ -25,10 +25,12 @@ import {
 import { SwitchProvider, useSwitch, type UseSwitchProps } from "@seed-design/lynx-react-switch";
 
 import { ScaleFeedbackContentContext } from "../../contexts";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
+import type { ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
+import { useMainThreadPress } from "@seed-design/lynx-react-use-press-tap";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
-import { usePressTap } from "../../hooks/usePressTap";
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
 import { createSlotRecipeContext } from "../../utils/create-slot-recipe-context";
 import {
@@ -65,6 +67,7 @@ export const ListRoot = React.forwardRef<unknown, ListRootProps>((props, ref) =>
     </view>
   );
 });
+
 ListRoot.displayName = "ListRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -89,17 +92,22 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
     "accessibility-label": accessibilityLabel,
     ...restProps
   } = props;
+
   const [variantProps, nativeProps] = listItem.splitVariantProps(restProps);
+
   const classes = listItem({
     ...variantProps,
     disabled,
     pressed,
     interactive: !!scaleFeedbackTargetProps,
   });
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
+
   const label =
     accessibilityLabel ??
     (accessibilityElement ? getAccessibleText(getListTitle(children) ?? children) : undefined);
+
   if (
     process.env.NODE_ENV !== "production" &&
     !insideAccessibilityElement &&
@@ -110,6 +118,7 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
       `${accessibilityComponentName}: \`accessibility-label\` is required when children have no text.`,
     );
   }
+
   const content = (
     <ScaleFeedbackContentContext.Provider value={!!scaleFeedbackTargetProps}>
       {children}
@@ -155,6 +164,7 @@ const ListItemSurface = React.forwardRef<unknown, ListItemSurfaceProps>((props, 
     </ClassNamesProvider>
   );
 });
+
 ListItemSurface.displayName = "ListItemSurface";
 
 export interface ListItemProps extends PublicListItemVariantProps, LynxHostProps<"view"> {
@@ -164,57 +174,78 @@ export interface ListItemProps extends PublicListItemVariantProps, LynxHostProps
 export const ListItem = React.forwardRef<unknown, ListItemProps>((props, ref) => {
   return <ListItemSurface ref={ref} {...props} />;
 });
+
 ListItem.displayName = "ListItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface ListButtonItemProps extends PublicListItemVariantProps, LynxHostProps<"view"> {
   disabled?: boolean;
+  /**
+   * 행을 500ms 동안 누르고 있으면 한 번 실행합니다. 메뉴를 여는 데 쓸 수 있습니다. 손을 뗄 때까지 행은 눌린
+   * 상태를 유지하고, 손을 뗀 뒤의 tap은 `bindtap`을 실행하지 않습니다. 먼저 스크롤하면 실행하지 않습니다.
+   */
+  onLongPress?: () => void;
 }
 
 export const ListButtonItem = React.forwardRef<unknown, ListButtonItemProps>((props, ref) => {
   const {
     disabled = false,
+    onLongPress,
     bindtap,
     "main-thread:bindtap": mainThreadOnTap,
+    "main-thread:bindtouchstart": mainThreadOnTouchStart,
+    "main-thread:bindtouchmove": mainThreadOnTouchMove,
+    "main-thread:bindtouchend": mainThreadOnTouchEnd,
+    "main-thread:bindtouchcancel": mainThreadOnTouchCancel,
     "accessibility-element": accessibilityElement = true,
     "accessibility-role-description": accessibilityRoleDescription = "button",
     "accessibility-traits": accessibilityTraits,
     ...restProps
   } = props;
-  const { pressed, bindtouchstart, bindtouchend, bindtouchcancel, ...pressHandlers } = usePressTap({
+
+  const [pressed, setPressed] = React.useState(false);
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
     disabled,
+  });
+
+  const pressProps = useMainThreadPress({
+    disabled,
+    onPressedChange: setPressed,
+    mainThreadOnPressedChange,
+    onLongPress,
     onTap: bindtap,
     mainThreadOnTap,
-  });
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+    mainThreadOnTouchStart,
+    mainThreadOnTouchMove,
+    mainThreadOnTouchEnd,
+    mainThreadOnTouchCancel,
   });
 
   return (
     <ListItemSurface
       ref={ref}
       disabled={disabled}
-      pressed={pressed}
+      pressed={pressed && !disabled}
       accessibility-element={accessibilityElement}
       accessibility-role-description={accessibilityRoleDescription}
       accessibility-traits={accessibilityTraits ?? (disabled ? "disabled" : "button")}
       accessibilityComponentName="ListButtonItem"
       scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-      {...mergeProps(scaleFeedbackTriggerProps, pressHandlers, restProps)}
+      {...mergeProps(pressProps, restProps)}
     />
   );
 });
+
 ListButtonItem.displayName = "ListButtonItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-// Checkbox·Radio·Switch 행은 각 control의 Headless hook 결과를 행 root 하나에 연결하고 Provider로
-// 내려준다. 행 자체가 control이므로 접근성 요소도 하나이며 값은 control 계약을 따른다.
-// suffix의 Checkbox.Control 등은 이 Provider에서 상태를 읽는다.
+// Checkbox, Radio, and Switch rows attach each control's headless hook result to a single row root
+// and pass it down through a Provider. The row itself is the control, so there is one accessibility
+// element and its value follows the control contract.
+// Suffix parts such as Checkbox.Control read state from this Provider.
 
 export interface ListCheckboxItemProps
   extends
@@ -236,6 +267,11 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useCheckbox({
     checked,
     defaultChecked,
@@ -244,14 +280,7 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
-  });
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+    mainThreadOnPressedChange,
   });
 
   return (
@@ -262,11 +291,12 @@ export const ListCheckboxItem = React.forwardRef<unknown, ListCheckboxItemProps>
         pressed={api.pressed}
         accessibilityComponentName="ListCheckboxItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, rootProps, restProps)}
+        {...mergeProps(api.rootProps, restProps)}
       />
     </CheckboxProvider>
   );
 });
+
 ListCheckboxItem.displayName = "ListCheckboxItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -285,19 +315,17 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
+  const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+    disabled,
+  });
+
   const api = useRadioGroupItem({
     value,
     disabled,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
-  });
-  // Press state follows the Scale Feedback touch handlers, as in RadioGroupItem.
-  const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: api.disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
+    mainThreadOnPressedChange,
   });
 
   return (
@@ -308,11 +336,12 @@ export const ListRadioItem = React.forwardRef<unknown, ListRadioItemProps>((prop
         pressed={api.pressed}
         accessibilityComponentName="ListRadioItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, itemProps, restProps)}
+        {...mergeProps(api.itemProps, restProps)}
       />
     </RadioGroupItemProvider>
   );
 });
+
 ListRadioItem.displayName = "ListRadioItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -333,6 +362,7 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     "main-thread:bindtap": mainThreadBindtap,
     ...restProps
   } = props;
+
   const api = useSwitch({
     checked,
     defaultChecked,
@@ -341,28 +371,26 @@ export const ListSwitchItem = React.forwardRef<unknown, ListSwitchItemProps>((pr
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
-  // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
+
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const { bindtouchstart, bindtouchend, bindtouchcancel, ...rootProps } = api.rootProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled,
-    onTouchStart: bindtouchstart,
-    onTouchEnd: bindtouchend,
-    onTouchCancel: bindtouchcancel,
-  });
+
+  const { pressed, pressTriggerProps, scaleFeedbackTargetProps } = usePressFeedback({ disabled });
 
   return (
     <SwitchProvider value={api}>
       <ListItemSurface
         ref={ref}
         disabled={disabled}
-        pressed={api.pressed}
+        pressed={pressed}
         accessibilityComponentName="ListSwitchItem"
         scaleFeedbackTargetProps={scaleFeedbackTargetProps}
-        {...mergeProps(scaleFeedbackTriggerProps, rootProps, restProps)}
+        {...mergeProps(pressTriggerProps, rootProps, restProps)}
       />
     </SwitchProvider>
   );
 });
+
 ListSwitchItem.displayName = "ListSwitchItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -384,6 +412,7 @@ export const ListContent = React.forwardRef<unknown, ListContentProps>((props, r
     </view>
   );
 });
+
 ListContent.displayName = "ListContent";
 
 export interface ListPrefixProps extends LynxHostProps<"view"> {}
@@ -403,6 +432,7 @@ export const ListPrefix = React.forwardRef<unknown, ListPrefixProps>((props, ref
     </view>
   );
 });
+
 ListPrefix.displayName = "ListPrefix";
 
 export interface ListSuffixProps extends LynxHostProps<"view"> {}
@@ -422,6 +452,7 @@ export const ListSuffix = React.forwardRef<unknown, ListSuffixProps>((props, ref
     </view>
   );
 });
+
 ListSuffix.displayName = "ListSuffix";
 
 export interface ListTitleProps extends LynxHostProps<"text"> {}
@@ -442,6 +473,7 @@ export const ListTitle = React.forwardRef<unknown, ListTitleProps>((props, ref) 
     </text>
   );
 });
+
 ListTitle.displayName = "ListTitle";
 
 export interface ListDetailProps extends LynxHostProps<"text"> {}
@@ -462,6 +494,7 @@ export const ListDetail = React.forwardRef<unknown, ListDetailProps>((props, ref
     </text>
   );
 });
+
 ListDetail.displayName = "ListDetail";
 
 function getListTitle(node: React.ReactNode): React.ReactNode {
@@ -470,8 +503,10 @@ function getListTitle(node: React.ReactNode): React.ReactNode {
       const title = getListTitle(child);
       if (title !== undefined) return title;
     }
+
     return undefined;
   }
+
   if (!React.isValidElement<{ children?: React.ReactNode }>(node)) return undefined;
   if (node.type === ListTitle) return node;
   return getListTitle(node.props.children);
@@ -496,4 +531,5 @@ export const ListHeader = React.forwardRef<unknown, ListHeaderProps>((props, ref
     </text>
   );
 });
+
 ListHeader.displayName = "ListHeader";

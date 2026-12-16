@@ -49,7 +49,7 @@ export const AttachmentInputTriggerIcon = React.forwardRef<
     props as React.HTMLAttributes<HTMLElement>,
   );
 
-  // 이거 Icon으로 교체. classNames가 불필요해질 수 있음 (onlyIcon으로 대체)
+  // TODO: Replace with Icon; classNames may become unnecessary (use onlyIcon instead).
 
   if (acceptType === "image" && image) {
     return <InternalIcon svg={image} ref={ref} {...mergedProps} />;

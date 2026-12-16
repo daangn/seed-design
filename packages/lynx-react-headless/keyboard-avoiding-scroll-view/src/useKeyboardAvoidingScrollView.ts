@@ -68,28 +68,50 @@ export interface UseKeyboardAvoidingScrollViewProps {
   scrollBehavior?: KeyboardAvoidingScrollBehavior;
 }
 
-/** Root가 Content·Footer에 내려주는 회피 엔진과 노드입니다. */
+/**
+ * Avoidance engine and nodes that Root passes down to Content·Footer.
+ * @internal
+ */
 export interface KeyboardAvoidingScrollViewRootContextValue {
   engine: KeyboardAvoidingEngine<NodesRef>;
   scrollRef: NodeRefObject;
   spacerRef: NodeRefObject;
-  /** Footer를 위로 옮길 거리(px)입니다. 키보드가 Root 아래쪽을 가린 높이와 같습니다. */
+  /**
+   * Distance (px) to move the Footer up. Equals the height of the Root bottom covered by the
+   * keyboard.
+   */
   footerOffset: number;
-  /** Footer의 첫 위치가 정해졌는지입니다. 그전에는 잘못된 위치가 보이지 않도록 Footer를 숨깁니다. */
+  /**
+   * Whether the Footer's first position is settled. Until then, the Footer is hidden so a wrong
+   * position is not shown.
+   */
   footerPlaced: boolean;
-  /** Footer가 자리 잡고 입력이 focus된 다음 업데이트부터 `true`입니다. 그전에는 이동을 애니메이션하지 않습니다. */
+  /**
+   * `true` from the update after the Footer settles and an input is focused. Until then, movement
+   * is not animated.
+   */
   footerTransitionEnabled: boolean;
-  /** Footer 안의 입력이 등록할 때 쓰는 Provider 값입니다. 이 입력은 Content를 스크롤하지 않습니다. */
+  /**
+   * Provider value used by inputs inside the Footer to register. These inputs do not scroll
+   * Content.
+   */
   footerContext: UseKeyboardAvoidingScrollViewContext;
-  /** Footer가 mount될 때 호출하고, 반환한 함수를 unmount될 때 호출합니다. */
+  /** Called when the Footer mounts; the returned function is called when it unmounts. */
   registerFooter(): () => void;
 }
 
+/** @internal */
 export interface UseKeyboardAvoidingScrollViewReturn {
-  /** Content 안의 입력이 등록할 때 쓰는 Provider 값입니다. 엔진이 살아 있는 동안 같은 객체입니다. */
+  /**
+   * Provider value used by inputs inside Content to register. Same object for the engine's
+   * lifetime.
+   */
   context: UseKeyboardAvoidingScrollViewContext;
   rootContext: KeyboardAvoidingScrollViewRootContextValue;
-  /** Root `<view>`의 기본 props입니다. style은 사용자 값이 우선하며 layout handler와 ref는 합성됩니다. */
+  /**
+   * Default props of the Root `<view>`. User style takes precedence, and the layout handler and ref
+   * are composed.
+   */
   rootProps: {
     ref: Ref<NodesRef>;
     style: NonNullable<ViewProps["style"]>;
@@ -156,24 +178,31 @@ function createRegistrationContext(
 const KeyboardAvoidingScrollViewRootContext =
   createContext<KeyboardAvoidingScrollViewRootContextValue | null>(null);
 
+/** @internal */
 export const KeyboardAvoidingScrollViewRootProvider: Provider<KeyboardAvoidingScrollViewRootContextValue | null> =
   KeyboardAvoidingScrollViewRootContext.Provider;
 
+/** @internal */
 export function useKeyboardAvoidingScrollViewRootContext(
   part: string,
 ): KeyboardAvoidingScrollViewRootContextValue {
   const context = useContext(KeyboardAvoidingScrollViewRootContext);
+
   if (!context) {
     throw new Error(`${part} must be used within a KeyboardAvoidingScrollViewRoot`);
   }
+
   return context;
 }
 
 /**
  * @platform Lynx
  *
- * keyboard 구독, 입력 등록, 측정, 스크롤 예약, 사용자 스크롤 중 자동 이동 중단, Footer 위치를 소유합니다.
- * Content의 `<scroll-view>`는 spacer와 스크롤 위치로, Footer는 키보드가 Root를 가린 높이만큼 위로 이동해 회피합니다.
+ * Owns keyboard subscription, input registration, measurement, scroll scheduling, pausing auto
+ * movement during user scroll, and Footer position. The Content `<scroll-view>` avoids the keyboard
+ * with a spacer and scroll position, and the Footer moves up by the height of Root covered by the
+ * keyboard.
+ * @internal
  */
 export function useKeyboardAvoidingScrollView(
   props: UseKeyboardAvoidingScrollViewProps = {},
@@ -185,6 +214,7 @@ export function useKeyboardAvoidingScrollView(
     keyboardGap = 24,
     scrollBehavior = "smooth",
   } = props;
+
   const rootRef = useRef<NodesRef | null>(null);
   const scrollRef = useRef<NodesRef | null>(null);
   const spacerRef = useRef<NodesRef | null>(null);
@@ -212,7 +242,9 @@ export function useKeyboardAvoidingScrollView(
         setFooterOffset,
         onEvaluated: () => {
           "background only";
-          // Android의 초기 상태(내비게이션 바 높이)가 오기 전에 놓은 위치는 첫 위치로 보지 않는다.
+
+          // A position placed before Android's initial state (navigation bar height) arrives is not
+          // treated as the first position.
           if (footerCountRef.current > 0 && lynxKeyboardEventSource.getInitialStateDelay() === 0) {
             setFooterPlaced(true);
           }
@@ -225,14 +257,17 @@ export function useKeyboardAvoidingScrollView(
   );
 
   const ref = useComposedNodeRef(rootRef, forwardedRef);
+
   const markInputFocused = useCallback(() => {
     "background only";
     setInputFocused(true);
   }, []);
+
   const context = useMemo(
     () => createRegistrationContext(engine, "content", markInputFocused),
     [engine, markInputFocused],
   );
+
   const footerContext = useMemo(
     () => createRegistrationContext(engine, "footer", markInputFocused),
     [engine, markInputFocused],
@@ -243,8 +278,11 @@ export function useKeyboardAvoidingScrollView(
       "background only";
       engine.keyboardChanged(state);
     });
-    // 초기 상태가 오지 않는 화면도 대기 시간이 지나면 다시 평가해 Footer를 보이게 한다.
+
+    // Even on screens where no initial state arrives, re-evaluate after the wait time so the Footer
+    // becomes visible.
     const initialStateDelay = lynxKeyboardEventSource.getInitialStateDelay();
+
     const cancelInitialStateWait =
       initialStateDelay > 0
         ? lynxKeyboardAvoidingScheduler.scheduleTimer(() => {
@@ -266,9 +304,10 @@ export function useKeyboardAvoidingScrollView(
     engine.viewportChanged();
   }, [engine, keyboardGap]);
 
-  // 값이 정해진 업데이트에서 transition을 함께 켜면 Lynx 기기에서 첫 위치도 애니메이션된다.
-  // 첫 평가가 끝난 다음 업데이트에서 켠다. 입력 focus 전의 이동도 첫 위치로 본다.
-  // Lynx Go는 내비게이션 바 높이를 키보드 이벤트로 첫 평가 뒤에 보낼 수 있다.
+  // Enabling transition in the same update that settles the value animates even the first position
+  // on Lynx devices. Enable it in the update after the first evaluation finishes. Movement before
+  // input focus also counts as the first position. Lynx Go may send the navigation bar height as a
+  // keyboard event after the first evaluation.
   useEffect(() => {
     setFooterTransitionEnabled(footerPlaced && inputFocused);
   }, [footerPlaced, inputFocused]);
@@ -283,7 +322,7 @@ export function useKeyboardAvoidingScrollView(
       "background only";
 
       footerCountRef.current -= 1;
-      // 다시 mount되는 Footer의 첫 위치도 애니메이션하지 않는다.
+      // Do not animate the first position of a remounted Footer either.
       if (footerCountRef.current === 0) setFooterPlaced(false);
       engine.viewportChanged();
     };

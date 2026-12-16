@@ -1,16 +1,21 @@
 import { createContext, useContext, type Context } from "@lynx-js/react";
 import type { UseMenuReturn } from "./useMenu.js";
 
+/** @internal */
 export type MenuItemActions = Pick<UseMenuReturn, "disabled" | "setOpen">;
 
-// 항목은 `disabled`·`setOpen`만 쓴다. 전체 context를 구독하면 열림·위치가 바뀔 때마다 항목 수만큼 commit이 생긴다.
+// Items only use `disabled` and `setOpen`. Subscribing to the whole context would commit once per item on every open or position change.
+/** @internal */
 export const MenuItemActionsContext: Context<MenuItemActions | null> =
   createContext<MenuItemActions | null>(null);
 
+/** @internal */
 export function useMenuItemActions(): MenuItemActions {
   const actions = useContext(MenuItemActionsContext);
+
   if (!actions) {
     throw new Error("useMenuContext must be used within a MenuRoot");
   }
+
   return actions;
 }

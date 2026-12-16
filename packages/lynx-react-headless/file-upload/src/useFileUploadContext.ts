@@ -47,9 +47,11 @@ export function useFileUploadContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseFileUploadContext | null : UseFileUploadContext {
   const context = useContext(FileUploadContext);
+
   if (!context && strict) {
     throw new Error("useFileUploadContext must be used within a FileUploadRoot");
   }
+
   return context as UseFileUploadContext;
 }
 
@@ -70,8 +72,10 @@ export function useFileUploadItemContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? FileUploadItemContext | null : FileUploadItemContext {
   const context = useContext(ItemContext);
+
   if (!context && strict) {
     throw new Error("useFileUploadItemContext must be used within a FileUploadItemProvider");
   }
+
   return context as FileUploadItemContext;
 }

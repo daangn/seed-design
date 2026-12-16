@@ -5,6 +5,7 @@ export interface UsePopoverContext extends UsePopoverReturn {}
 
 const PopoverContext = createContext<UsePopoverContext | null>(null);
 
+/** @internal */
 export const PopoverProvider = PopoverContext.Provider;
 
 export function usePopoverContext<T extends boolean | undefined = true>({
@@ -13,6 +14,7 @@ export function usePopoverContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UsePopoverContext | null : UsePopoverContext {
   const context = useContext(PopoverContext);
+
   if (!context && strict) {
     throw new Error("usePopoverContext must be used within a Popover");
   }

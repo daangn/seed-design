@@ -3,13 +3,13 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useSyncExternalStore,
   type ForwardedRef,
   type ReactNode,
 } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
 import { usePressTap, type UsePressTapReturn } from "@seed-design/lynx-react-use-press-tap";
 
+import { selectParts } from "./selectParts.js";
 import { useSelectItemDependencies } from "./useSelectContext.js";
 
 type ViewProps = IntrinsicElements["view"];
@@ -75,8 +75,8 @@ export interface UseSelectItemReturn {
 /**
  * @platform Lynx
  *
- * 항목을 Root에 등록하고 tap·눌림 상태·접근성을 연결합니다. 활성 항목을 탭하면 값을 바꾼 뒤 사용자
- * `bindtap`을 실행합니다. 단일 선택이면 `"itemSelect"` reason으로 닫고, 다중 선택이면 열어 둡니다.
+ * 항목을 Root에 등록하고 tap·눌림 상태·접근성을 연결합니다. 활성 항목을 탭하면 사용자 `bindtap`을
+ * 먼저 실행한 뒤 값을 바꿉니다. 단일 선택이면 `"itemSelect"` reason으로 닫고, 다중 선택이면 열어 둡니다.
  * `accessibility-label`은 `textValue`, `accessibility-value`는 `"selected"`·`"not selected"`가 기본값입니다.
  */
 export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
@@ -98,22 +98,24 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "accessibility-traits": accessibilityTraits,
     "accessibility-value": accessibilityValue,
   } = props;
-  const context = useSelectItemDependencies();
-  const { valueStore, registerItem, unregisterItem, selectValue } = context;
+
+  const { instance, registerItem, unregisterItem, selectValue } = useSelectItemDependencies();
   const nodeRef = useRef<NodesRef | null>(null);
-  const disabled = context.disabled || context.readOnly || disabledProp || readOnly;
-  const selected = useSyncExternalStore(valueStore.subscribe, () =>
-    valueStore.getSnapshot().includes(value),
-  );
+  const slot = selectParts.useSlotState("item", instance, value);
+  const selected = slot?.selected ?? false;
+  const disabled = (slot?.disabled ?? false) || disabledProp || readOnly;
+
   const textValue = textValueProp ?? (typeof label === "string" ? label : value);
+
   const handleTap = useCallback<TapHandler>(
     (event, instance) => {
       "background only";
-      selectValue(value, event);
       bindtap?.(event, instance);
+      selectValue(value, event);
     },
     [bindtap, selectValue, value],
   );
+
   const { pressed, ...pressHandlers } = usePressTap({
     disabled,
     onTap: handleTap,
@@ -122,6 +124,7 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     mainThreadOnTouchEnd,
     mainThreadOnTouchCancel,
   });
+
   const {
     bindtap: pressBindtap,
     bindtouchstart,
@@ -132,22 +135,27 @@ export function useSelectItem(props: UseSelectItemProps): UseSelectItemReturn {
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
   } = pressHandlers;
+
   const rootRef = useCallback(
     (node: NodesRef | null) => {
       nodeRef.current = node;
+
       if (typeof ref === "function") ref(node);
       else if (ref) ref.current = node;
     },
     [ref],
   );
+
   useEffect(() => {
     "background only";
     registerItem(value, { label, textValue, icon, nodeRef });
     return () => unregisterItem(value);
   }, [registerItem, unregisterItem, label, icon, textValue, value]);
+
   const resolvedLabel = accessibilityLabel ?? textValue;
   const resolvedValue = accessibilityValue ?? (selected ? "selected" : "not selected");
   const traits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
+
   const rootProps = useMemo<SelectItemRootProps>(
     () => ({
       "accessibility-element": accessibilityElement,

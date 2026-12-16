@@ -1,12 +1,9 @@
-import { useMemo } from "@lynx-js/react";
 import type { IntrinsicElements } from "@lynx-js/types";
-import {
-  useControllableState,
-  useValueStore,
-  type ValueStore,
-} from "@seed-design/lynx-react-use-controllable-state";
+import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
+import { useRadioGroupRoot } from "./radioGroupParts.js";
 
 type ViewProps = IntrinsicElements["view"];
+
 type RootAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-role-description" | "accessibility-traits"
@@ -41,8 +38,8 @@ export interface UseRadioGroupProps extends UseRadioGroupStateProps, RootAccessi
 export interface UseRadioGroupReturn {
   value: string | undefined;
   /**
-   * 선택 값을 구독하는 store입니다. Item처럼 선택 여부만 필요한 요소는 `useSyncExternalStore`로
-   * 구독해 선택이 바뀐 요소만 렌더링되게 합니다.
+   * 선택 값의 store입니다. Item처럼 자신이 선택됐는지만 알면 되는 요소는 `useSyncExternalStore`로
+   * 구독해 영향받는 요소만 다시 렌더링합니다.
    */
   valueStore: ValueStore<string | undefined>;
   /** 선택 값을 바꿉니다. controlled이면 `onValueChange`만 호출합니다. disabled를 검사하지 않습니다. */
@@ -68,49 +65,5 @@ export interface UseRadioGroupReturn {
  * - DOM id 기반 label·description 연결과 hover·focus 상태가 없습니다.
  */
 export function useRadioGroup(props: UseRadioGroupProps = {}): UseRadioGroupReturn {
-  const {
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    invalid = false,
-    "accessibility-element": accessibilityElement = false,
-    "accessibility-role-description": accessibilityRoleDescription = "radiogroup",
-    "accessibility-traits": accessibilityTraits,
-  } = props;
-  const [value, setValue] = useControllableState<string | undefined>({
-    value: valueProp,
-    defaultValue,
-    onChange(nextValue) {
-      "background only";
-      if (nextValue !== undefined) onValueChange?.(nextValue);
-    },
-  });
-  const valueStore = useValueStore(value);
-  const resolvedAccessibilityTraits = accessibilityTraits ?? (disabled ? "disabled" : undefined);
-
-  return useMemo<UseRadioGroupReturn>(
-    () => ({
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      invalid,
-      rootProps: {
-        "accessibility-element": accessibilityElement,
-        "accessibility-role-description": accessibilityRoleDescription,
-        "accessibility-traits": resolvedAccessibilityTraits,
-      },
-    }),
-    [
-      value,
-      valueStore,
-      setValue,
-      disabled,
-      invalid,
-      accessibilityElement,
-      accessibilityRoleDescription,
-      resolvedAccessibilityTraits,
-    ],
-  );
+  return useRadioGroupRoot(props, true);
 }

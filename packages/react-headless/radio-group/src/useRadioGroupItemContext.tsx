@@ -5,6 +5,7 @@ export interface UseRadioGroupItemContext extends GetItemPropsReturn {}
 
 const RadioGroupItemContext = createContext<UseRadioGroupItemContext | null>(null);
 
+/** @internal */
 export const RadioGroupItemProvider = RadioGroupItemContext.Provider;
 
 export function useRadioGroupItemContext<T extends boolean | undefined = true>({
@@ -13,6 +14,7 @@ export function useRadioGroupItemContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseRadioGroupItemContext | null : UseRadioGroupItemContext {
   const context = useContext(RadioGroupItemContext);
+
   if (!context && strict) {
     throw new Error("useRadioGroupItemContext must be used within a RadioGroupItem");
   }

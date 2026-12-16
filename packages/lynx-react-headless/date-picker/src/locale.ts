@@ -1,6 +1,6 @@
 import type { DatePickerAccessibilityLabels, DatePickerDate } from "./types";
 
-// Lynx에는 `Intl`이 없어 월·요일·날짜 문구를 언어별 표로 만듭니다.
+// Lynx has no `Intl`, so month, weekday, and date strings come from per-language tables.
 
 export type DatePickerLanguage = "ko" | "ja" | "en";
 
@@ -107,6 +107,7 @@ export function resolveLanguage(locale: string | string[] = DEFAULT_LOCALE): Dat
     const language = tag.split(/[-_]/)[0]?.toLowerCase();
     if (language === "ko" || language === "ja" || language === "en") return language;
   }
+
   return "en";
 }
 

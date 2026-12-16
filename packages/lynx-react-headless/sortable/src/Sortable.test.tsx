@@ -103,6 +103,7 @@ describe("Sortable.Item accessibility actions", () => {
   it("moves the item the caller reordered on the next action", () => {
     function Controlled() {
       const [items, setItems] = useState(ITEMS);
+
       return (
         <List
           items={items}
@@ -114,6 +115,7 @@ describe("Sortable.Item accessibility actions", () => {
         />
       );
     }
+
     render(<Controlled />);
 
     fireNamed(itemNode("a"), "accessibilityaction", { detail: { name: "뒤로 이동" } });
@@ -137,6 +139,7 @@ describe("Sortable.Item accessibility actions", () => {
   it("uses caller actions while composing the caller and move handlers", () => {
     const onReorder = rs.fn();
     const onAction = rs.fn();
+
     render(
       <List
         onReorder={onReorder}
@@ -152,6 +155,7 @@ describe("Sortable.Item accessibility actions", () => {
       "파일 제거",
       "앞으로 이동",
     ]);
+
     expect(onReorder.mock.calls).toEqual([[1, 0]]);
   });
 });
@@ -177,12 +181,14 @@ function installNativeStubs() {
       }),
     }),
   });
+
   const element = {
     setStyleProperty: () => {},
     setStyleProperties: () => {},
     setAttribute: () => {},
     invoke: () => Promise.resolve({ consumedX: 0 }),
   };
+
   const background = lynxTestingEnv.backgroundThread.globalThis as { lynx: object };
   background.lynx = { ...background.lynx, createSelectorQuery };
   const main = lynxTestingEnv.mainThread.globalThis as { lynx: object };
@@ -297,27 +303,31 @@ describe("Sortable render scenarios", () => {
     return Array.from({ length: count }, (_, index) => ({ id: String.fromCharCode(97 + index) }));
   }
 
-  // installNativeStubs는 a·b·c만 잰다. 항목 수를 바꿔 재도록 id의 문자 코드로 위치를 정한다.
+  // installNativeStubs measures only a, b and c. Place items by the id's char code so the item count can vary.
   beforeEach(() => {
     installNativeStubs();
+
     const createSelectorQuery = () => ({
       select: (selector: string) => ({
         invoke: ({ success }: { success: (result: unknown) => void }) => ({
           exec: () => {
             if (selector === "#boundary")
               return success({ left: 0, top: 0, width: 800, height: 80 });
+
             const index = Number.parseInt(selector.slice(-4), 16) - 97;
             success({ left: index * 88, top: 0, width: 80, height: 80 });
           },
         }),
       }),
     });
+
     const background = lynxTestingEnv.backgroundThread.globalThis as { lynx: object };
     background.lynx = { ...background.lynx, createSelectorQuery };
   });
 
   function Reorderable({ count, ...props }: Parameters<typeof List>[0] & { count: number }) {
     const [items, setItems] = useState(() => itemsOf(count));
+
     return (
       <List
         {...props}
@@ -339,9 +349,11 @@ describe("Sortable render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
@@ -349,16 +361,20 @@ describe("Sortable render scenarios", () => {
     const onReorder = rs.fn();
     const items = itemsOf(count);
     const view = await mount(<List items={items} onReorder={onReorder} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<List items={items} onReorder={onReorder} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fireNamed(itemNode("a"), "longpress", point(40, 0)), "start");
     expect(get(".label-a")).toHaveTextContent("a:true");
+
     await expectRenderSnapshot(
       () => fireNamed(itemNode("a"), "touchmove", point(PAST_B, 1)),
       "move past next",
     );
+
     await expectRenderSnapshot(() => fireNamed(itemNode("a"), "touchend", {}), "drop");
     expect(onReorder.mock.calls).toEqual([[0, 1]]);
     expect(get(".label-a")).toHaveTextContent("a:false");
@@ -366,6 +382,7 @@ describe("Sortable render scenarios", () => {
 
   it.each([3, 6])("reorder by a parent state with %i items", async (count) => {
     await mount(<Reorderable count={count} />);
+
     await expectRenderSnapshot(async () => {
       fireNamed(itemNode("a"), "longpress", point(40, 0));
       await waitSchedule();
@@ -373,22 +390,27 @@ describe("Sortable render scenarios", () => {
       await waitSchedule();
       fireNamed(itemNode("a"), "touchend", {});
     }, "drag to second");
+
     expect(order().slice(0, 3)).toBe("bac");
+
     await expectRenderSnapshot(
       () => fireNamed(itemNode("a"), "accessibilityaction", { detail: { name: MOVE.next } }),
       "move action",
     );
+
     expect(order().slice(0, 3)).toBe("bca");
   });
 
   it("cancel", async () => {
     const onReorder = rs.fn();
     await mount(<List onReorder={onReorder} />);
+
     await expectRenderSnapshot(async () => {
       fireNamed(itemNode("a"), "longpress", point(40, 0));
       await waitSchedule();
       fireNamed(itemNode("a"), "touchmove", point(PAST_C, 1));
     }, "drag");
+
     await expectRenderSnapshot(() => fireNamed(itemNode("a"), "touchcancel", {}), "cancel");
     expect(onReorder).not.toHaveBeenCalled();
     expect(get(".label-a")).toHaveTextContent("a:false");
@@ -400,6 +422,7 @@ describe("Sortable render scenarios", () => {
   ])("inactive when $label", async ({ state }) => {
     const onReorder = rs.fn();
     const view = await mount(<List {...state} onReorder={onReorder} />);
+
     await expectRenderSnapshot(async () => {
       fireNamed(itemNode("a"), "longpress", point(40, 0));
       await waitSchedule();
@@ -407,10 +430,12 @@ describe("Sortable render scenarios", () => {
       await waitSchedule();
       fireNamed(itemNode("a"), "touchend", {});
     }, "drag");
+
     await expectRenderSnapshot(
       () => fireNamed(itemNode("b"), "accessibilityaction", { detail: { name: MOVE.previous } }),
       "move action",
     );
+
     expect(onReorder).not.toHaveBeenCalled();
     await expectRenderSnapshot(() => view.rerender(<List onReorder={onReorder} />), "enable");
   });

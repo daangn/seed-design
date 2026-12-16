@@ -1,15 +1,23 @@
-export function getPrevIndex(index: number, length: number): number {
-  if (length <= 0) {
-    throw new Error("Length must be a positive number.");
-  }
-  return (index - 1 + length) % length;
+import type { TabsTrigger } from "@seed-design/headless-core";
+
+/** Values of the triggers a user can select, in trigger order. */
+export function getEnabledValues(triggers: readonly TabsTrigger[]): string[] {
+  return triggers.filter((trigger) => !trigger.disabled).map((trigger) => trigger.value);
 }
 
-export function getNextIndex(index: number, length: number): number {
-  if (length <= 0) {
-    throw new Error("Length must be a positive number.");
-  }
-  return (index + 1) % length;
+/**
+ * The enabled value `step` places after `current`, wrapping around the ends. `undefined` when
+ * `current` is not an enabled value.
+ */
+export function stepEnabledValue(
+  enabledValues: readonly string[],
+  current: string | undefined,
+  step: 1 | -1,
+): string | undefined {
+  const index = current === undefined ? -1 : enabledValues.indexOf(current);
+  if (index < 0) return undefined;
+  const { length } = enabledValues;
+  return enabledValues[(index + step + length) % length];
 }
 
 // Helper function to scroll tab into view

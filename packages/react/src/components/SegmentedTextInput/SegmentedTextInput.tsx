@@ -4,7 +4,9 @@ import {
   type SegmentedTextInputVariantProps,
 } from "@seed-design/css/recipes/segmented-text-input";
 import { dataAttr, mergeProps } from "@seed-design/dom-utils";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/react-field";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 import { Primitive, type PrimitiveProps } from "@seed-design/react-primitive";
 import {
   SegmentedTextInput as SegmentedTextInputPrimitive,
@@ -30,20 +32,32 @@ const FieldAwareRoot = forwardRef<HTMLDivElement, SegmentedTextInputPrimitive.Ro
   ({ disabled, readOnly, invalid, required, ...otherProps }, ref) => {
     const fieldContext = useFieldContext({ strict: false });
 
+    const fieldState = inheritField(
+      fieldContext
+        ? {
+            disabled: fieldContext.inputProps.disabled,
+            readOnly: fieldContext.inputProps.readOnly,
+            invalid: fieldContext.invalid,
+            required: fieldContext.required,
+          }
+        : null,
+      { disabled, readOnly, invalid, required },
+    );
+
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
+
     return (
       <SegmentedTextInputPrimitive.Root
         ref={ref}
-        // Field label이 group 전체의 이름이 된다.
+        // Field label names the entire group.
         aria-labelledby={fieldContext?.inputAriaAttributes["aria-labelledby"]}
-        disabled={disabled || fieldContext?.inputProps.disabled}
-        readOnly={readOnly || fieldContext?.inputProps.readOnly}
-        invalid={invalid || fieldContext?.invalid}
-        required={required || fieldContext?.required}
-        {...otherProps}
+        {...fieldState}
+        {...fieldAwareProps}
       />
     );
   },
 );
+
 FieldAwareRoot.displayName = "SegmentedTextInputRoot";
 
 export const SegmentedTextInputRoot = withProvider<HTMLDivElement, SegmentedTextInputRootProps>(
@@ -55,12 +69,12 @@ export const SegmentedTextInputRoot = withProvider<HTMLDivElement, SegmentedText
 
 interface SegmentLayoutProps {
   /**
-   * `fill`이면 남은 공간을 나눠 가진다.
+   * When `fill`, divides the remaining space evenly.
    * @default "fit"
    */
   sizing?: "fit" | "fill";
   /**
-   * Segment 안의 입력과 정적 텍스트 묶음을 정렬한다. 입력 안의 텍스트 정렬이 아니다.
+   * Aligns the input and static text bundle inside the segment, not the text inside the input.
    * @default "start"
    */
   align?: "start" | "center";
@@ -140,6 +154,7 @@ const SegmentedTextInputInputSegment = forwardRef<
     const fieldContext = useFieldContext({ strict: false });
     const ctx = useSegmentedTextInputContext();
     const [focused, setFocused] = useState(false);
+
     const { index, value, inputRef, inputProps } = useSegmentedTextInputSegment({
       length,
       masked,
@@ -153,7 +168,7 @@ const SegmentedTextInputInputSegment = forwardRef<
       fieldContext
         ? {
             "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
-            // Field label을 누르면 첫 입력 Segment로 이동한다.
+            // Clicking the Field label focuses the first input segment.
             ...(index === 0 && { id: fieldContext.inputProps.id }),
           }
         : {},
@@ -183,7 +198,7 @@ const SegmentedTextInputInputSegment = forwardRef<
         )}
         <span className={classNames.valueContainer} data-sizing={sizing} data-align={align}>
           {masked ? (
-            // 입력 글자 대신 자리 수만큼 점을 그린다. 채운 자리는 진하게, caret은 마지막 글자 뒤에 둔다.
+            // Render dots for each slot instead of characters; place the caret after the last filled slot.
             <span
               className={classNames.dots}
               data-masked=""
@@ -191,7 +206,7 @@ const SegmentedTextInputInputSegment = forwardRef<
               aria-hidden
             >
               {Array.from({ length }, (_, i) => (
-                // oxlint-disable-next-line react/no-array-index-key -- 점은 자리 순서 외에 구분할 값이 없다.
+                // oxlint-disable-next-line react/no-array-index-key -- dots are identified solely by slot index.
                 <Fragment key={i}>
                   {i === value.length && <MaskedCaret focused={focused} readOnly={readOnly} />}
                   <span
@@ -204,7 +219,7 @@ const SegmentedTextInputInputSegment = forwardRef<
               {value.length >= length && <MaskedCaret focused={focused} readOnly={readOnly} />}
             </span>
           ) : (
-            // 입력 너비를 자리 수만큼의 숫자 글자 너비로 맞춘다.
+            // Size the input width to match the width of `length` digit characters.
             <span className={classNames.valueSizer} aria-hidden>
               {"0".repeat(length)}
             </span>
@@ -270,6 +285,7 @@ export const SegmentedTextInputSegment = forwardRef<
     />
   );
 });
+
 SegmentedTextInputSegment.displayName = "SegmentedTextInputSegment";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -298,13 +314,14 @@ export const SegmentedTextInputDots = forwardRef<HTMLSpanElement, SegmentedTextI
         className={clsx(classNames.dots, className)}
       >
         {Array.from({ length: count }, (_, i) => (
-          // oxlint-disable-next-line react/no-array-index-key -- 점은 자리 순서 외에 구분할 값이 없다.
+          // oxlint-disable-next-line react/no-array-index-key -- dots are identified solely by slot index.
           <span key={i} className={classNames.dot} />
         ))}
       </Primitive.span>
     );
   },
 );
+
 SegmentedTextInputDots.displayName = "SegmentedTextInputDots";
 
 export interface SegmentedTextInputSeparatorProps

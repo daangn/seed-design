@@ -5,6 +5,7 @@ import { usePopoverParts } from "./popoverParts.js";
 
 type ViewProps = IntrinsicElements["view"];
 type TapHandler = NonNullable<ViewProps["bindtap"]>;
+
 type CloseButtonAccessibilityProps = Pick<
   ViewProps,
   "accessibility-element" | "accessibility-label" | "accessibility-traits"
@@ -51,7 +52,9 @@ export function usePopoverCloseButton(
     "accessibility-label": accessibilityLabel,
     "accessibility-traits": accessibilityTraits = "button",
   } = props;
+
   const { setOpen } = usePopoverParts();
+
   const handleTap = useCallback<TapHandler>(
     (...args) => {
       "background only";
@@ -60,6 +63,7 @@ export function usePopoverCloseButton(
     },
     [bindtap, setOpen],
   );
+
   const { pressed, ...pressHandlers } = usePressTap({
     onTap: handleTap,
     mainThreadOnTap,

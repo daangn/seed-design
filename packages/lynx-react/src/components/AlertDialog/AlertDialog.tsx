@@ -39,12 +39,14 @@ import {
   getAccessibleText,
   useInsideAccessibilityElement,
 } from "../../utils/accessibility";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { OverlaySafeAreaProvider } from "@seed-design/lynx-react-use-safe-area";
 import { useDialogSafeAreaStyle } from "../private/DialogSafeArea";
 
 type AlertDialogComponent<Props> = ((props: Props) => ReactElement) & {
   displayName?: string;
 };
+
 type LynxForwardRefComponent<T, Props> = ForwardRefExoticComponent<
   PropsWithoutRef<Props> & RefAttributes<T>
 >;
@@ -52,7 +54,7 @@ type LynxForwardRefComponent<T, Props> = ForwardRefExoticComponent<
 const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(alertDialog);
 
 // SEED recipe animates the `ui-entering`/`ui-open`/`ui-closed` classes, so parts opt into
-// lynx-ui transition classes by default. Root `skipAnimation` turns them off in the headless parts.
+// transition classes by default. Root `skipAnimation` turns them off in the headless parts.
 // Alert semantics are defaults on top of `@seed-design/lynx-react-dialog` options:
 // Backdrop `clickToClose` and Content native accessibility. Title heading comes from the headless part.
 
@@ -65,8 +67,7 @@ export interface AlertDialogRootProps
 
 /**
  * @platform Lynx — `@seed-design/lynx-react-dialog` 위에 alert dialog recipe를 조립한다.
- * Refs, `asChild`, focus management, Escape-key dismissal, and close reasons are
- * not supported by the Lynx primitive.
+ * Lynx primitive는 ref, `asChild`, focus 관리, Escape 키로 닫기, 닫힘 사유를 지원하지 않는다.
  */
 export const AlertDialogRoot = forwardRef<never, AlertDialogRootProps>((props, _ref) => {
   const [variantProps, restProps] = alertDialog.splitVariantProps(props);
@@ -83,6 +84,7 @@ export const AlertDialogRoot = forwardRef<never, AlertDialogRootProps>((props, _
     </ClassNamesProvider>
   );
 }) as AlertDialogComponent<AlertDialogRootProps>;
+
 AlertDialogRoot.displayName = "AlertDialogRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -92,7 +94,7 @@ AlertDialogRoot.displayName = "AlertDialogRoot";
 export interface AlertDialogTriggerProps
   extends HeadlessDialogTriggerProps, Pick<LynxAccessibilityProps, "accessibility-label"> {}
 
-/** @platform Lynx — `asChild` and refs are unsupported. */
+/** @platform Lynx — `asChild`와 ref를 지원하지 않는다. */
 export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((props, _ref) => {
   const {
     children,
@@ -100,6 +102,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
     "accessibility-label": accessibilityLabel,
     ...triggerProps
   } = props;
+
   const insideAccessibilityElement = useInsideAccessibilityElement();
 
   return (
@@ -107,13 +110,15 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
       {(status) => {
         const content = typeof children === "function" ? children(status) : children;
         const label = accessibilityLabel ?? getAccessibleText(content);
+
         if (process.env.NODE_ENV !== "production" && !insideAccessibilityElement && !label) {
           console.warn(
             "AlertDialogTrigger: `accessibility-label` is required when children have no text.",
           );
         }
 
-        // lynx-ui DialogButton은 native 접근성 props를 전달하지 않아 안쪽 view가 의미를 소유한다.
+        // The headless Trigger takes no native accessibility props, so the inner view owns the
+        // semantics.
         const viewProps = {
           flatten: false,
           "accessibility-element": true,
@@ -121,6 +126,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
           "accessibility-traits": triggerProps.disabled ? "disabled" : "button",
           "accessibility-label": label || undefined,
         } as const;
+
         return (
           <view {...viewProps}>
             <AccessibilityElementScope>{content}</AccessibilityElementScope>
@@ -130,6 +136,7 @@ export const AlertDialogTrigger = forwardRef<never, AlertDialogTriggerProps>((pr
     </HeadlessDialogTrigger>
   );
 }) as AlertDialogComponent<AlertDialogTriggerProps>;
+
 AlertDialogTrigger.displayName = "AlertDialogTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -154,18 +161,20 @@ function AlertDialogPositionerLayer(props: AlertDialogPositionerProps) {
 }
 
 /**
- * @platform Lynx — maps to `DialogView`; refs are unsupported.
+ * @platform Lynx — headless 레이어를 렌더링하며 ref를 지원하지 않는다.
  *
  * `container`를 지정하면 `SeedProvider`의 `windowSafeAreaInsets`가 있을 때 그 값으로 padding을 정한다.
  */
 export const AlertDialogPositioner = forwardRef<never, AlertDialogPositionerProps>(
   (props, _ref) => (
-    // padding을 계산하는 Layer보다 바깥에서 safe area를 정해야 window 기준 값이 padding에 반영된다.
+    // The safe area must be set outside the Layer that computes padding so window-based values
+    // reach the padding.
     <OverlaySafeAreaProvider container={props.container}>
       <AlertDialogPositionerLayer {...props} />
     </OverlaySafeAreaProvider>
   ),
 ) as AlertDialogComponent<AlertDialogPositionerProps>;
+
 AlertDialogPositioner.displayName = "AlertDialogPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -174,16 +183,16 @@ AlertDialogPositioner.displayName = "AlertDialogPositioner";
 
 export interface AlertDialogBackdropProps extends HeadlessDialogBackdropProps {
   /**
-   * Whether tapping the backdrop closes the alert dialog.
+   * backdrop을 탭했을 때 alert dialog를 닫을지 여부입니다.
    * @defaultValue false
    */
   clickToClose?: HeadlessDialogBackdropProps["clickToClose"];
 }
 
 /**
- * @platform Lynx — refs are unsupported. Presence handlers and `bindtap` in
- * `dialogBackdropProps` are reserved for the dialog. `onClick` is called only when a tap
- * closes the dialog, so it does not fire while `clickToClose` is `false`.
+ * @platform Lynx — ref를 지원하지 않는다. `dialogBackdropProps`의 presence handler와 `bindtap`은
+ * dialog가 사용한다. `onClick`은 tap으로 dialog가 닫힐 때만 호출되므로 `clickToClose`가 `false`이면
+ * 호출되지 않는다.
  */
 export const AlertDialogBackdrop = forwardRef<never, AlertDialogBackdropProps>((props, _ref) => {
   const { className, transition = true, clickToClose = false, ...backdropProps } = props;
@@ -198,6 +207,7 @@ export const AlertDialogBackdrop = forwardRef<never, AlertDialogBackdropProps>((
     />
   );
 }) as AlertDialogComponent<AlertDialogBackdropProps>;
+
 AlertDialogBackdrop.displayName = "AlertDialogBackdrop";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -208,11 +218,11 @@ export interface AlertDialogContentProps
   extends HeadlessDialogContentProps, LynxAccessibilityProps {}
 
 /**
- * @platform Lynx — refs are unsupported. Accessibility props are applied to the content view
- * through `dialogContentProps`, which takes precedence. Presence handlers in
- * `dialogContentProps` are reserved for the dialog; other native props and callbacks are forwarded.
- * The content view is not made an accessibility element: iOS hides accessibility elements nested
- * in one, so the title, description, and actions are exposed individually.
+ * @platform Lynx — ref를 지원하지 않는다. 접근성 props는 `dialogContentProps`를 통해 content view에
+ * 적용되며 `dialogContentProps`가 우선한다. `dialogContentProps`의 presence handler는 dialog가 사용하고,
+ * 나머지 native props와 callback은 그대로 전달한다.
+ * iOS는 접근성 element 안에 중첩된 접근성 element를 숨기므로 content view를 접근성 element로 만들지 않고
+ * title, description, action을 각각 노출한다.
  */
 export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((props, _ref) => {
   const {
@@ -224,6 +234,7 @@ export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((pr
     dialogContentProps,
     ...accessibilityProps
   } = props;
+
   const classNames = useClassNames();
 
   return (
@@ -238,11 +249,14 @@ export const AlertDialogContent = forwardRef<never, AlertDialogContentProps>((pr
       })}
     >
       <scroll-view className={classNames.scrollArea} scroll-orientation="vertical">
-        <view className={classNames.scrollContent}>{children}</view>
+        <view className={classNames.scrollContent}>
+          <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+        </view>
       </scroll-view>
     </HeadlessDialogContent>
   );
 }) as AlertDialogComponent<AlertDialogContentProps>;
+
 AlertDialogContent.displayName = "AlertDialogContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -271,6 +285,7 @@ export const AlertDialogHeader: LynxForwardRefComponent<unknown, AlertDialogHead
       </view>
     );
   });
+
 AlertDialogHeader.displayName = "AlertDialogHeader";
 
 export interface AlertDialogTitleProps
@@ -296,6 +311,7 @@ export const AlertDialogTitle: LynxForwardRefComponent<unknown, AlertDialogTitle
     />
   );
 });
+
 AlertDialogTitle.displayName = "AlertDialogTitle";
 
 export interface AlertDialogDescriptionProps
@@ -314,6 +330,7 @@ export const AlertDialogDescription: LynxForwardRefComponent<unknown, AlertDialo
       />
     );
   });
+
 AlertDialogDescription.displayName = "AlertDialogDescription";
 
 export interface AlertDialogFooterProps
@@ -338,6 +355,7 @@ export const AlertDialogFooter: LynxForwardRefComponent<unknown, AlertDialogFoot
       </view>
     );
   });
+
 AlertDialogFooter.displayName = "AlertDialogFooter";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -346,7 +364,7 @@ AlertDialogFooter.displayName = "AlertDialogFooter";
 
 export interface AlertDialogActionProps extends HeadlessDialogCloseButtonProps {}
 
-/** @platform Lynx — maps to `DialogClose`; `asChild` and refs are unsupported. */
+/** @platform Lynx — headless `CloseButton`에 대응하며 `asChild`와 ref를 지원하지 않는다. */
 export const AlertDialogAction = forwardRef<never, AlertDialogActionProps>((props, _ref) => {
   const { className, transition = true, ...closeProps } = props;
   const classNames = useClassNames();
@@ -359,4 +377,5 @@ export const AlertDialogAction = forwardRef<never, AlertDialogActionProps>((prop
     />
   );
 }) as AlertDialogComponent<AlertDialogActionProps>;
+
 AlertDialogAction.displayName = "AlertDialogAction";

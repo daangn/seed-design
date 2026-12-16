@@ -13,8 +13,10 @@ export function useAccordionItemContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseAccordionItemContext | null : UseAccordionItemContext {
   const context = useContext(AccordionItemContext);
+
   if (!context && strict) {
     throw new Error("useAccordionItemContext must be used within an AccordionItem");
   }
+
   return context as UseAccordionItemContext;
 }

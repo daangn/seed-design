@@ -21,6 +21,8 @@ import { createWithStateProps } from "../../utils/createWithStateProps";
 import { splitMultipleVariantsProps } from "../../utils/splitMultipleVariantsProps";
 import { withContentScale } from "../../utils/withContentScale";
 import { InternalIcon, type InternalIconProps } from "../private/Icon";
+import { useInheritedFieldState } from "../../utils/useInheritedFieldState";
+import { useFieldInputHandlers } from "../../utils/useFieldInputHandlers";
 
 // A select-only combobox spans three specs — the trigger, the floating listbox
 // container, and the option rows — each with its own independent states and its own
@@ -69,7 +71,15 @@ export interface SelectRootProps
 // design-system-agnostic on purpose — this layer is the one that owns the
 // Rootage binding, so seed the spec values from here when they need to win,
 // the way `HelpBubbleRoot` passes `gutter` through `defaultProps`.
-export const SelectRoot = (props: SelectRootProps) => {
+export const SelectRoot = ({
+  disabled,
+  readOnly,
+  invalid,
+  required,
+  ...props
+}: SelectRootProps) => {
+  const fieldState = useInheritedFieldState({ disabled, readOnly, invalid, required });
+
   const [
     {
       select: contentVariantProps,
@@ -85,7 +95,7 @@ export const SelectRoot = (props: SelectRootProps) => {
     <ContentClassNamesProvider value={contentClassNames}>
       <TriggerPropsProvider value={triggerVariantProps}>
         <ItemPropsProvider value={itemVariantProps}>
-          <SelectPrimitive.Root {...otherProps} />
+          <SelectPrimitive.Root {...fieldState} {...otherProps} />
         </ItemPropsProvider>
       </TriggerPropsProvider>
     </ContentClassNamesProvider>
@@ -104,6 +114,7 @@ export const SelectTrigger = withContentScale(
 
     const classNames = selectTrigger({ ...rootProps, ...variantProps });
     const fieldContext = useFieldContext({ strict: false });
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
 
     // Pull only the field's labelledby/describedby: `useSelect` owns the
     // combobox's aria-invalid/required and native disabled, so we don't merge
@@ -116,7 +127,7 @@ export const SelectTrigger = withContentScale(
             "aria-describedby": fieldContext.inputAriaAttributes["aria-describedby"],
           }
         : {},
-      otherProps,
+      fieldAwareProps,
     );
 
     if (
@@ -141,6 +152,7 @@ export const SelectTrigger = withContentScale(
     );
   }),
 );
+
 SelectTrigger.displayName = "SelectTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -165,11 +177,10 @@ export const SelectPlaceholder = withTriggerContext<HTMLSpanElement, SelectPlace
 
 export interface SelectPrefixIconProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * The fallback icon shown when the current selection supplies no icon of its
-   * own. While exactly one item is selected, that item's `icon` takes over the
-   * slot; this fallback shows when that item has no icon — and for empty or
-   * multi selections. Named `fallback` (not `svg`) because a selected item's own
-   * icon outranks it, so what you pass here may not be what renders.
+   * 현재 선택이 자체 아이콘을 제공하지 않을 때 표시할 대체 아이콘입니다.
+   * 항목이 정확히 하나 선택되면 그 항목의 `icon`이 슬롯을 차지하고, 그 항목에 아이콘이 없거나
+   * 선택이 없거나 여러 개일 때 이 아이콘을 표시합니다. 선택한 항목의 아이콘이 우선하므로 여기 넘긴 값이
+   * 렌더링되지 않을 수 있어 `svg`가 아니라 `fallback`이라는 이름을 씁니다.
    */
   fallback?: React.ReactNode;
 }
@@ -193,6 +204,7 @@ export const SelectPrefixIcon = React.forwardRef<SVGSVGElement, SelectPrefixIcon
     );
   },
 );
+
 SelectPrefixIcon.displayName = "SelectPrefixIcon";
 
 export interface SelectSuffixIconProps extends InternalIconProps {}
@@ -219,6 +231,7 @@ export const SelectPositioner = React.forwardRef<HTMLDivElement, SelectPositione
     );
   },
 );
+
 SelectPositioner.displayName = "SelectPositioner";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -229,13 +242,15 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
   ({ className, ...otherProps }, ref) => {
     const classNames = useContentClassNames();
     const fieldContext = useFieldContext({ strict: false });
+    // DOM focus moves into the listbox while open, so the Field stays focused through it.
+    const fieldAwareProps = useFieldInputHandlers(otherProps);
 
     // Label the listbox popup with the same field label (APG combobox pattern).
     const mergedProps = mergeProps(
       fieldContext
         ? { "aria-labelledby": fieldContext.inputAriaAttributes["aria-labelledby"] }
         : {},
-      otherProps,
+      fieldAwareProps,
     );
 
     return (
@@ -247,6 +262,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
     );
   },
 );
+
 SelectContent.displayName = "SelectContent";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -282,9 +298,8 @@ export const SelectGroupLabel = withContentContext<HTMLDivElement, SelectGroupLa
 export interface SelectItemProps
   extends SelectItemVariantProps, Omit<SelectPrimitive.ItemProps, "icon"> {
   /**
-   * The option's prefix icon. Forwarded to the headless item's position-agnostic
-   * `icon`, which registers it for the trigger prefix slot and exposes it to the
-   * styled `ItemPrefixIcon` rendered in the row.
+   * 옵션의 prefix 아이콘입니다. headless item의 위치 중립적인 `icon`으로 전달되어
+   * trigger prefix 슬롯에 등록되고, 행에 렌더링되는 스타일 적용 `ItemPrefixIcon`에도 제공됩니다.
    */
   prefixIcon?: React.ReactNode;
 }
@@ -308,14 +323,15 @@ export const SelectItem = withContentScale(
     );
   }),
 );
+
 SelectItem.displayName = "SelectItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
 
 export interface SelectItemPrefixIconProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * Overrides the icon to render. Defaults to the item's own `icon` (read
-   * from item context), so the row shows the icon the item registered.
+   * 렌더링할 아이콘을 덮어씁니다. 기본값은 item context에서 읽은 항목 자체의 `icon`이므로
+   * 행에는 항목이 등록한 아이콘이 표시됩니다.
    */
   svg?: React.ReactNode;
 }
@@ -339,6 +355,7 @@ export const SelectItemPrefixIcon = React.forwardRef<SVGSVGElement, SelectItemPr
     );
   },
 );
+
 SelectItemPrefixIcon.displayName = "SelectItemPrefixIcon";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -374,6 +391,7 @@ export const SelectItemLabel = React.forwardRef<HTMLSpanElement, SelectItemLabel
     );
   },
 );
+
 SelectItemLabel.displayName = "SelectItemLabel";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -390,12 +408,12 @@ export const SelectItemDescription = withItemContext<HTMLSpanElement, SelectItem
 
 export interface SelectItemIndicatorProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * The icon to display when the item is selected.
+   * 항목이 선택되었을 때 표시할 아이콘입니다.
    */
   selected: React.ReactNode;
 
   /**
-   * The icon to display when the item is not selected.
+   * 항목이 선택되지 않았을 때 표시할 아이콘입니다.
    */
   unselected?: React.ReactNode;
 }
@@ -419,6 +437,7 @@ export const SelectItemIndicator = React.forwardRef<SVGSVGElement, SelectItemInd
     );
   },
 );
+
 SelectItemIndicator.displayName = "SelectItemIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -437,4 +456,5 @@ export const SelectHiddenSelect = React.forwardRef<HTMLSelectElement, SelectHidd
     return <SelectPrimitive.HiddenSelect ref={ref} id={fieldContext?.inputProps.id} {...props} />;
   },
 );
+
 SelectHiddenSelect.displayName = "SelectHiddenSelect";

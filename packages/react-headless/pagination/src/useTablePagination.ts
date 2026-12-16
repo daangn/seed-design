@@ -1,7 +1,8 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import { tablePaginationPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 const DEFAULT_VALUE: TablePaginationValue = { page: 1, pageSize: 10 };
@@ -35,15 +36,15 @@ export interface TablePaginationPageRangeOption {
 }
 
 interface UseTablePaginationBaseProps {
-  /** 제어할 페이지와 페이지 크기입니다. */
+  /** Controlled page and page size. */
   value?: TablePaginationValue;
-  /** 비제어 방식으로 사용할 때의 초기 값입니다. @default { page: 1, pageSize: 10 } */
+  /** Initial value when uncontrolled. @default { page: 1, pageSize: 10 } */
   defaultValue?: TablePaginationValue;
-  /** 페이지 또는 페이지 크기가 바뀔 때 호출됩니다. */
+  /** Called when the page or page size changes. */
   onValueChange?: (value: TablePaginationValue, details: TablePaginationChangeDetails) => void;
-  /** 사용자가 선택할 수 있는 페이지 크기입니다. @default [10, 25, 50] */
+  /** Selectable page sizes. @default [10, 25, 50] */
   pageSizeOptions?: readonly number[];
-  /** 모든 페이지 이동과 선택을 비활성화합니다. @default false */
+  /** Disables all navigation and selection. @default false */
   disabled?: boolean;
 }
 
@@ -117,6 +118,7 @@ function assertSafeInteger(value: number, name: string) {
 
 function assertPositiveInteger(value: number, name: string) {
   assertSafeInteger(value, name);
+
   if (value < 1) {
     throw new RangeError(`TablePagination: ${name}는 1 이상의 정수여야 합니다.`);
   }
@@ -130,23 +132,17 @@ function validateValue(value: TablePaginationValue | undefined, name: "value" | 
 
 function validateOptions(options: readonly number[], name: "pageOptions" | "pageSizeOptions") {
   const seen = new Set<number>();
+
   for (let index = 0; index < options.length; index += 1) {
     const option = options[index];
     assertPositiveInteger(option, `${name}[${index}]`);
+
     if (seen.has(option)) {
       throw new RangeError(`TablePagination: ${name}에는 중복 값을 전달할 수 없습니다.`);
     }
+
     seen.add(option);
   }
-}
-
-function getTotalPages(totalItems: number, pageSize: number) {
-  return Math.ceil(totalItems / pageSize);
-}
-
-function clampPage(page: number, totalPages: number | undefined) {
-  if (totalPages === 0) return 1;
-  return totalPages === undefined ? Math.max(page, 1) : Math.min(Math.max(page, 1), totalPages);
 }
 
 function createRange(page: number, pageSize: number, itemCount: number) {
@@ -155,22 +151,26 @@ function createRange(page: number, pageSize: number, itemCount: number) {
   const offset = (page - 1) * pageSize;
   const start = offset + 1;
   const end = offset + itemCount;
+
   if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)) {
     throw new RangeError(
       "TablePagination: page와 pageSize로 계산한 범위가 안전한 정수를 벗어납니다.",
     );
   }
+
   return { start, end };
 }
 
 function createKnownRange(page: number, pageSize: number, totalItems: number) {
   if (totalItems === 0) return { start: 0, end: 0 };
   const offset = (page - 1) * pageSize;
+
   if (!Number.isSafeInteger(offset)) {
     throw new RangeError(
       "TablePagination: page와 pageSize로 계산한 범위가 안전한 정수를 벗어납니다.",
     );
   }
+
   return createRange(page, pageSize, Math.min(pageSize, totalItems - offset));
 }
 
@@ -186,6 +186,44 @@ function createAutoPageOptions(page: number, totalPages: number) {
   return [1, ...Array.from({ length: windowSize }, (_, index) => windowStart + index), totalPages];
 }
 
+const navigationButtonAttrs = (disabled: boolean, onClick: () => void) =>
+  buttonProps({
+    type: "button",
+    disabled,
+    "aria-disabled": ariaAttr(disabled),
+    "data-disabled": dataAttr(disabled),
+    onClick(event) {
+      if (event.defaultPrevented) return;
+      onClick();
+    },
+  });
+
+const tablePaginationParts = /*#__PURE__*/ (() =>
+  createReactParts(tablePaginationPrimitive, {
+    root: {
+      attrs: (state) =>
+        elementProps({
+          role: "group",
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-disabled": dataAttr(state.disabled),
+        }),
+    },
+    previousButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasPreviousPage, () => {
+          api.goToPreviousPage();
+        }),
+    },
+    nextButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasNextPage, () => {
+          api.goToNextPage();
+        }),
+    },
+  }))();
+
 function validateProps(props: UseTablePaginationProps) {
   validateValue(props.value, "value");
   validateValue(props.defaultValue, "defaultValue");
@@ -193,9 +231,11 @@ function validateProps(props: UseTablePaginationProps) {
 
   if (props.totalItems !== undefined) {
     assertSafeInteger(props.totalItems, "totalItems");
+
     if (props.totalItems < 0) {
       throw new RangeError("TablePagination: totalItems는 0 이상의 정수여야 합니다.");
     }
+
     if (props.pageOptions !== undefined) validateOptions(props.pageOptions, "pageOptions");
     return;
   }
@@ -205,8 +245,10 @@ function validateProps(props: UseTablePaginationProps) {
       "TablePagination: 전체 항목 수를 모르는 경우 hasPreviousPage와 hasNextPage가 필요합니다.",
     );
   }
+
   if (props.currentPageItemCount !== undefined) {
     assertSafeInteger(props.currentPageItemCount, "currentPageItemCount");
+
     if (props.currentPageItemCount < 0) {
       throw new RangeError("TablePagination: currentPageItemCount는 0 이상의 정수여야 합니다.");
     }
@@ -216,10 +258,13 @@ function validateProps(props: UseTablePaginationProps) {
 export function useTablePagination(
   props: UseTablePaginationKnownProps,
 ): UseTablePaginationKnownReturn;
+
 export function useTablePagination(
   props: UseTablePaginationUnknownProps,
 ): UseTablePaginationUnknownReturn;
+
 export function useTablePagination(props: UseTablePaginationProps): UseTablePaginationReturn;
+
 export function useTablePagination(props: UseTablePaginationProps): UseTablePaginationReturn {
   validateProps(props);
 
@@ -230,31 +275,31 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
     disabled = false,
   } = props;
-  const isTotalKnown = props.totalItems !== undefined;
 
-  const [rawValue, setRawValue] = useControllableState<
-    TablePaginationValue,
-    TablePaginationChangeDetails
-  >({
-    prop: valueProp,
-    defaultProp: defaultValue,
-    onChange: (nextValue, details) => {
-      if (details !== undefined) onValueChange?.(nextValue, details);
-    },
-    caller: "useTablePagination",
+  const isTotalKnown = props.totalItems !== undefined;
+  const totalItems = isTotalKnown ? props.totalItems : undefined;
+
+  const root = tablePaginationParts.useRoot({
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    totalItems,
+    hasPreviousPage: isTotalKnown ? undefined : props.hasPreviousPage,
+    hasNextPage: isTotalKnown ? undefined : props.hasNextPage,
+    disabled,
   });
 
-  const totalItems = isTotalKnown ? props.totalItems : undefined;
-  const totalPages =
-    totalItems === undefined ? undefined : getTotalPages(totalItems, rawValue.pageSize);
-  const page = clampPage(rawValue.page, totalPages);
-  const pageSize = rawValue.pageSize;
+  const { api } = root;
+  const rootPart = tablePaginationParts.getPart("root", root);
+  const { rawValue, page, pageSize, totalPages, hasPreviousPage, hasNextPage } = rootPart.state;
+
   const value = useMemo(
     () => (rawValue.page === page ? rawValue : { page, pageSize }),
     [page, pageSize, rawValue],
   );
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     if (rawValue.page === page) {
       constraintKeyRef.current = undefined;
@@ -264,8 +309,8 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     const constraintKey = `${rawValue.page}:${rawValue.pageSize}:${page}:${pageSize}`;
     if (constraintKeyRef.current === constraintKey) return;
     constraintKeyRef.current = constraintKey;
-    setRawValue(value, { reason: "constraint", previousValue: rawValue });
-  }, [page, pageSize, rawValue, setRawValue, value]);
+    api.setValue(value, { reason: "constraint", previousValue: rawValue });
+  }, [api, page, pageSize, rawValue, value]);
 
   const resolvedPageSizeOptions = useMemo(() => {
     const options = new Set(pageSizeOptionsProp);
@@ -279,6 +324,7 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     const pageOptions = props.pageOptions ?? createAutoPageOptions(page, totalPages);
     const pages = new Set(pageOptions.filter((option) => option <= totalPages));
     pages.add(page);
+
     return [...pages]
       .sort((a, b) => a - b)
       .map((optionPage) => ({
@@ -288,60 +334,39 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
   }, [page, pageSize, props.pageOptions, totalItems, totalPages]);
 
   let range: { start: number; end: number };
-  let hasPreviousPage: boolean;
-  let hasNextPage: boolean;
 
   if (totalItems !== undefined && totalPages !== undefined) {
     range = createKnownRange(page, pageSize, totalItems);
-    hasPreviousPage = totalItems > 0 && page > 1;
-    hasNextPage = totalItems > 0 && page < totalPages;
   } else {
     const unknownProps = props as UseTablePaginationUnknownProps;
     const currentPageItemCount = Math.min(unknownProps.currentPageItemCount ?? pageSize, pageSize);
     range = createRange(page, pageSize, currentPageItemCount);
-    hasPreviousPage = page > 1 && unknownProps.hasPreviousPage;
-    hasNextPage = unknownProps.hasNextPage;
   }
 
-  const changePage = useCallback(
-    (nextPage: number, reason: "previous" | "next" | "page-range") => {
-      if (disabled) return;
-      assertSafeInteger(nextPage, "goToPage의 page");
-      const constrainedPage = clampPage(nextPage, totalPages);
-      if (constrainedPage === page) return;
-      setRawValue({ page: constrainedPage, pageSize }, { reason, previousValue: value });
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      api.goToPage(nextPage);
     },
-    [disabled, page, pageSize, setRawValue, totalPages, value],
+    [api],
   );
 
-  const goToPage = useCallback(
-    (nextPage: number) => changePage(nextPage, "page-range"),
-    [changePage],
-  );
   const setPageSize = useCallback(
     (nextPageSize: number) => {
-      if (disabled) return;
-      assertPositiveInteger(nextPageSize, "setPageSize의 pageSize");
-      if (nextPageSize === pageSize) return;
-      setRawValue(
-        { page: 1, pageSize: nextPageSize },
-        { reason: "page-size", previousValue: value },
-      );
+      api.setPageSize(nextPageSize);
     },
-    [disabled, pageSize, setRawValue, value],
+    [api],
   );
-  const goToPreviousPage = useCallback(() => {
-    if (!hasPreviousPage) return;
-    changePage(page - 1, "previous");
-  }, [changePage, hasPreviousPage, page]);
-  const goToNextPage = useCallback(() => {
-    if (!hasNextPage) return;
-    changePage(page + 1, "next");
-  }, [changePage, hasNextPage, page]);
 
-  const previousDisabled = disabled || !hasPreviousPage;
-  const nextDisabled = disabled || !hasNextPage;
+  const goToPreviousPage = useCallback(() => {
+    api.goToPreviousPage();
+  }, [api]);
+
+  const goToNextPage = useCallback(() => {
+    api.goToNextPage();
+  }, [api]);
+
   const pageRangeSelectDisabled = !isTotalKnown || disabled || pageRangeOptions.length <= 1;
+
   const common = {
     value,
     page,
@@ -356,31 +381,13 @@ export function useTablePagination(props: UseTablePaginationProps): UseTablePagi
     setPageSize,
     goToPreviousPage,
     goToNextPage,
-    rootProps: elementProps({
-      role: "group",
-      "aria-disabled": ariaAttr(disabled),
-      "data-disabled": dataAttr(disabled),
-    }),
-    previousButtonProps: buttonProps({
-      type: "button",
-      disabled: previousDisabled,
-      "aria-disabled": ariaAttr(previousDisabled),
-      "data-disabled": dataAttr(previousDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToPreviousPage();
-      },
-    }),
-    nextButtonProps: buttonProps({
-      type: "button",
-      disabled: nextDisabled,
-      "aria-disabled": ariaAttr(nextDisabled),
-      "data-disabled": dataAttr(nextDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToNextPage();
-      },
-    }),
+    rootProps: rootPart.props as ReturnType<typeof elementProps>,
+    previousButtonProps: tablePaginationParts.getPart("previousButton", root).props as ReturnType<
+      typeof buttonProps
+    >,
+    nextButtonProps: tablePaginationParts.getPart("nextButton", root).props as ReturnType<
+      typeof buttonProps
+    >,
   };
 
   if (totalItems !== undefined && totalPages !== undefined) {

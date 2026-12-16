@@ -14,7 +14,8 @@ import type {
   SafeAreaProbeNodes,
   Side,
 } from "@seed-design/lynx-react-floating";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { normalizePositioning } from "@seed-design/headless-core";
+import { popoverParts } from "./popoverParts.js";
 
 export interface UsePopoverProps {
   open?: boolean;
@@ -36,13 +37,19 @@ export interface UsePopoverProps {
   /** 화살표와 콘텐츠 모서리 사이의 최소 간격(px)입니다. @default 4 */
   arrowPadding?: number;
 
-  /** 공간이 부족할 때 반대 방향으로 뒤집을지 정합니다. @default true */
-  flip?:
-    | boolean
-    | {
-        fallbackStrategy?: "bestFit" | "initialPlacement";
-        fallbackPlacements?: Placement[];
-      };
+  /**
+   * 공간이 부족할 때 다른 방향으로 뒤집을지 정합니다. 배열을 넘기면 그 순서대로 대체 배치를 시도합니다.
+   * 객체 형태(`{ fallbackStrategy, fallbackPlacements }`)는 deprecated이며 다음 major에서 제거합니다.
+   * @default true
+   */
+  flip?: boolean | Placement[] | PopoverFlipOptions;
+
+  /**
+   * 공간이 부족할 때 배치한 변을 따라 콘텐츠를 밀어 화면 안에 둘지 정합니다. 기준 요소에서 완전히
+   * 떨어지지 않을 만큼만 밀고, 기준 요소를 가리는 방향으로는 밀지 않습니다.
+   * @default true
+   */
+  slide?: boolean;
 
   /**
    * `true`이면 기준 요소와 콘텐츠 밖을 탭했을 때 닫습니다. 탭을 가로채지 않으므로 그 탭은 아래 요소에도
@@ -50,6 +57,16 @@ export interface UsePopoverProps {
    * @default true
    */
   closeOnInteractOutside?: boolean;
+}
+
+/**
+ * @deprecated `flip`에 `Placement[]`를 넘기세요. 다음 major에서 제거합니다.
+ */
+export interface PopoverFlipOptions {
+  /** 어느 방향에도 다 들어가지 않을 때 고르는 방법입니다. @default "bestFit" */
+  fallbackStrategy?: "bestFit" | "initialPlacement";
+  /** 뒤집을 때 시도할 배치입니다. 생략하면 반대 방향입니다. */
+  fallbackPlacements?: Placement[];
 }
 
 /** `PopoverArrow`가 위치 계산에 등록하는 화살표 크기입니다. */
@@ -96,6 +113,7 @@ export interface UsePopoverReturn {
   overflowPadding: number;
   arrowPadding: number;
   flip: NonNullable<UsePopoverProps["flip"]>;
+  slide: boolean;
   setOpen: (open: boolean) => void;
   /**
    * 닫힘 전환이 끝났을 때 호출해 Positioner를 unmount합니다. 호출하지 않으면 `PopoverContent`가
@@ -180,6 +198,7 @@ const EMPTY_POSITION: PopoverPositionSnapshot = {
 function createPositionStore() {
   let snapshot = EMPTY_POSITION;
   const listeners = new Set<() => void>();
+
   const store: PopoverPositionStore = {
     getSnapshot: () => snapshot,
     subscribe(listener) {
@@ -187,11 +206,13 @@ function createPositionStore() {
       return () => listeners.delete(listener);
     },
   };
+
   function set(next: PopoverPositionSnapshot) {
     if (next === snapshot) return;
     snapshot = next;
     for (const listener of listeners) listener();
   }
+
   return { store, set };
 }
 
@@ -204,26 +225,30 @@ function createPositionStore() {
 export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
   const {
     open: openProp,
-    defaultOpen = false,
+    defaultOpen,
     onOpenChange,
-    placement = "bottom",
-    gutter = 0,
-    overflowPadding = 8,
-    arrowPadding = 4,
     flip = true,
+    slide = true,
     closeOnInteractOutside = true,
   } = props;
-  const [open, setOpenState] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
+
+  const { placement, gutter, overflowPadding, arrowPadding } = normalizePositioning(props);
+
+  const { instance, api, state } = popoverParts.useRoot({
+    open: openProp,
+    defaultOpen,
+    // The public callback receives only the open state.
+    onOpenChange: onOpenChange && ((nextOpen) => onOpenChange(nextOpen)),
+    closeOnInteractOutside,
   });
-  const [mounted, setMounted] = useState(open);
+
+  const { open, openEpoch } = state;
   const [positionedEpoch, setPositionedEpoch] = useState<number | null>(null);
   const [measuredPlacement, setMeasuredPlacement] = useState<Placement | null>(null);
   const [{ store: positionStore, set: setPositionSnapshot }] = useState(createPositionStore);
   const positionRevisionRef = useRef(0);
   const isOpenRef = useRef(open);
-  const openEpochRef = useRef(0);
+  const openEpochRef = useRef(openEpoch);
   const anchorRef = useRef<NodesRef | null>(null);
   const triggerRef = useRef<NodesRef | null>(null);
   const layerRef = useRef<NodesRef | null>(null);
@@ -231,46 +256,47 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
   const arrowRef = useRef<PopoverArrowGeometry | null>(null);
   const positionTrackerRef = useRef<(() => void) | null>(null);
 
-  if (open && !isOpenRef.current) openEpochRef.current += 1;
+  useState(() => popoverParts.attachInstance(isOpenRef, instance));
   isOpenRef.current = open;
-  const openEpoch = openEpochRef.current;
+  openEpochRef.current = openEpoch;
   const positioned = positionedEpoch === openEpoch;
 
   useEffect(() => {
     "background only";
-    if (open) {
-      setMounted(true);
-      return;
-    }
-    if (!positioned) setMounted(false);
-  }, [open, positioned]);
+    // Closing before the first position skips the exit transition.
+    if (!open && !positioned) api.unmount();
+  }, [api, open, positioned]);
 
-  const isControlled = openProp !== undefined;
-  const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
   const setOpen = useCallback(
     (nextOpen: boolean) => {
       "background only";
-      if (nextOpen === isOpenRef.current) return;
-      // 열림과 mount를 같은 렌더에 반영한다. effect에서 mount하면 Root와 구독 부품이 한 번 더 렌더된다.
-      // controlled이면 부모가 열지 않을 수 있으므로 `open`을 따라 effect가 mount한다.
-      if (nextOpen && !isControlled) setMounted(true);
-      setOpenState(nextOpen);
-      onOpenChangeRef.current?.(nextOpen);
+      api.setOpen(nextOpen);
     },
-    [isControlled, setOpenState],
+    [api],
   );
+
   const resetPosition = useCallback(() => {
     setPositionSnapshot(EMPTY_POSITION);
     setMeasuredPlacement(null);
     setPositionedEpoch(null);
   }, [setPositionSnapshot]);
+
+  // Resets in the same notification as the unmount so both land in one commit, whichever of
+  // `finishClose`, the exit fallback, or an early close unmounts.
+  useEffect(() => {
+    "background only";
+
+    return instance.subscribe(() => {
+      if (!instance.get().mounted) resetPosition();
+    });
+  }, [instance, resetPosition]);
+
   const finishClose = useCallback(() => {
     "background only";
-    if (isOpenRef.current) return;
-    setMounted(false);
-    resetPosition();
-  }, [resetPosition]);
+    if (instance.get().open) return;
+    api.settle(openEpochRef.current);
+  }, [api, instance]);
+
   const setPosition = useCallback(
     (
       nextPosition: Position,
@@ -279,6 +305,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       nextLayerRect: Rect | null,
     ) => {
       const previous = positionStore.getSnapshot();
+
       const next: PopoverPositionSnapshot = {
         position: isSamePosition(previous.position, nextPosition)
           ? previous.position
@@ -292,29 +319,31 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
             ? previous.layerRect
             : nextLayerRect,
       };
+
       const changed = (Object.keys(next) as (keyof PopoverPositionSnapshot)[]).some(
         (key) => next[key] !== previous[key],
       );
+
       if (changed) setPositionSnapshot(next);
       setMeasuredPlacement(nextPosition.placement);
       setPositionedEpoch(openEpochRef.current);
     },
     [positionStore, setPositionSnapshot],
   );
-  // state를 바꾸면 측정값이 같아도 context를 구독한 부품마다 빈 commit이 생기므로, 진행 중인 측정을 버리고
-  // PopoverContent의 위치 추적만 깨운다.
+
+  // Changing state would make every context subscriber commit, even with identical measurements, so
+  // only discard the in-flight measurement and wake PopoverContent's position tracking.
   const requestPositionUpdate = useCallback(() => {
     positionRevisionRef.current += 1;
     positionTrackerRef.current?.();
   }, []);
+
   const side = (measuredPlacement ?? placement).split("-")[0] as Side;
-  // controlled `open`이 바뀐 렌더에서도 바로 mount한다. 상태는 effect가 뒤따라 맞춘다.
-  const isMounted = mounted || open;
 
   return useMemo(
     () => ({
       open,
-      mounted: isMounted,
+      mounted: state.mounted,
       positioned,
       side,
       positionStore,
@@ -324,6 +353,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       overflowPadding,
       arrowPadding,
       flip,
+      slide,
       setOpen,
       finishClose,
       requestPositionUpdate,
@@ -343,7 +373,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
     }),
     [
       open,
-      isMounted,
+      state.mounted,
       positioned,
       side,
       positionStore,
@@ -353,6 +383,7 @@ export function usePopover(props: UsePopoverProps = {}): UsePopoverReturn {
       overflowPadding,
       arrowPadding,
       flip,
+      slide,
       setOpen,
       finishClose,
       requestPositionUpdate,

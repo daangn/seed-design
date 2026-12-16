@@ -6,6 +6,7 @@ import {
   RadioGroup as SeedRadioGroup,
   RadioGroupField as SeedRadioGroupField,
   RadioSelectBox as SeedRadioSelectBox,
+  resolveFieldSlots,
 } from "@seed-design/lynx-react";
 import type { LynxIconElementProps } from "@seed-design/lynx-react";
 
@@ -47,10 +48,13 @@ export const RadioSelectBoxRoot = React.forwardRef<unknown, RadioSelectBoxRootPr
     },
     ref,
   ) => {
-    const renderHeader = label != null || indicator != null;
-    const renderErrorMessage = props.invalid && errorMessage != null;
-    const renderDescription = description != null && !renderErrorMessage;
-    const renderFooter = renderDescription || renderErrorMessage;
+    const slots = resolveFieldSlots({
+      label,
+      indicator,
+      description,
+      errorMessage,
+      invalid: props.invalid,
+    });
     const defaultAccessibilityLabel = typeof label === "string" ? label : undefined;
 
     return (
@@ -59,7 +63,7 @@ export const RadioSelectBoxRoot = React.forwardRef<unknown, RadioSelectBoxRootPr
         accessibility-label={accessibilityLabel ?? defaultAccessibilityLabel}
         {...props}
       >
-        {renderHeader ? (
+        {slots.header ? (
           <SeedRadioGroupField.Header>
             <SeedRadioGroupField.Label weight={labelWeight}>
               {label}
@@ -71,12 +75,12 @@ export const RadioSelectBoxRoot = React.forwardRef<unknown, RadioSelectBoxRootPr
           </SeedRadioGroupField.Header>
         ) : null}
         <SeedRadioSelectBox.Group columns={columns}>{children}</SeedRadioSelectBox.Group>
-        {renderFooter ? (
+        {slots.footer ? (
           <SeedRadioGroupField.Footer>
-            {renderDescription ? (
+            {slots.description === "visible" ? (
               <SeedRadioGroupField.Description>{description}</SeedRadioGroupField.Description>
             ) : null}
-            {renderErrorMessage ? (
+            {slots.errorMessage ? (
               <SeedRadioGroupField.ErrorMessage>{errorMessage}</SeedRadioGroupField.ErrorMessage>
             ) : null}
           </SeedRadioGroupField.Footer>

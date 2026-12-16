@@ -22,10 +22,12 @@ function getRenderedRoot() {
 function stubInvoke(ref: { current: NodesRef | null }) {
   const calls: InvokeCall[] = [];
   if (!ref.current) throw new Error("Expected native input ref to exist.");
+
   ref.current.invoke = ((call: InvokeCall) => {
     calls.push(call);
     return { exec: () => {} };
   }) as unknown as NodesRef["invoke"];
+
   return calls;
 }
 
@@ -49,10 +51,15 @@ function fireInput(ref: { current: NodesRef | null }, value: string) {
 
 function renderSegments(
   lengths: number[],
-  { masked = [] as number[], autoComplete }: { masked?: number[]; autoComplete?: string } = {},
+  {
+    masked = [] as number[],
+    disabled = [] as number[],
+    autoComplete,
+  }: { masked?: number[]; disabled?: number[]; autoComplete?: string } = {},
 ) {
   const onValueChange = rs.fn();
   const refs = lengths.map(() => createRef<NodesRef>());
+
   render(
     <SegmentedTextInput.Root onValueChange={onValueChange}>
       {lengths.map((length, i) => (
@@ -62,11 +69,13 @@ function renderSegments(
           accessibility-label={`segment ${i + 1}`}
           length={length}
           masked={masked.includes(i)}
+          disabled={disabled.includes(i)}
           autoComplete={autoComplete}
         />
       ))}
     </SegmentedTextInput.Root>,
   );
+
   return { refs, calls: refs.map(stubInvoke), onValueChange };
 }
 
@@ -90,10 +99,24 @@ describe("SegmentedTextInput", () => {
     await Promise.resolve();
 
     expect(onValueChange).toHaveBeenLastCalledWith(["12", "34", ""]);
+
     expect(calls[1]).toContainEqual(
       expect.objectContaining({ method: "setValue", params: { value: "34" } }),
     );
+
     expect(calls[2]).toEqual([{ method: "focus" }]);
+  });
+
+  it("stops paste distribution before a disabled segment without focusing it", async () => {
+    const { refs, calls, onValueChange } = renderSegments([2, 2, 2], { disabled: [1] });
+
+    fireInput(refs[0]!, "123456");
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(onValueChange).toHaveBeenLastCalledWith(["12", "", ""]);
+    expect(calls[1]).toEqual([]);
+    expect(calls[2]).toEqual([]);
   });
 
   it("renders read-only segments as text and masks their value", () => {
@@ -107,6 +130,7 @@ describe("SegmentedTextInput", () => {
 
     const root = getRenderedRoot();
     expect(root.querySelector("input")).toBeNull();
+
     expect(Array.from(root.querySelectorAll("text"), (text) => text.textContent)).toEqual([
       "12",
       "••",
@@ -116,11 +140,13 @@ describe("SegmentedTextInput", () => {
 
   it("stays disabled and read-only when the Field is, even if the control opts out", () => {
     let state: { disabled: boolean; readOnly: boolean } | undefined;
+
     function StateProbe() {
       const { disabled, readOnly } = useSegmentedTextInputContext();
       state = { disabled, readOnly };
       return null;
     }
+
     render(
       <FieldRoot disabled readOnly>
         <SegmentedTextInput.Root disabled={false} readOnly={false}>
@@ -136,11 +162,14 @@ describe("SegmentedTextInput", () => {
   it("keeps the Field focused while focus moves between segments", () => {
     rs.useFakeTimers();
     const focusedStates: boolean[] = [];
+
     function FieldFocusProbe() {
       focusedStates.push(useFieldContext().focused);
       return null;
     }
+
     const refs = [createRef<NodesRef>(), createRef<NodesRef>()];
+
     render(
       <FieldRoot>
         <SegmentedTextInput.Root>
@@ -165,11 +194,14 @@ describe("SegmentedTextInput", () => {
 
   it("releases the Field focus when the focused segment unmounts without a blur", () => {
     const focusedStates: boolean[] = [];
+
     function FieldFocusProbe() {
       focusedStates.push(useFieldContext().focused);
       return null;
     }
+
     const ref = createRef<NodesRef>();
+
     const tree = (showSecond: boolean) => (
       <FieldRoot>
         <SegmentedTextInput.Root>
@@ -181,6 +213,7 @@ describe("SegmentedTextInput", () => {
         <FieldFocusProbe />
       </FieldRoot>
     );
+
     const { rerender } = render(tree(true));
 
     fireNativeEvent(ref, "focus", { value: "" });
@@ -188,6 +221,27 @@ describe("SegmentedTextInput", () => {
 
     rerender(tree(false));
     expect(focusedStates.at(-1)).toBe(false);
+  });
+
+  it("merges the Field state: disabled and readOnly with OR, invalid and required with the own value first", () => {
+    let state: object | undefined;
+
+    function StateProbe() {
+      const { disabled, readOnly, invalid, required } = useSegmentedTextInputContext();
+      state = { disabled, readOnly, invalid, required };
+      return null;
+    }
+
+    render(
+      <FieldRoot disabled readOnly invalid required>
+        <SegmentedTextInput.Root disabled={false} readOnly={false} invalid={false}>
+          <SegmentedTextInput.Segment accessibility-label="a" length={2} />
+          <StateProbe />
+        </SegmentedTextInput.Root>
+      </FieldRoot>,
+    );
+
+    expect(state).toEqual({ disabled: true, readOnly: true, invalid: false, required: true });
   });
 
   it("reverts typing past the segment length", () => {
@@ -247,7 +301,7 @@ describe("SegmentedTextInput render scenarios", () => {
     );
   }
 
-  // dual-thread render의 ref는 testing-library `fireEvent`가 찾지 못하는 `<input>`을 가리킨다. element에 직접 보낸다.
+  // In dual-thread renders, testing-library fireEvent cannot locate `<input>` via ref, so dispatch directly on the element.
   function fire(index: number, eventName: string, detail: object) {
     const input = getRenderedRoot().querySelectorAll("input")[index];
     const EventConstructor = getRenderedRoot().ownerDocument.defaultView?.CustomEvent;
@@ -273,25 +327,30 @@ describe("SegmentedTextInput render scenarios", () => {
 
   async function mount(ui: ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled with %i segments", async (count) => {
     const onValueChange = rs.fn();
     const view = await mount(<Example count={count} onValueChange={onValueChange} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={count} onValueChange={onValueChange} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fire(0, "focus", { value: "" }), "focus");
     await expectRenderSnapshot(() => type(0, "1"), "type one digit");
     await expectRenderSnapshot(() => type(0, "12"), "fill first segment");
     await expectRenderSnapshot(() => type(0, "123"), "type past length");
     await expectRenderSnapshot(() => type(1, "3456"), "paste across segments");
     await expectRenderSnapshot(() => fire(0, "blur", { value: "12" }), "blur");
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       Array.from({ length: count }, (_, i) => ["12", "34", "56"][i] ?? ""),
     );
@@ -299,11 +358,13 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("controlled by a parent state", async () => {
     let latest: string[] = [];
+
     function Parent() {
       const [value, setValue] = useState<string[]>([]);
       latest = value;
       return <Example count={3} value={value} onValueChange={setValue} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => type(0, "1"), "type one digit");
     expect(latest).toEqual(["1", "", ""]);
@@ -311,10 +372,12 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("controlled value prop change", async () => {
     const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={3} readOnly value={["12", "34", ""]} />),
       "change value",
     );
+
     expect(texts()).toEqual(["12", "34", ""]);
   });
 
@@ -327,10 +390,12 @@ describe("SegmentedTextInput render scenarios", () => {
 
   it("read-only", async () => {
     const view = await mount(<Example count={3} readOnly value={["12", "", ""]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<Example count={3} value={["12", "", ""]} />),
       "make editable",
     );
+
     expect(elementTree.root?.querySelectorAll("input")).toHaveLength(3);
   });
 });

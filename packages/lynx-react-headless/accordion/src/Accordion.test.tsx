@@ -91,6 +91,7 @@ describe("Accordion headless components", () => {
       const [values, setValues] = React.useState<string[]>([]);
       return <TestAccordion values={values} onValuesChange={() => setValues(["second"])} />;
     }
+
     render(<Controlled />);
     tap(".first-trigger");
     expect(node(".first-trigger")).toHaveAttribute("accessibility-value", "접힘");
@@ -101,6 +102,7 @@ describe("Accordion headless components", () => {
     "blocks tap and pressed feedback when the %s is disabled",
     (scope) => {
       const onValuesChange = rs.fn();
+
       render(
         <Accordion.Root onValuesChange={onValuesChange} disabled={scope === "root"}>
           <Accordion.Item value="first" disabled={scope === "item"}>
@@ -110,6 +112,7 @@ describe("Accordion headless components", () => {
           </Accordion.Item>
         </Accordion.Root>,
       );
+
       touch(".pressed-probe", "touchstart");
       expect(node(".pressed-probe")).toHaveAttribute("data-pressed", "false");
       tap(".first-trigger");
@@ -121,7 +124,7 @@ describe("Accordion headless components", () => {
   );
 });
 
-// 렌더·commit 수를 스냅숏으로 남긴다. 기기처럼 두 thread로 렌더하고 mount는 hydration까지 잰다.
+// Snapshots render and commit counts across dual-thread rendering (mount includes hydration).
 describe("Accordion render scenarios", () => {
   const threads = { enableMainThread: true, enableBackgroundThread: true };
 
@@ -152,18 +155,22 @@ describe("Accordion render scenarios", () => {
 
   async function mount(ui: React.ReactElement) {
     let view!: ReturnType<typeof render>;
+
     await expectRenderSnapshot(() => {
       view = render(ui, threads);
     }, "mount");
+
     return view;
   }
 
   it.each([3, 6])("uncontrolled single with %i items", async (count) => {
     const view = await mount(<CountedAccordion count={count} defaultValues={["item-0"]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedAccordion count={count} defaultValues={["item-0"]} />),
       "rerender",
     );
+
     await expectRenderSnapshot(() => fireEvent.touchstart(trigger(1), {}), "press");
     await expectRenderSnapshot(() => fireEvent.touchend(trigger(1), {}), "release");
     await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "open second");
@@ -185,6 +192,7 @@ describe("Accordion render scenarios", () => {
       const [values, setValues] = React.useState<string[]>([]);
       return <CountedAccordion count={3} values={values} onValuesChange={setValues} />;
     }
+
     await mount(<Parent />);
     await expectRenderSnapshot(() => fireEvent.tap(trigger(1), {}), "open second");
     expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
@@ -192,10 +200,12 @@ describe("Accordion render scenarios", () => {
 
   it("controlled values prop change", async () => {
     const view = await mount(<CountedAccordion count={3} values={[]} />);
+
     await expectRenderSnapshot(
       () => view.rerender(<CountedAccordion count={3} values={["item-1"]} />),
       "open second",
     );
+
     expect(trigger(1)).toHaveAttribute("accessibility-value", "펼쳐짐");
   });
 

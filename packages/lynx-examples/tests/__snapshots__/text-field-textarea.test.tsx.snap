@@ -1149,7 +1149,7 @@ exports[`text-field-textarea > grapheme-count > type 1`] = `
 exports[`text-field-textarea > grapheme-count > type over limit 1`] = `
 {
   "commits": {
-    "nonEmpty": 2,
+    "nonEmpty": 1,
     "total": 2,
   },
   "renders": {
@@ -1167,7 +1167,7 @@ exports[`text-field-textarea > grapheme-count > type over limit 1`] = `
   },
   "total": {
     "commits": {
-      "nonEmpty": 4,
+      "nonEmpty": 3,
       "total": 6,
     },
     "renders": {

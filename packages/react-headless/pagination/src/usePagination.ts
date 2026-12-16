@@ -1,8 +1,69 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useControllableState } from "@seed-design/react-use-controllable-state";
+import { createPaginationItems, paginationPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+
+const navigationButtonAttrs = (disabled: boolean, onClick: () => void) =>
+  buttonProps({
+    type: "button",
+    disabled,
+    "aria-disabled": ariaAttr(disabled),
+    "data-disabled": dataAttr(disabled),
+    onClick(event) {
+      if (event.defaultPrevented) return;
+      onClick();
+    },
+  });
+
+const paginationParts = /*#__PURE__*/ (() =>
+  createReactParts(paginationPrimitive, {
+    root: {
+      attrs: (state) =>
+        elementProps({
+          role: "navigation",
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-disabled": dataAttr(state.disabled),
+        }),
+    },
+    previousButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasPreviousPage, () => {
+          api.goToPreviousPage();
+        }),
+    },
+    nextButton: {
+      slot: "root",
+      attrs: (state, { api }) =>
+        navigationButtonAttrs(state.disabled || !state.hasNextPage, () => {
+          api.goToNextPage();
+        }),
+    },
+    // Keyed by the page number of the button.
+    pageButton: {
+      slot: "root",
+      attrs: (state, { api, key }) => {
+        const itemPage = Number(key);
+        const current = itemPage === state.page;
+
+        return buttonProps({
+          type: "button",
+          disabled: state.disabled,
+          "aria-current": current ? "page" : undefined,
+          "aria-disabled": ariaAttr(state.disabled),
+          "data-current": dataAttr(current),
+          "data-selected": dataAttr(current),
+          "data-disabled": dataAttr(state.disabled),
+          onClick(event) {
+            if (event.defaultPrevented || current) return;
+            api.goToPage(itemPage);
+          },
+        });
+      },
+    },
+  }))();
 
 export type PaginationVisibleItemCount = 7 | 9;
 
@@ -65,82 +126,17 @@ function validateProps({
   visibleItemCount,
 }: Pick<UsePaginationProps, "page" | "defaultPage" | "totalPages" | "visibleItemCount">) {
   assertSafeInteger(totalPages, "totalPages");
+
   if (totalPages < 0) {
     throw new RangeError("Pagination: totalPages는 0 이상의 정수여야 합니다.");
   }
 
   if (page !== undefined) assertSafeInteger(page, "page");
   if (defaultPage !== undefined) assertSafeInteger(defaultPage, "defaultPage");
+
   if (visibleItemCount !== 7 && visibleItemCount !== 9) {
     throw new RangeError("Pagination: visibleItemCount는 7 또는 9여야 합니다.");
   }
-}
-
-function clampPage(page: number, totalPages: number) {
-  if (totalPages === 0) return 1;
-  return Math.min(Math.max(page, 1), totalPages);
-}
-
-function pageItems(start: number, end: number): PaginationItem[] {
-  return Array.from({ length: end - start + 1 }, (_, index) => ({
-    type: "page",
-    page: start + index,
-  }));
-}
-
-function createCompactItems(page: number, totalPages: number): PaginationItem[] {
-  if (page <= 3) {
-    return [...pageItems(1, 4), { type: "ellipsis", side: "end" }];
-  }
-
-  if (page >= totalPages - 2) {
-    return [{ type: "ellipsis", side: "start" }, ...pageItems(totalPages - 3, totalPages)];
-  }
-
-  return [
-    { type: "ellipsis", side: "start" },
-    ...pageItems(page - 1, page + 1),
-    { type: "ellipsis", side: "end" },
-  ];
-}
-
-function createItems(
-  page: number,
-  totalPages: number,
-  visibleItemCount: PaginationVisibleItemCount,
-): PaginationItem[] {
-  const navigationItemCount = totalPages > 1 ? 2 : 0;
-  const availableItemCount = visibleItemCount - navigationItemCount;
-  if (totalPages <= availableItemCount) return pageItems(1, totalPages);
-  if (availableItemCount === 5) return createCompactItems(page, totalPages);
-
-  const siblingCount = Math.floor((availableItemCount - 5) / 2);
-  const edgePageCount = availableItemCount - 2;
-  const edgeThreshold = edgePageCount - siblingCount;
-
-  if (page <= edgeThreshold) {
-    return [
-      ...pageItems(1, edgePageCount),
-      { type: "ellipsis", side: "end" },
-      { type: "page", page: totalPages },
-    ];
-  }
-
-  if (page >= totalPages - edgeThreshold + 1) {
-    return [
-      { type: "page", page: 1 },
-      { type: "ellipsis", side: "start" },
-      ...pageItems(totalPages - edgePageCount + 1, totalPages),
-    ];
-  }
-
-  return [
-    { type: "page", page: 1 },
-    { type: "ellipsis", side: "start" },
-    ...pageItems(page - siblingCount, page + siblingCount),
-    { type: "ellipsis", side: "end" },
-    { type: "page", page: totalPages },
-  ];
 }
 
 export function usePagination({
@@ -153,17 +149,21 @@ export function usePagination({
 }: UsePaginationProps): UsePaginationReturn {
   validateProps({ page: pageProp, defaultPage, totalPages, visibleItemCount });
 
-  const [rawPage, setRawPage] = useControllableState<number, PaginationChangeDetails>({
-    prop: pageProp,
-    defaultProp: defaultPage,
-    onChange: (nextPage, details) => {
-      if (details !== undefined) onPageChange?.(nextPage, details);
-    },
-    caller: "usePagination",
+  const root = paginationParts.useRoot({
+    page: pageProp,
+    defaultPage,
+    onPageChange,
+    totalPages,
+    visibleItemCount,
+    disabled,
   });
-  const page = clampPage(rawPage, totalPages);
+
+  const { api, state } = root;
+  const rootPart = paginationParts.getPart("root", root);
+  const { page, rawPage, hasPreviousPage, hasNextPage } = rootPart.state;
 
   const constraintKeyRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     if (rawPage === page) {
       constraintKeyRef.current = undefined;
@@ -173,69 +173,47 @@ export function usePagination({
     const constraintKey = `${rawPage}:${page}`;
     if (constraintKeyRef.current === constraintKey) return;
     constraintKeyRef.current = constraintKey;
-    setRawPage(page, { reason: "constraint", previousPage: rawPage });
-  }, [page, rawPage, setRawPage]);
+    api.setPage(page, { reason: "constraint", previousPage: rawPage });
+  }, [api, page, rawPage]);
 
   const items = useMemo(
-    () => createItems(page, totalPages, visibleItemCount),
+    () => createPaginationItems(page, totalPages, visibleItemCount),
     [page, totalPages, visibleItemCount],
-  );
-  const hasPreviousPage = page > 1;
-  const hasNextPage = page < totalPages;
-
-  const changePage = useCallback(
-    (nextPage: number, reason: Exclude<PaginationChangeReason, "constraint">) => {
-      if (disabled) return;
-      assertSafeInteger(nextPage, "goToPage의 page");
-      const constrainedPage = clampPage(nextPage, totalPages);
-      if (constrainedPage === page) return;
-      setRawPage(constrainedPage, { reason, previousPage: page });
-    },
-    [disabled, page, setRawPage, totalPages],
   );
 
   const goToPage = useCallback(
-    (nextPage: number) => changePage(nextPage, "page-item"),
-    [changePage],
+    (nextPage: number) => {
+      api.goToPage(nextPage);
+    },
+    [api],
   );
+
   const goToPreviousPage = useCallback(() => {
-    if (!hasPreviousPage) return;
-    changePage(page - 1, "previous");
-  }, [changePage, hasPreviousPage, page]);
+    api.goToPreviousPage();
+  }, [api]);
+
   const goToNextPage = useCallback(() => {
-    if (!hasNextPage) return;
-    changePage(page + 1, "next");
-  }, [changePage, hasNextPage, page]);
+    api.goToNextPage();
+  }, [api]);
 
   const getPageButtonProps = useCallback(
     (itemPage: number) => {
       assertSafeInteger(itemPage, "getPageButtonProps의 page");
+
       if (itemPage < 1 || itemPage > totalPages) {
         throw new RangeError(
           "Pagination: getPageButtonProps의 page는 1 이상 totalPages 이하여야 합니다.",
         );
       }
 
-      const current = itemPage === page;
-      return buttonProps({
-        type: "button",
-        disabled,
-        "aria-current": current ? "page" : undefined,
-        "aria-disabled": ariaAttr(disabled),
-        "data-current": dataAttr(current),
-        "data-selected": dataAttr(current),
-        "data-disabled": dataAttr(disabled),
-        onClick(event) {
-          if (event.defaultPrevented || current) return;
-          goToPage(itemPage);
-        },
-      });
-    },
-    [disabled, goToPage, page, totalPages],
-  );
+      // The slot reads only these options, while the options object changes every render.
+      const partRoot = { api, state, options: { totalPages, visibleItemCount, disabled } };
 
-  const previousDisabled = disabled || !hasPreviousPage;
-  const nextDisabled = disabled || !hasNextPage;
+      return paginationParts.getPart("pageButton", partRoot, { key: String(itemPage) })
+        .props as ReturnType<UsePaginationReturn["getPageButtonProps"]>;
+    },
+    [api, state, totalPages, visibleItemCount, disabled],
+  );
 
   return {
     page,
@@ -247,31 +225,11 @@ export function usePagination({
     goToPage,
     goToPreviousPage,
     goToNextPage,
-    rootProps: elementProps({
-      role: "navigation",
-      "aria-disabled": ariaAttr(disabled),
-      "data-disabled": dataAttr(disabled),
-    }),
-    previousButtonProps: buttonProps({
-      type: "button",
-      disabled: previousDisabled,
-      "aria-disabled": ariaAttr(previousDisabled),
-      "data-disabled": dataAttr(previousDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToPreviousPage();
-      },
-    }),
-    nextButtonProps: buttonProps({
-      type: "button",
-      disabled: nextDisabled,
-      "aria-disabled": ariaAttr(nextDisabled),
-      "data-disabled": dataAttr(nextDisabled),
-      onClick(event) {
-        if (event.defaultPrevented) return;
-        goToNextPage();
-      },
-    }),
+    rootProps: rootPart.props as UsePaginationReturn["rootProps"],
+    previousButtonProps: paginationParts.getPart("previousButton", root)
+      .props as UsePaginationReturn["previousButtonProps"],
+    nextButtonProps: paginationParts.getPart("nextButton", root)
+      .props as UsePaginationReturn["nextButtonProps"],
     getPageButtonProps,
   };
 }

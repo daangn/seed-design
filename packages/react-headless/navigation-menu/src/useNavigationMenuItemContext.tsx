@@ -5,6 +5,7 @@ export interface UseNavigationMenuItemContext extends UseNavigationMenuItemRetur
 
 const NavigationMenuItemContext = createContext<UseNavigationMenuItemContext | null>(null);
 
+/** @internal */
 export const NavigationMenuItemProvider = NavigationMenuItemContext.Provider;
 
 export function useNavigationMenuItemContext<T extends boolean | undefined = true>({
@@ -13,6 +14,7 @@ export function useNavigationMenuItemContext<T extends boolean | undefined = tru
   strict?: T;
 } = {}): T extends false ? UseNavigationMenuItemContext | null : UseNavigationMenuItemContext {
   const context = useContext(NavigationMenuItemContext);
+
   if (!context && strict) {
     throw new Error("useNavigationMenuItemContext must be used within a NavigationMenuItem");
   }

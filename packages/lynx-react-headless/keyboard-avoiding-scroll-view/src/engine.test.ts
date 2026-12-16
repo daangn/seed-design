@@ -24,6 +24,7 @@ function createManualScheduler() {
   const schedule = (queue: ScheduledTask[], callback: ScheduledCallback) => {
     const task = { callback, cancelled: false };
     queue.push(task);
+
     return () => {
       task.cancelled = true;
     };
@@ -39,6 +40,7 @@ function createManualScheduler() {
       const task = queue.shift();
       if (task && !task.cancelled) return task;
     }
+
     return null;
   };
 
@@ -59,6 +61,7 @@ function createManualScheduler() {
 
 function deferred<T>() {
   let resolvePromise: (value: T) => void = () => {};
+
   const promise = new Promise<T>((resolve) => {
     resolvePromise = resolve;
   });
@@ -94,12 +97,14 @@ function createHarness() {
     native: { top: 430, bottom: 470 },
     anchor: { top: 440, bottom: 460 },
   };
+
   let metrics: ScrollMetrics = { offsetY: 100, maxOffsetY: 1_000 };
   let keyboardOcclusionTop = 500;
   let hasFooter = false;
   const setFooterOffset = rs.fn();
   const onEvaluated = rs.fn();
   const manualScheduler = createManualScheduler();
+
   const driver = {
     measure: rs.fn(async (node: TestNode) => rects[node]),
     resolveKeyboardOcclusion: rs.fn(async (state) =>
@@ -110,6 +115,7 @@ function createHarness() {
     getScrollMetrics: rs.fn(async (): Promise<ScrollMetrics | null> => metrics),
     scrollTo: rs.fn(),
   } satisfies KeyboardAvoidingNativeDriver<TestNode>;
+
   const engine = createKeyboardAvoidingEngine<TestNode>({
     driver,
     scheduler: manualScheduler.scheduler,
@@ -195,6 +201,7 @@ describe("createKeyboardAvoidingEngine", () => {
 
   it("retries a synchronous spacer mutation failure on the next invalidation", async () => {
     const harness = createHarness();
+
     harness.driver.setSpacerHeight.mockImplementationOnce(() => {
       throw new Error("detached");
     });
@@ -257,7 +264,7 @@ describe("createKeyboardAvoidingEngine", () => {
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledWith("spacer", 0, true);
     expect(harness.driver.scrollTo).not.toHaveBeenCalled();
 
-    // 전환이 끝난 뒤 범위를 벗어난 offset을 되돌린다.
+    // Restores an out-of-range offset after the transition ends.
     await harness.scheduler.flushTimer();
     await harness.scheduler.flushFrame();
 
@@ -269,7 +276,7 @@ describe("createKeyboardAvoidingEngine", () => {
     await openKeyboard(harness);
     harness.driver.setSpacerHeight.mockClear();
     harness.driver.scrollTo.mockClear();
-    // spacer 324 중 200은 화면 밖이고, Content는 맨 위까지 100만 내려갈 수 있다.
+    // Of the 324px spacer, 200 is off screen, and Content can move down only 100 to reach the top.
     harness.setMetrics({ offsetY: 100, maxOffsetY: 300 });
 
     harness.engine.keyboardChanged({ visible: false, height: 0 });
@@ -280,7 +287,8 @@ describe("createKeyboardAvoidingEngine", () => {
       ["spacer", 24, true],
     ]);
 
-    // 전환 중의 재평가(예: blur 인계 timer)는 남은 spacer를 다시 전환하지 않는다.
+    // A re-evaluation during the transition (e.g. the blur handoff timer) does not transition the
+    // remaining spacer again.
     harness.engine.viewportChanged();
     await harness.scheduler.flushFrame();
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledTimes(2);
@@ -300,7 +308,7 @@ describe("createKeyboardAvoidingEngine", () => {
     harness.engine.keyboardChanged({ visible: false, height: 0 });
     await harness.scheduler.flushFrame();
 
-    // 정리 timer가 끝나기 전에 키보드가 다시 열렸다 닫힌다.
+    // The keyboard reopens and closes again before the cleanup timer ends.
     harness.engine.keyboardChanged({ visible: true, height: 300 });
     await harness.scheduler.flushFrame();
     harness.driver.setSpacerHeight.mockClear();
@@ -343,9 +351,11 @@ describe("createKeyboardAvoidingEngine", () => {
         },
       ),
     );
+
     await harness.scheduler.flushFrame();
 
-    // 기본 metrics에서는 spacer가 모두 화면 밖이므로 전환 없이 없앤다.
+    // With the default metrics the whole spacer is off screen, so it is removed without a
+    // transition.
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledWith("spacer", 0, false);
   });
 
@@ -359,7 +369,8 @@ describe("createKeyboardAvoidingEngine", () => {
     await harness.scheduler.flushTimer();
     await harness.scheduler.flushFrame();
 
-    // 인계가 깨지면 기본 metrics에서 spacer를 `(0, false)`로 없애므로 전환 여부와 무관하게 0 높이를 막는다.
+    // If the handoff breaks, the default metrics remove the spacer with `(0, false)`, so a zero
+    // height is prevented regardless of the transition.
     expect(harness.driver.setSpacerHeight).not.toHaveBeenCalledWith("spacer", 0, expect.anything());
   });
 
@@ -389,8 +400,8 @@ describe("createKeyboardAvoidingEngine", () => {
 
     await openKeyboard(harness, registration);
 
-    // Field 전체는 safe area보다 크지만 control부터 footer까지는 들어오므로
-    // Field bottom을 기준으로 keyboardGap을 확보한다.
+    // The whole Field is taller than the safe area, but the part from the control to the footer
+    // fits, so keyboardGap is kept below the Field bottom.
     expect(harness.driver.scrollTo).toHaveBeenLastCalledWith("scroll", 124, true);
 
     harness.driver.measure.mockClear();
@@ -524,9 +535,10 @@ describe("createKeyboardAvoidingEngine", () => {
 
     await openKeyboard(harness);
 
-    // 키보드 상단(500)이 Root 하단(800)을 300만큼 가리므로 Footer(720–800)는 420–500으로 올라간다.
+    // The keyboard top (500) covers 300 of the Root bottom (800), so the Footer (720–800) moves up
+    // to 420–500.
     expect(harness.setFooterOffset).toHaveBeenCalledWith(300);
-    // Content는 올라간 Footer 상단(420)에서 keyboardGap을 뺀 396까지만 보인다.
+    // Content is visible only down to 396, the raised Footer top (420) minus keyboardGap.
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledWith("spacer", 324, false);
     expect(harness.driver.scrollTo).toHaveBeenCalledWith("scroll", 224, true);
   });
@@ -541,6 +553,7 @@ describe("createKeyboardAvoidingEngine", () => {
     await harness.scheduler.flushFrame();
 
     expect(harness.onEvaluated).toHaveBeenCalledTimes(1);
+
     expect(harness.setFooterOffset.mock.invocationCallOrder[0]).toBeLessThan(
       harness.onEvaluated.mock.invocationCallOrder[0] ?? 0,
     );
@@ -568,7 +581,8 @@ describe("createKeyboardAvoidingEngine", () => {
     harness.setFooterOffset.mockClear();
     harness.driver.setSpacerHeight.mockClear();
 
-    // iOS는 입력 밖 touchstart에서 키보드를 닫으므로 Content touch 중에 off가 온다.
+    // iOS closes the keyboard on a touchstart outside the input, so off arrives during a Content
+    // touch.
     harness.engine.userScrollStarted();
     harness.engine.keyboardChanged({ visible: false, height: 0 });
     await harness.scheduler.flushFrame();
@@ -592,7 +606,8 @@ describe("createKeyboardAvoidingEngine", () => {
     await harness.scheduler.flushFrame();
 
     expect(harness.setFooterOffset).toHaveBeenCalledWith(300);
-    // 올라간 Footer가 Content 끝을 가리지 않도록 spacer를 두지만, 스크롤할 입력은 없다.
+    // A spacer is kept so the raised Footer does not cover the end of Content, but there is no
+    // input to scroll to.
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledWith("spacer", 324, false);
     expect(harness.driver.scrollTo).not.toHaveBeenCalled();
   });
@@ -615,7 +630,7 @@ describe("createKeyboardAvoidingEngine", () => {
     await openKeyboard(harness, createRegistration({}, { placement: "footer" }));
 
     expect(harness.setFooterOffset).toHaveBeenCalledWith(300);
-    // 가려진 Content 끝까지 사용자가 스크롤할 수 있도록 spacer는 둔다.
+    // The spacer is kept so the user can scroll to the covered end of Content.
     expect(harness.driver.setSpacerHeight).toHaveBeenCalledWith("spacer", 324, false);
     expect(harness.driver.measure).not.toHaveBeenCalledWith("field");
     expect(harness.driver.scrollTo).not.toHaveBeenCalled();

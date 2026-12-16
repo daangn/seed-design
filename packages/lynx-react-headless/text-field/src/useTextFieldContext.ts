@@ -13,6 +13,7 @@ export function useTextFieldContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseTextFieldContext | null : UseTextFieldContext {
   const context = useContext(TextFieldContext);
+
   if (!context && strict) {
     throw new Error("useTextFieldContext must be used within a TextFieldRoot");
   }

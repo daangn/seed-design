@@ -17,8 +17,10 @@ export function useSwitchContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UseSwitchContext | null : UseSwitchContext {
   const context = useContext(SwitchContext);
+
   if (!context && strict) {
     throw new Error("useSwitchContext must be used within a SwitchRoot");
   }
+
   return context as UseSwitchContext;
 }

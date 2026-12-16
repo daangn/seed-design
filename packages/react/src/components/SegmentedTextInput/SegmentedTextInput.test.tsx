@@ -29,6 +29,7 @@ function ResidentNumber() {
 describe("SegmentedTextInput", () => {
   it("connects the Field label to the group and the first segment", async () => {
     const user = userEvent.setup();
+
     const { getByRole, getByLabelText, getByText } = render(
       <Field.Root invalid disabled={false}>
         <Field.Label>주민등록번호</Field.Label>
@@ -62,8 +63,49 @@ describe("SegmentedTextInput", () => {
     expect(getByLabelText("뒤 첫 번째 자리")).toHaveAttribute("readonly");
   });
 
+  it("inherits disabled/readOnly with OR and invalid/required with nullish coalescing", () => {
+    const { getByLabelText, getByRole } = render(
+      <Field.Root disabled readOnly invalid required>
+        <SegmentedTextInputRoot disabled={false} readOnly={false} invalid={false} required={false}>
+          <SegmentedTextInputSegment aria-label="앞 6자리" length={6} />
+        </SegmentedTextInputRoot>
+      </Field.Root>,
+    );
+
+    const group = getByRole("group");
+    const input = getByLabelText("앞 6자리");
+    expect(group).toHaveAttribute("data-disabled");
+    expect(group).toHaveAttribute("data-readonly");
+    expect(group).not.toHaveAttribute("data-invalid");
+    expect(input).toBeDisabled();
+    expect(input).toHaveAttribute("readonly");
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(input).not.toHaveAttribute("aria-required");
+  });
+
+  it("applies control-only states inside a default Field", () => {
+    const { getByLabelText, getByRole } = render(
+      <Field.Root>
+        <SegmentedTextInputRoot disabled readOnly invalid required>
+          <SegmentedTextInputSegment aria-label="앞 6자리" length={6} />
+        </SegmentedTextInputRoot>
+      </Field.Root>,
+    );
+
+    const group = getByRole("group");
+    const input = getByLabelText("앞 6자리");
+    expect(group).toHaveAttribute("data-disabled");
+    expect(group).toHaveAttribute("data-readonly");
+    expect(group).toHaveAttribute("data-invalid");
+    expect(input).toBeDisabled();
+    expect(input).toHaveAttribute("readonly");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAttribute("aria-required", "true");
+  });
+
   it("draws masked segments as dots that fill as the user types", async () => {
     const user = userEvent.setup();
+
     const { container, getByLabelText } = render(
       <SegmentedTextInputRoot>
         <SegmentedTextInputSegment aria-label="뒷자리" length={7} masked />
@@ -82,6 +124,7 @@ describe("SegmentedTextInput", () => {
   it("hides static text from assistive technologies and excludes static segments from the value", async () => {
     const user = userEvent.setup();
     const values: string[][] = [];
+
     const { container, getByLabelText } = render(
       <SegmentedTextInputRoot onValueChange={(value) => values.push(value)}>
         <SegmentedTextInputSegment aria-label="앞 6자리" length={6} />

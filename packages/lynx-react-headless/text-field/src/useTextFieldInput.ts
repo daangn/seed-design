@@ -8,11 +8,15 @@ import {
   type Ref,
 } from "@lynx-js/react";
 import type { IntrinsicElements, NodesRef } from "@lynx-js/types";
+import { inheritField } from "@seed-design/headless-core";
 import { useFieldContext } from "@seed-design/lynx-react-field";
 import { useKeyboardAvoidingScrollViewContext } from "@seed-design/lynx-react-keyboard-avoiding-scroll-view";
 import { useTextFieldContext } from "./useTextFieldContext.js";
 
-/** iOS와 Android의 32비트 `maxlength` setter에서 사용하는 무제한 센티널. */
+/**
+ * Unlimited sentinel for iOS and Android 32-bit `maxlength` setters.
+ * @internal
+ */
 export const NATIVE_TEXT_MAX_LENGTH_UNLIMITED = 2_147_483_647;
 
 type NativeInputProps = IntrinsicElements["input"];
@@ -21,12 +25,15 @@ type NativeTextareaProps = IntrinsicElements["textarea"];
 export type TextFieldInputEvent =
   | Parameters<NonNullable<NativeInputProps["bindinput"]>>[0]
   | Parameters<NonNullable<NativeTextareaProps["bindinput"]>>[0];
+
 export type TextFieldSelectionEvent =
   | Parameters<NonNullable<NativeInputProps["bindselection"]>>[0]
   | Parameters<NonNullable<NativeTextareaProps["bindselection"]>>[0];
+
 export type TextFieldFocusEvent =
   | Parameters<NonNullable<NativeInputProps["bindfocus"]>>[0]
   | Parameters<NonNullable<NativeTextareaProps["bindfocus"]>>[0];
+
 export type TextFieldBlurEvent =
   | Parameters<NonNullable<NativeInputProps["bindblur"]>>[0]
   | Parameters<NonNullable<NativeTextareaProps["bindblur"]>>[0];
@@ -159,9 +166,11 @@ function useMergedRef(
 ): Ref<NodesRef> {
   return useMemo<Ref<NodesRef>>(() => {
     if (!forwardedRef) return internalRef;
+
     return (node: NodesRef | null) => {
       "background only";
       internalRef.current = node;
+
       if (typeof forwardedRef === "function") forwardedRef(node);
       else forwardedRef.current = node;
     };
@@ -188,6 +197,7 @@ const EDITING_ONLY_PROP: Record<string, true> = {
   "android-fullscreen-mode": true,
   "android-set-soft-input-mode": true,
 };
+
 const editingEvent =
   /^(?:main-thread:)?(?:(?:capture|global)-)?(?:bind|catch)(?:focus|blur|input|selection|confirm)$/;
 
@@ -199,6 +209,7 @@ function getReadOnlyTextProps(props: object, ref: Ref<NodesRef>): TextFieldReadO
     if (key === "children" || key in EDITING_ONLY_PROP || editingEvent.test(key)) {
       continue;
     }
+
     result[key] = source[key];
   }
 
@@ -236,11 +247,16 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
     bindblur,
     ...nativeProps
   } = props;
+
   const textFieldContext = useTextFieldContext();
   const fieldContext = useFieldContext({ strict: false });
   const keyboardAvoidance = useKeyboardAvoidingScrollViewContext({ strict: false });
-  const disabled = disabledProp ?? textFieldContext.disabled;
-  const readOnly = readOnlyProp ?? textFieldContext.readOnly;
+
+  const { disabled, readOnly } = inheritField(textFieldContext, {
+    disabled: disabledProp,
+    readOnly: readOnlyProp,
+  });
+
   const nativeRef = useRef<NodesRef | null>(null);
   const initialNativeValueRef = useRef(textFieldContext.value);
   const ownerRef = useRef<object>({});
@@ -275,6 +291,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
           params: { value },
           fail() {
             "background only";
+
             if (lastNativeValueRef.current === value) {
               lastNativeValueRef.current = null;
             }
@@ -282,8 +299,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
         })
         .exec();
     } catch {
-      // Native node가 아직 commit되지 않았거나 UI method를 지원하지 않으면
-      // 다음 value commit에서 다시 동기화한다.
+      // If the native node is not yet committed or lacks UI methods, retry on the next value commit.
       lastNativeValueRef.current = null;
     }
   }, []);
@@ -293,8 +309,10 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
       "background only";
 
       isComposingRef.current = isComposing;
+
       const nextCanApplyInsertionMaxLength =
         !isComposing && selectionStart >= 0 && selectionStart === selectionEnd;
+
       if (canApplyInsertionMaxLengthRef.current === nextCanApplyInsertionMaxLength) return;
 
       canApplyInsertionMaxLengthRef.current = nextCanApplyInsertionMaxLength;
@@ -316,7 +334,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
       void Promise.resolve()
         .then(() => {
           "background only";
-          // onValueChange가 microtask에서 부모 state를 갱신해도 그 commit을 먼저 처리한다.
+          // Let parent state updates from onValueChange commit before reconciling.
         })
         .then(() => {
           "background only";
@@ -334,6 +352,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
           if (committedValue === nativeValue) return;
 
           const node = nativeRef.current;
+
           if (node) {
             syncNativeValue(node, committedValue);
           }
@@ -347,13 +366,14 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
     if (lastNativeValueRef.current === textFieldContext.value) return;
 
     const node = nativeRef.current;
+
     if (node) {
       syncNativeValue(node, textFieldContext.value);
     }
   }, [readOnly, syncNativeValue, textFieldContext.value]);
 
-  // `default-value`는 Lynx 4.0(3.9.1)부터 지원한다. 이전 엔진은 초기 값을 표시하지 않으므로
-  // mount 뒤 native 값을 읽어 초기 값과 다를 때만 `setValue`로 맞춘다. 지원하는 엔진에서는 읽기만 한다.
+  // `default-value` is supported from Lynx 4.0 (3.9.1). Older engines do not display the initial
+  // value, so read the native value after mount and call `setValue` only if it differs.
   useEffect(() => {
     if (readOnly) return;
 
@@ -364,7 +384,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
     const restoreMissingValue = (nativeValue: string) => {
       "background only";
 
-      // 그 사이 입력·동기화로 native 값이 바뀌었으면 그 결과를 유지한다.
+      // Preserve newer native value if input or sync happened in the meantime.
       if (nativeRef.current !== node || lastNativeValueRef.current !== expectedValue) return;
       if (nativeValue === expectedValue) return;
 
@@ -387,7 +407,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
         })
         .exec();
     } catch {
-      // Native node가 아직 commit되지 않았으면 다음 value commit의 동기화에 맡긴다.
+      // If the native node is not yet committed, defer to the next value commit sync.
     }
   }, [readOnly, syncNativeValue]);
 
@@ -400,6 +420,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
   );
 
   const setFocused = textFieldContext.setFocused;
+
   useEffect(
     () => () => {
       // A removed control is not guaranteed to receive blur; release the focus it reported.
@@ -409,20 +430,24 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
   );
 
   const setValue = textFieldContext.setValue;
+
   const handleInput = useCallback(
     (event: TextFieldInputEvent) => {
       "background only";
 
       const { value: nextValue, selectionStart, selectionEnd, isComposing } = event.detail;
+
       if (disabled || readOnly) {
         lastNativeValueRef.current = nextValue;
 
         if (nextValue !== committedValueRef.current) {
           const node = nativeRef.current;
+
           if (node) {
             syncNativeValue(node, committedValueRef.current);
           }
         }
+
         return;
       }
 
@@ -455,12 +480,14 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
 
   const rootRef = textFieldContext.rootRef;
   const fieldRef = fieldContext?.rootRef;
+
   const handleFocus = useCallback(
     (event: TextFieldFocusEvent) => {
       "background only";
 
       focusedRef.current = true;
       setFocused(true);
+
       keyboardAvoidance?.focus({
         owner: ownerRef.current,
         nativeRef,
@@ -468,6 +495,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
         fieldRef,
         enabled: !disabled && !readOnly,
       });
+
       bindfocus?.(event);
     },
     [bindfocus, disabled, fieldRef, keyboardAvoidance, readOnly, rootRef, setFocused],
@@ -478,13 +506,16 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
       "background only";
 
       const nativeValue = event.detail?.value;
+
       if (typeof nativeValue === "string") {
         lastNativeValueRef.current = nativeValue;
       }
+
       focusedRef.current = false;
       setFocused(false);
       keyboardAvoidance?.blur(ownerRef.current);
       bindblur?.(event);
+
       if (typeof nativeValue === "string") {
         reconcileControlledValue(nativeValue);
       }
@@ -507,12 +538,13 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
     try {
       node.invoke({ method: "focus" }).exec();
     } catch {
-      // Native node가 아직 commit되지 않았으면 실제 입력 탭이 focus를 처리한다.
+      // If the native node is not yet committed, tapping the input directly handles focus.
     }
   }, []);
 
   const registerInputFocus = textFieldContext.registerInputFocus;
   const focusable = !disabled && !readOnly;
+
   useEffect(() => {
     if (!focusable) return;
     return registerInputFocus?.(focus);
@@ -527,7 +559,7 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
     try {
       node.invoke({ method: "blur" }).exec();
     } catch {
-      // Native node가 아직 commit되지 않았으면 focus도 없으므로 내릴 키보드가 없다.
+      // If the native node is not yet committed, it has no focus and no keyboard to dismiss.
     }
   }, []);
 
@@ -539,10 +571,12 @@ export function useTextFieldInput<P extends UseTextFieldInputProps>(
       : wasInsertionMaxLengthManaged
         ? NATIVE_TEXT_MAX_LENGTH_UNLIMITED
         : undefined;
-  // 한 번 관리한 maxlength는 제한이 사라져도 무제한 값으로 남겨 native 입력을 교체하지 않는다.
+
+  // Once maxlength has been managed, keep an unlimited sentinel when the cap is removed so the native input is not recreated.
   const wasMaxLengthManaged = useWasDefined(
     maxlength !== undefined || insertionMaxLength !== undefined ? true : undefined,
   );
+
   const resolvedMaxLength = wasMaxLengthManaged
     ? resolveNativeMaxLength(maxlength, insertionMaxLength ?? NATIVE_TEXT_MAX_LENGTH_UNLIMITED)
     : undefined;

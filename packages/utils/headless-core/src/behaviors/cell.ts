@@ -1,6 +1,7 @@
 import type { Behavior } from "../compose";
 import type { ChangeCallback, PrimitiveContext } from "../definePrimitive";
 
+/** @internal */
 export type ControllableOptions<Key extends string, Value, Details = undefined> = {
   [K in Key]?: Value;
 } & { [K in `default${Capitalize<Key>}`]?: Value } & {
@@ -12,7 +13,10 @@ type ConventionKeys<Key extends string> =
   | `default${Capitalize<Key>}`
   | `on${Capitalize<Key>}Change`;
 
-/** Checks key presence explicitly because optional properties are assignable even when omitted. */
+/**
+ * Checks key presence explicitly because optional properties are assignable even when omitted.
+ * @internal
+ */
 export type Conventional<Options, Key extends string, Value> = ControllableOptions<
   Key,
   Value,
@@ -22,6 +26,7 @@ export type Conventional<Options, Key extends string, Value> = ControllableOptio
     ? unknown
     : { "missing conventional option": Exclude<ConventionKeys<Key>, keyof Options> });
 
+/** @internal */
 export type ChangeDetailsOf<Options, Key extends string> =
   NonNullable<Options[`on${Capitalize<Key>}Change` & keyof Options]> extends (
     ...args: infer Args
@@ -31,6 +36,7 @@ export type ChangeDetailsOf<Options, Key extends string> =
       : Exclude<Args[1], undefined>
     : undefined;
 
+/** @internal */
 export interface OptionAccessors<Options, Value, Details> {
   /** Must return the same reference for the same options object. */
   value?: (options: NoInfer<Options>) => Value | undefined;
@@ -44,6 +50,7 @@ function capitalize(key: string) {
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
+/** @internal */
 export function cell<Key extends string, Options, Value, Details>(
   key: Key,
   fallback: Value,
@@ -82,12 +89,14 @@ export function cell<Key extends string, Options, Value, Details>(
   };
 }
 
+/** @internal */
 export type CellContext<Options, Key extends string, Value, Details> = PrimitiveContext<
   Options,
   Record<Key, Value>,
   Details
 >;
 
+/** @internal */
 export type CellBehavior<Options, Key extends string, Value, Api, Details> = Behavior<
   Options,
   {},

@@ -1,23 +1,71 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { useLayoutEffect } from "@radix-ui/react-use-layout-effect";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  collapsiblePrimitive,
+  createPresence,
+  type CollapsibleSlotState,
+  type Schedule,
+} from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import * as dom from "./dom";
+
+type SetStateFn<T> = Dispatch<SetStateAction<T>>;
+
+// Extra wait past the computed height transition before forcing the exit to settle, so a late
+// `transitionend` still wins and the fallback never cuts the animation short.
+const EXIT_FALLBACK_BUFFER_MS = 50;
+
+const scheduleTimeout: Schedule = (callback, ms) => {
+  const timer = setTimeout(callback, ms);
+  return () => clearTimeout(timer);
+};
+
+const reactCollapsiblePrimitive = collapsiblePrimitive
+  .extend("react-collapsible")
+  .use(createPresence("open", { schedule: scheduleTimeout }))
+  .define({
+    api: ({ presence }) => ({
+      settle: presence.settle,
+      scheduleExitFallback: presence.scheduleExitFallback,
+    }),
+  });
+
+const stateAttrs = (state: CollapsibleSlotState) =>
+  elementProps({
+    "data-collapsible": "",
+    "data-open": dataAttr(state.open),
+    "data-disabled": dataAttr(state.disabled),
+  });
+
+const collapsibleParts = /*#__PURE__*/ (() =>
+  createReactParts(reactCollapsiblePrimitive, {
+    trigger: {
+      attrs: (state, { api }) =>
+        elementProps({
+          "aria-expanded": state.open,
+          onClick: (event) => {
+            if (event.defaultPrevented) return;
+
+            api.toggle();
+          },
+        }),
+    },
+    content: { attrs: stateAttrs },
+  }))();
 
 export interface UseCollapsibleStateProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-}
-
-export function useCollapsibleState(props: UseCollapsibleStateProps) {
-  const [open, setOpen] = useControllableState({
-    prop: props.open,
-    defaultProp: props.defaultOpen ?? false,
-    onChange: props.onOpenChange,
-  });
-
-  return useMemo(() => ({ open, setOpen }), [open, setOpen]);
 }
 
 export interface UseCollapsibleProps extends UseCollapsibleStateProps {
@@ -27,26 +75,45 @@ export interface UseCollapsibleProps extends UseCollapsibleStateProps {
 export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>;
 
 export function useCollapsible(props: UseCollapsibleProps) {
-  const { open, setOpen } = useCollapsibleState(props);
   const { disabled } = props;
+
+  const options = useMemo(
+    () => ({
+      open: props.open,
+      defaultOpen: props.defaultOpen,
+      onOpenChange: props.onOpenChange,
+      disabled,
+    }),
+    [props.open, props.defaultOpen, props.onOpenChange, disabled],
+  );
+
+  const { state, api, instance } = collapsibleParts.useRoot(options);
+
+  const { open, mounted, openEpoch, phase } = state;
+
+  const setOpen = useCallback<SetStateFn<boolean>>(
+    (next) => {
+      api.setOpen(typeof next === "function" ? next(instance.get().open) : next);
+    },
+    [api, instance],
+  );
 
   const id = useId();
   const contentId = dom.getContentId(id);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | undefined>(undefined);
-  const [visible, setVisible] = useState(open);
 
-  const hidden = !open && !visible;
+  const hidden = !mounted;
 
   useLayoutEffect(() => {
     if (!contentRef.current) return;
 
     const updateHeight = () => {
       if (!contentRef.current) return;
-      // 조상이 `display: none`이면 높이가 0으로 측정된다. 그대로 쓰면 다시 보일 때 0에서 transition된다.
-      // 닫힌 content는 스스로 `hidden`이라 늘 렌더되지 않는데, 이때 기록한 0이 다음에 열 때 transition의
-      // 시작값이 된다. 건너뛰면 높이가 `auto`로 남아 열 때 transition 없이 펼쳐진다.
+      // An ancestor with `display: none` measures 0. Closed content is `hidden` and never rendered, so
+      // a recorded 0 would become the start of the next opening transition. Skipping leaves the
+      // height `auto`, which would expand without a transition.
       if (open && contentRef.current.getClientRects().length === 0) return;
 
       setHeight(contentRef.current.scrollHeight);
@@ -60,27 +127,36 @@ export function useCollapsible(props: UseCollapsibleProps) {
     return () => observer.disconnect();
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
+  // Runs after the closed styles commit, so the computed transition is the exit one. Without a height
+  // transition no `transitionend` arrives, so the exit settles now instead of leaving the closed
+  // content in the accessibility tree.
+  useLayoutEffect(() => {
+    if (phase !== "leaving" || !contentRef.current) return;
 
-    // When expanded, immediately show to allow transition
-    setVisible(true);
-  }, [open]);
+    const transitionMs = dom.getHeightTransitionMs(contentRef.current);
+
+    if (transitionMs === 0) {
+      api.settle(openEpoch);
+      return;
+    }
+
+    return api.scheduleExitFallback(transitionMs + EXIT_FALLBACK_BUFFER_MS);
+  }, [phase, openEpoch, api]);
 
   const panelHeight = open ? `${height}px` : "0px";
 
   const stateProps = useMemo(
-    () =>
-      elementProps({
-        "data-collapsible": "",
-        "data-open": dataAttr(open),
-        "data-disabled": dataAttr(disabled),
-      }),
+    () => stateAttrs({ open, disabled: disabled ?? false }),
     [open, disabled],
   );
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const root = { api, state, options };
+
+    const { onClick, ...triggerAttrs } = collapsibleParts.getPart("trigger", root)
+      .props as React.HTMLAttributes<HTMLElement>;
+
+    return {
       open,
       setOpen,
       disabled,
@@ -88,21 +164,14 @@ export function useCollapsible(props: UseCollapsibleProps) {
       stateProps,
 
       triggerAriaProps: elementProps({
-        "aria-expanded": open,
+        ...triggerAttrs,
         "aria-controls": contentId,
         "aria-disabled": disabled,
       }),
-      triggerHandlers: elementProps({
-        onClick: (event) => {
-          if (event.defaultPrevented) return;
-          if (disabled) return;
-
-          setOpen((prev) => !prev);
-        },
-      }),
+      triggerHandlers: elementProps({ onClick }),
 
       contentProps: elementProps({
-        ...stateProps,
+        ...collapsibleParts.getPart("content", root).props,
         id: contentId,
         hidden,
         style: {
@@ -112,14 +181,26 @@ export function useCollapsible(props: UseCollapsibleProps) {
           if (event.propertyName !== "height") return;
           if (open) return;
 
-          setVisible(false);
+          api.settle(openEpoch);
         },
       }),
 
       refs: {
         content: contentRef,
       },
-    }),
-    [open, setOpen, disabled, stateProps, contentId, hidden, height, panelHeight],
-  );
+    };
+  }, [
+    open,
+    setOpen,
+    disabled,
+    stateProps,
+    api,
+    state,
+    options,
+    contentId,
+    hidden,
+    height,
+    panelHeight,
+    openEpoch,
+  ]);
 }

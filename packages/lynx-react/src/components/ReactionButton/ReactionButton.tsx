@@ -8,7 +8,7 @@ import clsx from "clsx";
 import * as React from "@lynx-js/react";
 import { cloneElement, useMemo } from "@lynx-js/react";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { usePressFeedback } from "../../hooks/usePressFeedback";
 import { mergeProps } from "../../utils/merge-props";
 import { seedTag, seedTagProps } from "../../utils/seed-tag";
 import type { LynxHostProps, LynxPressableProps, LynxViewRef } from "../../types";
@@ -27,7 +27,7 @@ import { ProgressCircleRange, ProgressCircleRoot, ProgressCircleTrack } from "..
  */
 export interface ReactionButtonProps
   extends
-    Omit<ReactionButtonVariantProps, "selected" | "disabled" | "loading">,
+    Omit<ReactionButtonVariantProps, "selected" | "pressed" | "disabled" | "loading">,
     Omit<LynxHostProps<"view">, "bindtap" | "main-thread:bindtap">,
     LynxPressableProps {
   pressed?: boolean;
@@ -47,19 +47,21 @@ export interface ReactionButtonProps
 }
 
 export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((props, ref) => {
-  const [variantProps, otherProps] = reactionButton.splitVariantProps(props);
+  // `pressed` is the toggle state here, not the recipe's press variant.
+  const { pressed, defaultPressed, onPressedChange, ...propsWithoutToggle } = props;
+  const [variantProps, otherProps] = reactionButton.splitVariantProps(propsWithoutToggle);
+
   const {
     children,
     className,
     style,
-    pressed,
-    defaultPressed,
-    onPressedChange,
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
     ...nativeProps
   } = otherProps;
+
   const { size, disabled = false, loading = false } = variantProps;
+
   const api = useToggle({
     pressed,
     defaultPressed,
@@ -68,18 +70,27 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
   });
+
   const selected = api.pressed;
-  // Press color and scale are handled on the Main Thread.
+
+  // usePressFeedback owns the press; the headless touch handlers would track an undelayed one.
   const {
     bindtouchstart: _pressStart,
     bindtouchend: _pressEnd,
     bindtouchcancel: _pressCancel,
     ...rootProps
   } = api.rootProps;
-  const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-    disabled: api.disabled,
+
+  const press = usePressFeedback({ disabled: api.disabled });
+
+  const classNames = reactionButton({
+    ...variantProps,
+    selected,
+    pressed: press.pressed,
+    disabled,
+    loading,
   });
-  const classNames = reactionButton({ ...variantProps, selected, disabled, loading });
+
   const iconSlotContextValue = useMemo(
     () => ({
       classNames: { prefixIcon: classNames.prefixIcon },
@@ -112,8 +123,8 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
         {...mergeProps(
           { flatten: false, ...seedTagProps(seedTag(reactionButtonSeedTagSpec, variantProps)) },
           ref ? { ref: ref as LynxViewRef } : {},
-          scaleFeedbackTargetProps,
-          scaleFeedbackTriggerProps,
+          press.scaleFeedbackTargetProps,
+          press.pressTriggerProps,
           rootProps,
           nativeProps,
           { style },
@@ -143,4 +154,5 @@ export const ReactionButton = React.forwardRef<unknown, ReactionButtonProps>((pr
     </IconSlotProvider>
   );
 });
+
 ReactionButton.displayName = "ReactionButton";

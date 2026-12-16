@@ -1,7 +1,9 @@
+/** @internal */
 export type ChangeCallback<Value, Details = undefined> =
   | ((value: Value, details?: Details) => void)
   | undefined;
 
+/** @internal */
 export interface PrimitiveContext<Options, State, Details = undefined> {
   options: () => Options;
   get: () => State;
@@ -9,6 +11,7 @@ export interface PrimitiveContext<Options, State, Details = undefined> {
   change: <Key extends keyof State>(key: Key, next: State[Key], details?: Details) => boolean;
 }
 
+/** @internal */
 export interface PrimitiveDefinition<Options, State, Api, Slots, Details = undefined> {
   name: string;
   state: (options: Options) => State;
@@ -23,6 +26,7 @@ export interface PrimitiveDefinition<Options, State, Api, Slots, Details = undef
   slots: Slots;
 }
 
+/** @internal */
 export interface PrimitiveInstance<Options, State, Api> {
   readonly api: Api;
   resolve: (options: Options) => State;
@@ -35,6 +39,7 @@ export interface PrimitiveInstance<Options, State, Api> {
   version: () => number;
 }
 
+/** @internal */
 export interface Primitive<Options, State, Api, Slots, Details = undefined> {
   readonly definition: PrimitiveDefinition<Options, State, Api, Slots, Details>;
   create: (options: Options) => PrimitiveInstance<Options, State, Api>;
@@ -63,6 +68,7 @@ function optionsEqual<T extends object>(a: Partial<T>, b: Partial<T>): boolean {
   });
 }
 
+/** @internal */
 export function definePrimitive<
   Options,
   State extends object,
@@ -81,6 +87,7 @@ export function definePrimitive<
     let lastControlled = controlled?.(initialOptions) ?? {};
     let pending: Partial<State> = {};
     let hasPending = false;
+    let pendingDropped = false;
     let flushScheduled = false;
     let version = 0;
     const listeners = new Set<() => void>();
@@ -96,9 +103,11 @@ export function definePrimitive<
       const hasControlled =
         controlledOverlay !== undefined && Object.keys(controlledOverlay).length > 0;
 
-      if (!hasControlled && !hasPending) return held;
+      // Pending belongs to the current options; new options carry the parent's answer to it.
+      const withPending = hasPending && target === options;
+      if (!hasControlled && !withPending) return held;
 
-      const overlay: Partial<State> = hasPending
+      const overlay: Partial<State> = withPending
         ? { ...controlledOverlay, ...pending }
         : (controlledOverlay as Partial<State>);
 
@@ -159,10 +168,18 @@ export function definePrimitive<
     ): boolean => {
       if (Object.is(get()[key], next)) return false;
       const isControlled = controlled ? key in controlled(options) : false;
+      const heldBefore = held;
+      const pendingBefore = pending;
+      const hasPendingBefore = hasPending;
 
       if (isControlled) {
         pending = { ...pending, [key]: next };
         hasPending = true;
+      } else {
+        // Store before the callback so a change made inside it wins.
+        const patch: Partial<State> = {};
+        patch[key] = next;
+        set(patch);
       }
 
       try {
@@ -171,22 +188,29 @@ export function definePrimitive<
         // Omit `details` when undefined to preserve callback argument arity.
         if (details === undefined) callback?.(next);
         else callback?.(next, details);
+      } catch (error) {
+        // A throwing callback cancels the change, including changes made inside it, so the
+        // platform code that never ran after the callback stays in step with the primitive.
+        pending = pendingBefore;
+        hasPending = hasPendingBefore;
+
+        if (held !== heldBefore) {
+          held = heldBefore;
+          notify();
+        }
+
+        throw error;
       } finally {
         // Schedule after the callback so parent microtasks queued inside it run before pending flushes.
         if (isControlled) scheduleFlushPending();
-      }
-
-      if (!isControlled) {
-        const patch: Partial<State> = {};
-        patch[key] = next;
-        set(patch);
       }
 
       return true;
     };
 
     const syncControlled = () => {
-      const pendingChanged = clearPending();
+      const pendingChanged = clearPending() || pendingDropped;
+      pendingDropped = false;
       const current = controlled?.(options) ?? {};
 
       const optionsChanged =
@@ -219,7 +243,16 @@ export function definePrimitive<
       get,
       options: () => options,
       setOptions: (next) => {
+        if (!hasPending) {
+          options = next;
+          return;
+        }
+
+        const before = get();
         options = next;
+        pending = {};
+        hasPending = false;
+        if (!shallowEqual(before, get())) pendingDropped = true;
       },
       syncControlled,
       subscribe: (listener) => {

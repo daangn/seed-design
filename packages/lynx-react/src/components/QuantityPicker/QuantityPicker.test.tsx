@@ -11,6 +11,7 @@ import { QuantityPicker } from "./index";
 const TestIcon = React.forwardRef<MainThread.Element, LynxIconElementProps>((props, ref) => (
   <image {...props} {...(ref ? { "main-thread:ref": ref } : {})} />
 ));
+
 TestIcon.displayName = "TestIcon";
 
 function renderQuantityPicker(
@@ -63,6 +64,7 @@ function getText(container: HTMLElement, text: string) {
   const element = Array.from(container.querySelectorAll<HTMLElement>("text")).find(
     (candidate) => candidate.textContent === text,
   );
+
   if (!element) throw new Error(`Expected text node ${text} to exist.`);
   return element;
 }
@@ -86,12 +88,15 @@ describe("QuantityPicker", () => {
     const increment = getAction(container, "늘리기");
     expect(decrement).toHaveAttribute("accessibility-traits", "disabled");
     expect(increment).toHaveAttribute("accessibility-traits", "button");
+
     expect(getElement(container, ".seed-quantity-picker__decrementIcon")).toHaveClass(
       "seed-quantity-picker__decrementIcon--disabled_true",
     );
+
     expect(getElement(container, ".seed-quantity-picker__incrementIcon")).not.toHaveClass(
       "seed-quantity-picker__incrementIcon--disabled_true",
     );
+
     fireEvent.tap(decrement);
     expect(getValueText(container)).toHaveTextContent("0");
     fireEvent.tap(increment);
@@ -126,6 +131,7 @@ describe("QuantityPicker", () => {
 
     expect(getValueText(container)).toHaveTextContent("-2개(-2)");
     expect(getValueDisplay(container)).toHaveAttribute("accessibility-value", "-2개(-2)");
+
     expect(
       getElement(container, ".seed-quantity-picker__valueDisplayPlaceholder"),
     ).toHaveTextContent("-000개(-000)");
@@ -147,6 +153,7 @@ describe("QuantityPicker", () => {
     expect(root.children[2]).toHaveClass("seed-quantity-picker__valueDisplay");
     expect(root.children[3]).toHaveClass("seed-quantity-picker__divider");
     expect(root.children[4]).toBe(getAction(container, "줄이기"));
+
     expect(container.querySelectorAll<HTMLElement>(".seed-quantity-picker__divider")).toHaveLength(
       2,
     );
@@ -160,6 +167,7 @@ describe("QuantityPicker", () => {
       size: "large",
       defaultValue: 2,
     });
+
     const root = getRoot(container);
     const valueDisplay = getValueDisplay(container);
 
@@ -169,6 +177,7 @@ describe("QuantityPicker", () => {
     expect(root).not.toHaveAttribute("layout");
     expect(root).not.toHaveAttribute("size");
     expect(root).not.toHaveAttribute("data-invalid");
+
     for (const label of ["줄이기", "늘리기"]) {
       const button = getAction(container, label);
       expect(button).toHaveAttribute("accessibility-element", "true");
@@ -176,11 +185,13 @@ describe("QuantityPicker", () => {
       expect(button).toHaveAttribute("accessibility-traits", "disabled");
       expect(button).toHaveAttribute("flatten", "false");
     }
+
     expect(valueDisplay).toHaveAttribute("accessibility-element", "true");
     expect(valueDisplay).toHaveAttribute("accessibility-label", "수량");
     expect(valueDisplay).toHaveAttribute("accessibility-value", "2");
     expect(valueDisplay).toHaveAttribute("flatten", "false");
     expect(valueDisplay).not.toHaveAttribute("accessibility-elements-hidden");
+
     for (const text of [
       getValueText(container),
       getElement(container, ".seed-quantity-picker__valueDisplayPlaceholder"),
@@ -237,12 +248,14 @@ describe("QuantityPicker", () => {
         />
       </>,
     );
+
     const root = getRoot(container);
     expect(root).toHaveAttribute("accessibility-element", "true");
     expect(root).toHaveAttribute("accessibility-role-description", "custom picker");
     expect(root).toHaveAttribute("accessibility-traits", "header");
     expect(root).toHaveAttribute("accessibility-value", "root value");
     expect(root).toHaveAttribute("flatten", "true");
+
     for (const label of ["custom decrease", "custom increase"]) {
       const button = getAction(container, label);
       expect(button).toHaveAttribute("accessibility-element", "false");
@@ -250,6 +263,7 @@ describe("QuantityPicker", () => {
       expect(button).toHaveAttribute("accessibility-traits", "header");
       expect(button).toHaveAttribute("flatten", "true");
     }
+
     const valueDisplay = getValueDisplay(container);
     expect(valueDisplay).toHaveAttribute("accessibility-element", "false");
     expect(valueDisplay).toHaveAttribute("accessibility-label", "custom value");
@@ -260,6 +274,7 @@ describe("QuantityPicker", () => {
 
   it("warns for unnamed independent elements and respects element overrides", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     try {
       const { rerender } = render(
         <QuantityPicker.Root min={0} max={5}>
@@ -268,9 +283,11 @@ describe("QuantityPicker", () => {
           <QuantityPicker.IncrementButton />
         </QuantityPicker.Root>,
       );
+
       expect(warn.mock.calls.filter(isQuantityPickerWarning)).not.toHaveLength(0);
 
       warn.mockClear();
+
       rerender(
         <QuantityPicker.Root min={0} max={5}>
           <QuantityPicker.DecrementButton accessibility-element={false} />
@@ -278,6 +295,7 @@ describe("QuantityPicker", () => {
           <QuantityPicker.IncrementButton accessibility-element={false} />
         </QuantityPicker.Root>,
       );
+
       expect(warn.mock.calls.filter(isQuantityPickerWarning)).toHaveLength(0);
 
       rerender(
@@ -287,6 +305,7 @@ describe("QuantityPicker", () => {
           <QuantityPicker.IncrementButton accessibility-label="늘리기" />
         </QuantityPicker.Root>,
       );
+
       expect(warn.mock.calls.filter(isQuantityPickerWarning)).toHaveLength(0);
     } finally {
       warn.mockRestore();
@@ -295,6 +314,7 @@ describe("QuantityPicker", () => {
 
   it("does not warn inside an accessibility element scope or for a named remove action", () => {
     const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+
     try {
       const { rerender } = render(
         <AccessibilityElementScope>
@@ -305,6 +325,7 @@ describe("QuantityPicker", () => {
           </QuantityPicker.Root>
         </AccessibilityElementScope>,
       );
+
       expect(warn.mock.calls.filter(isQuantityPickerWarning)).toHaveLength(0);
 
       rerender(
@@ -320,6 +341,7 @@ describe("QuantityPicker", () => {
           <QuantityPicker.IncrementButton accessibility-label="늘리기" />
         </QuantityPicker.Root>,
       );
+
       expect(warn.mock.calls.filter(isQuantityPickerWarning)).toHaveLength(0);
     } finally {
       warn.mockRestore();
@@ -328,12 +350,14 @@ describe("QuantityPicker", () => {
 
   it("tags the root with its size and lets a consumer ios-platform-accessibility-id win", () => {
     let { container } = renderQuantityPicker();
+
     expect(getRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:QuantityPicker;size=medium",
     );
 
     ({ container } = renderQuantityPicker({ size: "large", layout: "fill", disabled: true }));
+
     expect(getRoot(container)).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:QuantityPicker;size=large",
@@ -344,6 +368,7 @@ describe("QuantityPicker", () => {
         <QuantityPicker.ValueDisplay />
       </QuantityPicker.Root>,
     ));
+
     expect(getRoot(container)).toHaveAttribute("ios-platform-accessibility-id", "cart-quantity");
   });
 });

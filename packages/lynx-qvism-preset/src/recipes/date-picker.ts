@@ -315,22 +315,36 @@ export const datePickerCell = defineSlotRecipe({
       },
       false: {},
     },
-    // 눌림 색은 Main Thread의 :active로 즉시 보여 줍니다. 선택된 원(selected·readOnly) 위에는 겹치지 않습니다.
     interactive: {
-      true: {
-        root: {
-          "&:active .seed-date-picker-cell__pressedOverlay--visual_none": { opacity: 1 },
-          "&:active .seed-date-picker-cell__pressedOverlay--visual_today": { opacity: 1 },
-        },
-      },
+      true: {},
+      false: {},
+    },
+    pressed: {
+      true: {},
       false: {},
     },
   },
+  // The pressed color does not cover a solid circle (selected·readOnly).
+  compoundVariants: [
+    {
+      interactive: true,
+      pressed: true,
+      visual: "none",
+      css: { pressedOverlay: { opacity: 1 } },
+    },
+    {
+      interactive: true,
+      pressed: true,
+      visual: "today",
+      css: { pressedOverlay: { opacity: 1 } },
+    },
+  ],
   defaultVariants: {
     rangeBackground: "none",
     visual: "none",
     tone: "default",
     strikethrough: false,
     interactive: false,
+    pressed: false,
   },
 });

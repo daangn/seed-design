@@ -53,12 +53,7 @@ const defaultVariant = {
   "loading": false
 };
 
-const compoundVariants = [
-  {
-    "disabled": false,
-    "loading": false
-  }
-];
+const compoundVariants = [];
 
 export const quantityPickerVariantMap = {
   "layout": [

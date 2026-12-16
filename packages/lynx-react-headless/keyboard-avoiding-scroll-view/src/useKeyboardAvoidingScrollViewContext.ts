@@ -35,10 +35,12 @@ export function useKeyboardAvoidingScrollViewContext<T extends boolean | undefin
   ? UseKeyboardAvoidingScrollViewContext | null
   : UseKeyboardAvoidingScrollViewContext {
   const context = useContext(KeyboardAvoidingScrollViewContext);
+
   if (!context && strict) {
     throw new Error(
       "useKeyboardAvoidingScrollViewContext must be used within a KeyboardAvoidingScrollViewRoot",
     );
   }
+
   return context as UseKeyboardAvoidingScrollViewContext;
 }

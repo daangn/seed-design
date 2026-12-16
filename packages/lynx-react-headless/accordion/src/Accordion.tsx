@@ -7,7 +7,8 @@ import {
   type CollapsibleContentProps,
   type CollapsibleTriggerProps,
 } from "@seed-design/lynx-react-collapsible";
-import { useAccordion, type UseAccordionProps } from "./useAccordion.js";
+import { useAccordionRoot } from "./accordionParts.js";
+import type { UseAccordionProps } from "./useAccordion.js";
 import { AccordionProvider } from "./useAccordionContext.js";
 import { AccordionItemProvider } from "./useAccordionItemContext.js";
 import { useAccordionItem, type UseAccordionItemProps } from "./useAccordionItem.js";
@@ -20,7 +21,11 @@ export interface AccordionRootProps
 export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((props, ref) => {
   const { children, values, defaultValues, onValuesChange, disabled, multiple, ...nativeProps } =
     props;
-  const api = useAccordion({ values, defaultValues, onValuesChange, disabled, multiple });
+
+  const api = useAccordionRoot(
+    { values, defaultValues, onValuesChange, disabled, multiple },
+    false,
+  );
 
   return (
     <AccordionProvider value={api}>
@@ -30,6 +35,7 @@ export const AccordionRoot = React.forwardRef<unknown, AccordionRootProps>((prop
     </AccordionProvider>
   );
 });
+
 AccordionRoot.displayName = "AccordionRoot";
 
 export interface AccordionItemProps
@@ -52,12 +58,14 @@ export const AccordionItem = React.forwardRef<unknown, AccordionItemProps>((prop
     </AccordionItemProvider>
   );
 });
+
 AccordionItem.displayName = "AccordionItem";
 
 export interface AccordionHeaderProps extends ViewProps {}
 
 export const AccordionHeader = React.forwardRef<unknown, AccordionHeaderProps>((props, ref) => {
   const { children, "accessibility-heading": accessibilityHeading = true, ...nativeProps } = props;
+
   return (
     <view
       accessibility-heading={accessibilityHeading}
@@ -68,6 +76,7 @@ export const AccordionHeader = React.forwardRef<unknown, AccordionHeaderProps>((
     </view>
   );
 });
+
 AccordionHeader.displayName = "AccordionHeader";
 
 type AccordionTriggerStateAccessibilityKey = "accessibility-traits" | "accessibility-value";
@@ -84,7 +93,7 @@ export interface AccordionTriggerProps extends Omit<
 
 /** Item의 열림 상태를 전환하는 `CollapsibleTrigger`입니다. */
 export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>((props, ref) => {
-  // 타입에서 제외했지만 하이픈 속성은 JSX 검사를 통과하므로 런타임에서도 버린다.
+  // Hyphenated attributes bypass JSX type checking, so strip them at runtime as well.
   const {
     "accessibility-traits": _accessibilityTraits,
     "accessibility-value": _accessibilityValue,
@@ -93,6 +102,7 @@ export const AccordionTrigger = React.forwardRef<unknown, AccordionTriggerProps>
 
   return <CollapsibleTrigger ref={ref} {...triggerProps} />;
 });
+
 AccordionTrigger.displayName = "AccordionTrigger";
 
 export interface AccordionContentProps extends CollapsibleContentProps {}

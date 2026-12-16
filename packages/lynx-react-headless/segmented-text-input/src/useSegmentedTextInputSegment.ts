@@ -4,10 +4,10 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ForwardedRef,
 } from "@lynx-js/react";
 import type { NodesRef } from "@lynx-js/types";
+import { shouldClampMaskedCaret } from "@seed-design/headless-core";
 import {
   useTextFieldInput,
   type TextFieldInputEvent,
@@ -16,19 +16,22 @@ import {
   type UseTextFieldInputReturn,
   type UseTextFieldReturn,
 } from "@seed-design/lynx-react-text-field";
-import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
 import { digitsOnly, normalizeBirthDate } from "./normalize.js";
+import {
+  segmentedTextInputParts,
+  type SegmentedTextInputInstance,
+} from "./segmentedTextInputParts.js";
 import { useSegmentedTextInputSegmentDependencies } from "./useSegmentedTextInputContext.js";
 
 const noop = () => {};
 const identity = (value: string) => value;
 
-// `useTextFieldInput`이 무제한 `maxlength`로 쓰는 32비트 센티널과 같은 값.
+// Matches the 32-bit unlimited `maxlength` sentinel used by `useTextFieldInput`.
 const NATIVE_TEXT_MAX_LENGTH_UNLIMITED = 2_147_483_647;
 
-/** Root 값 중 `index` Segment의 값만 구독해, 다른 Segment의 값이 바뀌어도 렌더링되지 않게 한다. */
-function useSegmentValue(valuesStore: ValueStore<string[]>, index: number): string {
-  return useSyncExternalStore(valuesStore.subscribe, () => valuesStore.getSnapshot()[index] ?? "");
+/** Subscribes only to the value at `index` so this segment does not rerender when other segments change. */
+function useSegmentValue(instance: SegmentedTextInputInstance, index: number): string {
+  return segmentedTextInputParts.useSelector(instance, (state) => state.value[index] ?? "") ?? "";
 }
 
 export interface UseSegmentedTextInputSegmentProps {
@@ -55,7 +58,8 @@ export function useSegmentedTextInputSegment({
   const ctx = useSegmentedTextInputSegmentDependencies();
   const [segmentKey] = useState(() => ({}));
   const index = ctx.claimSegment(segmentKey);
-  const value = useSegmentValue(ctx.valuesStore, index);
+  const slot = segmentedTextInputParts.useSlotState("segment", ctx.instance, String(index));
+  const value = slot?.value ?? "";
 
   const { releaseSegment, setSegmentFocused } = ctx;
   useEffect(() => () => releaseSegment(segmentKey), [releaseSegment, segmentKey]);
@@ -65,22 +69,22 @@ export function useSegmentedTextInputSegment({
     [setSegmentFocused, segmentKey],
   );
 
-  // Root가 반영하지 않은 입력(자리 수 초과·숫자 외 문자)은 controlled 동기화가 native 입력에서 되돌린다.
-  // 다 채운 Segment는 native `maxlength`로 추가 입력을 막아 글자가 잠깐 보였다 사라지지 않게 한다.
-  // 범위 선택 교체·조합 중에는 TextField가 제한을 풀어, 붙여넣기는 그대로 bindinput으로 받는다.
+  // Rejected edits are reverted by controlled sync. Native `maxlength` is only enforced when full
+  // so pasted values are not truncated before reaching bindinput.
   const nativeInsertionMaxLength =
     value.length >= length ? value.length : NATIVE_TEXT_MAX_LENGTH_UNLIMITED;
+
   const textField = useMemo<UseTextFieldReturn>(
     () => ({
       rootRef: ctx.rootRef,
       value,
       controlled: true,
       nativeInsertionMaxLength,
-      required: ctx.required,
-      disabled: ctx.disabled,
-      readOnly: ctx.readOnly,
-      invalid: ctx.invalid,
-      focused: ctx.focused,
+      required: slot?.required ?? false,
+      disabled: slot?.disabled ?? false,
+      readOnly: slot?.readOnly ?? false,
+      invalid: slot?.invalid ?? false,
+      focused: slot?.focused ?? false,
       setValue: noop,
       setFocused,
     }),
@@ -88,11 +92,11 @@ export function useSegmentedTextInputSegment({
       ctx.rootRef,
       value,
       nativeInsertionMaxLength,
-      ctx.required,
-      ctx.disabled,
-      ctx.readOnly,
-      ctx.invalid,
-      ctx.focused,
+      slot?.required,
+      slot?.disabled,
+      slot?.readOnly,
+      slot?.invalid,
+      slot?.focused,
       setFocused,
     ],
   );
@@ -163,14 +167,8 @@ interface InputState extends InputSnapshot {
 /**
  * @platform Lynx
  *
- * Segment의 native `<input>` 연결을 만듭니다. `useSegmentedTextInputSegment`의 `textField`를
- * `TextFieldProvider`로 내려 준 안에서 호출합니다.
- *
- * React와의 차이:
- * - native 입력에 paste 이벤트가 없어, 한 번의 입력으로 두 글자 이상 늘어나면 붙여넣기·자동완성으로 보고
- *   현재 Segment부터 나눠 채웁니다.
- * - 빈 Segment에서 Backspace를 눌러도 native 입력 이벤트가 오지 않아 이전 Segment로 이동하지 않습니다.
- *   방향키 이동도 없습니다.
+ * `TextFieldProvider` 안에서 Segment의 native `<input>` 연결을 만듭니다.
+ * native 입력에 paste 이벤트가 없어, composition이 아닌 한 번의 입력으로 두 글자 이상 늘어나면 붙여넣기·자동완성으로 봅니다.
  */
 export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInputSegmentInputProps>(
   props: P,
@@ -190,30 +188,35 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
     bindblur,
     ...otherProps
   } = props;
+
   const ctx = useSegmentedTextInputSegmentDependencies();
   const index = ctx.getSegmentIndex(segmentKey);
-  const value = useSegmentValue(ctx.valuesStore, index);
+  const value = useSegmentValue(ctx.instance, index);
   const normalize = normalizeProp ?? (type === "text" || type === "email" ? identity : digitsOnly);
   const isBirthDate = autoComplete?.split(/\s+/).includes("bday") ?? false;
 
   const latest = useRef({ index, value, length, normalize, isBirthDate, masked });
   latest.current = { index, value, length, normalize, isBirthDate, masked };
   const nativeRef = useRef<NodesRef | null>(null);
+
   const mergedRef = useMemo<ForwardedRef<NodesRef>>(() => {
     if (!forwardedRef) return nativeRef;
+
     return (node: NodesRef | null) => {
       "background only";
       nativeRef.current = node;
+
       if (typeof forwardedRef === "function") forwardedRef(node);
       else forwardedRef.current = node;
     };
   }, [forwardedRef]);
-  // native 입력에 남을 값의 길이. masked Segment의 caret을 끝에 고정할 때 쓴다.
+
+  // Expected native value length, used to pin the caret to the end of masked segments.
   const nativeLengthRef = useRef(value.length);
   nativeLengthRef.current = value.length;
   const [focused, setFocused] = useState(false);
   const selectionRef = useRef<InputSnapshot | null>(null);
-  // 조합을 시작하기 전의 값과 선택 영역. 조합이 끝난 입력을 이 상태에서 바꾼 것으로 판단한다.
+  // Value and selection captured before composition started.
   const compositionRef = useRef<InputState | null>(null);
 
   const handleInput = useCallback(
@@ -222,16 +225,18 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
 
       const { value: raw, selectionStart, selectionEnd, isComposing } = event.detail;
       const { index, value, length, normalize, isBirthDate } = latest.current;
-      // iOS는 입력 뒤의 선택 변경을 bindinput보다 먼저 보낸다. 값 끝을 넘는 선택은 입력 전 끝으로 본다.
+      // iOS fires selection change before bindinput; clamp past-end positions to the previous length.
       const last = selectionRef.current;
+
       const selection = {
         start: Math.min(last?.start ?? value.length, value.length),
         end: Math.min(last?.end ?? value.length, value.length),
       };
+
       selectionRef.current = { start: selectionStart, end: selectionEnd };
 
       if (isComposing) {
-        // 조합 중에는 값만 반영하고, 정규화와 자동 이동은 조합이 끝난 입력에서 판단한다.
+        // During composition, only update the value; defer normalization and auto-advance until composition ends.
         compositionRef.current ??= { ...selection, value };
         ctx.setSegmentValues({ [index]: raw });
       } else {
@@ -239,26 +244,31 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
         const before = compositionRef.current ?? { ...selection, value };
         compositionRef.current = null;
 
-        // 입력은 이전 선택 영역을 바꾼 것으로 본다. 앞뒤 값이 그대로면 바뀐 부분만 정규화한다.
+        // Treat input as replacing the previous selection; normalize only the inserted slice when surroundings are intact.
         const prefix = before.value.slice(0, before.start);
         const suffix = before.value.slice(before.end);
+
         const keepsSurroundings =
           raw.length >= prefix.length + suffix.length &&
           raw.startsWith(prefix) &&
           raw.endsWith(suffix);
+
         const inserted = keepsSurroundings
           ? raw.slice(prefix.length, raw.length - suffix.length)
           : null;
-        // 자리 수를 넘는 값은 반영하지 않고 이전 값으로 되돌린다. native 값은 TextField 동기화가 맞춘다.
+
+        // Revert values exceeding the segment length; TextField controlled sync restores the native input.
         const revert = () => {
           nativeLengthRef.current = before.value.length;
           ctx.setSegmentValues({ [index]: before.value });
         };
 
-        // paste 이벤트가 없으므로 조합이 아닌 입력으로 여러 글자가 들어오면 붙여넣기·자동완성으로 본다.
+        // Without a paste event, treat non-composed multi-character insertions as paste or autofill.
         const insertedLength =
           inserted?.length ?? raw.length - (before.value.length - (before.end - before.start));
+
         const isPaste = !composed && insertedLength > 1;
+
         const commit = (next: string) => {
           nativeLengthRef.current = next.length;
           ctx.setSegmentValues({ [index]: next });
@@ -270,12 +280,13 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
           if (date) {
             ctx.distribute(index, date);
           } else if (suffix !== "") {
-            // 뒤에 선택하지 않은 값이 남아 있으면 현재 Segment 안에서만 반영한다.
+            // Keep paste within the current segment when unselected characters remain after the caret.
             const next = inserted === null ? normalize(raw) : prefix + normalize(inserted) + suffix;
+
             if (next.length > length) revert();
             else commit(next);
           } else {
-            // 앞 값까지 바뀐 입력(자동완성 교체 등)은 Segment 전체를 바꾼다.
+            // Replace the whole segment when preceding characters also changed (e.g. autofill).
             ctx.distribute(
               index,
               inserted === null ? normalize(raw) : prefix + normalize(inserted),
@@ -293,6 +304,7 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
               before.start === before.end &&
               before.end === before.value.length &&
               next.length > before.value.length;
+
             if (typedAtEnd && next.length === length) ctx.focusSegment(index + 1);
           }
         }
@@ -309,10 +321,20 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
 
       const { selectionStart: start, selectionEnd: end } = event.detail;
       const nativeLength = nativeLengthRef.current;
-      // 가린 값은 보이지 않으므로 가운데를 고칠 수 없게 caret을 끝에 둔다.
-      // 입력보다 먼저 온 선택 변경(입력 직후 caret)은 끝보다 뒤에 있으므로 건드리지 않는다.
-      if (latest.current.masked && (start !== end || start < nativeLength)) {
+
+      // Pin caret to the end of masked segments; ignore past-end selection events that arrive before bindinput on iOS.
+      if (
+        latest.current.masked &&
+        shouldClampMaskedCaret({
+          start,
+          end,
+          length: nativeLength,
+          allowSelectAll: false,
+          allowPastEnd: true,
+        })
+      ) {
         selectionRef.current = { start: nativeLength, end: nativeLength };
+
         try {
           nativeRef.current
             ?.invoke({
@@ -321,11 +343,12 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
             })
             .exec();
         } catch {
-          // native 입력이 아직 commit되지 않았으면 선택 영역도 없다.
+          // Native input may not be committed yet, so no selection range exists.
         }
       } else {
         selectionRef.current = { start, end };
       }
+
       bindselection?.(event);
     },
     [bindselection],
@@ -362,10 +385,17 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
     mergedRef,
   );
 
-  ctx.updateSegment(segmentKey, { length, masked, readOnly: api.readOnly, focus: api.focus });
+  ctx.updateSegment(segmentKey, {
+    length,
+    masked,
+    readOnly: api.readOnly,
+    disabled: api.disabled,
+    focus: api.focus,
+  });
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
+
     if (!otherProps["accessibility-label"]) {
       console.warn(
         "SegmentedTextInputSegment: Please provide `accessibility-label` for each input segment so that assistive technologies can tell the segments apart.",
@@ -373,6 +403,6 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
     }
   }, []);
 
-  // 관리하는 prop을 뺀 `P`의 나머지가 `inputProps`에 남는다. TypeScript는 generic `Omit`의 동치를 증명하지 못한다.
+  // TypeScript cannot prove equivalence of generic Omit for the remaining `inputProps`.
   return { ...api, focused } as UseSegmentedTextInputSegmentInputReturn<P>;
 }

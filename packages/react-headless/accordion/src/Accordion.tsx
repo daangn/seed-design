@@ -35,6 +35,7 @@ export const AccordionRoot = forwardRef<HTMLDivElement, AccordionRootProps>((pro
     </AccordionProvider>
   );
 });
+
 AccordionRoot.displayName = "AccordionRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -44,6 +45,7 @@ export interface AccordionItemProps
 
 export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>((props, ref) => {
   const { value, disabled: itemDisabled, ...rest } = props;
+
   const itemApi = useAccordionItem({
     value,
     disabled: itemDisabled,
@@ -55,6 +57,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>((pro
     </AccordionItemProvider>
   );
 });
+
 AccordionItem.displayName = "AccordionItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -64,10 +67,10 @@ export interface AccordionHeaderProps extends React.HTMLAttributes<HTMLHeadingEl
 }
 
 /**
- * `AccordionHeader` wraps the `AccordionTrigger` to provide a semantic heading
- * level for screen readers and document outline.
+ * `AccordionHeader`는 `AccordionTrigger`를 감싸 스크린 리더와 문서 개요에 쓰이는
+ * 시맨틱 heading 수준을 제공합니다.
  *
- * Renders as the requested native heading element. Defaults to `<h3>`.
+ * 요청한 native heading 요소로 렌더링하며, 기본값은 `<h3>`입니다.
  *
  * @see https://www.w3.org/WAI/ARIA/apg/patterns/accordion/#wai-ariaroles%2Cstates%2Candproperties
  *   — "The title of each accordion header is contained in an element with role `button`.
@@ -80,6 +83,7 @@ export const AccordionHeader = forwardRef<HTMLHeadingElement, AccordionHeaderPro
     return <Comp ref={ref} {...props} />;
   },
 );
+
 AccordionHeader.displayName = "AccordionHeader";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -88,12 +92,12 @@ export interface AccordionTriggerProps
   extends PrimitiveProps, React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
 /**
- * `AccordionTrigger` toggles the open/closed state of an `AccordionItem`.
- * It should always be nested inside of an `AccordionHeader` to preserve the
- * WAI-ARIA accordion pattern (heading > button).
+ * `AccordionTrigger`는 `AccordionItem`의 열림·닫힘 상태를 전환합니다.
+ * WAI-ARIA accordion 패턴(heading > button)을 지키도록 항상 `AccordionHeader` 안에
+ * 두어야 합니다.
  *
- * Renders as a native `<button>` with `aria-expanded`, `aria-controls`,
- * `aria-disabled` automatically managed via the underlying collapsible.
+ * native `<button>`으로 렌더링하며, `aria-expanded`·`aria-controls`·`aria-disabled`는
+ * 내부 collapsible이 자동으로 관리합니다.
  *
  * @see https://www.w3.org/WAI/ARIA/apg/patterns/accordion/
  */
@@ -104,6 +108,7 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
     return <Primitive.button ref={ref} {...mergeProps(props, itemApi.triggerProps)} />;
   },
 );
+
 AccordionTrigger.displayName = "AccordionTrigger";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -121,4 +126,5 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
     />
   );
 });
+
 AccordionContent.displayName = "AccordionContent";

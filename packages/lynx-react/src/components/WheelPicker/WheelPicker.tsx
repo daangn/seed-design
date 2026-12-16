@@ -5,9 +5,10 @@ import {
   wheelPickerSeedTagSpec,
   type WheelPickerVariantProps,
 } from "@seed-design/lynx-css/recipes/wheel-picker";
+import { getWheelPickerValueText, wheelPickerPrimitive } from "@seed-design/headless-core";
 import { wheelPicker as vars } from "@seed-design/lynx-css/vars/component";
+import { createLynxParts } from "@seed-design/lynx-react-create-parts";
 import { LoopScroll, type LoopScrollItem } from "@seed-design/lynx-react-loop-scroll";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 import clsx from "clsx";
 import type { LynxHostProps } from "../../types";
 import { useInsideAccessibilityElement } from "../../utils/accessibility";
@@ -19,6 +20,8 @@ import { ScrollFog, type ScrollFogProps } from "../ScrollFog/ScrollFog";
 
 const { ClassNamesProvider, PropsProvider, useClassNames, useProps } =
   createSlotRecipeContext(wheelPicker);
+
+const wheelPickerParts = /*#__PURE__*/ (() => createLynxParts(wheelPickerPrimitive, {}))();
 
 interface WheelPickerContextValue {
   itemSize: number;
@@ -250,24 +253,20 @@ const WheelPickerColumnForwardRef = React.forwardRef<NodesRef, WheelPickerColumn
       () => wheelPicker({ ...variantProps, selected: true }),
       [variantProps],
     );
-    const fallbackValue = options[0]?.value;
-    const detailsRef = React.useRef<WheelPickerValueChangeDetails>({ stepDelta: 0 });
-    const [value, setValue] = useControllableState({
+    const {
+      api,
+      state,
+      options: primitiveOptions,
+    } = wheelPickerParts.useRoot({
+      items: options,
       value: valueProp,
-      defaultValue: options.some((option) => option.value === defaultValue)
-        ? defaultValue
-        : fallbackValue,
-      onChange: (nextValue) => {
-        "background only";
-        if (nextValue !== undefined) onValueChange?.(nextValue, detailsRef.current);
-      },
+      defaultValue,
+      onValueChange,
+      onIndexChange,
+      disabled: context.disabled,
+      readOnly: context.readOnly,
     });
-    const index = Math.max(
-      options.findIndex((option) => option.value === value),
-      0,
-    );
-    const currentOption = options[index];
-    const inert = context.disabled || context.readOnly;
+    const column = wheelPickerPrimitive.definition.slots.column(state, primitiveOptions);
 
     React.useEffect(() => {
       if (process.env.NODE_ENV === "production") return;
@@ -280,25 +279,6 @@ const WheelPickerColumnForwardRef = React.forwardRef<NodesRef, WheelPickerColumn
         console.warn("WheelPicker.Column: value는 options에 존재해야 합니다.");
       }
     }, [options, valueProp]);
-
-    const handleSettled = React.useCallback(
-      (nextIndex: number, details: WheelPickerValueChangeDetails) => {
-        "background only";
-        const option = options[nextIndex];
-        if (inert || !option) return;
-        detailsRef.current = details;
-        setValue(option.value);
-      },
-      [inert, options, setValue],
-    );
-    const handleActiveIndex = React.useCallback(
-      (nextIndex: number) => {
-        "background only";
-        const option = options[nextIndex];
-        if (!inert && option) onIndexChange?.(nextIndex, option.value);
-      },
-      [inert, onIndexChange, options],
-    );
 
     const sizingContent = React.useMemo(
       () => (
@@ -321,15 +301,6 @@ const WheelPickerColumnForwardRef = React.forwardRef<NodesRef, WheelPickerColumn
       [options, renderLabel, highlightedClasses],
     );
 
-    const accessibilityValue =
-      currentOption === undefined
-        ? undefined
-        : (getAriaValueText?.(currentOption.value) ??
-          currentOption.ariaLabel ??
-          (typeof currentOption.label === "string" || typeof currentOption.label === "number"
-            ? String(currentOption.label)
-            : currentOption.value));
-
     if (
       process.env.NODE_ENV !== "production" &&
       !insideAccessibilityElement &&
@@ -347,16 +318,16 @@ const WheelPickerColumnForwardRef = React.forwardRef<NodesRef, WheelPickerColumn
         itemSize={context.itemSize}
         visibleItemCount={context.visibleItemCount}
         loop={loop}
-        index={index}
-        onIndexChange={handleSettled}
-        onActiveIndexChange={onIndexChange ? handleActiveIndex : undefined}
+        index={column.index}
+        onIndexChange={api.settle}
+        onActiveIndexChange={onIndexChange ? api.pass : undefined}
         indexChangeBehavior={valueChangeBehavior === "smooth" ? "smooth" : "instant"}
-        disabled={inert}
+        disabled={column.disabled || column.readOnly}
         flatten={false}
         accessibility-element
         accessibility-role-description="spinbutton"
-        accessibility-value={accessibilityValue}
-        accessibility-traits={context.disabled || options.length === 0 ? "disabled" : undefined}
+        accessibility-value={getWheelPickerValueText(options[column.index], getAriaValueText)}
+        accessibility-traits={column.disabled ? "disabled" : undefined}
         {...nativeProps}
         {...(ref ? { ref } : {})}
         className={clsx(classes.column, className)}

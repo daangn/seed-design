@@ -14,11 +14,13 @@ type AppBarStyleObject = Record<string, string | number>;
 // Mirrors the recipe's `dimension.x4` as a literal: Lynx drops an inline `calc()` that contains `var()`.
 const ROOT_PADDING_X = 16;
 
+/** @internal */
 export type SharedAppBarVariantProps = Pick<
   AppBarMainVariantProps,
   "theme" | "tone" | "transitionStyle"
 >;
 
+/** @internal */
 export interface StyledAppBarContextValue extends UseAppBarReturn {
   sharedVariantProps: SharedAppBarVariantProps;
 }
@@ -26,6 +28,7 @@ export interface StyledAppBarContextValue extends UseAppBarReturn {
 function getDefaultAppBarTheme(): AppBarTheme {
   const globalSystemInfo = (globalThis as typeof globalThis & { SystemInfo?: LynxSystemInfo })
     .SystemInfo;
+
   const systemInfo =
     globalSystemInfo ?? (typeof SystemInfo === "undefined" ? undefined : SystemInfo);
 
@@ -36,6 +39,7 @@ function getDefaultAppBarTheme(): AppBarTheme {
 
 // The left/right areas sit inside the root padding, so the title clears each side's inset, that padding,
 // and the wider area. Clearing the same distance on both sides keeps it centered in the safe area.
+/** @internal */
 export function getMainLayoutStyle(
   theme: AppBarMainVariantProps["theme"],
   api: UseAppBarReturn,
@@ -50,17 +54,22 @@ export function getMainLayoutStyle(
   };
 }
 
-/** Headless AppBar 상태에 platform 기본 theme과 theme별 root 배치를 더한다. */
+/**
+ * Adds the platform default theme and per-theme root layout to the headless AppBar state.
+ * @internal
+ */
 export function useStyledAppBar(variantProps: AppBarVariantProps) {
   const api = useAppBar();
   const theme = variantProps.theme ?? getDefaultAppBarTheme();
   const resolvedVariantProps: AppBarVariantProps = { ...variantProps, theme };
+
   const rootLayoutStyle: AppBarStyleObject = {
     height: `calc(${topNavigationVars.base.enabled.root.height} + ${api.safeAreaInsetTop})`,
     paddingTop: api.safeAreaInsetTop,
     paddingLeft: `calc(${ROOT_PADDING_X}px + ${api.safeAreaInsetLeft})`,
     paddingRight: `calc(${ROOT_PADDING_X}px + ${api.safeAreaInsetRight})`,
   };
+
   const sharedVariantProps = React.useMemo<SharedAppBarVariantProps>(
     () => ({
       theme,
@@ -69,6 +78,7 @@ export function useStyledAppBar(variantProps: AppBarVariantProps) {
     }),
     [theme, variantProps.tone, variantProps.transitionStyle],
   );
+
   const contextValue = React.useMemo<StyledAppBarContextValue>(
     () => ({ ...api, sharedVariantProps }),
     [api, sharedVariantProps],
@@ -81,10 +91,13 @@ export function useStyledAppBar(variantProps: AppBarVariantProps) {
   };
 }
 
+/** @internal */
 export function useStyledAppBarContext(consumer: string): StyledAppBarContextValue {
   const context = useAppBarContext();
+
   if (!("sharedVariantProps" in context)) {
     throw new Error(`<${consumer}/> must be rendered inside a styled <AppBarRoot/>.`);
   }
+
   return context as StyledAppBarContextValue;
 }

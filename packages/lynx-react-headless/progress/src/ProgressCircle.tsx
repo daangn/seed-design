@@ -30,6 +30,7 @@ export const ProgressCircleRoot = React.forwardRef<unknown, ProgressCircleRootPr
     );
   },
 );
+
 ProgressCircleRoot.displayName = "ProgressCircleRoot";
 
 export interface ProgressCircleTrackProps extends ViewProps {}
@@ -47,6 +48,7 @@ export const ProgressCircleTrack = React.forwardRef<unknown, ProgressCircleTrack
     );
   },
 );
+
 ProgressCircleTrack.displayName = "ProgressCircleTrack";
 
 export interface ProgressCircleRangeProps extends ViewProps {}
@@ -64,4 +66,5 @@ export const ProgressCircleRange = React.forwardRef<unknown, ProgressCircleRange
     );
   },
 );
+
 ProgressCircleRange.displayName = "ProgressCircleRange";

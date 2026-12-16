@@ -22,6 +22,7 @@ export const SwitchRoot = forwardRef<HTMLLabelElement, SwitchRootProps>((props, 
     onCheckedChange,
     required,
   });
+
   const mergedProps = mergeProps(api.rootProps, otherProps);
 
   return (
@@ -30,6 +31,7 @@ export const SwitchRoot = forwardRef<HTMLLabelElement, SwitchRootProps>((props, 
     </SwitchProvider>
   );
 });
+
 SwitchRoot.displayName = "SwitchRoot";
 
 export interface SwitchControlProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -39,6 +41,7 @@ export const SwitchControl = forwardRef<HTMLDivElement, SwitchControlProps>((pro
   const mergedProps = mergeProps(controlProps, props);
   return <Primitive.div ref={ref} {...mergedProps} />;
 });
+
 SwitchControl.displayName = "SwitchControl";
 
 export interface SwitchThumbProps extends PrimitiveProps, React.HTMLAttributes<HTMLDivElement> {}
@@ -48,6 +51,7 @@ export const SwitchThumb = forwardRef<HTMLDivElement, SwitchThumbProps>((props, 
   const mergedProps = mergeProps(thumbProps, props);
   return <Primitive.div ref={ref} {...mergedProps} />;
 });
+
 SwitchThumb.displayName = "SwitchThumb";
 
 export interface SwitchHiddenInputProps
@@ -60,4 +64,5 @@ export const SwitchHiddenInput = forwardRef<HTMLInputElement, SwitchHiddenInputP
     return <Primitive.input ref={ref} {...mergedProps} />;
   },
 );
+
 SwitchHiddenInput.displayName = "SwitchHiddenInput";

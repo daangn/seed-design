@@ -15,52 +15,39 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin, listPositioning } from "@seed-design/headless-core";
 import { useCallback, useEffect, useRef } from "react";
 import type * as React from "react";
 import type { SelectOpenChangeDetails } from "./useSelect";
 
-const MIN_HEIGHT = 200;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing =
-    { top: "bottom", bottom: "top", left: "right", right: "left" }[side ?? ""] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align ?? ""] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align ?? ""] ?? "center";
-  return `${x} ${facing}`;
-}
-
 export interface UseSelectPositioningProps {
   /**
-   * Floating UI placement.
+   * Floating UI의 배치 위치입니다.
    * @default "bottom"
    */
   placement?: Placement;
 
   /**
-   * Distance between the trigger and the listbox.
+   * 트리거와 listbox 사이의 거리입니다.
    * @default 8
    */
   gutter?: number;
 
   /**
-   * Virtual padding around viewport edges for collision detection. On an edge with a
-   * safe-area inset, it is added to the inset.
+   * 충돌 감지에 쓰는 뷰포트 가장자리의 가상 여백입니다. safe-area inset이 있는 가장자리에서는
+   * inset에 더해집니다.
    * @default 8
    */
   overflowPadding?: number;
 
   /**
-   * Positioning strategy.
+   * 위치 지정 방식입니다.
    * @default "absolute"
    */
   strategy?: "absolute" | "fixed";
 }
 
+/** @internal */
 export interface UseSelectFloatingProps extends UseSelectPositioningProps {
   open: boolean;
   setOpen: (open: boolean, details?: SelectOpenChangeDetails) => void;
@@ -85,8 +72,8 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   // indicator and side insets, not just the viewport edge.
   // overflowPadding is measured from the safe area's boundary, so it keeps the same gap
   // from what's visible whether or not an edge has an inset.
-  // positioner는 `safeAreaInsetStyle`로 inset을 다시 선언해요. host는 resize 없이 inset을
-  // 바꿀 수 있어서, 위치를 계산할 때마다 그 값을 새로 읽어요.
+  // The positioner re-declares the insets with `safeAreaInsetStyle`. The host can change them
+  // without a resize, so read them on every position computation.
   const collisionPadding = ({ elements }: MiddlewareState) => {
     const insets = readSafeAreaInsets(elements.floating);
 
@@ -111,6 +98,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
         // Radix FocusScope's mutation observer steal focus while activeElement is body.
         // https://github.com/radix-ui/primitives/issues/2436
         clearTimeout(focusOutTimeout.current);
+
         focusOutTimeout.current = setTimeout(
           () => setOpen(nextOpen, { reason: "focusOut", event }),
           0,
@@ -124,6 +112,24 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     [setOpen],
   );
 
+  const selectSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-select-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        elements.floating.style.setProperty(
+          "--seed-select-reference-width",
+          `${rects.reference.width}px`,
+        );
+      },
+    }),
+    [overflowPadding],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -133,34 +139,27 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     onOpenChange: handleOpenChange,
     strategy,
     placement,
-    // floating-ui는 함수 옵션을 `toString()`으로 비교해서, 클로저가 읽는 값은 `deps`로 넘겨야
-    // 바뀐 값으로 middleware가 교체돼요.
+    // floating-ui compares function options by `toString()`, so values a closure reads must be
+    // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
+      listPositioning.size.order === "beforeFlip" && selectSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
-      size(
+      shift(
         (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
           padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-select-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-            elements.floating.style.setProperty(
-              "--seed-select-reference-width",
-              `${rects.reference.width}px`,
-            );
-          },
         }),
         [overflowPadding],
       ),
+      listPositioning.size.order === "afterShift" && selectSize,
     ],
   });
 
@@ -206,7 +205,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   return {
     context,
     status,
-    transformOrigin: getTransformOrigin(context.placement),
+    transformOrigin: getTransformOrigin(context.placement, { format: "keyword" }),
     positionerStyle: { ...safeAreaInsetStyle, ...floatingStyles } as React.CSSProperties,
 
     refs: {

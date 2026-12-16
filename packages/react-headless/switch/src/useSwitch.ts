@@ -1,5 +1,5 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type * as React from "react";
 
 import {
   dataAttr,
@@ -8,7 +8,36 @@ import {
   labelProps,
   visuallyHidden,
 } from "@seed-design/dom-utils";
+import { switchPrimitive, type SwitchSlotState } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useSupports } from "@seed-design/react-supports";
+
+type SetStateFn<T> = React.Dispatch<React.SetStateAction<T>>;
+
+const stateAttrs = (state: SwitchSlotState) => ({
+  "data-checked": dataAttr(state.checked),
+  "data-disabled": dataAttr(state.disabled),
+  "data-invalid": dataAttr(state.invalid),
+  "data-required": dataAttr(state.required),
+});
+
+const switchParts = /*#__PURE__*/ (() =>
+  createReactParts(switchPrimitive, {
+    root: { attrs: stateAttrs },
+    control: { attrs: (state) => ({ ...stateAttrs(state), "aria-hidden": true }) },
+    thumb: { slot: "control", attrs: (state) => ({ ...stateAttrs(state), "aria-hidden": true }) },
+    hiddenInput: {
+      slot: "control",
+      attrs: (state) => ({
+        type: "checkbox",
+        role: "switch",
+        disabled: state.disabled,
+        required: state.required,
+        style: visuallyHidden,
+        ...stateAttrs(state),
+      }),
+    },
+  }))();
 
 interface UseSwitchStateProps {
   checked?: boolean;
@@ -18,18 +47,34 @@ interface UseSwitchStateProps {
   onCheckedChange?: (checked: boolean) => void;
 }
 
-function useSwitchState(props: UseSwitchStateProps) {
-  const [isChecked, setIsChecked] = useControllableState({
-    prop: props.checked,
-    defaultProp: props.defaultChecked ?? false,
-    onChange: props.onCheckedChange,
+function useSwitchState(props: UseSwitchProps) {
+  const root = switchParts.useRoot({
+    checked: props.checked,
+    defaultChecked: props.defaultChecked,
+    onCheckedChange: props.onCheckedChange,
+    disabled: props.disabled,
+    invalid: props.invalid,
+    required: props.required,
   });
+
+  const { api, instance } = root;
+
+  const isChecked = root.state.checked;
+
+  const setIsChecked = useCallback<SetStateFn<boolean>>(
+    (next) => {
+      api.setChecked(typeof next === "function" ? next(instance.get().checked) : next);
+    },
+    [api, instance],
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isFocusVisible, setIsFocusVisible] = useState(false);
 
   return {
+    root,
     isChecked,
     setIsChecked,
     isHovered,
@@ -51,10 +96,12 @@ export interface UseSwitchProps extends UseSwitchStateProps {
   required?: boolean;
 }
 
+/** @internal */
 export type UseSwitchReturn = ReturnType<typeof useSwitch>;
 
 export function useSwitch(props: UseSwitchProps) {
   const {
+    root,
     setIsChecked,
     isChecked,
     setIsHovered,
@@ -69,15 +116,16 @@ export function useSwitch(props: UseSwitchProps) {
 
   const isFocusVisibleSupported = useSupports("selector(:focus-visible)");
 
-  const stateProps = elementProps({
-    "data-checked": dataAttr(isChecked),
+  const interactionAttrs = {
     "data-hover": dataAttr(isHovered),
     "data-active": dataAttr(isActive),
     "data-focus": dataAttr(isFocused),
     "data-focus-visible": dataAttr(isFocusVisible),
-    "data-disabled": dataAttr(props.disabled),
-    "data-invalid": dataAttr(props.invalid),
-    "data-required": dataAttr(props.required),
+  };
+
+  const stateProps = elementProps({
+    ...switchParts.getPart("root", root).props,
+    ...interactionAttrs,
   });
 
   const isControlled = props.checked != null;
@@ -109,39 +157,39 @@ export function useSwitch(props: UseSwitchProps) {
     }),
 
     controlProps: elementProps({
-      ...stateProps,
-      "aria-hidden": true,
+      ...switchParts.getPart("control", root).props,
+      ...interactionAttrs,
     }),
 
     thumbProps: elementProps({
-      ...stateProps,
-      "aria-hidden": true,
+      ...switchParts.getPart("thumb", root).props,
+      ...interactionAttrs,
     }),
 
     hiddenInputProps: inputProps({
-      type: "checkbox",
-      role: "switch",
+      ...switchParts.getPart("hiddenInput", root).props,
       checked: isControlled ? isChecked : undefined,
       defaultChecked: !isControlled ? isChecked : undefined,
-      disabled: props.disabled,
-      required: props.required,
+      // The slot normalizes `invalid` to a boolean, but `invalid={false}` renders `aria-invalid="false"`.
       "aria-invalid": props.invalid,
-      style: visuallyHidden,
-      ...stateProps,
+      ...interactionAttrs,
       onChange(event) {
         setIsChecked(event.currentTarget.checked);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onFocus(event) {
         setIsFocused(true);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(event.target.matches(":focus-visible"));
         }
       },
       onBlur() {
         setIsFocused(false);
+
         if (isFocusVisibleSupported) {
           setIsFocusVisible(false);
         }

@@ -32,12 +32,14 @@ type QuantityPickerHookPropName =
 function flattenChildren(children: React.ReactNode): React.ReactNode[] {
   if (children == null || typeof children === "boolean") return [];
   if (Array.isArray(children)) return children.flatMap(flattenChildren);
+
   if (
     React.isValidElement<{ children?: React.ReactNode }>(children) &&
     children.type === React.Fragment
   ) {
     return flattenChildren(children.props.children);
   }
+
   return [children];
 }
 
@@ -69,10 +71,11 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
       dir,
       removable,
       removeAccessibilityLabel,
-      // Root 이름은 ValueDisplay가 현재 수량과 함께 노출한다. Root에도 두면 같은 이름이 두 번 나온다.
+      // ValueDisplay exposes the Root name with the current quantity. Setting it on Root too would announce the name twice.
       "accessibility-label": _accessibilityLabel,
       ...nativeProps
     } = props;
+
     const api = useQuantityPicker(props);
     const orderedChildren = api.dir === "rtl" ? flattenChildren(children).reverse() : children;
 
@@ -89,6 +92,7 @@ export const QuantityPickerRoot = React.forwardRef<unknown, QuantityPickerRootPr
     );
   },
 );
+
 QuantityPickerRoot.displayName = "QuantityPickerRoot";
 
 interface QuantityPickerButtonProps
@@ -107,6 +111,7 @@ function useQuantityPickerButtonView(
     bindtouchcancel,
     "main-thread:bindtap": mainThreadBindtap,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
+    "main-thread:bindtouchmove": mainThreadBindtouchmove,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     "accessibility-element": accessibilityElement,
@@ -115,10 +120,12 @@ function useQuantityPickerButtonView(
     "accessibility-traits": accessibilityTraits,
     ...nativeProps
   } = props;
+
   const { buttonProps } = useButton({
     bindtap,
     "main-thread:bindtap": mainThreadBindtap,
     "main-thread:bindtouchstart": mainThreadBindtouchstart,
+    "main-thread:bindtouchmove": mainThreadBindtouchmove,
     "main-thread:bindtouchend": mainThreadBindtouchend,
     "main-thread:bindtouchcancel": mainThreadBindtouchcancel,
     "accessibility-element": accessibilityElement,
@@ -126,6 +133,7 @@ function useQuantityPickerButtonView(
     "accessibility-role-description": accessibilityRoleDescription,
     "accessibility-traits": accessibilityTraits,
   });
+
   const {
     bindtouchstart: pressStart,
     bindtouchend: pressEnd,
@@ -165,6 +173,7 @@ export const QuantityPickerDecrementButton = React.forwardRef<
   unknown,
   QuantityPickerDecrementButtonProps
 >((props, ref) => useQuantityPickerButtonView(props, ref, useQuantityPickerDecrementButton));
+
 QuantityPickerDecrementButton.displayName = "QuantityPickerDecrementButton";
 
 export interface QuantityPickerIncrementButtonProps extends QuantityPickerButtonProps {}
@@ -176,6 +185,7 @@ export const QuantityPickerIncrementButton = React.forwardRef<
   unknown,
   QuantityPickerIncrementButtonProps
 >((props, ref) => useQuantityPickerButtonView(props, ref, useQuantityPickerIncrementButton));
+
 QuantityPickerIncrementButton.displayName = "QuantityPickerIncrementButton";
 
 export interface QuantityPickerValueDisplayProps extends ViewProps {}
@@ -205,4 +215,5 @@ export const QuantityPickerValueDisplay = React.forwardRef<
     </view>
   );
 });
+
 QuantityPickerValueDisplay.displayName = "QuantityPickerValueDisplay";

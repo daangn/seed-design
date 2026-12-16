@@ -1,33 +1,37 @@
 import { elementProps } from "@seed-design/dom-utils";
+import { progressPercent } from "@seed-design/headless-core";
 
 export interface UseProgressProps {
   /**
-   * The current value of the progress. if undefined, it will be indeterminate.
+   * 진행률의 현재 값입니다. `undefined`이면 indeterminate입니다.
    */
   value?: number;
   /**
-   * The minimum value allowed of the progress.
+   * 진행률의 최솟값입니다.
    * @default 0
    */
   minValue?: number;
   /**
-   * The maximum value allowed of the progress.
+   * 진행률의 최댓값입니다.
    * @default 100
    */
   maxValue?: number;
 }
 
+/** @internal */
 export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
-  const { value, minValue = 0, maxValue = 100 } = props;
-  const indeterminate = typeof value !== "number";
+  const { minValue = 0, maxValue = 100 } = props;
 
-  const stateProps = elementProps({
-    "data-progress-state":
-      value === maxValue ? "complete" : indeterminate ? "indeterminate" : "loading",
+  const { indeterminate, percent, phase } = progressPercent({
+    value: props.value,
+    minValue,
+    maxValue,
   });
-  const percent = indeterminate ? -1 : ((value - minValue) / (maxValue - minValue)) * 100;
+
+  const value = indeterminate ? undefined : props.value;
+  const stateProps = elementProps({ "data-progress-state": phase });
 
   return {
     value,
@@ -36,7 +40,7 @@ export function useProgress(props: UseProgressProps) {
     stateProps,
     progressProps: elementProps({
       role: "progressbar",
-      "aria-valuenow": indeterminate ? undefined : value,
+      "aria-valuenow": value,
       "aria-valuemin": minValue,
       "aria-valuemax": maxValue,
       // TODO: provide translation api for aria-valuetext
@@ -46,12 +50,11 @@ export function useProgress(props: UseProgressProps) {
   };
 }
 
+/** @internal */
 export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>;
 
 // referenced from zag-js/progress
-export function useProgressCircle(props: UseProgressReturn) {
-  const progress = useProgress(props);
-
+export function useProgressCircle(progress: UseProgressReturn) {
   const circleStyle = {
     "--radius": "calc(var(--size) / 2 - var(--thickness) / 2)",
     cx: "calc(var(--size) / 2)",
@@ -82,7 +85,7 @@ export function useProgressCircle(props: UseProgressReturn) {
         strokeDasharray: progress.indeterminate ? undefined : "var(--circumference)",
         transformOrigin: "center",
         transform: "rotate(-90deg)",
-        opacity: progress.value === 0 ? 0 : undefined,
+        opacity: progress.percent === 0 ? 0 : undefined,
       } as React.CSSProperties,
     }),
   };

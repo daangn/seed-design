@@ -31,7 +31,8 @@ import {
   useRadioGroupItem,
   type UseRadioGroupItemProps,
 } from "@seed-design/lynx-react-radio-group";
-import { useScaleFeedback, type ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import type { ScaleFeedbackTargetProps } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import { ScaleFeedbackContentContext } from "../../contexts";
 
 import type { LynxHostProps, LynxTextRef, LynxViewRef } from "../../types";
@@ -49,22 +50,24 @@ import {
 /**
  * @platform Lynx
  *
- * 선택 상태·press·접근성은 `@seed-design/lynx-react-checkbox`와
- * `@seed-design/lynx-react-radio-group`, footer 접힘·높이 측정은
- * `@seed-design/lynx-react-collapsible`이 담당한다. 이 파일은 선택 surface와 content/footer 배치,
- * SEED recipe·Scale Feedback을 조립한다.
+ * Selection state, press, and accessibility come from `@seed-design/lynx-react-checkbox` and
+ * `@seed-design/lynx-react-radio-group`; footer collapsing and height measurement come from
+ * `@seed-design/lynx-react-collapsible`. This file composes the selection surface, content/footer
+ * layout, SEED recipe, and Scale Feedback.
  *
- * 웹 대비 미지원 기능:
- * - HiddenInput / name / required / invalid: Lynx에 native form 제출 모델이 없음
- * - focus / focusVisible: Lynx에 키보드 포커스 개념이 없음
- * - DOM field wrapper: Lynx Registry는 label/error 연결용 wrapper를 제공하지 않음
+ * Unsupported compared to web:
+ * - HiddenInput / name / required / invalid: Lynx has no native form submission model
+ * - focus / focusVisible: Lynx has no keyboard focus concept
+ * - DOM field wrapper: the Lynx Registry provides no wrapper for label/error wiring
  */
 
 type FooterVisibility = "when-selected" | "when-not-selected" | "always";
+
 type PublicSelectBoxVariantProps = Omit<
   SelectBoxVariantProps,
   "selected" | "pressed" | "disabled" | "footerOpen"
 >;
+
 type SelectBoxAccessibilityStateProps = Pick<
   LynxHostProps<"view">,
   | "accessibility-element"
@@ -85,9 +88,11 @@ const { ClassNamesProvider, useClassNames } = createSlotRecipeContext(selectBox)
 
 function useSelectBoxStateContext(consumer: string): SelectBoxStateContextValue {
   const context = React.useContext(SelectBoxStateContext);
+
   if (!context) {
     throw new Error(`<${consumer}/> must be rendered inside a SelectBox root or item.`);
   }
+
   return context;
 }
 
@@ -98,7 +103,9 @@ function useResolvedVariantProps(
   return { ...variantProps, layout: variantProps.layout ?? inheritedVariantProps.layout };
 }
 
-/** `always`가 아니면 선택 상태에 따라 여닫는 footer Collapsible을 반환합니다. */
+/**
+ * Unless `always`, returns a footer Collapsible that opens and closes with the selection state.
+ */
 function useFooterCollapsible(
   selected: boolean,
   footerVisibility: FooterVisibility,
@@ -106,6 +113,7 @@ function useFooterCollapsible(
   const collapsible = useCollapsible({
     open: footerVisibility === "when-not-selected" ? !selected : selected,
   });
+
   return footerVisibility === "always" ? null : collapsible;
 }
 
@@ -113,9 +121,12 @@ interface SelectBoxSurfaceOptions extends LynxHostProps<"view"> {
   ref: React.ForwardedRef<unknown>;
   variantProps: PublicSelectBoxVariantProps;
   state: SelectBoxStateContextValue;
-  /** tap·Scale Feedback trigger handler. 선택 영역 전체를 덮는 interaction root에 붙습니다. */
+  /**
+   * Tap and Scale Feedback trigger handlers. Attached to the interaction root that covers the whole
+   * selectable area.
+   */
   interactionProps: object;
-  /** headless 접근성 기본값과 사용자 접근성 props. 선택 surface에 붙습니다. */
+  /** Headless accessibility defaults and user accessibility props for the selection surface. */
   accessibilityProps: SelectBoxAccessibilityStateProps;
   scaleFeedbackTargetProps: ScaleFeedbackTargetProps;
   footerCollapsible: UseCollapsibleReturn | null;
@@ -135,11 +146,13 @@ function renderSelectBoxSurface(options: SelectBoxSurfaceOptions) {
     scaleFeedbackTargetProps,
     ...nativeProps
   } = options;
+
   const classes = selectBox({
     ...variantProps,
     ...state,
     footerOpen: footerCollapsible ? footerCollapsible.open : true,
   });
+
   const content = (
     <ScaleFeedbackContentContext.Provider value={true}>
       {children}
@@ -219,6 +232,7 @@ const SelectBoxGroup = React.forwardRef<unknown, SelectBoxGroupProps>((props, re
     </SelectBoxLayoutContext.Provider>
   );
 });
+
 SelectBoxGroup.displayName = "SelectBoxGroup";
 
 export interface CheckSelectBoxGroupProps extends SelectBoxGroupProps {}
@@ -264,7 +278,13 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
       "accessibility-value": accessibilityValue,
       ...restProps
     } = props;
+
     const [variantProps, nativeProps] = selectBox.splitVariantProps(restProps);
+
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+      disabled,
+    });
+
     const api = useCheckbox({
       checked,
       defaultChecked,
@@ -273,13 +293,16 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
       onCheckedChange,
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
+      mainThreadOnPressedChange,
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
       "accessibility-value": accessibilityValue,
     });
+
     const insideAccessibilityElement = useInsideAccessibilityElement();
     const accessibilityLabel = nativeProps["accessibility-label"] ?? getAccessibleText(children);
+
     if (
       process.env.NODE_ENV !== "production" &&
       !insideAccessibilityElement &&
@@ -290,24 +313,27 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
         "CheckSelectBoxRoot: `accessibility-label` is required when children have no text.",
       );
     }
-    // Scale Feedback owns the Main Thread touch handlers and forwards press state to Background.
+
     const {
-      bindtap: handleTap,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      ...stateAccessibilityProps
+      "accessibility-element": rootAccessibilityElement,
+      "accessibility-role-description": rootAccessibilityRoleDescription,
+      "accessibility-traits": rootAccessibilityTraits,
+      "accessibility-value": rootAccessibilityValue,
+      ...pressProps
     } = api.rootProps;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      disabled: api.disabled,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
-    });
+
+    const stateAccessibilityProps: SelectBoxAccessibilityStateProps = {
+      "accessibility-element": rootAccessibilityElement,
+      "accessibility-role-description": rootAccessibilityRoleDescription,
+      "accessibility-traits": rootAccessibilityTraits,
+      "accessibility-value": rootAccessibilityValue,
+    };
+
     const state = React.useMemo(
       () => ({ selected: api.checked, pressed: api.pressed, disabled: api.disabled }),
       [api.checked, api.pressed, api.disabled],
     );
+
     const resolvedVariantProps = useResolvedVariantProps(variantProps);
     const footerCollapsible = useFooterCollapsible(api.checked, footerVisibility);
 
@@ -320,7 +346,7 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
           style,
           variantProps: resolvedVariantProps,
           state,
-          interactionProps: mergeProps(scaleFeedbackTriggerProps, { bindtap: handleTap }),
+          interactionProps: pressProps,
           accessibilityProps: stateAccessibilityProps,
           ...nativeProps,
           "accessibility-label": accessibilityLabel,
@@ -331,6 +357,7 @@ export const CheckSelectBoxRoot = React.forwardRef<unknown, CheckSelectBoxRootPr
     );
   },
 );
+
 CheckSelectBoxRoot.displayName = "CheckSelectBoxRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -365,19 +392,28 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
       "accessibility-value": accessibilityValue,
       ...restProps
     } = props;
+
     const [variantProps, nativeProps] = selectBox.splitVariantProps(restProps);
+
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+      disabled,
+    });
+
     const api = useRadioGroupItem({
       value,
       disabled,
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
+      mainThreadOnPressedChange,
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
       "accessibility-value": accessibilityValue,
     });
+
     const insideAccessibilityElement = useInsideAccessibilityElement();
     const accessibilityLabel = nativeProps["accessibility-label"] ?? getAccessibleText(children);
+
     if (
       process.env.NODE_ENV !== "production" &&
       !insideAccessibilityElement &&
@@ -388,29 +424,24 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
         "RadioSelectBoxItem: `accessibility-label` is required when children have no text.",
       );
     }
+
     const {
       flatten: _flatten,
       "accessibility-element": itemAccessibilityElement,
       "accessibility-role-description": itemAccessibilityRoleDescription,
       "accessibility-traits": itemAccessibilityTraits,
       "accessibility-value": itemAccessibilityValue,
-      bindtouchstart,
-      bindtouchend,
-      bindtouchcancel,
-      ...tapProps
+      ...pressProps
     } = api.itemProps;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
-      disabled: api.disabled,
-      onTouchStart: bindtouchstart,
-      onTouchEnd: bindtouchend,
-      onTouchCancel: bindtouchcancel,
-    });
+
     const state = React.useMemo(
       () => ({ selected: api.checked, pressed: api.pressed, disabled: api.disabled }),
       [api.checked, api.pressed, api.disabled],
     );
+
     const resolvedVariantProps = useResolvedVariantProps(variantProps);
     const footerCollapsible = useFooterCollapsible(api.checked, footerVisibility);
+
     const stateAccessibilityProps: SelectBoxAccessibilityStateProps = {
       "accessibility-element": itemAccessibilityElement,
       "accessibility-role-description": itemAccessibilityRoleDescription,
@@ -427,7 +458,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
           style,
           variantProps: resolvedVariantProps,
           state,
-          interactionProps: mergeProps(scaleFeedbackTriggerProps, tapProps),
+          interactionProps: pressProps,
           accessibilityProps: stateAccessibilityProps,
           ...nativeProps,
           "accessibility-label": accessibilityLabel,
@@ -438,6 +469,7 @@ export const RadioSelectBoxItem = React.forwardRef<unknown, RadioSelectBoxItemPr
     );
   },
 );
+
 RadioSelectBoxItem.displayName = "RadioSelectBoxItem";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -456,6 +488,7 @@ function createViewSlot(displayName: string, slot: keyof ReturnType<typeof selec
       </view>
     );
   });
+
   Component.displayName = displayName;
   return Component;
 }
@@ -474,6 +507,7 @@ function createTextSlot(displayName: string, slot: keyof ReturnType<typeof selec
       </text>
     );
   });
+
   Component.displayName = displayName;
   return Component;
 }
@@ -483,6 +517,7 @@ function createLabelSlot(displayName: string) {
     const { children, className, ...nativeProps } = props;
     const classes = useClassNames();
     const labelAccessibilityProps = useLabelTextAccessibilityProps();
+
     const labelChildren =
       typeof children === "string" || typeof children === "number" ? (
         <text>{children}</text>
@@ -503,6 +538,7 @@ function createLabelSlot(displayName: string) {
       </view>
     );
   });
+
   Component.displayName = displayName;
   return Component;
 }
@@ -541,8 +577,10 @@ const SelectBoxFooter = React.forwardRef<unknown, SelectBoxFooterProps>((props, 
     "accessibility-elements-hidden": accessibilityElementsHidden,
     ...nativeProps
   } = props;
+
   const classes = useClassNames();
-  // `footerVisibility="always"`이면 Collapsible이 없다. recipe의 기본 높이가 0이므로 auto로 연다.
+  // With `footerVisibility="always"` there is no Collapsible. The recipe's default height is 0, so
+  // open it with auto.
   const collapsible = useCollapsibleContext({ strict: false });
 
   return (
@@ -565,6 +603,7 @@ const SelectBoxFooter = React.forwardRef<unknown, SelectBoxFooterProps>((props, 
     </view>
   );
 });
+
 SelectBoxFooter.displayName = "SelectBoxFooter";
 
 export interface CheckSelectBoxFooterProps extends SelectBoxFooterProps {}
@@ -589,11 +628,13 @@ export const CheckSelectBoxCheckmarkControl = React.forwardRef<
 >((props, ref) => {
   const { children, className, ...nativeProps } = props;
   const context = useSelectBoxStateContext("CheckSelectBoxCheckmarkControl");
+
   const variantProps = {
     selected: context.selected,
     pressed: context.pressed,
     disabled: context.disabled,
   };
+
   const classes = selectBoxCheckmark(variantProps);
 
   return (
@@ -614,6 +655,7 @@ export const CheckSelectBoxCheckmarkControl = React.forwardRef<
     </SelectBoxCheckmarkContext.Provider>
   );
 });
+
 CheckSelectBoxCheckmarkControl.displayName = "CheckSelectBoxCheckmarkControl";
 
 export interface CheckSelectBoxCheckmarkIconProps extends Omit<InternalIconProps, "deps"> {}
@@ -624,6 +666,7 @@ export const CheckSelectBoxCheckmarkIcon = React.forwardRef<
 >((props, ref) => {
   const { className, ...otherProps } = props;
   const context = React.useContext(SelectBoxCheckmarkContext);
+
   if (!context) {
     throw new Error(
       "<CheckSelectBoxCheckmarkIcon/> must be rendered inside <CheckSelectBoxCheckmarkControl/>.",
@@ -642,4 +685,5 @@ export const CheckSelectBoxCheckmarkIcon = React.forwardRef<
     />
   );
 });
+
 CheckSelectBoxCheckmarkIcon.displayName = "CheckSelectBoxCheckmarkIcon";

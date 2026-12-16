@@ -1,5 +1,6 @@
 export function isMobileFirefox(): boolean | undefined {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+
   return (
     (/Firefox/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent)) ||
     /FxiOS/.test(navigator.userAgent)

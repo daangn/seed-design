@@ -23,6 +23,7 @@ import { seedTag, seedTagProps } from "../../utils/seed-tag";
 
 const { ClassNamesProvider: FieldClassNamesProvider, useClassNames: useFieldClassNames } =
   createSlotRecipeContext(field);
+
 const { ClassNamesProvider: FieldLabelClassNamesProvider, useClassNames: useFieldLabelClassNames } =
   createSlotRecipeContext(fieldLabel);
 
@@ -55,6 +56,7 @@ export const FieldRoot = React.forwardRef<NodesRef, FieldRootProps>((props, ref)
     </HeadlessFieldRoot>
   );
 });
+
 FieldRoot.displayName = "FieldRoot";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -74,6 +76,7 @@ export const FieldHeader = React.forwardRef<unknown, FieldHeaderProps>((props, r
     </view>
   );
 });
+
 FieldHeader.displayName = "FieldHeader";
 
 export interface FieldLabelProps
@@ -96,6 +99,7 @@ export const FieldLabel = React.forwardRef<unknown, FieldLabelProps>((props, ref
     </FieldLabelClassNamesProvider>
   );
 });
+
 FieldLabel.displayName = "FieldLabel";
 
 export interface FieldIndicatorTextProps extends LynxHostProps<"text"> {}
@@ -116,6 +120,7 @@ export const FieldIndicatorText = React.forwardRef<unknown, FieldIndicatorTextPr
     );
   },
 );
+
 FieldIndicatorText.displayName = "FieldIndicatorText";
 
 export interface FieldRequiredIndicatorProps extends LynxHostProps<"text"> {}
@@ -140,6 +145,7 @@ export const FieldRequiredIndicator = React.forwardRef<unknown, FieldRequiredInd
     );
   },
 );
+
 FieldRequiredIndicator.displayName = "FieldRequiredIndicator";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -159,6 +165,7 @@ export const FieldFooter = React.forwardRef<unknown, FieldFooterProps>((props, r
     </view>
   );
 });
+
 FieldFooter.displayName = "FieldFooter";
 
 export interface FieldDescriptionProps extends LynxHostProps<"text"> {}
@@ -177,6 +184,7 @@ export const FieldDescription = React.forwardRef<unknown, FieldDescriptionProps>
     </HeadlessFieldDescription>
   );
 });
+
 FieldDescription.displayName = "FieldDescription";
 
 export interface FieldErrorMessageProps extends LynxHostProps<"text"> {}
@@ -195,6 +203,7 @@ export const FieldErrorMessage = React.forwardRef<unknown, FieldErrorMessageProp
     </HeadlessFieldErrorMessage>
   );
 });
+
 FieldErrorMessage.displayName = "FieldErrorMessage";
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -217,11 +226,12 @@ export const FieldCharacterCount = React.forwardRef<unknown, FieldCharacterCount
         {...mergeProps(ref ? { ref: ref as LynxViewRef } : {}, nativeProps)}
         className={clsx(classes.characterCountArea, className)}
       >
-        {/* 숫자 0을 그대로 넘기면 Preact text diff가 이전 값을 `{}`로 읽어 rerender마다 patch를 보낸다. */}
+        {/* Passing the number 0 as-is makes the Preact text diff read the previous value as `{}`, sending a patch on every rerender. */}
         <text className={classes.characterCount}>{String(current)}</text>
         <text className={classes.maxCharacterCount}>/{max}</text>
       </view>
     );
   },
 );
+
 FieldCharacterCount.displayName = "FieldCharacterCount";

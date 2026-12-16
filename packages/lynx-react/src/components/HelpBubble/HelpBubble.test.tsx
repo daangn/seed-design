@@ -19,15 +19,18 @@ describe("HelpBubble trigger", () => {
         </HelpBubbleTrigger>
       </HelpBubbleRoot>,
     );
+
     const trigger = container.querySelector("#help-trigger");
 
     expect(trigger).toHaveAttribute("accessibility-label", "열기");
     expect(trigger).toHaveAttribute("accessibility-value", "collapsed");
     expect(trigger).toHaveAttribute("flatten", "false");
+
     expect(trigger?.querySelector(".seed-action-button__root")).toHaveAttribute(
       "accessibility-element",
       "false",
     );
+
     fireEvent.tap(trigger!);
     expect(trigger).toHaveAttribute("accessibility-value", "expanded");
   });
@@ -45,6 +48,7 @@ describe("HelpBubble trigger", () => {
       "accessibility-label",
       "도움말",
     );
+
     expect(container.querySelector("#help-trigger")).toHaveAttribute("flatten", "true");
   });
 
@@ -56,6 +60,7 @@ describe("HelpBubble trigger", () => {
         </HelpBubblePositioner>
       </HelpBubbleRoot>,
     );
+
     expect(container.querySelector(".seed-help-bubble__content")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:HelpBubble",
@@ -68,6 +73,7 @@ describe("HelpBubble trigger", () => {
         </HelpBubblePositioner>
       </HelpBubbleRoot>,
     );
+
     expect(container.querySelector(".seed-help-bubble__content")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "price-help",

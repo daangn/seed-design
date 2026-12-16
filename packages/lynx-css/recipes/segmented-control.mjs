@@ -39,11 +39,16 @@ const segmentedControlSlotNames = [
 const defaultVariant = {
   "selected": false,
   "disabled": false,
+  "pressed": false,
   "hasSelection": true,
   "transitionEnabled": true
 };
 
 const compoundVariants = [
+  {
+    "disabled": false,
+    "pressed": true
+  },
   {
     "selected": true,
     "disabled": true
@@ -56,6 +61,10 @@ export const segmentedControlVariantMap = {
     false
   ],
   "disabled": [
+    true,
+    false
+  ],
+  "pressed": [
     true,
     false
   ],

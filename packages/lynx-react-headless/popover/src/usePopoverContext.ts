@@ -14,8 +14,11 @@ export interface UsePopoverContext extends UsePopoverReturn {}
 
 const PopoverContext = createContext<UsePopoverContext | null>(null);
 
-/** `usePopover` 결과를 하위 요소에 전달합니다. Arrow·CloseButton에는 열림 상태와 무관한 값만 따로 전달합니다. */
-// Context Provider와 같은 props를 받는 함수 컴포넌트다. 공개 타입은 기존 `Provider`로 유지한다.
+/**
+ * Passes the `usePopover` result to descendants. Arrow and CloseButton receive a separate value without
+ * the open state.
+ */
+// A function component taking Context Provider props; the public type stays `Provider`.
 export const PopoverProvider = function PopoverProvider({
   value,
   children,
@@ -25,6 +28,7 @@ export const PopoverProvider = function PopoverProvider({
   const requestPositionUpdate = value?.requestPositionUpdate;
   const positionStore = value?.positionStore;
   const setOpen = value?.setOpen;
+
   const parts = useMemo(
     () =>
       side && arrowRef && requestPositionUpdate && positionStore && setOpen
@@ -32,6 +36,7 @@ export const PopoverProvider = function PopoverProvider({
         : null,
     [side, arrowRef, requestPositionUpdate, positionStore, setOpen],
   );
+
   return createElement(
     PopoverContext.Provider,
     { value },
@@ -49,9 +54,11 @@ export function usePopoverContext<T extends boolean | undefined = true>({
   strict?: T;
 } = {}): T extends false ? UsePopoverContext | null : UsePopoverContext {
   const context = useContext(PopoverContext);
+
   if (!context && strict) {
     throw new Error("usePopoverContext must be used within a PopoverRoot");
   }
+
   return context as UsePopoverContext;
 }
 
@@ -61,6 +68,7 @@ export function usePopoverContext<T extends boolean | undefined = true>({
  */
 export function usePopoverPosition(): PopoverPositionSnapshot;
 export function usePopoverPosition<T>(selector: (snapshot: PopoverPositionSnapshot) => T): T;
+
 export function usePopoverPosition<T>(
   selector: (snapshot: PopoverPositionSnapshot) => T = (snapshot) => snapshot as T,
 ): T {

@@ -11,8 +11,8 @@ type PressStateHandler = TouchHandler & (() => void);
 export interface UsePressTapOptions {
   disabled?: boolean;
   /**
-   * When `false`, touch events do not update `pressed` state so elements without press feedback
-   * avoid rerendering on every touch. Tap handling is unchanged.
+   * `false`이면 터치 이벤트가 `pressed` 상태를 갱신하지 않아, press feedback이 없는 요소가 터치마다
+   * 다시 렌더링하지 않습니다. tap 처리는 그대로입니다.
    * @default true
    */
   trackPressed?: boolean;
@@ -44,16 +44,16 @@ export interface UsePressTapReturn {
 }
 
 /**
- * Hook that provides press/tap interaction state for Lynx elements.
+ * Lynx 요소에 press·tap 상호작용 상태를 제공하는 Hook입니다.
  *
- * - Tracks `pressed` state via touch events.
- * - When `disabled` is true, the element cannot become active and no tap fires.
- * - If the element becomes disabled during a press, the active state is cleared.
- * - `main-thread:bindtap` is included only when `mainThreadOnTap` is provided. It stays bound while
- *   disabled and skips the consumer handler, because ReactLynx re-registers a removed Main Thread
- *   handler as an empty worklet instead of unbinding it.
- * - `main-thread:bindtouch*` is included only when the matching consumer handler is provided.
- *   It runs the consumer handler first, then forwards the press state update to Background.
+ * - 터치 이벤트로 `pressed` 상태를 추적합니다.
+ * - `disabled`가 true이면 요소가 active 상태가 되지 않고 tap도 발생하지 않습니다.
+ * - press 중에 요소가 disabled가 되면 active 상태를 해제합니다.
+ * - `main-thread:bindtap`은 `mainThreadOnTap`을 전달했을 때만 포함합니다. ReactLynx는 제거된 Main
+ *   Thread handler를 unbind하지 않고 빈 worklet으로 다시 등록하므로, disabled인 동안에도 바인딩을
+ *   유지하고 consumer handler만 건너뜁니다.
+ * - `main-thread:bindtouch*`는 대응하는 consumer handler를 전달했을 때만 포함합니다.
+ *   consumer handler를 먼저 실행한 뒤 press 상태 갱신을 Background로 넘깁니다.
  */
 export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn {
   const {
@@ -65,6 +65,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
     mainThreadOnTouchEnd,
     mainThreadOnTouchCancel,
   } = options;
+
   const [pressed, setPressed] = useState(false);
 
   useEffect(() => {
@@ -112,6 +113,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
         : undefined,
     [mainThreadOnTouchStart, press],
   );
+
   const mainThreadTouchEnd = useMemo<MainThreadTouchHandler | undefined>(
     () =>
       mainThreadOnTouchEnd
@@ -123,6 +125,7 @@ export function usePressTap(options: UsePressTapOptions = {}): UsePressTapReturn
         : undefined,
     [mainThreadOnTouchEnd, reset],
   );
+
   const mainThreadTouchCancel = useMemo<MainThreadTouchHandler | undefined>(
     () =>
       mainThreadOnTouchCancel

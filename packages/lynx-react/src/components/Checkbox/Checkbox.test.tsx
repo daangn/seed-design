@@ -36,6 +36,7 @@ const MockIcon = React.forwardRef<MainThread.Element, LynxIconElementProps & { s
     />
   ),
 );
+
 MockIcon.displayName = "MockIcon";
 
 function renderIndicator(
@@ -46,6 +47,7 @@ function renderIndicator(
   },
 ) {
   rs.spyOn(console, "warn").mockImplementation(() => {});
+
   render(
     <Checkbox.Root accessibility-label="알림" {...state}>
       <Checkbox.Control>
@@ -57,6 +59,7 @@ function renderIndicator(
       </Checkbox.Control>
     </Checkbox.Root>,
   );
+
   return Array.from(getCheckboxRoot().querySelectorAll("image"), (image) =>
     image.getAttribute("src"),
   );
@@ -104,10 +107,12 @@ describe("Checkbox", () => {
 
     expect(getCheckboxRoot()).toHaveAttribute("accessibility-label", "사용자 이름");
     expect(getCheckboxRoot()).toHaveAttribute("flatten", "true");
+
     expect(getCheckboxRoot().querySelector(".seed-checkbox__label")).toHaveAttribute(
       "accessibility-element",
       "true",
     );
+
     expect(getCheckboxRoot().querySelector(".seed-checkbox__label")).toHaveAttribute(
       "accessibility-elements-hidden",
       "false",
@@ -118,7 +123,9 @@ describe("Checkbox", () => {
         <Checkbox.Label>알림</Checkbox.Label>
       </Checkbox.Root>,
     );
+
     expect(getCheckboxRoot()).toHaveAttribute("accessibility-label", "알림");
+
     expect(getCheckboxRoot().querySelector(".seed-checkbox__label")).not.toHaveAttribute(
       "accessibility-elements-hidden",
     );
@@ -132,12 +139,14 @@ describe("Checkbox", () => {
         </Checkbox.Root>
       </Checkbox.Group>,
     );
+
     const group = container.querySelector(".seed-checkbox-group__root");
     expect(group).toHaveAttribute("accessibility-element", "false");
     expect(group).toHaveAttribute("accessibility-label", "알림 설정");
     expect(getCheckboxRoot()).toHaveAttribute("accessibility-element", "true");
 
     rerender(<Checkbox.Group accessibility-element accessibility-label="알림 설정" />);
+
     expect(container.querySelector(".seed-checkbox-group__root")).toHaveAttribute(
       "accessibility-element",
       "true",
@@ -155,17 +164,20 @@ describe("Checkbox", () => {
         <text>알림</text>
       </Checkbox.Root>,
     );
+
     expect(getCheckboxRoot()).not.toHaveAttribute("accessibility-label");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
     warn.mockClear();
 
     rerender(<Checkbox.Root accessibility-element={false} />);
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
+
     rerender(
       <Checkbox.Root accessibility-label="외부 이름">
         <Checkbox.Root />
       </Checkbox.Root>,
     );
+
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("accessibility-label"));
   });
 
@@ -230,14 +242,17 @@ describe("Checkbox", () => {
         </Checkbox.Root>
       </Checkbox.Group>,
     );
+
     expect(container.querySelector(".seed-checkbox-group__root")).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:CheckboxGroup",
     );
+
     expect(getCheckboxRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Checkbox;weight=regular;size=medium",
     );
+
     expect(getCheckboxControl()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Checkmark;variant=square;tone=brand;size=medium",
@@ -255,16 +270,20 @@ describe("Checkbox", () => {
         <Checkbox.Control ios-platform-accessibility-id="notify-mark" />
       </Checkbox.Root>,
     );
+
     expect(getCheckboxRoot()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Checkbox;weight=bold;size=large",
     );
+
     expect(getCheckboxControl()).toHaveAttribute("ios-platform-accessibility-id", "notify-mark");
+
     rerender(
       <Checkbox.Root size="large" variant="ghost" tone="neutral" accessibility-label="알림">
         <Checkbox.Control />
       </Checkbox.Root>,
     );
+
     expect(getCheckboxControl()).toHaveAttribute(
       "ios-platform-accessibility-id",
       "seed:Checkmark;variant=ghost;tone=neutral;size=large",

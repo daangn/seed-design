@@ -12,7 +12,7 @@ import {
   type UseSegmentedControlProps,
 } from "@seed-design/lynx-react-segmented-control";
 
-import { useScaleFeedback } from "../../hooks/useScaleFeedback";
+import { useScaleFeedbackTarget } from "@seed-design/lynx-react-scale-feedback";
 import type { LynxHostProps, LynxViewRef } from "../../types";
 import {
   AccessibilityElementScope,
@@ -56,6 +56,7 @@ export const SegmentedControlRoot = React.forwardRef<unknown, SegmentedControlRo
       "accessibility-role-description": accessibilityRoleDescription,
       ...nativeProps
     } = props;
+
     const api = useSegmentedControl({
       value,
       defaultValue,
@@ -64,6 +65,7 @@ export const SegmentedControlRoot = React.forwardRef<unknown, SegmentedControlRo
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
     });
+
     const rootClassName = segmentedControl({ hasSelection: api.segmentIndex >= 0 }).root;
 
     return (
@@ -84,6 +86,7 @@ export const SegmentedControlRoot = React.forwardRef<unknown, SegmentedControlRo
     );
   },
 );
+
 SegmentedControlRoot.displayName = "SegmentedControlRoot";
 
 export interface SegmentedControlItemProps extends Omit<LynxHostProps<"view">, "children"> {
@@ -98,6 +101,7 @@ function SegmentedControlItemLabel({
   className,
 }: Pick<LynxHostProps<"text">, "children" | "className">) {
   const accessibilityProps = useLabelTextAccessibilityProps();
+
   return (
     <text {...accessibilityProps} className={className}>
       {children}
@@ -122,23 +126,34 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
       "accessibility-traits": accessibilityTraits,
       ...nativeProps
     } = props;
+
     const insideAccessibilityElement = useInsideAccessibilityElement();
+
+    const { scaleFeedbackTargetProps, mainThreadOnPressedChange } = useScaleFeedbackTarget({
+      disabled,
+    });
+
     const api = useSegmentedControlItem({
       value,
       disabled,
       bindtap,
       "main-thread:bindtap": mainThreadBindtap,
+      mainThreadOnPressedChange,
       "accessibility-element": accessibilityElement,
       "accessibility-role-description": accessibilityRoleDescription,
       "accessibility-traits": accessibilityTraits,
     });
-    // The pressed overlays use the `:active` selector, so the Background press state is not wired.
-    const { bindtouchstart, bindtouchend, bindtouchcancel, ...itemProps } = api.itemProps;
-    const { scaleFeedbackTriggerProps, scaleFeedbackTargetProps } = useScaleFeedback({
+
+    const { itemProps } = api;
+
+    const classes = segmentedControl({
+      selected: api.checked,
       disabled: api.disabled,
+      pressed: api.pressed,
     });
-    const classes = segmentedControl({ selected: api.checked, disabled: api.disabled });
+
     const label = accessibilityLabel ?? getAccessibleText(children);
+
     if (
       process.env.NODE_ENV !== "production" &&
       !insideAccessibilityElement &&
@@ -156,7 +171,6 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
           { flatten: false, ...seedTagProps(seedTag(segmentedControlItemSeedTagSpec)) },
           itemProps,
           ref ? { ref: ref as LynxViewRef } : {},
-          scaleFeedbackTriggerProps,
           nativeProps,
         )}
         accessibility-label={label}
@@ -186,6 +200,7 @@ export const SegmentedControlItem = React.forwardRef<unknown, SegmentedControlIt
     );
   },
 );
+
 SegmentedControlItem.displayName = "SegmentedControlItem";
 
 export interface SegmentedControlIndicatorProps extends LynxHostProps<"view"> {}
@@ -198,10 +213,12 @@ export const SegmentedControlIndicator = React.forwardRef<unknown, SegmentedCont
     // Items register after the first render. Lynx animates a property change that lands in the
     // same update as the transition enable, so enable transitions one update after registration.
     const [transitionEnabled, setTransitionEnabled] = React.useState(false);
+
     React.useEffect(() => {
       "background only";
       setTransitionEnabled(registered);
     }, [registered]);
+
     const indicatorClassName = segmentedControl({
       hasSelection: segmentIndex >= 0,
       transitionEnabled: transitionEnabled && registered,
@@ -222,4 +239,5 @@ export const SegmentedControlIndicator = React.forwardRef<unknown, SegmentedCont
     );
   },
 );
+
 SegmentedControlIndicator.displayName = "SegmentedControlIndicator";

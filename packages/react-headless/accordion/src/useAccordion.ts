@@ -1,7 +1,15 @@
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { dataAttr, elementProps } from "@seed-design/dom-utils";
+import { accordionPrimitive } from "@seed-design/headless-core";
+import { createReactParts } from "@seed-design/react-create-parts";
 import { useCallback, useId, useMemo } from "react";
 import * as dom from "./dom";
+
+const accordionParts = /*#__PURE__*/ (() =>
+  createReactParts(accordionPrimitive, {
+    root: {
+      attrs: ({ disabled }) => ({ "data-disabled": dataAttr(disabled) }),
+    },
+  }))();
 
 export interface UseAccordionProps {
   values?: string[];
@@ -19,13 +27,25 @@ export function useAccordion(props: UseAccordionProps) {
   const disabled = props.disabled ?? false;
   const rootId = dom.getRootId(accordionId);
 
-  const [rawValues, setValues] = useControllableState<string[]>({
-    prop: props.values,
-    defaultProp: props.defaultValues ?? [],
-    onChange: props.onValuesChange,
+  const root = accordionParts.useRoot({
+    values: props.values,
+    defaultValues: props.defaultValues,
+    onValuesChange: props.onValuesChange,
+    disabled,
+    multiple: isMultiple,
   });
 
-  const values = isMultiple ? rawValues : rawValues.slice(0, 1);
+  const { api, state } = root;
+
+  // The root slot reads no options besides `disabled` and `multiple`, so the part stays stable
+  // across renders that only pass a new `onValuesChange`.
+  const rootPart = useMemo(
+    () =>
+      accordionParts.getPart("root", { api, state, options: { disabled, multiple: isMultiple } }),
+    [api, state, disabled, isMultiple],
+  );
+
+  const { values } = rootPart.state;
 
   const isOpen = useCallback((itemValue: string) => values.includes(itemValue), [values]);
 
@@ -48,6 +68,7 @@ export function useAccordion(props: UseAccordionProps) {
 
       const prevValue =
         enabledValues[currentIndex - 1 < 0 ? enabledValues.length - 1 : currentIndex - 1];
+
       if (!prevValue) return;
 
       focusTriggerByValue(prevValue);
@@ -63,6 +84,7 @@ export function useAccordion(props: UseAccordionProps) {
 
       const nextValue =
         enabledValues[currentIndex + 1 >= enabledValues.length ? 0 : currentIndex + 1];
+
       if (!nextValue) return;
 
       focusTriggerByValue(nextValue);
@@ -87,25 +109,9 @@ export function useAccordion(props: UseAccordionProps) {
 
   const toggle = useCallback(
     (itemValue: string) => {
-      if (disabled) return;
-
-      if (!isMultiple) {
-        const isCurrentOpen = values[0] === itemValue;
-
-        if (isCurrentOpen) {
-          setValues([]);
-          return;
-        }
-
-        setValues([itemValue]);
-        return;
-      }
-
-      setValues((prev) =>
-        prev.includes(itemValue) ? prev.filter((v) => v !== itemValue) : [...prev, itemValue],
-      );
+      api.toggle(itemValue);
     },
-    [disabled, isMultiple, setValues, values],
+    [api],
   );
 
   return useMemo(
@@ -123,7 +129,7 @@ export function useAccordion(props: UseAccordionProps) {
       rootProps: elementProps({
         id: rootId,
         "data-accordion-root": rootId,
-        "data-disabled": dataAttr(disabled),
+        ...rootPart.props,
       }),
     }),
     [
@@ -135,6 +141,7 @@ export function useAccordion(props: UseAccordionProps) {
       focusPrev,
       isOpen,
       rootId,
+      rootPart.props,
       toggle,
       values,
     ],

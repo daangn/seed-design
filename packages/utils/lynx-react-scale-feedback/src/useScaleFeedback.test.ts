@@ -17,6 +17,7 @@ interface TestLynxGlobal {
 
 function setGlobalProps(globalProps: Record<string, unknown>) {
   const env = (globalThis as unknown as TestLynxGlobal).lynxTestingEnv;
+
   const globals = [
     globalThis as unknown as TestLynxGlobal,
     env?.backgroundThread.globalThis,
@@ -31,26 +32,31 @@ function setGlobalProps(globalProps: Record<string, unknown>) {
 describe("useScaleFeedback", () => {
   it("reuses main-thread props until their captured inputs change", () => {
     const onTouchStart = rs.fn();
+
     const { result, rerender } = renderHook(
       (options: UseScaleFeedbackOptions) => useScaleFeedback(options),
       { initialProps: { disabled: false, onTouchStart } },
     );
+
     const first = result.current;
     rerender({ disabled: false, onTouchStart });
     expect(result.current).toBe(first);
 
     rerender({ disabled: true, onTouchStart });
     expect(result.current.scaleFeedbackTargetProps).toBe(first.scaleFeedbackTargetProps);
+
     expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchstart"]).not.toBe(
       first.scaleFeedbackTriggerProps["main-thread:bindtouchstart"],
     );
-    expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchend"]).toBe(
+
+    expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchend"]).not.toBe(
       first.scaleFeedbackTriggerProps["main-thread:bindtouchend"],
     );
 
     const nextCallback = rs.fn();
     const previous = result.current;
     rerender({ disabled: true, onTouchStart: nextCallback });
+
     expect(result.current.scaleFeedbackTriggerProps["main-thread:bindtouchstart"]).not.toBe(
       previous.scaleFeedbackTriggerProps["main-thread:bindtouchstart"],
     );

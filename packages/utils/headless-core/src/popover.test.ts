@@ -1,0 +1,47 @@
+import { describe, expect, it, mock } from "bun:test";
+import { popoverPrimitive } from "./popover";
+
+describe("popoverPrimitive", () => {
+  it("rejects outside closes while closeOnInteractOutside is false", () => {
+    const onOpenChange = mock(() => {});
+
+    const instance = popoverPrimitive.create({
+      defaultOpen: true,
+      closeOnInteractOutside: false,
+      onOpenChange,
+    });
+
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(false);
+    expect(instance.api.setOpen(false, { reason: "focus-out" })).toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(instance.get().open).toBe(true);
+  });
+
+  it("allows a close without a reason while closeOnInteractOutside is false", () => {
+    const instance = popoverPrimitive.create({ defaultOpen: true, closeOnInteractOutside: false });
+
+    expect(instance.api.setOpen(false)).toBe(true);
+    expect(instance.get().open).toBe(false);
+  });
+
+  it("allows a trigger close while closeOnInteractOutside is false", () => {
+    const onOpenChange = mock(() => {});
+
+    const instance = popoverPrimitive.create({
+      defaultOpen: true,
+      closeOnInteractOutside: false,
+      onOpenChange,
+    });
+
+    expect(instance.api.toggle()).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(false, { reason: "trigger" });
+    expect(instance.get().open).toBe(false);
+  });
+
+  it("closes on outside interaction by default", () => {
+    const instance = popoverPrimitive.create({ defaultOpen: true });
+
+    expect(instance.api.setOpen(false, { reason: "outside-press" })).toBe(true);
+    expect(instance.get().open).toBe(false);
+  });
+});

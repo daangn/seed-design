@@ -7,11 +7,13 @@ import {
   type Ref,
 } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements, MainThread, NodesRef } from "@lynx-js/types";
+import { pullIndicatorValue } from "@seed-design/headless-core";
 import {
   usePullToRefresh,
   type PullToRefreshIndicatorRenderProps,
   type UsePullToRefreshProps,
 } from "./usePullToRefresh";
+import { ScrollContainerContext } from "@seed-design/lynx-react-use-press-tap";
 import { PullToRefreshProvider, usePullToRefreshContext } from "./usePullToRefreshContext";
 
 type ViewProps = IntrinsicElements["view"];
@@ -71,6 +73,7 @@ function geometry(style: ViewProps["style"], defaults: CSSProperties): CSSProper
       )
       .join(";")};${style}`;
   }
+
   return { ...defaults, ...style };
 }
 
@@ -79,6 +82,7 @@ function composeMainThreadHandlers<Args extends unknown[]>(
   user: ((...args: Args) => void) | null | undefined,
 ): (...args: Args) => void {
   if (!user) return internal;
+
   return (...args) => {
     "main thread";
     user(...args);
@@ -97,13 +101,16 @@ function composeMainThreadRefs(
   user: ViewProps["main-thread:ref"],
 ): Ref<MainThread.Element> {
   if (!user) return internal;
+
   return (node) => {
     "main thread";
     const internalCleanup = assignMainThreadRef(internal, node);
     const userCleanup = assignMainThreadRef(user, node);
+
     return () => {
       if (typeof internalCleanup === "function") internalCleanup();
       else assignMainThreadRef(internal, null);
+
       if (typeof userCleanup === "function") userCleanup();
       else assignMainThreadRef(user, null);
     };
@@ -127,6 +134,7 @@ export const PullToRefreshRoot: ForwardRefExoticComponent<
     onPtrRefresh,
     ...nativeProps
   } = props;
+
   const api = usePullToRefresh({
     threshold,
     displacementMultiplier,
@@ -137,6 +145,7 @@ export const PullToRefreshRoot: ForwardRefExoticComponent<
     onPtrReady,
     onPtrRefresh,
   });
+
   const rootProps: Record<string, unknown> = {
     style: geometry(style, { position: "relative", overflow: "hidden" }),
     ...nativeProps,
@@ -145,12 +154,14 @@ export const PullToRefreshRoot: ForwardRefExoticComponent<
       Parameters<NonNullable<ViewProps["main-thread:capture-bindtouchstart"]>>
     >(api.resetContact, userResetContact),
   };
+
   return (
     <PullToRefreshProvider value={api}>
       <view {...rootProps}>{children}</view>
     </PullToRefreshProvider>
   );
 });
+
 PullToRefreshRoot.displayName = "PullToRefreshRoot";
 
 export const PullToRefreshIndicator: ForwardRefExoticComponent<
@@ -163,8 +174,10 @@ export const PullToRefreshIndicator: ForwardRefExoticComponent<
     "main-thread:bindlayoutchange": userLayoutChange,
     ...nativeProps
   } = props;
+
   const { state, threshold, indicatorRef, handleIndicatorLayout, mainThreadProgress } =
     usePullToRefreshContext();
+
   const indicatorProps: Record<string, unknown> = {
     "event-through": true,
     "accessibility-elements-hidden": true,
@@ -184,17 +197,19 @@ export const PullToRefreshIndicator: ForwardRefExoticComponent<
       userLayoutChange,
     ),
   };
+
   return (
     <view {...indicatorProps}>
       {children({
         minValue: 0,
         maxValue: 100,
-        value: state === "loading" ? undefined : 0,
+        value: pullIndicatorValue(state, 0),
         mainThreadProgress,
       })}
     </view>
   );
 });
+
 PullToRefreshIndicator.displayName = "PullToRefreshIndicator";
 
 export const PullToRefreshContent: ForwardRefExoticComponent<
@@ -207,7 +222,9 @@ export const PullToRefreshContent: ForwardRefExoticComponent<
     "main-thread:bindscroll": userScroll,
     ...nativeProps
   } = props;
+
   const { gesture, contentRef, handleScroll } = usePullToRefreshContext();
+
   const contentProps: Record<string, unknown> = {
     style,
     "scroll-orientation": "vertical",
@@ -219,8 +236,14 @@ export const PullToRefreshContent: ForwardRefExoticComponent<
     "main-thread:ref": composeMainThreadRefs(contentRef, userMainThreadRef),
     "main-thread:bindscroll": composeMainThreadHandlers(handleScroll, userScroll),
   };
-  return <scroll-view {...contentProps}>{children}</scroll-view>;
+
+  return (
+    <scroll-view {...contentProps}>
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+    </scroll-view>
+  );
 });
+
 PullToRefreshContent.displayName = "PullToRefreshContent";
 
 export const PullToRefreshListContent: ForwardRefExoticComponent<
@@ -234,9 +257,12 @@ export const PullToRefreshListContent: ForwardRefExoticComponent<
     "main-thread:bindscrolltoupper": userScrollToUpper,
     ...nativeProps
   } = props;
+
   const { gesture, contentRef, handleListScroll } = usePullToRefreshContext();
+
   const contentProps: Record<string, unknown> = {
-    // transform을 나중에 처음 붙이면 list layout이 다시 계산되어 layoutcomplete가 한 번 더 옵니다.
+    // Attaching a transform for the first time later recomputes the list layout and fires
+    // layoutcomplete once more.
     style: geometry(style, { transform: "translateY(0px)" }),
     "custom-list-name": "list-container",
     "scroll-orientation": "vertical",
@@ -247,9 +273,16 @@ export const PullToRefreshListContent: ForwardRefExoticComponent<
     ...(ref ? { ref } : {}),
     "main-thread:ref": composeMainThreadRefs(contentRef, userMainThreadRef),
     "main-thread:bindscroll": composeMainThreadHandlers(handleListScroll, userScroll),
-    // scroll 이벤트는 throttle로 맨 위에 닿은 마지막 값이 빠질 수 있어 scrolltoupper로 보완합니다.
+    // Throttled scroll events can drop the last value that reached the top, so scrolltoupper backs
+    // it up.
     "main-thread:bindscrolltoupper": composeMainThreadHandlers(handleListScroll, userScrollToUpper),
   };
-  return <list {...contentProps}>{children}</list>;
+
+  return (
+    <list {...contentProps}>
+      <ScrollContainerContext.Provider value={true}>{children}</ScrollContainerContext.Provider>
+    </list>
+  );
 });
+
 PullToRefreshListContent.displayName = "PullToRefreshListContent";

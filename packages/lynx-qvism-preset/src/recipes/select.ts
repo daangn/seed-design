@@ -184,17 +184,6 @@ export const selectTrigger = defineSlotRecipe({
   },
   compoundVariants: [
     {
-      disabled: false,
-      readOnly: false,
-      css: {
-        root: {
-          "&:active .seed-select-trigger__pressedOverlay": {
-            opacity: 1,
-          },
-        },
-      },
-    },
-    {
       pressed: true,
       disabled: false,
       readOnly: false,
@@ -459,15 +448,7 @@ export const selectItem = defineSlotRecipe({
         description: { color: selectItemVars.base.disabled.description.color },
         indicator: { color: selectItemVars.base.disabled.indicator.color },
       },
-      false: {
-        root: {
-          "&:active .seed-select-item__pressedOverlay": {
-            opacity: 1,
-            left: selectItemVars.base.pressed.root.marginX,
-            right: selectItemVars.base.pressed.root.marginX,
-          },
-        },
-      },
+      false: {},
     },
     selected: {
       true: {},
