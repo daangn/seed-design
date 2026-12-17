@@ -8,6 +8,7 @@ on:
       - "docs/**"
       - "scripts/docs-archive/**"
       - "packages/css/**"
+      - "packages/utils/domain/**"
       - "packages/react-headless/**"
       - "packages/react/**"
       - "packages/lynx-react/**"

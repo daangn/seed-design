@@ -300,7 +300,7 @@ export default defineConfig({
       {
         // packages/lynx-react/AGENTS.md: code that runs in the Lynx runtime.
         files: [
-          "packages/utils/headless-core/src/**",
+          "packages/utils/domain/src/**",
           "packages/lynx-react/src/**",
           "packages/lynx-react-headless/*/src/**",
           "packages/lynx-examples/src/**",
@@ -316,11 +316,7 @@ export default defineConfig({
         },
       },
       {
-        files: [
-          "packages/utils/headless-core/**",
-          "packages/react-headless/use-primitive/**",
-          "packages/lynx-react-headless/create-parts/**",
-        ],
+        files: ["packages/utils/domain/**"],
         rules: {
           "seed/no-korean-comment": "error",
           "seed/padding-around-multiline-statements": "error",

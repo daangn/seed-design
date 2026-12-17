@@ -48,6 +48,9 @@
     "packages/utils/*": {
       "entry": ["index.{ts,tsx,js,jsx}", "src/index.{ts,tsx,js,jsx}"]
     },
+    "packages/utils/domain": {
+      "entry": []
+    },
     "ecosystem/*": {
       "entry": [
         "index.{ts,tsx,js,jsx}",
