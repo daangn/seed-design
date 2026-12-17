@@ -55,7 +55,7 @@ https://seed-design.io/__registry__/{react|lynx}/{registryId}/{itemId}.json
 
 - 위 플랫폼 판별대로 플랫폼, 워크스페이스, 패키지 매니저를 확정하고, 실제 설치본 버전을 기준 버전으로 삼습니다.
 - 목표 버전이 없으면 현재 registry latest와 사용자가 원하는 업그레이드 범위를 확인합니다.
-- 버전을 이미 바꾼 뒤 생긴 문제라면 git 기록의 lockfile이나 `package.json`에서 변경 전 버전을 찾아 기준 버전으로 삼고, 지금 설치본을 목표 버전으로 봅니다. 변경 전 버전을 찾지 못하면 사용자에게 묻습니다.
+- 버전을 이미 바꾼 뒤 생긴 문제라면 git 기록의 lockfile에서 변경 전에 실제로 설치되어 있던 버전을 찾아 기준 버전으로 삼고, 지금 설치본을 목표 버전으로 봅니다. `package.json`의 선언 범위는 실제 버전이 아니므로 기준으로 쓰지 않고, lockfile에서 찾지 못하면 사용자에게 묻습니다.
 
 ### 2. 현재 호환 진단
 
@@ -65,7 +65,7 @@ https://seed-design.io/__registry__/{react|lynx}/{registryId}/{itemId}.json
 
 ### 3. 변경사항 수집
 
-- 플랫폼 인덱스가 연결한 changelog에서 기준 버전과 목표 버전 사이의 항목을 가져옵니다. 문서가 제공하는 package slug·버전 조회 방식을 그대로 사용하고, 두 버전 범위 밖의 항목은 SemVer로 걸러 냅니다.
+- 플랫폼 인덱스가 연결한 changelog에서 두 버전 중 낮은 버전보다 높고 높은 버전 이하인 항목을 가져옵니다. 문서가 제공하는 package slug·버전 조회 방식을 그대로 사용하고, 이 범위 밖의 항목은 SemVer로 걸러 냅니다.
 - 목표 버전이 기준 버전보다 낮으면(되돌리기) 같은 범위의 항목을 되돌리는 변경으로 보고 영향을 분석합니다.
 - breaking, 재설치 필요, 동작 변경, updated dependencies를 구분합니다.
 
