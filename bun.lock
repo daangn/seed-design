@@ -2432,7 +2432,7 @@
     },
     "packages/utils/domain": {
       "name": "@seed-design/domain",
-      "version": "0.0.1",
+      "version": "0.0.0",
     },
     "packages/utils/lynx-react-scale-feedback": {
       "name": "@seed-design/lynx-react-scale-feedback",
