@@ -4,8 +4,8 @@ SEED를 쓰는 외부 프로젝트에 `npx skills add`로 배포하는 공개 Sk
 
 ## 검증
 
-- Skill 파일 경로를 바꾸면 `docs/content/ai-integration/skill/*.mdx`의 `doc-gen:file` 경로도 고치고 `bun docs:test`로 확인한다.
 - `description`을 바꾸면 실제 요청 여러 개로 어느 Skill이 로드되는지 확인한다.
+- Skill이 하는 일, 호출 방법, 결과물을 바꾸면 사용자 문서 `docs/content/ai-integration/skill/*.mdx`도 함께 고친다.
 
 ## 규칙
 
