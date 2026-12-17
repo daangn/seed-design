@@ -1,6 +1,6 @@
 ---
 name: seed-design-upgrade
-description: 설치된 `@seed-design/*` 패키지나 SEED 스니펫을 다른 버전으로 올리거나 되돌리거나 서로 맞도록 바꿀 때, 업그레이드하면 무엇이 깨지는지와 작업 순서를 미리 알아야 할 때, 스니펫을 다시 받다가 로컬 수정과 충돌할 때 사용합니다. 사용자가 SEED를 언급하지 않아도 `@seed-design/*`의 버전 변경, changelog, breaking change를 다루면 해당합니다.
+description: 설치된 `@seed-design/*` 패키지나 SEED 스니펫을 다른 버전으로 올리거나 되돌리거나 서로 맞는 버전으로 바꿀 때, 올리기 전에 최신 버전과의 차이, 무엇이 깨지는지, 작업 순서를 알고 싶을 때 사용합니다. 버전을 바꾼 뒤 생긴 breaking change에 대응할 때와, 스니펫을 다시 받다가 로컬 수정과 충돌할 때도 해당합니다. 사용자가 SEED를 언급하지 않아도 `@seed-design/*`의 버전 변경이나 changelog를 다루면 해당합니다. 버전을 바꿀 계획 없이 프로젝트 상태를 진단해 리포트로 받는 요청은 다루지 않습니다.
 user-invocable: true
 argument-hint: "[목표 버전 또는 패키지]"
 ---
