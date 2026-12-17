@@ -40,6 +40,6 @@
   },
   "dependencies": {
     "@radix-ui/react-use-controllable-state": "^1.2.2",
-    "@seed-design/domain": "0.0.0"
+    "@seed-design/domain": "^0.0.0"
   }
 }

@@ -1,5 +1,5 @@
 ---
-"@seed-design/domain": patch
+"@seed-design/domain": major
 "@seed-design/react": patch
 "@seed-design/react-date-picker": patch
 "@seed-design/react-floating": patch
