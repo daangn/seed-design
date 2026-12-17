@@ -629,7 +629,7 @@ describe("sheet touch cancellation", () => {
 });
 
 describe("sheet drag end", () => {
-  // snapPoints [300], screenHeight 800 → 기본 closeThreshold 0.25에서 닫힘 거리는 min(300, 800) × 0.25 = 75다.
+  // snapPoints [300], screenHeight 800 -> default closeThreshold 0.25 closes past min(300, 800) * 0.25 = 75.
   function finish(target: number) {
     return runOnMainThread((value: number) => {
       "main thread";
@@ -708,7 +708,7 @@ describe("sheet drag end", () => {
 
   it("closes on a fast downward fling that has not reached the threshold", async () => {
     const sheet = await renderEnteredSheet();
-    // 100ms에 50px은 500px/s로, 닫는 속도 400px/s보다 빠르다.
+    // 50px in 100ms = 500px/s, faster than the 400px/s close velocity threshold.
     sheet.drag([{ y: 50 }], { duration: 100 });
     await waitSchedule();
     expect(targets).toEqual([0]);
@@ -748,7 +748,7 @@ describe("sheet drag end", () => {
 });
 
 describe("active snap change", () => {
-  // snapPoints [300, 500, 700]은 index 0에서 연다.
+  // snapPoints [300, 500, 700] opens at index 0.
   function finish(target: number) {
     return runOnMainThread((value: number) => {
       "main thread";
@@ -859,7 +859,7 @@ describe("drag release", () => {
     })(target);
   }
 
-  // snapPoints [300, 500, 700]으로 300에서 연다. screenHeight 800이라 한 칸 이동은 320px 미만의 드래그만 한다.
+  // snapPoints [300, 500, 700] opens at 300 on screenHeight 800, so a single-step drag stays under 320px.
   async function renderSheet(
     props: {
       snapToSequentialPoint?: boolean;
@@ -1034,7 +1034,7 @@ describe("drag release", () => {
 
   it("moves one snap point on a fast release", async () => {
     const sheet = await renderSheet();
-    // 100ms에 50px은 500px/s로, 한 칸 이동 속도 400px/s보다 빠르다.
+    // 50px in 100ms = 500px/s, faster than the 400px/s single-step velocity threshold.
     await sheet.drag(-50, { duration: 100 });
     expect(targets).toEqual([500]);
     expect(sheet.active).toEqual([1]);
@@ -1057,7 +1057,7 @@ describe("drag release", () => {
 
   it("jumps to the highest snap point on a very fast upward release", async () => {
     const sheet = await renderSheet();
-    // 5ms에 20px은 4000px/s로, 건너뛰는 속도 2000px/s보다 빠르다.
+    // 20px in 5ms = 4000px/s, faster than the 2000px/s skip-snap velocity threshold.
     await sheet.drag(-20, { duration: 5 });
     expect(targets).toEqual([700]);
     expect(sheet.active).toEqual([2]);
@@ -1189,7 +1189,7 @@ describe("scroll handoff", () => {
     sheet.drag(".list-item", [10, 50]);
     expect(sheet.position.get()).toBe(500);
 
-    // 제스처가 끝나면 주인을 비우므로, scroll lock이 지난 뒤 목록 밖에서 시작한 다음 제스처는 시트가 받는다.
+    // The owner resets when the gesture ends, so after the scroll lock expires a drag outside the list moves the sheet.
     advance(100);
     sheet.drag(".sheet-outer", [10, 50]);
     expect(sheet.position.get()).toBe(450);

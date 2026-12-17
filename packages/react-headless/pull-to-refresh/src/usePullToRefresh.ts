@@ -3,6 +3,7 @@ import { dataAttr, elementProps } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   createPullSession,
+  pullIndicatorValue,
   stepPull,
   type PullConfig,
   type PullInput,
@@ -287,7 +288,7 @@ export function usePullToRefresh(props: UsePullToRefreshProps) {
       return {
         minValue: 0,
         maxValue: 100,
-        value: state === "loading" ? undefined : ctx.displacementRatio * 100,
+        value: pullIndicatorValue(state, ctx.displacementRatio),
         style: {
           opacity: ctx.displacementRatio,
         },

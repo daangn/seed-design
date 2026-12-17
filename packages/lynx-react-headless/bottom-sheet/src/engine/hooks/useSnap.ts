@@ -3,7 +3,7 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: keep backdrop progress continuous across layout changes and restore
 // the sheet position after background style updates, fade the backdrop from a snap point, resolve
-// ranged fit snap points, report snap targets when they start, use the headless-core sheet
+// ranged fit snap points, report snap targets when they start, use `@seed-design/domain/sheet-drag`
 // offset helpers, and draw horizontal sheets past their opened size.
 import {
   runOnBackground,

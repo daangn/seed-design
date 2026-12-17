@@ -8,7 +8,6 @@ export {
   assertValidDate,
   assertValidYearMonth,
   clampDateToMonthRange,
-  clampDateToYearRange,
   compareDates,
   compareYearMonths,
   dateKey,

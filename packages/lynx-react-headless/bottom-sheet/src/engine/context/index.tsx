@@ -77,20 +77,20 @@ export interface SheetContextValue {
 }
 
 /**
- * 한 제스처를 누가 처리하는지다. 시트 안의 자식(스크롤 목록, 드래그 금지 영역)이 터치 버블에서 시트보다 먼저 정한다.
- * - `none`: 자식이 관여하지 않았다. 시트가 평소대로 판정한다.
- * - `block`: 드래그 금지 영역이다. 시트는 이 제스처를 받지 않는다.
- * - `pending`: 스크롤 목록이 아직 정하지 않았다. 완전히 열린 시트는 정해질 때까지 받지 않는다.
- * - `child`: 스크롤 목록이 가졌다. 완전히 열린 세로 시트는 이 제스처를 받지 않는다.
- * - `sheet`: 자식이 시트에 넘겼다. 시트가 평소대로 판정한다.
- * 제스처가 끝나면 `none`으로 돌린다.
+ * Tracks who owns the current gesture; descendants (scroll lists, no-drag regions) set it during
+ * touch bubbling before the sheet handler runs, and reset it to `none` when the gesture ends.
+ * - `none`: unclaimed; the sheet decides normally.
+ * - `block`: no-drag region; the sheet never drags.
+ * - `pending`: a scroll list is still deciding; a fully open sheet waits.
+ * - `child`: a scroll list owns the gesture; a fully open vertical sheet ignores it.
+ * - `sheet`: a descendant handed the gesture to the sheet.
  */
 export type SheetGestureOwner = "none" | "block" | "pending" | "child" | "sheet";
 
 export interface SheetDragContextValue {
-  /** SheetContent 안에서만 있다. */
+  /** Only defined inside `SheetContent`. */
   gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
-  /** 시트 내용에 touch 핸들러가 없다. 자식이 정한 제스처는 자식이 바깥 시트로 전파되지 않게 막는다. */
+  /** No touch handler is attached to sheet content, so descendants must stop propagation to outer sheets. */
   handleOnly?: boolean;
   dragHandlers: {
     handleTouchStartMT: (e: MainThread.TouchEvent) => void;

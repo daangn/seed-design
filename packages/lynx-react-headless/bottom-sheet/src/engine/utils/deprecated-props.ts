@@ -15,7 +15,6 @@ const replacements: Record<DeprecatedSheetProp, string | undefined> = {
 
 const warnedProps = new Set<DeprecatedSheetProp>();
 
-/** 넘겨받은 deprecated 드래그 prop마다 개발 빌드에서 한 번 경고한다. */
 export function warnDeprecatedSheetProps(props: SheetRootProps): void {
   if (process.env.NODE_ENV === "production") return;
 
@@ -29,7 +28,6 @@ export function warnDeprecatedSheetProps(props: SheetRootProps): void {
   }
 }
 
-/** 테스트에서 prop별 1회 경고 상태를 초기화한다. */
 export function resetDeprecatedSheetPropWarnings(): void {
   warnedProps.clear();
 }

@@ -657,7 +657,6 @@ export function useDatePicker(props: UseDatePickerProps) {
       isRtl,
       isUnavailable,
       ariaLabels.readOnlyRangeStart,
-      locale,
       moveFocus,
       weekStartsOn,
       readOnly,
@@ -1037,7 +1036,7 @@ export function useDatePicker(props: UseDatePickerProps) {
         : wheelViewDate;
 
     setFocusedDate(clampDateToMonthRange(focusTarget, monthRange));
-  }, [isWheelOpen, locale, monthRange, weekStartsOn, setViewDate, visibleRange, wheelViewDate]);
+  }, [isWheelOpen, monthRange, weekStartsOn, setViewDate, visibleRange, wheelViewDate]);
 
   const toggleWheel = React.useCallback(() => {
     if (isWheelOpen) {

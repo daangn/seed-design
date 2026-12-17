@@ -100,6 +100,7 @@ function add(date: DatePickerDate, duration: { years?: number; months?: number; 
   return { year, month, day: clamp(day, 1, daysInMonth(year, month)) };
 }
 
+/** @internal Compares two dates chronologically. */
 export function compareDates(a: DatePickerDate, b: DatePickerDate) {
   return toJulianDay(a) - toJulianDay(b);
 }
@@ -109,10 +110,12 @@ export function compareYearMonths(a: DatePickerYearMonth, b: DatePickerYearMonth
   return a.year === b.year ? a.month - b.month : a.year - b.year;
 }
 
+/** @internal Returns `true` when both dates represent the same calendar day. */
 export function isSameDate(a: DatePickerDate | undefined, b: DatePickerDate | undefined) {
   return a !== undefined && b !== undefined && compareDates(a, b) === 0;
 }
 
+/** @internal Formats a date as a stable `YYYY-MM-DD` key. */
 export function dateKey(date: DatePickerDate) {
   return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
@@ -167,13 +170,6 @@ export function inclusiveDayCount(start: DatePickerDate, end: DatePickerDate) {
 export function eachDateInclusive(start: DatePickerDate, end: DatePickerDate) {
   // addDays stops at the last supported date, so count dates instead of comparing them.
   return Array.from({ length: inclusiveDayCount(start, end) }, (_, index) => addDays(start, index));
-}
-
-/** @internal Moves a date outside the year range to the nearest end of the range. */
-export function clampDateToYearRange(date: DatePickerDate, yearRange: DatePickerYearRange) {
-  if (date.year < yearRange.start) return { year: yearRange.start, month: 1, day: 1 };
-  if (date.year > yearRange.end) return { year: yearRange.end, month: 12, day: 31 };
-  return date;
 }
 
 /** @internal Moves a date outside the month range to the nearest end of the range. */

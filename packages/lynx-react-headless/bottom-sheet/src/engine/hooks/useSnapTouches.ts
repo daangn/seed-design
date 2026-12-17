@@ -3,7 +3,7 @@
 // LICENSE file in the root directory of this source tree.
 // Modified by SEED Design: internalized and adapted to the SEED workspace, let the consumer decide a
 // release, keep the dragged snap point when another one has the same position, wait for a child
-// that owns the gesture, report canceled gestures, and drag by the headless-core sheet drag session
+// that owns the gesture, report canceled gestures, and drag via `@seed-design/domain/sheet-drag`
 // that follows the web Drawer rules.
 import { useMainThreadRef } from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
@@ -32,16 +32,16 @@ export interface SnapTouchOptions {
   enableRTL?: boolean;
   dragDisabled?: boolean;
   closeThreshold?: number;
-  /** Handle에만 touch 핸들러가 붙어 있다. 이 touch는 방향 판정을 건너뛴다. */
+  /** Touch handler is attached only to the handle, so skip direction checks. */
   handleOnly?: boolean;
   enableDragToClose?: boolean;
   snapToSequentialPoint?: boolean;
   resolveRelease?: (info: SheetReleaseInfo) => SheetReleaseDecision;
-  /** 진행 중이거나 마지막으로 요청한 snap 목표 index다. */
+  /** Active or last requested snap target index. */
   snapIndexMTRef: MainThreadRef<number>;
-  /** 자식이 이 제스처의 주인을 정하는 ref다. */
+  /** Ref through which child gestures claim ownership. */
   gestureOwnerMTRef?: MainThreadRef<SheetGestureOwner>;
-  /** 시트가 열리기 시작했거나 가장 큰 snap 지점으로 간 main thread `Date.now()`다. */
+  /** Main-thread `Date.now()` when the sheet started opening or snapped to its highest point. */
   openedAtMTRef: MainThreadRef<number | null>;
   yRef: MainThreadRef<MotionValue<number>>;
   viewportSize: number;

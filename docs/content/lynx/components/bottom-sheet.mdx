@@ -214,7 +214,7 @@ Lynx에는 배경 탭, 드래그, ESC 닫기를 한 번에 제어하는 `dismiss
 
 ### Drag Release
 
-드래그를 놓으면 기본으로 놓은 속도만큼 위치를 투사해 가장 가까운 snap point로 가거나, 닫힘 기준선을 지나면 닫힙니다. `flingEnabled={false}`를 전달하면 속도를 무시하고 놓은 위치에서 가장 가까운 snap point로 갑니다.
+드래그를 놓으면 기본으로 이동 거리와 속도를 기준으로 가장 가까운 snap point로 가거나, `closeThreshold`(기본 `0.25`) 비율을 넘어 닫는 방향으로 이동하면 닫힙니다. 여러 snap point가 있을 때 `snapToSequentialPoint`를 켜면 빠르게 스와이프해도 한 번에 최대 한 단계씩만 이동합니다.
 
 `resolveRelease`로 놓았을 때의 결과를 직접 정할 수 있습니다. main thread에서 실행되므로 함수 첫 줄에 `"main thread"` directive가 있어야 합니다. 드래그를 시작할 때의 snap index(`index`), 놓은 위치(`offset`), 시작 위치에서의 변화(`delta`), 속도(`velocity`), touchcancel 여부(`canceled`)를 받습니다. `delta`와 `velocity`는 양수가 더 열리는 방향입니다. `{ snap: index }`를 반환하면 그 snap point로 가고, `{ close: true }`를 반환하면 닫히며, `undefined`를 반환하면 기본 판정을 따릅니다.
 

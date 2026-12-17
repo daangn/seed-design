@@ -13,12 +13,12 @@
 "@seed-design/react-select": patch
 "@seed-design/react-slider": patch
 "@seed-design/react-time-picker": patch
-"@seed-design/lynx-react": patch
-"@seed-design/lynx-react-bottom-sheet": patch
+"@seed-design/lynx-react": minor
+"@seed-design/lynx-react-bottom-sheet": minor
 "@seed-design/lynx-react-date-picker": patch
 "@seed-design/lynx-react-floating": patch
 "@seed-design/lynx-react-menu": patch
-"@seed-design/lynx-react-popover": patch
+"@seed-design/lynx-react-popover": minor
 "@seed-design/lynx-react-progress": patch
 "@seed-design/lynx-react-pull-to-refresh": patch
 "@seed-design/lynx-react-segmented-text-input": patch
