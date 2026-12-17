@@ -5942,22 +5942,22 @@ html {
 }
 
 .seed-floating-action-button__icon--extended_true {
-  width: var(--seed-dimension-x4);
-  height: var(--seed-dimension-x4);
+  width: var(--seed-dimension-x5);
+  height: var(--seed-dimension-x5);
   margin-right: var(--seed-dimension-x1);
   transition: none;
 }
 
 .seed-floating-action-button__root--extended_false {
-  min-width: 56px;
-  max-width: 56px;
-  height: 56px;
+  min-width: 48px;
+  max-width: 48px;
+  height: 48px;
   padding: 0;
 }
 
 .seed-floating-action-button__icon--extended_false {
-  width: var(--seed-dimension-x6);
-  height: var(--seed-dimension-x6);
+  width: var(--seed-dimension-x5);
+  height: var(--seed-dimension-x5);
   position: absolute;
   top: 50%;
   left: 50%;

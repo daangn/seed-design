@@ -4656,20 +4656,20 @@ text {
 }
 
 .seed-floating-action-button__icon--extended_true {
-  width: var(--seed-dimension-x4);
-  height: var(--seed-dimension-x4);
+  width: var(--seed-dimension-x5);
+  height: var(--seed-dimension-x5);
 }
 
 .seed-floating-action-button__root--extended_false {
-  width: 56px;
-  height: 56px;
-  padding-left: calc((56px - var(--seed-dimension-x6)) / 2);
+  width: 48px;
+  height: 48px;
+  padding-left: calc((48px - var(--seed-dimension-x5)) / 2);
   padding-right: 0;
 }
 
 .seed-floating-action-button__icon--extended_false {
-  width: var(--seed-dimension-x6);
-  height: var(--seed-dimension-x6);
+  width: var(--seed-dimension-x5);
+  height: var(--seed-dimension-x5);
 }
 
 .seed-floating-action-button__label--extended_false {
@@ -4693,7 +4693,7 @@ text {
 }
 
 .seed-floating-action-button__root--extended_true-transitionEnabled_true {
-  width: calc(var(--fab-label-width) + var(--seed-dimension-x4) + var(--seed-dimension-x1) + 2 * var(--seed-dimension-x4_5));
+  width: calc(var(--fab-label-width) + var(--seed-dimension-x5) + var(--seed-dimension-x1) + 2 * var(--seed-dimension-x4_5));
 }
 
 .seed-identity-placeholder__root {

@@ -89,7 +89,7 @@ data:
           paddingY: $dimension.x3
           minHeight: 48px
         icon:
-          size: $dimension.x4
+          size: $dimension.x5
         label:
           color: $color.fg.on-brand-solid
           fontSize: $font-size.t5
@@ -98,6 +98,6 @@ data:
     extended=false:
       enabled:
         root:
-          size: 56px
+          size: 48px
         icon:
-          size: $dimension.x6
+          size: $dimension.x5

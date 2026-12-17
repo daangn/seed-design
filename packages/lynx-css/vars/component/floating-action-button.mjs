@@ -31,7 +31,7 @@ export const vars = {
         "minHeight": "48px"
       },
       "icon": {
-        "size": "var(--seed-dimension-x4)"
+        "size": "var(--seed-dimension-x5)"
       },
       "label": {
         "color": "var(--seed-color-fg-on-brand-solid)",
@@ -44,10 +44,10 @@ export const vars = {
   "extendedFalse": {
     "enabled": {
       "root": {
-        "size": "56px"
+        "size": "48px"
       },
       "icon": {
-        "size": "var(--seed-dimension-x6)"
+        "size": "var(--seed-dimension-x5)"
       }
     }
   }

@@ -67,24 +67,24 @@
     max-width: 999px;
 }
 .seed-floating-action-button__icon--extended_true {
-    width: var(--seed-dimension-x4);
-    height: var(--seed-dimension-x4);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
     margin-right: var(--seed-dimension-x1);
     transition: none;
 }
 .seed-floating-action-button__root--extended_false {
     padding: 0;
-    min-width: 56px;
-    max-width: 56px;
-    height: 56px;
+    min-width: 48px;
+    max-width: 48px;
+    height: 48px;
 }
 .seed-floating-action-button__icon--extended_false {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: var(--seed-dimension-x6);
-    height: var(--seed-dimension-x6);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
 }
 .seed-floating-action-button__label--extended_false {
     opacity: 0;
