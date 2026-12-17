@@ -48,7 +48,6 @@ const floatingActionButton = defineSlotRecipe({
       transition: [
         `background-color ${vars.base.enabled.root.colorDuration} ${vars.base.enabled.root.colorTimingFunction}`,
         `max-width ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
-        `height ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
         `padding ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
         FEEDBACK_SCALE_TRANSITION,
         FOCUS_RING_TRANSITION,
@@ -64,11 +63,7 @@ const floatingActionButton = defineSlotRecipe({
       justifyContent: "center",
       flexShrink: 0,
       color: vars.base.enabled.icon.color,
-      transition: [
-        `margin-right ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
-        `width ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
-        `height ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
-      ].join(", "),
+      transition: `margin-right ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
     },
     label: {
       wordBreak: "keep-all",

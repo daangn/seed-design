@@ -61,12 +61,6 @@
             "color": {
               "type": "color"
             },
-            "sizeDuration": {
-              "type": "duration"
-            },
-            "sizeTimingFunction": {
-              "type": "cubicBezier"
-            },
             "size": {
               "type": "dimension"
             }
@@ -146,14 +140,6 @@
                 "color": {
                   "type": "color",
                   "value": "$color.fg.on-brand-solid"
-                },
-                "sizeDuration": {
-                  "type": "duration",
-                  "value": "$duration.d4"
-                },
-                "sizeTimingFunction": {
-                  "type": "cubicBezier",
-                  "value": "$timing-function.easing"
                 }
               }
             }

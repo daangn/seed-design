@@ -39,10 +39,6 @@ data:
         properties:
           color:
             type: color
-          sizeDuration:
-            type: duration
-          sizeTimingFunction:
-            type: cubicBezier
           size:
             type: dimension
       label:
@@ -75,8 +71,6 @@ data:
           layoutTimingFunction: $timing-function.easing
         icon:
           color: $color.fg.on-brand-solid
-          sizeDuration: $duration.d4
-          sizeTimingFunction: $timing-function.easing
       pressed:
         root:
           color: $color.bg.brand-solid-pressed

@@ -4623,7 +4623,7 @@ text {
   border-radius: var(--seed-radius-full);
   max-width: 100%;
   box-shadow: var(--seed-shadow-s3);
-  transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing), padding-left var(--seed-duration-d4) var(--seed-timing-function-easing), padding-right var(--seed-duration-d4) var(--seed-timing-function-easing);
+  transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), width var(--seed-duration-d4) var(--seed-timing-function-easing), padding-left var(--seed-duration-d4) var(--seed-timing-function-easing), padding-right var(--seed-duration-d4) var(--seed-timing-function-easing);
   flex-direction: row;
   flex-shrink: 0;
   display: flex;
@@ -4633,7 +4633,6 @@ text {
 
 .seed-floating-action-button__icon {
   color: var(--seed-color-fg-on-brand-solid);
-  transition: width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing);
   flex-shrink: 0;
 }
 
@@ -4681,10 +4680,10 @@ text {
 }
 
 .seed-floating-action-button__root--transitionEnabled_false {
-  transition-duration: var(--seed-duration-color-transition), 0s, 0s, 0s, 0s;
+  transition-duration: var(--seed-duration-color-transition), 0s, 0s, 0s;
 }
 
-.seed-floating-action-button__icon--transitionEnabled_false, .seed-floating-action-button__label--transitionEnabled_false {
+.seed-floating-action-button__label--transitionEnabled_false {
   transition-duration: 0s;
 }
 

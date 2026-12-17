@@ -11,9 +11,7 @@ export const vars = {
         "layoutTimingFunction": "var(--seed-timing-function-easing)"
       },
       "icon": {
-        "color": "var(--seed-color-fg-on-brand-solid)",
-        "sizeDuration": "var(--seed-duration-d4)",
-        "sizeTimingFunction": "var(--seed-timing-function-easing)"
+        "color": "var(--seed-color-fg-on-brand-solid)"
       }
     },
     "pressed": {
