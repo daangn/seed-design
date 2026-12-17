@@ -18,7 +18,7 @@ import scale from "@seed-design/rootage-artifacts/scale";
 import shadow from "@seed-design/rootage-artifacts/shadow";
 import timingFunction from "@seed-design/rootage-artifacts/timing-function";
 import type { Rule } from "./types";
-import { markdownRow } from "./markdown-utils";
+import { escapeCell, markdownRow } from "./markdown-utils";
 import {
   type ArrayExpressionNode,
   type ExpressionStatementNode,
@@ -182,7 +182,7 @@ export function generateMarkdownTable(
   // 첫 번째 토큰에서 theme(column) 이름 결정
   const themeNames = Object.keys(filtered[0][1].values);
 
-  const headers = ["Token", ...themeNames];
+  const headers = ["Token", ...themeNames, "Description"];
   const separator = headers.map(() => "---");
 
   const rows = filtered.map(([id, entry]) => {
@@ -190,7 +190,7 @@ export function generateMarkdownTable(
       const val = entry.values[theme];
       return val ? formatTokenValue(val) : "";
     });
-    return [id, ...values];
+    return [id, ...values, escapeCell(entry.description ?? "")];
   });
 
   return [markdownRow(headers), markdownRow(separator), ...rows.map(markdownRow)].join("\n");
@@ -212,7 +212,10 @@ export function createTokenReferenceRule(
       const groups = getGroupsFromNode(node);
 
       if (regex) {
-        const matched: { id: string; entry: { values: Record<string, ArtifactValue> } }[] = [];
+        const matched: {
+          id: string;
+          entry: { values: Record<string, ArtifactValue>; description?: string };
+        }[] = [];
         for (const data of tokenData) {
           for (const [id, entry] of Object.entries(data.data.tokens)) {
             regex.lastIndex = 0;
@@ -223,14 +226,14 @@ export function createTokenReferenceRule(
         if (matched.length === 0) return [node];
 
         const themeNames = Object.keys(matched[0].entry.values);
-        const headers = ["Token", ...themeNames];
+        const headers = ["Token", ...themeNames, "Description"];
         const separator = headers.map(() => "---");
         const rows = matched.map(({ id, entry }) => {
           const values = themeNames.map((theme) => {
             const val = entry.values[theme];
             return val ? formatTokenValue(val) : "";
           });
-          return [id, ...values];
+          return [id, ...values, escapeCell(entry.description ?? "")];
         });
 
         const tableMarkdown = [

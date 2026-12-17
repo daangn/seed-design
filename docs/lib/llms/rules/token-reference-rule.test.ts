@@ -37,6 +37,7 @@ const betaTokens: ArtifactTokensModel["data"]["tokens"] = {
       "mode-one": { type: "number", value: 3 },
       "mode-two": { type: "number", value: 5 },
     },
+    description: "@deprecated Use `$fixture-beta.plain.one` | or nothing.",
   },
   "$fixture-beta.plain.one": {
     values: {
@@ -61,13 +62,13 @@ const fixtureBeta: ArtifactTokensModel = {
 };
 
 describe("generateMarkdownTable", () => {
-  it("keeps only the tokens under the group prefix and names a column per theme", () => {
+  it("keeps only the tokens under the group prefix, with a column per theme and the raw description", () => {
     expect(generateMarkdownTable(allTokens, ["fixture-beta"])).toBe(
       [
-        "| Token | mode-one | mode-two |",
-        "| --- | --- | --- |",
-        "| $fixture-beta.solid.one | 3 | 5 |",
-        "| $fixture-beta.plain.one | 250ms | 1s |",
+        "| Token | mode-one | mode-two | Description |",
+        "| --- | --- | --- | --- |",
+        "| $fixture-beta.solid.one | 3 | 5 | @deprecated Use `$fixture-beta.plain.one` \\| or nothing. |",
+        "| $fixture-beta.plain.one | 250ms | 1s |  |",
       ].join("\n"),
     );
   });
@@ -76,10 +77,10 @@ describe("generateMarkdownTable", () => {
   it("joins a multi-part group with dots so a sibling group cannot leak in", () => {
     expect(generateMarkdownTable(allTokens, ["fixture-alpha", "solid"])).toBe(
       [
-        "| Token | mode-one | mode-two |",
-        "| --- | --- | --- |",
-        "| $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |",
-        "| $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |",
+        "| Token | mode-one | mode-two | Description |",
+        "| --- | --- | --- | --- |",
+        "| $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |",
+        "| $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |",
       ].join("\n"),
     );
   });
@@ -170,32 +171,32 @@ const render = (input: string) => normalizeLLMBodyWithRules(input, [rule]);
 describe("tokenReferenceRule", () => {
   it("narrows the table to the group named by an expression attribute", () => {
     expect(render(`<TokenReference groups={["fixture-alpha"]} />`)).toMatchInlineSnapshot(`
-      "| Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |
-      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |
-      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |"
+      "| Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |
+      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |
+      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |  |"
     `);
   });
 
   it("reads an HTML-escaped groups attribute", () => {
     expect(render(`<TokenReference groups="[&#x22;fixture-alpha&#x22;]" />`))
       .toMatchInlineSnapshot(`
-      "| Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |
-      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |
-      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |"
+      "| Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |
+      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |
+      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |  |"
     `);
   });
 
   it("keeps exactly the tokens the regex attribute matches across every artifact", () => {
     expect(render(String.raw`<TokenReference regex={/\.solid\./} />`)).toMatchInlineSnapshot(`
-      "| Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |
-      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |
-      | $fixture-beta.solid.one | 3 | 5 |"
+      "| Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |
+      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |
+      | $fixture-beta.solid.one | 3 | 5 | @deprecated Use \`$fixture-beta.plain.one\` \\| or nothing. |"
     `);
   });
 
@@ -203,11 +204,11 @@ describe("tokenReferenceRule", () => {
   // 겨냥한 정규식에 `"`가 들어갈 일이 없다. groups는 배열 리터럴이라 따옴표가 늘 escape된다.
   it("reads a quoted regex attribute", () => {
     expect(render(String.raw`<TokenReference regex="/\.solid\./" />`)).toMatchInlineSnapshot(`
-      "| Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |
-      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |
-      | $fixture-beta.solid.one | 3 | 5 |"
+      "| Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |
+      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |
+      | $fixture-beta.solid.one | 3 | 5 | @deprecated Use \`$fixture-beta.plain.one\` \\| or nothing. |"
     `);
   });
 
@@ -215,18 +216,18 @@ describe("tokenReferenceRule", () => {
     expect(render("<TokenReference />")).toMatchInlineSnapshot(`
       "## Fixture Alpha
 
-      | Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |
-      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |
-      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |
+      | Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-alpha.solid.one | #0a0b0c | #0d0e0f |  |
+      | $fixture-alpha.solid.two | $fixture-alpha.solid.one | $fixture-alpha.solid.one |  |
+      | $fixture-alpha.hollow.one | 7px | 0.5rem (8px) |  |
 
       ## Fixture Beta
 
-      | Token | mode-one | mode-two |
-      | --- | --- | --- |
-      | $fixture-beta.solid.one | 3 | 5 |
-      | $fixture-beta.plain.one | 250ms | 1s |"
+      | Token | mode-one | mode-two | Description |
+      | --- | --- | --- | --- |
+      | $fixture-beta.solid.one | 3 | 5 | @deprecated Use \`$fixture-beta.plain.one\` \\| or nothing. |
+      | $fixture-beta.plain.one | 250ms | 1s |  |"
     `);
   });
 
