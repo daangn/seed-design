@@ -1,6 +1,6 @@
 ---
 "@seed-design/lynx-css": minor
-"@seed-design/lynx-react": patch
+"@seed-design/lynx-react": minor
 ---
 
 Lynx SegmentedControl이 좁은 자리에서 항목과 선택 표시가 컨트롤 밖으로 넘치던 문제를 고쳤습니다.
