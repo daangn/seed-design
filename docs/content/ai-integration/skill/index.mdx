@@ -1,99 +1,28 @@
 ---
 title: Skill
-description: SEED를 쓰는 프로젝트를 돕는 에이전트 스킬. 묻고 만들기, 업그레이드, 진단을 목적별 스킬로 나눠 제공합니다.
+description: SEED 작업을 돕는 에이전트 스킬. 질문과 구현, 업그레이드, 진단을 스킬 세 개로 나눠 제공합니다.
 ---
 
-SEED 스킬은 AI 에이전트가 SEED를 쓰는 프로젝트를 도울 때 로드하는 가이드입니다. 하려는 일에 따라 세 스킬로 나뉘며, 에이전트는 요청에 맞는 스킬 하나를 골라 로드합니다.
+SEED 스킬을 설치하면 AI 에이전트가 SEED 공식 문서를 근거로 질문에 답하고 코드를 작성합니다. 하려는 일에 맞는 스킬을 에이전트가 고르므로, 평소처럼 요청하면 됩니다.
 
 | 스킬 | 언제 쓰이는가 |
 | --- | --- |
-| `seed-design` | 컴포넌트·Foundations·CLI를 묻거나, SEED로 화면을 구현·설치·설정하거나, 특정 코드가 가이드라인에 맞는지 보고 고치거나, 특정 SEED 코드의 동작 문제를 찾을 때 |
-| `seed-design-upgrade` | 설치된 `@seed-design/*` 패키지나 스니펫의 버전을 바꿀 때, 바꾸기 전에 차이와 영향을 알고 싶을 때, 바꾼 뒤 생긴 breaking change에 대응할 때 |
-| `seed-design-doctor` | 프로젝트나 워크스페이스 전체가 SEED를 올바르게 쓰고 있는지 코드를 바꾸지 않고 진단해 리포트로 받고 싶을 때 |
+| `seed-design` | 컴포넌트, Foundations, CLI를 묻거나, SEED로 화면을 구현, 설치, 설정하거나, 특정 코드가 가이드라인에 맞는지 보고 고치거나, 특정 SEED 코드의 동작 문제를 찾을 때 |
+| `seed-design-upgrade` | 설치된 `@seed-design/*` 패키지나 스니펫의 버전을 바꿀 때, 바꾸기 전에 차이와 영향을 알고 싶을 때, 바꾼 뒤 생긴 breaking change에 대응할 때. 명령은 요청하기 전까지 실행하지 않고 제시만 합니다. |
+| `seed-design-doctor` | 프로젝트나 워크스페이스 전체가 SEED를 올바르게 쓰고 있는지 코드를 바꾸지 않고 진단해 리포트로 받고 싶을 때. [Doctor](/ai-integration/skill/doctor)에서 자세히 설명합니다. |
 
-경계는 두 질문으로 정합니다. 설치된 SEED 버전을 바꾸거나, 바꿀 계획을 세우거나, 바꾼 뒤 생긴 문제에 대응하는 요청이면 `seed-design-upgrade`입니다. 그렇지 않고 결과물이 프로젝트 전체 상태의 진단 리포트면 `seed-design-doctor`, 둘 다 아니면 `seed-design`입니다. 특정 파일이나 증상 하나를 보는 요청은 `seed-design`이 맡습니다.
-
-**문서에 이미 있는 것은 스킬에 옮겨 적지 않습니다.** 셋업 절차나 컴포넌트 목록, 토큰 이름은 공식 문서와 `docs` CLI가 원본이고 복사본은 원본보다 먼저 낡습니다. 각 스킬은 공통 디자인 지식(컴포넌트 Anatomy·Properties·Guidelines, Foundations)과 플랫폼 구현(React 또는 Lynx)을 구분해 필요한 원본을 찾습니다.
-
-공통 컴포넌트 스펙과 Foundations는 프로젝트나 플랫폼을 확인하지 않고 바로 조회합니다. 구현·설치·업그레이드·진단처럼 결과가 달라지는 요청만 **사용자 명시 → 대상 워크스페이스의 `seed-design.json.framework` → 직접 의존성** 순으로 플랫폼을 판별합니다. 단서가 없거나 React와 Lynx가 같은 순위에서 함께 잡히면 에이전트가 React를 추측하지 않고 사용자에게 확인합니다. Doctor는 설정과 의존성의 충돌을 묻지 않고 finding으로 보고합니다.
-
-## Documentation routing
-
-스킬은 문서 목록이나 플랫폼 지원표를 갖지 않고 아래 인덱스를 현재 상태의 단일 원천으로 사용합니다.
-
-- [SEED 전체 문서 인덱스](https://seed-design.io/llms.txt)
-- [React 문서 인덱스](https://seed-design.io/react/llms.txt)
-- [Lynx 문서 인덱스](https://seed-design.io/lynx/llms.txt)
-
-전체 인덱스에서 공통 Components·Foundations와 플랫폼 진입점을 찾고, 선택된 플랫폼 인덱스에서 필요한 leaf 문서를 찾습니다. 경로·CLI id·지원 capability를 기억으로 조합하지 않습니다. 문서나 registry 항목이 없으면 다른 플랫폼으로 대체하지 않고 현재 인덱스에서 확인한 부재를 안내합니다.
+스킬은 실행할 때마다 seed-design.io의 최신 문서를 읽으므로, 에이전트가 이 사이트에 접근할 수 있어야 합니다. 플랫폼(React 또는 Lynx)이나 대상 워크스페이스가 분명하지 않으면 에이전트가 먼저 묻습니다. 요청에 적어 두면 바로 진행합니다.
 
 ## Installation
 
 세 스킬을 모두 설치하려면 다음 명령어를 사용하세요.
 
 ```package-install
-npx skills add https://github.com/daangn/seed-design --skill 'seed-design*'
+npx skills add https://github.com/daangn/seed-design --skill '*'
 ```
 
 하나만 설치하려면 `--skill`에 스킬 이름을 지정합니다.
 
 ```package-install
 npx skills add https://github.com/daangn/seed-design --skill seed-design
-```
-
-## File Structure
-
-<Files>
-  <Folder name="seed-design" defaultOpen>
-    <File name="SKILL.md" />
-  </Folder>
-  <Folder name="seed-design-upgrade" defaultOpen>
-    <File name="SKILL.md" />
-  </Folder>
-  <Folder name="seed-design-doctor">
-    <File name="SKILL.md" />
-    <Folder name="references">
-      <File name="report.md" />
-    </Folder>
-    <Folder name="rules">
-      <File name="project-config.md" />
-      <File name="package-compatibility.md" />
-      <File name="project-setup.md" />
-      <File name="snippet-compatibility.md" />
-      <File name="foundation-contract.md" />
-      <File name="library-authors.md" />
-      <File name="outdated-version.md" />
-      <File name="snippet-generation.md" />
-      <File name="no-deprecated-component.md" />
-      <File name="component-guidelines.md" />
-    </Folder>
-    <Folder name="assets">
-      <File name="doctor-report.schema.json" />
-      <File name="report-template.html" />
-    </Folder>
-  </Folder>
-</Files>
-
-`seed-design-doctor`는 [Doctor](/ai-integration/skill/doctor) 문서에서 설명합니다.
-
-## seed-design
-
-질문에 답하고 코드를 작성할 때 쓰는 스킬입니다. 요청을 공통 스펙과 플랫폼 구현으로 나누고, 공식 문서를 찾아 근거와 함께 답합니다.
-
-```json doc-gen:file
-{
-  "file": "../skills/seed-design/SKILL.md",
-  "codeblock": true
-}
-```
-
-## seed-design-upgrade
-
-현재 버전에서 목표 버전까지의 변경사항을 읽고 업그레이드 경로를 제시합니다. 스니펫을 다시 받을 때 로컬 커스터마이징을 보존하는 방법도 다룹니다. CLI는 데이터를 가져오기만 하고 해석과 판단은 스킬이 합니다.
-
-```json doc-gen:file
-{
-  "file": "../skills/seed-design-upgrade/SKILL.md",
-  "codeblock": true
-}
 ```
