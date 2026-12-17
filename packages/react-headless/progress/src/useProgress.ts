@@ -1,4 +1,5 @@
 import { elementProps } from "@seed-design/dom-utils";
+import { progressPercent } from "@seed-design/domain/progress";
 
 export interface UseProgressProps {
   /**
@@ -21,13 +22,11 @@ export type UseProgressReturn = ReturnType<typeof useProgress>;
 
 export function useProgress(props: UseProgressProps) {
   const { value, minValue = 0, maxValue = 100 } = props;
-  const indeterminate = typeof value !== "number";
+  const { indeterminate, percent, phase } = progressPercent({ value, minValue, maxValue });
 
   const stateProps = elementProps({
-    "data-progress-state":
-      value === maxValue ? "complete" : indeterminate ? "indeterminate" : "loading",
+    "data-progress-state": phase,
   });
-  const percent = indeterminate ? -1 : ((value - minValue) / (maxValue - minValue)) * 100;
 
   return {
     value,

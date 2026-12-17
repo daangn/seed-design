@@ -707,6 +707,7 @@
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
         "@lynx-js/lynx-ui-presence": "^3.133.1",
         "@lynx-js/motion": "0.0.8",
+        "@seed-design/domain": "0.0.0",
         "clsx": "^2.1.1",
       },
       "devDependencies": {
@@ -787,7 +788,7 @@
       "name": "@seed-design/lynx-react-date-picker",
       "version": "1.0.0",
       "dependencies": {
-        "@internationalized/date": "^3.12.2",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
       },
       "devDependencies": {
@@ -880,6 +881,7 @@
       "dependencies": {
         "@floating-ui/core": "^1.8.0",
         "@lynx-js/lynx-ui-common": "^3.130.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-use-safe-area": "^1.2.0",
       },
       "devDependencies": {
@@ -954,6 +956,7 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-floating": "^1.1.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.3",
@@ -999,6 +1002,7 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-floating": "^1.1.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.3",
@@ -1020,6 +1024,9 @@
     "packages/lynx-react-headless/progress": {
       "name": "@seed-design/lynx-react-progress",
       "version": "1.0.1",
+      "dependencies": {
+        "@seed-design/domain": "0.0.0",
+      },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.7.0",
@@ -1038,6 +1045,7 @@
       "version": "1.1.4",
       "dependencies": {
         "@lynx-js/gesture-runtime": "2.1.3",
+        "@seed-design/domain": "0.0.0",
       },
       "devDependencies": {
         "@lynx-js/react": "0.125.0",
@@ -1116,6 +1124,7 @@
       "name": "@seed-design/lynx-react-segmented-text-input",
       "version": "1.1.0",
       "dependencies": {
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-field": "^1.0.1",
         "@seed-design/lynx-react-text-field": "^1.2.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
@@ -1139,6 +1148,7 @@
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@lynx-js/lynx-ui-overlay": "^3.133.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-floating": "^1.1.1",
         "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
         "@seed-design/lynx-react-use-press-tap": "^1.0.2",
@@ -1162,6 +1172,7 @@
       "version": "1.0.1",
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-use-controllable-state": "^1.0.1",
       },
       "devDependencies": {
@@ -1237,6 +1248,7 @@
       "name": "@seed-design/lynx-react-text-field",
       "version": "1.3.0",
       "dependencies": {
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-field": "^1.0.1",
         "@seed-design/lynx-react-keyboard-avoiding-scroll-view": "^1.0.2",
         "unicode-segmenter": "^0.17.0",
@@ -1258,6 +1270,7 @@
       "name": "@seed-design/lynx-react-time-picker",
       "version": "1.0.1",
       "dependencies": {
+        "@seed-design/domain": "0.0.0",
         "@seed-design/lynx-react-use-controllable-state": "^1.1.0",
       },
       "devDependencies": {
@@ -1424,6 +1437,7 @@
         "@radix-ui/react-use-controllable-state": "1.3.0",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-accordion": "^1.0.2",
         "@seed-design/react-attachment-display": "^1.0.3",
         "@seed-design/react-checkbox": "^2.0.3",
@@ -1570,6 +1584,7 @@
         "@radix-ui/react-use-controllable-state": "^1.2.2",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",
@@ -1729,6 +1744,7 @@
       "dependencies": {
         "@floating-ui/react": "^0.27.0",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-use-controllable-state": "^2.0.1",
       },
       "devDependencies": {
@@ -1769,6 +1785,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-focus-scope": "^1.1.8",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-dismissible-layer": "^1.0.2",
         "@seed-design/react-primitive": "^2.0.1",
         "@seed-design/react-use-controllable-state": "^2.0.1",
@@ -1811,6 +1828,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-focus-scope": "^1.1.8",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-primitive": "^2.0.1",
         "@seed-design/react-use-controllable-state": "^2.0.1",
       },
@@ -1829,6 +1847,7 @@
       "version": "1.0.0",
       "dependencies": {
         "@seed-design/dom-utils": "^2.1.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-use-controllable-state": "^2.0.1",
       },
       "devDependencies": {
@@ -1849,6 +1868,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-focus-scope": "^1.1.8",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-dismissible-layer": "^1.0.2",
         "@seed-design/react-floating": "^1.1.2",
         "@seed-design/react-presence": "^1.0.1",
@@ -1929,6 +1949,7 @@
       "version": "2.0.1",
       "dependencies": {
         "@seed-design/dom-utils": "^2.0.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-primitive": "^2.0.1",
       },
       "devDependencies": {
@@ -1948,6 +1969,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-use-callback-ref": "^1.1.1",
         "@seed-design/dom-utils": "^2.0.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-primitive": "^2.0.1",
       },
       "devDependencies": {
@@ -2045,6 +2067,7 @@
         "@radix-ui/react-compose-refs": "^1.1.2",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.1.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-primitive": "^2.0.2",
         "@seed-design/react-use-controllable-state": "^2.0.1",
       },
@@ -2069,6 +2092,7 @@
         "@radix-ui/react-use-controllable-state": "^1.2.2",
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@seed-design/dom-utils": "^2.2.0",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-dismissible-layer": "^1.0.2",
         "@seed-design/react-primitive": "^2.0.0",
         "@seed-design/react-use-controllable-state": "^2.0.0",
@@ -2111,6 +2135,7 @@
         "@radix-ui/react-use-layout-effect": "^1.1.1",
         "@radix-ui/react-use-size": "^1.1.1",
         "@seed-design/dom-utils": "^2.0.1",
+        "@seed-design/domain": "0.0.0",
         "@seed-design/react-primitive": "^2.0.1",
         "@seed-design/react-supports": "^1.0.1",
       },
@@ -2225,6 +2250,7 @@
       "version": "1.0.0",
       "dependencies": {
         "@radix-ui/react-use-controllable-state": "^1.2.2",
+        "@seed-design/domain": "0.0.0",
       },
       "devDependencies": {
         "@types/react": "^19.1.6",

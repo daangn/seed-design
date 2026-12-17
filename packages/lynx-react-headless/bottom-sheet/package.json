@@ -33,6 +33,7 @@
     "@lynx-js/lynx-ui-overlay": "^3.133.1",
     "@lynx-js/lynx-ui-presence": "^3.133.1",
     "@lynx-js/motion": "0.0.8",
+    "@seed-design/domain": "0.0.0",
     "clsx": "^2.1.1"
   },
   "peerDependencies": {

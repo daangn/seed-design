@@ -1,6 +1,10 @@
 "use client";
 
 import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-utils";
+import {
+  clampTablePaginationPage as clampPage,
+  getTablePaginationTotalPages as getTotalPages,
+} from "@seed-design/domain/pagination";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -138,15 +142,6 @@ function validateOptions(options: readonly number[], name: "pageOptions" | "page
     }
     seen.add(option);
   }
-}
-
-function getTotalPages(totalItems: number, pageSize: number) {
-  return Math.ceil(totalItems / pageSize);
-}
-
-function clampPage(page: number, totalPages: number | undefined) {
-  if (totalPages === 0) return 1;
-  return totalPages === undefined ? Math.max(page, 1) : Math.min(Math.max(page, 1), totalPages);
 }
 
 function createRange(page: number, pageSize: number, itemCount: number) {

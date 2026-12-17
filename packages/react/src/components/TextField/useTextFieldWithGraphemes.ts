@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { resolveGraphemes } from "@seed-design/domain/graphemes";
 import { collectGraphemes } from "unicode-segmenter/grapheme";
 
 export interface UseTextFieldWithGraphemesParams {
@@ -27,10 +28,11 @@ export function useTextFieldWithGraphemes({
 
   const handleValueChange = useCallback(
     (newValue: string) => {
-      const newGraphemes = collectGraphemes(newValue);
-      const newSlicedGraphemes =
-        maxGraphemeCount === undefined ? newGraphemes : newGraphemes.slice(0, maxGraphemeCount);
-      const newSlicedValue = newSlicedGraphemes.join("");
+      const {
+        graphemes: newGraphemes,
+        slicedGraphemes: newSlicedGraphemes,
+        slicedValue: newSlicedValue,
+      } = resolveGraphemes(newValue, collectGraphemes, maxGraphemeCount);
 
       // Update internal state if uncontrolled
       if (!isControlled) {

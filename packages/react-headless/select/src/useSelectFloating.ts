@@ -15,24 +15,10 @@ import {
   readSafeAreaInsets,
   safeAreaInsetStyle,
 } from "@seed-design/dom-utils";
+import { getTransformOrigin, listPositioning } from "@seed-design/domain/positioning";
 import { useCallback, useEffect, useRef } from "react";
 import type * as React from "react";
 import type { SelectOpenChangeDetails } from "./useSelect";
-
-const MIN_HEIGHT = 200;
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing =
-    { top: "bottom", bottom: "top", left: "right", right: "left" }[side ?? ""] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align ?? ""] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align ?? ""] ?? "center";
-  return `${x} ${facing}`;
-}
 
 export interface UseSelectPositioningProps {
   /**
@@ -124,6 +110,23 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     [setOpen],
   );
 
+  const selectSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-select-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+        elements.floating.style.setProperty(
+          "--seed-select-reference-width",
+          `${rects.reference.width}px`,
+        );
+      },
+    }),
+    [overflowPadding],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -137,30 +140,23 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
     // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
+      listPositioning.size.order === "beforeFlip" && selectSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
-      size(
+      shift(
         (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
           padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-select-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-            elements.floating.style.setProperty(
-              "--seed-select-reference-width",
-              `${rects.reference.width}px`,
-            );
-          },
         }),
         [overflowPadding],
       ),
+      listPositioning.size.order === "afterShift" && selectSize,
     ],
   });
 
@@ -206,7 +202,7 @@ export function useSelectFloating(props: UseSelectFloatingProps) {
   return {
     context,
     status,
-    transformOrigin: getTransformOrigin(context.placement),
+    transformOrigin: getTransformOrigin(context.placement, { format: "keyword" }),
     positionerStyle: { ...safeAreaInsetStyle, ...floatingStyles } as React.CSSProperties,
 
     refs: {

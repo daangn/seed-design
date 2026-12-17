@@ -92,7 +92,7 @@ export interface DatePickerActions {
   navigateToDate: (date: DatePickerDate) => void;
 }
 
-interface DatePickerCommonProps {
+export interface DatePickerCommonProps {
   /**
    * 날짜 선택 방식입니다.
    *
@@ -127,6 +127,7 @@ interface DatePickerCommonProps {
   locale?: string | string[];
   /**
    * 주 시작 요일입니다. 0은 일요일, 6은 토요일입니다.
+   * 생략하면 locale과 관계없이 일요일로 시작합니다. 다른 요일이 필요하면 `weekStartsOn`을 넘깁니다.
    *
    * @default 0
    */
@@ -156,7 +157,7 @@ interface DatePickerCommonProps {
   accessibilityLabels?: Partial<DatePickerAccessibilityLabels>;
 }
 
-interface DatePickerSelectionValueProps<Value, ChangeValue = Value> {
+export interface DatePickerSelectionValueProps<Value, ChangeValue = Value> {
   /** 제어할 선택 값입니다. 값의 형태는 `selectionMode`에 따라 결정됩니다. */
   value?: Value;
   /** 제어하지 않는 방식으로 사용할 때의 초기 선택 값입니다. */
@@ -175,7 +176,7 @@ export interface DatePickerSingleProps
   rangeStartReadOnly?: never;
 }
 
-interface DatePickerRangeBaseProps extends DatePickerCommonProps {
+export interface DatePickerRangeBaseProps extends DatePickerCommonProps {
   selectionMode: "range";
 }
 
@@ -184,7 +185,7 @@ type DatePickerMutableRangeProps = DatePickerRangeBaseProps &
     rangeStartReadOnly?: false;
   };
 
-type DatePickerReadOnlyRangeProps = DatePickerRangeBaseProps & {
+export type DatePickerReadOnlyRangeProps = DatePickerRangeBaseProps & {
   /** 현재 Range의 시작일을 유지하고 종료일만 변경할 수 있게 합니다. */
   rangeStartReadOnly: true;
   onValueChange?: (value: DatePickerRangeValue) => void;

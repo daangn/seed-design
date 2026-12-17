@@ -18,6 +18,7 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { listPositioning } from "@seed-design/domain/positioning";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 
 import { useSelect, type UseSelectProps } from "./useSelect.js";
@@ -46,8 +47,6 @@ type OverlayEventProps = Pick<
 
 /** 닫힘 전환이 끝났다는 신호가 없을 때 Positioner를 숨기기까지 기다리는 시간입니다. */
 const EXIT_FALLBACK_MS = 200;
-/** 화면 가장자리에서 배치를 정할 때 확보하려는 최소 가용 높이(px)입니다. 목록 최소 높이는 아닙니다. */
-const MINIMUM_AVAILABLE_HEIGHT = 200;
 const BACKDROP_STYLE: CSSProperties = {
   position: "absolute",
   top: "0px",
@@ -499,9 +498,9 @@ export const SelectContent = React.forwardRef<unknown, SelectContentProps>((prop
         placement,
         gutter,
         overflowPadding,
-        flip: { fallbackStrategy: "bestFit" },
-        shift: { crossAxis: true },
-        size: { order: "beforeFlip", minimumHeight: MINIMUM_AVAILABLE_HEIGHT },
+        flip: listPositioning.flip,
+        shift: listPositioning.shift,
+        size: listPositioning.size,
       });
       if (!isCurrent()) return;
       if (nextPosition.availableWidth < width) {

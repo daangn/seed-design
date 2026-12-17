@@ -20,6 +20,106 @@
         "default": "./lib/field.cjs"
       }
     },
+    "./calendar": {
+      "import": {
+        "types": "./lib/calendar/index.d.ts",
+        "default": "./lib/calendar/index.js"
+      },
+      "require": {
+        "types": "./lib/calendar/index.d.cts",
+        "default": "./lib/calendar/index.cjs"
+      }
+    },
+    "./slider": {
+      "import": {
+        "types": "./lib/slider.d.ts",
+        "default": "./lib/slider.js"
+      },
+      "require": {
+        "types": "./lib/slider.d.cts",
+        "default": "./lib/slider.cjs"
+      }
+    },
+    "./pull": {
+      "import": {
+        "types": "./lib/pull.d.ts",
+        "default": "./lib/pull.js"
+      },
+      "require": {
+        "types": "./lib/pull.d.cts",
+        "default": "./lib/pull.cjs"
+      }
+    },
+    "./sheet-drag": {
+      "import": {
+        "types": "./lib/sheet-drag.d.ts",
+        "default": "./lib/sheet-drag.js"
+      },
+      "require": {
+        "types": "./lib/sheet-drag.d.cts",
+        "default": "./lib/sheet-drag.cjs"
+      }
+    },
+    "./positioning": {
+      "import": {
+        "types": "./lib/positioning.d.ts",
+        "default": "./lib/positioning.js"
+      },
+      "require": {
+        "types": "./lib/positioning.d.cts",
+        "default": "./lib/positioning.cjs"
+      }
+    },
+    "./pagination": {
+      "import": {
+        "types": "./lib/pagination.d.ts",
+        "default": "./lib/pagination.js"
+      },
+      "require": {
+        "types": "./lib/pagination.d.cts",
+        "default": "./lib/pagination.cjs"
+      }
+    },
+    "./segmented-input": {
+      "import": {
+        "types": "./lib/segmented-input.d.ts",
+        "default": "./lib/segmented-input.js"
+      },
+      "require": {
+        "types": "./lib/segmented-input.d.cts",
+        "default": "./lib/segmented-input.cjs"
+      }
+    },
+    "./time-picker": {
+      "import": {
+        "types": "./lib/time-picker.d.ts",
+        "default": "./lib/time-picker.js"
+      },
+      "require": {
+        "types": "./lib/time-picker.d.cts",
+        "default": "./lib/time-picker.cjs"
+      }
+    },
+    "./progress": {
+      "import": {
+        "types": "./lib/progress.d.ts",
+        "default": "./lib/progress.js"
+      },
+      "require": {
+        "types": "./lib/progress.d.cts",
+        "default": "./lib/progress.cjs"
+      }
+    },
+    "./graphemes": {
+      "import": {
+        "types": "./lib/graphemes.d.ts",
+        "default": "./lib/graphemes.js"
+      },
+      "require": {
+        "types": "./lib/graphemes.d.cts",
+        "default": "./lib/graphemes.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

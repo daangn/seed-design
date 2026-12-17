@@ -1,6 +1,14 @@
 "use client";
 
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
+import {
+  getTimePickerDisplayHour as getDisplayHour,
+  getTimePickerMinuteValues,
+  getTimePickerPeriod as getPeriod,
+  normalizeTimePickerValue as normalizeValueToMinuteStep,
+  TIME_PICKER_HOUR_VALUES,
+  VALID_MINUTE_STEPS,
+} from "@seed-design/domain/time-picker";
 import * as React from "react";
 
 const DEFAULT_VALUE: TimePickerValue = { hour: 0, minute: 0 };
@@ -89,8 +97,6 @@ export interface UseTimePickerProps {
   disabled?: boolean;
 }
 
-const VALID_MINUTE_STEPS: readonly MinuteStep[] = [1, 5, 10, 15, 30];
-
 function assertValidMinuteStep(minuteStep: number): asserts minuteStep is MinuteStep {
   if (!VALID_MINUTE_STEPS.includes(minuteStep as MinuteStep)) {
     throw new RangeError(
@@ -106,29 +112,6 @@ function assertValidValue(value: TimePickerValue, propName: "value" | "defaultVa
   if (!Number.isInteger(value.minute) || value.minute < 0 || value.minute > 59) {
     throw new RangeError(`TimePicker: ${propName}.minute은 0 이상 59 이하의 정수여야 합니다.`);
   }
-}
-
-function normalizeValueToMinuteStep(value: TimePickerValue, minuteStep: MinuteStep) {
-  if (value.minute % minuteStep === 0) return value;
-
-  const minutesInDay = 24 * 60;
-  const totalMinutes = value.hour * 60 + value.minute;
-  const roundedMinutes = Math.round(totalMinutes / minuteStep) * minuteStep;
-  const normalizedMinutes = roundedMinutes % minutesInDay;
-
-  return {
-    hour: Math.floor(normalizedMinutes / 60),
-    minute: normalizedMinutes % 60,
-  };
-}
-
-function getPeriod(hour: number) {
-  return hour < 12 ? "am" : "pm";
-}
-
-function getDisplayHour(hour: number) {
-  const hourInPeriod = hour % 12;
-  return hourInPeriod === 0 ? 12 : hourInPeriod;
 }
 
 function getHourFromPeriod(displayHour: number, period: string) {
@@ -227,16 +210,14 @@ export function useTimePicker({
   );
   const hourOptions = React.useMemo<readonly TimePickerOption[]>(
     () =>
-      Array.from({ length: 12 }, (_, index) => {
-        const hour = index + 1;
-        return { value: String(hour), label: hourFormatter.format(hour) };
-      }),
+      TIME_PICKER_HOUR_VALUES.map((hour) => ({
+        value: String(hour),
+        label: hourFormatter.format(hour),
+      })),
     [hourFormatter],
   );
   const minuteOptions = React.useMemo<readonly TimePickerOption[]>(() => {
-    const minuteValues = Array.from({ length: 60 / minuteStep }, (_, index) => index * minuteStep);
-
-    return minuteValues.map((minute) => ({
+    return getTimePickerMinuteValues(minuteStep).map((minute) => ({
       value: String(minute),
       label: minuteFormatter.format(minute),
     }));

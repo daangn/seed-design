@@ -23,6 +23,6 @@ export {
   useSegmentedTextInputContext,
   type UseSegmentedTextInputContext,
 } from "./useSegmentedTextInputContext";
-export { normalizeBirthDate } from "./normalize";
+export { normalizeBirthDate } from "@seed-design/domain/segmented-input";
 
 export * as SegmentedTextInput from "./SegmentedTextInput.namespace";

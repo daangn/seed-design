@@ -16,6 +16,7 @@ import {
   type MiddlewareState,
   type Placement,
 } from "@floating-ui/react";
+import { getTransformOrigin, listPositioning } from "@seed-design/domain/positioning";
 import { useControllableState } from "@seed-design/react-use-controllable-state";
 import {
   buttonProps,
@@ -27,8 +28,6 @@ import {
 } from "@seed-design/dom-utils";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-const MIN_HEIGHT = 200;
-
 // flip/size/shift derive collisions from numeric padding, so the safe-area insets
 // have to reach floating-ui as numbers — a CSS env() value alone can't. The first
 // cut stayed in CSS, insetting the menu's max-height per placement; on iOS WebKit
@@ -39,18 +38,6 @@ const MIN_HEIGHT = 200;
 // So the positioner re-declares the insets from env() via `safeAreaInsetStyle` and the
 // collision padding reads them back as px, which also keeps this layer self-contained
 // from the global SEED safe-area tokens.
-
-function getTransformOrigin(placement: string) {
-  const [side, align] = placement.split("-");
-  const facing = { top: "bottom", bottom: "top", left: "right", right: "left" }[side] ?? "top";
-  if (side === "left" || side === "right") {
-    const y = { start: "top", end: "bottom" }[align] ?? "center";
-    return `${facing} ${y}`;
-  }
-
-  const x = { start: "left", end: "right" }[align] ?? "center";
-  return `${x} ${facing}`;
-}
 
 interface MenuReasonToDetailMap {
   trigger: { event: MouseEvent | KeyboardEvent };
@@ -229,6 +216,26 @@ export function useMenu(props: UseMenuProps) {
     [setOpen],
   );
 
+  const menuSize = size(
+    (state) => ({
+      padding: collisionPadding(state),
+      apply({ availableHeight, rects, elements }) {
+        elements.floating.style.setProperty(
+          "--seed-menu-available-height",
+          `${Math.max(listPositioning.size.minimumHeight, availableHeight)}px`,
+        );
+
+        if (matchReferenceWidth) {
+          elements.floating.style.setProperty(
+            "--seed-menu-reference-width",
+            `${rects.reference.width}px`,
+          );
+        }
+      },
+    }),
+    [overflowPadding, matchReferenceWidth],
+  );
+
   const {
     refs: floatingRefs,
     context,
@@ -242,32 +249,23 @@ export function useMenu(props: UseMenuProps) {
     // passed in `deps` for the middleware to pick up their new values.
     middleware: [
       offset(gutter),
-      size(
-        (state) => ({
-          padding: collisionPadding(state),
-          apply({ availableHeight, rects, elements }) {
-            elements.floating.style.setProperty(
-              "--seed-menu-available-height",
-              `${Math.max(MIN_HEIGHT, availableHeight)}px`,
-            );
-            if (matchReferenceWidth) {
-              elements.floating.style.setProperty(
-                "--seed-menu-reference-width",
-                `${rects.reference.width}px`,
-              );
-            }
-          },
-        }),
-        [overflowPadding, matchReferenceWidth],
-      ),
+      listPositioning.size.order === "beforeFlip" && menuSize,
       flip(
         (state) => ({
           padding: collisionPadding(state),
-          fallbackStrategy: "initialPlacement",
+          fallbackStrategy: listPositioning.flip.fallbackStrategy,
         }),
         [overflowPadding],
       ),
-      shift((state) => ({ padding: collisionPadding(state) }), [overflowPadding]),
+      shift(
+        (state) => ({
+          mainAxis: listPositioning.shift.mainAxis,
+          crossAxis: listPositioning.shift.crossAxis,
+          padding: collisionPadding(state),
+        }),
+        [overflowPadding],
+      ),
+      listPositioning.size.order === "afterShift" && menuSize,
     ],
   });
 
@@ -381,7 +379,9 @@ export function useMenu(props: UseMenuProps) {
       ...stateProps,
       role: "menu",
       style: {
-        "--seed-menu-transform-origin": getTransformOrigin(context.placement),
+        "--seed-menu-transform-origin": getTransformOrigin(context.placement, {
+          format: "keyword",
+        }),
       } as React.CSSProperties,
       ...triggerInteractions.getFloatingProps(),
     }),

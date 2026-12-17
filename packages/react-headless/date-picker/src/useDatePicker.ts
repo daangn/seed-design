@@ -6,31 +6,46 @@ import { ariaAttr, buttonProps, dataAttr, elementProps } from "@seed-design/dom-
 import * as React from "react";
 import {
   addDays,
+  addDaysWithinCalendar,
   addMonths,
   addYears,
   assertDateInMonthRange,
   assertDateInYearRange,
   assertValidDate,
-  assertValidYearMonth,
+  assertViewDateInRange,
   clampDateToMonthRange,
   compareDates,
   compareYearMonths,
-  CONTINUOUS_MONTH_GAP,
-  CONTINUOUS_MONTH_LABEL_HEIGHT,
-  CONTINUOUS_WEEKDAY_HEIGHT,
   dateKey,
-  DEFAULT_DATE_CELL_HEIGHT,
+  getCellSelectionState as getCellSelectionStateForValue,
+  getDateForMonthAndDay,
   getDaysInMonth,
-  getLocalToday,
+  getDisplayMonthDate,
+  getInitialSelectedDate,
   getMonthWeekCount,
   getMonthWeekStarts,
+  getNextSelectionValue,
+  getViewMoveAvailability,
+  getViewMoveTarget,
   getVisibleWeekCount,
   getWeekEnd,
   getWeekStart,
+  isDateUnavailable,
   isSameDate,
   normalizeViewDate,
-  resolveWeekStartsOn,
+  resolveDatePickerValue,
+  resolveMonthRange,
   startOfMonth,
+  validateValue,
+  validateYearRange,
+  type DatePickerWeekStartsOn,
+} from "@seed-design/domain/calendar";
+import {
+  CONTINUOUS_MONTH_GAP,
+  CONTINUOUS_MONTH_LABEL_HEIGHT,
+  CONTINUOUS_WEEKDAY_HEIGHT,
+  DEFAULT_DATE_CELL_HEIGHT,
+  getLocalToday,
   toCalendarDate,
 } from "./date";
 import type {
@@ -38,7 +53,6 @@ import type {
   DatePickerActions,
   DatePickerCell,
   DatePickerConstraint,
-  DatePickerConstraintContext,
   DatePickerDate,
   DatePickerMonth,
   DatePickerMonthRange,
@@ -98,88 +112,6 @@ function getSelectionMode(props: UseDatePickerProps): DatePickerSelectionMode {
   return props.selectionMode ?? "single";
 }
 
-function getInitialSelectedDate(mode: DatePickerSelectionMode, value: DatePickerValue) {
-  if (mode === "single") return value as DatePickerDate | undefined;
-  if (mode === "range") return (value as DatePickerRangeValue | undefined)?.start;
-  return [...((value as readonly DatePickerDate[] | undefined) ?? [])].sort(compareDates)[0];
-}
-
-function validateYearRange(yearRange: { start: number; end: number }) {
-  if (
-    !Number.isInteger(yearRange.start) ||
-    !Number.isInteger(yearRange.end) ||
-    yearRange.start > yearRange.end
-  ) {
-    throw new RangeError(
-      "DatePicker: yearRange.start와 yearRange.end는 start <= end인 정수여야 합니다.",
-    );
-  }
-}
-
-function resolveMonthRange(
-  yearRange: { start: number; end: number },
-  monthRange: DatePickerMonthRange | undefined,
-): DatePickerMonthRange {
-  const resolved =
-    monthRange ??
-    ({
-      start: { year: yearRange.start, month: 1 },
-      end: { year: yearRange.end, month: 12 },
-    } satisfies DatePickerMonthRange);
-
-  assertValidYearMonth(resolved.start, "monthRange.start");
-  assertValidYearMonth(resolved.end, "monthRange.end");
-  if (compareYearMonths(resolved.start, resolved.end) > 0) {
-    throw new RangeError("DatePicker: monthRange.start는 monthRange.end보다 늦을 수 없습니다.");
-  }
-  if (resolved.start.year < yearRange.start || resolved.end.year > yearRange.end) {
-    throw new RangeError("DatePicker: monthRange는 yearRange 안에 있어야 합니다.");
-  }
-  return resolved;
-}
-
-function validateValue(
-  mode: DatePickerSelectionMode,
-  value: DatePickerValue,
-  yearRange: { start: number; end: number },
-  monthRange: DatePickerMonthRange,
-  propName: "value" | "defaultValue",
-) {
-  if (value === undefined) return;
-
-  if (mode === "single") {
-    assertDateInYearRange(value as DatePickerDate, yearRange, propName);
-    assertDateInMonthRange(value as DatePickerDate, monthRange, propName);
-    return;
-  }
-
-  if (mode === "range") {
-    const range = value as DatePickerRangeValue;
-    assertDateInYearRange(range.start, yearRange, `${propName}.start`);
-    assertDateInMonthRange(range.start, monthRange, `${propName}.start`);
-    if (range.end !== undefined) {
-      assertDateInYearRange(range.end, yearRange, `${propName}.end`);
-      assertDateInMonthRange(range.end, monthRange, `${propName}.end`);
-      if (compareDates(range.start, range.end) > 0) {
-        throw new RangeError(`DatePicker: ${propName}.start는 end보다 늦을 수 없습니다.`);
-      }
-    }
-    return;
-  }
-
-  const dates = value as readonly DatePickerDate[];
-  const keys = new Set<string>();
-  for (const [index, date] of dates.entries()) {
-    assertDateInYearRange(date, yearRange, `${propName}[${index}]`);
-    assertDateInMonthRange(date, monthRange, `${propName}[${index}]`);
-    const key = dateKey(date);
-    if (keys.has(key)) {
-      throw new RangeError(`DatePicker: ${propName}에는 중복 날짜를 전달할 수 없습니다.`);
-    }
-    keys.add(key);
-  }
-}
-
 function getDefaultAriaLabels(locale: string): DatePickerAriaLabels {
   return new Intl.Locale(locale).language === "ko"
     ? DEFAULT_ARIA_LABELS.ko
@@ -196,11 +128,11 @@ function isRtlLocale(locale: string) {
 
 function getMonthDescriptorBases(
   monthRange: DatePickerMonthRange,
-  locale: string,
-  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined,
+  weekStartsOn: DatePickerWeekStartsOn,
 ) {
-  const cacheKey = `${monthRange.start.year}:${monthRange.start.month}:${monthRange.end.year}:${monthRange.end.month}:${locale}:${weekStartsOn ?? "locale"}`;
+  const cacheKey = `${monthRange.start.year}:${monthRange.start.month}:${monthRange.end.year}:${monthRange.end.month}:${weekStartsOn}`;
   const cached = monthDescriptorBasesCache.get(cacheKey);
+
   if (cached) {
     monthDescriptorBasesCache.delete(cacheKey);
     monthDescriptorBasesCache.set(cacheKey, cached);
@@ -208,13 +140,13 @@ function getMonthDescriptorBases(
   }
 
   const result: MonthDescriptorBase[] = [];
-  const resolvedWeekStartsOn = resolveWeekStartsOn(locale, weekStartsOn);
 
   const start = { ...monthRange.start, day: 1 };
   const end = { ...monthRange.end, day: 1 };
+
   for (let date = start; compareDates(date, end) <= 0; date = addMonths(date, 1)) {
     const key = dateKey(date);
-    const weekCount = getMonthWeekCount(date, resolvedWeekStartsOn);
+    const weekCount = getMonthWeekCount(date, weekStartsOn);
     result.push({ date, key, weekCount });
   }
 
@@ -222,6 +154,7 @@ function getMonthDescriptorBases(
     const oldestKey = monthDescriptorBasesCache.keys().next().value;
     if (oldestKey !== undefined) monthDescriptorBasesCache.delete(oldestKey);
   }
+
   monthDescriptorBasesCache.set(cacheKey, result);
   return result;
 }
@@ -239,6 +172,7 @@ function getMonthDescriptors(
       CONTINUOUS_MONTH_LABEL_HEIGHT +
         base.weekCount * DEFAULT_DATE_CELL_HEIGHT +
         CONTINUOUS_MONTH_GAP;
+
     result.push({ ...base, offset, height });
     offset += height;
   }
@@ -253,6 +187,7 @@ function findMonthIndexAtOffset(descriptors: readonly MonthDescriptor[], offset:
   while (low <= high) {
     const middle = Math.floor((low + high) / 2);
     const descriptor = descriptors[middle];
+
     if (offset < descriptor.offset) {
       high = middle - 1;
     } else if (offset >= descriptor.offset + descriptor.height) {
@@ -261,12 +196,8 @@ function findMonthIndexAtOffset(descriptors: readonly MonthDescriptor[], offset:
       return middle;
     }
   }
-  return Math.min(Math.max(low, 0), Math.max(descriptors.length - 1, 0));
-}
 
-function getDateForMonthAndDay(year: number, month: number, preferredDay: number) {
-  const first = { year, month, day: 1 };
-  return { ...first, day: Math.min(preferredDay, getDaysInMonth(first)) };
+  return Math.min(Math.max(low, 0), Math.max(descriptors.length - 1, 0));
 }
 
 function getVisibleDateBounds(
@@ -275,6 +206,7 @@ function getVisibleDateBounds(
 ): { start: DatePickerDate; end: DatePickerDate } | undefined {
   if (visibleRange === "continuous") return undefined;
   const weekCount = getVisibleWeekCount(visibleRange);
+
   if (weekCount !== undefined) {
     return { start: viewDate, end: addDays(viewDate, weekCount * 7 - 1) };
   }
@@ -291,19 +223,23 @@ export function useDatePicker(props: UseDatePickerProps) {
   const visibleRange: DatePickerVisibleRange = props.visibleRange ?? "month";
   const visibleWeekCount = getVisibleWeekCount(visibleRange);
   const locale = getCanonicalLocale(props.locale);
+  const weekStartsOn: DatePickerWeekStartsOn = props.weekStartsOn ?? 0;
   const today = props.today ?? getLocalToday();
   const yearRangeStart = props.yearRange?.start ?? today.year - 100;
   const yearRangeEnd = props.yearRange?.end ?? today.year + 100;
+
   const yearRange = React.useMemo(
     () => ({ start: yearRangeStart, end: yearRangeEnd }),
     [yearRangeEnd, yearRangeStart],
   );
+
   validateYearRange(yearRange);
 
   const monthRangeStartYear = props.monthRange?.start.year;
   const monthRangeStartMonth = props.monthRange?.start.month;
   const monthRangeEndYear = props.monthRange?.end.year;
   const monthRangeEndMonth = props.monthRange?.end.month;
+
   const monthRange = React.useMemo(
     () =>
       resolveMonthRange(
@@ -324,6 +260,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   assertValidDate(today, "today");
   validateValue(selectionMode, props.value, yearRange, monthRange, "value");
   validateValue(selectionMode, props.defaultValue, yearRange, monthRange, "defaultValue");
+
   if (
     selectionMode === "range" &&
     props.rangeStartReadOnly === true &&
@@ -334,78 +271,105 @@ export function useDatePicker(props: UseDatePickerProps) {
       "DatePicker: rangeStartReadOnly가 true이면 value 또는 defaultValue가 필요합니다.",
     );
   }
+
   if (props.viewDate !== undefined) {
-    assertDateInYearRange(props.viewDate, yearRange, "viewDate");
-    assertDateInMonthRange(props.viewDate, monthRange, "viewDate");
-  }
-  if (props.defaultViewDate !== undefined) {
-    assertDateInYearRange(props.defaultViewDate, yearRange, "defaultViewDate");
-    assertDateInMonthRange(props.defaultViewDate, monthRange, "defaultViewDate");
+    assertViewDateInRange(
+      props.viewDate,
+      yearRange,
+      monthRange,
+      visibleRange,
+      weekStartsOn,
+      "viewDate",
+    );
   }
 
-  const defaultSelection = selectionMode === "multiple" ? [] : undefined;
-  const [value = defaultSelection, setValue] = useControllableState<DatePickerValue>({
+  if (props.defaultViewDate !== undefined) {
+    assertViewDateInRange(
+      props.defaultViewDate,
+      yearRange,
+      monthRange,
+      visibleRange,
+      weekStartsOn,
+      "defaultViewDate",
+    );
+  }
+
+  const [rawValue, setValue] = useControllableState<DatePickerValue>({
     prop: props.value,
-    defaultProp: props.defaultValue ?? defaultSelection,
+    defaultProp: props.defaultValue ?? resolveDatePickerValue(selectionMode, undefined),
     onChange: props.onValueChange as ((value: DatePickerValue) => void) | undefined,
   });
+
+  const value = resolveDatePickerValue(selectionMode, rawValue);
 
   const initialSelectedDate = getInitialSelectedDate(
     selectionMode,
     props.value ?? props.defaultValue,
   );
+
   const initialViewSource = clampDateToMonthRange(
     props.viewDate ?? props.defaultViewDate ?? initialSelectedDate ?? today,
     monthRange,
   );
+
   const viewDateYear = props.viewDate?.year;
   const viewDateMonth = props.viewDate?.month;
   const viewDateDay = props.viewDate?.day;
+
   const normalizedViewProp = React.useMemo(() => {
     if (viewDateYear === undefined || viewDateMonth === undefined || viewDateDay === undefined) {
       return undefined;
     }
+
     return normalizeViewDate(
       { year: viewDateYear, month: viewDateMonth, day: viewDateDay },
       visibleRange,
-      locale,
-      props.weekStartsOn,
+      weekStartsOn,
     );
-  }, [locale, props.weekStartsOn, viewDateDay, viewDateMonth, viewDateYear, visibleRange]);
-  const normalizedDefaultView = normalizeViewDate(
-    initialViewSource,
-    visibleRange,
-    locale,
-    props.weekStartsOn,
-  );
-  const [viewDate = normalizedDefaultView, setViewDateState] = useControllableState<DatePickerDate>(
-    {
+  }, [weekStartsOn, viewDateDay, viewDateMonth, viewDateYear, visibleRange]);
+
+  const normalizedDefaultView = normalizeViewDate(initialViewSource, visibleRange, weekStartsOn);
+
+  const [storedViewDate = normalizedDefaultView, setViewDateState] =
+    useControllableState<DatePickerDate>({
       prop: normalizedViewProp,
       defaultProp: normalizedDefaultView,
       onChange: props.onViewDateChange,
-    },
+    });
+
+  // An uncontrolled stored value may follow the previous visibleRange or weekStartsOn, so the grid,
+  // header, and move bounds all use the same date normalized for the current ones.
+  const viewDate = React.useMemo(
+    () => normalizeViewDate(storedViewDate, visibleRange, weekStartsOn),
+    [weekStartsOn, storedViewDate, visibleRange],
   );
+
   const [focusedDate, setFocusedDate] = React.useState<DatePickerDate>(
     initialSelectedDate ?? viewDate,
   );
+
   const [isWheelOpen, setIsWheelOpen] = React.useState(false);
   const [wheelViewDate, setWheelViewDate] = React.useState<DatePickerDate>(viewDate);
+  const wheelOpenedMonthRef = React.useRef<DatePickerDate>(viewDate);
   const rootId = React.useId();
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const shouldMoveDomFocusRef = React.useRef(false);
-  // 같은 날짜를 다시 요청해도 layout effect가 DOM 포커스를 이동하도록 commit을 보장합니다.
+  // Forces a commit so the layout effect moves DOM focus even when the same date is requested again.
   const [, requestDomFocusCommit] = React.useReducer((request) => request + 1, 0);
   const constraints = props.constraints ?? EMPTY_CONSTRAINTS;
+
   const ariaLabels = React.useMemo(
     () => ({ ...getDefaultAriaLabels(locale), ...props.ariaLabels }),
     [locale, props.ariaLabels],
   );
+
   const disabled = props.disabled ?? false;
   const readOnly = props.readOnly ?? false;
   const rangeStartReadOnly = selectionMode === "range" && props.rangeStartReadOnly === true;
   const isRtl = isRtlLocale(locale);
 
   const dayFormatter = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
+
   const monthFormatter = React.useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
@@ -415,14 +379,17 @@ export function useDatePicker(props: UseDatePickerProps) {
       }),
     [locale],
   );
+
   const fullDateFormatter = React.useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }),
     [locale],
   );
+
   const weekdayShortFormatter = React.useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
     [locale],
   );
+
   const weekdayLongFormatter = React.useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }),
     [locale],
@@ -432,84 +399,43 @@ export function useDatePicker(props: UseDatePickerProps) {
     (date: DatePickerDate) => monthFormatter.format(toCalendarDate(date).toDate("UTC")),
     [monthFormatter],
   );
+
   const formatFullDate = React.useCallback(
     (date: DatePickerDate) => fullDateFormatter.format(toCalendarDate(date).toDate("UTC")),
     [fullDateFormatter],
   );
 
   const weekdayLabels = React.useMemo(() => {
-    const anchor = getWeekStart({ year: 2024, month: 1, day: 7 }, locale, props.weekStartsOn);
+    const anchor = getWeekStart({ year: 2024, month: 1, day: 7 }, weekStartsOn);
+
     return Array.from({ length: 7 }, (_, index) => {
       const date = addDays(anchor, index);
       const nativeDate = toCalendarDate(date).toDate("UTC");
+
       return {
         key: dateKey(date),
         short: weekdayShortFormatter.format(nativeDate),
         long: weekdayLongFormatter.format(nativeDate),
       };
     });
-  }, [locale, props.weekStartsOn, weekdayLongFormatter, weekdayShortFormatter]);
-
-  const getConstraintContext = React.useCallback(
-    (candidate: DatePickerDate): DatePickerConstraintContext => {
-      const multipleValue =
-        selectionMode === "multiple" ? (value as readonly DatePickerDate[]) : undefined;
-      const rangeValue =
-        selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
-      const action =
-        multipleValue?.some((selectedDate) => isSameDate(selectedDate, candidate)) === true
-          ? "deselect"
-          : "select";
-      return {
-        selectionMode,
-        value,
-        rangeStart:
-          rangeStartReadOnly || rangeValue?.end === undefined ? rangeValue?.start : undefined,
-        action,
-      };
-    },
-    [rangeStartReadOnly, selectionMode, value],
-  );
+  }, [weekStartsOn, weekdayLongFormatter, weekdayShortFormatter]);
 
   const isUnavailable = React.useCallback(
-    (date: DatePickerDate) => {
-      if (
-        compareYearMonths(date, monthRange.start) < 0 ||
-        compareYearMonths(date, monthRange.end) > 0
-      ) {
-        return true;
-      }
-      const rangeValue =
-        selectionMode === "range" ? (value as DatePickerRangeValue | undefined) : undefined;
-      if (rangeStartReadOnly && isSameDate(date, rangeValue?.start)) return false;
-      if (
-        rangeStartReadOnly &&
-        rangeValue?.start !== undefined &&
-        compareDates(date, rangeValue.start) < 0
-      ) {
-        return true;
-      }
-      const context = getConstraintContext(date);
-      return constraints.some((constraint) => !constraint(date, context));
-    },
-    [
-      constraints,
-      getConstraintContext,
-      rangeStartReadOnly,
-      selectionMode,
-      value,
-      monthRange.end,
-      monthRange.start,
-    ],
+    (date: DatePickerDate) =>
+      isDateUnavailable(
+        { selectionMode, value, rangeStartReadOnly, monthRange, constraints },
+        date,
+      ),
+    [constraints, monthRange, rangeStartReadOnly, selectionMode, value],
   );
 
   const setViewDate = React.useCallback(
     (date: DatePickerDate) => {
       const clamped = clampDateToMonthRange(date, monthRange);
-      const normalized = normalizeViewDate(clamped, visibleRange, locale, props.weekStartsOn);
+      const normalized = normalizeViewDate(clamped, visibleRange, weekStartsOn);
       if (!isSameDate(normalized, viewDate)) setViewDateState(normalized);
     },
-    [locale, monthRange, props.weekStartsOn, setViewDateState, viewDate, visibleRange],
+    [monthRange, setViewDateState, viewDate, visibleRange, weekStartsOn],
   );
 
   useLayoutEffect(() => {
@@ -550,80 +476,14 @@ export function useDatePicker(props: UseDatePickerProps) {
   const selectDate = React.useCallback(
     (date: DatePickerDate) => {
       if (disabled || readOnly || isUnavailable(date)) return;
-
-      if (selectionMode === "single") {
-        if (!isSameDate(value as DatePickerDate | undefined, date)) {
-          setValue(date);
-        }
-        return;
-      }
-
-      if (selectionMode === "multiple") {
-        const current = [...((value as readonly DatePickerDate[] | undefined) ?? [])];
-        const selectedIndex = current.findIndex((selectedDate) => isSameDate(selectedDate, date));
-        if (selectedIndex >= 0) current.splice(selectedIndex, 1);
-        else current.push(date);
-        current.sort(compareDates);
-        setValue(current);
-        return;
-      }
-
-      const range = value as DatePickerRangeValue | undefined;
-      if (rangeStartReadOnly) {
-        if (range === undefined || compareDates(date, range.start) <= 0) return;
-        if (isSameDate(date, range.end)) return;
-        setValue({ start: range.start, end: date });
-        return;
-      }
-      if (range === undefined || range.end !== undefined) {
-        setValue({ start: date });
-      } else if (compareDates(date, range.start) < 0) {
-        setValue({ start: date });
-      } else {
-        setValue({ start: range.start, end: date });
-      }
+      const next = getNextSelectionValue({ selectionMode, value, rangeStartReadOnly }, date);
+      if (next !== undefined) setValue(next);
     },
     [disabled, isUnavailable, rangeStartReadOnly, readOnly, selectionMode, setValue, value],
   );
 
   const getCellSelectionState = React.useCallback(
-    (date: DatePickerDate) => {
-      if (selectionMode === "single") {
-        const selected = isSameDate(value as DatePickerDate | undefined, date);
-        return {
-          isSelected: selected,
-          isRangeStart: false,
-          isRangeEnd: false,
-          isInRange: false,
-        };
-      }
-
-      if (selectionMode === "multiple") {
-        const selected = ((value as readonly DatePickerDate[] | undefined) ?? []).some(
-          (selectedDate) => isSameDate(selectedDate, date),
-        );
-        return {
-          isSelected: selected,
-          isRangeStart: false,
-          isRangeEnd: false,
-          isInRange: false,
-        };
-      }
-
-      const range = value as DatePickerRangeValue | undefined;
-      const isRangeStart = isSameDate(range?.start, date);
-      const isRangeEnd = isSameDate(range?.end, date);
-      const isInRange =
-        range?.end !== undefined &&
-        compareDates(date, range.start) > 0 &&
-        compareDates(date, range.end) < 0;
-      const isSelected =
-        range !== undefined &&
-        (range.end === undefined
-          ? isRangeStart
-          : compareDates(date, range.start) >= 0 && compareDates(date, range.end) <= 0);
-      return { isSelected, isRangeStart, isRangeEnd, isInRange };
-    },
+    (date: DatePickerDate) => getCellSelectionStateForValue(selectionMode, value, date),
     [selectionMode, value],
   );
 
@@ -634,6 +494,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       setFocusedDate(clamped);
 
       const visibleBounds = getVisibleDateBounds(viewDate, visibleRange);
+
       if (visibleBounds === undefined) {
         setViewDate(startOfMonth(clamped));
         return;
@@ -663,9 +524,11 @@ export function useDatePicker(props: UseDatePickerProps) {
 
   useLayoutEffect(() => {
     if (!shouldMoveDomFocusRef.current) return;
+
     const button = rootRef.current?.querySelector<HTMLElement>(
       `[data-date-picker-date="${dateKey(focusedDate)}"]`,
     );
+
     if (!button) return;
     shouldMoveDomFocusRef.current = false;
     button.focus();
@@ -678,9 +541,12 @@ export function useDatePicker(props: UseDatePickerProps) {
       const focused = isSameDate(focusedDate, date);
       const todayState = isSameDate(today, date);
       const key = dateKey(date);
+
       const isRangeComplete =
         selectionMode === "range" && (value as DatePickerRangeValue | undefined)?.end !== undefined;
+
       const isRangeStartReadOnly = rangeStartReadOnly && selectionState.isRangeStart;
+
       const stateProps = {
         "data-today": dataAttr(todayState),
         "data-selected": dataAttr(selectionState.isSelected),
@@ -746,10 +612,10 @@ export function useDatePicker(props: UseDatePickerProps) {
                 nextDate = addDays(date, 7);
                 break;
               case "Home":
-                nextDate = getWeekStart(date, locale, props.weekStartsOn);
+                nextDate = getWeekStart(date, weekStartsOn);
                 break;
               case "End":
-                nextDate = getWeekEnd(date, locale, props.weekStartsOn);
+                nextDate = getWeekEnd(date, weekStartsOn);
                 break;
               case "PageUp":
                 nextDate = event.shiftKey
@@ -757,6 +623,7 @@ export function useDatePicker(props: UseDatePickerProps) {
                   : visibleWeekCount !== undefined
                     ? addDays(date, -7 * visibleWeekCount)
                     : addMonths(date, visibleRange === "twoMonths" ? -2 : -1);
+
                 break;
               case "PageDown":
                 nextDate = event.shiftKey
@@ -764,6 +631,7 @@ export function useDatePicker(props: UseDatePickerProps) {
                   : visibleWeekCount !== undefined
                     ? addDays(date, 7 * visibleWeekCount)
                     : addMonths(date, visibleRange === "twoMonths" ? 2 : 1);
+
                 break;
               case "Enter":
               case " ":
@@ -791,7 +659,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       ariaLabels.readOnlyRangeStart,
       locale,
       moveFocus,
-      props.weekStartsOn,
+      weekStartsOn,
       readOnly,
       rangeStartReadOnly,
       selectionMode,
@@ -806,17 +674,17 @@ export function useDatePicker(props: UseDatePickerProps) {
   const createMonth = React.useCallback(
     (monthDate: DatePickerDate, descriptor?: MonthDescriptor): DatePickerMonth => {
       const month = startOfMonth(monthDate);
-      const weeks = getMonthWeekStarts(month, locale, props.weekStartsOn).map<DatePickerWeek>(
-        (weekStart) => {
-          const cells = Array.from({ length: 7 }, (_, dayIndex) => {
-            const date = addDays(weekStart, dayIndex);
-            return date.month === month.month && date.year === month.year
-              ? getDateCell(date)
-              : null;
-          });
-          return { key: dateKey(weekStart), cells };
-        },
-      );
+
+      const weeks = getMonthWeekStarts(month, weekStartsOn).map<DatePickerWeek>((weekStart) => {
+        const cells = Array.from({ length: 7 }, (_, dayIndex) => {
+          const date = addDaysWithinCalendar(weekStart, dayIndex);
+
+          return date?.month === month.month && date.year === month.year ? getDateCell(date) : null;
+        });
+
+        return { key: dateKey(weekStart), cells };
+      });
+
       return {
         key: dateKey(month),
         date: month,
@@ -826,7 +694,7 @@ export function useDatePicker(props: UseDatePickerProps) {
         height: descriptor?.height,
       };
     },
-    [formatMonth, getDateCell, locale, props.weekStartsOn],
+    [formatMonth, getDateCell, weekStartsOn],
   );
 
   const standardMonths = React.useMemo(() => {
@@ -836,64 +704,44 @@ export function useDatePicker(props: UseDatePickerProps) {
     return months;
   }, [createMonth, viewDate, visibleRange, visibleWeekCount]);
 
-  // 제목과 Wheel Picker가 가리키는 월입니다. Week가 두 달에 걸치면 다음 달을 쓰고,
-  // 다음 달이 이동 가능한 월 범위 밖이면 이전 달을 씁니다. Two Weeks는 첫 줄의 가운데(4번째) 날짜,
-  // 즉 첫 줄에서 더 많은 날짜를 차지하는 월을 쓰고, 그 월이 범위 밖이면 첫 줄의 범위 쪽 끝 날짜를 씁니다.
-  const displayMonthDate = React.useMemo(() => {
-    if (visibleWeekCount === undefined) return viewDate;
-    const weekStart = getWeekStart(viewDate, locale, props.weekStartsOn);
-    const weekEnd = addDays(weekStart, 6);
-    if (visibleRange === "twoWeeks") {
-      const weekMiddle = addDays(weekStart, 3);
-      if (compareYearMonths(weekMiddle, monthRange.start) < 0) return weekEnd;
-      if (compareYearMonths(weekMiddle, monthRange.end) > 0) return weekStart;
-      return weekMiddle;
-    }
-    return compareYearMonths(weekEnd, monthRange.end) > 0 ? weekStart : weekEnd;
-  }, [
-    locale,
-    monthRange.end,
-    monthRange.start,
-    props.weekStartsOn,
-    viewDate,
-    visibleRange,
-    visibleWeekCount,
-  ]);
+  const displayMonthDate = React.useMemo(
+    () => getDisplayMonthDate(viewDate, visibleRange, weekStartsOn, monthRange),
+    [monthRange, viewDate, visibleRange, weekStartsOn],
+  );
 
   const weekMonth = React.useMemo<DatePickerMonth | undefined>(() => {
     if (visibleWeekCount === undefined) return undefined;
-    const firstWeekStart = getWeekStart(viewDate, locale, props.weekStartsOn);
+    const firstWeekStart = getWeekStart(viewDate, weekStartsOn);
+
     const weeks = Array.from({ length: visibleWeekCount }, (_, weekIndex) => {
       const weekStart = addDays(firstWeekStart, weekIndex * 7);
-      const cells = Array.from({ length: 7 }, (_, index) => getDateCell(addDays(weekStart, index)));
+
+      const cells = Array.from({ length: 7 }, (_, index) => {
+        // Cells after the last supported date stay empty.
+        const date = addDaysWithinCalendar(firstWeekStart, weekIndex * 7 + index);
+        return date === undefined ? null : getDateCell(date);
+      });
+
       return { key: dateKey(weekStart), cells };
     });
+
     return {
       key: dateKey(firstWeekStart),
       date: firstWeekStart,
       label: formatMonth(displayMonthDate),
       weeks,
     };
-  }, [
-    displayMonthDate,
-    formatMonth,
-    getDateCell,
-    locale,
-    props.weekStartsOn,
-    viewDate,
-    visibleWeekCount,
-  ]);
+  }, [displayMonthDate, formatMonth, getDateCell, weekStartsOn, viewDate, visibleWeekCount]);
 
   const [continuousMonthHeights, setContinuousMonthHeights] = React.useState<
     ReadonlyMap<string, number>
   >(() => new Map());
+
   const continuousMonthDescriptorBases = React.useMemo(
-    () =>
-      visibleRange === "continuous"
-        ? getMonthDescriptorBases(monthRange, locale, props.weekStartsOn)
-        : [],
-    [locale, monthRange, props.weekStartsOn, visibleRange],
+    () => (visibleRange === "continuous" ? getMonthDescriptorBases(monthRange, weekStartsOn) : []),
+    [monthRange, visibleRange, weekStartsOn],
   );
+
   const { descriptors, totalHeight } = React.useMemo(
     () =>
       visibleRange === "continuous"
@@ -901,18 +749,23 @@ export function useDatePicker(props: UseDatePickerProps) {
         : { descriptors: [], totalHeight: 0 },
     [continuousMonthDescriptorBases, continuousMonthHeights, visibleRange],
   );
+
   const [continuousScrollElement, setContinuousScrollElement] =
     React.useState<HTMLDivElement | null>(null);
+
   const [continuousScrollTop, setContinuousScrollTop] = React.useState(0);
   const [continuousViewportHeight, setContinuousViewportHeight] = React.useState(0);
   const scrollFrameRef = React.useRef<number | null>(null);
   const scrollDrivenViewKeyRef = React.useRef<string | null>(null);
   const continuousUserScrolledRef = React.useRef(false);
+
   const continuousSyncRef = React.useRef<{
     element: HTMLDivElement;
     viewKey: string;
   } | null>(null);
+
   const continuousMonthObserversRef = React.useRef(new Map<string, ResizeObserver>());
+
   const continuousMonthRefsRef = React.useRef(
     new Map<string, (element: HTMLDivElement | null) => void>(),
   );
@@ -929,6 +782,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       const updateHeight = () => {
         const height = element.getBoundingClientRect().height;
         if (height <= 0) return;
+
         setContinuousMonthHeights((current) => {
           if (Math.abs((current.get(key) ?? 0) - height) < 0.5) return current;
           const next = new Map(current);
@@ -960,8 +814,10 @@ export function useDatePicker(props: UseDatePickerProps) {
     if (visibleRange !== "continuous") return 0;
     return findMonthIndexAtOffset(descriptors, continuousScrollTop);
   }, [continuousScrollTop, descriptors, visibleRange]);
+
   const continuousEndIndex = React.useMemo(() => {
     if (visibleRange !== "continuous") return 0;
+
     return findMonthIndexAtOffset(
       descriptors,
       Math.max(
@@ -972,11 +828,14 @@ export function useDatePicker(props: UseDatePickerProps) {
       ),
     );
   }, [continuousScrollTop, continuousViewportHeight, descriptors, visibleRange]);
+
   const virtualStartIndex = Math.max(currentContinuousIndex - CONTINUOUS_OVERSCAN_MONTHS, 0);
+
   const virtualEndIndex = Math.min(
     continuousEndIndex + CONTINUOUS_OVERSCAN_MONTHS,
     descriptors.length - 1,
   );
+
   const continuousMonths = React.useMemo(
     () =>
       visibleRange === "continuous"
@@ -986,8 +845,10 @@ export function useDatePicker(props: UseDatePickerProps) {
         : [],
     [createMonth, descriptors, virtualEndIndex, virtualStartIndex, visibleRange],
   );
+
   const virtualTopHeight = descriptors[virtualStartIndex]?.offset ?? 0;
   const lastVirtualDescriptor = descriptors[virtualEndIndex];
+
   const virtualBottomHeight =
     lastVirtualDescriptor === undefined
       ? 0
@@ -997,6 +858,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     (event: React.UIEvent<HTMLDivElement>) => {
       const element = event.currentTarget;
       if (scrollFrameRef.current !== null) return;
+
       scrollFrameRef.current = requestAnimationFrame(() => {
         scrollFrameRef.current = null;
         const nextScrollTop = element.scrollTop;
@@ -1004,6 +866,7 @@ export function useDatePicker(props: UseDatePickerProps) {
         if (!continuousUserScrolledRef.current) return;
         const index = findMonthIndexAtOffset(descriptors, nextScrollTop);
         const nextViewDate = descriptors[index]?.date;
+
         if (nextViewDate && !isSameDate(nextViewDate, viewDate)) {
           scrollDrivenViewKeyRef.current = dateKey(nextViewDate);
           setViewDateState(nextViewDate);
@@ -1013,6 +876,7 @@ export function useDatePicker(props: UseDatePickerProps) {
     },
     [descriptors, setViewDateState, viewDate],
   );
+
   const handleContinuousUserScroll = React.useCallback(() => {
     continuousUserScrolledRef.current = true;
   }, []);
@@ -1021,19 +885,24 @@ export function useDatePicker(props: UseDatePickerProps) {
     if (!continuousScrollElement || visibleRange !== "continuous") return;
     const viewKey = dateKey(startOfMonth(viewDate));
     const previousSync = continuousSyncRef.current;
+
     const shouldSync =
       previousSync?.element !== continuousScrollElement || previousSync.viewKey !== viewKey;
+
     if (shouldSync) {
       continuousSyncRef.current = { element: continuousScrollElement, viewKey };
+
       if (scrollDrivenViewKeyRef.current === viewKey) {
         scrollDrivenViewKeyRef.current = null;
         return;
       }
+
       scrollDrivenViewKeyRef.current = null;
       continuousUserScrolledRef.current = false;
     } else if (continuousUserScrolledRef.current) {
       return;
     }
+
     const index = Math.max(
       descriptors.findIndex(
         (descriptor) =>
@@ -1041,6 +910,7 @@ export function useDatePicker(props: UseDatePickerProps) {
       ),
       0,
     );
+
     const target = descriptors[index]?.offset ?? 0;
 
     if (Math.abs(continuousScrollElement.scrollTop - target) > 1) {
@@ -1052,6 +922,7 @@ export function useDatePicker(props: UseDatePickerProps) {
   React.useEffect(
     () => () => {
       if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+
       continuousMonthObserversRef.current.forEach((observer) => {
         observer.disconnect();
       });
@@ -1062,70 +933,65 @@ export function useDatePicker(props: UseDatePickerProps) {
   const moveView = React.useCallback(
     (direction: -1 | 1) => {
       if (isWheelOpen) return;
-      const next =
-        visibleWeekCount === undefined
-          ? addMonths(viewDate, direction)
-          : addDays(viewDate, direction * 7 * visibleWeekCount);
-      const clamped = clampDateToMonthRange(next, monthRange);
-      setViewDate(clamped);
-      setFocusedDate(clamped);
+      const target = getViewMoveTarget(viewDate, visibleRange, direction, monthRange);
+      setViewDate(target);
+      setFocusedDate(target);
     },
-    [isWheelOpen, monthRange, setViewDate, viewDate, visibleWeekCount],
+    [isWheelOpen, monthRange, setViewDate, viewDate, visibleRange],
   );
 
   const headerLabel =
     visibleRange === "twoMonths"
       ? `${formatMonth(viewDate)} – ${formatMonth(addMonths(viewDate, 1))}`
       : formatMonth(displayMonthDate);
+
   const previousLabel =
     visibleRange === "week"
       ? ariaLabels.previousWeek
       : visibleRange === "twoWeeks"
         ? ariaLabels.previousTwoWeeks
         : ariaLabels.previousMonth;
+
   const nextLabel =
     visibleRange === "week"
       ? ariaLabels.nextWeek
       : visibleRange === "twoWeeks"
         ? ariaLabels.nextTwoWeeks
         : ariaLabels.nextMonth;
-  const monthRangeStartDate = { ...monthRange.start, day: 1 };
-  const monthRangeEndStartDate = { ...monthRange.end, day: 1 };
-  const monthRangeEndDate = {
-    ...monthRange.end,
-    day: getDaysInMonth(monthRangeEndStartDate),
-  };
-  const canMovePrevious =
-    visibleWeekCount === undefined
-      ? compareYearMonths(viewDate, monthRange.start) > 0
-      : compareDates(viewDate, monthRangeStartDate) > 0;
-  const canMoveNext =
-    visibleWeekCount === undefined
-      ? compareYearMonths(viewDate, monthRange.end) < 0
-      : compareDates(addDays(viewDate, visibleWeekCount * 7 - 1), monthRangeEndDate) < 0;
+
+  const { previous: canMovePrevious, next: canMoveNext } = getViewMoveAvailability(
+    viewDate,
+    visibleRange,
+    monthRange,
+  );
 
   const yearOptions = React.useMemo(() => {
     const formatter = new Intl.DateTimeFormat(locale, {
       year: "numeric",
       timeZone: "UTC",
     });
+
     return Array.from({ length: yearRange.end - yearRange.start + 1 }, (_, index) => {
       const year = yearRange.start + index;
       const date = { year, month: 1, day: 1 };
+
       return {
         value: String(year),
         label: formatter.format(toCalendarDate(date).toDate("UTC")),
       };
     });
   }, [locale, yearRange.end, yearRange.start]);
+
   const monthOptions = React.useMemo(() => {
     const formatter = new Intl.DateTimeFormat(locale, {
       month: "long",
       timeZone: "UTC",
     });
+
     return Array.from({ length: 12 }, (_, index) => {
       const month = index + 1;
       const date = { year: 2024, month, day: 1 };
+
       return {
         value: String(month),
         label: formatter.format(toCalendarDate(date).toDate("UTC")),
@@ -1136,29 +1002,50 @@ export function useDatePicker(props: UseDatePickerProps) {
   const changeWheelYear = React.useCallback((yearValue: string) => {
     setWheelViewDate((current) => getDateForMonthAndDay(Number(yearValue), current.month, 1));
   }, []);
+
   const changeWheelMonth = React.useCallback((monthValue: string) => {
     setWheelViewDate((current) => getDateForMonthAndDay(current.year, Number(monthValue), 1));
   }, []);
+
   const closeWheel = React.useCallback(() => {
     if (!isWheelOpen) return;
     setIsWheelOpen(false);
-    // 연·월이 그대로면 현재 주를 유지합니다. Wheel 값은 항상 1일이라 그대로 반영하면 Week가 1일이 속한 주로 이동합니다.
-    if (compareYearMonths(wheelViewDate, displayMonthDate) === 0) return;
-    setViewDate(wheelViewDate);
+    // Keep the current view when the wheel value is unchanged: a `navigateToDate` made while open stays,
+    // and Week does not jump to the week of the 1st.
+    if (compareYearMonths(wheelViewDate, wheelOpenedMonthRef.current) === 0) return;
 
-    // 이전·다음 이동처럼 새 월의 첫날을 roving focus 대상으로 삼습니다. Week popover에서 Tab으로
-    // 달력에 들어온 뒤 닫히면 포커스된 이전 주의 셀이 사라지므로 새 셀로 DOM 포커스를 옮깁니다.
+    // The Two Weeks header shows the month of the first row's middle date. The middle date of the week
+    // containing the 4th always falls on the 1st-7th, so moving to the 4th keeps the chosen month.
+    const target =
+      visibleRange === "twoWeeks"
+        ? getDateForMonthAndDay(wheelViewDate.year, wheelViewDate.month, 4)
+        : wheelViewDate;
+
+    setViewDate(target);
+
+    // Like previous/next moves, the first visible day of the new month becomes the roving focus target.
+    // When the Week popover closes after Tab moved focus into the grid, the focused cell of the old week
+    // disappears, so DOM focus moves to the new cell.
     shouldMoveDomFocusRef.current =
       rootRef.current?.querySelector('[role="grid"]')?.contains(document.activeElement) ?? false;
-    setFocusedDate(clampDateToMonthRange(wheelViewDate, monthRange));
-  }, [displayMonthDate, isWheelOpen, monthRange, setViewDate, wheelViewDate]);
+
+    const targetWeekStart = getWeekStart(target, weekStartsOn);
+
+    const focusTarget =
+      visibleRange === "twoWeeks" && compareDates(targetWeekStart, wheelViewDate) > 0
+        ? targetWeekStart
+        : wheelViewDate;
+
+    setFocusedDate(clampDateToMonthRange(focusTarget, monthRange));
+  }, [isWheelOpen, locale, monthRange, weekStartsOn, setViewDate, visibleRange, wheelViewDate]);
+
   const toggleWheel = React.useCallback(() => {
     if (isWheelOpen) {
       closeWheel();
       return;
     }
 
-    // Week에서 displayMonthDate는 현재 주 안의 날짜라 바꾸지 않고 닫으면 같은 주에 머뭅니다.
+    wheelOpenedMonthRef.current = displayMonthDate;
     setWheelViewDate(displayMonthDate);
     setIsWheelOpen(true);
   }, [closeWheel, displayMonthDate, isWheelOpen]);
@@ -1183,7 +1070,7 @@ export function useDatePicker(props: UseDatePickerProps) {
           : [weekMonth],
     headerLabel,
     isWheelOpen,
-    /** 연·월 Wheel Picker에서 고른 월을 표시 날짜에 반영하고 닫습니다. 닫혀 있으면 아무것도 하지 않습니다. */
+    /** Applies the month picked in the year/month Wheel Picker to the view date and closes it. Does nothing when closed. */
     closeWheel,
     ariaLabels,
     actions,

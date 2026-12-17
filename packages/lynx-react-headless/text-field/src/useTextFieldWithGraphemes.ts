@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from "@lynx-js/react";
+import { useCallback, useMemo, useRef, useState } from "@lynx-js/react";
+import { cacheGraphemes, resolveGraphemes } from "@seed-design/domain/graphemes";
 import { splitGraphemes } from "unicode-segmenter/grapheme";
 
 import { NATIVE_TEXT_MAX_LENGTH_UNLIMITED } from "./useTextFieldInput.js";
@@ -15,15 +16,8 @@ export interface UseTextFieldWithGraphemesParams {
   }) => void;
 }
 
-let cachedValue = "";
-let cachedGraphemes: string[] = [];
-
-function getGraphemes(value: string): string[] {
-  if (value === cachedValue) return cachedGraphemes;
-
-  cachedValue = value;
-  cachedGraphemes = Array.from(splitGraphemes(value));
-  return cachedGraphemes;
+function splitValueGraphemes(value: string): string[] {
+  return Array.from(splitGraphemes(value));
 }
 
 /**
@@ -40,18 +34,26 @@ export function useTextFieldWithGraphemes({
   defaultValue = "",
   onValueChange,
 }: UseTextFieldWithGraphemesParams) {
+  const getGraphemesRef = useRef<((value: string) => string[]) | null>(null);
+  if (getGraphemesRef.current === null) {
+    getGraphemesRef.current = cacheGraphemes(splitValueGraphemes);
+  }
+  const getGraphemes = getGraphemesRef.current;
+
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : uncontrolledValue;
-  const graphemes = useMemo(() => getGraphemes(value), [value]);
+  const graphemes = useMemo(() => getGraphemes(value), [getGraphemes, value]);
 
   const handleValueChange = useCallback(
     (nextValue: string) => {
       "background only";
 
-      const nextGraphemes = getGraphemes(nextValue);
-      const slicedGraphemes =
-        maxGraphemeCount === undefined ? nextGraphemes : nextGraphemes.slice(0, maxGraphemeCount);
+      const {
+        graphemes: nextGraphemes,
+        slicedGraphemes,
+        slicedValue,
+      } = resolveGraphemes(nextValue, getGraphemes, maxGraphemeCount);
 
       if (!isControlled) {
         setUncontrolledValue(nextValue);
@@ -59,11 +61,11 @@ export function useTextFieldWithGraphemes({
       onValueChange?.({
         value: nextValue,
         graphemes: nextGraphemes,
-        slicedValue: slicedGraphemes.join(""),
+        slicedValue,
         slicedGraphemes,
       });
     },
-    [isControlled, maxGraphemeCount, onValueChange],
+    [getGraphemes, isControlled, maxGraphemeCount, onValueChange],
   );
 
   return {

@@ -18,6 +18,7 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { listPositioning } from "@seed-design/domain/positioning";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
@@ -40,8 +41,6 @@ type OverlayEventProps = Pick<
 
 /** 닫힘 전환이 끝났다는 신호가 없을 때 Positioner를 unmount하기까지 기다리는 시간입니다. */
 const EXIT_FALLBACK_MS = 200;
-/** 공간이 부족해도 콘텐츠에 남기는 최소 높이(px)입니다. React Menu와 같습니다. */
-const MINIMUM_HEIGHT = 200;
 const BACKDROP_STYLE: CSSProperties = {
   position: "absolute",
   top: "0px",
@@ -477,9 +476,9 @@ export const MenuContent = React.forwardRef<unknown, MenuContentProps>((props, r
         placement,
         gutter,
         overflowPadding,
-        flip: { fallbackStrategy: "bestFit" },
-        shift: { crossAxis: true },
-        size: { order: "beforeFlip", minimumHeight: MINIMUM_HEIGHT },
+        flip: listPositioning.flip,
+        shift: listPositioning.shift,
+        size: listPositioning.size,
       });
       if (!isCurrent()) return;
       if (nextPosition.availableWidth < width) {

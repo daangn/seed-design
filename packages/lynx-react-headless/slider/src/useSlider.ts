@@ -1,21 +1,16 @@
 import { getRectByRef } from "@lynx-js/lynx-ui-common";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "@lynx-js/react";
 import type { CSSProperties, IntrinsicElements, NodesRef } from "@lynx-js/types";
-import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
 import {
-  clampRatio,
-  eventPageX,
-  geometryFromRect,
+  createSliderDrag,
   getStickyLabelOffset,
   getThumbInBoundsOffset,
-  hasMinimumSteps,
-  nearestValueIndex,
-  normalizeValue,
-  normalizeValues,
-  percentageForValue,
-  thumbOffsetRatio,
-  valueForPercentage,
-} from "./utils.js";
+  normalizeSliderValues,
+  sliderPercent,
+  type SliderValueOptions,
+} from "@seed-design/domain/slider";
+import { useControllableState } from "@seed-design/lynx-react-use-controllable-state";
+import { clampRatio, eventPageX, geometryFromRect, thumbOffsetRatio } from "./utils.js";
 
 type ViewProps = IntrinsicElements["view"];
 type LayoutChangeHandler = NonNullable<ViewProps["bindlayoutchange"]>;
@@ -164,13 +159,6 @@ export interface UseSliderReturn {
   getValueIndicatorProps: (thumbIndex: number) => UseSliderValueIndicatorProps;
 }
 
-interface SliderInteraction {
-  active: boolean;
-  index: number | null;
-  changed: boolean;
-  pendingX: number | null;
-}
-
 function cachedByIndex<T>(cache: Map<number, T>, index: number, create: () => T): T {
   const cached = cache.get(index);
   if (cached) return cached;
@@ -199,36 +187,55 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     getValueIndicatorLabel = defaultGetValueIndicatorLabel,
   } = props;
 
+  const valueOptions = useMemo<SliderValueOptions>(
+    () => ({ min, max, step, allowedValues, minStepsBetweenThumbs, dir }),
+    [min, max, step, allowedValues, minStepsBetweenThumbs, dir],
+  );
+
   const initialValues = useMemo(
-    () => normalizeValues(defaultValues ?? valuesProp, min, max, step, allowedValues),
-    [defaultValues, valuesProp, min, max, step, allowedValues],
+    () => normalizeSliderValues(defaultValues ?? valuesProp, valueOptions),
+    [defaultValues, valuesProp, valueOptions],
   );
+
   const controlledValues = useMemo(
-    () =>
-      valuesProp === undefined
-        ? undefined
-        : normalizeValues(valuesProp, min, max, step, allowedValues),
-    [valuesProp, min, max, step, allowedValues],
+    () => (valuesProp === undefined ? undefined : normalizeSliderValues(valuesProp, valueOptions)),
+    [valuesProp, valueOptions],
   );
+
   const [values, setValues] = useControllableState<number[]>({
     value: controlledValues,
     defaultValue: initialValues,
     onChange: onValuesChange,
   });
+
   const valuesRef = useRef(values);
   valuesRef.current = values;
+  const latestRef = useRef({ valueOptions, setValues, onValuesCommit });
+  latestRef.current = { valueOptions, setValues, onValuesCommit };
 
-  const interaction = useRef<SliderInteraction>({
-    active: false,
-    index: null,
-    changed: false,
-    pendingX: null,
-  });
-  const pendingEndRef = useRef(false);
-  const moveFrameRef = useRef<number | null>(null);
   const [valueIndicatorEverShown, setValueIndicatorEverShown] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [activeThumbIndex, setActiveThumbIndex] = useState<number | null>(null);
+
+  const [drag] = useState(() =>
+    createSliderDrag(
+      {
+        values: () => valuesRef.current,
+        setValues: (next, index) => {
+          valuesRef.current = next;
+          setActiveThumbIndex(index);
+          latestRef.current.setValues(next);
+        },
+        commit: (next) => latestRef.current.onValuesCommit?.(next),
+      },
+      () => latestRef.current.valueOptions,
+    ),
+  );
+
+  const pressedThumbRef = useRef<number | null>(null);
+  const pendingXRef = useRef<number | null>(null);
+  const pendingEndRef = useRef(false);
+  const moveFrameRef = useRef<number | null>(null);
 
   const rootNodeRef = useRef<NodesRef | null>(null);
   const thumbNodes = useRef(new Map<number, NodesRef>());
@@ -241,15 +248,18 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   const [rootWidth, setRootWidth] = useState(0);
   const [thumbWidth, setThumbWidth] = useState(0);
   const [indicatorWidths, setIndicatorWidths] = useState<Record<number, number>>({});
+
   const updateIndicatorWidth = useCallback((index: number, width: number) => {
     setIndicatorWidths((previous) => {
       if (previous[index] === width) return previous;
       const current = previous[index];
       const pixelRatio = typeof SystemInfo === "undefined" ? undefined : SystemInfo.pixelRatio;
       const devicePixel = typeof pixelRatio === "number" && pixelRatio > 0 ? 1 / pixelRatio : 0;
-      // Android는 위치에 따라 폭을 1 기기 픽셀 다르게 측정한다. 이 축소를 따르면 보정 위치와 폭이 반복해서 바뀐다.
+
+      // Android measures the width one device pixel differently depending on position. Following that shrink makes the corrected position and width keep flipping.
       if (current !== undefined && width < current && current - width <= devicePixel + 1e-3)
         return previous;
+
       return { ...previous, [index]: width };
     });
   }, []);
@@ -266,12 +276,14 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     if (measureInFlight.current || !rootNode) return;
     measureInFlight.current = true;
     const thumbNode = thumbNodes.current.get(0);
+
     const settle = () => {
       measureInFlight.current = false;
       if (!remeasureRef.current) return;
       remeasureRef.current = false;
       measureRef.current?.();
     };
+
     Promise.all([
       getRectByRef({ current: rootNode }),
       thumbNode ? getRectByRef({ current: thumbNode }) : Promise.resolve(null),
@@ -279,68 +291,68 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
       .then(([rootRect, thumbRect]) => {
         const root = geometryFromRect(rootRect);
         const thumb = geometryFromRect(thumbRect);
+
         if (root) {
           rootLeftRef.current = root.left;
           rootWidthRef.current = root.width;
           setRootWidth(root.width);
         }
+
         if (thumb) setThumbWidth(thumb.width);
         measureInFlight.current = false;
-        const pending = interaction.current.pendingX;
+        const pending = pendingXRef.current;
+
         if (pending !== null && root) {
-          interaction.current.pendingX = null;
+          pendingXRef.current = null;
           updateFromRatioRef.current?.(clampRatio((pending - root.left) / root.width));
         }
+
         if (pendingEndRef.current) finalizeRef.current?.();
         settle();
       })
       .catch(() => {
         measureInFlight.current = false;
+
         if (pendingEndRef.current) {
-          const pending = interaction.current.pendingX;
+          const pending = pendingXRef.current;
+
           if (pending !== null && rootWidthRef.current > 0) {
-            interaction.current.pendingX = null;
+            pendingXRef.current = null;
+
             updateFromRatioRef.current?.(
               clampRatio((pending - rootLeftRef.current) / rootWidthRef.current),
             );
           }
+
           finalizeRef.current?.();
         }
+
         settle();
       });
   }, []);
+
   measureRef.current = measure;
 
   const requestMeasure = useCallback(() => {
     "background only";
+
     if (measureInFlight.current) {
       remeasureRef.current = true;
       return;
     }
+
     measure();
   }, [measure]);
 
   const updateFromRatio = useCallback(
     (ratio: number) => {
       "background only";
-      if (disabled || readOnly || !interaction.current.active) return;
-      const current = valuesRef.current;
-      const requested = valueForPercentage(ratio * 100, min, max, dir);
-      const index = interaction.current.index ?? nearestValueIndex(current, requested);
-      const nextValue = normalizeValue(requested, min, max, step, allowedValues);
-      const next = [...current];
-      next[index] = nextValue;
-      next.sort((a, b) => a - b);
-      if (!allowedValues?.length && !hasMinimumSteps(next, minStepsBetweenThumbs, step)) return;
-      if (next.every((value, valueIndex) => value === current[valueIndex])) return;
-      valuesRef.current = next;
-      interaction.current.index = next.indexOf(nextValue);
-      interaction.current.changed = true;
-      setActiveThumbIndex(interaction.current.index);
-      setValues(next);
+      if (disabled || readOnly) return;
+      drag.update(ratio);
     },
-    [allowedValues, dir, disabled, max, min, minStepsBetweenThumbs, readOnly, setValues, step],
+    [disabled, drag, readOnly],
   );
+
   updateFromRatioRef.current = updateFromRatio;
 
   const cancelPendingMove = useCallback(() => {
@@ -352,117 +364,113 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   const flushPendingMove = useCallback(() => {
     "background only";
     moveFrameRef.current = null;
-    if (!interaction.current.active || disabled || readOnly) return;
-    const pending = interaction.current.pendingX;
+    if (!drag.active() || disabled || readOnly) return;
+    const pending = pendingXRef.current;
     if (pending === null) return;
     const width = rootWidthRef.current;
+
     if (!width) {
       measure();
       return;
     }
-    interaction.current.pendingX = null;
+
+    pendingXRef.current = null;
     updateFromRatio(clampRatio((pending - rootLeftRef.current) / width));
-  }, [disabled, measure, readOnly, updateFromRatio]);
+  }, [disabled, drag, measure, readOnly, updateFromRatio]);
 
   const finalize = useCallback(() => {
     "background only";
-    if (!interaction.current.active) return;
-    interaction.current.active = false;
-    interaction.current.pendingX = null;
+    if (!drag.active()) return;
+    pendingXRef.current = null;
     pendingEndRef.current = false;
+    pressedThumbRef.current = null;
     setIsDragging(false);
     setActiveThumbIndex(null);
-    if (interaction.current.changed && !disabled && !readOnly)
-      onValuesCommit?.([...valuesRef.current]);
-    interaction.current.index = null;
-    interaction.current.changed = false;
-  }, [disabled, onValuesCommit, readOnly]);
+    drag.end(disabled || readOnly);
+  }, [disabled, drag, readOnly]);
+
   finalizeRef.current = finalize;
 
   const begin = useCallback<TouchHandler>(
     (event) => {
       "background only";
+
       if (disabled || readOnly) {
-        interaction.current.index = null;
+        pressedThumbRef.current = null;
         return;
       }
+
       const x = eventPageX(event);
       if (!Number.isFinite(x)) return;
       pendingEndRef.current = false;
-      interaction.current.active = true;
-      interaction.current.changed = false;
-      interaction.current.pendingX = x;
-      const current = valuesRef.current;
-      if (interaction.current.index === null && rootWidthRef.current > 0) {
-        const ratio = clampRatio((x - rootLeftRef.current) / rootWidthRef.current);
-        interaction.current.index = nearestValueIndex(
-          current,
-          valueForPercentage(ratio * 100, min, max, dir),
-        );
-      }
-      setActiveThumbIndex(interaction.current.index);
+      pendingXRef.current = x;
+
+      const ratio =
+        rootWidthRef.current > 0
+          ? clampRatio((x - rootLeftRef.current) / rootWidthRef.current)
+          : null;
+
+      setActiveThumbIndex(drag.begin(ratio, pressedThumbRef.current));
       setIsDragging(true);
       setValueIndicatorEverShown(true);
       measure();
-      if (rootWidthRef.current > 0) {
-        updateFromRatio(clampRatio((x - rootLeftRef.current) / rootWidthRef.current));
-      }
+
+      if (ratio !== null) updateFromRatio(ratio);
     },
-    [dir, disabled, max, measure, min, readOnly, updateFromRatio],
+    [disabled, drag, measure, readOnly, updateFromRatio],
   );
 
   const move = useCallback<TouchHandler>(
     (event) => {
       "background only";
-      if (!interaction.current.active || disabled || readOnly) return;
+      if (!drag.active() || disabled || readOnly) return;
       const x = eventPageX(event);
       if (!Number.isFinite(x)) return;
-      interaction.current.pendingX = x;
+      pendingXRef.current = x;
       if (moveFrameRef.current !== null) return;
       moveFrameRef.current = requestAnimationFrame(flushPendingMove);
     },
-    [disabled, flushPendingMove, readOnly],
+    [disabled, drag, flushPendingMove, readOnly],
   );
 
   const finish = useCallback<TouchHandler>(
     (event) => {
       "background only";
-      if (!interaction.current.active) return;
+      if (!drag.active()) return;
       cancelPendingMove();
       const x = eventPageX(event);
-      if (Number.isFinite(x)) interaction.current.pendingX = x;
-      if (
-        interaction.current.pendingX !== null &&
-        (measureInFlight.current || rootWidthRef.current <= 0)
-      ) {
+      if (Number.isFinite(x)) pendingXRef.current = x;
+
+      if (pendingXRef.current !== null && (measureInFlight.current || rootWidthRef.current <= 0)) {
         pendingEndRef.current = true;
         setIsDragging(false);
         setActiveThumbIndex(null);
         measure();
         return;
       }
-      if (interaction.current.pendingX !== null) {
-        const pending = interaction.current.pendingX;
-        interaction.current.pendingX = null;
+
+      if (pendingXRef.current !== null) {
+        const pending = pendingXRef.current;
+        pendingXRef.current = null;
         updateFromRatio(clampRatio((pending - rootLeftRef.current) / rootWidthRef.current));
       }
+
       finalizeRef.current?.();
     },
-    [cancelPendingMove, measure, updateFromRatio],
+    [cancelPendingMove, drag, measure, updateFromRatio],
   );
 
   const cancel = useCallback<TouchHandler>(() => {
     "background only";
-    if (!interaction.current.active) return;
+    if (!drag.active()) return;
     cancelPendingMove();
-    interaction.current.active = false;
-    interaction.current.pendingX = null;
+    pendingXRef.current = null;
     pendingEndRef.current = false;
+    pressedThumbRef.current = null;
     setIsDragging(false);
     setActiveThumbIndex(null);
-    interaction.current.index = null;
-    interaction.current.changed = false;
-  }, [cancelPendingMove]);
+    drag.end(true);
+  }, [cancelPendingMove, drag]);
 
   const handleRootLayoutChange = useCallback<LayoutChangeHandler>(
     (event) => {
@@ -499,6 +507,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number) =>
       cachedByIndex(thumbRefCallbacks.current, thumbIndex, () => (node: NodesRef | null) => {
         "background only";
+
         if (node) thumbNodes.current.set(thumbIndex, node);
         else thumbNodes.current.delete(thumbIndex);
       }),
@@ -509,6 +518,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number) =>
       cachedByIndex(indicatorRefCallbacks.current, thumbIndex, () => (node: NodesRef | null) => {
         "background only";
+
         if (node) indicatorNodes.current.set(thumbIndex, node);
         else indicatorNodes.current.delete(thumbIndex);
       }),
@@ -528,11 +538,12 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   );
 
   const rangeProps = useMemo(() => {
-    const percentages = values.map((value) => percentageForValue(value, min, max));
+    const percentages = values.map((value) => sliderPercent(value, min, max));
     const end = values.length > 1 ? Math.max(...percentages) : (percentages[0] ?? 0);
     const start = values.length > 1 ? Math.min(...percentages) : 0;
     const left = dir === "ltr" ? start : 100 - end;
     const width = Math.max(0, end - start);
+
     return {
       style: {
         "--slider-range-left": `${left}%`,
@@ -543,7 +554,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
 
   const physicalPercentFor = useCallback(
     (value: number) => {
-      const percent = percentageForValue(value, min, max);
+      const percent = sliderPercent(value, min, max);
       return dir === "ltr" ? percent : 100 - percent;
     },
     [dir, max, min],
@@ -553,6 +564,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number): UseSliderThumbProps => {
       const value = values[thumbIndex] ?? min;
       const physicalPercent = physicalPercentFor(value);
+
       return {
         "accessibility-element": true,
         "accessibility-label": getAccessibilityLabel?.(thumbIndex),
@@ -567,7 +579,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         } as CSSProperties,
         bindtouchstart: () => {
           "background only";
-          interaction.current.index = thumbIndex;
+          pressedThumbRef.current = thumbIndex;
         },
       };
     },
@@ -585,6 +597,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
   const getTickProps = useCallback(
     (value: number): UseSliderDecorationProps => {
       const physicalPercent = physicalPercentFor(value);
+
       return {
         style: {
           "--slider-tick-left": `${physicalPercent}%`,
@@ -598,8 +611,9 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
 
   const getMarkerProps = useCallback(
     (value: number): UseSliderDecorationProps => {
-      const percent = percentageForValue(value, min, max);
+      const percent = sliderPercent(value, min, max);
       const physicalPercent = physicalPercentFor(value);
+
       return {
         style: {
           "--slider-marker-left": `${physicalPercent}%`,
@@ -616,6 +630,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
     (thumbIndex: number): UseSliderValueIndicatorProps => {
       const value = values[thumbIndex] ?? min;
       const physicalPercent = physicalPercentFor(value);
+
       const indicatorOffset = getStickyLabelOffset(
         indicatorWidths[thumbIndex] ?? 0,
         physicalPercent,
@@ -623,6 +638,7 @@ export function useSlider(props: UseSliderProps): UseSliderReturn {
         rootWidth,
         1,
       );
+
       return {
         isShown: !disabled && !readOnly && isDragging && activeThumbIndex === thumbIndex,
         rootProps: {
