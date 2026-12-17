@@ -877,6 +877,21 @@ describe("useSlider", () => {
       expect(thumb).toHaveAttribute("aria-valuenow", "51");
     });
 
+    it("keeps keyboard steps anchored to a more precise minimum", async () => {
+      const { user, getByTestId } = setUp(
+        <Slider min={0.05} max={0.95} step={0.1} defaultValues={[0.05]} dir="ltr" />,
+      );
+
+      const thumb = getByTestId("slider-thumb-0");
+      act(() => thumb.focus());
+
+      await user.keyboard("{ArrowRight}");
+      expect(thumb.getAttribute("aria-valuenow")).toBe("0.15");
+
+      await user.keyboard("{ArrowLeft}");
+      expect(thumb.getAttribute("aria-valuenow")).toBe("0.05");
+    });
+
     it("decrements value on ArrowLeft in LTR mode", async () => {
       const { user, getByTestId } = setUp(
         <Slider min={0} max={100} step={1} defaultValues={[50]} dir="ltr" />,
