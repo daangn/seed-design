@@ -2,7 +2,8 @@ import type { ForwardRefExoticComponent, RefAttributes } from "@lynx-js/react";
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: internalized and adapted to the SEED workspace.
+// Modified by SEED Design: internalized and adapted to the SEED workspace, and warn about deprecated
+// drag props.
 import {
   forwardRef,
   useCallback,
@@ -21,7 +22,7 @@ import { useMotionValueRef } from "@lynx-js/motion/mini";
 import { SheetContext, SheetControlsContext, SheetLayerStateContext } from "../context";
 import type { SheetLayerSize, SheetMethods } from "../context";
 import type { SheetRootProps, SheetRootRef } from "../types";
-import { resolveSheetSide } from "../utils";
+import { resolveSheetSide, warnDeprecatedSheetProps } from "../utils";
 
 export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes<SheetRootRef>> =
   forwardRef<SheetRootRef, SheetRootProps>((props, ref) => {
@@ -42,16 +43,15 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
       enableRTL = false,
       screenHeight,
       screenWidth,
-      rubberBand,
       dragDisabled,
-      dismissThreshold,
+      closeThreshold,
       handleOnly,
       enableDragToClose,
-      flingEnabled,
+      snapToSequentialPoint,
       resolveRelease,
       onPositionChange,
-      claimedGestureAngles,
     } = props;
+    warnDeprecatedSheetProps(props);
     const sheetProgress = useMotionValueRef<number>(0);
     const presenceStateMTRef = useMainThreadRef<PresenceState>(PresenceState.Left);
     const resolvedSide = resolveSheetSide(side, enableRTL);
@@ -160,16 +160,14 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
         screenWidth: resolvedScreenWidth,
         layerSize,
         setLayerSize,
-        rubberBand,
         dragDisabled,
-        dismissThreshold,
+        closeThreshold,
         handleOnly,
         enableDragToClose,
-        flingEnabled,
+        snapToSequentialPoint,
         resolveRelease,
         onPositionChange,
         presenceStateMTRef,
-        claimedGestureAngles,
       }),
       [
         actualShow,
@@ -193,16 +191,14 @@ export const SheetRoot: ForwardRefExoticComponent<SheetRootProps & RefAttributes
         resolvedScreenWidth,
         layerSize,
         setLayerSize,
-        rubberBand,
         dragDisabled,
-        dismissThreshold,
+        closeThreshold,
         handleOnly,
         enableDragToClose,
-        flingEnabled,
+        snapToSequentialPoint,
         resolveRelease,
         onPositionChange,
         presenceStateMTRef,
-        claimedGestureAngles,
       ],
     );
 

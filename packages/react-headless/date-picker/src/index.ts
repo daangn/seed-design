@@ -1,3 +1,22 @@
+import {
+  compareDates as domainCompareDates,
+  dateKey as domainDateKey,
+  isSameDate as domainIsSameDate,
+} from "@seed-design/domain/calendar";
+import type { DatePickerDate } from "./types";
+
+export function compareDates(a: DatePickerDate, b: DatePickerDate): number {
+  return domainCompareDates(a, b);
+}
+
+export function dateKey(date: DatePickerDate): string {
+  return domainDateKey(date);
+}
+
+export function isSameDate(a: DatePickerDate | undefined, b: DatePickerDate | undefined): boolean {
+  return domainIsSameDate(a, b);
+}
+
 export {
   dateOnOrAfter,
   dateOnOrBefore,
@@ -6,7 +25,9 @@ export {
   rangeDayCountAtLeast,
   rangeDayCountAtMost,
 } from "./constraints";
-export { compareDates, dateKey, DEFAULT_DATE_CELL_HEIGHT, isSameDate } from "./date";
+
+export { DEFAULT_DATE_CELL_HEIGHT } from "./date";
+
 export {
   type DatePickerActions,
   type DatePickerAriaLabels,
@@ -24,8 +45,9 @@ export {
   type DatePickerSingleProps,
   type DatePickerValue,
   type DatePickerVisibleRange,
-  type DatePickerYearMonth,
   type DatePickerWeek,
+  type DatePickerYearMonth,
   type UseDatePickerProps,
 } from "./types";
+
 export { useDatePicker, type UseDatePickerReturn } from "./useDatePicker";

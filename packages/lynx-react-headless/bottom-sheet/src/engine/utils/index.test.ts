@@ -13,11 +13,9 @@ beforeEach(async () => {
 });
 
 import {
-  getDefaultRubberBand,
   getMainAxisLayoutSize,
   getMainAxisSize,
   getMaxSnapSize,
-  getNextMainAxisOffset,
   getSheetTransform,
   resolveSheetSide,
   toPxJS,
@@ -75,20 +73,6 @@ describe("sheet side utils", () => {
     expect(getMaxSnapSize([400, 800])).toBe(800);
     expect(getMaxSnapSize([400, -1, 800], 520)).toBe(800);
     expect(getMaxSnapSize([400, -1, 800], 920)).toBe(920);
-  });
-
-  it("enables rubber band by default only for vertical sheets", () => {
-    expect(getDefaultRubberBand("top")).toBe(true);
-    expect(getDefaultRubberBand("bottom")).toBe(true);
-    expect(getDefaultRubberBand("left")).toBe(false);
-    expect(getDefaultRubberBand("right")).toBe(false);
-  });
-
-  it("applies drag deltas with the correct sign", async () => {
-    expect(await runOnMainThread(getNextMainAxisOffset)("top", 120, 30)).toBe(150);
-    expect(await runOnMainThread(getNextMainAxisOffset)("left", 120, 30)).toBe(150);
-    expect(await runOnMainThread(getNextMainAxisOffset)("right", 120, 30)).toBe(90);
-    expect(await runOnMainThread(getNextMainAxisOffset)("bottom", 120, 30)).toBe(90);
   });
 
   it("computes the expected transforms for each resolved side", async () => {

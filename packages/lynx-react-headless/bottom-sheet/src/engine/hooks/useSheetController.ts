@@ -1,8 +1,8 @@
 // Copyright 2026 The Lynx Authors. All rights reserved.
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
-// Modified by SEED Design: own progress transitions, cancel superseded operations and report snap
-// targets when they start.
+// Modified by SEED Design: own progress transitions, cancel superseded operations, report snap
+// targets when they start, and record when the sheet opens for the drag session.
 
 import { runOnBackground, useMainThreadRef } from "@lynx-js/react";
 import type { MainThreadRef } from "@lynx-js/react";
@@ -87,6 +87,10 @@ export function useSheetController(
   const snapIndexMTRef = useMainThreadRef(initialSnap);
   // 마지막으로 알린 snap 목표다. 열림 진입마다 -1로 비워 같은 index여도 다시 알린다.
   const activeSnapIndexMTRef = useMainThreadRef(-1);
+  // The drag session's `openedAt`: main thread `Date.now()` when the sheet starts opening, or when a
+  // sheet with two or more snap points snaps to its highest one. It must share the clock of the drag
+  // input times.
+  const openedAtMTRef = useMainThreadRef<number | null>(null);
 
   function completeSnapTransition(index: number, value: number) {
     "main thread";
@@ -124,6 +128,7 @@ export function useSheetController(
       return;
     }
 
+    const opening = opts?.isEntry === true || presenceStateMTRef.current === PresenceState.Left;
     if (presenceStateMTRef.current === PresenceState.Left) {
       activeSnapIndexMTRef.current = -1;
       enter();
@@ -134,6 +139,9 @@ export function useSheetController(
     const defaultConfig = opts?.isEntry ? enterAnimation : undefined;
 
     const clampedIndex = Math.max(0, Math.min(index, values.length - 1));
+    if (opening || (values.length > 1 && values[clampedIndex] === Math.max(...values))) {
+      openedAtMTRef.current = Date.now();
+    }
     // 같은 목표로 다시 snap하면(같은 지점으로 놓은 drag, fit 재측정) 알리지 않는다.
     if (activeSnapIndexMTRef.current !== clampedIndex) {
       activeSnapIndexMTRef.current = clampedIndex;
@@ -291,6 +299,7 @@ export function useSheetController(
   return {
     presenceStateMTRef,
     snapIndexMTRef,
+    openedAtMTRef,
     showMT,
     closeMT,
     snapToMT,

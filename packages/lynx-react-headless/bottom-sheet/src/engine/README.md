@@ -24,6 +24,10 @@ SEED 수정:
 - 측정 대기 중 `animate: false`를 보존하고, 닫기·드래그·새 전환이 이전 대기 및 완료 콜백을
   무효화하도록 한다.
 - 콘텐츠와 핸들의 `touchcancel`도 드래그 종료로 처리해, 진입 중 취소되더라도 스냅·닫기 전환을 마친다.
+- 드래그 방향 판정, 허용 판정, 위치, 놓을 때의 snap·닫기 판정은 웹 Drawer와 같은 규칙을 쓰는
+  `@seed-design/domain/sheet-drag`의 sheet drag session(`stepSheetDrag`)이 계산한다. upstream의 `hooks/useDrag.ts`,
+  rubber band, fling, 각도 판정은 두지 않는다. `hooks/useSnapTouches.ts`가 터치 이벤트와 main thread 시각을
+  session 입력으로 바꾸고 effect를 motion value와 콜백에 반영한다. 가로 시트도 열린 크기 너머를 그린다.
 
 upstream을 갱신할 때는 공개 타입, 위 수정, 실제 main-thread 동작을 따로 비교한다.
 엔진 회귀 테스트는 `hooks/useSnap.test.tsx`, SEED API 계약은 `../BottomSheet.test.tsx`에 둔다.

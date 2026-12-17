@@ -1,14 +1,21 @@
-import { compareDates, eachDateInclusive, inclusiveDayCount } from "./date";
+import {
+  dateOnOrAfter as domainDateOnOrAfter,
+  dateOnOrBefore as domainDateOnOrBefore,
+  excludeDates as domainExcludeDates,
+  maxSelectionCount as domainMaxSelectionCount,
+  rangeDayCountAtLeast as domainRangeDayCountAtLeast,
+  rangeDayCountAtMost as domainRangeDayCountAtMost,
+} from "@seed-design/domain/calendar";
 import type { DatePickerConstraint, DatePickerDate } from "./types";
 
 /** 양끝 날짜를 포함하여 `minDate` 이후 날짜만 선택할 수 있게 합니다. */
 export function dateOnOrAfter(minDate: DatePickerDate): DatePickerConstraint {
-  return (candidate) => compareDates(candidate, minDate) >= 0;
+  return domainDateOnOrAfter(minDate);
 }
 
 /** 양끝 날짜를 포함하여 `maxDate` 이전 날짜만 선택할 수 있게 합니다. */
 export function dateOnOrBefore(maxDate: DatePickerDate): DatePickerConstraint {
-  return (candidate) => compareDates(candidate, maxDate) <= 0;
+  return domainDateOnOrBefore(maxDate);
 }
 
 /**
@@ -19,71 +26,22 @@ export function dateOnOrBefore(maxDate: DatePickerDate): DatePickerConstraint {
  */
 export function excludeDates(
   predicate: (date: DatePickerDate) => boolean,
-  options: { scope?: "selection" | "range" } = {},
+  options?: { scope?: "selection" | "range" },
 ): DatePickerConstraint {
-  const { scope = "range" } = options;
-
-  return (candidate, context) => {
-    if (predicate(candidate)) return false;
-    if (
-      scope !== "range" ||
-      context.selectionMode !== "range" ||
-      context.rangeStart === undefined ||
-      compareDates(candidate, context.rangeStart) < 0
-    ) {
-      return true;
-    }
-
-    return !eachDateInclusive(context.rangeStart, candidate).some(predicate);
-  };
+  return domainExcludeDates(predicate, options);
 }
 
 /** 시작일과 종료일을 포함한 Range의 최소 날짜 수를 제한합니다. */
 export function rangeDayCountAtLeast(count: number): DatePickerConstraint {
-  if (!Number.isInteger(count) || count < 1) {
-    throw new RangeError("DatePicker: rangeDayCountAtLeast의 count는 1 이상의 정수여야 합니다.");
-  }
-
-  return (candidate, context) => {
-    if (
-      context.selectionMode !== "range" ||
-      context.rangeStart === undefined ||
-      compareDates(candidate, context.rangeStart) < 0
-    ) {
-      return true;
-    }
-    return inclusiveDayCount(context.rangeStart, candidate) >= count;
-  };
+  return domainRangeDayCountAtLeast(count);
 }
 
 /** 시작일과 종료일을 포함한 Range의 최대 날짜 수를 제한합니다. */
 export function rangeDayCountAtMost(count: number): DatePickerConstraint {
-  if (!Number.isInteger(count) || count < 1) {
-    throw new RangeError("DatePicker: rangeDayCountAtMost의 count는 1 이상의 정수여야 합니다.");
-  }
-
-  return (candidate, context) => {
-    if (
-      context.selectionMode !== "range" ||
-      context.rangeStart === undefined ||
-      compareDates(candidate, context.rangeStart) < 0
-    ) {
-      return true;
-    }
-    return inclusiveDayCount(context.rangeStart, candidate) <= count;
-  };
+  return domainRangeDayCountAtMost(count);
 }
 
 /** Multiple에서 선택할 수 있는 최대 날짜 수를 제한합니다. 기존 날짜의 선택 해제는 허용합니다. */
 export function maxSelectionCount(count: number): DatePickerConstraint {
-  if (!Number.isInteger(count) || count < 1) {
-    throw new RangeError("DatePicker: maxSelectionCount의 count는 1 이상의 정수여야 합니다.");
-  }
-
-  return (_candidate, context) => {
-    if (context.selectionMode !== "multiple") return true;
-    if (context.action === "deselect") return true;
-    const value = (context.value ?? []) as readonly DatePickerDate[];
-    return value.length < count;
-  };
+  return domainMaxSelectionCount(count);
 }

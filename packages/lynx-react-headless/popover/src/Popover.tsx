@@ -13,6 +13,7 @@ import {
   SafeAreaProbe,
   type SafeAreaProbeProps,
 } from "@seed-design/lynx-react-floating";
+import { normalizePositioning } from "@seed-design/domain/positioning";
 import { SafeAreaContext } from "@seed-design/lynx-react-use-safe-area";
 import { usePressTap } from "@seed-design/lynx-react-use-press-tap";
 
@@ -424,6 +425,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     overflowPadding,
     arrowPadding,
     flip,
+    slide,
     setPosition,
     resetPosition,
     finishClose: finishPopoverClose,
@@ -521,6 +523,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         legacyBoundary?.boundary ?? getSafeAreaBoundary(root, layer ?? root, safeAreaInsets);
       const width = widthConstraint ?? intrinsicWidthRef.current ?? intrinsicSize.width;
       const arrow = arrowRef.current;
+      const rules = normalizePositioning({ flip, slide });
       const nextPosition = await computePosition({
         reference,
         boundary,
@@ -529,11 +532,8 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
         placement,
         gutter,
         overflowPadding,
-        flip: flip === false ? false : flip === true ? { fallbackStrategy: "bestFit" } : flip,
-        shift: {
-          crossAxis: placement.startsWith("top") || placement.startsWith("bottom"),
-          limit: true,
-        },
+        flip: rules.flip,
+        shift: rules.shift,
         arrow: arrow ? { ...arrow, padding: arrowPadding } : undefined,
       });
       if (!isCurrent()) return true;
@@ -559,6 +559,7 @@ export const PopoverContent = React.forwardRef<unknown, PopoverContentProps>((pr
     arrowPadding,
     arrowRef,
     flip,
+    slide,
     gutter,
     intrinsicSize,
     isOpenRef,

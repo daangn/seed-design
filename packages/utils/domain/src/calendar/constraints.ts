@@ -1,21 +1,27 @@
-import { compareDates, eachDateInclusive, inclusiveDayCount } from "./date";
+import { compareDates, eachDateInclusive, inclusiveDayCount } from "./calendarDate";
 import type { DatePickerConstraint, DatePickerDate } from "./types";
 
-/** 양끝 날짜를 포함하여 `minDate` 이후 날짜만 선택할 수 있게 합니다. */
+/**
+ * Allows selecting dates on or after `minDate` (inclusive).
+ * @internal
+ */
 export function dateOnOrAfter(minDate: DatePickerDate): DatePickerConstraint {
   return (candidate) => compareDates(candidate, minDate) >= 0;
 }
 
-/** 양끝 날짜를 포함하여 `maxDate` 이전 날짜만 선택할 수 있게 합니다. */
+/**
+ * Allows selecting dates on or before `maxDate` (inclusive).
+ * @internal
+ */
 export function dateOnOrBefore(maxDate: DatePickerDate): DatePickerConstraint {
   return (candidate) => compareDates(candidate, maxDate) <= 0;
 }
 
 /**
- * predicate가 `true`인 날짜를 제외합니다.
- *
- * Range의 기본 scope인 `"range"`는 시작일부터 후보 종료일까지 전체 구간을 검사합니다.
- * `"selection"`은 사용자가 직접 선택한 시작일과 종료일만 검사합니다.
+ * Excludes dates where `predicate` returns `true`.
+ * In range mode, the default scope `"range"` checks every date from start through candidate end;
+ * `"selection"` checks only the selected start and end dates.
+ * @internal
  */
 export function excludeDates(
   predicate: (date: DatePickerDate) => boolean,
@@ -25,6 +31,7 @@ export function excludeDates(
 
   return (candidate, context) => {
     if (predicate(candidate)) return false;
+
     if (
       scope !== "range" ||
       context.selectionMode !== "range" ||
@@ -38,7 +45,10 @@ export function excludeDates(
   };
 }
 
-/** 시작일과 종료일을 포함한 Range의 최소 날짜 수를 제한합니다. */
+/**
+ * Requires a range selection to include at least `count` days (inclusive).
+ * @internal
+ */
 export function rangeDayCountAtLeast(count: number): DatePickerConstraint {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError("DatePicker: rangeDayCountAtLeast의 count는 1 이상의 정수여야 합니다.");
@@ -52,11 +62,15 @@ export function rangeDayCountAtLeast(count: number): DatePickerConstraint {
     ) {
       return true;
     }
+
     return inclusiveDayCount(context.rangeStart, candidate) >= count;
   };
 }
 
-/** 시작일과 종료일을 포함한 Range의 최대 날짜 수를 제한합니다. */
+/**
+ * Limits a range selection to at most `count` days (inclusive).
+ * @internal
+ */
 export function rangeDayCountAtMost(count: number): DatePickerConstraint {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError("DatePicker: rangeDayCountAtMost의 count는 1 이상의 정수여야 합니다.");
@@ -70,11 +84,15 @@ export function rangeDayCountAtMost(count: number): DatePickerConstraint {
     ) {
       return true;
     }
+
     return inclusiveDayCount(context.rangeStart, candidate) <= count;
   };
 }
 
-/** Multiple에서 선택할 수 있는 최대 날짜 수를 제한합니다. 기존 날짜의 선택 해제는 허용합니다. */
+/**
+ * Limits the maximum number of selected dates in multiple mode while still allowing deselection.
+ * @internal
+ */
 export function maxSelectionCount(count: number): DatePickerConstraint {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError("DatePicker: maxSelectionCount의 count는 1 이상의 정수여야 합니다.");

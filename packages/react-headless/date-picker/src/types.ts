@@ -97,7 +97,7 @@ export interface DatePickerActions {
   focusDate: (date: DatePickerDate) => void;
 }
 
-interface DatePickerCommonProps {
+export interface DatePickerCommonProps {
   /**
    * 날짜 선택 방식입니다.
    *
@@ -123,12 +123,17 @@ interface DatePickerCommonProps {
   /** 오늘로 표시할 날짜입니다. SSR이나 테스트에서 현재 날짜를 고정할 때 사용할 수 있습니다. */
   today?: DatePickerDate;
   /**
-   * 월·요일·날짜·숫자 표기와 기본 주 시작일을 결정합니다.
+   * 월·요일·날짜·숫자 표기를 결정합니다. 주 시작 요일은 `weekStartsOn`으로 정합니다.
    *
    * @default "ko-KR"
    */
   locale?: string | string[];
-  /** 주 시작 요일을 재정의합니다. 0은 일요일, 6은 토요일입니다. */
+  /**
+   * 주 시작 요일입니다. 0은 일요일, 6은 토요일입니다.
+   * 생략하면 locale과 관계없이 일요일로 시작합니다. 다른 요일이 필요하면 `weekStartsOn`을 넘깁니다.
+   *
+   * @default 0
+   */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /**
    * 이동하고 선택할 수 있는 연도 범위입니다. 양끝 연도를 포함합니다.
@@ -155,7 +160,7 @@ interface DatePickerCommonProps {
   ariaLabels?: Partial<DatePickerAriaLabels>;
 }
 
-interface DatePickerSelectionValueProps<Value, ChangeValue = Value> {
+export interface DatePickerSelectionValueProps<Value, ChangeValue = Value> {
   /** 제어할 선택 값입니다. 값의 형태는 `selectionMode`에 따라 결정됩니다. */
   value?: Value;
   /** 제어하지 않는 방식으로 사용할 때의 초기 선택 값입니다. */
@@ -174,16 +179,16 @@ export interface DatePickerSingleProps
   rangeStartReadOnly?: never;
 }
 
-interface DatePickerRangeBaseProps extends DatePickerCommonProps {
+export interface DatePickerRangeBaseProps extends DatePickerCommonProps {
   selectionMode: "range";
 }
 
-type DatePickerMutableRangeProps = DatePickerRangeBaseProps &
+export type DatePickerMutableRangeProps = DatePickerRangeBaseProps &
   DatePickerSelectionValueProps<DatePickerRangeValue> & {
     rangeStartReadOnly?: false;
   };
 
-type DatePickerReadOnlyRangeProps = DatePickerRangeBaseProps & {
+export type DatePickerReadOnlyRangeProps = DatePickerRangeBaseProps & {
   /** 현재 Range의 시작일을 유지하고 종료일만 변경할 수 있게 합니다. */
   rangeStartReadOnly: true;
   onValueChange?: (value: DatePickerRangeValue) => void;

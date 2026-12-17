@@ -17,7 +17,11 @@ import {
   type UseTextFieldReturn,
 } from "@seed-design/lynx-react-text-field";
 import type { ValueStore } from "@seed-design/lynx-react-use-controllable-state";
-import { digitsOnly, normalizeBirthDate } from "./normalize.js";
+import {
+  digitsOnly,
+  normalizeBirthDate,
+  shouldClampMaskedCaret,
+} from "@seed-design/domain/segmented-input";
 import { useSegmentedTextInputSegmentDependencies } from "./useSegmentedTextInputContext.js";
 
 const noop = () => {};
@@ -311,7 +315,16 @@ export function useSegmentedTextInputSegmentInput<P extends UseSegmentedTextInpu
       const nativeLength = nativeLengthRef.current;
       // 가린 값은 보이지 않으므로 가운데를 고칠 수 없게 caret을 끝에 둔다.
       // 입력보다 먼저 온 선택 변경(입력 직후 caret)은 끝보다 뒤에 있으므로 건드리지 않는다.
-      if (latest.current.masked && (start !== end || start < nativeLength)) {
+      if (
+        latest.current.masked &&
+        shouldClampMaskedCaret({
+          start,
+          end,
+          length: nativeLength,
+          allowSelectAll: false,
+          allowPastEnd: true,
+        })
+      ) {
         selectionRef.current = { start: nativeLength, end: nativeLength };
         try {
           nativeRef.current
