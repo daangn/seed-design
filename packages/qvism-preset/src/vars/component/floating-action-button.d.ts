@@ -11,9 +11,7 @@ export declare const vars: {
         "layoutTimingFunction": "var(--seed-timing-function-easing)"
       },
       "icon": {
-        "color": "var(--seed-color-fg-on-brand-solid)",
-        "sizeDuration": "var(--seed-duration-d4)",
-        "sizeTimingFunction": "var(--seed-timing-function-easing)"
+        "color": "var(--seed-color-fg-on-brand-solid)"
       }
     },
     "pressed": {
@@ -34,7 +32,7 @@ export declare const vars: {
         "minHeight": "48px"
       },
       "icon": {
-        "size": "var(--seed-dimension-x4)"
+        "size": "var(--seed-dimension-x5)"
       },
       "label": {
         "color": "var(--seed-color-fg-on-brand-solid)",
@@ -50,10 +48,10 @@ export declare const vars: {
   "extendedFalse": {
     "enabled": {
       "root": {
-        "size": "56px"
+        "size": "48px"
       },
       "icon": {
-        "size": "var(--seed-dimension-x6)"
+        "size": "var(--seed-dimension-x5)"
       }
     }
   }

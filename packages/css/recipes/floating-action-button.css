@@ -35,7 +35,7 @@
     scale: var(--seed-feedback-scale);
 }
 .seed-floating-action-button__root {
-    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), max-width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing), padding var(--seed-duration-d4) var(--seed-timing-function-easing), scale var(--seed-duration-pressed-scale) var(--seed-timing-function-pressed-scale), outline-color var(--seed-duration-d3) var(--seed-timing-function-easing);
+    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), max-width var(--seed-duration-d4) var(--seed-timing-function-easing), padding var(--seed-duration-d4) var(--seed-timing-function-easing), scale var(--seed-duration-pressed-scale) var(--seed-timing-function-pressed-scale), outline-color var(--seed-duration-d3) var(--seed-timing-function-easing);
 }
 @media (hover: hover) and (pointer: fine) {
     .seed-floating-action-button__root:is(:hover, [data-hover]) {
@@ -53,7 +53,7 @@
     justify-content: center;
     flex-shrink: 0;
     color: var(--seed-color-fg-on-brand-solid);
-    transition: margin-right var(--seed-duration-d4) var(--seed-timing-function-easing), width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing);
+    transition: margin-right var(--seed-duration-d4) var(--seed-timing-function-easing);
 }
 .seed-floating-action-button__label {
     word-break: keep-all;
@@ -67,24 +67,24 @@
     max-width: 999px;
 }
 .seed-floating-action-button__icon--extended_true {
-    width: var(--seed-dimension-x4);
-    height: var(--seed-dimension-x4);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
     margin-right: var(--seed-dimension-x1);
     transition: none;
 }
 .seed-floating-action-button__root--extended_false {
     padding: 0;
-    min-width: 56px;
-    max-width: 56px;
-    height: 56px;
+    min-width: 48px;
+    max-width: 48px;
+    height: 48px;
 }
 .seed-floating-action-button__icon--extended_false {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: var(--seed-dimension-x6);
-    height: var(--seed-dimension-x6);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
 }
 .seed-floating-action-button__label--extended_false {
     opacity: 0;

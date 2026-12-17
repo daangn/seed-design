@@ -61,12 +61,6 @@ declare const artifact: {
             "color": {
               "type": "color";
             };
-            "sizeDuration": {
-              "type": "duration";
-            };
-            "sizeTimingFunction": {
-              "type": "cubicBezier";
-            };
             "size": {
               "type": "dimension";
             };
@@ -147,14 +141,6 @@ declare const artifact: {
                   "type": "color";
                   "value": "$color.fg.on-brand-solid";
                 };
-                "sizeDuration": {
-                  "type": "duration";
-                  "value": "$duration.d4";
-                };
-                "sizeTimingFunction": {
-                  "type": "cubicBezier";
-                  "value": "$timing-function.easing";
-                };
               };
             };
           },
@@ -211,7 +197,7 @@ declare const artifact: {
               "icon": {
                 "size": {
                   "type": "dimension";
-                  "value": "$dimension.x4";
+                  "value": "$dimension.x5";
                 };
               };
               "label": {
@@ -250,7 +236,7 @@ declare const artifact: {
                 "size": {
                   "type": "dimension";
                   "value": {
-                    "value": 56;
+                    "value": 48;
                     "unit": "px";
                   };
                 };
@@ -258,7 +244,7 @@ declare const artifact: {
               "icon": {
                 "size": {
                   "type": "dimension";
-                  "value": "$dimension.x6";
+                  "value": "$dimension.x5";
                 };
               };
             };
