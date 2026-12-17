@@ -509,7 +509,7 @@
     },
     "packages/lynx-css": {
       "name": "@seed-design/lynx-css",
-      "version": "1.7.1",
+      "version": "1.8.0",
       "devDependencies": {
         "@seed-design/lynx-qvism-preset": "0.0.0",
         "@seed-design/qvism-cli": "0.0.0",
@@ -561,7 +561,7 @@
     },
     "packages/lynx-react": {
       "name": "@seed-design/lynx-react",
-      "version": "1.7.1",
+      "version": "1.8.0",
       "dependencies": {
         "@lynx-js/lynx-ui-common": "^3.130.0",
         "@seed-design/lynx-react-accordion": "^1.0.2",
@@ -609,7 +609,7 @@
         "@lynx-js/types": "^3.9.0",
         "@rslib/core": "catalog:",
         "@rstest/core": "catalog:",
-        "@seed-design/lynx-css": "1.7.1",
+        "@seed-design/lynx-css": "1.8.0",
         "@seed-design/lynx-rstest-config": "0.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "jsdom": "^31.0.0",
@@ -617,7 +617,7 @@
       "peerDependencies": {
         "@lynx-js/react": ">=0.117.0",
         "@lynx-js/types": ">=3.9.0",
-        "@seed-design/lynx-css": "^1.7.1",
+        "@seed-design/lynx-css": "^1.8.0",
       },
     },
     "packages/lynx-react-headless/accordion": {
@@ -2476,7 +2476,7 @@
         "@lynx-js/react": "0.125.0",
         "@lynx-js/types": "^3.9.0",
         "@rstest/core": "catalog:",
-        "@seed-design/lynx-css": "1.7.1",
+        "@seed-design/lynx-css": "1.8.0",
         "@seed-design/lynx-rstest-config": "0.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "jsdom": "^31.0.0",
@@ -2484,7 +2484,7 @@
       "peerDependencies": {
         "@lynx-js/react": ">=0.117.0",
         "@lynx-js/types": ">=3.9.0",
-        "@seed-design/lynx-css": "^1.7.1",
+        "@seed-design/lynx-css": "^1.8.0",
       },
     },
     "packages/utils/react-scale-feedback": {
