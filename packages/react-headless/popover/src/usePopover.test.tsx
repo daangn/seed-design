@@ -1,10 +1,10 @@
 import { FocusScope } from "@radix-ui/react-focus-scope";
 import { DismissibleLayer } from "@seed-design/react-dismissible-layer";
-import { act, render } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, jest } from "bun:test";
 
-import type * as React from "react";
+import * as React from "react";
 
 import {
   PopoverCloseButton,
@@ -17,6 +17,7 @@ import {
   PopoverTrigger,
   type PopoverRootProps,
 } from "./index";
+import { usePopover } from "./usePopover";
 
 // Flush microtasks so Floating UI position state settles.
 // See: https://floating-ui.com/docs/react#testing
@@ -93,6 +94,122 @@ function BasicPopover(props: Omit<PopoverRootProps, "children">) {
     </PopoverRoot>
   );
 }
+
+const StyledButton = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<"button">>(
+  (props, ref) => {
+    // oxlint-disable-next-line react/button-has-type -- Slot이 type을 전달하지 않는 경우를 재현한다.
+    return <button {...props} ref={ref} className="styled-button" />;
+  },
+);
+
+describe("popover buttons in a form", () => {
+  it.each(["open", "close"] as const)("does not submit when used to %s", async (action) => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault());
+    const { getByTestId, getByText } = render(
+      <form onSubmit={onSubmit}>
+        <BasicPopover defaultOpen={action === "close"} />
+      </form>,
+    );
+    await waitForPositioning();
+
+    await user.click(getByText(action === "open" ? "Open Popover" : "Close"));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(getByTestId("content").hasAttribute("data-open")).toBe(action === "open");
+  });
+
+  it("preserves an explicit submit type on the close button", async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault());
+    const { getByRole } = render(
+      <form onSubmit={onSubmit}>
+        <PopoverRoot defaultOpen>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverPositioner>
+            <PopoverContent>
+              <PopoverCloseButton type="submit">Save</PopoverCloseButton>
+            </PopoverContent>
+          </PopoverPositioner>
+        </PopoverRoot>
+      </form>,
+    );
+    await waitForPositioning();
+
+    await user.click(getByRole("button", { name: "Save" }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["open", "default", 0],
+    ["close", "default", 0],
+    ["open", "submit", 1],
+    ["close", "submit", 1],
+  ] as const)("handles slotted buttons used to %s (type: %s)", async (action, type, submits) => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault());
+    const buttonProps = type === "default" ? {} : { type };
+    const { getByRole, getByTestId } = render(
+      <form onSubmit={onSubmit}>
+        <PopoverRoot defaultOpen={action === "close"}>
+          <PopoverTrigger asChild>
+            <StyledButton {...(action === "open" ? buttonProps : {})}>Open</StyledButton>
+          </PopoverTrigger>
+          <PopoverPositioner>
+            <PopoverContent data-testid="content">
+              <PopoverCloseButton asChild>
+                <StyledButton {...(action === "close" ? buttonProps : {})}>Close</StyledButton>
+              </PopoverCloseButton>
+            </PopoverContent>
+          </PopoverPositioner>
+        </PopoverRoot>
+      </form>,
+    );
+    await waitForPositioning();
+
+    const button = getByRole("button", { name: action === "open" ? "Open" : "Close" });
+    await user.click(button);
+
+    expect(onSubmit).toHaveBeenCalledTimes(submits);
+    expect(button.getAttribute("type")).toBe(type === "default" ? "button" : type);
+    expect(getByTestId("content").hasAttribute("data-open")).toBe(action === "open");
+  });
+
+  it("defaults both button types for direct hook consumers", () => {
+    const { result } = renderHook(() => usePopover());
+
+    expect(result.current.triggerProps.type).toBe("button");
+    expect(result.current.closeButtonProps.type).toBe("button");
+  });
+
+  it("keeps slotted anchors as links and preserves their explicit type", () => {
+    const { getByRole } = render(
+      <PopoverRoot defaultOpen>
+        <PopoverTrigger asChild>
+          <a href="#open">Open</a>
+        </PopoverTrigger>
+        <PopoverPositioner>
+          <PopoverContent>
+            <PopoverCloseButton asChild>
+              <a href="#close" type="text/html">
+                Close
+              </a>
+            </PopoverCloseButton>
+          </PopoverContent>
+        </PopoverPositioner>
+      </PopoverRoot>,
+    );
+
+    const trigger = getByRole("link", { name: "Open" });
+    expect(trigger).toHaveAttribute("href", "#open");
+    expect(trigger.getAttribute("type")).toBe("button");
+
+    const close = getByRole("link", { name: "Close" });
+    expect(close).toHaveAttribute("href", "#close");
+    expect(close).toHaveAttribute("type", "text/html");
+  });
+});
 
 describe("PopoverContent", () => {
   // The content stays mounted while closing so the exit transition can play, and it has

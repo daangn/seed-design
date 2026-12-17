@@ -205,7 +205,8 @@ export function usePopover({
       rects,
       stateProps,
       anchorProps: elementProps({ ...anchorInteractions.getReferenceProps(), ...stateProps }),
-      triggerProps: elementProps({
+      triggerProps: buttonProps({
+        type: "button",
         "aria-haspopup": "dialog",
         "aria-expanded": open,
         ...triggerInteractions.getReferenceProps(),
@@ -237,6 +238,7 @@ export function usePopover({
         style: arrowStyles,
       }),
       closeButtonProps: buttonProps({
+        type: "button",
         ...stateProps,
         onClick: (e) => {
           if (e.defaultPrevented) return;
