@@ -1,23 +1,27 @@
 {
-  "name": "@seed-design/headless-core",
+  "name": "@seed-design/domain",
   "version": "0.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/daangn/seed-design.git",
-    "directory": "packages/utils/headless-core"
+    "directory": "packages/utils/domain"
   },
   "license": "Apache-2.0",
   "sideEffects": false,
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "import": "./lib/index.js",
-      "require": "./lib/index.cjs"
+    "./field": {
+      "import": {
+        "types": "./lib/field.d.ts",
+        "default": "./lib/field.js"
+      },
+      "require": {
+        "types": "./lib/field.d.cts",
+        "default": "./lib/field.cjs"
+      }
     },
     "./package.json": "./package.json"
   },
-  "main": "./lib/index.cjs",
   "files": [
     "lib",
     "src",
@@ -28,7 +32,7 @@
     "clean": "rm -rf lib",
     "build": "bunchee",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint:publish": "bun publint"
+    "lint:publish": "bun --bun publint"
   },
   "publishConfig": {
     "access": "public"
