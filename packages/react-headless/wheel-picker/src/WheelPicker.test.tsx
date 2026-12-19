@@ -53,6 +53,10 @@ function TestWheelPicker({
   );
 }
 
+// Bun 1.5 fakes requestAnimationFrame as Jest does, which would hide the synchronous mock in beforeAll.
+const useFakeTimers = () =>
+  jest.useFakeTimers({ doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+
 describe("WheelPicker", () => {
   const originalScrollTo = HTMLElement.prototype.scrollTo;
   const originalMatchMedia = window.matchMedia;
@@ -128,7 +132,7 @@ describe("WheelPicker", () => {
   });
 
   it("스크롤이 정착한 뒤 논리값을 한 번만 변경한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(<TestWheelPicker onValueChange={onValueChange} />);
     const column = getByRole("spinbutton");
@@ -152,7 +156,7 @@ describe("WheelPicker", () => {
   });
 
   it("사용자 스크롤 중 통과한 각 논리 인덱스를 정착 전에 순서대로 알린다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onIndexChange = mock((_index: number, _value: string) => {});
     const onValueChange = mock(() => {});
     const { getByRole } = render(
@@ -179,7 +183,7 @@ describe("WheelPicker", () => {
   });
 
   it("터치 중에는 값을 커밋하지 않고 손을 뗀 뒤 스크롤이 정착하면 커밋한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(<TestWheelPicker onValueChange={onValueChange} />);
     const column = getByRole("spinbutton");
@@ -233,7 +237,7 @@ describe("WheelPicker", () => {
   });
 
   it("마우스로 항목을 누를 때는 드래그 전까지 포인터 캡처를 시작하지 않는다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     setPointerCapture.mockClear();
     const onValueChange = mock(() => {});
 
@@ -268,7 +272,7 @@ describe("WheelPicker", () => {
   });
 
   it("마우스 드래그를 놓으면 속도를 이어받아 부드럽게 정착한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const requestAnimationFrame = window.requestAnimationFrame;
     const cancelAnimationFrame = window.cancelAnimationFrame;
     let frameTime = 0;
@@ -436,7 +440,7 @@ describe("WheelPicker", () => {
   });
 
   it("loop 모드에서 touch scroll 중에는 재배치하지 않고 정착 후 중앙으로 이동한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(
       <TestWheelPicker loop defaultValue="a" onValueChange={onValueChange} />,
@@ -474,7 +478,7 @@ describe("WheelPicker", () => {
   });
 
   it("loop 모드에서 경계와 먼 위치에 정착하면 현재 복제본을 유지한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(
       <TestWheelPicker loop defaultValue="a" onValueChange={onValueChange} />,
@@ -499,7 +503,7 @@ describe("WheelPicker", () => {
   });
 
   it("loop 모드에서 wheel 관성이 경계에 닿기 전에 동일한 논리 위치로 재배치한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const requestAnimationFrame = window.requestAnimationFrame;
     const cancelAnimationFrame = window.cancelAnimationFrame;
     let frameTime = 0;
@@ -580,7 +584,7 @@ describe("WheelPicker", () => {
   });
 
   it("스크롤 중에는 React commit 없이 선택 표시만 갱신한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onRender = mock(() => {});
     const { getByRole, rerender } = render(
       <React.Profiler id="wheel-picker" onRender={onRender}>
@@ -608,7 +612,7 @@ describe("WheelPicker", () => {
   });
 
   it("indicator와 겹치는 구간을 스크롤 중인 item에 노출한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const { getByRole } = render(<TestWheelPicker />);
     const column = getByRole("spinbutton");
 
@@ -643,7 +647,7 @@ describe("WheelPicker", () => {
   });
 
   it("키보드로 이전·다음과 처음·끝 항목을 선택한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(
       <TestWheelPicker defaultValue="b" onValueChange={onValueChange} />,
@@ -662,7 +666,7 @@ describe("WheelPicker", () => {
   });
 
   it("smooth scroll 중 연속 Arrow 입력을 마지막 목표 위치부터 계산한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const scrollTargets: number[] = [];
     const previousScrollTo = HTMLElement.prototype.scrollTo;
     HTMLElement.prototype.scrollTo = function scrollTo(options) {
@@ -683,7 +687,7 @@ describe("WheelPicker", () => {
   });
 
   it("loop 모드에서 Arrow 키를 길게 눌러도 반복 렌더링 경계에 닿지 않는다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const scrollCalls: Array<{ top: number; behavior: ScrollBehavior | undefined }> = [];
     const previousScrollTo = HTMLElement.prototype.scrollTo;
     HTMLElement.prototype.scrollTo = function scrollTo(options) {
@@ -719,7 +723,7 @@ describe("WheelPicker", () => {
   });
 
   it("loop 모드에서 Arrow 키가 양 끝을 순환한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole } = render(
       <TestWheelPicker loop defaultValue="a" onValueChange={onValueChange} />,
@@ -734,7 +738,7 @@ describe("WheelPicker", () => {
   });
 
   it("disabled와 readOnly에서는 값 변경을 차단한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const disabledChange = mock(() => {});
     const readOnlyChange = mock(() => {});
     const { getAllByRole } = render(
@@ -776,7 +780,7 @@ describe("WheelPicker", () => {
   });
 
   it("사용자가 조작 중이면 controlled value의 스크롤 위치 동기화를 건너뛴다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const onValueChange = mock(() => {});
     const { getByRole, rerender } = render(
       <TestWheelPicker value="a" onValueChange={onValueChange} />,
@@ -798,7 +802,7 @@ describe("WheelPicker", () => {
   });
 
   it("controlled value를 smooth로 동기화할 때 실제 스크롤 전까지 선택 표시를 유지한다", () => {
-    jest.useFakeTimers();
+    useFakeTimers();
     const { getByRole, rerender } = render(
       <TestWheelPicker value="a" valueChangeBehavior="smooth" />,
     );
