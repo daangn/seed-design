@@ -316,7 +316,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/utils/domain/**"],
+        files: ["packages/utils/domain/**", "packages/utils/web-behaviors/**"],
         rules: {
           "seed/no-korean-comment": "error",
           "seed/padding-around-multiline-statements": "error",

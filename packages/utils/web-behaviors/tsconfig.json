@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.headless.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "preserve"
+  },
+  "include": ["src"]
+}

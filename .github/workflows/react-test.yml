@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "packages/utils/domain/**"
+      - "packages/utils/web-behaviors/**"
       - "packages/react/**/*"
       - ".github/workflows/react-test.yml"
       - ".github/actions/setup/action.yml"

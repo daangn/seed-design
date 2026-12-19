@@ -120,6 +120,66 @@
         "default": "./lib/graphemes.cjs"
       }
     },
+    "./attachment": {
+      "import": {
+        "types": "./lib/attachment.d.ts",
+        "default": "./lib/attachment.js"
+      },
+      "require": {
+        "types": "./lib/attachment.d.cts",
+        "default": "./lib/attachment.cjs"
+      }
+    },
+    "./file-upload": {
+      "import": {
+        "types": "./lib/file-upload.d.ts",
+        "default": "./lib/file-upload.js"
+      },
+      "require": {
+        "types": "./lib/file-upload.d.cts",
+        "default": "./lib/file-upload.cjs"
+      }
+    },
+    "./quantity-picker": {
+      "import": {
+        "types": "./lib/quantity-picker.d.ts",
+        "default": "./lib/quantity-picker.js"
+      },
+      "require": {
+        "types": "./lib/quantity-picker.d.cts",
+        "default": "./lib/quantity-picker.cjs"
+      }
+    },
+    "./snackbar": {
+      "import": {
+        "types": "./lib/snackbar.d.ts",
+        "default": "./lib/snackbar.js"
+      },
+      "require": {
+        "types": "./lib/snackbar.d.cts",
+        "default": "./lib/snackbar.cjs"
+      }
+    },
+    "./wheel-picker": {
+      "import": {
+        "types": "./lib/wheel-picker.d.ts",
+        "default": "./lib/wheel-picker.js"
+      },
+      "require": {
+        "types": "./lib/wheel-picker.d.cts",
+        "default": "./lib/wheel-picker.cjs"
+      }
+    },
+    "./scrollable": {
+      "import": {
+        "types": "./lib/scrollable.d.ts",
+        "default": "./lib/scrollable.js"
+      },
+      "require": {
+        "types": "./lib/scrollable.d.cts",
+        "default": "./lib/scrollable.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

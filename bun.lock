@@ -2496,6 +2496,13 @@
         "react-dom": ">=18.0.0",
       },
     },
+    "packages/utils/web-behaviors": {
+      "name": "@seed-design/web-behaviors",
+      "version": "0.0.0",
+      "dependencies": {
+        "@seed-design/domain": "^0.0.0",
+      },
+    },
     "packages/vite-plugin": {
       "name": "@seed-design/vite-plugin",
       "version": "2.1.1",
@@ -4462,6 +4469,8 @@
     "@seed-design/tailwind4-theme": ["@seed-design/tailwind4-theme@workspace:packages/tailwind4-theme"],
 
     "@seed-design/vite-plugin": ["@seed-design/vite-plugin@workspace:packages/vite-plugin"],
+
+    "@seed-design/web-behaviors": ["@seed-design/web-behaviors@workspace:packages/utils/web-behaviors"],
 
     "@seed-design/webpack-plugin": ["@seed-design/webpack-plugin@workspace:packages/webpack-plugin"],
 

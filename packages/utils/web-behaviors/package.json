@@ -1,0 +1,173 @@
+{
+  "name": "@seed-design/web-behaviors",
+  "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daangn/seed-design.git",
+    "directory": "packages/utils/web-behaviors"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    "./attrs": {
+      "import": {
+        "types": "./lib/attrs.d.ts",
+        "default": "./lib/attrs.js"
+      },
+      "require": {
+        "types": "./lib/attrs.d.cts",
+        "default": "./lib/attrs.cjs"
+      }
+    },
+    "./slot-presence": {
+      "import": {
+        "types": "./lib/slot-presence.d.ts",
+        "default": "./lib/slot-presence.js"
+      },
+      "require": {
+        "types": "./lib/slot-presence.d.cts",
+        "default": "./lib/slot-presence.cjs"
+      }
+    },
+    "./interaction": {
+      "import": {
+        "types": "./lib/interaction.d.ts",
+        "default": "./lib/interaction.js"
+      },
+      "require": {
+        "types": "./lib/interaction.d.cts",
+        "default": "./lib/interaction.cjs"
+      }
+    },
+    "./form-control": {
+      "import": {
+        "types": "./lib/form-control.d.ts",
+        "default": "./lib/form-control.js"
+      },
+      "require": {
+        "types": "./lib/form-control.d.cts",
+        "default": "./lib/form-control.cjs"
+      }
+    },
+    "./roving-focus": {
+      "import": {
+        "types": "./lib/roving-focus.d.ts",
+        "default": "./lib/roving-focus.js"
+      },
+      "require": {
+        "types": "./lib/roving-focus.d.cts",
+        "default": "./lib/roving-focus.cjs"
+      }
+    },
+    "./list-navigation": {
+      "import": {
+        "types": "./lib/list-navigation.d.ts",
+        "default": "./lib/list-navigation.js"
+      },
+      "require": {
+        "types": "./lib/list-navigation.d.cts",
+        "default": "./lib/list-navigation.cjs"
+      }
+    },
+    "./dismissible-layer": {
+      "import": {
+        "types": "./lib/dismissible-layer.d.ts",
+        "default": "./lib/dismissible-layer.js"
+      },
+      "require": {
+        "types": "./lib/dismissible-layer.d.cts",
+        "default": "./lib/dismissible-layer.cjs"
+      }
+    },
+    "./prevent-scroll": {
+      "import": {
+        "types": "./lib/prevent-scroll.d.ts",
+        "default": "./lib/prevent-scroll.js"
+      },
+      "require": {
+        "types": "./lib/prevent-scroll.d.cts",
+        "default": "./lib/prevent-scroll.cjs"
+      }
+    },
+    "./focus-management": {
+      "import": {
+        "types": "./lib/focus-management.d.ts",
+        "default": "./lib/focus-management.js"
+      },
+      "require": {
+        "types": "./lib/focus-management.d.cts",
+        "default": "./lib/focus-management.cjs"
+      }
+    },
+    "./presence": {
+      "import": {
+        "types": "./lib/presence.d.ts",
+        "default": "./lib/presence.js"
+      },
+      "require": {
+        "types": "./lib/presence.d.cts",
+        "default": "./lib/presence.cjs"
+      }
+    },
+    "./collapsible-size": {
+      "import": {
+        "types": "./lib/collapsible-size.d.ts",
+        "default": "./lib/collapsible-size.js"
+      },
+      "require": {
+        "types": "./lib/collapsible-size.d.cts",
+        "default": "./lib/collapsible-size.cjs"
+      }
+    },
+    "./pointer-drag": {
+      "import": {
+        "types": "./lib/pointer-drag.d.ts",
+        "default": "./lib/pointer-drag.js"
+      },
+      "require": {
+        "types": "./lib/pointer-drag.d.cts",
+        "default": "./lib/pointer-drag.cjs"
+      }
+    },
+    "./file-drop": {
+      "import": {
+        "types": "./lib/file-drop.d.ts",
+        "default": "./lib/file-drop.js"
+      },
+      "require": {
+        "types": "./lib/file-drop.d.cts",
+        "default": "./lib/file-drop.cjs"
+      }
+    },
+    "./layout-observers": {
+      "import": {
+        "types": "./lib/layout-observers.d.ts",
+        "default": "./lib/layout-observers.js"
+      },
+      "require": {
+        "types": "./lib/layout-observers.d.cts",
+        "default": "./lib/layout-observers.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "clean": "rm -rf lib",
+    "build": "bunchee",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint:publish": "bun --bun publint"
+  },
+  "dependencies": {
+    "@seed-design/domain": "^0.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
