@@ -51,6 +51,9 @@
     "packages/utils/domain": {
       "entry": []
     },
+    "packages/utils/web-behaviors": {
+      "entry": []
+    },
     "ecosystem/*": {
       "entry": [
         "index.{ts,tsx,js,jsx}",

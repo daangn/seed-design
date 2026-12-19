@@ -9,6 +9,7 @@ on:
       - "scripts/docs-archive/**"
       - "packages/css/**"
       - "packages/utils/domain/**"
+      - "packages/utils/web-behaviors/**"
       - "packages/react-headless/**"
       - "packages/react/**"
       - "packages/lynx-react/**"
