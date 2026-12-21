@@ -41,7 +41,7 @@
   }
 
   .seed-floating-action-button__root {
-    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), max-width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing), padding var(--seed-duration-d4) var(--seed-timing-function-easing), scale var(--seed-duration-pressed-scale) var(--seed-timing-function-pressed-scale), outline-color var(--seed-duration-d3) var(--seed-timing-function-easing);
+    transition: background-color var(--seed-duration-color-transition) var(--seed-timing-function-easing), max-width var(--seed-duration-d4) var(--seed-timing-function-easing), padding var(--seed-duration-d4) var(--seed-timing-function-easing), scale var(--seed-duration-pressed-scale) var(--seed-timing-function-pressed-scale), outline-color var(--seed-duration-d3) var(--seed-timing-function-easing);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -58,7 +58,7 @@
 
   .seed-floating-action-button__icon {
     color: var(--seed-color-fg-on-brand-solid);
-    transition: margin-right var(--seed-duration-d4) var(--seed-timing-function-easing), width var(--seed-duration-d4) var(--seed-timing-function-easing), height var(--seed-duration-d4) var(--seed-timing-function-easing);
+    transition: margin-right var(--seed-duration-d4) var(--seed-timing-function-easing);
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
@@ -79,22 +79,22 @@
   }
 
   .seed-floating-action-button__icon--extended_true {
-    width: var(--seed-dimension-x4);
-    height: var(--seed-dimension-x4);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
     margin-right: var(--seed-dimension-x1);
     transition: none;
   }
 
   .seed-floating-action-button__root--extended_false {
-    min-width: 56px;
-    max-width: 56px;
-    height: 56px;
+    min-width: 48px;
+    max-width: 48px;
+    height: 48px;
     padding: 0;
   }
 
   .seed-floating-action-button__icon--extended_false {
-    width: var(--seed-dimension-x6);
-    height: var(--seed-dimension-x6);
+    width: var(--seed-dimension-x5);
+    height: var(--seed-dimension-x5);
     position: absolute;
     top: 50%;
     left: 50%;

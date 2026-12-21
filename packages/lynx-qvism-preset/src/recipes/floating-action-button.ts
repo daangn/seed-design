@@ -33,7 +33,6 @@ const floatingActionButton = defineSlotRecipe({
       transition: [
         `background-color ${vars.base.enabled.root.colorDuration} ${vars.base.enabled.root.colorTimingFunction}`,
         `width ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
-        `height ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
         `padding-left ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
         `padding-right ${vars.base.enabled.root.layoutDuration} ${vars.base.enabled.root.layoutTimingFunction}`,
       ].join(", "),
@@ -41,10 +40,6 @@ const floatingActionButton = defineSlotRecipe({
     icon: {
       flexShrink: 0,
       color: vars.base.enabled.icon.color,
-      transition: [
-        `width ${vars.base.enabled.icon.sizeDuration} ${vars.base.enabled.icon.sizeTimingFunction}`,
-        `height ${vars.base.enabled.icon.sizeDuration} ${vars.base.enabled.icon.sizeTimingFunction}`,
-      ].join(", "),
     },
     label: {
       width: "max-content",
@@ -104,8 +99,7 @@ const floatingActionButton = defineSlotRecipe({
     transitionEnabled: {
       true: {},
       false: {
-        root: { transitionDuration: `${vars.base.enabled.root.colorDuration}, 0s, 0s, 0s, 0s` },
-        icon: { transitionDuration: "0s" },
+        root: { transitionDuration: `${vars.base.enabled.root.colorDuration}, 0s, 0s, 0s` },
         label: { transitionDuration: "0s" },
       },
     },
