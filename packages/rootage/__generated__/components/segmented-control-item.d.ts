@@ -104,7 +104,7 @@ declare const artifact: {
                 };
                 "paddingX": {
                   "type": "dimension";
-                  "value": "$dimension.x6";
+                  "value": "$dimension.x3";
                 };
                 "paddingY": {
                   "type": "dimension";

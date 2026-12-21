@@ -4,7 +4,7 @@ export declare const vars: {
       "root": {
         "minWidth": "86px",
         "minHeight": "34px",
-        "paddingX": "var(--seed-dimension-x6)",
+        "paddingX": "var(--seed-dimension-x3)",
         "paddingY": "var(--seed-dimension-x1_5)",
         "cornerRadius": "var(--seed-radius-full)",
         "gap": "var(--seed-dimension-x1_5)",

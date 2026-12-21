@@ -53,7 +53,7 @@ data:
         root:
           minWidth: 86px
           minHeight: 34px
-          paddingX: $dimension.x6
+          paddingX: $dimension.x3
           paddingY: $dimension.x1_5
           cornerRadius: $radius.full
           gap: $dimension.x1_5
