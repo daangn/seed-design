@@ -34,7 +34,7 @@
     "@lynx-js/types": "4.1.0",
     "@rstest/core": "catalog:",
     "@seed-design/lynx-rstest-config": "0.0.0",
-    "@types/node": "^25.0.0",
+    "@types/node": "^26.0.0",
     "jsdom": "^31.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.0.0"
