@@ -1476,10 +1476,24 @@ export const privateComponentTopNavigationIOsLiquidGlass = {
       "type": "BOOLEAN"
     },
     "Leading#25356:15": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": false,
+        "minChildren": 1,
+        "maxChildren": 1,
+        "allowPreferredValuesOnly": true
+      }
     },
     "Trailing#25356:17": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": false,
+        "minChildren": 1,
+        "maxChildren": 1,
+        "allowPreferredValuesOnly": true
+      }
     },
     "Type": {
       "type": "VARIANT",
@@ -1496,7 +1510,14 @@ export const privateComponentTopNavigationIOsLiquidGlassButton = {
   "key": "b86b0bc90bfa59e2eaf5412881c39082b5100d8d",
   "componentPropertyDefinitions": {
     "Button#25336:0": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": false,
+        "minChildren": 2,
+        "maxChildren": 3,
+        "allowPreferredValuesOnly": true
+      }
     },
     "Theme": {
       "type": "VARIANT",
@@ -2375,7 +2396,14 @@ export const componentAccordion = {
   "key": "0686a42b92941f42561f73e95ecff0699b86e3a9",
   "componentPropertyDefinitions": {
     "Accordion Group#10588:0": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": false,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Size": {
       "type": "VARIANT",
@@ -2708,7 +2736,14 @@ export const componentBottomSheet = {
   "key": "ffe99a21452831c28bd9375aac0aaf37d7ee6a0d",
   "componentPropertyDefinitions": {
     "Contents Slot#6752:0": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Title#19787:3": {
       "type": "TEXT"
@@ -2819,29 +2854,6 @@ export const componentCallout = {
       "variantOptions": [
         "False",
         "True"
-      ]
-    }
-  }
-};
-
-export const templateChatScreenPreset = {
-  "name": "templateChatScreenPreset",
-  "key": "1f80aa722ba73f49537f7382cb3f900258d5aef0",
-  "componentPropertyDefinitions": {
-    "Service": {
-      "type": "VARIANT",
-      "variantOptions": [
-        "중고거래-구매자",
-        "중고거래-판매자",
-        "모임채팅방",
-        "중고차-구매자",
-        "부동산",
-        "공식 계정",
-        "비즈프로필(고객 뷰)",
-        "비즈프로필 (사장님 뷰)",
-        "알바 (구인자 뷰)",
-        "알바 (구직자 뷰)",
-        "중고차-판매자"
       ]
     }
   }
@@ -3143,7 +3155,8 @@ export const componentDatePicker = {
         "Month with Text",
         "Week",
         "Scrollable",
-        "Two Months"
+        "Two Months",
+        "Two Weeks"
       ]
     }
   }
@@ -3163,7 +3176,14 @@ export const componentDialog = {
       "type": "BOOLEAN"
     },
     "Slot#17906:3": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Size": {
       "type": "VARIANT",
@@ -3316,19 +3336,54 @@ export const componentHeader = {
   "key": "161e2ac88e023e18c9657ee699aad2a24f5a10e2",
   "componentPropertyDefinitions": {
     "Left 1st Slot#4518:20": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Left 2nd Slot#4518:25": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Center Slot#4518:30": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Right 1st Slot#4518:35": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Right 2nd Slot#4518:40": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Has Left 2nd Slot#4518:45": {
       "type": "BOOLEAN"
@@ -3545,7 +3600,14 @@ export const componentListHeader = {
   "key": "88a425714cf186e362b9c420fabf6e39d7bd5155",
   "componentPropertyDefinitions": {
     "Suffix Slot#20032:2": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Title#28588:0": {
       "type": "TEXT"
@@ -4377,6 +4439,51 @@ export const componentSegmentedControl = {
   }
 };
 
+export const componentSegmentedTextField = {
+  "name": "componentSegmentedTextField",
+  "key": "d45df57c8768d6c33b7cd7f00dab60e4976d04ed",
+  "componentPropertyDefinitions": {
+    "Show Header#40606:8": {
+      "type": "BOOLEAN"
+    },
+    "Show Footer#40606:9": {
+      "type": "BOOLEAN"
+    },
+    "Input Type": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Resident Number",
+        "Card Number"
+      ]
+    },
+    "Size": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Large",
+        "Medium (Desktop Only)"
+      ]
+    },
+    "Variant": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Outline"
+      ]
+    },
+    "State": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Enabled",
+        "Focused",
+        "Error",
+        "Error Focused",
+        "Disabled",
+        "Read Only",
+        "AI Loading (Figma Only)"
+      ]
+    }
+  }
+};
+
 export const componentSelectBoxField = {
   "name": "componentSelectBoxField",
   "key": "a4202b1d4bbb185f25f937dd6a71cfc580e58cb5",
@@ -5049,6 +5156,31 @@ export const componentAttachmentInput = {
   }
 };
 
+export const componentCardNumberInput = {
+  "name": "componentCardNumberInput",
+  "key": "8b281309faad3916e42b25262d1205c5b6b0d1a7",
+  "componentPropertyDefinitions": {
+    "Size": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Large",
+        "Medium (Desktop Only)"
+      ]
+    },
+    "State": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Enabled",
+        "Focused",
+        "Error",
+        "Error Focused",
+        "Disabled",
+        "Read Only"
+      ]
+    }
+  }
+};
+
 export const componentFieldFooter = {
   "name": "componentFieldFooter",
   "key": "a2e73c375b787756a11e84c5915f8251c621ee3a",
@@ -5134,6 +5266,31 @@ export const componentInputButton = {
         "Pressed",
         "Error",
         "Error Pressed",
+        "Disabled",
+        "Read Only"
+      ]
+    }
+  }
+};
+
+export const componentResidentNumberInput = {
+  "name": "componentResidentNumberInput",
+  "key": "97b67caf5a5f4f7c9054b21e27520dd21d82e2dc",
+  "componentPropertyDefinitions": {
+    "Size": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Large",
+        "Medium (Desktop Only)"
+      ]
+    },
+    "State": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "Enabled",
+        "Focused",
+        "Error",
+        "Error Focused",
         "Disabled",
         "Read Only"
       ]
@@ -5329,8 +5486,31 @@ export const componentActionButtonGhostButton = {
   }
 };
 
-export const templateEmbedViewType = {
-  "name": "templateEmbedViewType",
+export const templateChatScreenPreset = {
+  "name": "templateChatScreenPreset",
+  "key": "1f80aa722ba73f49537f7382cb3f900258d5aef0",
+  "componentPropertyDefinitions": {
+    "Service": {
+      "type": "VARIANT",
+      "variantOptions": [
+        "중고거래-구매자",
+        "중고거래-판매자",
+        "모임채팅방",
+        "중고차-구매자",
+        "부동산",
+        "공식 계정",
+        "비즈프로필(고객 뷰)",
+        "비즈프로필 (사장님 뷰)",
+        "알바 (구인자 뷰)",
+        "알바 (구직자 뷰)",
+        "중고차-판매자"
+      ]
+    }
+  }
+};
+
+export const templateEmbedViewTypeFigmaOnly = {
+  "name": "templateEmbedViewTypeFigmaOnly",
   "key": "6913a0eb2ae6a5e704ee862cb2294046274bcaae",
   "componentPropertyDefinitions": {
     "Title#2602:0": {
@@ -5458,7 +5638,14 @@ export const componentHeaderItemMenu = {
   "key": "c09d80c557caff256d65b3275a8906049a50bbdc",
   "componentPropertyDefinitions": {
     "Slot#4518:74": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": false,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": true
+      }
     },
     "Size": {
       "type": "VARIANT",
@@ -5605,8 +5792,8 @@ export const componentListItemSuffixIconButton = {
   }
 };
 
-export const templatePinMarker = {
-  "name": "templatePinMarker",
+export const templatePinMarkerFigmaOnly = {
+  "name": "templatePinMarkerFigmaOnly",
   "key": "c2e062cc5d6d9fd065d427ff74b705145a076aa6",
   "componentPropertyDefinitions": {
     "Show Label#18841:4": {
@@ -5637,7 +5824,14 @@ export const componentSelectBoxItemHorizontal = {
   "key": "8174af8ef3654dad996723883f5b84f44f791513",
   "componentPropertyDefinitions": {
     "Contents Slot#6752:6": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Title#28452:21": {
       "type": "TEXT"
@@ -5688,7 +5882,14 @@ export const componentSelectBoxItemVertical = {
   "key": "ccc88f0aae500c64e7d43be63c4f1a70baf76bfe",
   "componentPropertyDefinitions": {
     "Content Slot#6765:0": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": null,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": false
+      }
     },
     "Title#58766:114": {
       "type": "TEXT"
@@ -5781,7 +5982,14 @@ export const componentShortcutGroupFigmaOnly = {
   "key": "8d96720b1a858bf540e19c5c5d8eda279d2c9477",
   "componentPropertyDefinitions": {
     "Slot#4610:1": {
-      "type": "SLOT"
+      "type": "SLOT",
+      "slotSettings": {
+        "stretchChildOnInsert": false,
+        "displayEmptyByDefault": true,
+        "minChildren": 2,
+        "maxChildren": null,
+        "allowPreferredValuesOnly": true
+      }
     },
     "Show Leading More#7810:9": {
       "type": "BOOLEAN"
