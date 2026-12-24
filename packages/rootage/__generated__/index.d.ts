@@ -207,6 +207,9 @@ declare const artifact: {
       "path": "/components/progress-circle.json";
     },
     {
+      "path": "/components/pull-to-refresh.json";
+    },
+    {
       "path": "/components/quantity-picker-button.json";
     },
     {
