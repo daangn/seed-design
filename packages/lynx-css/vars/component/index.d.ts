@@ -64,6 +64,7 @@ export { vars as paginationPageItem } from "./pagination-page-item";
 export { vars as popoverCloseButton } from "./popover-close-button";
 export { vars as popover } from "./popover";
 export { vars as progressCircle } from "./progress-circle";
+export { vars as pullToRefresh } from "./pull-to-refresh";
 export { vars as quantityPickerButton } from "./quantity-picker-button";
 export { vars as quantityPicker } from "./quantity-picker";
 export { vars as radioGroup } from "./radio-group";
