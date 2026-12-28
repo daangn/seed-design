@@ -9,12 +9,12 @@ data:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.15, intensity: 0.30 }
+          value: { sharpness: 0.15, intensity: 0.40 }
     $haptic.primitive.soft-medium:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.15, intensity: 0.60 }
+          value: { sharpness: 0.15, intensity: 0.70 }
     $haptic.primitive.soft-strong:
       values:
         default:
@@ -24,12 +24,12 @@ data:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.50, intensity: 0.30 }
+          value: { sharpness: 0.50, intensity: 0.40 }
     $haptic.primitive.regular-medium:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.50, intensity: 0.60 }
+          value: { sharpness: 0.50, intensity: 0.70 }
     $haptic.primitive.regular-strong:
       values:
         default:
@@ -39,12 +39,12 @@ data:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.90, intensity: 0.30 }
+          value: { sharpness: 0.90, intensity: 0.40 }
     $haptic.primitive.sharp-medium:
       values:
         default:
           type: haptic
-          value: { sharpness: 0.90, intensity: 0.60 }
+          value: { sharpness: 0.90, intensity: 0.70 }
     $haptic.primitive.sharp-strong:
       values:
         default:
