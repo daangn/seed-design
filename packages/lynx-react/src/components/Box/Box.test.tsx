@@ -1,14 +1,17 @@
 import "@testing-library/jest-dom";
-import { createRef } from "@lynx-js/react";
-import { fireEvent, render } from "@lynx-js/react/testing-library";
+import { createRef, memo, useState } from "@lynx-js/react";
+import { act, fireEvent, render } from "@lynx-js/react/testing-library";
 import type { NodesRef } from "@lynx-js/types";
+import { expectRenderSnapshot } from "@seed-design/lynx-rstest-config/renders";
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
+import { SeedProvider } from "../../contexts/SeedContext";
 import { Text } from "../Text";
-import { Box } from "./Box";
+import { Box, type BoxProps } from "./Box";
 
 interface TestLynxGlobal {
   lynx?: {
+    getJSModule?(name: "GlobalEventEmitter"): { emit(eventName: string): void };
     __globalProps?: {
       safeAreaInsetTop?: number;
       safeAreaInsetRight?: number;
@@ -58,6 +61,17 @@ function setGlobalProps(
       __globalProps: globalProps,
     };
   }
+}
+
+function emitGlobalPropsChanged() {
+  const backgroundLynx = (globalThis as TestLynxGlobal).lynxTestingEnv?.backgroundThread.globalThis
+    .lynx;
+
+  if (!backgroundLynx?.getJSModule) {
+    throw new Error("Expected Lynx background thread globals to be available.");
+  }
+
+  backgroundLynx.getJSModule("GlobalEventEmitter").emit("onGlobalPropsChanged");
 }
 
 describe("Box", () => {
@@ -226,5 +240,70 @@ describe("Box", () => {
     fireEvent.tap(box);
 
     expect(onTap).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Box render scenarios", () => {
+  const dualThread = { enableMainThread: true, enableBackgroundThread: true };
+
+  afterEach(() => {
+    setGlobalProps({});
+  });
+
+  function getPaddingBottom() {
+    const box = getRenderedRoot().querySelector(".box-test") as HTMLElement;
+    return box.style.getPropertyValue("padding-bottom");
+  }
+
+  it("provider insets change before and after a safe area prop is added", async () => {
+    let setBottom!: (bottom: number) => void;
+    let setPadding!: (padding: BoxProps["pb"]) => void;
+
+    const Page = memo(function Page() {
+      const [padding, set] = useState<BoxProps["pb"]>("x4");
+      setPadding = set;
+      return <Box className="box-test" pb={padding} />;
+    });
+
+    function Root() {
+      const [bottom, set] = useState(0);
+      setBottom = set;
+      return (
+        <SeedProvider safeAreaInsets={{ top: 47, right: 0, bottom, left: 0 }}>
+          <Page />
+        </SeedProvider>
+      );
+    }
+
+    await expectRenderSnapshot(() => {
+      render(<Root />, dualThread);
+    }, "mount");
+    await expectRenderSnapshot(() => act(() => setBottom(34)), "insets changed");
+    expect(getPaddingBottom()).toBe("var(--seed-dimension-x4)");
+
+    await expectRenderSnapshot(() => act(() => setPadding("safeArea")), "safe area prop added");
+    expect(getPaddingBottom()).toBe("34px");
+
+    await expectRenderSnapshot(
+      () => act(() => setBottom(20)),
+      "insets changed with a safe area prop",
+    );
+    expect(getPaddingBottom()).toBe("20px");
+  });
+
+  it.each([
+    { pb: "x4", paddingBottom: "var(--seed-dimension-x4)" },
+    { pb: "safeArea", paddingBottom: "34px" },
+  ])("host global props change with pb=$pb", async ({ pb, paddingBottom }) => {
+    setGlobalProps({ safeAreaInsetBottom: 0 });
+    render(<Box className="box-test" pb={pb} />, dualThread);
+
+    await expectRenderSnapshot(() => {
+      act(() => {
+        setGlobalProps({ safeAreaInsetBottom: 34 });
+        emitGlobalPropsChanged();
+      });
+    }, "globalProps changed");
+    expect(getPaddingBottom()).toBe(paddingBottom);
   });
 });
