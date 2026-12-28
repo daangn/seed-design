@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, rs } from "@rstest/core";
 
 import { SafeAreaProvider, type SafeAreaInsets } from "./SafeAreaProvider.jsx";
 import { resetDeprecatedSafeAreaWarnings } from "./deprecated-global-props.js";
-import { useSafeArea } from "./useSafeArea.js";
+import { useSafeArea, useSafeAreaWhen } from "./useSafeArea.js";
 
 interface TestLynxGlobal {
   lynx?: {
@@ -267,5 +267,44 @@ describe("useSafeArea render scenarios", () => {
     currentInsets = updatedInsets;
     await expectRenderSnapshot(() => hook.rerender(), "update provider insets");
     expect(hook.result.current.safeAreaInsetTop).toBe("24px");
+  });
+
+  it("globalProps change under a provider", async () => {
+    setGlobalProps({ safeAreaInsetTop: 48 });
+
+    const { result } = renderHook(() => useSafeArea(), {
+      wrapper: withInsets({ top: 47, right: 0, bottom: 34, left: 0 }),
+    });
+
+    await expectRenderSnapshot(() => {
+      act(() => {
+        setGlobalProps({ safeAreaInsetTop: 24 });
+        emitGlobalPropsChanged();
+      });
+    }, "globalProps changed");
+    expect(result.current.safeAreaInsetTop).toBe("47px");
+  });
+
+  it("useSafeAreaWhen follows globalProps only while enabled", async () => {
+    const changeTop = (safeAreaInsetTop: number) =>
+      act(() => {
+        setGlobalProps({ safeAreaInsetTop });
+        emitGlobalPropsChanged();
+      });
+    let enabled = false;
+    setGlobalProps({ safeAreaInsetTop: 48 });
+
+    const { result, rerender } = renderHook(() => useSafeAreaWhen(enabled));
+    await expectRenderSnapshot(() => changeTop(24), "globalProps changed while disabled");
+
+    enabled = true;
+    rerender();
+    expect(result.current.safeAreaInsetTop).toBe("24px");
+    await expectRenderSnapshot(() => changeTop(10), "globalProps changed while enabled");
+    expect(result.current.safeAreaInsetTop).toBe("10px");
+
+    enabled = false;
+    rerender();
+    await expectRenderSnapshot(() => changeTop(5), "globalProps changed after disabling");
   });
 });

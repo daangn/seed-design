@@ -14,8 +14,7 @@ import type {
   SpacingY,
 } from "@seed-design/lynx-css/vars";
 import { vars } from "@seed-design/lynx-css/vars";
-
-import { useSafeArea } from "../hooks/useSafeArea";
+import { useSafeAreaWhen } from "@seed-design/lynx-react-use-safe-area";
 
 export function handleColor(color: string | undefined) {
   if (!color) {
@@ -398,8 +397,18 @@ export function useStyleProps<T extends UseStyleProps>(
     style,
     ...restProps
   } = props;
+  const usesSafeArea = [
+    paddingTop ?? pt,
+    paddingRight ?? pr,
+    paddingBottom ?? pb,
+    paddingLeft ?? pl,
+    bleedTop ?? bleedY ?? bleed,
+    bleedRight ?? bleedX ?? bleed,
+    bleedBottom ?? bleedY ?? bleed,
+    bleedLeft ?? bleedX ?? bleed,
+  ].includes("safeArea");
   const { safeAreaInsetTop, safeAreaInsetRight, safeAreaInsetBottom, safeAreaInsetLeft } =
-    useSafeArea();
+    useSafeAreaWhen(usesSafeArea);
 
   const backgroundValue = handleColor(background ?? bg);
   const paddingValue = handleDimension(padding ?? p);

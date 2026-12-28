@@ -1,0 +1,130 @@
+// Rstest Snapshot v1
+
+exports[`Box render scenarios > host global props change with pb=safeArea > globalProps changed 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+  },
+}
+`;
+
+exports[`Box render scenarios > host global props change with pb=x4 > globalProps changed 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 0,
+  },
+  "renders": {},
+}
+`;
+
+exports[`Box render scenarios > provider insets change before and after a safe area prop is added > insets changed 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "ColorModeProvider": 1,
+    "Context": 5,
+    "Root": 1,
+    "SeedProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 0,
+      "total": 2,
+    },
+    "renders": {
+      "Box": 1,
+      "ColorModeProvider": 2,
+      "Context": 10,
+      "Memo(Page)": 1,
+      "Page": 1,
+      "Root": 2,
+      "SeedProvider": 2,
+    },
+  },
+}
+`;
+
+exports[`Box render scenarios > provider insets change before and after a safe area prop is added > insets changed with a safe area prop 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 2,
+  },
+  "renders": {
+    "Box": 1,
+    "ColorModeProvider": 1,
+    "Context": 5,
+    "Root": 1,
+    "SeedProvider": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 2,
+      "total": 5,
+    },
+    "renders": {
+      "Box": 3,
+      "ColorModeProvider": 3,
+      "Context": 15,
+      "Memo(Page)": 1,
+      "Page": 2,
+      "Root": 3,
+      "SeedProvider": 3,
+    },
+  },
+}
+`;
+
+exports[`Box render scenarios > provider insets change before and after a safe area prop is added > mount 1`] = `
+{
+  "commits": {
+    "nonEmpty": 0,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "ColorModeProvider": 1,
+    "Context": 5,
+    "Memo(Page)": 1,
+    "Page": 1,
+    "Root": 1,
+    "SeedProvider": 1,
+  },
+}
+`;
+
+exports[`Box render scenarios > provider insets change before and after a safe area prop is added > safe area prop added 1`] = `
+{
+  "commits": {
+    "nonEmpty": 1,
+    "total": 1,
+  },
+  "renders": {
+    "Box": 1,
+    "Page": 1,
+  },
+  "total": {
+    "commits": {
+      "nonEmpty": 1,
+      "total": 3,
+    },
+    "renders": {
+      "Box": 2,
+      "ColorModeProvider": 2,
+      "Context": 10,
+      "Memo(Page)": 1,
+      "Page": 2,
+      "Root": 2,
+      "SeedProvider": 2,
+    },
+  },
+}
+`;
