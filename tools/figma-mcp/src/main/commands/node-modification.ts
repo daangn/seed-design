@@ -167,31 +167,31 @@ export async function setAutoLayout(params: SetAutoLayoutParams): Promise<SetAut
     node.layoutWrap = layoutWrap;
   }
 
-  if (itemSpacing) {
+  if (itemSpacing !== undefined) {
     node.itemSpacing = itemSpacing;
   }
 
-  if (horizontalPadding) {
+  if (horizontalPadding !== undefined) {
     node.horizontalPadding = horizontalPadding;
   }
 
-  if (verticalPadding) {
+  if (verticalPadding !== undefined) {
     node.verticalPadding = verticalPadding;
   }
 
-  if (paddingLeft) {
+  if (paddingLeft !== undefined) {
     node.paddingLeft = paddingLeft;
   }
 
-  if (paddingRight) {
+  if (paddingRight !== undefined) {
     node.paddingRight = paddingRight;
   }
 
-  if (paddingTop) {
+  if (paddingTop !== undefined) {
     node.paddingTop = paddingTop;
   }
 
-  if (paddingBottom) {
+  if (paddingBottom !== undefined) {
     node.paddingBottom = paddingBottom;
   }
 
