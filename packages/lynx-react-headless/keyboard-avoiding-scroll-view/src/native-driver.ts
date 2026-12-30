@@ -1,7 +1,7 @@
 import type { NodesRef, PlatformType } from "@lynx-js/types";
 
 import type { KeyboardAvoidingNativeDriver } from "./engine.js";
-import type { VerticalRect } from "./geometry.js";
+import { KEYBOARD_AVOIDANCE_EPSILON_PX, type VerticalRect } from "./geometry.js";
 import { KEYBOARD_CLOSE_TIMING } from "./motion.js";
 
 /** spacer가 한 번에 사라지면 scroll-view가 줄어든 최대 offset으로 바로 clamp되어 Content가 튄다. */
@@ -35,9 +35,20 @@ export interface RawScrollInfo {
 }
 
 interface SystemInfoLike {
+  pixelWidth?: number;
   pixelHeight?: number;
   pixelRatio?: number;
   platform?: string;
+}
+
+export interface ScreenSize {
+  width: number;
+  height: number;
+}
+
+/** `boundingClientRect`의 `relativeTo: "screen"` 결과 중 화면 크기를 판단하는 데 쓰는 값이다. */
+export interface RootScreenRect extends VerticalRect {
+  right?: number;
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -93,11 +104,31 @@ export function normalizeScrollMetrics(
   };
 }
 
+/**
+ * iOS 키보드가 붙는 화면의 높이다. `SystemInfo`는 실행 중에 바뀌지 않아, 접히는 기기를 펼치거나 회전하면
+ * 지금 화면과 다른 크기를 가리킨다. Lynx view가 그 크기를 벗어나면 Lynx view가 닿은 화면 아래쪽을 쓴다.
+ */
+export function resolveIOSScreenHeight(
+  systemScreen: ScreenSize,
+  rootRect: RootScreenRect | null,
+  epsilon = KEYBOARD_AVOIDANCE_EPSILON_PX,
+): number {
+  if (
+    rootRect !== null &&
+    ((rootRect.right !== undefined && rootRect.right > systemScreen.width + epsilon) ||
+      rootRect.bottom > systemScreen.height + epsilon)
+  ) {
+    return rootRect.bottom;
+  }
+
+  return systemScreen.height;
+}
+
 export function resolveKeyboardOcclusionTop(
   state: RawKeyboardState,
   platform: KeyboardAvoidingPlatform,
-  screenHeight: number,
-  rootRect: VerticalRect | null,
+  systemScreen: ScreenSize,
+  rootRect: RootScreenRect | null,
 ): number | null {
   if (!state.visible || !isFiniteNumber(state.height) || state.height <= 0) return null;
 
@@ -105,6 +136,7 @@ export function resolveKeyboardOcclusionTop(
     return rootRect ? rootRect.bottom - state.height : null;
   }
 
+  const screenHeight = resolveIOSScreenHeight(systemScreen, rootRect);
   return isFiniteNumber(screenHeight) && screenHeight > 0 ? screenHeight - state.height : null;
 }
 
@@ -117,7 +149,7 @@ export function getKeyboardAvoidingPlatform(): KeyboardAvoidingPlatform | null {
 
 function getSystemInfo(): {
   platform: KeyboardAvoidingPlatform;
-  screenHeight: number;
+  screen: ScreenSize;
 } | null {
   const value = (globalThis as typeof globalThis & { SystemInfo?: SystemInfoLike }).SystemInfo;
   if (value?.platform !== "Android" && value?.platform !== "iOS") return null;
@@ -126,8 +158,19 @@ function getSystemInfo(): {
 
   return {
     platform: value.platform,
-    screenHeight: value.pixelHeight / value.pixelRatio,
+    screen: {
+      width: isFiniteNumber(value.pixelWidth) ? value.pixelWidth / value.pixelRatio : Infinity,
+      height: value.pixelHeight / value.pixelRatio,
+    },
   };
+}
+
+function normalizeRootScreenRect(value: unknown): RootScreenRect | null {
+  const rect = normalizeRect(value);
+  if (rect === null) return null;
+
+  const { right } = value as { right?: unknown };
+  return isFiniteNumber(right) ? { ...rect, right } : rect;
 }
 
 function measureNode(node: NodesRef): Promise<VerticalRect | null> {
@@ -152,14 +195,28 @@ function measureNode(node: NodesRef): Promise<VerticalRect | null> {
   });
 }
 
-function measureRoot(): Promise<VerticalRect | null> {
+function measureRoot(): Promise<RootScreenRect | null> {
   "background only";
 
-  try {
-    return measureNode(lynx.createSelectorQuery().selectRoot());
-  } catch {
-    return Promise.resolve(null);
-  }
+  return new Promise((resolve) => {
+    try {
+      lynx
+        .createSelectorQuery()
+        .selectRoot()
+        .invoke({
+          method: "boundingClientRect",
+          params: {
+            relativeTo: "screen",
+            androidEnableTransformProps: true,
+          },
+          success: (value) => resolve(normalizeRootScreenRect(value)),
+          fail: () => resolve(null),
+        })
+        .exec();
+    } catch {
+      resolve(null);
+    }
+  });
 }
 
 function getScrollMetrics(
@@ -199,11 +256,11 @@ export const lynxKeyboardAvoidingNativeDriver: KeyboardAvoidingNativeDriver<Node
     const systemInfo = getSystemInfo();
     if (!systemInfo || !state.visible) return null;
 
-    const rootRect = systemInfo.platform === "Android" ? await measureRoot() : null;
+    const rootRect = await measureRoot();
     const topInScreenPx = resolveKeyboardOcclusionTop(
       state,
       systemInfo.platform,
-      systemInfo.screenHeight,
+      systemInfo.screen,
       rootRect,
     );
 
