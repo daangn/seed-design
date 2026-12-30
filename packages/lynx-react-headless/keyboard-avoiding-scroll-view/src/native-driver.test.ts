@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import {
   lynxKeyboardAvoidingNativeDriver,
   normalizeScrollMetrics,
+  resolveIOSScreenHeight,
   resolveKeyboardOcclusionTop,
 } from "./native-driver.js";
 
@@ -127,40 +128,93 @@ describe("normalizeScrollMetrics", () => {
   });
 });
 
+describe("resolveIOSScreenHeight", () => {
+  it("uses the SystemInfo screen height while the Lynx root fits in it", () => {
+    expect(
+      resolveIOSScreenHeight({ width: 466, height: 678 }, { top: 0, bottom: 678, right: 466 }),
+    ).toBe(678);
+    expect(resolveIOSScreenHeight({ width: 390, height: 844 }, null)).toBe(844);
+  });
+
+  it("uses the Lynx root bottom when an unfolded screen is taller than SystemInfo", () => {
+    expect(
+      resolveIOSScreenHeight({ width: 466, height: 678 }, { top: 0, bottom: 951, right: 669 }),
+    ).toBe(951);
+  });
+
+  it("uses the Lynx root bottom when a rotated screen is wider than SystemInfo", () => {
+    expect(
+      resolveIOSScreenHeight({ width: 466, height: 678 }, { top: 0, bottom: 669, right: 951 }),
+    ).toBe(669);
+  });
+});
+
 describe("resolveKeyboardOcclusionTop", () => {
   it("uses the Lynx root bottom for Android relative keyboard height", () => {
     expect(
-      resolveKeyboardOcclusionTop({ visible: true, height: 280 }, "Android", 844, {
-        top: 44,
-        bottom: 800,
-      }),
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 280 },
+        "Android",
+        { width: 390, height: 844 },
+        { top: 44, bottom: 800, right: 390 },
+      ),
     ).toBe(520);
   });
 
   it("uses the physical screen height in CSS pixels for iOS", () => {
     expect(
-      resolveKeyboardOcclusionTop({ visible: true, height: 280 }, "iOS", 844, {
-        top: 44,
-        bottom: 800,
-      }),
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 280 },
+        "iOS",
+        { width: 390, height: 844 },
+        { top: 44, bottom: 800, right: 390 },
+      ),
     ).toBe(564);
+  });
+
+  it("uses the current screen for iOS when SystemInfo describes another display", () => {
+    expect(
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 350 },
+        "iOS",
+        { width: 466, height: 678 },
+        { top: 0, bottom: 951, right: 669 },
+      ),
+    ).toBe(601);
+    expect(
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 264 },
+        "iOS",
+        { width: 466, height: 678 },
+        { top: 0, bottom: 669, right: 951 },
+      ),
+    ).toBe(405);
   });
 
   it("returns null for hidden or invalid keyboard geometry", () => {
     expect(
-      resolveKeyboardOcclusionTop({ visible: false, height: 280 }, "iOS", 844, {
-        top: 0,
-        bottom: 844,
-      }),
+      resolveKeyboardOcclusionTop(
+        { visible: false, height: 280 },
+        "iOS",
+        { width: 390, height: 844 },
+        { top: 0, bottom: 844, right: 390 },
+      ),
     ).toBeNull();
     expect(
-      resolveKeyboardOcclusionTop({ visible: true, height: 0 }, "Android", 844, {
-        top: 0,
-        bottom: 844,
-      }),
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 0 },
+        "Android",
+        { width: 390, height: 844 },
+        { top: 0, bottom: 844, right: 390 },
+      ),
     ).toBeNull();
     expect(
-      resolveKeyboardOcclusionTop({ visible: true, height: 280 }, "Android", 844, null),
+      resolveKeyboardOcclusionTop(
+        { visible: true, height: 280 },
+        "Android",
+        { width: 390, height: 844 },
+        null,
+      ),
     ).toBeNull();
   });
 });
